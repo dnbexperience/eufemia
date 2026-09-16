@@ -11,7 +11,7 @@ import Context from '../../shared/Context'
 import useSkeletonContext from './useSkeletonContext'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
-export type ItemContentProps = {
+export type ListItemContentProps = {
   id?: string
   variant?: ListVariant
   selected?: boolean
@@ -25,7 +25,7 @@ export type ItemContentProps = {
   element?: DynamicElement
 } & Omit<FlexProps, 'element'>
 
-function ItemContent(props: ItemContentProps) {
+function ItemContent(props: ListItemContentProps) {
   const {
     className,
     children,

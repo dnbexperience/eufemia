@@ -4,7 +4,7 @@
 
 import type {
   NumberFormatValue,
-  InternalNumberFormatOptions,
+  NumberFormatInternalOptions,
 } from './types'
 import { parseDecimal, roundDecimal } from './decimalValue'
 import type { DecimalRounding } from './decimalValue'
@@ -41,7 +41,7 @@ export const formatDecimals = (
   value: NumberFormatValue,
   decimals: number | string | null,
   rounding: string | boolean | null | undefined,
-  opts: InternalNumberFormatOptions = {}
+  opts: NumberFormatInternalOptions = {}
 ): NumberFormatValue => {
   decimals = parseFloat(String(decimals))
 
