@@ -141,6 +141,11 @@ export const RadioGroupProperties: PropertiesTableProps = {
     type: 'boolean',
     status: 'optional',
   },
+  skeleton: {
+    doc: 'If set to `true`, an overlaying skeleton with animation will be shown.',
+    type: 'boolean',
+    status: 'optional',
+  },
 }
 
 export const RadioEvents: PropertiesTableProps = {
