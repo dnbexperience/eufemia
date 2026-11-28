@@ -58,6 +58,8 @@ export function formatPercent(
     value = cleanNumber(value)
   }
 
+  const isStringInput = typeof value === 'string'
+
   if (parseFloat(String(decimals)) >= 0) {
     value = formatDecimals(value, decimals, rounding, opts)
   }
@@ -73,8 +75,15 @@ export function formatPercent(
     opts.style = 'percent'
   }
 
+  // Rounding can return a number for string input. Its string form keeps the
+  // exact rounded digits, so dividing by 100 does not go through a double.
+  const percentValue =
+    isStringInput && typeof value === 'number' && !Object.is(value, -0)
+      ? String(value)
+      : value
+
   const { number: display, parts } = formatNumberCoreParts(
-    percentToFraction(value),
+    percentToFraction(percentValue),
     locale,
     opts
   )
@@ -113,6 +122,7 @@ export function formatPercent(
 
   return buildReturn({
     value,
+    percentValue,
     locale,
     display,
     aria,

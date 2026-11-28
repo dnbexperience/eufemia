@@ -314,6 +314,33 @@ describe('Decimals format', () => {
       })
     })
 
+    it('keeps every digit of a rounded large percentage string', () => {
+      expect(
+        formatPercent('7709033927869596.0', {
+          locale: 'en-GB',
+          decimals: 0,
+          rounding: 'omit',
+          cleanCopyValue: true,
+          returnAria: true,
+        })
+      ).toMatchObject({
+        number: '7,709,033,927,869,596%',
+        cleanedValue: '7709033927869596',
+      })
+      expect(
+        formatPercent('99900757128305.10', {
+          locale: 'en-GB',
+          decimals: 4,
+          rounding: 'half-even',
+          cleanCopyValue: true,
+          returnAria: true,
+        })
+      ).toMatchObject({
+        number: '99,900,757,128,305.1000%',
+        cleanedValue: '99900757128305.1000',
+      })
+    })
+
     it('rounds decimal ties in the shared helper and percent formatter', () => {
       expect.soft(roundHalfEven(-1.015)).toBe(-1.02)
       expect

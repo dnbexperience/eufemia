@@ -104,6 +104,7 @@ export { ABSENT_VALUE_FORMAT, isAbsent }
  */
 export function buildReturn({
   value,
+  percentValue = value,
   locale,
   display,
   aria,
@@ -114,6 +115,7 @@ export function buildReturn({
   parts,
 }: {
   value: NumberFormatValue
+  percentValue?: NumberFormatValue
   locale: string
   display: string
   aria: string
@@ -127,7 +129,7 @@ export function buildReturn({
 
   if (cleanCopyValue) {
     cleanedValue = formatNumberCore(
-      opts.style === 'percent' ? percentToFraction(value) : value,
+      opts.style === 'percent' ? percentToFraction(percentValue) : value,
       locale,
       opts,
       (item: FormatPartItem) => {
