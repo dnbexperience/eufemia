@@ -304,6 +304,19 @@ describe('Value.Date', () => {
         })
       })
 
+      it('formats a Date object with custom dateFormat', () => {
+        render(
+          <Value.Date
+            value={new Date(2028, 1, 29) as unknown as string}
+            dateFormat="dd/MM/yyyy"
+          />
+        )
+
+        expect(
+          document.querySelector('.dnb-forms-value-block__content')
+        ).toHaveTextContent('29/02/2028')
+      })
+
       it('handles invalid date gracefully', () => {
         render(<Value.Date value="invalid-date" dateFormat="dd/MM/yyyy" />)
 

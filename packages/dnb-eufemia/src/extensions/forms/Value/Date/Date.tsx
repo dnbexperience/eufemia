@@ -84,9 +84,13 @@ function convertVariantToDateStyle(
 function formatCustomDate(value: string, dateFormat: string): string {
   try {
     // A value that is not ISO is in the given date format
-    const date = isValid(parseISO(value))
-      ? new Date(value)
-      : convertStringToDate(value, { dateFormat, strictDateFormat: true })
+    const date =
+      typeof value !== 'string' || isValid(parseISO(value))
+        ? new Date(value)
+        : convertStringToDate(value, {
+            dateFormat,
+            strictDateFormat: true,
+          })
 
     if (!date || isNaN(date.getTime())) {
       return value
