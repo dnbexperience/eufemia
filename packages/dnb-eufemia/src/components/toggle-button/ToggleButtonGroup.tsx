@@ -299,6 +299,7 @@ function ToggleButtonGroup(ownProps: ToggleButtonGroupProps) {
                 id={id + '-label'}
                 srOnly={labelSrOnly}
                 vertical={false}
+                skeleton={skeleton}
               >
                 {label}
               </FormLabel>

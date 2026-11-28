@@ -652,3 +652,27 @@ describe('ToggleButton group component', () => {
     consoleError.mockRestore()
   })
 })
+
+describe('ToggleButton.Group skeleton', () => {
+  it('lets skeleton={false} override a skeleton Provider', () => {
+    render(
+      <Provider skeleton>
+        <ToggleButton.Group label="Label" skeleton={false}>
+          <ToggleButton text="A" value="a" />
+        </ToggleButton.Group>
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-skeleton')).toBeNull()
+  })
+
+  it('shows the label as a skeleton', () => {
+    render(
+      <ToggleButton.Group label="Label" skeleton>
+        <ToggleButton text="A" value="a" />
+      </ToggleButton.Group>
+    )
+
+    expect(document.querySelector('legend')).toHaveClass('dnb-skeleton')
+  })
+})
