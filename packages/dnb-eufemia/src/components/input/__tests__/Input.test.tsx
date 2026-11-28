@@ -1534,4 +1534,18 @@ describe('Input skeleton', () => {
       'dnb-skeleton'
     )
   })
+
+  it('removes the skeleton from the icon when the skeleton ends', () => {
+    const { rerender } = render(<Input skeleton icon="bell" />)
+
+    expect(document.querySelector('.dnb-input__icon')).toHaveClass(
+      'dnb-skeleton'
+    )
+
+    rerender(<Input skeleton={false} icon="bell" />)
+
+    expect(document.querySelector('.dnb-input__icon')).not.toHaveClass(
+      'dnb-skeleton'
+    )
+  })
 })
