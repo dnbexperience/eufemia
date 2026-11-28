@@ -445,6 +445,59 @@ describe('Radio.Group skeleton', () => {
     expect(document.querySelector('.dnb-skeleton')).toBeNull()
   })
 
+  it('lets skeleton={false} override a formElement skeleton Provider', () => {
+    render(
+      <Provider formElement={{ skeleton: true }}>
+        <Radio.Group label="Label" skeleton={false}>
+          <Radio label="A" value="a" />
+          <Radio label="B" value="b" skeleton />
+        </Radio.Group>
+      </Provider>
+    )
+
+    const [first, second] = Array.from(
+      document.querySelectorAll('.dnb-radio__button')
+    )
+    const [firstInput, secondInput] = Array.from(
+      document.querySelectorAll('input')
+    )
+
+    expect(document.querySelector('legend')).not.toHaveClass(
+      'dnb-skeleton'
+    )
+    expect(first).not.toHaveClass('dnb-skeleton')
+    expect(firstInput).not.toBeDisabled()
+    expect(second).toHaveClass('dnb-skeleton')
+    expect(secondInput).toBeDisabled()
+  })
+
+  it('keeps a formElement skeleton when the group has no skeleton', () => {
+    render(
+      <Provider formElement={{ skeleton: true }}>
+        <Radio.Group label="Label">
+          <Radio label="A" value="a" />
+        </Radio.Group>
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-radio__button')).toHaveClass(
+      'dnb-skeleton'
+    )
+    expect(document.querySelector('input')).toBeDisabled()
+  })
+
+  it('lets a radio with skeleton={false} override a skeleton group', () => {
+    render(
+      <Radio.Group label="Label" skeleton>
+        <Radio label="A" value="a" skeleton={false} />
+      </Radio.Group>
+    )
+
+    expect(document.querySelector('.dnb-radio__button')).not.toHaveClass(
+      'dnb-skeleton'
+    )
+  })
+
   it('shows the label and the radios as a skeleton', () => {
     render(
       <Radio.Group label="Label" skeleton>

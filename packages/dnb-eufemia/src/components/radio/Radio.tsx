@@ -325,9 +325,13 @@ function RadioComponent({ ref: externalRef, ...ownProps }: RadioProps) {
     resolvedProps,
     radioDefaultProps,
     contextProps,
-    { skeleton: groupContext?.skeleton ?? context?.skeleton },
+    { skeleton: context?.skeleton },
     pickFormElementProps(context.formElement),
-    context.Radio
+    context.Radio,
+    // An explicit group value wins over the Provider.
+    typeof groupContext?.skeleton === 'boolean'
+      ? { skeleton: groupContext.skeleton }
+      : undefined
   )
 
   const {
