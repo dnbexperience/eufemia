@@ -1541,6 +1541,34 @@ describe('Slider component', () => {
       expect(onChange.mock.calls[0][0].value).toBe(30)
     })
 
+    it.each([
+      ['right', 2],
+      ['middle', 1],
+    ])('should not start a drag for a %s click', (_, button) => {
+      const { onChange, onDragStart, onDragEnd } = renderSlider()
+      const press = (target: Element, type: string) => {
+        const event = new MouseEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          button,
+          buttons: button === 2 ? 2 : 4,
+        })
+        Object.defineProperty(event, 'pageX', { value: 30 })
+        return dispatch(target, event)
+      }
+
+      pointerDown(getTrack(), 'mouse')
+      press(getTrack(), 'mousedown')
+      press(getThumbButton(), 'mousedown')
+      mouse(document.body, 'mousemove', 10)
+      press(document.body, 'mouseup')
+
+      expect(onDragStart).not.toHaveBeenCalled()
+      expect(onDragEnd).not.toHaveBeenCalled()
+      expect(onChange).not.toHaveBeenCalled()
+      expect(getRangeElement(0).value).toBe('70')
+    })
+
     it('should start a mouse drag after a touch drag', () => {
       const { onChange, onDragStart, onDragEnd } = renderSlider()
 
