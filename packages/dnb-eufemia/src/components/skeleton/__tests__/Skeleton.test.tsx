@@ -192,6 +192,12 @@ describe('skeleton={false} inside a Provider with skeleton', () => {
         <Tag text="Tag" />
       </Tag.Group>,
     ],
+    [
+      'Tag.Group with a removable Tag',
+      <Tag.Group key="tag-group-removable" label="Tags" skeleton={false}>
+        <Tag text="Tag" variant="removable" onClick={() => null} />
+      </Tag.Group>,
+    ],
   ])('keeps %s and its content out of the skeleton', (_, element) => {
     render(<Provider skeleton>{element}</Provider>)
 
@@ -222,6 +228,13 @@ describe('skeleton inherited from a Provider', () => {
         data={[{ title: 'Step', state: 'completed', infoMessage: 'Info' }]}
       />,
       '.dnb-form-status__text',
+    ],
+    [
+      'Tag',
+      <Tag.Group key="tag-group" label="Tags">
+        <Tag text="Tag" variant="removable" onClick={() => null} />
+      </Tag.Group>,
+      '.dnb-tag .dnb-icon',
     ],
   ])('shows %s content as a skeleton', (_, element, selector) => {
     render(<Provider skeleton>{element}</Provider>)
