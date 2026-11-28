@@ -73,6 +73,11 @@ export function useSliderEvents() {
       return false
     }
 
+    // Like a native range, only the primary mouse button starts a drag
+    if (event.type === 'mousedown' && (event as MouseEvent).button !== 0) {
+      return false
+    }
+
     // Browsers follow a tap with mouse events, which must not start a second drag.
     // The next pointerdown, or the ignored mousedown, clears the flag for a real mouse.
     if (event.type === 'touchstart') {
