@@ -325,7 +325,7 @@ function RadioComponent({ ref: externalRef, ...ownProps }: RadioProps) {
     resolvedProps,
     radioDefaultProps,
     contextProps,
-    { skeleton: context?.skeleton },
+    { skeleton: groupContext?.skeleton ?? context?.skeleton },
     pickFormElementProps(context.formElement),
     context.Radio
   )

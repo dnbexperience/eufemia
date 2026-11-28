@@ -432,6 +432,33 @@ describe('Radio group component', () => {
   })
 })
 
+describe('Radio.Group skeleton', () => {
+  it('lets skeleton={false} override a skeleton Provider', () => {
+    render(
+      <Provider skeleton>
+        <Radio.Group label="Label" skeleton={false}>
+          <Radio label="A" value="a" />
+        </Radio.Group>
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-skeleton')).toBeNull()
+  })
+
+  it('shows the label and the radios as a skeleton', () => {
+    render(
+      <Radio.Group label="Label" skeleton>
+        <Radio label="A" value="a" />
+      </Radio.Group>
+    )
+
+    expect(document.querySelector('legend')).toHaveClass('dnb-skeleton')
+    expect(document.querySelector('.dnb-radio__button')).toHaveClass(
+      'dnb-skeleton'
+    )
+  })
+})
+
 describe('Radio ARIA', () => {
   it('should validate with ARIA rules for Radio.Group with label', async () => {
     const Comp = render(
