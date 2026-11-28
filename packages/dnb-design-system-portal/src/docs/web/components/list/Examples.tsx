@@ -871,6 +871,75 @@ export const WithBadge = () => {
   )
 }
 
+export const ResponsiveTaskCards = () => {
+  return (
+    <ComponentBox background="plain">
+      <Grid.Container rowGap="small" columnGap="small">
+        <Grid.Item span={{ small: 'full', medium: [1, 6], large: [1, 6] }}>
+          <List.Container aria-label="Payments">
+            <List.Item.Action onClick={() => console.log('Open payments')}>
+              <List.Cell.Start>
+                <Avatar hasLabel role="img" aria-label="One payment">
+                  {1}
+                </Avatar>
+              </List.Cell.Start>
+              <List.Cell.Title>
+                <Flex.Horizontal
+                  layoutEngine="css"
+                  gap="small"
+                  rowGap="x-small"
+                  align="center"
+                  justify="space-between"
+                >
+                  <Span>Payment awaiting approval</Span>
+                  <Flex.Horizontal
+                    layoutEngine="css"
+                    gap="small"
+                    rowGap="x-small"
+                    align="center"
+                  >
+                    <Badge content="Due today" status="warning" />
+                    <Span weight="medium">
+                      <NumberFormat.Currency value={12345} />
+                    </Span>
+                  </Flex.Horizontal>
+                </Flex.Horizontal>
+              </List.Cell.Title>
+            </List.Item.Action>
+          </List.Container>
+        </Grid.Item>
+        <Grid.Item
+          span={{ small: 'full', medium: [7, 12], large: [7, 12] }}
+        >
+          <List.Container aria-label="Agreements">
+            <List.Item.Action
+              onClick={() => console.log('Open agreements')}
+            >
+              <List.Cell.Start>
+                <Avatar hasLabel role="img" aria-label="Two agreements">
+                  {2}
+                </Avatar>
+              </List.Cell.Start>
+              <List.Cell.Title>
+                <Flex.Horizontal
+                  layoutEngine="css"
+                  gap="small"
+                  rowGap="x-small"
+                  align="center"
+                  justify="space-between"
+                >
+                  <Span>Agreements awaiting signature</Span>
+                  <Badge content="1 unread" status="neutral" />
+                </Flex.Horizontal>
+              </List.Cell.Title>
+            </List.Item.Action>
+          </List.Container>
+        </Grid.Item>
+      </Grid.Container>
+    </ComponentBox>
+  )
+}
+
 export const WithFormElements = () => {
   return (
     <ComponentBox data-visual-test="list-form-elements">
