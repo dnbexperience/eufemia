@@ -254,15 +254,17 @@ function AccordionHeader(props: AccordionHeaderProps) {
     </FlexItem>
   )
 
-  if (inheritedSkeleton) {
-    return (
-      <Context value={{ ...context, skeleton: inheritedSkeleton }}>
-        {content}
-      </Context>
-    )
-  }
-
-  return content
+  return (
+    <Context
+      value={
+        inheritedSkeleton
+          ? { ...context, skeleton: inheritedSkeleton }
+          : context
+      }
+    >
+      {content}
+    </Context>
+  )
 }
 ItemAccordion.Header = AccordionHeader
 withComponentMarkers(AccordionHeader, {
@@ -325,15 +327,17 @@ function AccordionContent(props: ItemContentProps) {
     </FlexItem>
   )
 
-  if (inheritedSkeleton) {
-    return (
-      <Context value={{ ...context, skeleton: inheritedSkeleton }}>
-        {content}
-      </Context>
-    )
-  }
-
-  return content
+  return (
+    <Context
+      value={
+        inheritedSkeleton
+          ? { ...context, skeleton: inheritedSkeleton }
+          : context
+      }
+    >
+      {content}
+    </Context>
+  )
 }
 ItemAccordion.Content = AccordionContent
 withComponentMarkers(AccordionContent, {

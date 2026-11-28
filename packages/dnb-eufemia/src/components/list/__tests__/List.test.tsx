@@ -4,7 +4,8 @@
  * and accessibility (axe) for the most used list patterns.
  */
 
-import { render } from '@testing-library/react'
+import type { ReactNode } from 'react'
+import { fireEvent, render } from '@testing-library/react'
 import List from '../List'
 import { axeComponent } from '../../../core/test-utils/testSetup'
 import { fish_medium } from '../../../icons'
@@ -203,6 +204,58 @@ describe('List', () => {
     expect(document.body.textContent).toContain('Basic')
     expect(document.body.textContent).toContain('Action')
     expect(document.body.textContent).toContain('Accordion')
+  })
+
+  it('keeps the content of every part when skeleton changes', () => {
+    const field = (name: string) => <input aria-label={name} />
+    const renderList = (skeleton: boolean): ReactNode => (
+      <List.Container skeleton={skeleton}>
+        <List.Item.Basic>
+          {field('item')}
+          <List.Cell.Start>{field('start')}</List.Cell.Start>
+          <List.Cell.Center>{field('center')}</List.Cell.Center>
+          <List.Cell.Title>
+            <List.Cell.Title.Overline>
+              {field('overline')}
+            </List.Cell.Title.Overline>
+            {field('title')}
+            <List.Cell.Title.Subline>
+              {field('subline')}
+            </List.Cell.Title.Subline>
+          </List.Cell.Title>
+          <List.Cell.End>{field('end')}</List.Cell.End>
+        </List.Item.Basic>
+        <List.Item.Action
+          footer={<List.Cell.Footer>{field('footer')}</List.Cell.Footer>}
+        >
+          Action
+        </List.Item.Action>
+        <List.Item.Accordion open>
+          <List.Item.Accordion.Header>
+            {field('header')}
+          </List.Item.Accordion.Header>
+          <List.Item.Accordion.Content>
+            {field('content')}
+          </List.Item.Accordion.Content>
+        </List.Item.Accordion>
+      </List.Container>
+    )
+
+    const { rerender } = render(renderList(false))
+    const inputs = Array.from(document.querySelectorAll('input'))
+    expect(inputs).toHaveLength(10)
+    inputs.forEach((input) => {
+      fireEvent.change(input, { target: { value: input.ariaLabel } })
+    })
+
+    rerender(renderList(true))
+    rerender(renderList(false))
+
+    const after = Array.from(document.querySelectorAll('input'))
+    after.forEach((input, index) => {
+      expect(input).toBe(inputs[index])
+      expect(input).toHaveValue(input.ariaLabel)
+    })
   })
 
   describe('Accessibility', () => {

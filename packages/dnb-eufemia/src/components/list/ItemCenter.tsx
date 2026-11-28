@@ -59,15 +59,17 @@ function ItemCenter({
     </FlexItem>
   )
 
-  if (appliedSkeleton) {
-    return (
-      <Context value={{ ...context, skeleton: appliedSkeleton }}>
-        {content}
-      </Context>
-    )
-  }
-
-  return content
+  return (
+    <Context
+      value={
+        appliedSkeleton
+          ? { ...context, skeleton: appliedSkeleton }
+          : context
+      }
+    >
+      {content}
+    </Context>
+  )
 }
 
 withComponentMarkers(ItemCenter, {
