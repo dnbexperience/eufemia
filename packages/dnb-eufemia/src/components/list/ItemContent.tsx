@@ -1,6 +1,10 @@
 import { useContext, useMemo } from 'react'
 import { clsx } from 'clsx'
-import type { ListContextValue, ListVariant } from './ListContext'
+import type {
+  ListContextValue,
+  ListSize,
+  ListVariant,
+} from './ListContext'
 import { ListContext } from './ListContext'
 import type { FlexContainerAllProps as FlexProps } from '../flex/Container'
 import FlexContainer from '../flex/Container'
@@ -14,6 +18,10 @@ import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 export type ItemContentProps = {
   id?: string
   variant?: ListVariant
+  /**
+   * Use `small` for compact rows with less vertical padding and smaller corners. Text size stays unchanged, and rows grow to fit their content. Nested containers default to the regular size. Individual items can override their container size.
+   */
+  size?: ListSize
   selected?: boolean
   pending?: boolean
   disabled?: boolean
@@ -30,6 +38,7 @@ function ItemContent(props: ItemContentProps) {
     className,
     children,
     variant,
+    size,
     selected,
     pending,
     disabled,
@@ -38,6 +47,8 @@ function ItemContent(props: ItemContentProps) {
     ...rest
   } = props
   const listContext = useContext(ListContext)
+  const inheritedSize = listContext?.size
+  const appliedSize = size ?? inheritedSize
   const inheritedVariant = listContext?.variant
   const inheritedSkeleton = listContext?.skeleton
   const inheritedDisabled = listContext?.disabled
@@ -66,6 +77,7 @@ function ItemContent(props: ItemContentProps) {
         'dnb-list__item',
         'dnb-t__size--basis',
         appliedVariant && `dnb-list--variant-${appliedVariant}`,
+        appliedSize && `dnb-list--size-${appliedSize}`,
         selected !== undefined && 'dnb-list__item--selection',
         selected && 'dnb-list__item--selected',
         pending && 'dnb-list__item--pending',
