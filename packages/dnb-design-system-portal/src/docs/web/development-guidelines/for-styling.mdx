@@ -92,7 +92,7 @@ Use the shared `utilities.hover()` mixin, as Button does. It shows hover styles 
 
 - Keep pressed (`:active`) styles outside the hover mixin, so touch users still get feedback when they tap.
 - Keep focus styles outside it too, so keyboard users see focus on every device.
-- Do not hide focus styles on hovered elements, for example with `:not(:hover)`. Keyboard users can leave the mouse over the element they focus, and moving the mouse must not hide the focus.
+- Do not hide focus styles on hovered elements, for example with `:not(:hover)`. Keyboard users can leave the mouse over the element they focus, and moving the mouse must not hide the focus. The mixin raises the specificity of the hover rule, so put the focus rule after it and write it with `utilities.focusVisible()`, which has the same specificity. A plain `&:focus-visible` rule loses to the hover style.
 - Add `:not(:active)` inside the hover mixin when needed to keep hover styles from hiding the pressed style.
 
 ```scss
