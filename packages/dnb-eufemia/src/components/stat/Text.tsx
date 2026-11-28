@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import type { ElementType, HTMLProps, ReactNode } from 'react'
 import { clsx } from 'clsx'
 import { useSpacing } from '../space/SpacingUtils'
@@ -15,7 +16,7 @@ import type { SkeletonShow } from '../skeleton/Skeleton'
 import useStatSkeleton from './useStatSkeleton'
 import type { SkeletonMethods } from '../skeleton/SkeletonHelper'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
-import Provider from '../../shared/Provider'
+import Context from '../../shared/Context'
 
 type TextOwnProps = {
   /** @internal Not documented – used by internal sub-components only. */
@@ -56,8 +57,14 @@ function TextInternal(props: TextInternalProps) {
     ...rest
   } = props
 
-  const { hasSkeleton, skeletonClass, applySkeletonAttributes } =
+  const { hasSkeleton, context, skeletonClass, applySkeletonAttributes } =
     useStatSkeleton(skeleton, skeletonMethod)
+
+  // Pass the skeleton state on to the controls inside
+  const skeletonContext = useMemo(
+    () => ({ ...context, skeleton: hasSkeleton }),
+    [context, hasSkeleton]
+  )
 
   const resolvedSignTone = resolveSignTone(colorizeBySign, children)
   const textValue = convertJsxToString(children)
@@ -92,7 +99,7 @@ function TextInternal(props: TextInternalProps) {
   applySkeletonAttributes(attributes)
 
   return (
-    <Provider skeleton={hasSkeleton}>
+    <Context value={skeletonContext}>
       <Element {...attributes}>
         {srLabel ? (
           <>
@@ -104,7 +111,7 @@ function TextInternal(props: TextInternalProps) {
           children
         )}
       </Element>
-    </Provider>
+    </Context>
   )
 }
 
