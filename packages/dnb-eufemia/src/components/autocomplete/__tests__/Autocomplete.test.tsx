@@ -6703,4 +6703,30 @@ describe('Autocomplete skeleton', () => {
       'dnb-skeleton'
     )
   })
+
+  it('lets skeleton={false} override a skeleton Provider in the submit button', () => {
+    render(
+      <Provider skeleton>
+        <Autocomplete skeleton={false} data={['A']} showSubmitButton />
+      </Provider>
+    )
+
+    const button = document.querySelector(
+      '.dnb-input__submit-button__button'
+    )
+    expect(document.querySelector('.dnb-skeleton')).toBeNull()
+    expect(button).not.toBeDisabled()
+  })
+
+  it('inherits the skeleton from the Provider in the submit button', () => {
+    render(
+      <Provider skeleton>
+        <Autocomplete data={['A']} showSubmitButton />
+      </Provider>
+    )
+
+    expect(
+      document.querySelector('.dnb-input__submit-button__button')
+    ).toHaveClass('dnb-skeleton')
+  })
 })
