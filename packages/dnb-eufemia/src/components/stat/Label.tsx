@@ -1,4 +1,4 @@
-import { useContext } from 'react'
+import { useContext, useMemo } from 'react'
 import type { ElementType, HTMLProps } from 'react'
 import { clsx } from 'clsx'
 import { useSpacing } from '../space/SpacingUtils'
@@ -12,7 +12,7 @@ import { validateDOMAttributes, warn } from '../../shared/component-helper'
 import type { SkeletonShow } from '../skeleton/Skeleton'
 import StatRootContext from './StatRootContext'
 import useStatSkeleton from './useStatSkeleton'
-import Provider from '../../shared/Provider'
+import Context from '../../shared/Context'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 type LabelOwnProps = {
@@ -49,8 +49,14 @@ function Label(props: LabelProps) {
 
   const Element = elementProp ?? (inRoot ? 'dt' : 'span')
 
-  const { hasSkeleton, skeletonClass, applySkeletonAttributes } =
+  const { hasSkeleton, context, skeletonClass, applySkeletonAttributes } =
     useStatSkeleton(skeleton)
+
+  // Pass the skeleton state on to the content inside
+  const skeletonContext = useMemo(
+    () => ({ ...context, skeleton: hasSkeleton }),
+    [context, hasSkeleton]
+  )
 
   // Only override the root skeleton context if this Label has an
   // explicit skeleton prop — otherwise, let the root value propagate.
@@ -87,9 +93,9 @@ function Label(props: LabelProps) {
 
   return (
     <StatRootContext value={{ inRoot, skeleton: childSkeleton }}>
-      <Provider skeleton={hasSkeleton}>
+      <Context value={skeletonContext}>
         <Element {...attributes}>{children}</Element>
-      </Provider>
+      </Context>
     </StatRootContext>
   )
 }
