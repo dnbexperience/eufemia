@@ -237,6 +237,36 @@ describe('Pagination bar', () => {
     ).toHaveTextContent('Page 4')
   })
 
+  it('keeps the selected page content when a late page arrives in the same update', () => {
+    const requests: Record<number, () => void> = {}
+    const { getByRole } = render(
+      <Pagination pageCount={5}>
+        {({ pageNumber, setContent }) => {
+          requests[pageNumber] = () =>
+            setContent(pageNumber, <p>Page {pageNumber}</p>)
+        }}
+      </Pagination>
+    )
+    const pageButton = (page: number) =>
+      getByRole('button', {
+        name: nb.buttonTitle.replace('%s', String(page)),
+      })
+
+    fireEvent.click(pageButton(4))
+    fireEvent.click(pageButton(2))
+    act(() => {
+      requests[2]()
+      requests[4]()
+    })
+
+    expect(
+      document.querySelector('.dnb-pagination__content')
+    ).toHaveTextContent('Page 2')
+    expect(
+      document.querySelector('[aria-current="page"]')
+    ).toHaveTextContent('2')
+  })
+
   it('updates the controlled page without a known count', () => {
     const renderPage = vi.fn(({ pageNumber }) => <p>Page {pageNumber}</p>)
     const { rerender } = render(

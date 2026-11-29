@@ -252,6 +252,9 @@ const PaginationProviderComponent = (props: any) => {
         }
 
         const updatedItems = [...(newItems || itemsRef.current)]
+
+        // Another response can arrive before the next render.
+        itemsRef.current = updatedItems
         setItemsState(updatedItems)
         if (selectPage) {
           setCurrentPageInternal(pageNumber)
