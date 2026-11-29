@@ -66,6 +66,8 @@ Use [Badge](/web/components/badge) in `List.Cell.End` to show status or counts.
 
 Compose the title and supporting content inside `List.Cell.Title` with [Flex.Horizontal](/web/layout-and-typography/layout/flex). The badge and amount can then wrap below the title when the card runs out of space, even on a wide screen. The nested Flex keeps the badge and amount together while allowing them to wrap on very narrow screens. No custom CSS is needed.
 
+The badges contain static text. Use `role="none"` to include that text in each action's accessible name.
+
 <Examples.ResponsiveTaskCards />
 
 ### Footer with buttons

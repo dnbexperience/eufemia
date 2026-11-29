@@ -875,7 +875,7 @@ export const ResponsiveTaskCards = () => {
   return (
     <ComponentBox background="plain">
       <Grid.Container rowGap="small" columnGap="small">
-        <Grid.Item span={{ small: 'full', medium: [1, 6], large: [1, 6] }}>
+        <Grid.Item span={{ small: 'full', medium: [1, 3], large: [1, 6] }}>
           <List.Container aria-label="Payments">
             <List.Item.Action onClick={() => console.log('Open payments')}>
               <List.Cell.Start>
@@ -898,7 +898,11 @@ export const ResponsiveTaskCards = () => {
                     rowGap="x-small"
                     align="center"
                   >
-                    <Badge content="Due today" status="warning" />
+                    <Badge
+                      content="Due today"
+                      status="warning"
+                      role="none"
+                    />
                     <Span weight="medium">
                       <NumberFormat.Currency value={12345} />
                     </Span>
@@ -909,7 +913,7 @@ export const ResponsiveTaskCards = () => {
           </List.Container>
         </Grid.Item>
         <Grid.Item
-          span={{ small: 'full', medium: [7, 12], large: [7, 12] }}
+          span={{ small: 'full', medium: [4, 6], large: [7, 12] }}
         >
           <List.Container aria-label="Agreements">
             <List.Item.Action
@@ -929,7 +933,7 @@ export const ResponsiveTaskCards = () => {
                   justify="space-between"
                 >
                   <Span>Agreements awaiting signature</Span>
-                  <Badge content="1 unread" status="neutral" />
+                  <Badge content="1 unread" status="neutral" role="none" />
                 </Flex.Horizontal>
               </List.Cell.Title>
             </List.Item.Action>
