@@ -70,7 +70,7 @@ export type ToggleButtonGroupProps = Omit<
     leftComponent?: ReactNode
     disabled?: boolean
     /**
-     * If set to `true`, an overlaying skeleton with animation will be shown.
+     * If set to `true`, an overlaying skeleton with animation will be shown. Set it to `false` to show the group inside a skeleton Provider.
      */
     skeleton?: SkeletonShow
     id?: string

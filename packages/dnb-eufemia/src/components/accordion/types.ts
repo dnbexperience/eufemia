@@ -132,7 +132,7 @@ export type AccordionProps = Omit<
      */
     disabled?: boolean
     /**
-     * If set to `true`, an overlaying skeleton with animation will be shown.
+     * If set to `true`, an overlaying skeleton with animation will be shown. Set it to `false` to show the accordion inside a skeleton Provider.
      */
     skeleton?: SkeletonShow
     /**
