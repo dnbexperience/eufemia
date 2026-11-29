@@ -173,7 +173,13 @@ const PaginationBar = (localProps: PaginationBarAllProps) => {
       event.preventDefault()
     }
 
-    setPage(props.currentPageInternal - 1)
+    const pageNumber = props.currentPageInternal - 1
+    setPage(pageNumber)
+
+    // The button becomes disabled, so keep the focus on the page
+    if (pageNumber === 1) {
+      focusPage()
+    }
   }
   const setNextPage = (event = null) => {
     if (isModifiedClickEvent(event)) {
@@ -184,7 +190,13 @@ const PaginationBar = (localProps: PaginationBarAllProps) => {
       event.preventDefault()
     }
 
-    setPage(props.currentPageInternal + 1)
+    const pageNumber = props.currentPageInternal + 1
+    setPage(pageNumber)
+
+    // The button becomes disabled, so keep the focus on the page
+    if (pageNumber === props.pageCountInternal) {
+      focusPage()
+    }
   }
 
   const clickHandler = ({ pageNumber, event }) => {

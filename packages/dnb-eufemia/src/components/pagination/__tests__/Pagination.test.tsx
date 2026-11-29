@@ -279,6 +279,38 @@ describe('Pagination bar', () => {
     expect(onChange).toHaveBeenCalledTimes(2)
     expect(onChange.mock.calls[1][0].pageNumber).toBe(17)
   })
+
+  it('moves focus to the content when the next or previous button becomes disabled', async () => {
+    render(
+      <Pagination pageCount={3} startupPage={2}>
+        {({ pageNumber }) => <div>Page {pageNumber}</div>}
+      </Pagination>
+    )
+
+    const [prevButton, nextButton] = Array.from(
+      document.querySelectorAll('.dnb-pagination__bar__skip .dnb-button')
+    ) as HTMLButtonElement[]
+    const content = document.querySelector('.dnb-pagination__content')
+
+    nextButton.focus()
+    fireEvent.click(nextButton)
+
+    await waitFor(() => {
+      expect(nextButton).toBeDisabled()
+      expect(document.activeElement).toBe(content)
+    })
+
+    prevButton.focus()
+    fireEvent.click(prevButton)
+    expect(document.activeElement).toBe(prevButton)
+
+    fireEvent.click(prevButton)
+
+    await waitFor(() => {
+      expect(prevButton).toBeDisabled()
+      expect(document.activeElement).toBe(content)
+    })
+  })
 })
 
 describe('Infinity scroller', () => {
