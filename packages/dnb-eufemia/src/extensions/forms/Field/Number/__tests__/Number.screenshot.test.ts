@@ -45,7 +45,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
           selector:
             '[data-visual-test="number-input-step-controls"] .dnb-forms-field-number',
           simulateSelector:
-            '[data-visual-test="number-input-step-controls"] .dnb-input',
+            '[data-visual-test="number-input-step-controls"] .dnb-input__input',
           simulate: 'focusclick',
         })
       })
