@@ -133,9 +133,6 @@ function Checkbox(localProps: CheckboxProps) {
       localProps,
       checkboxDefaultProps,
       context.Checkbox,
-      {
-        skeleton: context?.Checkbox,
-      },
       pickFormElementProps(context?.formElement)
     )
   }, [context.Checkbox, context?.formElement, localProps])

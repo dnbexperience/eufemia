@@ -481,6 +481,45 @@ describe('Checkbox component', () => {
     })
   })
 
+  it('should not show a skeleton when the Provider only sets other Checkbox props', () => {
+    render(
+      <Provider Checkbox={{ size: 'large' }}>
+        <Checkbox label="Label" />
+      </Provider>
+    )
+
+    const element = document.querySelector('.dnb-checkbox')
+    expect(element).toHaveClass('dnb-checkbox--large')
+    expect(element).not.toHaveClass('dnb-skeleton')
+    expect(document.querySelector('input')).not.toBeDisabled()
+  })
+
+  it('should show a skeleton from the Provider skeleton property', () => {
+    render(
+      <Provider skeleton>
+        <Checkbox label="Label" />
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-checkbox')).toHaveClass(
+      'dnb-skeleton'
+    )
+    expect(document.querySelector('input')).toBeDisabled()
+  })
+
+  it('should show a skeleton from the Provider Checkbox skeleton property', () => {
+    render(
+      <Provider Checkbox={{ skeleton: true }}>
+        <Checkbox label="Label" />
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-checkbox')).toHaveClass(
+      'dnb-skeleton'
+    )
+    expect(document.querySelector('input')).toBeDisabled()
+  })
+
   it('should validate with ARIA rules', async () => {
     const Comp = render(<Checkbox {...props} />)
     expect(await axeComponent(Comp)).toHaveNoViolations()
