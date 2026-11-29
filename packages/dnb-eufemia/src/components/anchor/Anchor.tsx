@@ -226,6 +226,11 @@ export function AnchorComponent(localProps: AnchorAllProps) {
       event.preventDefault()
       event.stopPropagation()
     }
+
+    // A custom element keeps its href, so a middle-click would open it in a new tab
+    attributes.onAuxClick = (event) => {
+      event.preventDefault()
+    }
   }
 
   return (

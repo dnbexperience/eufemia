@@ -887,7 +887,16 @@ describe('Anchor element', () => {
 
       fireEvent.click(anchor)
       expect(navigate).not.toHaveBeenCalled()
+
+      const middleClick = new MouseEvent('auxclick', {
+        bubbles: true,
+        cancelable: true,
+        button: 1,
+      })
+      anchor.dispatchEvent(middleClick)
+      expect(middleClick.defaultPrevented).toBe(true)
     })
+
     it('should not show launch icon when disabled', () => {
       render(
         <Anchor href="/url" target="_blank" disabled>
