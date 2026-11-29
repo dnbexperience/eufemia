@@ -298,6 +298,44 @@ describe('Slider component', () => {
       expect(onChange).toHaveBeenCalledTimes(3)
     })
 
+    it('should keep a selection that moved away from its starting value within a new max', () => {
+      const onChange = vi.fn()
+      const props = { min: 0, step: 10, value: 0, onChange }
+      const { rerender } = render(<Slider {...props} max={30} />)
+      const add = document.querySelector('.dnb-slider__button--add')
+
+      fireEvent.click(add)
+      fireEvent.click(add)
+      fireEvent.click(add)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '30')
+
+      rerender(<Slider {...props} max={25} />)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '25')
+      expect(getRangeElement(0)).toHaveValue('25')
+      expect(onChange).toHaveBeenCalledTimes(3)
+    })
+
+    it('should keep moved thumbs within a new max', () => {
+      const props = { min: 0, step: 10, value: [0, 20] }
+      const { rerender } = render(<Slider {...props} max={30} />)
+
+      fireEvent.change(getRangeElement(1), { target: { value: '30' } })
+      expect(getRangeElement(1)).toHaveAttribute('aria-valuenow', '30')
+
+      rerender(<Slider {...props} max={25} />)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '0')
+      expect(getRangeElement(1)).toHaveAttribute('aria-valuenow', '25')
+      expect(getRangeElement(1)).toHaveValue('25')
+    })
+
+    it('should leave a value the app keeps in sync to the app when max is lowered', () => {
+      const { rerender } = render(
+        <Slider min={0} step={10} max={30} value={30} />
+      )
+      rerender(<Slider min={0} step={10} max={20} value={30} />)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '30')
+    })
+
     it('should respect min value', () => {
       const onChange = vi.fn()
 

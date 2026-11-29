@@ -205,16 +205,28 @@ export function SliderProvider(localProps: SliderAllProps) {
       if (hasChanged) {
         updateValue(_value)
         updateExternValue(_value)
+      } else {
+        const isMovedAboveMax = (val: number, i: number) =>
+          val > max && val !== (_value as Array<number>)[i]
+
+        // Thumbs moved away from the given value should stay within a new max.
+        if ((value as Array<number>).some(isMovedAboveMax)) {
+          updateValue(
+            (value as Array<number>).map((val, i) =>
+              isMovedAboveMax(val, i) ? max : val
+            )
+          )
+        }
       }
     } else if (
       _value !== externValue ||
-      (allProps.value === undefined &&
-        typeof value === 'number' &&
-        value > max)
+      (typeof value === 'number' &&
+        value > max &&
+        (allProps.value === undefined || value !== _value))
     ) {
-      // A new min or max should not discard an uncontrolled selection that still fits.
+      // A new min or max should not discard a selection the app does not own that still fits.
       const nextValue =
-        allProps.value === undefined &&
+        (allProps.value === undefined || _value === externValue) &&
         typeof value === 'number' &&
         value !== externValue
           ? roundValue(Math.min(max, Math.max(min, value)), {
