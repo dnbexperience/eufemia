@@ -22,7 +22,7 @@ export default defineConfig({
             }
 
             if (
-              /[/\\]core-js-pure[/\\]modules[/\\]web\.structured-clone\.js$/.test(
+              /[/\\]node_modules[/\\]@ungap[/\\]structured-clone[/\\]/.test(
                 id
               )
             ) {

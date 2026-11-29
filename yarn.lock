@@ -2858,7 +2858,6 @@ __metadata:
     "@types/json-schema": "npm:7.0.15"
     "@typescript-eslint/eslint-plugin": "npm:8.72.1"
     "@typescript-eslint/parser": "npm:8.72.1"
-    "@ungap/structured-clone": "npm:1.4.0"
     "@vitest/browser": "npm:4.1.12"
     "@vitest/browser-playwright": "npm:4.1.12"
     "@vitest/eslint-plugin": "npm:1.6.28"
@@ -6183,7 +6182,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ungap/structured-clone@npm:1.4.0, @ungap/structured-clone@npm:^1.0.0":
+"@ungap/structured-clone@npm:^1.0.0":
   version: 1.4.0
   resolution: "@ungap/structured-clone@npm:1.4.0"
   checksum: 10/dee21ff372783fa1d4defba14ffdaf5133a27804032261a61293fa75331d1e6c8d137d95e00f5f19a53e580d689f9c8608542f9fc854cd0706bd395a0b55f5b1
