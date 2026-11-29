@@ -13,6 +13,7 @@ import type { SkeletonShow } from '../skeleton/Skeleton'
 import StatRootContext from './StatRootContext'
 import useStatSkeleton from './useStatSkeleton'
 import Context from '../../shared/Context'
+import SharedStateScope from '../../shared/helpers/SharedStateScope'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 type LabelOwnProps = {
@@ -94,7 +95,9 @@ function Label(props: LabelProps) {
   return (
     <StatRootContext value={{ inRoot, skeleton: childSkeleton }}>
       <Context value={skeletonContext}>
-        <Element {...attributes}>{children}</Element>
+        <SharedStateScope>
+          <Element {...attributes}>{children}</Element>
+        </SharedStateScope>
       </Context>
     </StatRootContext>
   )

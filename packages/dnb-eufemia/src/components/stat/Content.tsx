@@ -8,6 +8,7 @@ import type { SkeletonShow } from '../skeleton/Skeleton'
 import StatRootContext from './StatRootContext'
 import useStatSkeleton from './useStatSkeleton'
 import Context from '../../shared/Context'
+import SharedStateScope from '../../shared/helpers/SharedStateScope'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 type ContentOwnProps = {
@@ -71,7 +72,9 @@ function Content(props: ContentProps) {
   return (
     <StatRootContext value={{ inRoot, skeleton: hasSkeleton }}>
       <Context value={skeletonContext}>
-        <Element {...attributes}>{children}</Element>
+        <SharedStateScope>
+          <Element {...attributes}>{children}</Element>
+        </SharedStateScope>
       </Context>
     </StatRootContext>
   )

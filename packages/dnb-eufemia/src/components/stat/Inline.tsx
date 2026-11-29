@@ -8,6 +8,7 @@ import { warn } from '../../shared/component-helper'
 import StatRootContext from './StatRootContext'
 import useStatSkeleton from './useStatSkeleton'
 import Context from '../../shared/Context'
+import SharedStateScope from '../../shared/helpers/SharedStateScope'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 export type InlineProps = Omit<FlexHorizontalProps, 'layoutEngine'> & {
@@ -52,21 +53,23 @@ function Inline({
   return (
     <StatRootContext value={{ inRoot, skeleton: hasSkeleton }}>
       <Context value={skeletonContext}>
-        <Flex.Horizontal
-          {...rest}
-          {...attributes}
-          layoutEngine={layoutEngine}
-          gap={gap}
-          align={align}
-          className={clsx(
-            'dnb-stat',
-            'dnb-stat__inline',
-            skeletonClass,
-            className
-          )}
-        >
-          {children}
-        </Flex.Horizontal>
+        <SharedStateScope>
+          <Flex.Horizontal
+            {...rest}
+            {...attributes}
+            layoutEngine={layoutEngine}
+            gap={gap}
+            align={align}
+            className={clsx(
+              'dnb-stat',
+              'dnb-stat__inline',
+              skeletonClass,
+              className
+            )}
+          >
+            {children}
+          </Flex.Horizontal>
+        </SharedStateScope>
       </Context>
     </StatRootContext>
   )
