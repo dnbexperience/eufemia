@@ -1385,6 +1385,20 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
 
     const total = stateRef.current.data && stateRef.current.data.length - 1
 
+    // Moving with the keyboard ends the search, so a following space selects
+    if (
+      [
+        'ArrowUp',
+        'ArrowDown',
+        'PageUp',
+        'PageDown',
+        'Home',
+        'End',
+      ].includes(key)
+    ) {
+      typeaheadRef.current.query = ''
+    }
+
     switch (key) {
       case 'ArrowUp':
         {

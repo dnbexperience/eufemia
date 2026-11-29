@@ -2681,6 +2681,28 @@ describe('Dropdown key handling', () => {
       ).toBe('Den sentralafrikanske republikk')
     })
 
+    it('should select with space after moving with the arrow keys during a search', () => {
+      vi.useFakeTimers()
+      const onChange = vi.fn()
+      render(
+        <Dropdown
+          data={['New Caledonia', 'New Zealand', 'Niger']}
+          onChange={onChange}
+          noAnimation
+        />
+      )
+
+      keydown('ArrowDown')
+      keydown('n')
+      keydown('ArrowDown')
+      keydown(' ')
+
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(
+        document.querySelector('.dnb-dropdown__text__inner').textContent
+      ).toBe('New Zealand')
+    })
+
     it('should keep the focused item when no item matches', () => {
       render(<Dropdown data={countries} noAnimation />)
 
