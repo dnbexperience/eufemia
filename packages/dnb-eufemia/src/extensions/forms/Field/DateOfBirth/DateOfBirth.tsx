@@ -168,6 +168,7 @@ function DateOfBirth(props: FieldDateOfBirthProps) {
   )
 
   const {
+    id,
     fieldBlockProps: sharedFieldBlockProps,
     emptyValue,
     label: labelProp,
@@ -365,6 +366,8 @@ function DateOfBirth(props: FieldDateOfBirthProps) {
 
   const compositionFieldProps: CompositionFieldProps = {
     ...sharedFieldBlockProps,
+    // The inputs point to the status messages by this id
+    id,
     className: 'dnb-forms-field-date-of-birth',
     error,
     // FieldBlock replaces {itemNo} and adds the labelSuffix
