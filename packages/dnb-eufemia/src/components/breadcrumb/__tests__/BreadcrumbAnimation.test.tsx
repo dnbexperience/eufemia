@@ -116,21 +116,24 @@ describe('Breadcrumb animation', () => {
     )
   })
 
-  it.each([
-    { animate: false },
-    { noAnimation: true },
-    { animate: true, noAnimation: true },
-  ])('removes items immediately with %j', (props) => {
+  it('removes items immediately with noAnimation', () => {
     const { rerender } = render(
-      <Breadcrumb {...props} variant="multiple" data={pages('Accounts')} />
+      <Breadcrumb
+        noAnimation
+        variant="multiple"
+        data={pages('Accounts')}
+      />
     )
-    rerender(<Breadcrumb {...props} variant="multiple" data={pages()} />)
+    rerender(<Breadcrumb noAnimation variant="multiple" data={pages()} />)
     expect(document.querySelectorAll('li')).toHaveLength(1)
+    expect(
+      document.querySelector('.dnb-breadcrumb__item--animated')
+    ).toBeNull()
   })
 
   it('allows disabling animation through context', () => {
     const breadcrumb = (page?: string) => (
-      <Provider Breadcrumb={{ animate: false }}>
+      <Provider Breadcrumb={{ noAnimation: true }}>
         <Breadcrumb variant="multiple" data={pages(page)} />
       </Provider>
     )
