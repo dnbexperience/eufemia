@@ -539,6 +539,17 @@
       // its forced focus outline color.
       &--selected &__inner {
         forced-color-adjust: none;
+
+        // The option color is not forced on content with its own color,
+        // so let it follow the option color, as forced colors would.
+        :not(.dnb-badge) {
+          color: inherit !important;
+        }
+
+        // Let the Badge keep its own forced colors
+        .dnb-badge {
+          forced-color-adjust: auto;
+        }
       }
     }
 
