@@ -149,16 +149,32 @@ const SkipContent = (localProps: SkipContentAllProps) => {
     [setFocus]
   )
 
+  const focusButton = useCallback(() => {
+    ref.current?.querySelector<HTMLElement>('.dnb-button')?.focus()
+  }, [])
+
   const handleKeyUp = useCallback(
     (e: KeyboardEvent) => {
       if (e.key === 'Tab') {
         setFocus()
-        requestAnimationFrame(() => {
-          ref.current?.querySelector<HTMLElement>('.dnb-button')?.focus()
-        })
+        requestAnimationFrame(focusButton)
       }
     },
-    [setFocus]
+    [setFocus, focusButton]
+  )
+
+  // The button can still be hidden in the first frame, for example with reduced motion
+  const handleAnimationEnd = useCallback(
+    (state: string) => {
+      if (
+        state === 'opened' &&
+        document.activeElement?.parentElement === ref.current &&
+        document.activeElement.classList.contains('dnb-sr-only')
+      ) {
+        focusButton()
+      }
+    },
+    [focusButton]
   )
 
   return (
@@ -178,7 +194,11 @@ const SkipContent = (localProps: SkipContentAllProps) => {
         >
           {text || children}
         </button>
-        <HeightAnimation open={visible} aria-live="polite">
+        <HeightAnimation
+          open={visible}
+          onAnimationEnd={handleAnimationEnd}
+          aria-live="polite"
+        >
           <Button
             ref={combinedButtonRef}
             wrap
