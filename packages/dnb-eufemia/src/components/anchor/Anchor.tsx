@@ -77,7 +77,7 @@ export type AnchorProps = {
    */
   noLaunchIcon?: boolean
   /**
-   * Disables the Anchor (no navigation, no hover). Keep a short reason nearby (e.g. using the `tooltip` property).
+   * Disables the Anchor (no navigation, no hover). A custom `element`, such as a router `Link`, keeps its `href` or `to`, so the browser menu can still open it in a new tab. Keep a short reason nearby (e.g. using the `tooltip` property).
    */
   disabled?: boolean
 }
