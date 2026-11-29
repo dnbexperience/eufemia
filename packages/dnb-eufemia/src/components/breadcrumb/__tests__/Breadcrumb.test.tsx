@@ -176,9 +176,9 @@ describe('Breadcrumb', () => {
     )
 
     const lastElem = screen.getByText('Last Item')
-    expect(
-      lastElem.parentElement.parentElement.getAttribute('aria-current')
-    ).toBe('page')
+    expect(lastElem.closest('li').getAttribute('aria-current')).toBe(
+      'page'
+    )
   })
 
   it('current item will have aria-current="page', () => {
@@ -194,9 +194,9 @@ describe('Breadcrumb', () => {
 
     const currentItem = screen.getByText('Current Item')
 
-    expect(
-      currentItem.parentElement.parentElement.getAttribute('aria-current')
-    ).toBe('page')
+    expect(currentItem.closest('li').getAttribute('aria-current')).toBe(
+      'page'
+    )
   })
 
   it('variant collapse opens the collapsed content on click', () => {

@@ -126,7 +126,7 @@ export type BreadcrumbProps = {
   noAnimation?: boolean
 
   /**
-   * Animates item changes and navigation icons. Keep Breadcrumb mounted in a shared layout. Respects reduced motion and `noAnimation`. Defaults to `false`.
+   * Animates item changes and navigation icons. Keep Breadcrumb mounted in a shared layout. Respects reduced motion and `noAnimation`. Defaults to `true`.
    */
   animate?: boolean
   /**
@@ -153,6 +153,7 @@ const breadcrumbDefaultProps: Partial<BreadcrumbAllProps> = {
   skeleton: false,
   collapsed: true,
   spacing: false,
+  animate: true,
   openOnFind: false,
 }
 

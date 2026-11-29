@@ -29,11 +29,7 @@ export const BreadcrumbAnimated = () => (
 
         return (
           <Flex.Stack>
-            <Breadcrumb
-              animate
-              variant="multiple"
-              navText="Animated example"
-            >
+            <Breadcrumb variant="multiple" navText="Animated example">
               <Breadcrumb.Item
                 key="overview"
                 text="Overview"

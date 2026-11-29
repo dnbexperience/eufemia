@@ -26,7 +26,6 @@ export default function AnimationDemo() {
   return (
     <main style={{ padding: '2rem' }}>
       <Breadcrumb
-        animate
         variant="multiple"
         bottom="medium"
         navText="Example path"
