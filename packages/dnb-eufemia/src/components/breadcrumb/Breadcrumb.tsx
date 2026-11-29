@@ -122,14 +122,10 @@ export type BreadcrumbProps = {
   spacing?: SpaceTypeAll | SpaceTypeMedia
 
   /**
-   * Disables height and item animations. Defaults to `false`.
+   * Disables height, item, and navigation icon animations. Defaults to `false`.
    */
   noAnimation?: boolean
 
-  /**
-   * Animates item changes and navigation icons. Keep Breadcrumb mounted in a shared layout. Respects reduced motion and `noAnimation`. Defaults to `true`.
-   */
-  animate?: boolean
   /**
    * Keeps collapsed breadcrumb items findable by the browser's find-in-page feature. Matching content expands the breadcrumb. Defaults to `false`.
    */
@@ -153,7 +149,6 @@ export type BreadcrumbAllProps = BreadcrumbProps &
 const breadcrumbDefaultProps: Partial<BreadcrumbAllProps> = {
   collapsed: true,
   spacing: false,
-  animate: true,
   openOnFind: false,
 }
 
@@ -183,7 +178,6 @@ const Breadcrumb = (localProps: BreadcrumbAllProps) => {
     collapsed: overrideCollapsed,
     spacing,
     noAnimation,
-    animate,
     openOnFind,
     data,
     href,
@@ -309,7 +303,7 @@ const Breadcrumb = (localProps: BreadcrumbAllProps) => {
                 items={items}
                 collapsed={false}
                 noAnimation={noAnimation}
-                animate={animate}
+                animate
               />
             </>
           )}
