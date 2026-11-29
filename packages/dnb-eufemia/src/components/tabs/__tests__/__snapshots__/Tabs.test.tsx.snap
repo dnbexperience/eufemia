@@ -380,6 +380,12 @@ html:where(:not([data-whatintent=mouse])) .dnb-tabs__button:focus-visible::befor
   background-color: var(--tab-title-border--selected);
   transform: translateX(var(--tabs-selection-x, 0));
 }
+@media (forced-colors: active) {
+  .dnb-tabs__selection {
+    box-sizing: border-box;
+    border-bottom: 2px solid Highlight;
+  }
+}
 .dnb-tabs__selection--visible {
   opacity: 1;
 }
@@ -858,6 +864,12 @@ html:where(:not([data-whatintent=mouse])) .dnb-tabs__button:focus-visible::befor
   border-radius: var(--token-radius-sm);
   background-color: var(--tab-title-border--selected);
   transform: translateX(var(--tabs-selection-x, 0));
+}
+@media (forced-colors: active) {
+  .dnb-tabs__selection {
+    box-sizing: border-box;
+    border-bottom: 2px solid Highlight;
+  }
 }
 .dnb-tabs__selection--visible {
   opacity: 1;

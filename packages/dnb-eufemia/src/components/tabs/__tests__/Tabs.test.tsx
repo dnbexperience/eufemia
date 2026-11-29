@@ -1791,6 +1791,14 @@ describe('Tabs scss', () => {
     const css = loadScss(require.resolve('../style/dnb-tabs.scss'))
     expect(css).toMatchSnapshot()
   })
+
+  it('shows the selected tab in forced colors mode', () => {
+    const css = loadScss(require.resolve('../style/dnb-tabs.scss'))
+
+    expect(css).toMatch(
+      /@media \(forced-colors: active\) \{\s*\.dnb-tabs__selection \{\s*box-sizing: border-box;\s*border-bottom: 2px solid Highlight;/
+    )
+  })
 })
 
 describe('Tabs ARIA', () => {

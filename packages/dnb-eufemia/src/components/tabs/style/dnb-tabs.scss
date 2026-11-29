@@ -431,6 +431,13 @@
     background-color: var(--tab-title-border--selected);
     transform: translateX(var(--tabs-selection-x, 0));
 
+    // Forced colors mode removes background colors, which hides the
+    // underline that marks the selected tab. A border keeps it, also on hover.
+    @media (forced-colors: active) {
+      box-sizing: border-box;
+      border-bottom: 2px solid Highlight;
+    }
+
     &--visible {
       opacity: 1;
     }
