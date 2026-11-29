@@ -112,7 +112,7 @@ export const AccordionProperties: PropertiesTableProps = {
     status: 'optional',
   },
   skeleton: {
-    doc: 'If set to `true`, an overlaying skeleton with animation will be shown.',
+    doc: 'If set to `true`, an overlaying skeleton with animation will be shown. Set it to `false` to show the accordion inside a skeleton Provider.',
     type: 'boolean',
     status: 'optional',
   },

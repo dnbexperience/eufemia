@@ -142,7 +142,7 @@ export const RadioGroupProperties: PropertiesTableProps = {
     status: 'optional',
   },
   skeleton: {
-    doc: 'If set to `true`, an overlaying skeleton with animation will be shown.',
+    doc: 'If set to `true`, an overlaying skeleton with animation will be shown. Set it to `false` to show the group inside a skeleton Provider.',
     type: 'boolean',
     status: 'optional',
   },
