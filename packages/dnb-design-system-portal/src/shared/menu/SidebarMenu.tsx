@@ -47,12 +47,38 @@ export default function SidebarLayout({
 }: SidebarLayoutProps) {
   const { close: closeMenu } = SidebarMenu.useResponsive()
   const [hasScrolled, setHasScrolled] = useState(false)
-  const updateHasScrolled = useCallback(
+  const [scrollView, setScrollView] = useState<HTMLDivElement | null>(null)
+  const updateScrollView = useCallback(
     (element: HTMLDivElement | null) => {
+      setScrollView(element)
       setHasScrolled((element?.scrollTop ?? 0) > 0)
     },
     []
   )
+
+  useEffect(() => {
+    if (!scrollView) {
+      return undefined
+    }
+
+    const update = () => {
+      scrollView.style.overscrollBehaviorY =
+        scrollView.scrollHeight > scrollView.clientHeight
+          ? 'contain'
+          : 'auto'
+    }
+    update()
+
+    const observer = new ResizeObserver(update)
+    observer.observe(scrollView)
+    if (scrollView.firstElementChild) {
+      observer.observe(scrollView.firstElementChild)
+    }
+    return () => {
+      observer.disconnect()
+      scrollView.style.removeProperty('overscroll-behavior-y')
+    }
+  }, [scrollView])
 
   useEffect(() => {
     setPageFocusElement(
@@ -147,9 +173,9 @@ export default function SidebarLayout({
         resizeHandleProps={{ minWidth: 240, maxWidth: 560 }}
         onWidthChange={onWidthChange}
         scrollViewProps={{
-          ref: updateHasScrolled,
+          ref: updateScrollView,
           onScroll: (event) => {
-            updateHasScrolled(event.currentTarget)
+            setHasScrolled(event.currentTarget.scrollTop > 0)
           },
           className: clsx(
             'portal-sidebar-scroll-view',
