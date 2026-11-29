@@ -201,6 +201,15 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
       state: ownProps.state,
     }
   }
+  if (
+    'skeleton' in ownProps &&
+    ownProps.skeleton !== derivedGlobalStatus?.skeleton
+  ) {
+    derivedGlobalStatus = {
+      ...derivedGlobalStatus,
+      skeleton: ownProps.skeleton,
+    }
+  }
 
   // Subscription to provider updates
   useMountEffect(() => {
