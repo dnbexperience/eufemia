@@ -387,6 +387,9 @@ sup :where(:not(.dnb-anchor--no-style)).dnb-anchor, sub :where(:not(.dnb-anchor-
   :where(:not(.dnb-anchor--no-style)).dnb-anchor.dnb-anchor--disabled, :where(:not(.dnb-anchor--no-style)).dnb-anchor[aria-disabled=true], :where(:not(.dnb-anchor--no-style)).dnb-anchor[disabled] {
     color: GrayText;
   }
+  :where(:not(.dnb-anchor--no-style)).dnb-anchor.dnb-anchor--disabled .dnb-icon, :where(:not(.dnb-anchor--no-style)).dnb-anchor[aria-disabled=true] .dnb-icon, :where(:not(.dnb-anchor--no-style)).dnb-anchor[disabled] .dnb-icon {
+    color: GrayText;
+  }
 }
 
 :not(.dnb-anchor--no-style) {
@@ -520,6 +523,9 @@ sup :where(:not(.dnb-anchor--no-style)).dnb-anchor, sub :where(:not(.dnb-anchor-
   }
   @media (forced-colors: active) {
     :not(.dnb-anchor--no-style).dnb-anchor.dnb-anchor--disabled, :not(.dnb-anchor--no-style).dnb-anchor[aria-disabled=true], :not(.dnb-anchor--no-style).dnb-anchor[disabled] {
+      color: GrayText;
+    }
+    :not(.dnb-anchor--no-style).dnb-anchor.dnb-anchor--disabled .dnb-icon, :not(.dnb-anchor--no-style).dnb-anchor[aria-disabled=true] .dnb-icon, :not(.dnb-anchor--no-style).dnb-anchor[disabled] .dnb-icon {
       color: GrayText;
     }
   }

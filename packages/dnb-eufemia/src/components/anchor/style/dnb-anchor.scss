@@ -41,6 +41,11 @@ button.dnb-anchor {
       // Forced colors mode shows a link with href in LinkText, like an enabled link
       @media (forced-colors: active) {
         color: GrayText;
+
+        // The icon sets its own color, which Chromium keeps in forced colors mode
+        .dnb-icon {
+          color: GrayText;
+        }
       }
     }
   }

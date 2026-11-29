@@ -925,6 +925,9 @@ describe('Anchor scss', () => {
     expect(css).toMatch(
       /@media \(forced-colors: active\) \{\s*:where\(:not\(\.dnb-anchor--no-style\)\)\.dnb-anchor\.dnb-anchor--disabled, :where\(:not\(\.dnb-anchor--no-style\)\)\.dnb-anchor\[aria-disabled=true\], :where\(:not\(\.dnb-anchor--no-style\)\)\.dnb-anchor\[disabled\] \{\s*color: GrayText;/
     )
+    expect(css).toMatch(
+      /@media \(forced-colors: active\) \{[^}]*\}\s*:where\(:not\(\.dnb-anchor--no-style\)\)\.dnb-anchor\.dnb-anchor--disabled \.dnb-icon, :where\(:not\(\.dnb-anchor--no-style\)\)\.dnb-anchor\[aria-disabled=true\] \.dnb-icon, :where\(:not\(\.dnb-anchor--no-style\)\)\.dnb-anchor\[disabled\] \.dnb-icon \{\s*color: GrayText;/
+    )
   })
 
   it('should match style dependencies css', () => {
