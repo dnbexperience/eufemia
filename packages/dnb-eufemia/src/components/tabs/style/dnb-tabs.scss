@@ -497,18 +497,24 @@
     }
   }
 
-  // Make focus ring when keyboard is used to navigate
-  &__content:focus-visible {
+  // Make focus ring when keyboard is used to navigate.
+  // Keep the pseudo element and the position when focus changes, because
+  // Firefox otherwise moves Shift+Tab back into a text field in the panel.
+  &__content {
     position: relative;
 
     // Use "before" (instead of after) in order to not collide with Section styles
     &::before {
       content: '';
       position: absolute;
+      pointer-events: none;
+    }
+  }
 
+  &__content:focus-visible {
+    &::before {
       // Above a Section
       z-index: calc(var(--section-z-index) + 1);
-      pointer-events: none;
 
       inset: -0.5rem;
       top: 0.125rem;

@@ -30,7 +30,15 @@ import { Tabs } from '@dnb/eufemia/src'
           </div>
         ),
       },
-      { key: 1, title: 'Details', content: 'Details text' },
+      {
+        key: 1,
+        title: 'Details',
+        content: (
+          <div>
+            Details text <input aria-label="Note" />
+          </div>
+        ),
+      },
     ]}
   />
   <button id="details">After tabs</button>

@@ -74,6 +74,28 @@ test('enters the selected tab and follows the active panel in reading order', as
   ).toBeFocused()
 })
 
+test('moves back from the panel to the selected tab after a text field had focus', async ({
+  page,
+}) => {
+  await page.goto('/web/components/tabs/visual-tests/keyboard/')
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-portal-ready',
+    'true'
+  )
+  const details = page.getByRole('tab', { name: 'Details' })
+  const panel = page.getByTestId('keyboard-tabs').getByRole('tabpanel')
+
+  await details.click()
+  await page.keyboard.press('Tab')
+  await expect(panel).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(panel.getByRole('textbox', { name: 'Note' })).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(panel).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(details).toBeFocused()
+})
+
 test('leaves vertical scrolling keys to the page', async ({ page }) => {
   await page.goto('/web/components/tabs/visual-tests/keyboard/')
   await expect(page.locator('html')).toHaveAttribute(
