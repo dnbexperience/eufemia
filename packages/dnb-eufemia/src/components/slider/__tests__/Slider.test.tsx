@@ -270,6 +270,34 @@ describe('Slider component', () => {
       expect(onChange).toHaveBeenCalledTimes(1)
     })
 
+    it('should keep an uncontrolled selection within a new max', () => {
+      const onChange = vi.fn()
+      const props = {
+        min: 0,
+        step: 10,
+        tooltip: true,
+        alwaysShowTooltip: true,
+        onChange,
+      }
+      const { rerender } = render(<Slider {...props} max={30} />)
+      const add = document.querySelector('.dnb-slider__button--add')
+
+      fireEvent.click(add)
+      fireEvent.click(add)
+      fireEvent.click(add)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '30')
+      expect(onChange).toHaveBeenCalledTimes(3)
+
+      rerender(<Slider {...props} max={25} />)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '25')
+      expect(getRangeElement(0)).toHaveValue('25')
+      expect(getTooltipElements(0).textContent).toBe('25')
+
+      rerender(<Slider {...props} max={50} />)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '25')
+      expect(onChange).toHaveBeenCalledTimes(3)
+    })
+
     it('should respect min value', () => {
       const onChange = vi.fn()
 

@@ -206,8 +206,13 @@ export function SliderProvider(localProps: SliderAllProps) {
         updateValue(_value)
         updateExternValue(_value)
       }
-    } else if (_value !== externValue) {
-      // A new minimum should not discard an uncontrolled selection that still fits.
+    } else if (
+      _value !== externValue ||
+      (allProps.value === undefined &&
+        typeof value === 'number' &&
+        value > max)
+    ) {
+      // A new min or max should not discard an uncontrolled selection that still fits.
       const nextValue =
         allProps.value === undefined &&
         typeof value === 'number' &&
@@ -223,7 +228,7 @@ export function SliderProvider(localProps: SliderAllProps) {
     }
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [_value, isMulti])
+  }, [_value, isMulti, max])
 
   const trackRef = useRef<HTMLElement>(undefined)
 
