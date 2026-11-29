@@ -44,6 +44,10 @@
   border-inline-end: 0.0625rem solid
     var(--token-color-stroke-neutral-subtle);
 
+  :global(.portal-sidebar-scroll-view) {
+    overscroll-behavior-y: contain;
+  }
+
   :global(.dnb-sidebar-menu-responsive-aside__content) {
     padding-block-start: 0;
     padding-inline: 1.5rem;
