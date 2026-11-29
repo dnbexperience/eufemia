@@ -25,7 +25,7 @@ export type FieldInstallmentDayProps = Omit<
   'layout' | 'layoutOptions'
 > & {
   /**
-   * `small`, `medium` or `large` (default) for predefined standard widths, `stretch` for fill available width.
+   * `small`, `medium` or `large` (default) for predefined standard widths, `stretch` for fill available width. The selected day text, such as "21st day of the month", needs the `large` width; `small` and `medium` cut it off.
    */
   width?: FieldBlockWidth
 
