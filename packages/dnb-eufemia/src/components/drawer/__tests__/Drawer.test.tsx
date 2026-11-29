@@ -1603,6 +1603,25 @@ describe('Drawer reveal', () => {
     expect(document.querySelector('[role=dialog]')).not.toBeInTheDocument()
   })
 
+  it('measures the screen edges in the zoomed visual viewport', () => {
+    vi.stubGlobal('visualViewport', {
+      offsetLeft: 200,
+      width: window.innerWidth / 2,
+      scale: 2,
+    })
+    onTestFinished(() => {
+      vi.unstubAllGlobals()
+    })
+    renderReveal()
+
+    // Pinch zoom panned to the right: the screen edge is at clientX 200
+    swipe(document.querySelector('#reveal-page p'), 220, false, 205)
+    expect(document.querySelector('[role=dialog]')).not.toBeInTheDocument()
+
+    swipe(document.querySelector('#reveal-page p'), 220, false, 230)
+    expect(document.querySelector('[role=dialog]')).toBeInTheDocument()
+  })
+
   it.each([
     { distance: 40, cancel: true, open: false },
     { distance: 40, cancel: false, open: false },

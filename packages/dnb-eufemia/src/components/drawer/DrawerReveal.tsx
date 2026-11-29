@@ -164,10 +164,17 @@ function useDrawerReveal(
       const touch = event.touches[0]
       const opened = reveal.active
       // Only an opening drag competes with edge swipes, and the exposed page has to stay draggable to close the menu.
+      // Measure in screen pixels, so the edges stay at the screen when the page is pinch zoomed.
+      const viewport = window.visualViewport
+      const scale = viewport?.scale || 1
+      const screenX = (touch.clientX - (viewport?.offsetLeft || 0)) * scale
+      const screenWidth = viewport
+        ? viewport.width * scale
+        : window.innerWidth
       if (
         !opened &&
-        (touch.clientX < navigationEdgeWidth ||
-          touch.clientX > window.innerWidth - navigationEdgeWidth)
+        (screenX < navigationEdgeWidth ||
+          screenX > screenWidth - navigationEdgeWidth)
       ) {
         return
       }
