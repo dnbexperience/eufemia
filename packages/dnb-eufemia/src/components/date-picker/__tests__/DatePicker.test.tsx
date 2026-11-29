@@ -7730,6 +7730,58 @@ describe('Custom text for buttons', () => {
       mock.mockRestore()
     })
 
+    it('should call onChange when a whole date is pasted', async () => {
+      const onChange = vi.fn()
+
+      render(<DatePicker showInput onChange={onChange} />)
+
+      const [day]: Array<HTMLInputElement> = getSegmentedFields()
+
+      const getData = vi.fn(() => '01.04.2025')
+      const clipboardData = { getData }
+
+      day.focus()
+      day.select()
+      fireEvent.paste(day, { clipboardData })
+
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(onChange.mock.calls[0][0]).toMatchObject({
+        date: '2025-04-01',
+        isValid: true,
+      })
+    })
+
+    it('should call onChange when a whole date is pasted into the end date of a range', async () => {
+      const onChange = vi.fn()
+
+      render(
+        <DatePicker
+          showInput
+          range
+          startDate="2025-03-01"
+          endDate="2025-03-10"
+          onChange={onChange}
+        />
+      )
+
+      const endDay = getSegmentedFields()[3]
+
+      const getData = vi.fn(() => '20.04.2025')
+      const clipboardData = { getData }
+
+      endDay.focus()
+      endDay.select()
+      fireEvent.paste(endDay, { clipboardData })
+
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(onChange.mock.calls[0][0]).toMatchObject({
+        startDate: '2025-03-01',
+        endDate: '2025-04-20',
+        isValidStartDate: true,
+        isValidEndDate: true,
+      })
+    })
+
     it('should paste a partial date (day and month only) into the input fields', async () => {
       render(<DatePicker showInput />)
 
