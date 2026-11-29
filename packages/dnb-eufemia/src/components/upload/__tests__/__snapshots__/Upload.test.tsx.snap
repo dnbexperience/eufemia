@@ -1397,7 +1397,7 @@ button.dnb-button::-moz-focus-inner {
   animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
-  .dnb-progress-indicator__circular:not(.dnb-progress-indicator__circular--has-progress-value) .dnb-progress-indicator__circular__line {
+  .dnb-progress-indicator__circular .dnb-progress-indicator__circular__line {
     animation-name: none;
   }
   .dnb-progress-indicator__circular:not(.dnb-progress-indicator__circular--has-progress-value) .dnb-progress-indicator__circular__line.dark {

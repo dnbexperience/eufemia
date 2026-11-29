@@ -179,7 +179,8 @@
 
     // Without motion, show a still part of the circle, so it looks busy
     @include utilities.reducedMotion() {
-      &:not(#{&}--has-progress-value) &__line {
+      // Also with a value: a paused animation would hide the value after a switch from busy
+      & &__line {
         animation-name: none;
       }
 
