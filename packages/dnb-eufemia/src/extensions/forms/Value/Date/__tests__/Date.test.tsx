@@ -132,6 +132,32 @@ describe('Value.Date', () => {
       expect(getContent()).toBe('1. september 2024')
     })
 
+    it('shows a value that is not a date as given', () => {
+      const getContent = () =>
+        document.querySelector('.dnb-forms-value-block__content')
+          .textContent
+
+      const { rerender } = render(<Value.Date value="31/02/2028" />)
+
+      expect(getContent()).toBe('31/02/2028')
+
+      rerender(<Value.Date value="12/31/2028" variant="numeric" />)
+
+      expect(getContent()).toBe('12/31/2028')
+
+      rerender(<Value.Date value="not a date" />)
+
+      expect(getContent()).toBe('not a date')
+
+      rerender(<Value.Date value="2024-09-01|not a date" />)
+
+      expect(getContent()).toBe('2024-09-01|not a date')
+
+      rerender(<Value.Date value="not a date|" />)
+
+      expect(getContent()).toBe('not a date|')
+    })
+
     it('renders without value when a range has no dates', () => {
       const { rerender } = render(
         <Value.Date value="undefined|undefined" />

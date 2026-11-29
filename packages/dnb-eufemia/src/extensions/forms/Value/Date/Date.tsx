@@ -40,6 +40,10 @@ function DateComponent(props: ValueDateProps) {
       if (isRange) {
         const [startDate, endDate] = parseRangeValue(value)
 
+        if (!isReadableDate(startDate) || !isReadableDate(endDate)) {
+          return value
+        }
+
         // Show the date that is set, when the range only has one of them
         if (!startDate || !endDate) {
           const date = startDate || endDate
@@ -55,6 +59,10 @@ function DateComponent(props: ValueDateProps) {
         return formatCustomDate(value, dateFormat)
       }
 
+      if (!isReadableDate(value)) {
+        return value
+      }
+
       return formatDate(value, { locale, options })
     },
     [locale, options, dateFormat]
@@ -66,6 +74,15 @@ function DateComponent(props: ValueDateProps) {
     toInput,
   }
   return <StringValue {...stringProps} />
+}
+
+// Else a value that is not a date is shown as 1 January 1970
+function isReadableDate(value: string) {
+  return (
+    !value ||
+    typeof value !== 'string' ||
+    Boolean(convertStringToDate(value, { strictDateFormat: true }))
+  )
 }
 
 function convertVariantToDateStyle(
