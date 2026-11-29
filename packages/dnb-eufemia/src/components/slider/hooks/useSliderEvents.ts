@@ -103,6 +103,7 @@ export function useSliderEvents() {
         window.addEventListener('touchcancel', onBodyMouseUpHandler)
         window.addEventListener('mousemove', onBodyMouseMoveHandler)
         window.addEventListener('mouseup', onBodyMouseUpHandler)
+        window.addEventListener('contextmenu', onContextMenuHandler)
 
         drag.removeEvents = () => {
           window.removeEventListener('touchmove', onBodyMouseMoveHandler)
@@ -110,6 +111,7 @@ export function useSliderEvents() {
           window.removeEventListener('touchcancel', onBodyMouseUpHandler)
           window.removeEventListener('mousemove', onBodyMouseMoveHandler)
           window.removeEventListener('mouseup', onBodyMouseUpHandler)
+          window.removeEventListener('contextmenu', onContextMenuHandler)
         }
       } catch (e) {
         warn('Slider: Failed to add drag event listeners:', e)
@@ -146,6 +148,14 @@ export function useSliderEvents() {
       dispatchCustomElementEvent(allProps, 'onDragEnd', {
         event,
       })
+    }
+  }
+
+  // A context menu can swallow the mouseup, for example after Ctrl+click on macOS.
+  // A long press on touch opens it too, and the touch drag goes on.
+  const onContextMenuHandler = (event: MouseEvent) => {
+    if (!dragRef.current.isTouch) {
+      onBodyMouseUpHandler(event)
     }
   }
 
