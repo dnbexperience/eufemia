@@ -28,6 +28,9 @@ describe('Circular ProgressIndicator component', () => {
 
   it('keeps the value when onComplete is given', () => {
     vi.useFakeTimers()
+    onTestFinished(() => {
+      vi.useRealTimers()
+    })
 
     const { rerender } = render(
       <ProgressIndicator type="circular" onComplete={vi.fn()} />
@@ -48,8 +51,6 @@ describe('Circular ProgressIndicator component', () => {
     expect(
       document.querySelector(mainLineSelector).getAttribute('style')
     ).toBe(`stroke-dashoffset: ${Math.PI * 60}%;`)
-
-    vi.useRealTimers()
   })
 
   it('should have a aria-label with a 50% value', () => {
