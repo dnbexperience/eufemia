@@ -39,7 +39,7 @@ import { Breadcrumb } from '@dnb/eufemia'
 
 ### Animating navigation
 
-Set `animate` to animate changes to the path. Items enter and exit, and the navigation icon crossfades when an item changes between the current page and home. Reduced motion removes item transitions. `noAnimation` also disables them.
+Changes to the path animate by default. Items enter and exit, and the navigation icon crossfades when an item changes between the current page and home. Reduced motion removes item transitions. Set `animate={false}` to disable item and icon transitions, or `noAnimation` to disable all Breadcrumb animations.
 
 Item transitions apply to the horizontal list. The `collapse` variant and the small-screen list of the `responsive` variant keep their existing behavior.
 
@@ -48,7 +48,7 @@ Keep Breadcrumb mounted in a shared application layout and update its items when
 Give child items stable React keys for their page identity. Change the key when replacing a page. Data items use their `href`, string `to`, or text as identity. Repeated identities are matched by occurrence. Use keyed children when repeated labels or rich text need to keep their identity after reordering.
 
 ```tsx
-<Breadcrumb animate variant="multiple">
+<Breadcrumb variant="multiple">
   <Breadcrumb.Item
     key="overview"
     text="Overview"
@@ -105,6 +105,6 @@ With `variant="multiple"`, the breadcrumb never collapses.
 
 ### Animated navigation
 
-Set `animate` to animate changes to the path. Choose a page or return to Overview using the Breadcrumb.
+Changes to the path animate by default. Choose a page or return to Overview using the Breadcrumb.
 
 <BreadcrumbAnimated />

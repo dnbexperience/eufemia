@@ -78,7 +78,7 @@ export const BreadcrumbProperties: PropertiesTableProps = {
     status: 'optional',
   },
   animate: {
-    doc: 'Animates item changes and navigation icons. Keep Breadcrumb mounted in a shared layout. Respects reduced motion and `noAnimation`. Defaults to `false`.',
+    doc: 'Animates item changes and navigation icons. Keep Breadcrumb mounted in a shared layout. Respects reduced motion and `noAnimation`. Defaults to `true`.',
     type: 'boolean',
     status: 'optional',
   },

@@ -260,7 +260,6 @@ export default function PortalLayout(props: PortalLayoutProps) {
               {fmData.breadcrumb && (
                 <Breadcrumb
                   key="breadcrumb"
-                  animate
                   top="large"
                   className="dnb-print-hidden"
                 >

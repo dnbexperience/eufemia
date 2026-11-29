@@ -1,6 +1,7 @@
 import { act, fireEvent, render } from '@testing-library/react'
 import { setMedia } from 'mock-match-media'
 import Breadcrumb from '../Breadcrumb'
+import Provider from '../../../shared/Provider'
 import '../../../core/vitest/mockMatchMediaSetup'
 
 const pages = (page?: string) => [
@@ -24,19 +25,18 @@ describe('Breadcrumb animation', () => {
 
   it('settles transitions while the parent keeps rendering and uses the latest item props', () => {
     const { rerender } = render(
-      <Breadcrumb animate variant="multiple" data={pages('Page')} />
+      <Breadcrumb variant="multiple" data={pages('Page')} />
     )
-    rerender(<Breadcrumb animate variant="multiple" data={pages()} />)
+    rerender(<Breadcrumb variant="multiple" data={pages()} />)
     for (let i = 0; i < 3; i++) {
       act(() => vi.advanceTimersByTime(75))
-      rerender(<Breadcrumb animate variant="multiple" data={pages()} />)
+      rerender(<Breadcrumb variant="multiple" data={pages()} />)
     }
     expect(document.querySelector('[inert]')).toBeNull()
 
     const onClick = vi.fn()
     rerender(
       <Breadcrumb
-        animate
         variant="multiple"
         data={[{ text: 'Updated', href: '#overview', onClick }]}
       />
@@ -51,19 +51,13 @@ describe('Breadcrumb animation', () => {
     (variant) => {
       const { rerender } = render(
         <Breadcrumb
-          animate
           variant={variant}
           collapsed={false}
           data={pages('Page')}
         />
       )
       rerender(
-        <Breadcrumb
-          animate
-          variant={variant}
-          collapsed={false}
-          data={pages()}
-        />
+        <Breadcrumb variant={variant} collapsed={false} data={pages()} />
       )
       const list = document.querySelector('.dnb-breadcrumb__collapse')
       expect(list.querySelectorAll('li')).toHaveLength(1)
@@ -73,11 +67,11 @@ describe('Breadcrumb animation', () => {
 
   it('only makes the current item focusable while restoring focus', () => {
     const { rerender } = render(
-      <Breadcrumb animate variant="multiple" data={pages('Page')} />
+      <Breadcrumb variant="multiple" data={pages('Page')} />
     )
     expect(document.querySelector('li[tabindex]')).toBeNull()
     act(() => document.querySelector('a').focus())
-    rerender(<Breadcrumb animate variant="multiple" data={pages()} />)
+    rerender(<Breadcrumb variant="multiple" data={pages()} />)
     const current = document.querySelector('[aria-current="page"]')
     expect(current).toHaveFocus()
     expect(current).toHaveClass('dnb-no-focus')
@@ -86,22 +80,18 @@ describe('Breadcrumb animation', () => {
     expect(current).not.toHaveClass('dnb-no-focus')
   })
 
-  it('retains removed items briefly, hides them from navigation, and settles rapid updates', () => {
+  it('animates by default, hides removed items from navigation, and settles rapid updates', () => {
     const { rerender } = render(
-      <Breadcrumb animate variant="multiple" data={pages()} />
+      <Breadcrumb variant="multiple" data={pages()} />
     )
     expect(document.querySelector('[class*="--enter"]')).toBeNull()
 
-    rerender(
-      <Breadcrumb animate variant="multiple" data={pages('Accounts')} />
-    )
+    rerender(<Breadcrumb variant="multiple" data={pages('Accounts')} />)
     expect(
       document.querySelector('.dnb-breadcrumb__item--enter')
     ).toHaveTextContent('Accounts')
 
-    rerender(
-      <Breadcrumb animate variant="multiple" data={pages('Payments')} />
-    )
+    rerender(<Breadcrumb variant="multiple" data={pages('Payments')} />)
     const removed = document.querySelector('.dnb-breadcrumb__item--exit')
     expect(removed).toHaveTextContent('Accounts')
     expect(removed).toHaveAttribute('inert')
@@ -111,10 +101,8 @@ describe('Breadcrumb animation', () => {
       document.querySelectorAll('[aria-current="page"]')
     ).toHaveLength(1)
 
-    rerender(<Breadcrumb animate variant="multiple" data={pages()} />)
-    rerender(
-      <Breadcrumb animate variant="multiple" data={pages('Accounts')} />
-    )
+    rerender(<Breadcrumb variant="multiple" data={pages()} />)
+    rerender(<Breadcrumb variant="multiple" data={pages('Accounts')} />)
     act(() => vi.advanceTimersByTime(180))
 
     expect(document.querySelectorAll('li')).toHaveLength(2)
@@ -128,20 +116,28 @@ describe('Breadcrumb animation', () => {
     )
   })
 
-  it.each([{ animate: false }, { animate: true, noAnimation: true }])(
-    'removes items immediately with %j',
-    (props) => {
-      const { rerender } = render(
-        <Breadcrumb
-          {...props}
-          variant="multiple"
-          data={pages('Accounts')}
-        />
-      )
-      rerender(<Breadcrumb {...props} variant="multiple" data={pages()} />)
-      expect(document.querySelectorAll('li')).toHaveLength(1)
-    }
-  )
+  it.each([
+    { animate: false },
+    { noAnimation: true },
+    { animate: true, noAnimation: true },
+  ])('removes items immediately with %j', (props) => {
+    const { rerender } = render(
+      <Breadcrumb {...props} variant="multiple" data={pages('Accounts')} />
+    )
+    rerender(<Breadcrumb {...props} variant="multiple" data={pages()} />)
+    expect(document.querySelectorAll('li')).toHaveLength(1)
+  })
+
+  it('allows disabling animation through context', () => {
+    const breadcrumb = (page?: string) => (
+      <Provider Breadcrumb={{ animate: false }}>
+        <Breadcrumb variant="multiple" data={pages(page)} />
+      </Provider>
+    )
+    const { rerender } = render(breadcrumb('Accounts'))
+    rerender(breadcrumb())
+    expect(document.querySelectorAll('li')).toHaveLength(1)
+  })
 
   it('uses explicit child keys and retains a removed child', () => {
     const root = (
@@ -153,16 +149,12 @@ describe('Breadcrumb animation', () => {
       />
     )
     const { rerender } = render(
-      <Breadcrumb animate variant="multiple">
+      <Breadcrumb variant="multiple">
         {root}
         <Breadcrumb.Item key="page" text="Accounts" variant="current" />
       </Breadcrumb>
     )
-    rerender(
-      <Breadcrumb animate variant="multiple">
-        {root}
-      </Breadcrumb>
-    )
+    rerender(<Breadcrumb variant="multiple">{root}</Breadcrumb>)
     expect(document.querySelector('[inert]')).toHaveTextContent('Accounts')
     act(() => vi.advanceTimersByTime(180))
     expect(document.querySelectorAll('li')).toHaveLength(1)
@@ -180,7 +172,6 @@ describe('Breadcrumb animation', () => {
         const data = showCurrent ? items : items.slice(0, 1)
         return (
           <Breadcrumb
-            animate
             variant="multiple"
             data={source === 'data' ? data : undefined}
           >
@@ -211,26 +202,24 @@ describe('Breadcrumb animation', () => {
 
   it('removes items immediately with reduced motion and cancels a running exit', () => {
     const { rerender } = render(
-      <Breadcrumb animate variant="multiple" data={pages('Accounts')} />
+      <Breadcrumb variant="multiple" data={pages('Accounts')} />
     )
-    rerender(<Breadcrumb animate variant="multiple" data={pages()} />)
+    rerender(<Breadcrumb variant="multiple" data={pages()} />)
     expect(document.querySelector('[inert]')).toBeInTheDocument()
 
     act(() => setMedia({ 'prefers-reduced-motion': 'reduce' }))
     expect(document.querySelectorAll('li')).toHaveLength(1)
 
-    rerender(
-      <Breadcrumb animate variant="multiple" data={pages('Payments')} />
-    )
-    rerender(<Breadcrumb animate variant="multiple" data={pages()} />)
+    rerender(<Breadcrumb variant="multiple" data={pages('Payments')} />)
+    rerender(<Breadcrumb variant="multiple" data={pages()} />)
     expect(document.querySelectorAll('li')).toHaveLength(1)
   })
 
   it('cancels pending work on unmount', () => {
     const { rerender, unmount } = render(
-      <Breadcrumb animate variant="multiple" data={pages('Accounts')} />
+      <Breadcrumb variant="multiple" data={pages('Accounts')} />
     )
-    rerender(<Breadcrumb animate variant="multiple" data={pages()} />)
+    rerender(<Breadcrumb variant="multiple" data={pages()} />)
     unmount()
     expect(vi.getTimerCount()).toBe(0)
   })
