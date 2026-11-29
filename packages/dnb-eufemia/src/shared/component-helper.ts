@@ -93,6 +93,9 @@ export const validateDOMAttributes = (
   if (typeof params.labelDirection !== 'undefined') {
     delete params.labelDirection
   }
+  if (typeof params.vertical !== 'undefined') {
+    delete params.vertical
+  }
 
   if (params.disabled === true) {
     params['aria-disabled'] = true
