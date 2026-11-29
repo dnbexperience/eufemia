@@ -1398,6 +1398,9 @@ button.dnb-button::-moz-focus-inner {
 .dnb-progress-indicator__circular__line.paused {
   animation-play-state: paused;
 }
+.dnb-progress-indicator__circular--has-progress-value .dnb-progress-indicator__circular__line {
+  animation-name: none;
+}
 .dnb-progress-indicator__circular--has-progress-value .dnb-progress-indicator__circular__line.dark {
   transition: stroke-dashoffset 600ms var(--progress-indicator-timing);
 }
