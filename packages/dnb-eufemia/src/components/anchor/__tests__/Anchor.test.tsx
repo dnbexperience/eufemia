@@ -919,6 +919,14 @@ describe('Anchor element', () => {
 })
 
 describe('Anchor scss', () => {
+  it('shows disabled links with the disabled text color in forced colors mode', () => {
+    const css = loadScss(require.resolve('../style/dnb-anchor.scss'))
+
+    expect(css).toMatch(
+      /@media \(forced-colors: active\) \{\s*:where\(:not\(\.dnb-anchor--no-style\)\)\.dnb-anchor\.dnb-anchor--disabled, :where\(:not\(\.dnb-anchor--no-style\)\)\.dnb-anchor\[aria-disabled=true\], :where\(:not\(\.dnb-anchor--no-style\)\)\.dnb-anchor\[disabled\] \{\s*color: GrayText;/
+    )
+  })
+
   it('should match style dependencies css', () => {
     const css = loadScss(require.resolve('../style/deps.scss'))
     expect(css).toMatchSnapshot()

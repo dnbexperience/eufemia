@@ -37,6 +37,11 @@ button.dnb-anchor {
     &[disabled] {
       --anchor-color: var(--token-color-text-action-disabled);
       --anchor-icon-color: var(--token-color-icon-action-disabled);
+
+      // Forced colors mode shows a link with href in LinkText, like an enabled link
+      @media (forced-colors: active) {
+        color: GrayText;
+      }
     }
   }
 }
