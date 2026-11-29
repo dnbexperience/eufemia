@@ -40,6 +40,15 @@ describe('Value.InstallmentDay', () => {
     expect(element).toBeNull()
   })
 
+  it('should render nothing when value is an empty string', () => {
+    render(<Value.InstallmentDay value={'' as unknown as number} />)
+
+    const element = document.querySelector(
+      '.dnb-forms-value-installment-day'
+    )
+    expect(element).toBeNull()
+  })
+
   it('should render label when showEmpty is true', () => {
     render(<Value.InstallmentDay label="Day" showEmpty />)
 

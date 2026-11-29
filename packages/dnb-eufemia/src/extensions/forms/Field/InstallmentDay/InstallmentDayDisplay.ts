@@ -59,7 +59,8 @@ export function getInstallmentDayDisplayValue(
     locale,
   }: { dayDisplay: string; lastDayLabel: string; locale: string }
 ): string | undefined {
-  if (value == null) {
+  // An empty string from stored data counts as no value, like in the field.
+  if (value == null || (value as unknown) === '') {
     return undefined
   }
   if (value === 'last') {
