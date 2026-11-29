@@ -409,6 +409,9 @@ html[data-whatinput=keyboard]:where(:not([data-whatintent=mouse])) .dnb-drawer-l
   .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner::after {
     background-color: HighlightText;
   }
+  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner {
+    forced-color-adjust: none;
+  }
 }
 .dnb-drawer-list__option.last-of-type:not(.dnb-drawer-list__option--focus) .dnb-drawer-list__option__inner::before {
   content: none;
@@ -1018,6 +1021,9 @@ html[data-whatinput=keyboard]:where(:not([data-whatintent=mouse])) .dnb-drawer-l
   }
   .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner::after {
     background-color: HighlightText;
+  }
+  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner {
+    forced-color-adjust: none;
   }
 }
 .dnb-drawer-list__option.last-of-type:not(.dnb-drawer-list__option--focus) .dnb-drawer-list__option__inner::before {

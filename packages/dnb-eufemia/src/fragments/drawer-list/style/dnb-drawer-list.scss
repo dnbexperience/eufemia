@@ -533,6 +533,13 @@
       &--selected &__inner::after {
         background-color: HighlightText;
       }
+
+      // Else the browser draws a backplate in the canvas color behind the
+      // text, which hides it. Set on the inner element, so the option keeps
+      // its forced focus outline color.
+      &--selected &__inner {
+        forced-color-adjust: none;
+      }
     }
 
     // remove last bottom border
