@@ -700,6 +700,52 @@ describe('ToggleButton.Group skeleton', () => {
     expect(document.querySelector('button')).toBeDisabled()
   })
 
+  it('keeps a ToggleButton Provider value under a formElement skeleton without a group value', () => {
+    render(
+      <Provider
+        formElement={{ skeleton: true }}
+        ToggleButton={{ skeleton: false }}
+      >
+        <ToggleButton.Group label="Label">
+          <ToggleButton text="A" value="a" />
+        </ToggleButton.Group>
+      </Provider>
+    )
+
+    expect(document.querySelector('button')).not.toHaveClass(
+      'dnb-skeleton'
+    )
+    expect(document.querySelector('button')).not.toBeDisabled()
+  })
+
+  it('lets skeleton={false} override a ToggleButton skeleton Provider', () => {
+    render(
+      <Provider ToggleButton={{ skeleton: true }}>
+        <ToggleButton.Group label="Label" skeleton={false}>
+          <ToggleButton text="A" value="a" />
+        </ToggleButton.Group>
+      </Provider>
+    )
+
+    expect(document.querySelector('button')).not.toHaveClass(
+      'dnb-skeleton'
+    )
+    expect(document.querySelector('button')).not.toBeDisabled()
+  })
+
+  it('lets skeleton override a ToggleButton Provider with skeleton={false}', () => {
+    render(
+      <Provider ToggleButton={{ skeleton: false }}>
+        <ToggleButton.Group label="Label" skeleton>
+          <ToggleButton text="A" value="a" />
+        </ToggleButton.Group>
+      </Provider>
+    )
+
+    expect(document.querySelector('button')).toHaveClass('dnb-skeleton')
+    expect(document.querySelector('button')).toBeDisabled()
+  })
+
   it('lets a button with skeleton={false} override a skeleton group', () => {
     render(
       <ToggleButton.Group label="Label" skeleton>

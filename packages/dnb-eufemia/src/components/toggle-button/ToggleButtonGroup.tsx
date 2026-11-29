@@ -263,7 +263,8 @@ function ToggleButtonGroup(ownProps: ToggleButtonGroupProps) {
     variant,
     leftComponent,
     disabled,
-    skeleton,
+    skeleton:
+      resolvedProps.skeleton ?? context.ToggleButtonGroup?.skeleton,
     setContext,
     onChange: onChangeHandler,
   }

@@ -195,7 +195,7 @@ function RadioGroup(ownProps: RadioGroupProps) {
     disabled,
     readOnly,
     labelPosition,
-    skeleton,
+    skeleton: resolvedProps.skeleton ?? context.RadioGroup?.skeleton,
     onChange: onChangeHandler,
   }
 
