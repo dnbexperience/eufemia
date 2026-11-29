@@ -520,6 +520,22 @@ describe('Checkbox component', () => {
     expect(document.querySelector('input')).toBeDisabled()
   })
 
+  it('should let the Provider Checkbox properties override formElement', () => {
+    render(
+      <Provider
+        formElement={{ skeleton: true, disabled: true }}
+        Checkbox={{ skeleton: false, disabled: false }}
+      >
+        <Checkbox label="Label" />
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-checkbox')).not.toHaveClass(
+      'dnb-skeleton'
+    )
+    expect(document.querySelector('input')).not.toBeDisabled()
+  })
+
   it('should validate with ARIA rules', async () => {
     const Comp = render(<Checkbox {...props} />)
     expect(await axeComponent(Comp)).toHaveNoViolations()

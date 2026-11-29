@@ -132,8 +132,8 @@ function Checkbox(localProps: CheckboxProps) {
     return extendPropsWithContext(
       localProps,
       checkboxDefaultProps,
-      context.Checkbox,
-      pickFormElementProps(context?.formElement)
+      pickFormElementProps(context?.formElement),
+      context.Checkbox
     )
   }, [context.Checkbox, context?.formElement, localProps])
 
