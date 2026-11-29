@@ -1679,6 +1679,41 @@ describe('Slider component', () => {
       expect(getRangeElement(0).value).toBe('70')
     })
 
+    // On macOS, Ctrl+click opens the context menu, which can swallow the mouseup
+    it('should end a mouse drag when the context menu opens', () => {
+      const { onChange, onDragStart, onDragEnd } = renderSlider()
+
+      pointerDown(getThumbButton(), 'mouse')
+      mouse(getThumbButton(), 'mousedown', 70)
+      const contextMenu = mouse(getThumbButton(), 'contextmenu', 70)
+      mouse(document.body, 'mousemove', 20)
+
+      expect(onDragStart).toHaveBeenCalledTimes(1)
+      expect(onDragEnd).toHaveBeenCalledTimes(1)
+      expect(onDragEnd.mock.calls[0][0].event).toBe(contextMenu)
+      expect(onChange).not.toHaveBeenCalled()
+      expect(getRangeElement(0).value).toBe('70')
+    })
+
+    it('should continue a touch drag after a long press opens the context menu', () => {
+      const { onChange, onDragStart, onDragEnd } = renderSlider()
+
+      pointerDown(getThumbButton(), 'touch')
+      touch(getThumbButton(), 'touchstart', 70)
+      mouse(getThumbButton(), 'contextmenu', 70)
+      touch(document.body, 'touchmove', 40)
+
+      expect(onDragEnd).not.toHaveBeenCalled()
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(onChange.mock.calls[0][0].value).toBe(40)
+
+      const touchEnd = touch(document.body, 'touchend', 40)
+
+      expect(onDragStart).toHaveBeenCalledTimes(1)
+      expect(onDragEnd).toHaveBeenCalledTimes(1)
+      expect(onDragEnd.mock.calls[0][0].event).toBe(touchEnd)
+    })
+
     it('should start a mouse drag after a touch drag', () => {
       const { onChange, onDragStart, onDragEnd } = renderSlider()
 
