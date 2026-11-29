@@ -3201,6 +3201,29 @@ describe('useFieldProps', () => {
       })
     })
 
+    it('should remove aria-invalid when the error is gone and the props stay the same', () => {
+      const props = {
+        required: true,
+        validateInitially: true,
+        value: undefined,
+      }
+      const { result } = renderHook(() => useFieldProps(props))
+
+      expect(result.current.htmlAttributes).toEqual({
+        'aria-describedby': expect.stringContaining('-form-status--error'),
+        'aria-invalid': 'true',
+        'aria-required': 'true',
+      })
+
+      act(() => {
+        result.current.handleChange('a')
+      })
+
+      expect(result.current.htmlAttributes).toEqual({
+        'aria-required': 'true',
+      })
+    })
+
     it('should return false by default', async () => {
       const { result } = renderHook(() =>
         useFieldProps({
