@@ -15,7 +15,8 @@ import { defaultTabsValue } from '../../src/shared/tags/defaultValues'
  *   `### Relevant links`. Headings of the MDX partials a tab renders count as
  *   part of the tab.
  * - The Properties tab documents events in an `## Events` section, before
- *   `## Translations`. There is no Events tab of its own.
+ *   `## Translations`. There is no Events tab of its own. The Translations
+ *   section holds only the translations table.
  * - The table of contents lists two levels by default, so a page whose
  *   Overview or Properties tab has `####` headings sets `tocDepth: 3` to list
  *   them as well.
@@ -232,6 +233,30 @@ describe('portal page sections', () => {
       `These Properties tabs have a "##" section right after "## Events":\n` +
         offenders.join('\n') +
         `\n\nUse "###" for the sections that belong to the events.`
+    ).toEqual([])
+  })
+
+  it('keeps other sections out of the Translations section of the Properties tab', () => {
+    const offenders = tabPages
+      .filter(({ title }) => title === 'Properties')
+      .flatMap(({ tabFile, headings }) => {
+        const start = headings.indexOf('## Translations')
+        if (start === -1) {
+          return []
+        }
+
+        const rest = headings.slice(start + 1)
+        const end = rest.findIndex((heading) => /^## /.test(heading))
+        return (end === -1 ? rest : rest.slice(0, end)).map(
+          (heading) => `${tabFile}: ${heading}`
+        )
+      })
+
+    expect(
+      offenders,
+      `These Properties tabs have headings inside "## Translations":\n` +
+        offenders.join('\n') +
+        `\n\nMove them to the section they document, such as "## Properties".`
     ).toEqual([])
   })
 

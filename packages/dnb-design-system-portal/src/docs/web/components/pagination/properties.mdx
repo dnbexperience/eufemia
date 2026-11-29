@@ -17,6 +17,18 @@ import {
 
 <PropertiesTable props={PaginationProperties} />
 
+### Content as a render property
+
+The content can be either a function or a React Node. A function may be more useful if `infinity` mode is used.
+
+```jsx
+<Pagination
+  ...
+>
+  {({ pageNumber, setContent, resetContent, ...otherInternalMethods }) => <code>Page {pageNumber}</code>}
+</Pagination>
+```
+
 ## Events
 
 <PropertiesTable props={PaginationEvents} />
@@ -59,15 +71,3 @@ Events have several useful methods to change / manipulate the content.
 ## Translations
 
 <TranslationsTable localeKey="Pagination" />
-
-### Content as a render property
-
-The content can be either a function or a React Node. A function may be more useful if `infinity` mode is used.
-
-```jsx
-<Pagination
-  ...
->
-  {({ pageNumber, setContent, resetContent, ...otherInternalMethods }) => <code>Page {pageNumber}</code>}
-</Pagination>
-```
