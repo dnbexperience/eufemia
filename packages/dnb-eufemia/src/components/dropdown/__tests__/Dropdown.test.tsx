@@ -2648,6 +2648,39 @@ describe('Dropdown key handling', () => {
       expect(getFocusedOption()).toBe('1')
     })
 
+    it('should add a space to the search instead of selecting, while a search is in progress', () => {
+      vi.useFakeTimers()
+      const onChange = vi.fn()
+      render(
+        <Dropdown
+          data={[
+            'Den dominikanske republikk',
+            'Den sentralafrikanske republikk',
+          ]}
+          onChange={onChange}
+          noAnimation
+        />
+      )
+
+      keydown('ArrowDown')
+      keydown('d')
+      keydown('e')
+      keydown('n')
+      keydown(' ')
+      keydown('s')
+
+      expect(getFocusedOption()).toBe('Den sentralafrikanske republikk')
+      expect(onChange).toHaveBeenCalledTimes(0)
+
+      vi.advanceTimersByTime(1100)
+      keydown(' ')
+
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(
+        document.querySelector('.dnb-dropdown__text__inner').textContent
+      ).toBe('Den sentralafrikanske republikk')
+    })
+
     it('should keep the focused item when no item matches', () => {
       render(<Dropdown data={countries} noAnimation />)
 

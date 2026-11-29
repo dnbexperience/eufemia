@@ -1419,6 +1419,21 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
       case 'Enter':
       case ' ':
         {
+          // A space typed during a search is part of it, like in a native select
+          if (
+            key === ' ' &&
+            !propsRef.current.skipKeysearch &&
+            typeaheadRef.current.query &&
+            Date.now() - typeaheadRef.current.time <= 1000
+          ) {
+            e.preventDefault()
+            const searchIndex = findItemByValue(key)
+            if (searchIndex > -1) {
+              activeItem = searchIndex
+            }
+            break
+          }
+
           activeItem = Number(
             getCurrentActiveItem() ?? getCurrentSelectedItem()
           )
