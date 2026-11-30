@@ -1535,6 +1535,33 @@ describe('Field.Date', () => {
     }
   )
 
+  it('should use the display format before a common format for a stored date', async () => {
+    const onSubmit = vi.fn()
+
+    render(
+      <Form.Handler data={{ value: '2028-2-9' }} onSubmit={onSubmit}>
+        <Field.Date
+          path="/value"
+          required
+          dateFormat="yyyy-dd-MM"
+          minDate="2028-08-01"
+        />
+        <Form.SubmitButton />
+      </Form.Handler>
+    )
+
+    const [day, month] = document.querySelectorAll(
+      '.dnb-date-picker__input'
+    )
+    expect(day).toHaveValue('02')
+    expect(month).toHaveValue('09')
+    await userEvent.click(document.querySelector('button[type="submit"]'))
+    expect(onSubmit).toHaveBeenCalledWith(
+      { value: '2028-2-9' },
+      expect.anything()
+    )
+  })
+
   it('should check minDate for a value in a common format', () => {
     render(
       <Field.Date

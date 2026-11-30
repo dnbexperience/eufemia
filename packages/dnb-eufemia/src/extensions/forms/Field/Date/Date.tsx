@@ -99,9 +99,14 @@ function DateComponent(props: DateProps): ReactElement {
   const dateFormat = props.dateFormat ?? translation.DatePicker.dateFormat
   const parseValue = useCallback(
     (value: string) =>
-      // Read the value like DatePicker and Value.Date do, so a date that
-      // the field shows is also a date for required and min/max checks
-      value ? convertValueToDate(value, [returnFormat, dateFormat]) : null,
+      // ISO dates are read first. For a non-ISO value such as 2028-2-9,
+      // try the display format before the common yyyy-MM-dd fallback.
+      convertValueToDate(
+        value,
+        returnFormat === 'yyyy-MM-dd'
+          ? [dateFormat]
+          : [returnFormat, dateFormat]
+      ),
     [dateFormat, returnFormat]
   )
 
