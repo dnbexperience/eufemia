@@ -54,6 +54,13 @@ export default defineConfig({
       use: { browserName: 'chromium' },
     },
     {
+      // Only Chromium paints currentcolor backgrounds in the Canvas color in
+      // forced colors mode, so Firefox cannot catch it
+      name: 'chromium-message-indicator',
+      testMatch: 'MessageIndicator.e2e.spec.ts',
+      use: { browserName: 'chromium' },
+    },
+    {
       name: 'chromium-portal-print',
       testMatch: 'PortalPrint.e2e.spec.ts',
       use: { browserName: 'chromium' },
