@@ -942,3 +942,27 @@
     }
   }
 }
+
+// Forced colors mode removes the background color that shows a selected
+// item, so outline it in the selection color. The rules come after the
+// hover rules, so the outline stays under the mouse. Keyboard focus still
+// shows its own outline.
+@media (forced-colors: active) {
+  .dnb-list__item.dnb-list__item--selected:not(
+      .dnb-list__item__accordion
+    ) {
+    --list-item-outline-color: Highlight;
+    --list-item-outline-width: 0.125rem;
+    z-index: 2;
+  }
+
+  // A Card removes the side borders of its items
+  .dnb-card
+    .dnb-list__container
+    .dnb-list__item.dnb-list__item--selected:not(
+      .dnb-list__item__accordion
+    )::after {
+    border: var(--list-item-outline-width) solid
+      var(--list-item-outline-color);
+  }
+}
