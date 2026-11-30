@@ -1731,10 +1731,22 @@ function AutocompleteComponent({
       const skipFocus = skipCloseFocusRef.current
       skipCloseFocusRef.current = false
 
+      // A custom surface can close itself after focus has moved to another
+      // field, for example when it scrolls out of view. Keep that focus.
+      const activeElement =
+        typeof document !== 'undefined' ? document.activeElement : null
+      const focusIsElsewhere =
+        Boolean(resultsRender) &&
+        activeElement !== null &&
+        activeElement !== document.body &&
+        !_ref.current?.contains(activeElement) &&
+        !resultsRef.current?.contains(activeElement)
+
       if (
         res !== false &&
         !closingFromChangeRef.current &&
         !skipFocus &&
+        !focusIsElsewhere &&
         (!resultsRender || !args.preventHideFocus)
       ) {
         setFocusOnInput()
@@ -1742,7 +1754,7 @@ function AutocompleteComponent({
 
       return res
     },
-    [setFocusOnInput, resultsRender]
+    [setFocusOnInput, resultsRender, resultsRef]
   )
 
   const onSelectHandler = useCallback((args: DrawerListSelectEvent) => {

@@ -958,6 +958,39 @@ describe('Search.Panel', () => {
     })
   })
 
+  it('keeps focus in another field when the panel closes itself later', async () => {
+    let closePanel: () => void
+    render(
+      <>
+        <Search.Panel
+          panelDescription="Search results. Use the arrow keys to navigate."
+          data={['Button', 'Input']}
+        >
+          {({ results, close }) => {
+            closePanel = close
+            return results
+          }}
+        </Search.Panel>
+        <input id="other" />
+      </>
+    )
+    const input = document.querySelector('.dnb-search input')
+    await userEvent.click(input)
+    await waitFor(() =>
+      expect(input).toHaveAttribute('aria-expanded', 'true')
+    )
+
+    const other = document.querySelector<HTMLInputElement>('#other')
+    act(() => other.focus())
+    // The panel closes itself, for example after it scrolled out of view.
+    act(() => closePanel())
+
+    await waitFor(() =>
+      expect(input).toHaveAttribute('aria-expanded', 'false')
+    )
+    expect(other).toHaveFocus()
+  })
+
   it('lets Tab leave a panel without custom controls', async () => {
     render(
       <>
