@@ -35,6 +35,16 @@
   .dnb-h--x-small & {
     font-size: inherit;
   }
+
+  .dnb-h--xx-large &,
+  .dnb-h--x-large &,
+  .dnb-h--large &,
+  .dnb-h--medium &,
+  .dnb-h--basis &,
+  .dnb-h--small &,
+  .dnb-h--x-small & {
+    font-family: inherit;
+  }
 }
 
 // reset methods
