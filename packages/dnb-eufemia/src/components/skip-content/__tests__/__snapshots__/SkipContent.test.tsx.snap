@@ -453,9 +453,9 @@ button .dnb-form-status__text {
   transition: text-decoration-color 250ms ease-in-out;
 }
 @supports (-moz-appearance: none) {
-  @supports (width: round(up, 1px, 1px)) {
+  @supports (width: round(nearest, 1px, 1px)) {
     .dnb-button--tertiary .dnb-button__text {
-      text-decoration-thickness: round(up, 0.095rem, 1px);
+      text-decoration-thickness: round(nearest, 0.095rem, 1px);
     }
   }
 }

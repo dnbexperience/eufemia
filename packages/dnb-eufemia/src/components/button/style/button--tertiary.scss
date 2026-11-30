@@ -15,10 +15,11 @@
       text-underline-offset: 0.375em;
       transition: text-decoration-color 250ms ease-in-out;
 
-      // Firefox draws a fractional thickness one pixel thinner than Chromium
+      // Firefox draws a fractional thickness one pixel thinner than Chromium,
+      // which rounds it to the nearest whole pixel
       @include utilities.isFirefox() {
-        @supports (width: round(up, 1px, 1px)) {
-          text-decoration-thickness: round(up, 0.095rem, 1px);
+        @supports (width: round(nearest, 1px, 1px)) {
+          text-decoration-thickness: round(nearest, 0.095rem, 1px);
         }
       }
     }
