@@ -412,7 +412,7 @@ html[data-whatinput=keyboard]:where(:not([data-whatintent=mouse])) .dnb-drawer-l
   .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner {
     forced-color-adjust: none;
   }
-  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner :not(.dnb-badge) {
+  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner :not(.dnb-badge, .dnb-avatar, .dnb-avatar *) {
     color: inherit !important;
   }
   .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner .dnb-badge {
@@ -1031,7 +1031,7 @@ html[data-whatinput=keyboard]:where(:not([data-whatintent=mouse])) .dnb-drawer-l
   .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner {
     forced-color-adjust: none;
   }
-  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner :not(.dnb-badge) {
+  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner :not(.dnb-badge, .dnb-avatar, .dnb-avatar *) {
     color: inherit !important;
   }
   .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner .dnb-badge {

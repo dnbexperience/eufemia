@@ -2200,7 +2200,7 @@ describe('DrawerList scss', () => {
       /@media \(forced-colors: active\) \{[^@]*\.dnb-drawer-list__option--selected \.dnb-drawer-list__option__inner \{\s*forced-color-adjust: none;/
     )
     expect(css).toMatch(
-      /@media \(forced-colors: active\) \{[^@]*\.dnb-drawer-list__option--selected \.dnb-drawer-list__option__inner :not\(\.dnb-badge\) \{\s*color: inherit !important;/
+      /@media \(forced-colors: active\) \{[^@]*\.dnb-drawer-list__option--selected \.dnb-drawer-list__option__inner :not\(\.dnb-badge, \.dnb-avatar, \.dnb-avatar \*\) \{\s*color: inherit !important;/
     )
     expect(css).toMatch(
       /@media \(forced-colors: active\) \{[^@]*\.dnb-drawer-list__option--selected \.dnb-drawer-list__option__inner \.dnb-badge \{\s*forced-color-adjust: auto;/

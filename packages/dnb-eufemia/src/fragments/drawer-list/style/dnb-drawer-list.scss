@@ -542,7 +542,8 @@
 
         // The option color is not forced on content with its own color,
         // so let it follow the option color, as forced colors would.
-        :not(.dnb-badge) {
+        // The Avatar keeps its own background, so it keeps its text color.
+        :not(.dnb-badge, .dnb-avatar, .dnb-avatar *) {
           color: inherit !important;
         }
 
