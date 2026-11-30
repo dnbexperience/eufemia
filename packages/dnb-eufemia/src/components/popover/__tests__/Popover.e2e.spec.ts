@@ -170,4 +170,13 @@ test('shows the edge of the popover in forced colors mode', async ({
   await expect(popover).toHaveCSS('outline-style', 'solid')
   await expect(popover).toHaveCSS('outline-width', '1px')
   await expect(popover).toHaveCSS('outline-color', canvasText)
+
+  // The arrow paints over the outline, so it needs an edge of its own
+  const arrowEdge = await popover
+    .locator('.dnb-popover__arrow')
+    .evaluate((element) => {
+      const style = getComputedStyle(element, '::before')
+      return `${style.borderTopStyle} ${style.borderTopWidth} ${style.borderTopColor}`
+    })
+  expect(arrowEdge).toBe(`solid 1px ${canvasText}`)
 })

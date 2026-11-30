@@ -99,4 +99,13 @@ test('shows the edge of the tooltip in forced colors mode', async ({
   await expect(tooltip).toHaveCSS('outline-style', 'solid')
   await expect(tooltip).toHaveCSS('outline-width', '1px')
   await expect(tooltip).toHaveCSS('outline-color', canvasText)
+
+  // The arrow paints over the outline, so it needs an edge of its own
+  const arrowEdge = await tooltip
+    .locator('.dnb-popover__arrow')
+    .evaluate((element) => {
+      const style = getComputedStyle(element, '::before')
+      return `${style.borderTopStyle} ${style.borderTopWidth} ${style.borderTopColor}`
+    })
+  expect(arrowEdge).toBe(`solid 1px ${canvasText}`)
 })

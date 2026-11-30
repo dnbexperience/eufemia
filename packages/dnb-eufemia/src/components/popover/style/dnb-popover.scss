@@ -145,6 +145,12 @@
 
       border: none;
 
+      // Give the arrow the same edge as the popover in forced colors mode,
+      // because it paints over the outline of the popover
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+
       transform: translateY(70%) rotate(45deg);
     }
 
