@@ -164,6 +164,42 @@ describe('Dropdown component', () => {
     ).toContain('dnb-drawer-list__option--focus')
   })
 
+  it('does not search when a shortcut key is pressed', () => {
+    render(<Dropdown {...props} data={mockData} />)
+
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1000)
+
+    keydown(' ')
+    keydown('s')
+
+    const options = document.querySelectorAll('.dnb-drawer-list__option')
+    expect(options[1].classList).toContain(
+      'dnb-drawer-list__option--focus'
+    )
+
+    const trigger = document.querySelector('button.dnb-dropdown__trigger')
+    fireEvent.keyDown(trigger, { key: 'f', ctrlKey: true })
+    fireEvent.keyDown(trigger, { key: 'f', metaKey: true })
+
+    expect(options[1].classList).toContain(
+      'dnb-drawer-list__option--focus'
+    )
+    expect(options[2].classList).not.toContain(
+      'dnb-drawer-list__option--focus'
+    )
+
+    // AltGr reports both ctrlKey and altKey, and types a character.
+    // Pause first, so the character starts a new search.
+    now.mockReturnValue(3000)
+    fireEvent.keyDown(trigger, { key: 'f', ctrlKey: true, altKey: true })
+
+    expect(options[2].classList).toContain(
+      'dnb-drawer-list__option--focus'
+    )
+
+    now.mockRestore()
+  })
+
   it('has correct state when opened prop is given', () => {
     render(<Dropdown skipPortal noAnimation open={true} data={mockData} />)
 

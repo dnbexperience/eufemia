@@ -1431,6 +1431,11 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
 
       default:
         {
+          // Shortcuts such as Ctrl+C do not search; AltGr (Ctrl+Alt) types a character
+          if (e.metaKey || (e.ctrlKey && !e.altKey)) {
+            break
+          }
+
           const searchIndex = findItemByValue(e.key)
           if (searchIndex > -1) {
             activeItem = searchIndex
