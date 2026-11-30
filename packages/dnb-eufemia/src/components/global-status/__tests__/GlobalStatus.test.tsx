@@ -966,6 +966,7 @@ describe('GlobalStatus component', () => {
   it('should take focus and call onOpen when the content grows during the opening', async () => {
     const onOpen = vi.fn()
     const onShow = vi.fn()
+    const onAdjust = vi.fn()
 
     render(
       <>
@@ -975,6 +976,7 @@ describe('GlobalStatus component', () => {
           id="status-grows"
           onOpen={onOpen}
           onShow={onShow}
+          onAdjust={onAdjust}
         />
       </>
     )
@@ -1007,8 +1009,13 @@ describe('GlobalStatus component', () => {
       document.querySelector('.dnb-global-status__wrapper')
     )
 
+    expect(onAdjust).toHaveBeenCalledTimes(0)
+
     // Later adjustments do not count as an opening
-    element.setAttribute('data-height', '200')
+    let count = 0
+    vi.spyOn(element, 'clientHeight', 'get').mockImplementation(() =>
+      count++ === 0 ? 100 : 200
+    )
     render(
       <GlobalStatus.Add
         id="status-grows"
@@ -1018,7 +1025,11 @@ describe('GlobalStatus component', () => {
     )
     simulateAnimationEnd(element)
 
+    await waitFor(() => {
+      expect(onAdjust).toHaveBeenCalledTimes(1)
+    })
     expect(onOpen).toHaveBeenCalledTimes(1)
+    expect(onShow).toHaveBeenCalledTimes(1)
   })
 
   it('should have a working auto close', async () => {
