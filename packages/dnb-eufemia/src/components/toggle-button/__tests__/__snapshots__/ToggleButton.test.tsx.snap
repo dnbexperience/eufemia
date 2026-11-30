@@ -1685,6 +1685,16 @@ button.dnb-button::-moz-focus-inner {
   --checkbox-border-width--default: 0.09375rem;
   background-color: var(--checkbox-color-background__indeterminate);
 }
+@supports (-moz-appearance: none) {
+  .dnb-checkbox:where(:not(.dnb-checkbox__status--error, .dnb-chip, .dnb-toggle-button *)) .dnb-checkbox__input:indeterminate:not([disabled]) ~ .dnb-checkbox__button {
+    background-image: linear-gradient(to right, var(--checkbox-color-border, var(--checkbox-color-border-off)) calc(0.09375rem - 0.25px), transparent calc(0.09375rem + 0.25px)), linear-gradient(to left, var(--checkbox-color-border, var(--checkbox-color-border-off)) calc(0.09375rem - 0.25px), transparent calc(0.09375rem + 0.25px)), linear-gradient(to bottom, var(--checkbox-color-border, var(--checkbox-color-border-off)) calc(0.09375rem - 0.25px), transparent calc(0.09375rem + 0.25px)), linear-gradient(to top, var(--checkbox-color-border, var(--checkbox-color-border-off)) calc(0.09375rem - 0.25px), transparent calc(0.09375rem + 0.25px));
+  }
+  @media (forced-colors: active) {
+    .dnb-checkbox:where(:not(.dnb-checkbox__status--error, .dnb-chip, .dnb-toggle-button *)) .dnb-checkbox__input:indeterminate:not([disabled]) ~ .dnb-checkbox__button {
+      background-image: none;
+    }
+  }
+}
 .dnb-checkbox__input:indeterminate:hover ~ .dnb-checkbox__gfx, .dnb-checkbox__input:indeterminate ~ .dnb-checkbox__gfx {
   color: transparent;
 }
@@ -1796,6 +1806,7 @@ button.dnb-button::-moz-focus-inner {
     --checkbox-border-width: var(--checkbox-border-width--hover);
     --checkbox-border-inset: var(--checkbox-border-inset--hover);
     background-color: var(--checkbox-color-background-off--hover);
+    background-image: none;
   }
 }
 @media (any-hover: hover) {
