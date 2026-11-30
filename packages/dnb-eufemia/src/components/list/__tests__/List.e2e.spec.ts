@@ -926,3 +926,46 @@ test('outlines selected items in the selection color in forced colors mode', asy
     .first()
   expect((await getOutline(otherItem)).color).not.toBe(highlight)
 })
+
+test.describe('List in forced colors mode', () => {
+  test.beforeEach(async ({ page, browserName }) => {
+    test.skip(
+      browserName === 'webkit',
+      'WebKit does not support forced colors emulation.'
+    )
+    await page.emulateMedia({ forcedColors: 'active' })
+    await page.goto('/web/components/list/demos/')
+  })
+
+  test('shows disabled items in the disabled system color', async ({
+    page,
+  }) => {
+    const grayText = await page.evaluate(() => {
+      const probe = document.createElement('span')
+      probe.style.color = 'GrayText'
+      document.body.appendChild(probe)
+      const color = getComputedStyle(probe).color
+      probe.remove()
+      return color
+    })
+
+    const example = page.locator('[data-visual-test="list-disabled"]')
+    const disabledItem = example.locator('.dnb-list__item--disabled')
+    await expect(disabledItem).toHaveCount(1)
+    await expect(disabledItem).toContainText('Navigate to details 2')
+
+    await expect(disabledItem).toHaveCSS('color', grayText)
+    await expect(
+      disabledItem.locator('.dnb-list__item__icon .dnb-icon')
+    ).toHaveCSS('color', grayText)
+    await expect(
+      disabledItem.locator('.dnb-list__item__chevron .dnb-icon')
+    ).toHaveCSS('color', grayText)
+
+    // The enabled items keep the normal text color
+    const enabledItem = example
+      .locator('.dnb-list__item:not(.dnb-list__item--disabled)')
+      .first()
+    await expect(enabledItem).not.toHaveCSS('color', grayText)
+  })
+})
