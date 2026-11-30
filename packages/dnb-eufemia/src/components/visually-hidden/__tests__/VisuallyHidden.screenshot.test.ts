@@ -29,7 +29,7 @@ describe('VisuallyHidden', () => {
     await makeScreenshot({
       selector: '[data-visual-test="visually-hidden-focusable"]',
       simulateSelector:
-        '[data-visual-test="visually-hidden-focusable"] .dnb-visually-hidden',
+        '[data-visual-test="visually-hidden-focusable"] .dnb-visually-hidden a',
       simulate: 'focus',
     })
   })
