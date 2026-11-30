@@ -1957,6 +1957,38 @@ describe('Field.Date', () => {
     })
   })
 
+  it.each(['2024-10-12', undefined])(
+    'should reset to the initial value at the new path (%s) after changing path',
+    async (other) => {
+      const onSubmit = vi.fn()
+      const data = { date: '2024-10-15', other }
+      const form = (path: string) => (
+        <Form.Handler data={data} onSubmit={onSubmit}>
+          <Field.Date path={path} month="2024-10-01" />
+          <Form.SubmitButton />
+        </Form.Handler>
+      )
+      const { rerender } = render(form('/date'))
+      rerender(form('/other'))
+
+      const day = document.querySelector('.dnb-date-picker__input--day')
+      await userEvent.click(day)
+      await userEvent.keyboard('24102024')
+      expect(day).toHaveValue('24')
+      await userEvent.click(
+        document.querySelector('button.dnb-input__submit-button__button')
+      )
+      await userEvent.click(
+        document.querySelector('button[data-testid="reset"]')
+      )
+      await userEvent.click(
+        document.querySelector('button[type="submit"]')
+      )
+
+      expect(onSubmit).toHaveBeenCalledWith(data, expect.anything())
+    }
+  )
+
   it('should reset to initial value when clicking the reset button', async () => {
     render(<Field.Date value="2024-10-15" />)
 

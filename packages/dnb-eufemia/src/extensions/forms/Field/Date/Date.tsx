@@ -1,4 +1,4 @@
-import { useCallback, useContext, useMemo, useRef } from 'react'
+import { useCallback, useContext, useMemo, useRef, useState } from 'react'
 import type {
   ChangeEvent,
   MouseEvent as ReactMouseEvent,
@@ -6,7 +6,8 @@ import type {
 } from 'react'
 import * as z from 'zod'
 import { DatePicker } from '../../../../components'
-import { useFieldProps } from '../../hooks'
+import { useFieldProps, usePath } from '../../hooks'
+import useIsomorphicLayoutEffect from '../../../../shared/helpers/useIsomorphicLayoutEffect'
 import type {
   FieldProps,
   Validator,
@@ -300,10 +301,29 @@ function DateComponent(props: DateProps): ReactElement {
   } = useFieldProps(preparedProps)
 
   const datePickerProps = pickDatePickerProps(rest)
-  // The date the field starts with, also when it comes from Form.Handler data
-  const initialValueRef = useRef(
-    props.value ?? props.defaultValue ?? internalValue
-  )
+  const { path: fieldPath } = usePath({ id, path, itemPath })
+  const [boundPath, setBoundPath] = useState(fieldPath)
+  const initialValueRef = useRef({
+    path: fieldPath,
+    value: props.value ?? props.defaultValue ?? internalValue,
+  })
+  useIsomorphicLayoutEffect(() => {
+    if (boundPath !== fieldPath) {
+      // useFieldProps syncs the new path's value in a layout effect.
+      setBoundPath(fieldPath)
+    } else if (initialValueRef.current.path !== fieldPath) {
+      initialValueRef.current = {
+        path: fieldPath,
+        value: props.value ?? props.defaultValue ?? internalValue,
+      }
+    }
+  }, [
+    boundPath,
+    fieldPath,
+    internalValue,
+    props.value,
+    props.defaultValue,
+  ])
   const valueOnOpenRef = useRef(internalValue)
 
   const handleOpen = useCallback(
@@ -347,7 +367,7 @@ function DateComponent(props: DateProps): ReactElement {
         ReactMouseEvent<HTMLButtonElement, MouseEvent>
       >
     ) => {
-      const initialValue = initialValueRef.current
+      const initialValue = initialValueRef.current.value
 
       if (initialValue) {
         if (range) {
