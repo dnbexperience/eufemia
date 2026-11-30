@@ -282,9 +282,9 @@ button.dnb-anchor {
   text-decoration-thickness: var(--anchor-underline-thickness);
 }
 @supports (-moz-appearance: none) {
-  @supports (width: round(up, 1px, 1px)) {
+  @supports (width: round(nearest, 1px, 1px)) {
     :where(:not(.dnb-anchor--no-style)).dnb-anchor {
-      text-decoration-thickness: round(up, var(--anchor-underline-thickness), 1px);
+      text-decoration-thickness: round(nearest, var(--anchor-underline-thickness), 1px);
     }
   }
 }
@@ -433,9 +433,9 @@ sup :where(:not(.dnb-anchor--no-style)).dnb-anchor, sub :where(:not(.dnb-anchor-
     text-decoration-thickness: var(--anchor-underline-thickness);
   }
   @supports (-moz-appearance: none) {
-    @supports (width: round(up, 1px, 1px)) {
+    @supports (width: round(nearest, 1px, 1px)) {
       :not(.dnb-anchor--no-style).dnb-anchor {
-        text-decoration-thickness: round(up, var(--anchor-underline-thickness), 1px);
+        text-decoration-thickness: round(nearest, var(--anchor-underline-thickness), 1px);
       }
     }
   }
