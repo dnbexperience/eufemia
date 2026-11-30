@@ -194,6 +194,13 @@ export type SliderContextValue = {
   setValue: (value: SliderValue) => void
   setThumbState: (thumbState: SliderThumbState) => void
   setThumbIndex: (thumbIndex: number) => void
+  /**
+   * Rounds `value` to the nearest `step`, updates the slider value and calls `onChange` when the value has changed.
+   *
+   * @param emitEvent - The event that caused the change. It is given to `onChange`.
+   * @param value - The new value before it is rounded. It is given to `onChange` as `rawValue`.
+   * @param upperLimit - The highest value the rounded value can get. A value at or above it becomes `upperLimit`. Defaults to `max`. Use a lower value, such as the last full step below an off-step `max`, to keep the result on the step grid instead of snapping to `max`.
+   */
   emitChange: (
     emitEvent: MouseEvent | TouchEvent,
     value: number,
