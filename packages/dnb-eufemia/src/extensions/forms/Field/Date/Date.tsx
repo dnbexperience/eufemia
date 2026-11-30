@@ -300,7 +300,10 @@ function DateComponent(props: DateProps): ReactElement {
   } = useFieldProps(preparedProps)
 
   const datePickerProps = pickDatePickerProps(rest)
-  const initialValueRef = useRef(props.value ?? props.defaultValue)
+  // The date the field starts with, also when it comes from Form.Handler data
+  const initialValueRef = useRef(
+    props.value ?? props.defaultValue ?? internalValue
+  )
   const valueOnOpenRef = useRef(internalValue)
 
   const handleOpen = useCallback(

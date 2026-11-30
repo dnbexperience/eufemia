@@ -1910,6 +1910,53 @@ describe('Field.Date', () => {
     )
   })
 
+  it('should reset to the date from Form.Handler data when clicking the reset button', async () => {
+    let dataContext = null
+
+    render(
+      <Form.Handler defaultData={{ date: '2024-10-15' }}>
+        <Field.Date path="/date" />
+        <DataContext.Consumer>
+          {(context) => {
+            dataContext = context
+            return null
+          }}
+        </DataContext.Consumer>
+      </Form.Handler>
+    )
+
+    const [day, month, year]: Array<HTMLInputElement> = Array.from(
+      document.querySelectorAll('.dnb-date-picker__input')
+    )
+
+    // Open the date picker and select a new date
+    await userEvent.click(
+      document.querySelector('button.dnb-input__submit-button__button')
+    )
+    await userEvent.click(
+      screen.getByLabelText('torsdag 24. oktober 2024')
+    )
+
+    expect(day.value).toBe('24')
+    expect(dataContext.internalDataRef.current).toEqual({
+      date: '2024-10-24',
+    })
+
+    await userEvent.click(
+      document.querySelector('button[data-testid="reset"]')
+    )
+
+    // Like a defaultValue, the date the field started with comes back
+    expect([day.value, month.value, year.value]).toEqual([
+      '15',
+      '10',
+      '2024',
+    ])
+    expect(dataContext.internalDataRef.current).toEqual({
+      date: '2024-10-15',
+    })
+  })
+
   it('should reset to initial value when clicking the reset button', async () => {
     render(<Field.Date value="2024-10-15" />)
 
