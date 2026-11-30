@@ -42,6 +42,7 @@ import {
   getWeek,
   dayOffset,
   getCalendar,
+  convertStringToDate,
 } from './DatePickerCalc'
 import type { ButtonProps } from '../button/Button'
 import Button from '../button/Button'
@@ -441,7 +442,9 @@ function DatePickerCalendar(restOfProps: DatePickerCalendarProps) {
         if (td && tableRef.current.contains(td)) {
           const dateStr = td.getAttribute('data-date')
           if (dateStr) {
-            focusedDateRef.current = startOfDay(new Date(dateStr))
+            // Read the yyyy-MM-dd value as a local date. new Date() reads
+            // it as UTC, which is the previous day west of UTC.
+            focusedDateRef.current = convertStringToDate(dateStr)
           }
         }
       }

@@ -8771,3 +8771,117 @@ describe('DatePicker skeleton', () => {
     ).toHaveClass('dnb-skeleton')
   })
 })
+
+describe('DatePicker keyboard selection west of UTC', () => {
+  // Fake America/Los_Angeles (UTC-8). A yyyy-MM-dd string read as UTC
+  // midnight is the previous day there.
+  const offset = -8 * 60 * 60 * 1000
+  const units = [
+    'FullYear',
+    'Month',
+    'Date',
+    'Hours',
+    'Minutes',
+    'Seconds',
+    'Milliseconds',
+  ] as const
+  const spies: Array<{ mockRestore: () => void }> = []
+
+  beforeEach(() => {
+    const toLocal = (date: Date) => new Date(date.getTime() + offset)
+
+    for (const unit of [...units, 'Day'] as const) {
+      spies.push(
+        vi
+          .spyOn(Date.prototype, `get${unit}`)
+          .mockImplementation(function (this: Date) {
+            return toLocal(this)[`getUTC${unit}`]()
+          })
+      )
+    }
+
+    for (const unit of units) {
+      spies.push(
+        vi
+          .spyOn(Date.prototype, `set${unit}`)
+          .mockImplementation(function (
+            this: Date,
+            ...args: Array<number>
+          ) {
+            const local = toLocal(this)
+            ;(local[`setUTC${unit}`] as (...a: number[]) => number)(
+              ...args
+            )
+            return this.setTime(local.getTime() - offset)
+          })
+      )
+    }
+
+    spies.push(
+      vi
+        .spyOn(Date.prototype, 'getTimezoneOffset')
+        .mockReturnValue(-offset / 60000)
+    )
+  })
+
+  afterEach(() => {
+    spies.splice(0).forEach((spy) => spy.mockRestore())
+  })
+
+  it('selects the focused day with Enter', async () => {
+    const onChange = vi.fn()
+
+    render(<DatePicker date="2028-03-10" showInput onChange={onChange} />)
+
+    await userEvent.click(
+      document.querySelector('.dnb-input__submit-button__button')
+    )
+    const day = document.querySelector(
+      'td[data-date="2028-03-10"] button'
+    ) as HTMLButtonElement
+    day.focus()
+    await userEvent.keyboard('{Enter}')
+
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ date: '2028-03-10' })
+    )
+  })
+
+  it('moves one day per ArrowRight before Enter', async () => {
+    const onChange = vi.fn()
+
+    render(<DatePicker date="2028-03-10" showInput onChange={onChange} />)
+
+    await userEvent.click(
+      document.querySelector('.dnb-input__submit-button__button')
+    )
+    const day = document.querySelector(
+      'td[data-date="2028-03-10"] button'
+    ) as HTMLButtonElement
+    day.focus()
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}{Enter}')
+
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ date: '2028-03-12' })
+    )
+  })
+
+  it('moves one week per ArrowDown before Enter', async () => {
+    const onChange = vi.fn()
+
+    render(<DatePicker date="2028-03-10" showInput onChange={onChange} />)
+
+    await userEvent.click(
+      document.querySelector('.dnb-input__submit-button__button')
+    )
+    const day = document.querySelector(
+      'td[data-date="2028-03-10"] button'
+    ) as HTMLButtonElement
+    day.focus()
+    await userEvent.keyboard('{ArrowDown}{Enter}')
+
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ date: '2028-03-17' })
+    )
+  })
+})
