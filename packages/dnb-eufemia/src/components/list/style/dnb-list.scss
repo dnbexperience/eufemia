@@ -3,13 +3,13 @@
 @mixin navigationOutline() {
   --list-item-outline-color: var(--list-item-navigation-outline-color);
   --list-item-outline-width: 0.125rem;
-  z-index: 2;
+  z-index: var(--list-item-state-z-index, 2);
 }
 
 @mixin navigationFocusOutline() {
   --list-item-outline-color: var(--token-color-stroke-action-focus);
   --list-item-outline-width: var(--list-item-focus-outline-width);
-  z-index: 2;
+  z-index: var(--list-item-state-z-index, 2);
 }
 
 // Safari before 15.4 and Firefox before 121 do not support :has(), so
@@ -623,7 +623,7 @@
           --list-item-navigation-icon-color--active
         );
         --list-item-outline-width: 0.0625rem;
-        z-index: 2;
+        z-index: var(--list-item-state-z-index, 2);
       }
 
       &--with-footer {
@@ -703,7 +703,7 @@
         --list-item-navigation-icon-color--active
       );
       --list-item-outline-width: 0.0625rem;
-      z-index: 2;
+      z-index: var(--list-item-state-z-index, 2);
     }
 
     &__accordion {
@@ -954,6 +954,11 @@
     --list-item-outline-color: Highlight;
     --list-item-outline-width: 0.125rem;
     z-index: 2;
+  }
+
+  // Keep the hover, focus and press outlines above a selected neighbor
+  .dnb-list__item {
+    --list-item-state-z-index: 3;
   }
 
   // A Card removes the side borders of its items
