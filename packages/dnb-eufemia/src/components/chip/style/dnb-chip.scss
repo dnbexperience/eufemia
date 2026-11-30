@@ -103,6 +103,7 @@
       --chip-action-background: var(--token-color-background-action);
       --chip-action-color: var(--token-color-icon-neutral-inverse);
       --chip-action-border-width: 0rem;
+      --chip-action-ring-firefox: none;
     }
 
     // Touch browsers keep :hover on the last tapped element
@@ -134,6 +135,10 @@
           --chip-action-color: var(--token-color-icon-action-hover);
           --chip-action-border-width: 0.125rem;
           --chip-border-inset: ;
+
+          // The hover rings are outside, so remove the Firefox rings
+          --chip-control-ring-firefox: none;
+          --chip-action-ring-firefox: none;
         }
       }
     }
@@ -179,6 +184,10 @@
       --chip-action-color: var(--token-color-icon-action-pressed);
       --chip-action-border-width: 0.0625rem;
       --chip-border-inset: inset;
+
+      // The pressed control ring is inside again, and the action ring is 1px
+      --chip-control-ring-firefox: initial;
+      --chip-action-ring-firefox: none;
     }
 
     @include chipState(
@@ -660,6 +669,47 @@
 
     .dnb-checkbox__gfx {
       display: none;
+    }
+  }
+
+  // Firefox draws a 1.5px box-shadow spread as 1px, so a gradient draws the ring as well.
+  // The states that do not use the 1.5px ring set the --chip-*-ring-firefox variables to none.
+  @include utilities.isFirefox() {
+    &--radio:not(.dnb-radio__status--error, .dnb-checkbox__status--error) {
+      .dnb-radio__input:checked:not([disabled]) ~ .dnb-radio__button,
+      .dnb-checkbox__input:checked:not([disabled])
+        ~ .dnb-checkbox__button {
+        background-image: var(
+          --chip-control-ring-firefox,
+          radial-gradient(
+            closest-side,
+            transparent
+              calc(100% - var(--chip-control-border-width) - 0.25px),
+            var(--chip-control-border)
+              calc(100% - var(--chip-control-border-width) + 0.25px)
+          )
+        );
+      }
+    }
+
+    &__action {
+      background-image: var(
+        --chip-action-ring-firefox,
+        radial-gradient(
+          closest-side,
+          transparent calc(100% - var(--chip-action-border-width) - 0.25px),
+          var(--chip-action-border)
+            calc(100% - var(--chip-action-border-width) + 0.25px)
+        )
+      );
+    }
+
+    @media (forced-colors: active) {
+      &--radio .dnb-radio__button,
+      &--radio .dnb-checkbox__button,
+      &__action {
+        background-image: none;
+      }
     }
   }
 
