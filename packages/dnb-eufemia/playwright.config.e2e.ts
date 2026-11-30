@@ -54,10 +54,13 @@ export default defineConfig({
       use: { browserName: 'chromium' },
     },
     {
-      // Only Chromium paints currentcolor backgrounds in the Canvas color in
-      // forced colors mode, so Firefox cannot catch it
-      name: 'chromium-message-indicator',
-      testMatch: 'MessageIndicator.e2e.spec.ts',
+      // Only Chromium paints the chat dots in the Canvas color in forced
+      // colors mode, so Firefox cannot catch it there
+      name: 'chromium-dots-indicator',
+      testMatch: [
+        'MessageIndicator.e2e.spec.ts',
+        'SubmitIndicator.e2e.spec.ts',
+      ],
       use: { browserName: 'chromium' },
     },
     {
