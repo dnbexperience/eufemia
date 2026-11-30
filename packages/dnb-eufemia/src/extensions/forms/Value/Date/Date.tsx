@@ -12,8 +12,11 @@ import {
 } from '../../../../components/date-format/DateFormatUtils'
 import { DEFAULT_DATE_FORMAT } from '../../Field/DateOfBirth/DateOfBirth'
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
-import { convertStringToDate } from '../../../../components/date-picker/DatePickerCalc'
-import { isValid, parseISO } from 'date-fns'
+import {
+  convertStringToDate,
+  normalizeDateFormat,
+} from '../../../../components/date-picker/DatePickerCalc'
+import { format } from 'date-fns'
 
 export type ValueDateProps = StringValueProps & {
   variant?: 'long' | 'short' | 'numeric'
@@ -81,7 +84,21 @@ function isReadableDate(value: string) {
   return (
     !value ||
     typeof value !== 'string' ||
-    Boolean(convertStringToDate(value, { strictDateFormat: true }))
+    Boolean(convertValueToDate(value))
+  )
+}
+
+// Read the value like DatePicker reads its date (see useDates):
+// as ISO first, then in the date format, then in the common formats.
+// strictDateFormat only skips the warning for a value that is not a date.
+function convertValueToDate(value: string, dateFormat?: string): Date {
+  return (
+    (dateFormat &&
+      convertStringToDate(value, {
+        dateFormat,
+        strictDateFormat: true,
+      })) ||
+    convertStringToDate(value, { strictDateFormat: true })
   )
 }
 
@@ -100,32 +117,18 @@ function convertVariantToDateStyle(
 
 function formatCustomDate(value: string, dateFormat: string): string {
   try {
-    // A value that is not ISO is in the given date format
-    const date =
-      typeof value !== 'string' || isValid(parseISO(value))
-        ? new Date(value)
-        : convertStringToDate(value, {
-            dateFormat,
-            strictDateFormat: true,
-          })
+    // A date without a time is read as local midnight, so it keeps its
+    // calendar day in every time zone. A timestamp keeps its local day.
+    const date = convertValueToDate(value, dateFormat)
 
-    if (!date || isNaN(date.getTime())) {
+    if (!date) {
       return value
     }
 
-    // JavaScript reads an ISO calendar date as UTC midnight. A timestamp,
-    // in contrast, identifies an instant and should keep its local date.
-    const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value)
-    const year = dateOnly ? date.getUTCFullYear() : date.getFullYear()
-    const month = dateOnly ? date.getUTCMonth() : date.getMonth()
-    const day = dateOnly ? date.getUTCDate() : date.getDate()
-
-    return dateFormat
-      .replace('yyyy', year.toString())
-      .replace('MM', String(month + 1).padStart(2, '0'))
-      .replace('dd', String(day).padStart(2, '0'))
+    // Write the date like DatePicker writes its returnFormat
+    return format(date, normalizeDateFormat(dateFormat))
   } catch (error) {
-    return value // Return original value if formatting fails
+    return value // An unsupported date format, such as YYYY, throws
   }
 }
 

@@ -277,6 +277,6 @@ export function convertStringToDate(
   return dateObject
 }
 
-function normalizeDateFormat(format: string) {
+export function normalizeDateFormat(format: string) {
   return format.replace(/mm/g, 'MM')
 }
