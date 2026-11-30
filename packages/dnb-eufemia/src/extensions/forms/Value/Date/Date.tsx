@@ -12,6 +12,11 @@ import {
 } from '../../../../components/date-format/DateFormatUtils'
 import { DEFAULT_DATE_FORMAT } from '../../Field/DateOfBirth/DateOfBirth'
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
+import {
+  convertStringToDate,
+  normalizeDateFormat,
+} from '../../../../components/date-picker/DatePickerCalc'
+import { format } from 'date-fns'
 
 export type ValueDateProps = StringValueProps & {
   variant?: 'long' | 'short' | 'numeric'
@@ -38,6 +43,10 @@ function DateComponent(props: ValueDateProps) {
       if (isRange) {
         const [startDate, endDate] = parseRangeValue(value)
 
+        if (!isReadableDate(startDate) || !isReadableDate(endDate)) {
+          return value
+        }
+
         // Show the date that is set, when the range only has one of them
         if (!startDate || !endDate) {
           const date = startDate || endDate
@@ -53,6 +62,10 @@ function DateComponent(props: ValueDateProps) {
         return formatCustomDate(value, dateFormat)
       }
 
+      if (!isReadableDate(value)) {
+        return value
+      }
+
       return formatDate(value, { locale, options })
     },
     [locale, options, dateFormat]
@@ -64,6 +77,29 @@ function DateComponent(props: ValueDateProps) {
     toInput,
   }
   return <StringValue {...stringProps} />
+}
+
+// Else a value that is not a date is shown as 1 January 1970
+function isReadableDate(value: string) {
+  return (
+    !value ||
+    typeof value !== 'string' ||
+    Boolean(convertValueToDate(value))
+  )
+}
+
+// Read the value like DatePicker reads its date (see useDates):
+// as ISO first, then in the date format, then in the common formats.
+// strictDateFormat only skips the warning for a value that is not a date.
+function convertValueToDate(value: string, dateFormat?: string): Date {
+  return (
+    (dateFormat &&
+      convertStringToDate(value, {
+        dateFormat,
+        strictDateFormat: true,
+      })) ||
+    convertStringToDate(value, { strictDateFormat: true })
+  )
 }
 
 function convertVariantToDateStyle(
@@ -81,24 +117,18 @@ function convertVariantToDateStyle(
 
 function formatCustomDate(value: string, dateFormat: string): string {
   try {
-    // Parse the date value (assuming it's in ISO format or similar)
-    const date = new Date(value)
+    // A date without a time is read as local midnight, so it keeps its
+    // calendar day in every time zone. A timestamp keeps its local day.
+    const date = convertValueToDate(value, dateFormat)
 
-    if (isNaN(date.getTime())) {
-      return value // Return original value if parsing fails
+    if (!date) {
+      return value
     }
 
-    // Convert the custom format to a format that can be used with date formatting
-    const year = date.getFullYear()
-    const month = String(date.getMonth() + 1).padStart(2, '0')
-    const day = String(date.getDate()).padStart(2, '0')
-
-    return dateFormat
-      .replace('yyyy', year.toString())
-      .replace('MM', month)
-      .replace('dd', day)
+    // Write the date like DatePicker writes its returnFormat
+    return format(date, normalizeDateFormat(dateFormat))
   } catch (error) {
-    return value // Return original value if formatting fails
+    return value // An unsupported date format, such as YYYY, throws
   }
 }
 
