@@ -1,21 +1,13 @@
 .dnb-text-counter {
-  // Keep the icon in its own column, so a wrapped message
-  // starts each line under the text, not under the icon
-  display: flex;
-  align-items: flex-start;
-
   &.dnb-p {
     color: var(--token-color-text-neutral-alternative);
   }
 
   .dnb-icon {
-    flex-shrink: 0;
-
-    // Center the icon on the first line of the message
-    margin-top: calc((var(--typography-line-height-small) - 1em) / 2);
     margin-right: 0;
 
     font-size: 0;
+    text-indent: 0; // The icon box would inherit the hanging indent
     transition:
       margin 200ms var(--easing-default),
       font-size 400ms var(--easing-default);
@@ -23,6 +15,11 @@
 
   &--exceeded {
     &.dnb-p {
+      // Start the wrapped lines of the message under the text, not under
+      // the icon. A hanging indent keeps the text alignment of the paragraph.
+      padding-inline-start: calc(var(--font-size-basis--em) + 0.5rem);
+      text-indent: calc(-1 * (var(--font-size-basis--em) + 0.5rem));
+
       color: var(--token-color-text-error);
     }
 
