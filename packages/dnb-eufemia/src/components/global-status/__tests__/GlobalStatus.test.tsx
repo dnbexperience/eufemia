@@ -963,6 +963,64 @@ describe('GlobalStatus component', () => {
     })
   })
 
+  it('should take focus and call onOpen when the content grows during the opening', async () => {
+    const onOpen = vi.fn()
+    const onShow = vi.fn()
+
+    render(
+      <>
+        <button>Save</button>
+        <GlobalStatus
+          autoScroll={false}
+          id="status-grows"
+          onOpen={onOpen}
+          onShow={onShow}
+        />
+      </>
+    )
+
+    const button = document.querySelector('button')
+    button.focus()
+
+    render(
+      <GlobalStatus.Add
+        id="status-grows"
+        statusId="status-grows-1"
+        text="First error"
+      />
+    )
+
+    // A second error makes the content taller before the opening ends
+    const element = document.querySelector(
+      '.dnb-global-status .dnb-height-animation'
+    )
+    element.setAttribute('data-height', '100')
+
+    simulateAnimationEnd(element)
+    simulateAnimationEnd(element)
+
+    await waitFor(() => {
+      expect(onOpen).toHaveBeenCalledTimes(1)
+    })
+    expect(onShow).toHaveBeenCalledTimes(1)
+    expect(document.activeElement).toBe(
+      document.querySelector('.dnb-global-status__wrapper')
+    )
+
+    // Later adjustments do not count as an opening
+    element.setAttribute('data-height', '200')
+    render(
+      <GlobalStatus.Add
+        id="status-grows"
+        statusId="status-grows-2"
+        text="Second error"
+      />
+    )
+    simulateAnimationEnd(element)
+
+    expect(onOpen).toHaveBeenCalledTimes(1)
+  })
+
   it('should have a working auto close', async () => {
     const onOpen = vi.fn()
     const onClose = vi.fn()

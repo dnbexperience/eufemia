@@ -148,6 +148,7 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
 
   // Refs
   const wrapperRef = useRef<HTMLDivElement>(null)
+  const isOpeningRef = useRef(false)
   const globalStatusRef = useRef<GlobalStatusResult | null>(null)
   const hadContentRef = useRef(false)
   const initialActiveElementRef = useRef<Element | null>(null)
@@ -416,7 +417,12 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
     (state: HeightAnimationOnStart) => {
       switch (state) {
         case 'opening':
+          isOpeningRef.current = true
           scrollToStatus()
+          break
+
+        case 'closing':
+          isOpeningRef.current = false
       }
     },
     [scrollToStatus]
@@ -424,7 +430,20 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
 
   const onAnimationEnd = useCallback(
     (state: HeightAnimationOnEnd) => {
-      switch (state) {
+      // When the content grows during the opening, the opening ends as an adjustment
+      const hasOpened =
+        state === 'opened' ||
+        (state === 'adjusted' && isOpeningRef.current)
+      if (hasOpened && state === 'adjusted') {
+        dispatchCustomElementEvent(
+          globalStatusRef.current,
+          'onShow',
+          globalStatusRef.current
+        )
+      }
+      isOpeningRef.current = false
+
+      switch (hasOpened ? 'opened' : state) {
         case 'opened':
           setFocus()
 
