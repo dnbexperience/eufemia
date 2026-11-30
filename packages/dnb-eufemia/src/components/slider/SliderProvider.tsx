@@ -71,7 +71,7 @@ export function SliderProvider(localProps: SliderAllProps) {
     addTitle,
     hideButtons,
     multiThumbBehavior,
-    numberFormat,
+    numberFormat: _numberFormat,
     tooltip,
     alwaysShowTooltip,
     skeleton,
@@ -91,6 +91,15 @@ export function SliderProvider(localProps: SliderAllProps) {
 
     ...attributes // Find a DOM element to forwards props too when multi buttons are supported
   } = allProps
+
+  const numberFormat =
+    _numberFormat &&
+    typeof _numberFormat === 'object' &&
+    context?.locale &&
+    !_numberFormat.locale
+      ? { locale: context.locale, ..._numberFormat }
+      : _numberFormat
+  allProps.numberFormat = numberFormat
 
   const [value, setValue] = useState<SliderValue>(_value)
   const [externValue, updateExternValue] = useState<SliderValue>(_value)

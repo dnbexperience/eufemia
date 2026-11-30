@@ -946,6 +946,45 @@ describe('Slider component', () => {
     expect(changeEvent.event.pageY).toBe(0)
   })
 
+  it('should format numbers with the locale of the Provider', () => {
+    const onChange = vi.fn()
+
+    render(
+      <Provider locale="en-GB">
+        <Slider
+          onChange={onChange}
+          numberFormat={{ currency: true, decimals: 1 }}
+        />
+      </Provider>
+    )
+
+    simulateMouseMove({ pageX: 80, width: 100, height: 10 })
+
+    expect(onChange.mock.calls[0][0].number).toBe('NOK\u00A080.0')
+    expect(
+      document
+        .querySelector('.dnb-slider__button-helper')
+        .getAttribute('aria-valuetext')
+    ).toBe('80.0 kroner')
+  })
+
+  it('should prefer the locale given in numberFormat over the Provider locale', () => {
+    render(
+      <Provider locale="en-GB">
+        <Slider
+          value={80}
+          numberFormat={{ currency: true, decimals: 1, locale: 'nb-NO' }}
+        />
+      </Provider>
+    )
+
+    expect(
+      document
+        .querySelector('.dnb-slider__button-helper')
+        .getAttribute('aria-valuetext')
+    ).toBe('80,0 kroner')
+  })
+
   it('return valid value if numberFormat was given', () => {
     const onChange = vi.fn()
 
