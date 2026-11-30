@@ -133,6 +133,11 @@ exports[`DrawerList scss > has to match style dependencies css 1`] = `
   border-radius: inherit;
   box-shadow: 0 0 0 var(--drawer-list-list-border-width) var(--token-color-stroke-neutral-subtle);
 }
+@media (forced-colors: active) {
+  .dnb-drawer-list__options::before {
+    outline: var(--drawer-list-list-border-width) solid CanvasText;
+  }
+}
 .dnb-drawer-list--scroll .dnb-drawer-list__options {
   min-height: 2rem;
   max-height: 70vh;
@@ -742,6 +747,11 @@ exports[`DrawerList scss > have to match default theme snapshot 1`] = `
   z-index: -1;
   border-radius: inherit;
   box-shadow: 0 0 0 var(--drawer-list-list-border-width) var(--token-color-stroke-neutral-subtle);
+}
+@media (forced-colors: active) {
+  .dnb-drawer-list__options::before {
+    outline: var(--drawer-list-list-border-width) solid CanvasText;
+  }
 }
 .dnb-drawer-list--scroll .dnb-drawer-list__options {
   min-height: 2rem;
