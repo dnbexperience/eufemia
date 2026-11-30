@@ -456,6 +456,13 @@ button .dnb-form-status__text {
   text-underline-offset: 0.375em;
   transition: text-decoration-color 250ms ease-in-out;
 }
+@supports (-moz-appearance: none) {
+  @supports (width: round(up, 1px, 1px)) {
+    .dnb-button--tertiary .dnb-button__text {
+      text-decoration-thickness: round(up, 0.095rem, 1px);
+    }
+  }
+}
 .dnb-button--tertiary .dnb-skeleton .dnb-button__text {
   text-decoration: none;
 }
