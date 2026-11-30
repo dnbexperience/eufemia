@@ -492,6 +492,7 @@ function AutocompleteComponent({
   const preventFiringBlurEvent = useRef<boolean | null>(null)
   const closingFromChangeRef = useRef(false)
   const skipCloseFocusRef = useRef(false)
+  const focusMovedAwayRef = useRef(false)
   const suppressFocusHandlerRef = useRef(false)
   const selectAllActiveRef = useRef(false)
   const debouncedEventFnsRef = useRef<
@@ -1542,8 +1543,18 @@ function AutocompleteComponent({
     ]
   )
 
+  const isOutsideResults = useCallback(
+    (node: Node | null) =>
+      Boolean(node) &&
+      !_ref.current?.contains(node) &&
+      !resultsRef.current?.contains(node),
+    [resultsRef]
+  )
+
   const onInputFocusHandler = useCallback(
     (event: InputFocusEvent | FocusEvent<HTMLInputElement>) => {
+      focusMovedAwayRef.current = false
+
       if (skipFocusDuringChange) {
         return undefined // stop here
       }
@@ -1621,6 +1632,10 @@ function AutocompleteComponent({
 
   const onBlurHandler = useCallback(
     (event: InputFocusEvent | FocusEvent<HTMLInputElement>) => {
+      const nextFocus = ('event' in event ? event.event : event)
+        ?.relatedTarget as Node | null
+      focusMovedAwayRef.current = isOutsideResults(nextFocus)
+
       if (preventFiringBlurEvent.current || hasBlurRef.current) {
         preventFiringBlurEvent.current = null
         return false
@@ -1688,6 +1703,7 @@ function AutocompleteComponent({
       resetFilter,
       setHidden,
       setHasBlur,
+      isOutsideResults,
     ]
   )
 
@@ -1731,16 +1747,15 @@ function AutocompleteComponent({
       const skipFocus = skipCloseFocusRef.current
       skipCloseFocusRef.current = false
 
-      // A custom surface can close itself after focus has moved to another
-      // field, for example when it scrolls out of view. Keep that focus.
-      const activeElement =
-        typeof document !== 'undefined' ? document.activeElement : null
+      // A custom surface can close itself after the input lost focus to
+      // another field, for example when it scrolls out of view. Keep that
+      // focus. A nested popover opened from the surface still gets focus
+      // back in the input, because the input lost focus to the surface.
       const focusIsElsewhere =
         Boolean(resultsRender) &&
-        activeElement !== null &&
-        activeElement !== document.body &&
-        !_ref.current?.contains(activeElement) &&
-        !resultsRef.current?.contains(activeElement)
+        focusMovedAwayRef.current &&
+        typeof document !== 'undefined' &&
+        isOutsideResults(document.activeElement)
 
       if (
         res !== false &&
@@ -1754,7 +1769,7 @@ function AutocompleteComponent({
 
       return res
     },
-    [setFocusOnInput, resultsRender, resultsRef]
+    [setFocusOnInput, resultsRender, isOutsideResults]
   )
 
   const onSelectHandler = useCallback((args: DrawerListSelectEvent) => {

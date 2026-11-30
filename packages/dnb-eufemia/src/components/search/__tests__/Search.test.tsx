@@ -1100,6 +1100,7 @@ describe('Search.Panel', () => {
     await waitFor(() =>
       expect(input).toHaveAttribute('aria-expanded', 'false')
     )
+    await waitFor(() => expect(input).toHaveFocus())
   })
   it.each([
     [
