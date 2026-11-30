@@ -93,7 +93,6 @@ const anchorDefaultProps: AnchorProps = {
   noUnderline: false,
   noIcon: false,
   noLaunchIcon: false,
-  disabled: false,
 }
 
 export function AnchorComponent(localProps: AnchorAllProps) {
