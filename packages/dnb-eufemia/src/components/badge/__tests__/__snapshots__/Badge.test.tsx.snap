@@ -70,6 +70,15 @@ exports[`Badge scss > should match style dependencies css 1`] = `
   height: 0.5rem;
   padding: 0;
 }
+@media (forced-colors: active) {
+  .dnb-badge--variant-notification {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+  .dnb-badge--variant-notification.dnb-badge--indicator {
+    background-color: CanvasText;
+  }
+}
 .dnb-badge--variant-information {
   --badge-information-color: var(--token-color-text-neutral);
   padding: 0.125rem 0.5rem;

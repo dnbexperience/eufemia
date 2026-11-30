@@ -85,6 +85,17 @@
       height: 0.5rem;
       padding: 0;
     }
+
+    // Forced colors mode removes the background color, so the indicator
+    // dot would disappear, and a count would lose its shape
+    @media (forced-colors: active) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+
+      &.dnb-badge--indicator {
+        background-color: CanvasText;
+      }
+    }
   }
 
   &--variant-information {
