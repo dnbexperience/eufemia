@@ -1310,6 +1310,19 @@ describe('Field.DateOfBirth', () => {
       const input = document.querySelector('input')
       expect(input).toHaveAttribute('aria-invalid', 'true')
     })
+
+    it('should link every input to the shown error message', () => {
+      render(<Field.DateOfBirth required validateInitially />)
+
+      const status = document.querySelector('.dnb-form-status--error')
+      expect(status).toBeInTheDocument()
+
+      const inputs = document.querySelectorAll('input')
+      expect(inputs).toHaveLength(3)
+      inputs.forEach((input) => {
+        expect(input.getAttribute('aria-describedby')).toContain(status.id)
+      })
+    })
   })
 
   it('should validate continuously when validateContinuously is enabled', async () => {
