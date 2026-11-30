@@ -537,7 +537,7 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
     enableBodyLock,
   ])
 
-  const findItemByValue = useCallback((value) => {
+  const findItemByValue = useCallback((value, time = Date.now()) => {
     if (propsRef.current.skipKeysearch) {
       return undefined
     }
@@ -549,11 +549,10 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
 
       // Characters typed in quick succession search together, so "21" finds "21"
       if (value.length === 1) {
-        const now = Date.now()
         const typeahead = typeaheadRef.current
         typeahead.query =
-          now - typeahead.time > 1000 ? value : typeahead.query + value
-        typeahead.time = now
+          time - typeahead.time > 1000 ? value : typeahead.query + value
+        typeahead.time = time
 
         // A repeated character keeps cycling through the items that start with it
         const query = typeahead.query
@@ -1438,10 +1437,10 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
             key === ' ' &&
             !propsRef.current.skipKeysearch &&
             typeaheadRef.current.query &&
-            Date.now() - typeaheadRef.current.time <= 1000
+            e.timeStamp - typeaheadRef.current.time <= 1000
           ) {
             e.preventDefault()
-            const searchIndex = findItemByValue(key)
+            const searchIndex = findItemByValue(key, e.timeStamp)
             if (searchIndex > -1) {
               activeItem = searchIndex
             }
@@ -1494,7 +1493,8 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
             break
           }
 
-          const searchIndex = findItemByValue(e.key)
+          // The time the key was typed, also when a slow render delays it
+          const searchIndex = findItemByValue(e.key, e.timeStamp)
           if (searchIndex > -1) {
             activeItem = searchIndex
           }

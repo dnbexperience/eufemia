@@ -2712,6 +2712,33 @@ describe('Dropdown key handling', () => {
 
       expect(getFocusedOption()).toBe('Nederland')
     })
+
+    it('should search together the characters typed while a slow render blocks the page', () => {
+      render(<Dropdown data={countries} noAnimation />)
+
+      const trigger = document.querySelector(
+        'button.dnb-dropdown__trigger'
+      )
+      const typeAt = (key: string, timeStamp: number) => {
+        const event = new KeyboardEvent('keydown', { key, bubbles: true })
+        Object.defineProperty(event, 'timeStamp', { value: timeStamp })
+        fireEvent(trigger, event)
+      }
+
+      keydown('ArrowDown')
+
+      const now = vi.spyOn(Date, 'now').mockReturnValue(1000)
+      typeAt('n', 1000)
+
+      // The page handles the next key late, but it was typed right after
+      now.mockReturnValue(3000)
+      typeAt('e', 1060)
+      typeAt('w', 1120)
+
+      expect(getFocusedOption()).toBe('New Zealand')
+
+      now.mockRestore()
+    })
   })
 })
 
