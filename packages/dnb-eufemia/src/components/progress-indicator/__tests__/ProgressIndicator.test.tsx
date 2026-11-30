@@ -26,6 +26,33 @@ describe('Circular ProgressIndicator component', () => {
     ).toBe(`stroke-dashoffset: ${Math.PI * 50}%;`)
   })
 
+  it('keeps the value when onComplete is given', () => {
+    vi.useFakeTimers()
+    onTestFinished(() => {
+      vi.useRealTimers()
+    })
+
+    const { rerender } = render(
+      <ProgressIndicator type="circular" onComplete={vi.fn()} />
+    )
+
+    vi.advanceTimersByTime(1500)
+
+    rerender(
+      <ProgressIndicator
+        type="circular"
+        progress={40}
+        onComplete={vi.fn()}
+      />
+    )
+
+    vi.advanceTimersByTime(1500)
+
+    expect(
+      document.querySelector(mainLineSelector).getAttribute('style')
+    ).toBe(`stroke-dashoffset: ${Math.PI * 60}%;`)
+  })
+
   it('should have a aria-label with a 50% value', () => {
     render(<ProgressIndicator {...props} type="circular" progress={50} />)
     const indicator = screen.getByRole('progressbar')
