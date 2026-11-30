@@ -6,6 +6,7 @@ import {
   useReducer,
   useRef,
 } from 'react'
+import { clsx } from 'clsx'
 import StringField from '../String'
 import type { FieldCompositionProps as CompositionFieldProps } from '../Composition'
 import CompositionField from '../Composition'
@@ -169,6 +170,7 @@ function DateOfBirth(props: FieldDateOfBirthProps) {
 
   const {
     id,
+    className,
     fieldBlockProps: sharedFieldBlockProps,
     emptyValue,
     label: labelProp,
@@ -368,7 +370,7 @@ function DateOfBirth(props: FieldDateOfBirthProps) {
     ...sharedFieldBlockProps,
     // The inputs point to the status messages by this id
     id,
-    className: 'dnb-forms-field-date-of-birth',
+    className: clsx('dnb-forms-field-date-of-birth', className),
     error,
     // FieldBlock replaces {itemNo} and adds the labelSuffix
     label: labelProp ?? label,
