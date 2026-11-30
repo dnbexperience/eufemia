@@ -299,8 +299,9 @@ it('renders a manual lock entry without contrast values', () => {
     ]
   )
 
-  expect(markdown).toContain('| DNB light | --token-color-icon-info |')
-  expect(markdown).toContain('| – | – |')
+  expect(markdown).toContain(
+    '| DNB light | --token-color-icon-info | undefined | undefined | undefined | undefined | undefined | undefined | – |'
+  )
 })
 
 it('ignores support fallbacks when reviewing the modern token values', () => {

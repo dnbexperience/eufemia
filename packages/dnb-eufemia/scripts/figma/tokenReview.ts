@@ -756,16 +756,18 @@ export const reviewTokenChanges = (
       heldBack.map((item) => [
         item.theme,
         item.token,
-        item.keptValue,
-        item.rejectedValue,
-        item.checkedAgainst,
-        // A manually added lock entry may have no contrast values. The next fetch fills them in,
-        // or drops the entry when the Figma value no longer lowers contrast.
-        item.oldContrast === undefined ? '–' : ratioText(item.oldContrast),
+        // A manually added lock entry may have only some of these values. The next fetch fills
+        // them in, or drops the entry when the Figma value no longer lowers contrast.
+        String(item.keptValue),
+        String(item.rejectedValue),
+        String(item.checkedAgainst),
+        item.oldContrast === undefined
+          ? 'undefined'
+          : ratioText(item.oldContrast),
         item.rejectedContrast === undefined
-          ? '–'
+          ? 'undefined'
           : ratioText(item.rejectedContrast),
-        item.target + ':1',
+        item.target === undefined ? 'undefined' : item.target + ':1',
         item.cause ? item.cause + ' held back' : '–',
       ])
     ),
