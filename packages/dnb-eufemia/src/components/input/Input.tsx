@@ -581,6 +581,7 @@ function InputComponent({ ref, ...restProps }: InputProps) {
                 className="dnb-input__icon"
                 icon={usedIcon}
                 size={iconSize}
+                skeleton={skeleton}
               />
             )}
 
@@ -669,7 +670,6 @@ const inputSubmitButtonDefaultProps: Partial<InputSubmitButtonProps> = {
   value: null,
   title: null,
   disabled: false,
-  skeleton: false,
   variant: 'secondary',
   icon: 'loupe',
   iconSize: null,
@@ -799,6 +799,7 @@ function InputSubmitButton({
         status={status}
         statusState={statusState}
         statusProps={statusProps}
+        skeleton={skeleton}
         onClick={onClick ?? onSubmitHandler}
         onFocus={onFocus ?? onSubmitFocusHandler}
         onBlur={onBlur ?? onSubmitBlurHandler}
@@ -816,7 +817,14 @@ type InputIconProps = ComponentProps<typeof IconPrimary>
 // We memoize by type, in case we send in a ProgressIndicator (Autocomplete)
 const InputIcon = memo(
   (props: InputIconProps) => <IconPrimary {...props} />,
-  ({ icon: prev }: InputIconProps, { icon: next }: InputIconProps) => {
+  (
+    { icon: prev, skeleton: prevSkeleton }: InputIconProps,
+    { icon: next, skeleton: nextSkeleton }: InputIconProps
+  ) => {
+    if (prevSkeleton !== nextSkeleton) {
+      return false
+    }
+
     // Memoize string icons when they are the same
     if (typeof prev === 'string' && typeof next === 'string') {
       return prev === next

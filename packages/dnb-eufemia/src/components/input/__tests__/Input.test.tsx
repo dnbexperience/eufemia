@@ -1511,3 +1511,41 @@ describe('Input scss', () => {
     expect(css).toMatchSnapshot()
   })
 })
+
+describe('Input skeleton', () => {
+  it('lets skeleton={false} override a skeleton Provider', () => {
+    render(
+      <Provider skeleton>
+        <Input skeleton={false} type="search" icon="bell" />
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-skeleton')).toBeNull()
+  })
+
+  it('inherits the skeleton from the Provider', () => {
+    render(
+      <Provider skeleton>
+        <Input type="search" icon="bell" />
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-input__icon')).toHaveClass(
+      'dnb-skeleton'
+    )
+  })
+
+  it('removes the skeleton from the icon when the skeleton ends', () => {
+    const { rerender } = render(<Input skeleton icon="bell" />)
+
+    expect(document.querySelector('.dnb-input__icon')).toHaveClass(
+      'dnb-skeleton'
+    )
+
+    rerender(<Input skeleton={false} icon="bell" />)
+
+    expect(document.querySelector('.dnb-input__icon')).not.toHaveClass(
+      'dnb-skeleton'
+    )
+  })
+})

@@ -18,6 +18,7 @@ import GlobalStatus from '../GlobalStatus'
 import { GlobalStatusInterceptor } from '../GlobalStatusController'
 import Switch from '../../switch/Switch'
 import Autocomplete from '../../autocomplete/Autocomplete'
+import Button from '../../button/Button'
 import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import { Provider } from '../../../shared'
 import { P } from '../../../elements'
@@ -1747,3 +1748,62 @@ const keydown = (key: string) => {
     eventInit
   )
 }
+
+describe('GlobalStatus skeleton', () => {
+  it('lets skeleton={false} override a skeleton Provider', () => {
+    render(
+      <Provider skeleton>
+        <GlobalStatus skeleton={false} show text="Text" noAnimation />
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-skeleton')).toBeNull()
+  })
+
+  it('inherits the skeleton from the Provider', () => {
+    render(
+      <Provider skeleton>
+        <GlobalStatus show text="Text" noAnimation />
+      </Provider>
+    )
+
+    expect(
+      document.querySelector('.dnb-global-status__close-button')
+    ).toHaveClass('dnb-skeleton')
+  })
+
+  it('follows a skeleton prop that changes after mount', () => {
+    const { rerender } = render(
+      <GlobalStatus skeleton show text="Text" noAnimation>
+        <Button text="Content" />
+      </GlobalStatus>
+    )
+
+    const content = () =>
+      document.querySelector('.dnb-global-status__content .dnb-button')
+
+    expect(content()).toBeDisabled()
+
+    rerender(
+      <GlobalStatus skeleton={false} show text="Text" noAnimation>
+        <Button text="Content" />
+      </GlobalStatus>
+    )
+
+    expect(content()).not.toBeDisabled()
+    expect(
+      document.querySelector('.dnb-global-status__close-button')
+    ).not.toHaveClass('dnb-skeleton')
+
+    rerender(
+      <GlobalStatus skeleton show text="Text" noAnimation>
+        <Button text="Content" />
+      </GlobalStatus>
+    )
+
+    expect(content()).toBeDisabled()
+    expect(
+      document.querySelector('.dnb-global-status__close-button')
+    ).toHaveClass('dnb-skeleton')
+  })
+})

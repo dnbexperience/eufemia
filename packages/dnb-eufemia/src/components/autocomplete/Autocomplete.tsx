@@ -2153,8 +2153,10 @@ function AutocompleteComponent({
           <IconPrimary
             icon={submitButtonIcon as IconIcon}
             transitionState={isExpanded ? 'open' : 'closed'}
+            skeleton={skeleton}
           />
         }
+        skeleton={skeleton}
         iconSize={iconSize || (size === 'large' ? 'medium' : 'default')}
         variant="secondary"
         size={size === 'default' ? 'medium' : (size as ButtonSize)}
