@@ -33,6 +33,12 @@
 
   @include utilities.defaultDropShadow();
 
+  // Forced colors mode removes the shadow and the outline that show the
+  // edge of the popover, so it would blend into the page behind it
+  @media (forced-colors: active) {
+    outline: 1px solid CanvasText;
+  }
+
   &--show-outline#{&}::before {
     content: '';
     position: absolute;

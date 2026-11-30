@@ -61,3 +61,42 @@ for (const variant of ['dialog', 'drawer']) {
     await expect(tooltip).toHaveCSS('animation-duration', '0.2s')
   })
 }
+
+test('shows the edge of the tooltip in forced colors mode', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName === 'webkit',
+    'WebKit does not support forced colors emulation.'
+  )
+  await page.emulateMedia({ forcedColors: 'active' })
+  await page.goto('/web/components/tooltip/demos/')
+  await page.waitForFunction(() =>
+    document.documentElement.hasAttribute('data-portal-ready')
+  )
+
+  // The color the browser uses for the CanvasText system color
+  const canvasText = await page.evaluate(() => {
+    const probe = document.createElement('span')
+    probe.style.color = 'CanvasText'
+    document.body.appendChild(probe)
+    const color = getComputedStyle(probe).color
+    probe.remove()
+    return color
+  })
+
+  await page
+    .locator('[data-visual-test="tooltip-hover"]')
+    .getByRole('button', { name: 'Hover' })
+    .hover()
+
+  // Forced colors mode removes the fill, so only an outline shows the edge
+  const tooltip = page
+    .locator('.dnb-tooltip--active')
+    .filter({ hasText: 'Button tooltip' })
+  await expect(tooltip).toBeVisible()
+  await expect(tooltip).toHaveCSS('outline-style', 'solid')
+  await expect(tooltip).toHaveCSS('outline-width', '1px')
+  await expect(tooltip).toHaveCSS('outline-color', canvasText)
+})

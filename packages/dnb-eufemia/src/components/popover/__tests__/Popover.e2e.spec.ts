@@ -132,3 +132,42 @@ test.describe('Popover focus restoration', () => {
     await expect(trigger).not.toBeFocused()
   })
 })
+
+test('shows the edge of the popover in forced colors mode', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName === 'webkit',
+    'WebKit does not support forced colors emulation.'
+  )
+  await page.emulateMedia({ forcedColors: 'active' })
+  await page.goto('/web/components/popover/demos/?data-visual-test')
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-portal-ready',
+    'true'
+  )
+
+  // The color the browser uses for the CanvasText system color
+  const canvasText = await page.evaluate(() => {
+    const probe = document.createElement('span')
+    probe.style.color = 'CanvasText'
+    document.body.appendChild(probe)
+    const color = getComputedStyle(probe).color
+    probe.remove()
+    return color
+  })
+
+  await page
+    .locator('[data-visual-test="popover-basic"]')
+    .getByRole('button', { name: 'Details' })
+    .click()
+
+  // Forced colors mode removes the shadow, so only an outline shows the edge
+  const popover = page.locator('.dnb-popover--active')
+  await expect(popover).toBeVisible()
+  await expect(popover).toHaveCSS('box-shadow', 'none')
+  await expect(popover).toHaveCSS('outline-style', 'solid')
+  await expect(popover).toHaveCSS('outline-width', '1px')
+  await expect(popover).toHaveCSS('outline-color', canvasText)
+})
