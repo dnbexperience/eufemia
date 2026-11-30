@@ -1508,11 +1508,12 @@ describe('Field.Date', () => {
   })
 
   it.each([
-    ['2028-2-9', undefined],
-    ['29.02.2028', 'dd/MM/yyyy'],
+    ['2028-2-9', undefined, ['09', '02', '2028']],
+    ['29.02.2028', 'dd/MM/yyyy', ['29', '02', '2028']],
+    ['01.09.2024', undefined, ['01', '09', '2024']],
   ])(
-    'should reject %s outside the configured format',
-    (value, dateFormat) => {
+    'should accept %s like DatePicker shows it',
+    (value, dateFormat, shown) => {
       render(
         <Field.Date
           required
@@ -1522,11 +1523,39 @@ describe('Field.Date', () => {
         />
       )
 
-      expect(document.querySelector('[role="alert"]')).toHaveTextContent(
-        nb.Date.errorRequired
-      )
+      // The picker reads the value in the common formats too,
+      // so the field must not ask for a date it already shows
+      const inputs = Array.from(
+        document.querySelectorAll<HTMLInputElement>(
+          '.dnb-date-picker__input'
+        )
+      ).map((input) => input.value)
+      expect(inputs).toEqual(shown)
+      expect(document.querySelector('[role="alert"]')).toBeNull()
     }
   )
+
+  it('should check minDate for a value in a common format', () => {
+    render(
+      <Field.Date
+        value="01.09.2024"
+        minDate="2024-10-01"
+        validateInitially
+      />
+    )
+
+    expect(document.querySelector('[role="alert"]')).toHaveTextContent(
+      nb.Date.errorMinDate.replace('{date}', '1. oktober 2024')
+    )
+  })
+
+  it('should not accept a value that is not a date', () => {
+    render(<Field.Date required value="31.02.2028" validateInitially />)
+
+    expect(document.querySelector('[role="alert"]')).toHaveTextContent(
+      nb.Date.errorRequired
+    )
+  })
 
   it('should check the order and limits of a range in the return format', async () => {
     const onSubmit = vi.fn()
