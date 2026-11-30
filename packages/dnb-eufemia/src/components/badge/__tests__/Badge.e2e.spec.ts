@@ -42,4 +42,13 @@ test('keeps notification badges visible in forced colors mode', async ({
     .first()
   await expect(count).toHaveCSS('outline-style', 'solid')
   await expect(count).toHaveCSS('outline-color', canvasText)
+
+  // On a highlighted background, like a selected option, the count keeps
+  // its own text color, so it does not become the same color as its fill
+  await count.evaluate((element) => {
+    const parent = element.parentElement as HTMLElement
+    parent.style.color = 'HighlightText'
+    parent.style.backgroundColor = 'Highlight'
+  })
+  await expect(count).toHaveCSS('color', canvasText)
 })

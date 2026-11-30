@@ -87,10 +87,14 @@
     }
 
     // Forced colors mode removes the background color, so the indicator
-    // dot would disappear, and a count would lose its shape
+    // dot would disappear, and a count would lose its shape.
+    // Firefox lets the count inherit the text color of its parent, which is
+    // the Canvas color on a highlighted background, such as a selected option.
     @media (forced-colors: active) {
       outline: 1px solid CanvasText;
       outline-offset: -1px;
+      color: CanvasText;
+      background-color: Canvas;
 
       &.dnb-badge--indicator {
         background-color: CanvasText;
