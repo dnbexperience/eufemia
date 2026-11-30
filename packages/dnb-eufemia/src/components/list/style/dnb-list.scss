@@ -807,6 +807,11 @@
 
         --list-item-navigation-color: GrayText;
         --list-item-icon-color: GrayText;
+
+        // A description line sets its own color, so it does not inherit
+        .dnb-list__item__subline--description {
+          color: GrayText;
+        }
       }
 
       .dnb-list__item__accordion__header {
