@@ -90,7 +90,8 @@ it('reviews uncommitted values against the merge base and returns a failing exit
     commit()
     git('switch', 'feature')
 
-    // The preview did not exist in the base revision.
+    // The preview did not exist in the base revision. It is built from the DNB files with
+    // one known change, so the fixture does not depend on the current Birdhouse values.
     const birdhouseDirectory = path.join(
       temporaryRoot,
       themePath,
@@ -102,9 +103,18 @@ it('reviews uncommitted values against the merge base and returns a failing exit
       'tokens.scss',
       'tokens-dark.scss',
     ]) {
-      cpSync(
-        path.join(repositoryRoot, themePath, 'birdhouse', file),
-        path.join(birdhouseDirectory, file)
+      const content = readFileSync(
+        path.join(repositoryRoot, themePath, 'ui', file),
+        'utf8'
+      )
+      writeFileSync(
+        path.join(birdhouseDirectory, file),
+        file === 'tokens.scss'
+          ? content.replace(
+              /--token-color-background-page-background: [^;]+;/,
+              '--token-color-background-page-background: #f6f1e8;'
+            )
+          : content
       )
     }
 

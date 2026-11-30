@@ -10,6 +10,7 @@ import makePropertiesFile, {
   getTypographyFontProperties,
   makeTypographyPropertiesSCSS,
   generateColorMixFallback,
+  readLockedTokens,
 } from '../makePropertiesFile'
 import { log } from '../../../lib'
 
@@ -254,6 +255,28 @@ describe('makePropertiesFile', () => {
         }).toEqual({ mode: name, background, ratio: true })
       }
     }
+  })
+
+  it('rejects a lock entry without a declaration', async () => {
+    const { mkdtempSync, writeFileSync } = await import('fs')
+    const { tmpdir } = await import('os')
+    const path = await import('path')
+    const lockPath = path.join(
+      mkdtempSync(path.join(tmpdir(), 'lock-')),
+      'makeProperties.lock.json'
+    )
+
+    expect(readLockedTokens(lockPath)).toEqual([])
+
+    writeFileSync(
+      lockPath,
+      JSON.stringify([
+        { theme: 'DNB light', token: '--token-color-icon-info' },
+      ])
+    )
+    expect(() => readLockedTokens(lockPath)).toThrow(
+      'The lock entry for --token-color-icon-info in DNB light has no declaration'
+    )
   })
 
   describe('Tokens snapshots for', () => {

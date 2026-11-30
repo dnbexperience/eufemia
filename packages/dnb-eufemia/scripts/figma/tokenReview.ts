@@ -759,7 +759,8 @@ export const reviewTokenChanges = (
         item.keptValue,
         item.rejectedValue,
         item.checkedAgainst,
-        // A manually added lock entry has no contrast values until the next fetch fills them in
+        // A manually added lock entry may have no contrast values. The next fetch fills them in,
+        // or drops the entry when the Figma value no longer lowers contrast.
         item.oldContrast === undefined ? '–' : ratioText(item.oldContrast),
         item.rejectedContrast === undefined
           ? '–'

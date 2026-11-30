@@ -791,6 +791,28 @@ ${themeBlock}${nativeRootBlock}${scopedSelectors ? `${scopedSelectors}\n` : ''}
   }
 }
 
+/** Reads the lock file. A missing file means no tokens are held back. */
+export const readLockedTokens = (lockPath: string): LockedToken[] => {
+  let lockedTokens: LockedToken[] = []
+  try {
+    lockedTokens = JSON.parse(fs.readFileSync(lockPath, 'utf-8'))
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+      throw error
+    }
+  }
+
+  for (const { theme, token, declaration } of lockedTokens) {
+    if (!declaration) {
+      throw new Error(
+        `The lock entry for ${token} in ${theme} has no declaration. See scripts/figma/TOKEN_REVIEW.md.`
+      )
+    }
+  }
+
+  return lockedTokens
+}
+
 const makeDesignTokenSCSS = async ({
   inputPath,
   outputPath,
@@ -1363,6 +1385,9 @@ const runDesignTokenFactory = async () => {
 
   const repositoryRoot = path.resolve(ROOT_DIR, '../..')
   const updateLock = process.argv.includes('--update-lock')
+  let lockedTokens = readLockedTokens(
+    path.join(repositoryRoot, makePropertiesLockFile)
+  )
 
   // The generated files on disk hold the previous values, so read them before they are regenerated
   const previousModes = updateLock ? loadTokenModes(repositoryRoot) : []
@@ -1446,9 +1471,6 @@ const runDesignTokenFactory = async () => {
     tokenModes.find(
       (mode) => mode.brand === file.theme && mode.mode === file.colorScheme
     )?.name
-  let lockedTokens: LockedToken[] = fs.existsSync(lockPath)
-    ? JSON.parse(fs.readFileSync(lockPath, 'utf-8'))
-    : []
 
   // Hold back tokens whose new Figma value lowers contrast compared with the previous generated files
   if (updateLock) {
