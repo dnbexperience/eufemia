@@ -6,7 +6,10 @@ redirect_from:
 
 import PropertiesTable from 'dnb-design-system-portal/src/shared/parts/PropertiesTable'
 import TranslationsTable from 'dnb-design-system-portal/src/shared/parts/TranslationsTable'
-import { SliderProperties } from '@dnb/eufemia/src/components/slider/SliderDocs'
+import {
+  SliderProperties,
+  SliderContextValueProperties,
+} from '@dnb/eufemia/src/components/slider/SliderDocs'
 
 ## Properties
 
@@ -34,3 +37,9 @@ render(
   />
 )
 ```
+
+## Context
+
+The Slider parts share an internal context of the type `SliderContextValue`.
+
+<PropertiesTable props={SliderContextValueProperties} />

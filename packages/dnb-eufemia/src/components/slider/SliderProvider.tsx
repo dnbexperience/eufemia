@@ -33,7 +33,6 @@ const sliderDefaultProps: Partial<SliderAllProps> = {
   statusState: 'error',
   min: 0,
   max: 100,
-  value: -1,
   multiThumbBehavior: 'swap',
 }
 
@@ -87,7 +86,7 @@ export function SliderProvider(localProps: SliderAllProps) {
     onDragEnd,
     vertical: _vertical,
     reverse: _reverse,
-    value: _value,
+    value: _value = min,
     children: _children,
 
     ...attributes // Find a DOM element to forwards props too when multi buttons are supported
@@ -128,13 +127,14 @@ export function SliderProvider(localProps: SliderAllProps) {
 
   const emitChange = (
     event: MouseEvent | TouchEvent,
-    rawValue: number
+    rawValue: number,
+    upperLimit = max
   ) => {
     if (disabled || skeleton) {
       return
     }
 
-    let numberValue = roundValue(rawValue, { step, min, max })
+    let numberValue = roundValue(rawValue, { step, min, max: upperLimit })
     let multiValues: SliderValue = numberValue
 
     if (numberValue >= min) {
@@ -204,14 +204,42 @@ export function SliderProvider(localProps: SliderAllProps) {
       if (hasChanged) {
         updateValue(_value)
         updateExternValue(_value)
+      } else {
+        const isMovedAboveMax = (val: number, i: number) =>
+          val > max && val !== (_value as Array<number>)[i]
+
+        // Thumbs moved away from the given value should stay within a new max.
+        if ((value as Array<number>).some(isMovedAboveMax)) {
+          updateValue(
+            (value as Array<number>).map((val, i) =>
+              isMovedAboveMax(val, i) ? max : val
+            )
+          )
+        }
       }
-    } else if (_value !== externValue) {
-      updateValue(_value)
+    } else if (
+      _value !== externValue ||
+      (typeof value === 'number' &&
+        value > max &&
+        (allProps.value === undefined || value !== _value))
+    ) {
+      // A new min or max should not discard a selection the app does not own that still fits.
+      const nextValue =
+        (allProps.value === undefined || _value === externValue) &&
+        typeof value === 'number' &&
+        value !== externValue
+          ? roundValue(Math.min(max, Math.max(min, value)), {
+              step,
+              min,
+              max,
+            })
+          : _value
+      updateValue(nextValue)
       updateExternValue(_value)
     }
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [_value, isMulti])
+  }, [_value, isMulti, max])
 
   const trackRef = useRef<HTMLElement>(undefined)
 
