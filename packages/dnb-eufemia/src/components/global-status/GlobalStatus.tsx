@@ -434,6 +434,7 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
       const hasOpened =
         state === 'opened' ||
         (state === 'adjusted' && isOpeningRef.current)
+
       if (hasOpened && state === 'adjusted') {
         dispatchCustomElementEvent(
           globalStatusRef.current,
@@ -441,6 +442,7 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
           globalStatusRef.current
         )
       }
+
       isOpeningRef.current = false
 
       switch (hasOpened ? 'opened' : state) {
