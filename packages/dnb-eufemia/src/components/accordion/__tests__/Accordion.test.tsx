@@ -17,6 +17,7 @@ import {
 import { render, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useSharedState } from '../../../shared/helpers/useSharedState'
+import { Provider as SharedProvider } from '../../../shared'
 import '../../../core/vitest/mockMatchMediaSetup'
 
 const props: AccordionProps = {
@@ -1578,6 +1579,34 @@ describe('Accordion with server-rendered markup', () => {
     )
 
     unmount()
+  })
+})
+
+describe('Accordion.Group skeleton', () => {
+  it('lets skeleton={false} override a skeleton Provider', () => {
+    render(
+      <SharedProvider skeleton>
+        <Accordion.Group skeleton={false}>
+          <Accordion title="Title" />
+        </Accordion.Group>
+      </SharedProvider>
+    )
+
+    expect(
+      document.querySelector('.dnb-accordion__header')
+    ).not.toHaveClass('dnb-skeleton')
+  })
+
+  it('shows its accordions as a skeleton', () => {
+    render(
+      <Accordion.Group skeleton>
+        <Accordion title="Title" />
+      </Accordion.Group>
+    )
+
+    expect(document.querySelector('.dnb-accordion__header')).toHaveClass(
+      'dnb-skeleton'
+    )
   })
 })
 

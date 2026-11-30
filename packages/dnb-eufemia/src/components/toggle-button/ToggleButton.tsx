@@ -238,7 +238,11 @@ function ToggleButton(ownProps: ToggleButtonProps) {
     (context.translation as Record<string, unknown>)
       ?.ToggleButton as Record<string, unknown>,
     pickFormElementProps(context.formElement),
-    context.ToggleButton
+    context.ToggleButton,
+    // An explicit group value wins over the Provider.
+    typeof groupContext?.skeleton === 'boolean'
+      ? { skeleton: groupContext.skeleton }
+      : undefined
   )
 
   const {

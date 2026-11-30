@@ -195,6 +195,7 @@ function RadioGroup(ownProps: RadioGroupProps) {
     disabled,
     readOnly,
     labelPosition,
+    skeleton: resolvedProps.skeleton ?? context.RadioGroup?.skeleton,
     onChange: onChangeHandler,
   }
 
@@ -231,6 +232,7 @@ function RadioGroup(ownProps: RadioGroupProps) {
                 id={legendId}
                 srOnly={labelSrOnly}
                 vertical={false}
+                skeleton={skeleton}
               >
                 {label}
               </FormLabel>

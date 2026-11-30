@@ -93,7 +93,7 @@ export const ToggleButtonGroupProperties: PropertiesTableProps = {
     status: 'optional',
   },
   skeleton: {
-    doc: 'If set to `true`, an overlaying skeleton with animation will be shown.',
+    doc: 'If set to `true`, an overlaying skeleton with animation will be shown on the label and all buttons. Set it to `false` to show them as normal, also when a surrounding `Provider` or `Skeleton` turns on the skeleton.',
     type: 'boolean',
     status: 'optional',
   },

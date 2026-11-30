@@ -263,7 +263,8 @@ function ToggleButtonGroup(ownProps: ToggleButtonGroupProps) {
     variant,
     leftComponent,
     disabled,
-    skeleton,
+    skeleton:
+      resolvedProps.skeleton ?? context.ToggleButtonGroup?.skeleton,
     setContext,
     onChange: onChangeHandler,
   }
@@ -299,6 +300,7 @@ function ToggleButtonGroup(ownProps: ToggleButtonGroupProps) {
                 id={id + '-label'}
                 srOnly={labelSrOnly}
                 vertical={false}
+                skeleton={skeleton}
               >
                 {label}
               </FormLabel>
