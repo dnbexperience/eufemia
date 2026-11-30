@@ -7,6 +7,7 @@ import { ListContext } from './ListContext'
 import { createSkeletonClass } from '../skeleton/SkeletonHelper'
 import type { SkeletonShow } from '../Skeleton'
 import Context from '../../shared/Context'
+import useSkeletonContext from './useSkeletonContext'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 export type ItemFooterProps = FlexItemProps & {
@@ -22,9 +23,9 @@ function ItemFooter({
   children,
   ...rest
 }: ItemFooterProps) {
-  const context = useContext(Context)
   const inheritedSkeleton = useContext(ListContext)?.skeleton
   const appliedSkeleton = skeleton ?? inheritedSkeleton
+  const skeletonContext = useSkeletonContext(appliedSkeleton)
 
   const content = (
     <>
@@ -46,17 +47,7 @@ function ItemFooter({
     </>
   )
 
-  return (
-    <Context
-      value={
-        appliedSkeleton
-          ? { ...context, skeleton: appliedSkeleton }
-          : context
-      }
-    >
-      {content}
-    </Context>
-  )
+  return <Context value={skeletonContext}>{content}</Context>
 }
 withComponentMarkers(ItemFooter, {
   _supportsSpacingProps: true,

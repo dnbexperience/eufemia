@@ -9,6 +9,7 @@ import { createSkeletonClass } from '../skeleton/SkeletonHelper'
 import type { SkeletonShow } from '../Skeleton'
 import type { DynamicElement } from '../../shared/types'
 import Context from '../../shared/Context'
+import useSkeletonContext from './useSkeletonContext'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 /**
@@ -45,9 +46,9 @@ function ItemTitleBase({
   children,
   ...rest
 }: ItemTitleProps) {
-  const context = useContext(Context)
   const inheritedSkeleton = useContext(ListContext)?.skeleton
   const appliedSkeleton = skeleton ?? inheritedSkeleton
+  const skeletonContext = useSkeletonContext(appliedSkeleton)
 
   const content = (
     <FlexItem
@@ -70,17 +71,7 @@ function ItemTitleBase({
     </FlexItem>
   )
 
-  return (
-    <Context
-      value={
-        appliedSkeleton
-          ? { ...context, skeleton: appliedSkeleton }
-          : context
-      }
-    >
-      {content}
-    </Context>
-  )
+  return <Context value={skeletonContext}>{content}</Context>
 }
 withComponentMarkers(ItemTitleBase, {
   _supportsSpacingProps: true,

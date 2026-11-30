@@ -7,6 +7,7 @@ import { createSkeletonClass } from '../skeleton/SkeletonHelper'
 import type { SkeletonShow } from '../Skeleton'
 import type { DynamicElement } from '../../shared/types'
 import Context from '../../shared/Context'
+import useSkeletonContext from './useSkeletonContext'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 export type ItemCenterProps = FlexItemProps & {
@@ -39,9 +40,9 @@ function ItemCenter({
   children,
   ...rest
 }: ItemCenterProps) {
-  const context = useContext(Context)
   const inheritedSkeleton = useContext(ListContext)?.skeleton
   const appliedSkeleton = skeleton ?? inheritedSkeleton
+  const skeletonContext = useSkeletonContext(appliedSkeleton)
 
   const content = (
     <FlexItem
@@ -59,17 +60,7 @@ function ItemCenter({
     </FlexItem>
   )
 
-  return (
-    <Context
-      value={
-        appliedSkeleton
-          ? { ...context, skeleton: appliedSkeleton }
-          : context
-      }
-    >
-      {content}
-    </Context>
-  )
+  return <Context value={skeletonContext}>{content}</Context>
 }
 
 withComponentMarkers(ItemCenter, {
