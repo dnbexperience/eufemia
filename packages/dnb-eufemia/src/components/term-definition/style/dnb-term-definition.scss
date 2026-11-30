@@ -2,6 +2,19 @@
  * Styles for TermDefinition
  */
 
+@use '../../../style/core/utilities.scss' as utilities;
+
+@mixin underlineThickness() {
+  text-decoration-thickness: 0.15625rem;
+
+  // Firefox draws a fractional thickness one pixel thinner than Chromium
+  @include utilities.isFirefox() {
+    @supports (width: round(up, 1px, 1px)) {
+      text-decoration-thickness: round(up, 0.15625rem, 1px);
+    }
+  }
+}
+
 .dnb-term-definition {
   &__trigger {
     &:not(:hover) {
@@ -12,7 +25,7 @@
       text-decoration: underline;
       text-decoration-style: dotted;
       text-decoration-color: var(--anchor-color);
-      text-decoration-thickness: 0.15625rem;
+      @include underlineThickness();
       text-underline-offset: 0.3125em;
     }
 
@@ -41,7 +54,7 @@
       text-decoration: underline;
       text-decoration-style: dotted;
       text-decoration-color: var(--anchor-color);
-      text-decoration-thickness: 0.15625rem;
+      @include underlineThickness();
       text-underline-offset: 0.3125em;
     }
 
@@ -52,7 +65,7 @@
         text-decoration: underline;
         text-decoration-style: dotted;
         text-decoration-color: var(--anchor-color);
-        text-decoration-thickness: 0.15625rem;
+        @include underlineThickness();
         text-underline-offset: 0.3125em;
       }
     }
