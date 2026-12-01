@@ -558,6 +558,12 @@
           forced-color-adjust: auto;
         }
       }
+
+      // Else a disabled option looks the same as an enabled one. A selected
+      // option keeps its selected colors.
+      &[disabled]:not(#{&}--selected) {
+        color: GrayText;
+      }
     }
 
     // remove last bottom border
