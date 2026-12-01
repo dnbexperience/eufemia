@@ -227,8 +227,12 @@ export async function findDocExtras(file: string) {
     path.join(extrasDir, 'demos.mdx'),
     path.join(path.dirname(file), 'demos.mdx'),
   ])
+  const accessibilityPath = path.join(extrasDir, 'accessibility.mdx')
+  const accessibilityFile = (await isTabMdx(accessibilityPath))
+    ? accessibilityPath
+    : null
 
-  return { propsFile, demosFile }
+  return { propsFile, demosFile, accessibilityFile }
 }
 
 export async function loadTsDocs(rel: string) {
@@ -600,7 +604,7 @@ export async function findEntryMdxFiles(docsRoot: string) {
   const entries: string[] = []
 
   for (const file of candidates) {
-    if (!(await isDraftMdx(file)) && !(await isFirstTabMdx(file))) {
+    if (!(await isDraftMdx(file)) && !(await isTabMdx(file))) {
       entries.push(file)
     }
   }
@@ -624,12 +628,15 @@ async function listFilesRecursive(dir: string) {
 }
 
 /**
- * The Overview tab is part of its parent's copy, the same way the portal
- * renders it on the parent page. An `overview.mdx` with a title of its own,
- * such as the Components by category page, is an entry.
+ * The Overview and Accessibility tabs are part of their parent's copy, the
+ * same way the portal shows them under the parent page. An `overview.mdx` or
+ * `accessibility.mdx` with a title of its own, such as the Components by
+ * category page, is an entry.
  */
-async function isFirstTabMdx(file: string) {
-  if (path.basename(file) !== 'overview.mdx') {
+async function isTabMdx(file: string) {
+  if (
+    !['overview.mdx', 'accessibility.mdx'].includes(path.basename(file))
+  ) {
     return false
   }
 
@@ -1446,12 +1453,15 @@ export async function createMarkdownCopies({
       skipFormat,
       frontmatterLinks: entryLinks,
     })
-    const { propsFile } = await findDocExtras(file)
+    const { propsFile, accessibilityFile } = await findDocExtras(file)
     const extras: string[] = []
 
-    if (propsFile) {
-      const propsMd = await convertMdxToMd({
-        inputPath: propsFile,
+    for (const extraFile of [propsFile, accessibilityFile]) {
+      if (!extraFile) {
+        continue
+      }
+      const extraMd = await convertMdxToMd({
+        inputPath: extraFile,
         docsRoot,
         docsBaseRoot,
         prettierConfig,
@@ -1461,7 +1471,7 @@ export async function createMarkdownCopies({
         skipFormat,
         frontmatterLinks: entryLinks,
       })
-      extras.push(propsMd)
+      extras.push(extraMd)
     }
     const combinedMd = [
       md.trimEnd(),

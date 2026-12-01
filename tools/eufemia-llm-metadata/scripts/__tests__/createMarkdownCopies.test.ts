@@ -111,7 +111,7 @@ describe('createMarkdownCopies', () => {
     }
   })
 
-  it('appends the properties markdown, including its events, to output', async () => {
+  it('appends the properties markdown, including its events, and the accessibility tab to output', async () => {
     const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'llm-md-'))
     const docsRoot = path.join(tmpRoot, 'docs')
     const outputRoot = path.join(tmpRoot, 'out')
@@ -166,6 +166,18 @@ describe('createMarkdownCopies', () => {
         '## Events',
         '',
         '<PropertiesTable props={ButtonEvents} />',
+      ].join('\n')
+    )
+    fs.writeFileSync(
+      path.join(extrasDir, 'accessibility.mdx'),
+      [
+        '---',
+        'showTabs: true',
+        '---',
+        '',
+        '## Accessibility',
+        '',
+        'Keep the focus indicator visible.',
       ].join('\n')
     )
 
@@ -224,9 +236,12 @@ describe('createMarkdownCopies', () => {
     const mainIndex = output.indexOf('Main content.')
     const propsIndex = output.indexOf('## Properties')
     const eventsIndex = output.indexOf('## Events')
+    const accessibilityIndex = output.indexOf('## Accessibility')
     expect(mainIndex).toBeGreaterThan(-1)
     expect(propsIndex).toBeGreaterThan(mainIndex)
     expect(eventsIndex).toBeGreaterThan(propsIndex)
+    expect(accessibilityIndex).toBeGreaterThan(eventsIndex)
+    expect(output).toContain('Keep the focus indicator visible.')
 
     const propsPath = path.join(
       outputRoot,
@@ -244,6 +259,17 @@ describe('createMarkdownCopies', () => {
     )
     expect(fs.existsSync(propsPath)).toBe(false)
     expect(fs.existsSync(eventsPath)).toBe(false)
+    expect(
+      fs.existsSync(
+        path.join(
+          outputRoot,
+          'uilib',
+          'components',
+          'button',
+          'accessibility.md'
+        )
+      )
+    ).toBe(false)
   })
 
   it('writes markdown copies for non-uilib routes when no slug base is used', async () => {
