@@ -106,7 +106,6 @@ export default function SocialPreviewImages() {
               key={route || 'default'}
               innerSpace={0}
               gap={false}
-              aria-label={loading ? undefined : title}
               aria-hidden={loading || undefined}
             >
               <Anchor
