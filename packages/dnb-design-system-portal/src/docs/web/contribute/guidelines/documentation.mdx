@@ -107,13 +107,29 @@ independently of the `fullscreen` setting.
 
 ## Tab page structure
 
-Start each Overview, Demos and Properties tab with a heading named after its tab, such as `## Overview` or `## Demos`. A component page shows its Overview and Demos tabs together, so their headings form the page outline. Use `###` for the sections and demos below the tab heading, and don't skip heading levels.
+Start each Overview, Demos, Properties and Accessibility tab with a heading named after its tab, such as `## Overview` or `## Demos`. A component page shows its Overview and Demos tabs together, so their headings form the page outline. Use `###` for the sections and demos below the tab heading, and don't skip heading levels.
 
 The Overview tab is written in `overview.mdx`. In the Overview tab, write a short description directly below `## Overview`, followed by `### Import` and `### Relevant links`. Give longer topics a section of their own after these. `### Relevant links` only lists links. Keep each subsection under the section it belongs to, so the heading outline matches the content.
 
 The Properties tab also documents events. Add them in an `## Events` section after the properties, and before `## Translations` when the tab has one.
 
-The table of contents lists two heading levels by default, such as `## Overview` and its `###` sections. When the Overview or Properties tab has `####` headings, add `tocDepth: 3` to the page frontmatter so they're listed as well. This also applies to headings from MDX partials.
+Write the accessibility text of a page, such as keyboard support, screen reader announcements and focus handling, in an Accessibility tab in `accessibility.mdx`, not in the Overview tab. List it in the `tabs` frontmatter of the page, after Properties:
+
+```yaml
+tabs:
+  - title: Overview
+    key: /overview
+  - title: Demos
+    key: /demos
+  - title: Properties
+    key: /properties
+  - title: Accessibility
+    key: /accessibility
+```
+
+End the Accessibility tab with a `## Do and don't` section with a `### Do` and a `### Don't` list. Base each item on what the documentation of the component says, and keep the items short.
+
+The table of contents lists two heading levels by default, such as `## Overview` and its `###` sections. When the Overview, Properties or Accessibility tab has `####` headings, add `tocDepth: 3` to the page frontmatter so they're listed as well. This also applies to headings from MDX partials.
 
 ## Page table of contents
 

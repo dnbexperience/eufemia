@@ -619,7 +619,10 @@ test.describe('Portal table of contents', () => {
         ).toHaveText('TableOfContent')
         await expect(title).toHaveAttribute('aria-current', 'location')
         await toc
-          .getByRole('link', { name: 'Accessibility', exact: true })
+          .getByRole('link', {
+            name: 'Navigation and current section',
+            exact: true,
+          })
           .click()
         await expect(title).not.toHaveAttribute('aria-current', 'location')
         await title.click()
@@ -1127,7 +1130,7 @@ test.describe('Portal table of contents', () => {
     await page.goto('/web/patterns-and-extensions/table-of-content/')
     const toc = page.locator('#content-grid-sidebar nav')
     const link = toc.getByRole('link', {
-      name: 'Accessibility',
+      name: 'Navigation and current section',
       exact: true,
     })
     await link.click()
@@ -1148,9 +1151,9 @@ test.describe('Portal table of contents', () => {
       })
       return [...result]
     })
-    expect(selected).toEqual(['Accessibility'])
+    expect(selected).toEqual(['Navigation and current section'])
     const heading = page.getByRole('heading', {
-      name: 'Accessibility',
+      name: 'Navigation and current section',
       exact: true,
     })
     expect((await heading.boundingBox()).y).toBeGreaterThanOrEqual(56)
@@ -1303,14 +1306,14 @@ test.describe('Portal table of contents', () => {
     await page.goto('/web/components/button/')
     const toc = page.locator('#content-grid-sidebar nav')
     const link = toc.getByRole('link', {
-      name: 'Accessibility',
+      name: 'Typography',
       exact: true,
     })
     await link.click()
-    await expect(page).toHaveURL(/#accessibility$/)
+    await expect(page).toHaveURL(/#typography$/)
     await expect(link).toHaveAttribute('aria-current', 'location')
     await expect(
-      page.getByRole('heading', { name: 'Accessibility', exact: true })
+      page.getByRole('heading', { name: 'Typography', exact: true })
     ).toBeFocused()
     await page
       .getByRole('tab', { name: 'Properties', exact: true })
@@ -1319,7 +1322,7 @@ test.describe('Portal table of contents', () => {
       toc.getByRole('link', { name: 'Properties', exact: true })
     ).toBeVisible()
     await expect(
-      toc.getByRole('link', { name: 'Accessibility', exact: true })
+      toc.getByRole('link', { name: 'Typography', exact: true })
     ).toHaveCount(0)
   })
 
