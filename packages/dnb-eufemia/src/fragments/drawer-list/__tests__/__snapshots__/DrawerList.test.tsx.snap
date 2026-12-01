@@ -407,21 +407,12 @@ html[data-whatinput=keyboard]:where(:not([data-whatintent=mouse])) .dnb-drawer-l
   }
 }
 @media (forced-colors: active) {
-  .dnb-drawer-list__option--selected {
-    color: HighlightText;
-    background-color: Highlight;
+  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner {
+    border-inline-start: 0.25rem solid Highlight;
+    padding-inline-start: 0.75rem;
   }
   .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner::after {
-    background-color: HighlightText;
-  }
-  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner {
-    forced-color-adjust: none;
-  }
-  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner :not(.dnb-badge, .dnb-avatar, .dnb-avatar *) {
-    color: inherit !important;
-  }
-  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner .dnb-badge {
-    forced-color-adjust: auto;
+    forced-color-adjust: preserve-parent-color;
   }
 }
 .dnb-drawer-list__option.last-of-type:not(.dnb-drawer-list__option--focus) .dnb-drawer-list__option__inner::before {
@@ -1031,21 +1022,12 @@ html[data-whatinput=keyboard]:where(:not([data-whatintent=mouse])) .dnb-drawer-l
   }
 }
 @media (forced-colors: active) {
-  .dnb-drawer-list__option--selected {
-    color: HighlightText;
-    background-color: Highlight;
+  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner {
+    border-inline-start: 0.25rem solid Highlight;
+    padding-inline-start: 0.75rem;
   }
   .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner::after {
-    background-color: HighlightText;
-  }
-  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner {
-    forced-color-adjust: none;
-  }
-  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner :not(.dnb-badge, .dnb-avatar, .dnb-avatar *) {
-    color: inherit !important;
-  }
-  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner .dnb-badge {
-    forced-color-adjust: auto;
+    forced-color-adjust: preserve-parent-color;
   }
 }
 .dnb-drawer-list__option.last-of-type:not(.dnb-drawer-list__option--focus) .dnb-drawer-list__option__inner::before {

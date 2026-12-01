@@ -2187,24 +2187,9 @@ describe('DrawerList scss', () => {
     expect(css).toMatchSnapshot()
   })
 
-  it('shows the selected and focused option in forced colors mode', () => {
+  it('shows the focused option in forced colors mode', () => {
     const css = loadScss(require.resolve('../style/dnb-drawer-list.scss'))
 
-    expect(css).toMatch(
-      /@media \(forced-colors: active\) \{\s*\.dnb-drawer-list__option--selected \{[^}]*background-color: Highlight;/
-    )
-    expect(css).toMatch(
-      /@media \(forced-colors: active\) \{[^@]*\.dnb-drawer-list__option--selected \.dnb-drawer-list__option__inner::after \{\s*background-color: HighlightText;/
-    )
-    expect(css).toMatch(
-      /@media \(forced-colors: active\) \{[^@]*\.dnb-drawer-list__option--selected \.dnb-drawer-list__option__inner \{\s*forced-color-adjust: none;/
-    )
-    expect(css).toMatch(
-      /@media \(forced-colors: active\) \{[^@]*\.dnb-drawer-list__option--selected \.dnb-drawer-list__option__inner :not\(\.dnb-badge, \.dnb-avatar, \.dnb-avatar \*\) \{\s*color: inherit !important;/
-    )
-    expect(css).toMatch(
-      /@media \(forced-colors: active\) \{[^@]*\.dnb-drawer-list__option--selected \.dnb-drawer-list__option__inner \.dnb-badge \{\s*forced-color-adjust: auto;/
-    )
     expect(css).toMatch(
       /html\[data-whatinput=['"]?keyboard['"]?\] \.dnb-drawer-list__option--focus:not\(\[disabled\]\):not\(:active\) \{\s*outline: var\(--focus-outline-width\) solid var\(--token-color-stroke-action-focus\);/
     )
