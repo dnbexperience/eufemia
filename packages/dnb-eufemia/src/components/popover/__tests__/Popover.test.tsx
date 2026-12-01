@@ -799,6 +799,36 @@ describe('Popover', () => {
     expect(closeButton?.previousElementSibling).toBe(contentWrapper)
   })
 
+  it('reserves space for the close button beside the body when there is no title', async () => {
+    renderWithTrigger({ open: true })
+
+    const body = await waitFor(() =>
+      document.querySelector('.dnb-popover__body')
+    )
+
+    expect(body).toHaveClass('dnb-popover__body--beside-close-button')
+  })
+
+  it('does not reserve close button space on the body when a title, no close button or no inner space is used', async () => {
+    for (const props of [
+      { title: 'Title' },
+      { hideCloseButton: true },
+      { noInnerSpace: true },
+    ]) {
+      const { unmount } = renderWithTrigger({ open: true, ...props })
+
+      const body = await waitFor(() =>
+        document.querySelector('.dnb-popover__body')
+      )
+
+      expect(body).not.toHaveClass(
+        'dnb-popover__body--beside-close-button'
+      )
+
+      unmount()
+    }
+  })
+
   it('closes when the focus-trap button receives focus and returns focus to the trigger', async () => {
     renderWithTrigger()
 

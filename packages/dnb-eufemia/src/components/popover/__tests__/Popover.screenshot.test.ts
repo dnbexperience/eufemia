@@ -27,6 +27,27 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   }
 )
 
+describe.each(['ui'])(`Popover without title for %s`, (themeName) => {
+  setupPageScreenshot({
+    themeName,
+    url: '/web/components/popover/demos/',
+  })
+
+  it('have to match the close button beside the content', async () => {
+    await makeScreenshot({
+      style: {
+        'margin-left': '10rem',
+        'padding-right': '10rem',
+        'padding-bottom': '18rem',
+      },
+      simulate: 'click',
+      simulateSelector:
+        '[data-visual-test="popover-minimum-height"] button',
+      selector: '[data-visual-test="popover-minimum-height"]',
+    })
+  })
+})
+
 describe.each(['ui'])(`Popover alignment for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
