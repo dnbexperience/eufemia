@@ -120,6 +120,10 @@
     &:not(:first-child) {
       margin-top: 0.5rem;
     }
+
+    &--beside-close-button {
+      padding-right: 2rem; // space for close button
+    }
   }
 
   &__arrow {

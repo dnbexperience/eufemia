@@ -702,7 +702,17 @@ export default function Popover(props: PopoverProps) {
             </strong>
           </span>
         )}
-        <span className="dnb-popover__body">{userContent}</span>
+        <span
+          className={clsx(
+            'dnb-popover__body',
+            !title &&
+              !hideCloseButton &&
+              !noInnerSpace &&
+              'dnb-popover__body--beside-close-button'
+          )}
+        >
+          {userContent}
+        </span>
       </span>
 
       {closeButton}
