@@ -384,6 +384,43 @@ describe('Popover', () => {
     )
   })
 
+  it('keeps text and inline elements together in the body', async () => {
+    renderWithTrigger({
+      open: true,
+      content: (
+        <>
+          Text with <strong>bold</strong> and a <a href="#link">link</a>.
+        </>
+      ),
+    })
+
+    const body = await waitFor(() =>
+      document.querySelector('.dnb-popover__body')
+    )
+
+    expect(body.childNodes).toHaveLength(1)
+    expect(body.firstChild).toHaveTextContent('Text with bold and a link.')
+  })
+
+  it('keeps element-only content as separate items in the body', async () => {
+    renderWithTrigger({
+      open: true,
+      content: (
+        <>
+          <p>First</p> <p>Second</p>
+        </>
+      ),
+    })
+
+    const body = await waitFor(() =>
+      document.querySelector('.dnb-popover__body')
+    )
+
+    expect(
+      Array.from(body.children).map((child) => child.tagName)
+    ).toEqual(['P', 'P'])
+  })
+
   it('does not mark direct Button triggers as selected automatically', async () => {
     render(
       <Popover
