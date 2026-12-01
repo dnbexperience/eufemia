@@ -1,1 +1,35 @@
-[]
+[
+  {
+    "theme": "Birdhouse dark",
+    "token": "--token-color-stroke-action",
+    "keptValue": "#8bb1bb",
+    "rejectedValue": "#578f9b",
+    "checkedAgainst": "--token-color-background-neutral-base",
+    "oldContrast": 4.05,
+    "rejectedContrast": 2.58,
+    "target": 3,
+    "declaration": "var(--birdhouse-emeraldgreen-200)"
+  },
+  {
+    "theme": "Birdhouse dark",
+    "token": "--token-color-stroke-action-focus",
+    "keptValue": "#e1e9f9",
+    "rejectedValue": "#276ace",
+    "checkedAgainst": "--token-color-background-neutral",
+    "oldContrast": 12.22,
+    "rejectedContrast": 2.87,
+    "target": 3,
+    "declaration": "var(--dnb-blue-100)"
+  },
+  {
+    "theme": "Birdhouse dark",
+    "token": "--token-color-text-error",
+    "keptValue": "#fcdddd",
+    "rejectedValue": "#ff5959",
+    "checkedAgainst": "--token-color-background-neutral-subtle",
+    "oldContrast": 10.05,
+    "rejectedContrast": 4.15,
+    "target": 4.5,
+    "declaration": "var(--dnb-red-100)"
+  }
+]

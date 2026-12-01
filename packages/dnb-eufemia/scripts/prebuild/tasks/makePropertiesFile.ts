@@ -20,11 +20,6 @@ import {
   type LockedToken,
 } from '../../figma/tokenReview'
 import { formatNumberValue as transformNumberValue } from '../../../src/style/themes/figma/tokenValueUtils'
-import {
-  birdhouseDarkActionOverride,
-  birdhouseDarkErrorOverride,
-  birdhouseDarkFocusOverride,
-} from '../../../src/style/themes/figma/tokenOverrides'
 
 const prettierrc = JSON.parse(
   fs.readFileSync(path.resolve(__dirname, '../../../.prettierrc'), 'utf-8')
@@ -803,7 +798,6 @@ const makeDesignTokenSCSS = async ({
   namespace,
   scopeSelector = ':root',
   appendToFile = false,
-  filter = (json) => json,
   referencedVariables,
   colorScheme,
   heldBack,
@@ -820,17 +814,13 @@ const makeDesignTokenSCSS = async ({
   scopeSelector?: string
   /** append generated content to existing file */
   appendToFile?: boolean
-  /** Optional filter function that transforms the source before generating */
-  filter?: (json: FigmaExport) => FigmaNode
   referencedVariables?: Set<string>
   colorScheme?: 'light' | 'dark'
   heldBack?: HeldBackDeclarations
 }) => {
   try {
     const tokenList = convertToTokenList(
-      filter(
-        JSON.parse(fs.readFileSync(path.resolve(inputPath), 'utf-8'))
-      ),
+      JSON.parse(fs.readFileSync(path.resolve(inputPath), 'utf-8')),
       figmaSetId
     )
 
@@ -1246,7 +1236,6 @@ const runDesignTokenFactory = async () => {
     prefix: string
     scopeSelector?: string
     appendToFile?: boolean
-    filter?: (json: FigmaExport) => FigmaNode
     colorScheme: 'light' | 'dark'
   }> = [
     {
@@ -1325,24 +1314,6 @@ const runDesignTokenFactory = async () => {
       figmaSetId: TOKEN_SETS.brand.targetVariableSetId,
       prefix: 'token',
       scopeSelector: '.eufemia-theme__color-scheme--dark',
-      filter: (json) => {
-        const text = (json.color as FigmaGroup).text as FigmaGroup
-        const error = text.error as FigmaValueColor
-        text.error = {
-          ...error,
-          ...birdhouseDarkErrorOverride,
-        }
-        const stroke = (json.color as FigmaGroup).stroke as FigmaGroup
-        stroke.action = {
-          ...(stroke.action as FigmaValueColor),
-          ...birdhouseDarkActionOverride,
-        }
-        stroke['action-focus'] = {
-          ...(stroke['action-focus'] as FigmaValueColor),
-          ...birdhouseDarkFocusOverride,
-        }
-        return json
-      },
       colorScheme: 'dark',
     },
   ]
@@ -1415,7 +1386,6 @@ const runDesignTokenFactory = async () => {
       namespace: file.prefix,
       scopeSelector: file.scopeSelector,
       appendToFile: file.appendToFile,
-      filter: file.filter,
       colorScheme: file.colorScheme,
       heldBack,
     })
