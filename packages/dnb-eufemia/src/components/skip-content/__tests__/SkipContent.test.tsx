@@ -1,5 +1,5 @@
 import { createRef } from 'react'
-import { fireEvent, render, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import type { SkipContentAllProps } from '../SkipContent'
 import SkipContent from '../SkipContent'
 import Section from '../../Section'
@@ -223,6 +223,101 @@ describe('SkipContent', () => {
     expect(document.activeElement).not.toHaveClass(
       'dnb-skip-content__focus'
     )
+  })
+
+  describe('when the button is hidden for some frames', () => {
+    let frames: FrameRequestCallback[]
+    let buttonIsHidden: boolean
+
+    const runNextFrame = () => {
+      const callbacks = frames
+      frames = []
+      act(() => {
+        callbacks.forEach((callback) => callback(performance.now()))
+      })
+    }
+
+    beforeEach(() => {
+      frames = []
+      buttonIsHidden = true
+
+      vi.spyOn(window, 'requestAnimationFrame').mockImplementation(
+        (callback) => frames.push(callback)
+      )
+
+      // In a browser, a hidden button does not take focus, for example
+      // during its short visibility transition with reduced motion
+      const focus = HTMLElement.prototype.focus
+      vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(
+        function (this: HTMLElement, ...args) {
+          if (
+            buttonIsHidden &&
+            this.matches('.dnb-skip-content .dnb-button')
+          ) {
+            return
+          }
+          focus.apply(this, args)
+        }
+      )
+    })
+
+    afterEach(() => {
+      vi.restoreAllMocks()
+    })
+
+    it('should move focus from the helper to the button once it can take focus', () => {
+      render(
+        <>
+          <SkipContent selector="#unique-id">Aria</SkipContent>
+          <Section id="unique-id">content</Section>
+        </>
+      )
+
+      const element = document.querySelector('.dnb-skip-content')
+      const helper = element.querySelector<HTMLElement>(
+        'button.dnb-sr-only'
+      )
+      helper.focus()
+
+      fireEvent.keyUp(helper, { key: 'Tab' })
+      runNextFrame()
+
+      expect(document.activeElement).toBe(helper)
+
+      buttonIsHidden = false
+      runNextFrame()
+
+      expect(document.activeElement).toBe(
+        element.querySelector('.dnb-button')
+      )
+    })
+
+    it('should not take focus back when focus has moved on', () => {
+      render(
+        <>
+          <SkipContent selector="#unique-id">Aria</SkipContent>
+          <Section id="unique-id">content</Section>
+          <input id="other" />
+        </>
+      )
+
+      const element = document.querySelector('.dnb-skip-content')
+      const helper = element.querySelector<HTMLElement>(
+        'button.dnb-sr-only'
+      )
+      helper.focus()
+
+      fireEvent.keyUp(helper, { key: 'Tab' })
+
+      const other = document.getElementById('other')
+      other.focus()
+
+      buttonIsHidden = false
+      runNextFrame()
+
+      expect(element.querySelector('.dnb-button')).toBeInTheDocument()
+      expect(document.activeElement).toBe(other)
+    })
   })
 
   it('should hide button when pressing tab key two times (blur second button)', async () => {

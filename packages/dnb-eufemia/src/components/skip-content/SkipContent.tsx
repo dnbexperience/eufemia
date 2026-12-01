@@ -53,6 +53,7 @@ const SkipContent = (localProps: SkipContentAllProps) => {
     () => () => {
       clearTimeout(timeout.current)
       clearTimeout(blurTimeout.current)
+      cancelAnimationFrame(focusFrame.current)
     },
     []
   )
@@ -60,8 +61,10 @@ const SkipContent = (localProps: SkipContentAllProps) => {
   const [visible, setVisible] = useState(false)
   const [keepReturnActive, setKeepReturnActive] = useState(false)
   const ref = useRef<HTMLElement>(undefined)
+  const helperRef = useRef<HTMLButtonElement>(null)
   const timeout = useRef<NodeJS.Timeout>(undefined)
   const blurTimeout = useRef<NodeJS.Timeout>(undefined)
+  const focusFrame = useRef<number>(undefined)
 
   const classes = clsx(
     'dnb-skip-content',
@@ -149,16 +152,39 @@ const SkipContent = (localProps: SkipContentAllProps) => {
     [setFocus]
   )
 
+  // Move focus from the helper button to the shown button. The shown button
+  // can stay hidden for some frames, for example with reduced motion, where
+  // it gets a short visibility transition. A hidden button does not take
+  // focus, so try again in the next frame.
+  const focusButton = useCallback(() => {
+    let frames = 0
+    const tryFocus = () => {
+      if (document.activeElement !== helperRef.current) {
+        return // Focus has moved on, so do not take it back
+      }
+
+      ref.current?.querySelector<HTMLElement>('.dnb-button')?.focus()
+
+      if (
+        document.activeElement === helperRef.current &&
+        ++frames < maxFocusFrames
+      ) {
+        focusFrame.current = requestAnimationFrame(tryFocus)
+      }
+    }
+
+    cancelAnimationFrame(focusFrame.current)
+    focusFrame.current = requestAnimationFrame(tryFocus)
+  }, [])
+
   const handleKeyUp = useCallback(
     (e: KeyboardEvent) => {
       if (e.key === 'Tab') {
         setFocus()
-        requestAnimationFrame(() => {
-          ref.current?.querySelector<HTMLElement>('.dnb-button')?.focus()
-        })
+        focusButton()
       }
     },
-    [setFocus]
+    [setFocus, focusButton]
   )
 
   return (
@@ -170,6 +196,7 @@ const SkipContent = (localProps: SkipContentAllProps) => {
     >
       <>
         <button
+          ref={helperRef}
           className="dnb-sr-only"
           type="button"
           tabIndex={visible ? -1 : undefined}
@@ -194,6 +221,9 @@ const SkipContent = (localProps: SkipContentAllProps) => {
     </span>
   )
 }
+
+// About one second at 60 frames per second
+const maxFocusFrames = 60
 
 function isInteractive(element: HTMLElement) {
   return (
