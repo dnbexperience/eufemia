@@ -1454,28 +1454,28 @@ export async function createMarkdownCopies({
       frontmatterLinks: entryLinks,
     })
     const { propsFile, accessibilityFile } = await findDocExtras(file)
-    const extras: string[] = []
+    const convertTab = async (inputPath: string | null) =>
+      inputPath
+        ? (
+            await convertMdxToMd({
+              inputPath,
+              docsRoot,
+              docsBaseRoot,
+              prettierConfig,
+              includeFrontmatter: false,
+              publicUrlBase,
+              state,
+              skipFormat,
+              frontmatterLinks: entryLinks,
+            })
+          ).trim()
+        : ''
 
-    for (const extraFile of [propsFile, accessibilityFile]) {
-      if (!extraFile) {
-        continue
-      }
-      const extraMd = await convertMdxToMd({
-        inputPath: extraFile,
-        docsRoot,
-        docsBaseRoot,
-        prettierConfig,
-        includeFrontmatter: false,
-        publicUrlBase,
-        state,
-        skipFormat,
-        frontmatterLinks: entryLinks,
-      })
-      extras.push(extraMd)
-    }
+    // The accessibility guidance stays next to the Overview it was part of,
+    // ahead of the demos and the property tables.
     const combinedMd = [
-      md.trimEnd(),
-      ...extras.map((extra) => extra.trim()),
+      insertBeforeDemos(md.trimEnd(), await convertTab(accessibilityFile)),
+      await convertTab(propsFile),
     ]
       .filter(Boolean)
       .join('\n\n')
@@ -1499,6 +1499,37 @@ export async function createMarkdownCopies({
       await fs.writeFile(aliasPath, `${combinedMd.trim()}\n`, 'utf8')
     }
   }
+}
+
+/**
+ * Place a tab section before the `## Demos` heading of a component copy,
+ * or at the end when the copy has no demos.
+ */
+function insertBeforeDemos(markdown: string, section: string) {
+  if (!section) {
+    return markdown
+  }
+
+  const lines = markdown.split('\n')
+  let inFence = false
+  const demosIndex = lines.findIndex((line) => {
+    if (/^(```+|~~~+)/.test(line)) {
+      inFence = !inFence
+      return false
+    }
+    return !inFence && line === '## Demos'
+  })
+
+  if (demosIndex === -1) {
+    return `${markdown}\n\n${section}`
+  }
+
+  return [
+    ...lines.slice(0, demosIndex),
+    section,
+    '',
+    ...lines.slice(demosIndex),
+  ].join('\n')
 }
 
 export async function convertMdxToMd({

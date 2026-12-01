@@ -111,7 +111,7 @@ describe('createMarkdownCopies', () => {
     }
   })
 
-  it('appends the properties markdown, including its events, and the accessibility tab to output', async () => {
+  it('places the accessibility tab before the demos, and appends the properties markdown, including its events', async () => {
     const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'llm-md-'))
     const docsRoot = path.join(tmpRoot, 'docs')
     const outputRoot = path.join(tmpRoot, 'out')
@@ -143,6 +143,14 @@ describe('createMarkdownCopies', () => {
         '# Button',
         '',
         'Main content.',
+        '',
+        '```md',
+        '## Demos',
+        '```',
+        '',
+        '## Demos',
+        '',
+        'Demo content.',
       ].join('\n')
     )
 
@@ -234,13 +242,15 @@ describe('createMarkdownCopies', () => {
     expect(output).not.toContain('ButtonEvents')
 
     const mainIndex = output.indexOf('Main content.')
+    const accessibilityIndex = output.indexOf('## Accessibility')
+    const demosIndex = output.indexOf('Demo content.')
     const propsIndex = output.indexOf('## Properties')
     const eventsIndex = output.indexOf('## Events')
-    const accessibilityIndex = output.indexOf('## Accessibility')
     expect(mainIndex).toBeGreaterThan(-1)
-    expect(propsIndex).toBeGreaterThan(mainIndex)
+    expect(accessibilityIndex).toBeGreaterThan(mainIndex)
+    expect(demosIndex).toBeGreaterThan(accessibilityIndex)
+    expect(propsIndex).toBeGreaterThan(demosIndex)
     expect(eventsIndex).toBeGreaterThan(propsIndex)
-    expect(accessibilityIndex).toBeGreaterThan(eventsIndex)
     expect(output).toContain('Keep the focus indicator visible.')
 
     const propsPath = path.join(
