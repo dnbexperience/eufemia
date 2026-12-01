@@ -3,6 +3,8 @@
  */
 
 import {
+  Children,
+  Fragment,
   createElement,
   isValidElement,
   useCallback,
@@ -629,10 +631,13 @@ export default function Popover(props: PopoverProps) {
 
   const userContent = useMemo(() => {
     const source = typeof content !== 'undefined' ? content : children
-    if (isRenderer(source)) {
-      return source(contentContext)
-    }
-    return source
+    const resolved = isRenderer(source) ? source(contentContext) : source
+
+    return hasTextNextToElements(resolved) ? (
+      <span>{resolved}</span>
+    ) : (
+      resolved
+    )
   }, [children, content, contentContext])
 
   const closeButton = !hideCloseButton && (
@@ -820,6 +825,26 @@ function mergeDescribedBy(
   next: string
 ): string | undefined {
   return combineDescribedBy({ 'aria-describedby': existing }, next)
+}
+
+// The body lays out its children in a column, so text next to elements
+// has to be wrapped to stay on the same line
+function hasTextNextToElements(content: ReactNode) {
+  const nodes = Children.toArray(
+    isValidElement<{ children?: ReactNode }>(content) &&
+      content.type === Fragment
+      ? content.props.children
+      : content
+  )
+
+  return (
+    nodes.length > 1 &&
+    nodes.some(
+      (node) =>
+        typeof node === 'number' ||
+        (typeof node === 'string' && node.trim() !== '')
+    )
+  )
 }
 
 function isPopoverTargetElementObject(
