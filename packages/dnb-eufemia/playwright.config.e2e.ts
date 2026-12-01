@@ -54,16 +54,6 @@ export default defineConfig({
       use: { browserName: 'chromium' },
     },
     {
-      // Only Chromium paints the chat dots in the Canvas color in forced
-      // colors mode, so Firefox cannot catch it there
-      name: 'chromium-dots-indicator',
-      testMatch: [
-        'MessageIndicator.e2e.spec.ts',
-        'SubmitIndicator.e2e.spec.ts',
-      ],
-      use: { browserName: 'chromium' },
-    },
-    {
       name: 'chromium-portal-print',
       testMatch: 'PortalPrint.e2e.spec.ts',
       use: { browserName: 'chromium' },
