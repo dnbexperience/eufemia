@@ -129,6 +129,12 @@
       --accordion-color-description: var(
         --accordion-color-description--disabled
       );
+
+      // Forced colors mode shows the disabled text in the normal text color
+      @media (forced-colors: active) {
+        --accordion-color-text: GrayText;
+        --accordion-color-description: GrayText;
+      }
     }
     // ensure that onMouseOutHandler works properly
     * {
