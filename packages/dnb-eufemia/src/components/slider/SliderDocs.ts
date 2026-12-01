@@ -62,7 +62,7 @@ export const SliderProperties: PropertiesTableProps = {
     status: 'optional',
   },
   numberFormat: {
-    doc: 'Will extend the return object with a `number` property (from `onChange` event). You can use all the options from the [NumberFormat](/web/components/number-format/properties) component. It also will use that formatted number in the increase/decrease buttons. If it has to represent a currency, then use e.g. `numberFormat={{ currency: true, decimals: 0 }}`.',
+    doc: 'Will extend the return object with a `number` property (from `onChange` event). You can use all the options from the [NumberFormat](/web/components/number-format/properties) component. It also will use that formatted number in the increase/decrease buttons. If it has to represent a currency, then use e.g. `numberFormat={{ currency: true, decimals: 0 }}`. Uses the Provider `locale` unless `numberFormat.locale` is set.',
     type: ['object', 'function'],
     status: 'optional',
   },
