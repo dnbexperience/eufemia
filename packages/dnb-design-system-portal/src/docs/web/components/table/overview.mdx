@@ -67,7 +67,7 @@ render(
 
 `Table.ScrollView` uses the browser's own scrollbar, so the user's system and browser settings decide whether it is always visible. With overlay scrollbars, such as the default on macOS with a trackpad, on iOS and on Android, the scrollbar only shows while the user scrolls. When the table is wider than the `Table.ScrollView`, users can also reach it with the Tab key and scroll it with the arrow keys.
 
-If you place a `Table.ScrollView` at the bottom of your own element with rounded corners and `overflow: hidden` or `overflow: clip`, the rounded corners can cut off the ends of the horizontal scrollbar. Give the `Table.ScrollView` space below it, e.g. `margin-bottom: 1rem`, or use a [Table.Container](/web/components/table/demos/#several-tables-in-one-container), which keeps the scrollbar clear of its rounded corners.
+If you place a `Table.ScrollView` at the bottom of your own element with rounded corners and `overflow: hidden` or `overflow: clip`, the rounded corners can cut off the ends of the horizontal scrollbar. Give the `Table.ScrollView` space below it, e.g. `margin-bottom: 1rem`, or use a [Table.Container](/web/components/table/#several-tables-in-one-container), which keeps the scrollbar clear of its rounded corners.
 
 ### Sticky header
 
@@ -85,7 +85,7 @@ Method no. 2 should be used when a `max-height` is set to the wrapping `Table.Sc
 </Table.ScrollView>
 ```
 
-Have a [look at this example](/web/components/table/demos/#table-with-a-max-height).
+Have a [look at this example](/web/components/table/#table-with-a-max-height).
 
 ### Sticky column
 
@@ -101,7 +101,7 @@ Use `stickyColumn="first"` or `stickyColumn="last"` to keep the first or last co
 - Cells that span several columns (`colSpan`) do not stick. Avoid `rowSpan` in the sticky column, because the cells of the following rows take its place.
 - In `mode="accordion"`, the chevron column comes first. Use `accordionChevronPlacement="right"` to keep your own first column sticky. In `mode="navigation"`, the chevron column comes last.
 
-Have a [look at this example](/web/components/table/demos/#table-with-a-sticky-column).
+Have a [look at this example](/web/components/table/#table-with-a-sticky-column).
 
 ### Sortable table
 

@@ -49,7 +49,7 @@ export const ButtonDisabled = () => (
       <Button title="Open calendar" icon="calendar" disabled />
       <Button
         text="Link button"
-        href="/web/components/button/demos"
+        href="/web/components/button/#demos"
         target="_blank"
         disabled
       />
@@ -199,18 +199,18 @@ export const ButtonAnchor = () => (
     <Flex.Horizontal layoutEngine="css" gap="medium" align="center">
       <Button
         text="View accounts"
-        href="/web/components/button/demos"
+        href="/web/components/button/#demos"
         iconPosition="right"
         icon="chevron_right"
       />
       <Button
         variant="secondary"
         text="Open in a new tab"
-        href="/web/components/button/demos"
+        href="/web/components/button/#demos"
         target="_blank"
       />
       <Button
-        href="/web/components/button/demos"
+        href="/web/components/button/#demos"
         title="Go to the Button documentation"
         icon="chevron_right"
         size="default"
