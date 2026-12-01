@@ -205,6 +205,12 @@
       border-radius: inherit;
       box-shadow: 0 0 0 var(--drawer-list-list-border-width)
         var(--token-color-stroke-neutral-subtle);
+
+      // Forced colors mode removes the shadow that shows the edge of the
+      // list, so it would blend into the page behind it
+      @media (forced-colors: active) {
+        outline: var(--drawer-list-list-border-width) solid CanvasText;
+      }
     }
   }
 
