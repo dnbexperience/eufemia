@@ -49,9 +49,14 @@ exports[`Avatar scss > should match style dependencies css 1`] = `
   color: var(--avatar-text-color);
 }
 @media (forced-colors: active) {
-  .dnb-avatar {
-    outline: 1px solid CanvasText;
-    outline-offset: -1px;
+  .dnb-avatar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    border: 1px solid CanvasText;
+    border-radius: inherit;
   }
 }
 .dnb-avatar--primary {

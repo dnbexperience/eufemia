@@ -25,14 +25,26 @@ test('keeps the avatar shape visible in forced colors mode', async ({
   })
 
   // Forced colors mode removes the background color, which is the only
-  // thing that paints the circle, so an outline keeps its shape
+  // thing that paints the circle, so an edge keeps its shape. The edge is
+  // drawn above the content, so an image does not cover it.
   const avatars = page.locator(
-    '[data-visual-test="avatar-size-x-large"] .dnb-avatar'
+    [
+      '[data-visual-test="avatar-size-x-large"] .dnb-avatar',
+      '[data-visual-test="avatar-image-local-png"] .dnb-avatar',
+    ].join(', ')
   )
-  expect(await avatars.count()).toBeGreaterThan(0)
+  expect(await avatars.count()).toBeGreaterThan(1)
   for (const avatar of await avatars.all()) {
-    await expect(avatar).toHaveCSS('outline-style', 'solid')
-    await expect(avatar).toHaveCSS('outline-width', '1px')
-    await expect(avatar).toHaveCSS('outline-color', canvasText)
+    const edge = await avatar.evaluate((element) => {
+      const style = getComputedStyle(element, '::after')
+      return {
+        border: `${style.borderTopStyle} ${style.borderTopWidth} ${style.borderTopColor}`,
+        zIndex: style.zIndex,
+      }
+    })
+    expect(edge).toEqual({
+      border: `solid 1px ${canvasText}`,
+      zIndex: '3',
+    })
   }
 })

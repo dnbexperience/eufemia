@@ -45,10 +45,20 @@
   color: var(--avatar-text-color);
 
   // Forced colors mode removes the background color and the shadow that
-  // separates avatars in a group, so only the letter would be left
+  // separates avatars in a group, so only the letter would be left.
+  // The edge is drawn above the content, so an image does not cover it.
   @media (forced-colors: active) {
-    outline: 1px solid CanvasText;
-    outline-offset: -1px;
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 3; // above the image, which has z-index 2
+
+      pointer-events: none;
+
+      border: 1px solid CanvasText;
+      border-radius: inherit;
+    }
   }
 
   &--primary {
