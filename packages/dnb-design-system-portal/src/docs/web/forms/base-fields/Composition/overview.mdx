@@ -58,11 +58,3 @@ render(
   </Field.Composition>
 )
 ```
-
-### Accessibility
-
-When using the `error`, `warning` or `info` property, the displayed [FormStatus](/web/components/form-status) components are placed after the fields in the DOM, matching the default visual order. Messages given to nested fields are included in the server-rendered HTML.
-
-Furthermore, the status messages are linked to the corresponding form elements using `aria-describedby` when [useFieldProps](/web/forms/create-component/useFieldProps) is used in conjunction.
-
-This will allow screen readers to find and announce the error message properly.

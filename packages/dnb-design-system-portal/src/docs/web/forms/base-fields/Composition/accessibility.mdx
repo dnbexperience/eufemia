@@ -1,0 +1,23 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+When using the `error`, `warning` or `info` property, the displayed [FormStatus](/web/components/form-status) components are placed after the fields in the DOM, matching the default visual order. Messages given to nested fields are included in the server-rendered HTML.
+
+Furthermore, the status messages are linked to the corresponding form elements using `aria-describedby` when [useFieldProps](/web/forms/create-component/useFieldProps) is used in conjunction.
+
+This will allow screen readers to find and announce the error message properly.
+
+## Do and don't
+
+### Do
+
+- Use the `error`, `warning` or `info` property, so the messages come after the fields in the DOM and match the visual order.
+- Set `labelSrOnly` when the `label` should only be readable by screen readers.
+
+### Don't
+
+- Leave out useFieldProps in custom fields, because it links the status messages with `aria-describedby`.
+- Put status messages in a different DOM order than the visual order.

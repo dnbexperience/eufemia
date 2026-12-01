@@ -1,0 +1,25 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+### Step controls
+
+The component does not include focusable buttons, aligning with accessibility considerations for keyboard-only users, who can utilize arrow keys for navigation, like the `incrementable` [number input](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/number).
+
+One of the reasons to make the buttons not focusable is to prevent keyboard-only users from having to tab through all the extra buttons during navigation.
+
+Due to technical constraints, the `Field.Number` component will be announced as a `stepper` field but will have the same instructions read out by a screen reader like VoiceOver on how to change the value.
+
+## Do and don't
+
+### Do
+
+- Use `showStepControls` to add step buttons without adding extra tab stops.
+- Let keyboard-only users change the value with the arrow keys.
+
+### Don't
+
+- Add your own focusable step buttons, because keyboard-only users would have to tab through them.
+- Expect screen readers to announce the field with step controls as a regular number input.

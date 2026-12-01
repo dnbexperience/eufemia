@@ -41,13 +41,6 @@ import { ProgressIndicator } from '@dnb/eufemia'
 
 Use the `show` prop to control when the indicator appears and disappears. When `show` transitions to `false`, the indicator animates out and fires the `onComplete` callback once the exit animation finishes.
 
-### Accessibility
-
-- The component uses `role="progressbar"` with `aria-valuenow` for determinate states, giving screen readers the current progress.
-- For indeterminate states, `role="alert"` is used to announce that loading is in progress.
-- Use the `title` prop to provide a descriptive accessible label (e.g. `"Loading account details"`).
-- The `showDefaultLabel` prop adds a visible "In progress..." label, which also helps screen reader users understand the context.
-
 ### When to use
 
 - Processing or loading states lasting more than 150ms.

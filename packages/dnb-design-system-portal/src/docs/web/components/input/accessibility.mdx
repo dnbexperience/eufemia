@@ -1,0 +1,26 @@
+---
+showTabs: true
+---
+
+import { MultipleOneRow } from '../../forms/base-fields/String/Examples'
+
+## Accessibility
+
+Please avoid using the `maxlength` attribute when possible, as it may reduce accessibility. You can instead use the [TextCounter](/web/components/fragments/text-counter/) component.
+
+You may also consider using a multiline input with a `characterCounter`:
+
+<MultipleOneRow />
+
+## Do and don't
+
+### Do
+
+- Use the TextCounter component when the text has a length limit.
+- Consider a multiline input with a `characterCounter`.
+- Set `labelSrOnly` when the label should only be readable by screen readers.
+
+### Don't
+
+- Use the `maxlength` attribute when you can avoid it, because it may reduce accessibility.
+- Set `status` to `true` without showing the message yourself, for example in a FormStatus or a GlobalStatus.

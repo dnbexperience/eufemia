@@ -1,0 +1,31 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+To ensure that the TermDefinition component is accessible, it uses semantic HTML elements and appropriate ARIA attributes.
+
+- All content inside the TermDefinition can be selected when it is open.
+- Clicking anywhere outside the TermDefinition, or pressing Escape, closes it.
+- The trigger looks like an [Anchor](/web/components/anchor) but is actually a semantic button.
+- It is fully focusable and works with keyboard navigation.
+- The trigger is aligned to the left side of the word for better readability (not centered).
+- Screen readers read the word (its children) first and then announce that the trigger can be activated to show more information.
+- When the TermDefinition opens, it receives focus and the screen reader announces its content.
+- Closing with Escape or the close button returns focus to the trigger so keyboard users keep their place in the document. After a user clicks or taps another focusable element outside, focus ends on that element.
+- The close button follows the content in the tab order.
+- When keyboard focus moves past the TermDefinition content, it closes and returns focus to the trigger.
+- The trigger shows the hover style of an [Anchor](/web/components/anchor) when open.
+
+## Do and don't
+
+### Do
+
+- Use a short word or phrase as the term in `children`, because screen readers read it first.
+- Provide the explanation in `content`, which screen readers announce when the definition opens.
+
+### Don't
+
+- Treat the trigger as a link, since it is a semantic button that only looks like an Anchor.
+- Expect focus to stay on the trigger when the definition opens, since the definition receives focus and its content is announced.

@@ -1,0 +1,27 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+- Focus moves into the popover body once it opens (similar to TermDefinition). When `restoreFocus` is enabled, closing returns focus to the trigger, including when a controlled `open` prop changes to `false`. If the trigger cannot receive focus, Popover falls back to the element focused when it opened. A click or tap outside closes the popover without moving focus back to the trigger.
+- Use `restoreFocusTo` to choose a different focus destination after closing. It accepts an element, ref, or function returning an element. Set `restoreFocus={false}` when your application manages focus itself.
+- The Popover does by default change its alignment initially, but not reposition itself during user scroll when opened, as this could be disorienting and confusing for users.
+- When you render a trigger via the provided render props, it receives ARIA attributes such as `aria-controls`, `aria-expanded`, and `aria-describedby` alongside keyboard handlers.
+- Set `hideCloseButton` if you want to remove the built-in close button and handle dismissal yourself (use the provided `close` helper when rendering custom content).
+- The popover can be dismissed with Escape, by clicking outside, or by using the close button.
+- Custom triggers receive the necessary ARIA attributes (`aria-controls`, `aria-expanded`, `aria-describedby`) and keyboard handlers so long as you spread the provided props.
+
+## Do and don't
+
+### Do
+
+- Spread the provided props on a custom trigger, so it gets the ARIA attributes and keyboard handlers.
+- Use `restoreFocusTo` when focus should move somewhere other than the trigger after closing.
+- Use the provided `close` helper to dismiss the popover when you set `hideCloseButton`.
+
+### Don't
+
+- Set `restoreFocus={false}` unless your application manages focus itself.
+- Set `omitDescribedBy` unless you handle accessibility yourself.
+- Make the popover reposition during user scroll, because this can disorient and confuse users.
