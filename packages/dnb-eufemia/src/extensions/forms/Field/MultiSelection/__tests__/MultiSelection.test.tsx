@@ -1928,6 +1928,54 @@ describe('MultiSelection', () => {
     })
   })
 
+  it('validates with the updated limits and messages when they change', async () => {
+    const data = [
+      { value: 'option1', title: 'Option 1' },
+      { value: 'option2', title: 'Option 2' },
+    ]
+    const props = {
+      data,
+      validateInitially: true,
+      value: ['option1', 'option2'],
+    }
+
+    const { rerender } = render(
+      <Field.MultiSelection
+        {...props}
+        maxItems={1}
+        errorMessages={{ maxItems: 'Too many' }}
+      />
+    )
+
+    await waitFor(() => {
+      expect(document.querySelector('.dnb-form-status')).toHaveTextContent(
+        'Too many'
+      )
+    })
+
+    rerender(<Field.MultiSelection {...props} maxItems={2} />)
+
+    await waitFor(() => {
+      expect(
+        document.querySelector('.dnb-form-status')
+      ).not.toBeInTheDocument()
+    })
+
+    rerender(
+      <Field.MultiSelection
+        {...props}
+        minItems={3}
+        errorMessages={{ minItems: 'Too few' }}
+      />
+    )
+
+    await waitFor(() => {
+      expect(document.querySelector('.dnb-form-status')).toHaveTextContent(
+        'Too few'
+      )
+    })
+  })
+
   it('renders items using semantic ul and li elements', async () => {
     const data = [
       { value: 'option1', title: 'Option 1' },

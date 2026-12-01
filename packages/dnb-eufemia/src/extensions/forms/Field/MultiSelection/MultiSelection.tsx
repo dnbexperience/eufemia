@@ -264,6 +264,24 @@ function getSelectionIssues(
 }
 
 function MultiSelection(props: FieldMultiSelectionProps) {
+  // A new factory when the rules change, so the field validates with the current props
+  const schema = useMemo(
+    () =>
+      typeof props.minItems === 'number' ||
+      typeof props.maxItems === 'number'
+        ? (p: FieldMultiSelectionProps) => createSelectionSchema(p)
+        : props.schema,
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      props.schema,
+      props.minItems,
+      props.maxItems,
+      props.errorMessages?.minItems,
+      props.errorMessages?.maxItems,
+    ]
+  )
+
   const {
     fieldBlockProps: sharedFieldBlockProps,
     id,
@@ -290,11 +308,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     setDisplayValue,
   } = useFieldProps({
     ...props,
-    schema:
-      typeof props.minItems === 'number' ||
-      typeof props.maxItems === 'number'
-        ? createSelectionSchema
-        : props.schema,
+    schema,
   })
 
   const { MultiSelectionField: translation, formatMessage } =
