@@ -17,6 +17,7 @@ import Context from '../../shared/Context'
 import {
   closestIndex,
   getFormattedNumber,
+  getNumberFormatWithLocale,
   getUpdatedValues,
   roundValue,
 } from './SliderHelpers'
@@ -92,13 +93,10 @@ export function SliderProvider(localProps: SliderAllProps) {
     ...attributes // Find a DOM element to forwards props too when multi buttons are supported
   } = allProps
 
-  const numberFormat =
-    _numberFormat &&
-    typeof _numberFormat === 'object' &&
-    context?.locale &&
-    !_numberFormat.locale
-      ? { locale: context.locale, ..._numberFormat }
-      : _numberFormat
+  const numberFormat = getNumberFormatWithLocale(
+    _numberFormat,
+    context?.locale
+  )
   allProps.numberFormat = numberFormat
 
   const [value, setValue] = useState<SliderValue>(_value)
