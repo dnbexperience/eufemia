@@ -223,10 +223,7 @@ export async function findDocExtras(file: string) {
     path.join(extrasDir, 'properties.mdx'),
     path.join(path.dirname(file), 'properties.mdx'),
   ])
-  const demosFile = await findExisting([
-    path.join(extrasDir, 'demos.mdx'),
-    path.join(path.dirname(file), 'demos.mdx'),
-  ])
+  const demosFile = await findExisting([path.join(extrasDir, 'demos.mdx')])
   const accessibilityPath = path.join(extrasDir, 'accessibility.mdx')
   const accessibilityFile = (await isTabMdx(accessibilityPath))
     ? accessibilityPath
