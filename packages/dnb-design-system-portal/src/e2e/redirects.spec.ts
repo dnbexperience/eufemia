@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test'
 import isDev from './shared/isDev'
-import waitForApp from './shared/waitForApp'
 
 test.describe('Redirects', () => {
   test.describe('server-side', () => {
@@ -60,13 +59,25 @@ test.describe('Redirects', () => {
     expect(page.url()).toMatch(/\/web\/components\/button\/?$/)
   })
 
+  test('redirects /uilib/components/button/demos/ to the Demos section of the parent', async ({
+    page,
+  }) => {
+    if (await isDev(page)) {
+      return // stop here
+    }
+
+    await page.goto('/uilib/components/button/demos/')
+    await page.waitForURL(/\/web\/components\/button\/#demos$/)
+    expect(page.url()).toMatch(/\/web\/components\/button\/#demos$/)
+  })
+
   test('does not redirect non-info tab pages', async ({ page }) => {
     if (await isDev(page)) {
       return // stop here
     }
 
-    await page.goto('/uilib/components/button/')
-    await waitForApp(page)
-    expect(page.url()).toMatch(/\/web\/components\/button\/demos\/?$/)
+    await page.goto('/uilib/components/button/properties/')
+    await page.waitForURL(/\/web\/components\/button\/properties\/?$/)
+    expect(page.url()).toMatch(/\/web\/components\/button\/properties\/?$/)
   })
 })
