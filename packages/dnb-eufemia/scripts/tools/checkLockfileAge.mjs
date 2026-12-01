@@ -65,8 +65,12 @@ export function findAddedVersions({ baseLockfile, headLockfile }) {
   )
 }
 
+export function getRegistryUrl(name) {
+  return `https://registry.npmjs.org/${name.replace(/\//g, '%2F')}`
+}
+
 async function fetchPublishTime(name, version) {
-  const url = `https://registry.npmjs.org/${name.replace('/', '%2F')}`
+  const url = getRegistryUrl(name)
   const response = await fetch(url)
   if (!response.ok) {
     throw new Error(`${url} responded with ${response.status}`)

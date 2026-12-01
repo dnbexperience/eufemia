@@ -2,6 +2,7 @@ import {
   checkLockfileAge,
   findAddedVersions,
   getLockedNpmVersions,
+  getRegistryUrl,
   readAgeGate,
 } from '../checkLockfileAge.mjs'
 
@@ -64,6 +65,18 @@ describe('findAddedVersions', () => {
       'glob@14.0.7',
       '@scope/other@2.0.1',
     ])
+  })
+})
+
+describe('getRegistryUrl', () => {
+  it('encodes every slash of the package name', () => {
+    expect(getRegistryUrl('glob')).toBe('https://registry.npmjs.org/glob')
+    expect(getRegistryUrl('@scope/pkg')).toBe(
+      'https://registry.npmjs.org/@scope%2Fpkg'
+    )
+    expect(getRegistryUrl('@scope/pkg/extra')).toBe(
+      'https://registry.npmjs.org/@scope%2Fpkg%2Fextra'
+    )
   })
 })
 
