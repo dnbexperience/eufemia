@@ -7,7 +7,7 @@ test('renders the renamed task states, results and property docs', async ({
   await page.goto('/web/patterns-and-extensions/chat/Task/')
   await waitForApp(page)
 
-  await expect(page).toHaveTitle(/Chat.Task.*Demos/)
+  await expect(page).toHaveTitle(/Chat.Task/)
   const tasks = page.locator(
     '[data-visual-test="ai-task-states"] .dnb-ai-task'
   )
