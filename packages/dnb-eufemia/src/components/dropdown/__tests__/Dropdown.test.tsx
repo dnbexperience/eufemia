@@ -2636,6 +2636,33 @@ describe('Dropdown key handling', () => {
       expect(getFocusedOption()).toBe('Nederland')
     })
 
+    it.each([['keepOpen'], ['preventClose']])(
+      'should start a new search after a selection with %s',
+      (prop) => {
+        const onChange = vi.fn()
+        render(
+          <Dropdown
+            data={countries}
+            noAnimation
+            onChange={onChange}
+            {...{ [prop]: true }}
+          />
+        )
+
+        keydown('ArrowDown')
+        keydown('n')
+        keydown('Enter')
+        keydown('s')
+
+        expect(getFocusedOption()).toBe('Sverige')
+
+        keydown('Enter')
+
+        expect(onChange).toHaveBeenCalledTimes(2)
+        expect(onChange.mock.calls[1][0].data).toBe('Sverige')
+      }
+    )
+
     it('should start a new search when the list opens again', () => {
       render(<Dropdown data={days} noAnimation />)
 

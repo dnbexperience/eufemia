@@ -1447,6 +1447,9 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
             break
           }
 
+          // A selection ends the search, so the next character starts a new one
+          typeaheadRef.current.query = ''
+
           activeItem = Number(
             getCurrentActiveItem() ?? getCurrentSelectedItem()
           )
