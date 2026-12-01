@@ -1470,6 +1470,36 @@ describe('Field.Date', () => {
     )
   })
 
+  it('should submit a pasted date in the return format', async () => {
+    const onSubmit = vi.fn()
+
+    render(
+      <Form.Handler onSubmit={onSubmit}>
+        <Field.Date
+          path="/value"
+          dateFormat="dd/MM/yyyy"
+          returnFormat="MM/dd/yyyy"
+        />
+        <Form.SubmitButton />
+      </Form.Handler>
+    )
+
+    const [day]: Array<HTMLInputElement> = Array.from(
+      document.querySelectorAll('.dnb-date-picker__input')
+    )
+
+    const getData = vi.fn(() => '04.03.2028')
+
+    day.focus()
+    fireEvent.paste(day, { clipboardData: { getData } })
+    await userEvent.click(document.querySelector('button[type="submit"]'))
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      { value: '03/04/2028' },
+      expect.anything()
+    )
+  })
+
   it('should keep the typed range visible when the return format differs', async () => {
     const onSubmit = vi.fn()
 
