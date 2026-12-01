@@ -5,7 +5,13 @@ hideInMenu: true
 redirect_from:
   - /uilib/extensions/forms/Form/Card/info
   - /web/extensions/forms/Form/Card/info
+  - /web/forms/Form/Card/demos
+  - /uilib/forms/Form/Card/demos
+  - /uilib/extensions/forms/Form/Card/demos
+  - /web/extensions/forms/Form/Card/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -21,3 +27,11 @@ But in all other ways, it works just like the [Card](/web/components/card/) comp
 import { Form } from '@dnb/eufemia/extensions/forms'
 render(<Form.Card />)
 ```
+
+## Demos
+
+<Examples.BasicUsage />
+
+<VisibleWhenVisualTest>
+  <Examples.UsageInWizard />
+</VisibleWhenVisualTest>

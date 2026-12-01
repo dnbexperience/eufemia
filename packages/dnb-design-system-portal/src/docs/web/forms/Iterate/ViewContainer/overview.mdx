@@ -4,7 +4,13 @@ hideInMenu: true
 redirect_from:
   - /uilib/extensions/forms/Iterate/ViewContainer/info
   - /web/extensions/forms/Iterate/ViewContainer/info
+  - /web/forms/Iterate/ViewContainer/demos
+  - /uilib/forms/Iterate/ViewContainer/demos
+  - /uilib/extensions/forms/Iterate/ViewContainer/demos
+  - /web/extensions/forms/Iterate/ViewContainer/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -99,3 +105,19 @@ render(
   </Iterate.Array>
 )
 ```
+
+## Demos
+
+<Examples.ViewAndEditContainer />
+
+### Toolbar variant
+
+#### Minimum one item
+
+When having one item in the Iterate.Array:
+
+<Examples.ToolbarVariantMiniumOneItemOneItem />
+
+When having two items in the Iterate.Array:
+
+<Examples.ToolbarVariantMiniumOneItemTwoItems />

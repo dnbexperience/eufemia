@@ -2,11 +2,28 @@
 showTabs: true
 redirect_from:
   - /uilib/components/radio/info
+  - /web/components/radio/demos
+  - /uilib/components/radio/demos
 legacyFragments:
+  radio: /web/components/radio/#radio-button
+legacyDemosFragments:
   radio: /web/components/radio/#radio-button
 ---
 
 import WhenToUseForms from 'Docs/web/forms/when-to-use-forms.mdx'
+import {
+  RadioExampleDefault,
+  RadioExampleVerticalGroup,
+  RadioExampleLabelAbove,
+  RadioExampleGroupStatus,
+  RadioExampleWithoutGroup,
+  RadioExampleSizes,
+  RadioExampleDisabled,
+  RadioExampleSuffix,
+  RadioExampleError,
+  RadioVisibleWhenVisualTests,
+  RadioBoundingArea,
+} from 'Docs/web/components/radio/Examples'
 
 ## Overview
 
@@ -33,3 +50,49 @@ import { Radio } from '@dnb/eufemia'
 The Eufemia Forms equivalent of `Radio` is [Field.Selection](/web/forms/base-fields/Selection/) with the radio variant (`variant="radio"`).
 
 <RelatedComponents />
+
+## Demos
+
+### Radio group
+
+<RadioExampleDefault />
+
+### Vertical aligned Radio group
+
+<RadioExampleVerticalGroup />
+
+### Radio group with label above
+
+<RadioExampleLabelAbove />
+
+### Radio group with status messages
+
+<RadioExampleGroupStatus />
+
+### Plain Radio group
+
+Without `<Radio.Group>`. It is recommended to use the `<Radio.Group>` if you are using **React**.
+
+<RadioExampleWithoutGroup />
+
+### With different sizes
+
+As for now, there are two sizes. `medium` is the default size.
+
+<RadioExampleSizes />
+
+### Disabled Radio Group
+
+With `labelPosition` set to left.
+
+<RadioExampleDisabled />
+
+### Radio Buttons with a suffix
+
+<RadioExampleSuffix />
+
+<VisibleWhenVisualTest>
+  <RadioExampleError />
+  <RadioVisibleWhenVisualTests />
+  <RadioBoundingArea />
+</VisibleWhenVisualTest>

@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/Value/Address/info
   - /web/extensions/forms/Value/Address/info
+  - /web/forms/Value/Address/demos
+  - /uilib/forms/Value/Address/demos
+  - /uilib/extensions/forms/Value/Address/demos
+  - /web/extensions/forms/Value/Address/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -33,3 +39,21 @@ render(<Value.Address.Street />)
 
 - [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Value/Address)
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Value/Address)
+
+## Demos
+
+### Postal address
+
+<Examples.PostalAddress />
+
+### Street address
+
+<Examples.StreetAddress />
+
+### Placeholder
+
+<Examples.Placeholder />
+
+### Inline
+
+<Examples.Inline />

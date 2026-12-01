@@ -4,7 +4,14 @@ redirect_from:
   - /web/patterns-and-extensions/ai/PromptInput/info
   - /web/extensions/ai/PromptInput/info
   - /uilib/extensions/ai/PromptInput/info
+  - /web/patterns-and-extensions/chat/PromptInput/demos
+  - /uilib/patterns-and-extensions/chat/PromptInput/demos
+  - /web/patterns-and-extensions/ai/PromptInput/demos
+  - /web/extensions/ai/PromptInput/demos
+  - /uilib/extensions/ai/PromptInput/demos
 ---
+
+import * as Examples from '../Examples'
 
 ## Overview
 
@@ -33,3 +40,51 @@ Use `startActions` to place controls on the left of the toolbar, or before the t
 Compose actions with [Button](/web/components/button), [Dropdown](/web/components/dropdown) or your own controls. PromptInput does not provide attachment or microphone buttons because their behavior and labels belong to the application. For icon-only buttons, provide a translated `aria-label` and a tooltip. Use `type="button"` on custom buttons to avoid submitting the message.
 
 `disabled` applies to the textarea and built-in Send or Stop button. Pass the same disabled state to custom controls when they should also be unavailable. PromptInput does not change the properties of custom content. Keep controls concise in the compact variant; use the default variant or move additional actions into a menu when space is limited.
+
+## Demos
+
+### Prompt input
+
+On desktop, Enter sends the message and Shift+Enter adds a new line. On touch-primary devices, Enter adds a new line and the send button submits.
+
+<Examples.ChatPromptInputDefault />
+
+### Compact prompt input
+
+<Examples.ChatPromptInputCompact />
+
+### Inline compact prompt input
+
+Use `dropShadow={false}` for the flat inline surface.
+
+<Examples.ChatPromptInputInline />
+
+### Custom actions
+
+Compose attachment and microphone buttons with `startActions` and `endActions`. Here, attachment adds an example document and microphone inserts example dictated text. Connect these controls to your application's file picker and speech recognition.
+
+<Examples.ChatPromptInputCustomActions />
+
+<Examples.ChatPromptInputCustomActionsCompact />
+
+### Prompt input with context
+
+Pass your context as children. The application owns the reference and its removal. The custom action adds it again after removal.
+
+<Examples.ChatPromptInputContext />
+
+### Stop while streaming
+
+Set `isBusy` and pass `onStop` to show a stop button while the reply streams in.
+
+<Examples.ChatPromptInputBusy />
+
+<Examples.ChatPromptInputBusyDefault />
+
+### Prompt input with an error
+
+<Examples.ChatPromptInputError />
+
+### Disabled prompt input
+
+<Examples.ChatPromptInputDisabled />

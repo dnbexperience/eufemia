@@ -1,6 +1,16 @@
 ---
 showTabs: true
+redirect_from:
+  - /web/patterns-and-extensions/table-of-content/demos
+  - /uilib/patterns-and-extensions/table-of-content/demos
 ---
+
+import {
+  Declarative,
+  FromData,
+  ScrollableArticle,
+  DesktopArticle,
+} from './Examples'
 
 ## Overview
 
@@ -131,3 +141,29 @@ Links retain native fragment navigation, browser history and modified-click beha
 For server rendering, all links and the disclosure are present in the HTML. Responsive styles show the desktop list or mobile disclosure before hydration, including custom breakpoints. Supply the heading data during the initial render so the navigation appears with the content. Automatic current-section tracking starts in the browser. Supply currentId to control the current section, or null to clear the indicator and disable automatic tracking.
 
 <RelatedComponents />
+
+## Demos
+
+### Explore a desktop article
+
+Scroll inside the savings guide to follow the animated selection outline through three heading levels. The TOC stays on the right below a sticky header. stickyOffset and currentSectionOffset share the header clearance, while scroll-padding-top keeps linked headings visible. This example uses the translated default title, “On this page”. Link clicks scroll only this example. On small screens, the TOC becomes a disclosure above the article.
+
+<DesktopArticle />
+
+### Follow a scrollable article
+
+Scroll inside the article or follow a section link. The current link follows visible headings inside the scroll container, and keyboard focus moves to the destination when a link is activated.
+
+<ScrollableArticle />
+
+### Generate links from headings
+
+Data accepts a flat list in document order. Level 1 represents the page title and does not appear in the navigation. Scroll the example article to move the selected outline. A deeper current section marks its closest visible ancestor.
+
+<FromData />
+
+### Compose section links
+
+Use Root and nested Item elements when you own the markup. The selected section below is controlled so the example stays independent of the documentation page's scrolling.
+
+<Declarative />
