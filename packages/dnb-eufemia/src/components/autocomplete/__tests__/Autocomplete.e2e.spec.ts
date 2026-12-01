@@ -14,8 +14,12 @@ test('Tab skips the VoiceOver announcement for an option with a legacy link', as
     'data-portal-ready',
     'true'
   )
-  await page.locator('.dnb-live-editor pre[contenteditable]').first()
-    .fill(`
+  // Use the first demo, not an example in the overview text
+  await page
+    .locator(
+      'xpath=//*[@id="demos"]/following::*[contains(@class, "dnb-live-editor")]//pre[@contenteditable]'
+    )
+    .first().fill(`
     <>
       <Autocomplete
         label="VoiceOver regression"
