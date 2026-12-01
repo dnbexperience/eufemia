@@ -82,7 +82,8 @@ test('keeps the text alignment of the paragraph', async ({ page }) => {
     )
 
     for (const line of lines) {
-      expect(line.right).toBe(0)
+      // A sub-pixel gap can round to -0, so compare the distance
+      expect(Math.abs(line.right)).toBeLessThan(1)
     }
   }
 })
