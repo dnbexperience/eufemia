@@ -9,13 +9,13 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/toggle-button/demos/',
+      url: '/web/components/toggle-button/',
     })
 
     describe('ToggleButton unchecked', () => {
       setupPageScreenshot({
         themeName,
-        url: '/web/components/toggle-button/demos/',
+        url: '/web/components/toggle-button/',
       })
 
       it('have to match toggle-button in unchecked state', async () => {
@@ -48,7 +48,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
     describe('checked', () => {
       setupPageScreenshot({
         themeName,
-        url: '/web/components/toggle-button/demos/',
+        url: '/web/components/toggle-button/',
       })
 
       it('have to match toggle-button in checked state', async () => {

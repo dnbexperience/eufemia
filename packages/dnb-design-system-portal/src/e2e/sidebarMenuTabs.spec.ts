@@ -722,7 +722,7 @@ test.describe('Portal SidebarMenu', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto('/web/patterns-and-extensions/sidebar-menu/demos/')
+    await page.goto('/web/patterns-and-extensions/sidebar-menu/')
     await waitForApp(page)
 
     const trigger = page.locator('#toggle-sidebar-menu')

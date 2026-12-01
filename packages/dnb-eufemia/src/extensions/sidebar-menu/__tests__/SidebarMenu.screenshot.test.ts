@@ -24,7 +24,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/patterns-and-extensions/sidebar-menu/demos/',
+      url: '/web/patterns-and-extensions/sidebar-menu/',
     })
 
     it('matches the declarative menu', async () => {

@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/popover/demos/',
+      url: '/web/components/popover/',
     })
 
     it('matches the basic style', async () => {
@@ -96,7 +96,7 @@ describe.each(['ui'])(`Popover content for %s`, (themeName) => {
 describe.each(['ui'])(`Popover alignment for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/popover/demos/',
+    url: '/web/components/popover/',
   })
 
   it('have to match align center and arrow center', async () => {

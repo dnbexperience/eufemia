@@ -12,12 +12,10 @@ for (const kind of ['ai', 'form'] as const) {
   }) => {
     if (kind === 'ai') {
       await page.goto(
-        '/web/patterns-and-extensions/chat/MessageIndicator/demos/'
+        '/web/patterns-and-extensions/chat/MessageIndicator/'
       )
     } else {
-      await page.goto(
-        '/uilib/extensions/forms/Form/SubmitIndicator/demos/'
-      )
+      await page.goto('/uilib/extensions/forms/Form/SubmitIndicator/')
     }
     await waitForApp(page)
     const indicator = page.locator(selectors[kind]).first()

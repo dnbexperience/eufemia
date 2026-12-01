@@ -4,7 +4,7 @@ import waitForApp from './shared/waitForApp'
 test('renders the renamed task states, results and property docs', async ({
   page,
 }) => {
-  await page.goto('/web/patterns-and-extensions/chat/Task/demos/')
+  await page.goto('/web/patterns-and-extensions/chat/Task/')
   await waitForApp(page)
 
   await expect(page).toHaveTitle(/Chat.Task.*Demos/)

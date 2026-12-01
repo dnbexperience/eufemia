@@ -3,7 +3,7 @@ import waitForApp from './shared/waitForApp'
 
 test.describe('Fullscreen', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/web/components/button/demos/')
+    await page.goto('/web/components/button/')
     await waitForApp(page)
   })
 
@@ -13,16 +13,14 @@ test.describe('Fullscreen', () => {
     await page.waitForSelector('#portal-sidebar-menu')
 
     await page.click('a.fullscreen')
-    await page.waitForURL('**/web/components/button/demos/?fullscreen')
+    await page.waitForURL('**/web/components/button/?fullscreen')
 
-    expect(page.url()).toContain(
-      '/web/components/button/demos/?fullscreen'
-    )
+    expect(page.url()).toContain('/web/components/button/?fullscreen')
 
     await page.click('a.fullscreen')
-    await page.waitForURL('**/web/components/button/demos/')
+    await page.waitForURL('**/web/components/button/')
 
-    expect(page.url()).toContain('/web/components/button/demos/')
+    expect(page.url()).toContain('/web/components/button/')
   })
 
   test('should not produce hydration errors when visiting a fullscreen URL directly', async ({
@@ -35,7 +33,7 @@ test.describe('Fullscreen', () => {
       }
     })
 
-    await page.goto('/web/components/button/demos/?fullscreen')
+    await page.goto('/web/components/button/?fullscreen')
     await waitForApp(page)
 
     const hydrationErrors = errors.filter(
@@ -48,7 +46,7 @@ test.describe('Fullscreen', () => {
   test('should show header and sidebar after quitting fullscreen from a direct fullscreen URL', async ({
     page,
   }) => {
-    await page.goto('/web/components/button/demos/?fullscreen')
+    await page.goto('/web/components/button/?fullscreen')
     await waitForApp(page)
 
     // Header and sidebar should be hidden
@@ -57,7 +55,7 @@ test.describe('Fullscreen', () => {
 
     // Quit fullscreen
     await page.click('a.fullscreen')
-    await page.waitForURL('**/web/components/button/demos/')
+    await page.waitForURL('**/web/components/button/')
 
     // Header and sidebar should reappear
     await expect(page.locator('header.sticky-menu')).toBeVisible()
@@ -67,13 +65,13 @@ test.describe('Fullscreen', () => {
   test('should highlight the correct tab when visiting a fullscreen URL directly', async ({
     page,
   }) => {
-    await page.goto('/web/components/heading/demos/?fullscreen')
+    await page.goto('/web/components/heading/properties/?fullscreen')
     await waitForApp(page)
 
     const selectedTab = page.locator(
       '.dnb-tabs .dnb-tabs__button.selected'
     )
     await expect(selectedTab).toBeVisible()
-    await expect(selectedTab).toContainText('Demos')
+    await expect(selectedTab).toContainText('Properties')
   })
 })
