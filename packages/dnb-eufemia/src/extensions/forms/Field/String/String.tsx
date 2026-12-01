@@ -21,6 +21,10 @@ import { toCapitalized } from '../../../../shared/component-helper'
 import type { TextCounterProps } from '../../../../fragments/TextCounter'
 import type { FieldProps, Schema } from '../../types'
 import type { ZodSchema } from '../../utils'
+import {
+  createZodCompatibleSchema,
+  getZodTypeName,
+} from '../../utils/zodCompatible'
 import mergeProps from '../../../../shared/helpers/mergeProps'
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
 
@@ -153,14 +157,9 @@ export type FieldStringProps = FieldProps<string, undefined | string> & {
 
 // Returns the same issues as `z.string()` with these rules, without bundling Zod
 function createStringSchema(props: FieldStringProps): ZodSchema {
-  const safeParse = (value: unknown) => {
-    const issues = getStringIssues(value, props)
-    return issues.length > 0
-      ? { success: false, error: { issues } }
-      : { success: true, data: value }
-  }
-
-  return { safeParse } as unknown as ZodSchema
+  return createZodCompatibleSchema((value) =>
+    getStringIssues(value, props)
+  )
 }
 
 function getStringIssues(value: unknown, props: FieldStringProps) {
@@ -169,7 +168,7 @@ function getStringIssues(value: unknown, props: FieldStringProps) {
       {
         code: 'invalid_type',
         expected: 'string',
-        message: `Invalid input: expected string, received ${getTypeName(value)}`,
+        message: `Invalid input: expected string, received ${getZodTypeName(value)}`,
       },
     ]
   }
@@ -210,27 +209,6 @@ function getStringIssues(value: unknown, props: FieldStringProps) {
   }
 
   return issues
-}
-
-// The type names Zod uses in its "received ..." message
-function getTypeName(value: unknown) {
-  if (typeof value === 'number') {
-    return Number.isFinite(value) ? 'number' : String(value)
-  }
-  if (value === null) {
-    return 'null'
-  }
-  if (Array.isArray(value)) {
-    return 'array'
-  }
-  if (
-    typeof value === 'object' &&
-    Object.getPrototypeOf(value) !== Object.prototype &&
-    value.constructor
-  ) {
-    return value.constructor.name
-  }
-  return typeof value
 }
 
 function StringComponent(props: FieldStringProps) {

@@ -22,6 +22,15 @@ function App() {
       <Button {...buttonProps} />
       <Field.String label="Label" path="/myField" />
       <Field.Email path="/email" />
+      <Field.MultiSelection
+        label="Fruits"
+        path="/fruits"
+        minItems={1}
+        data={[
+          { value: 'apple', title: 'Apple' },
+          { value: 'pear', title: 'Pear' },
+        ]}
+      />
       <Form.SubmitButton text="It builds" />
     </Form.Handler>
   )

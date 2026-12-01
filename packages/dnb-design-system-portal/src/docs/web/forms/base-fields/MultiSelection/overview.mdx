@@ -143,6 +143,12 @@ When `showConfirmButton` is enabled, users must click "Confirm selection" to app
 
 When more than 20 enabled options are available, keyboard users are offered a `SkipContent` action after the optional search field. Activating it skips the option checkboxes and moves focus directly to the confirm button. Filtering the list hides the skip action once 20 or fewer enabled options remain.
 
+### Built-in validation
+
+The `minItems` and `maxItems` rules validate without Zod. They use Eufemia's translations and `errorMessages` overrides.
+
+If the field receives a value that is not a list of strings or numbers, its built-in type error is in English and does not use global `z.config()` settings.
+
 ### Accessibility
 
 #### Keyboard interaction

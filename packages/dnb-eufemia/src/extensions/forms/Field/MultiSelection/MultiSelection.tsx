@@ -13,13 +13,16 @@ import type {
   Ref,
   RefObject,
 } from 'react'
-import * as z from 'zod'
 import { clsx } from 'clsx'
 import { AriaLive, Popover, SkipContent } from '../../../../components'
 import type { FieldBlockProps, FieldBlockWidth } from '../../FieldBlock'
 import FieldBlock from '../../FieldBlock'
 import { useFieldProps } from '../../hooks'
 import type { DefaultErrorMessages, FieldProps, Path } from '../../types'
+import {
+  createZodCompatibleSchema,
+  getZodTypeName,
+} from '../../utils/zodCompatible'
 import { pickSpacingProps } from '../../../../components/flex/utils'
 import DataContext from '../../DataContext/Context'
 import useDataValue from '../../hooks/useDataValue'
@@ -169,6 +172,97 @@ export type FieldMultiSelectionProps = FieldProps<
   }
 }
 
+// Validates like `z.array(z.union([z.string(), z.number()]))` with these limits, without bundling Zod
+function createSelectionSchema(props: FieldMultiSelectionProps) {
+  return createZodCompatibleSchema((value) =>
+    getSelectionIssues(value, props)
+  )
+}
+
+function getSelectionIssues(
+  value: unknown,
+  props: FieldMultiSelectionProps
+) {
+  if (!Array.isArray(value)) {
+    return [
+      {
+        expected: 'array',
+        code: 'invalid_type',
+        path: [],
+        message: `Invalid input: expected array, received ${getZodTypeName(value)}`,
+      },
+    ]
+  }
+
+  const { minItems, maxItems, errorMessages } = props
+
+  // Zod stops at a too long array, before it checks the items
+  if (typeof maxItems === 'number' && value.length > maxItems) {
+    return [
+      {
+        origin: 'array',
+        code: 'too_big',
+        maximum: maxItems,
+        inclusive: true,
+        path: [],
+        message:
+          errorMessages?.maxItems ?? 'MultiSelectionField.errorMaxItems',
+      },
+    ]
+  }
+
+  const issues: Array<Record<string, unknown>> = []
+
+  for (const [index, item] of value.entries()) {
+    if (
+      typeof item === 'string' ||
+      (typeof item === 'number' && Number.isFinite(item))
+    ) {
+      continue
+    }
+
+    const received = getZodTypeName(item)
+    issues.push({
+      code: 'invalid_union',
+      errors: [
+        [
+          {
+            expected: 'string',
+            code: 'invalid_type',
+            path: [],
+            message: `Invalid input: expected string, received ${received}`,
+          },
+        ],
+        [
+          {
+            expected: 'number',
+            code: 'invalid_type',
+            ...(typeof item === 'number' && { received }),
+            path: [],
+            message: `Invalid input: expected number, received ${received}`,
+          },
+        ],
+      ],
+      path: [index],
+      message: 'Invalid input',
+    })
+  }
+
+  if (typeof minItems === 'number' && value.length < minItems) {
+    issues.push({
+      origin: 'array',
+      code: 'too_small',
+      minimum: minItems,
+      inclusive: true,
+      path: [],
+      message:
+        errorMessages?.minItems ?? 'MultiSelectionField.errorMinItems',
+    })
+  }
+
+  return issues
+}
+
 function MultiSelection(props: FieldMultiSelectionProps) {
   const {
     fieldBlockProps: sharedFieldBlockProps,
@@ -196,32 +290,11 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     setDisplayValue,
   } = useFieldProps({
     ...props,
-    schema: (() => {
-      if (
-        typeof props.minItems === 'number' ||
-        typeof props.maxItems === 'number'
-      ) {
-        return (p: FieldMultiSelectionProps) => {
-          let s = z.array(z.union([z.string(), z.number()]))
-          if (typeof p.minItems === 'number') {
-            s = s.min(p.minItems, {
-              message:
-                p.errorMessages?.minItems ??
-                'MultiSelectionField.errorMinItems',
-            })
-          }
-          if (typeof p.maxItems === 'number') {
-            s = s.max(p.maxItems, {
-              message:
-                p.errorMessages?.maxItems ??
-                'MultiSelectionField.errorMaxItems',
-            })
-          }
-          return s
-        }
-      }
-      return props.schema
-    })(),
+    schema:
+      typeof props.minItems === 'number' ||
+      typeof props.maxItems === 'number'
+        ? createSelectionSchema
+        : props.schema,
   })
 
   const { MultiSelectionField: translation, formatMessage } =

@@ -18,7 +18,9 @@ export default defineConfig({
             }
 
             if (/[/\\]node_modules[/\\]zod[/\\]/.test(id)) {
-              this.error(`String-only forms must not bundle Zod: ${id}`)
+              this.error(
+                `Forms with these fields must not bundle Zod: ${id}`
+              )
             }
 
             if (
