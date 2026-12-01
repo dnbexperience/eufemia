@@ -19,7 +19,10 @@
   }
 
   display: flex;
-  min-width: 320px; // Use px to avoid scaling issues
+
+  // Use px to avoid scaling issues. Leave room for the 16px margins on
+  // screens narrower than the popover.
+  min-width: min(320px, calc(100vw - 32px));
   padding: 0 calc(var(--inner-space) * 2);
 
   &--no-inner-space {
