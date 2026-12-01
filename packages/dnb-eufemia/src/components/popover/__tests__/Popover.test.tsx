@@ -1,4 +1,4 @@
-import { act } from 'react'
+import { act, createRef } from 'react'
 import type { ReactNode, RefObject } from 'react'
 import { fireEvent, render, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -7,6 +7,7 @@ import { Dialog } from '../../'
 import Button from '../../button/Button'
 import Dropdown from '../../dropdown/Dropdown'
 import Popover from '../Popover'
+import type { PopoverProps } from '../Popover'
 import * as PopoverContainerModule from '../PopoverContainer'
 import Provider from '../../../shared/Provider'
 import defaultLocales from '../../../shared/locales'
@@ -827,6 +828,77 @@ describe('Popover', () => {
 
       unmount()
     }
+  })
+
+  it('reserves the measured width of the close button, also when it has text', async () => {
+    const originalResizeObserver = global.ResizeObserver
+    global.ResizeObserver = class ResizeObserver {
+      constructor(private callback: ResizeObserverCallback) {}
+      observe(target: Element) {
+        if (target.classList.contains('dnb-popover__close')) {
+          this.callback([], this)
+        }
+      }
+      unobserve() {
+        return null
+      }
+      disconnect() {
+        return null
+      }
+    }
+    const offsetWidth = vi
+      .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        return this.classList.contains('dnb-popover__close') ? 84 : 0
+      })
+
+    try {
+      const popover = (props: PopoverProps) => (
+        <Popover
+          open
+          closeButtonProps={{ text: 'Lukk' }}
+          trigger={({ ref, ...rest }) => (
+            <button type="button" ref={ref} {...rest}>
+              Toggle popover
+            </button>
+          )}
+          {...props}
+        >
+          {contentText}
+        </Popover>
+      )
+      const { rerender } = render(popover({}))
+
+      const content = await waitFor(() =>
+        document.querySelector<HTMLElement>('.dnb-popover__content')
+      )
+
+      await waitFor(() =>
+        expect(
+          content.style.getPropertyValue('--popover-close-button-width')
+        ).toBe('84px')
+      )
+
+      rerender(popover({ hideCloseButton: true }))
+
+      expect(
+        content.style.getPropertyValue('--popover-close-button-width')
+      ).toBe('')
+    } finally {
+      offsetWidth.mockRestore()
+      global.ResizeObserver = originalResizeObserver
+    }
+  })
+
+  it('forwards closeButtonProps.ref to the close button', async () => {
+    const ref = createRef<HTMLElement>()
+    renderWithTrigger({ open: true, closeButtonProps: { ref } })
+
+    await waitFor(() =>
+      expect(ref.current).toBe(
+        document.querySelector('.dnb-popover__close')
+      )
+    )
   })
 
   it('closes when the focus-trap button receives focus and returns focus to the trigger', async () => {

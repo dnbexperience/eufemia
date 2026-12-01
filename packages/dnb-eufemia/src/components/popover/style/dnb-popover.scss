@@ -104,7 +104,9 @@
 
   &__title {
     display: flex;
-    padding-right: 2rem; // space for close button
+
+    // space for close button
+    padding-right: var(--popover-close-button-width, 2rem);
 
     strong {
       font-weight: var(--font-weight-medium);
@@ -122,7 +124,8 @@
     }
 
     &--beside-close-button {
-      padding-right: 2rem; // space for close button
+      // space for close button
+      padding-right: var(--popover-close-button-width, 2rem);
     }
   }
 

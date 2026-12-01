@@ -109,6 +109,23 @@ const Box = styled.div`
   background-color: blue;
 `
 
+export function PopoverExampleCloseButtonText() {
+  return (
+    <Box>
+      <section data-visual-test="popover-close-button-text">
+        <Popover
+          closeButtonProps={{ text: 'Close' }}
+          trigger={(triggerProps) => (
+            <Button text="Close button with text" {...triggerProps} />
+          )}
+        >
+          The text of the close button stays clear of the content.
+        </Popover>
+      </section>
+    </Box>
+  )
+}
+
 export function PopoverExampleBasic() {
   return (
     <Box>
