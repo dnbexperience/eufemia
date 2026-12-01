@@ -4,7 +4,10 @@ showTabs: true
 
 import TranslationsTable from 'dnb-design-system-portal/src/shared/parts/TranslationsTable'
 import PropertiesTable from 'dnb-design-system-portal/src/shared/parts/PropertiesTable'
-import { FieldProperties } from '@dnb/eufemia/src/extensions/forms/Field/FieldDocs'
+import {
+  FieldProperties,
+  FieldEvents,
+} from '@dnb/eufemia/src/extensions/forms/Field/FieldDocs'
 import { InstallmentDayProperties } from '@dnb/eufemia/src/extensions/forms/Field/InstallmentDay/InstallmentDayDocs'
 
 ## Properties
@@ -20,6 +23,10 @@ import { InstallmentDayProperties } from '@dnb/eufemia/src/extensions/forms/Fiel
   valueType={['number', "'last'"]}
   omit={['width', 'contentWidth', 'layout', 'layoutOptions']}
 />
+
+## Events
+
+<PropertiesTable props={FieldEvents} />
 
 ## Translations
 
