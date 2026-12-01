@@ -560,6 +560,7 @@ test.describe('TableOfContent extension', () => {
       name: 'Integration guide',
     })
     const marker = navigation.locator('.dnb-table-of-content__marker')
+    await example.scrollIntoViewIfNeeded()
     await expect(
       navigation.locator('.dnb-table-of-content__title')
     ).toHaveText('On this page')

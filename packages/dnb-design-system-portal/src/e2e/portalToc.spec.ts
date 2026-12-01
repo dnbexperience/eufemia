@@ -1072,7 +1072,7 @@ test.describe('Portal table of contents', () => {
       })
     ).toBeVisible()
   })
-  for (const height of [1000, 1600]) {
+  for (const height of [1000, 2000]) {
     test(
       'keeps the clicked destination selected on a short page at height ' +
         height,
@@ -1084,7 +1084,7 @@ test.describe('Portal table of contents', () => {
           name: 'Default Icon with custom, but fixed size (64)',
           exact: true,
         })
-        if (height === 1600) {
+        if (height === 2000) {
           await link.focus()
           await page.keyboard.press('Enter')
         } else {
@@ -1128,7 +1128,7 @@ test.describe('Portal table of contents', () => {
             exact: true,
           })
         ).toBeFocused()
-        if (height === 1600) {
+        if (height === 2000) {
           expect(await page.evaluate(() => window.scrollY)).toBe(0)
         }
         await page.mouse.wheel(0, -500)
@@ -1208,6 +1208,7 @@ test.describe('Portal table of contents', () => {
     const tabs = page.locator('.dnb-live-preview .dnb-tabs__tabs').first()
     await expect(tabs).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
+    await tabs.scrollIntoViewIfNeeded()
     const content = await page.locator('#tab-bar-content').boundingBox()
     const contentArea = await page
       .locator('.dnb-app-content')
