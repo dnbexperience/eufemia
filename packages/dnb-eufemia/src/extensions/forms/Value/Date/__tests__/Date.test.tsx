@@ -405,6 +405,34 @@ describe('Value.Date', () => {
         ).toHaveTextContent('29/02/2028')
       })
 
+      it.each([
+        ['2024/02/01', '01.02.2024'],
+        ['Feb 1, 2024', '01.02.2024'],
+        ['01.02.2024', '01.02.2024'],
+        ['2024-02-01', '01.02.2024'],
+      ])(
+        'formats the value %s, also when it is not in the dateFormat',
+        (value, expected) => {
+          render(<Value.Date value={value} dateFormat="dd.MM.yyyy" />)
+
+          expect(
+            document.querySelector('.dnb-forms-value-block__content')
+          ).toHaveTextContent(expected)
+        }
+      )
+
+      it('formats a value from a Field.Date returnFormat', () => {
+        render(
+          <Form.Handler defaultData={{ date: '2024/02/01' }}>
+            <Value.Date path="/date" dateFormat="dd.MM.yyyy" />
+          </Form.Handler>
+        )
+
+        expect(
+          document.querySelector('.dnb-forms-value-block__content')
+        ).toHaveTextContent('01.02.2024')
+      })
+
       it('handles invalid date gracefully', () => {
         render(<Value.Date value="invalid-date" dateFormat="dd/MM/yyyy" />)
 

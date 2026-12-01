@@ -101,11 +101,19 @@ function convertVariantToDateStyle(
   return { dateStyle: 'short' }
 }
 
+// Else a value such as 2024/02/01, from a Field.Date returnFormat, is not
+// formatted
+function parseOtherDate(value: string): Date | null {
+  const date = new Date(value)
+  return isNaN(date.getTime()) ? null : date
+}
+
 function formatCustomDate(value: string, dateFormat: string): string {
   try {
     // A date without a time is read as local midnight, so it keeps its
     // calendar day in every time zone. A timestamp keeps its local day.
-    const date = convertValueToDate(value, [dateFormat])
+    const date =
+      convertValueToDate(value, [dateFormat]) ?? parseOtherDate(value)
 
     if (!date) {
       return value
