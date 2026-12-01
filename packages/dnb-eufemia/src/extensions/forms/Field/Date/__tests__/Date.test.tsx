@@ -1230,7 +1230,11 @@ describe('Field.Date', () => {
 
     render(
       <Form.Handler>
-        <Field.Date defaultValue="2023-10-01" path="/myValue" />
+        <Field.Date
+          defaultValue="2023-01-10"
+          path="/myValue"
+          returnFormat="yyyy-dd-MM"
+        />
         <DataContext.Consumer>
           {(context) => {
             dataContext = context
@@ -1496,6 +1500,136 @@ describe('Field.Date', () => {
 
     expect(onSubmit).toHaveBeenCalledWith(
       { value: '03/04/2028' },
+      expect.anything()
+    )
+  })
+
+  it.each(['type', 'paste'])(
+    'should enforce the ISO minimum for a date entered by %s',
+    async (method) => {
+      const onSubmit = vi.fn()
+      render(
+        <Form.Handler locale="en-GB" onSubmit={onSubmit}>
+          <Field.Date
+            path="/v"
+            required
+            dateFormat="dd/MM/yyyy"
+            returnFormat="yyyy-dd-MM"
+            minDate="2028-04-01"
+          />
+          <Form.SubmitButton />
+        </Form.Handler>
+      )
+
+      const [day, month, year] = document.querySelectorAll(
+        '.dnb-date-picker__input'
+      )
+      await userEvent.click(day)
+      if (method === 'type') {
+        await userEvent.keyboard('04032028')
+      } else {
+        fireEvent.paste(day, {
+          clipboardData: { getData: () => '04/03/2028' },
+        })
+      }
+      await userEvent.click(
+        document.querySelector('button[type="submit"]')
+      )
+
+      expect(onSubmit).not.toHaveBeenCalled()
+      expect(document.querySelector('[role="alert"]')).toHaveTextContent(
+        'Chosen date cannot be before 1 April 2028.'
+      )
+      expect(day).toHaveValue('04')
+      expect(month).toHaveValue('03')
+      expect(year).toHaveValue('2028')
+    }
+  )
+
+  it.each([
+    ['2028-04-03', undefined, new Date(2028, 3, 3)],
+    [
+      '2028-04-03T00:30:00Z',
+      'yyyy-dd-MM',
+      new Date('2028-04-03T00:30:00Z'),
+    ],
+  ] as const)(
+    'should keep the local calendar day for %s',
+    async (value, returnFormat, localDate) => {
+      const onSubmit = vi.fn()
+      render(
+        <Form.Handler data={{ v: value }} onSubmit={onSubmit}>
+          <Field.Date
+            path="/v"
+            required
+            returnFormat={returnFormat}
+            minDate={localDate}
+            maxDate={localDate}
+          />
+          <Form.SubmitButton />
+        </Form.Handler>
+      )
+
+      const [day, month] = document.querySelectorAll(
+        '.dnb-date-picker__input'
+      )
+      expect(day).toHaveValue(String(localDate.getDate()).padStart(2, '0'))
+      expect(month).toHaveValue(
+        String(localDate.getMonth() + 1).padStart(2, '0')
+      )
+      await userEvent.click(
+        document.querySelector('button[type="submit"]')
+      )
+      expect(onSubmit).toHaveBeenCalledWith(
+        { v: value },
+        expect.anything()
+      )
+    }
+  )
+
+  it('should submit only valid dates in the configured window', async () => {
+    const onSubmit = vi.fn()
+    render(
+      <Form.Handler locale="en-GB" onSubmit={onSubmit}>
+        <Field.Date
+          path="/v"
+          required
+          dateFormat="dd/MM/yyyy"
+          returnFormat="yyyy-dd-MM"
+          minDate="2028-04-01"
+          maxDate="2028-04-05"
+        />
+        <Form.SubmitButton />
+      </Form.Handler>
+    )
+
+    const [day, month] = document.querySelectorAll(
+      '.dnb-date-picker__input'
+    )
+    const enterAndSubmit = async (digits: string) => {
+      await userEvent.click(day)
+      await userEvent.keyboard(digits)
+      await userEvent.click(
+        document.querySelector('button[type="submit"]')
+      )
+    }
+
+    await enterAndSubmit('31042028')
+    expect(document.querySelector('[role="alert"]')).toBeInTheDocument()
+    expect(onSubmit).not.toHaveBeenCalled()
+
+    await enterAndSubmit('04052028')
+    expect(document.querySelector('[role="alert"]')).toHaveTextContent(
+      'Chosen date cannot be after 5 April 2028.'
+    )
+    expect(onSubmit).not.toHaveBeenCalled()
+
+    await enterAndSubmit('05042028')
+    expect(day).toHaveValue('05')
+    expect(month).toHaveValue('04')
+    expect(document.querySelector('[role="alert"]')).toBeNull()
+    expect(onSubmit).toHaveBeenCalledWith(
+      { v: '2028-05-04' },
       expect.anything()
     )
   })
