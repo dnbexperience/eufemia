@@ -163,6 +163,35 @@ test.describe('Route Focus', () => {
     }
   })
 
+  test('should keep the hash target in view when the table of contents mounts after a redirect', async ({
+    page,
+  }) => {
+    await page.goto('/web/components/accordion/')
+    await waitForApp(page)
+
+    // The redirect route has no headings, so the table of contents
+    // unmounts until the target page has rendered.
+    await page.evaluate(() => {
+      const link = document.createElement('a')
+      link.href =
+        '/uilib/components/autocomplete/properties#drawerlist-properties'
+      link.textContent = 'Old DrawerList link'
+      document.querySelector('main').prepend(link)
+    })
+    await page.getByRole('link', { name: 'Old DrawerList link' }).click()
+
+    await expect(page).toHaveURL(
+      '/web/components/autocomplete/properties/#drawerlist-properties'
+    )
+    await expect(page.locator('#portal-page-toc')).toBeVisible()
+
+    const target = page.locator('#drawerlist-properties')
+    const getTop = () =>
+      target.evaluate((element) => element.getBoundingClientRect().top)
+    await expect.poll(getTop).toBeLessThan(300)
+    expect(await getTop()).toBeGreaterThanOrEqual(0)
+  })
+
   test('should keep the next tab stop near the linked section on direct hash load', async ({
     page,
   }) => {
