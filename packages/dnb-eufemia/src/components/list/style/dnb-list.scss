@@ -3,13 +3,13 @@
 @mixin navigationOutline() {
   --list-item-outline-color: var(--list-item-navigation-outline-color);
   --list-item-outline-width: 0.125rem;
-  z-index: var(--list-item-state-z-index, 2);
+  z-index: 2;
 }
 
 @mixin navigationFocusOutline() {
   --list-item-outline-color: var(--token-color-stroke-action-focus);
   --list-item-outline-width: var(--list-item-focus-outline-width);
-  z-index: var(--list-item-state-z-index, 2);
+  z-index: 2;
 }
 
 // Safari before 15.4 and Firefox before 121 do not support :has(), so
@@ -623,7 +623,7 @@
           --list-item-navigation-icon-color--active
         );
         --list-item-outline-width: 0.0625rem;
-        z-index: var(--list-item-state-z-index, 2);
+        z-index: 2;
       }
 
       &--with-footer {
@@ -703,7 +703,7 @@
         --list-item-navigation-icon-color--active
       );
       --list-item-outline-width: 0.0625rem;
-      z-index: var(--list-item-state-z-index, 2);
+      z-index: 2;
     }
 
     &__accordion {
@@ -957,30 +957,14 @@
 }
 
 // Forced colors mode removes the background color that shows a selected
-// item, so outline it in the selection color. The rules come after the
-// hover rules, so the outline stays under the mouse. Keyboard focus still
-// shows its own outline.
+// item, so outline it in the selection color. The outline sits inside the
+// row border, so neighbor rows and a Card do not cover it. Keyboard focus
+// still shows its own outline.
 @media (forced-colors: active) {
   .dnb-list__item.dnb-list__item--selected:not(
       .dnb-list__item__accordion
     ) {
-    --list-item-outline-color: Highlight;
-    --list-item-outline-width: 0.125rem;
-    z-index: 2;
-  }
-
-  // Keep the hover, focus and press outlines above a selected neighbor
-  .dnb-list__item {
-    --list-item-state-z-index: 3;
-  }
-
-  // A Card removes the side borders of its items
-  .dnb-card
-    .dnb-list__container
-    .dnb-list__item.dnb-list__item--selected:not(
-      .dnb-list__item__accordion
-    )::after {
-    border: var(--list-item-outline-width) solid
-      var(--list-item-outline-color);
+    outline: 0.125rem solid Highlight;
+    outline-offset: -0.1875rem;
   }
 }
