@@ -150,7 +150,7 @@ jobs:
   e2e-result:
     name: Run e2e tests
     needs: e2e
-    # A suite that fails, times out or is cancelled fails the check; a superseded run skips it
+    # Fails when a suite fails or times out, and is cancelled with the run
     if: ${{ !cancelled() }}
 
     runs-on: ubuntu-latest
