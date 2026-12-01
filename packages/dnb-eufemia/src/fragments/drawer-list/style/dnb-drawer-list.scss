@@ -542,6 +542,12 @@
       &--selected &__inner::after {
         forced-color-adjust: preserve-parent-color;
       }
+
+      // Else a disabled option looks the same as an enabled one. A selected
+      // option keeps its selected colors.
+      &[disabled]:not(#{&}--selected) {
+        color: GrayText;
+      }
     }
 
     // remove last bottom border
