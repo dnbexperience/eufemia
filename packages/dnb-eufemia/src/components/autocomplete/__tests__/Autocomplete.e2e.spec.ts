@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('Tab skips the VoiceOver announcement for an option with a legacy link', async ({
+test('announces an option with a legacy link as plain text for VoiceOver', async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -54,13 +54,6 @@ test('Tab skips the VoiceOver announcement for an option with a legacy link', as
   await expect(announcement).toContainText('Balance:')
   await expect(announcement).toContainText('kroner')
   await expect(announcement.locator('a, button, input')).toHaveCount(0)
-  await page.keyboard.press('Tab')
-  await expect(
-    page.getByRole('button', { name: 'After autocomplete', exact: true })
-  ).toBeFocused()
-  await expect(input).toHaveAttribute('aria-expanded', 'false')
-  await expect(input).toHaveValue('First option')
-  await expect(announcement).toHaveText('Valgt: First option')
 })
 
 test('Tab leaves autocomplete options and Enter selects the active option', async ({

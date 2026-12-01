@@ -126,8 +126,10 @@ const DrawerListComponent = memo(function DrawerListComponent(
             return
           }
 
-          e.preventDefault()
-          context.drawerList.setHidden()
+          if (!context.drawerList._hasFocusOnElementRef.current) {
+            e.preventDefault()
+            context.drawerList.setHidden()
+          }
           break
 
         case 'PageDown':

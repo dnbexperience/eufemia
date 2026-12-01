@@ -76,7 +76,12 @@ export const DrawerListExampleOnlyToVisualize = () => (
                   </NumberFormat.BankAccountNumber>
                 </span>
                 <span className="dnb-drawer-list__option__item item-nr-2">
-                  Long description that will wrap over several lines
+                  <a
+                    className="dnb-anchor dnb-anchor--has-icon"
+                    href="/web/components/fragments/drawer-list/"
+                  >
+                    Long link that will wrap over several lines
+                  </a>
                 </span>
                 <span className="dnb-drawer-list__option__item">
                   Feriekonto - Kari Nordmann med et kjempelangt
