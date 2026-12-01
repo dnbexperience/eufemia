@@ -185,7 +185,7 @@ describe.each(['ui'])(`Interactive Card for %s`, (themeName) => {
     await makeScreenshot({
       selector: '[data-visual-test="layout-card-interactive"]',
       simulateSelector:
-        '[data-visual-test="layout-card-interactive"] .dnb-card',
+        '[data-visual-test="layout-card-interactive"] .dnb-card-action',
       simulate: 'focusclick',
     })
   })
