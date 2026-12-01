@@ -23,7 +23,7 @@ import {
 
 ### Multiple selection
 
-Keep selected values in state when they are used to filter content. Every option remains available after selection.
+Keep selected values in state when they are used to filter content. Every option remains available after selection. Omit `size` to use the default size for the filter group.
 
 <MultipleSelection />
 
@@ -53,7 +53,9 @@ Share selection state and a label with Chip.Group. Use `layoutDirection="column"
 
 ### Sizes
 
-Available sizes: `small`, `medium`, `default`, and `large`. Set `size` on Chip.Group for all options, or on an individual Chip to override it.
+Omit `size` for most layouts, including filter groups. The `default` size has a minimum height of 2.5 rem. Reserve `small` (1.5 rem) for compact layouts where each chip is still easy to tap.
+
+Set `size` on Chip.Group for all options, or on an individual Chip to override the group size.
 
 <Sizes />
 
