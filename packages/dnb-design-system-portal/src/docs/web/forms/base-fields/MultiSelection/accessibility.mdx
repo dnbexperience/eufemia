@@ -4,6 +4,19 @@ showTabs: true
 
 ## Accessibility
 
+### Do and don't
+
+**Do**
+
+- Provide a `label`, so `FieldBlock` links it to the trigger button.
+- Use `children` on an item to group nested options, so assistive technologies announce them as a new list level.
+- Set `openOnFind` to let browser find-in-page expand matching selected tags.
+
+**Don't**
+
+- Add your own checked or unchecked descriptions to the options, because each checkbox announces its state natively.
+- Add your own selection count announcements, because the trigger and a live region already announce the count.
+
 ### Keyboard interaction
 
 | Key               | Behavior                                                                                                                                                               |
@@ -34,16 +47,3 @@ showTabs: true
 - The item list is rendered as a `<ul>` with each option as an `<li>`, giving assistive technologies correct list semantics.
 - Nested item groups use a child `<ul>` inside the parent `<li>`.
 - The field label is linked to the trigger button via a `<label for="…">` relationship provided by `FieldBlock`.
-
-## Do and don't
-
-### Do
-
-- Provide a `label`, so `FieldBlock` links it to the trigger button.
-- Use `children` on an item to group nested options, so assistive technologies announce them as a new list level.
-- Set `openOnFind` to let browser find-in-page expand matching selected tags.
-
-### Don't
-
-- Add your own checked or unchecked descriptions to the options, because each checkbox announces its state natively.
-- Add your own selection count announcements, because the trigger and a live region already announce the count.

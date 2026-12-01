@@ -15,14 +15,14 @@ Entering a Modal (all variants) will:
 5. Make the Modal/Drawer scrollable if needed
 6. Dim the body/background with an overlay
 
-## Do and don't
+### Do and don't
 
-### Do
+**Do**
 
 - Give the Modal a meaningful `title` or `labelledBy`, since `dialogTitle` is only a generic fallback.
 - Use `bypassInvalidationSelectors` for parts of the page that must stay accessible to screen readers while the Modal is open.
 
-### Don't
+**Don't**
 
 - Use a Modal for nonessential information unrelated to the user's current workflow.
 - Nest a Modal without making sure the browser's back button still works as expected.

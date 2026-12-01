@@ -6,12 +6,12 @@ showTabs: true
 
 The form error is connected with the [Form.Handler](/web/forms/Form/Handler/) itself via `aria-labelledby` for screen reader support.
 
-## Do and don't
+### Do and don't
 
-### Do
+**Do**
 
 - Use `setFormError` to report a form error, so it is connected to the `Form.Handler` with `aria-labelledby`.
 
-### Don't
+**Don't**
 
 - Leave a fixed form error in place. Clear it with `setFormError(undefined)`.

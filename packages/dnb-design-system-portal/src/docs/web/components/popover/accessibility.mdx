@@ -12,15 +12,15 @@ showTabs: true
 - The popover can be dismissed with Escape, by clicking outside, or by using the close button.
 - Custom triggers receive the necessary ARIA attributes (`aria-controls`, `aria-expanded`, `aria-describedby`) and keyboard handlers so long as you spread the provided props.
 
-## Do and don't
+### Do and don't
 
-### Do
+**Do**
 
 - Spread the provided props on a custom trigger, so it gets the ARIA attributes and keyboard handlers.
 - Use `restoreFocusTo` when focus should move somewhere other than the trigger after closing.
 - Use the provided `close` helper to dismiss the popover when you set `hideCloseButton`.
 
-### Don't
+**Don't**
 
 - Set `restoreFocus={false}` unless your application manages focus itself.
 - Set `omitDescribedBy` unless you handle accessibility yourself.

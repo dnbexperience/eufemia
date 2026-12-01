@@ -6,14 +6,14 @@ showTabs: true
 
 ToggleButton components use `role="button"` with `aria-pressed` to communicate their state to assistive technologies. When used in a group, navigation between buttons is possible using arrow keys, following standard toolbar interaction patterns.
 
-## Do and don't
+### Do and don't
 
-### Do
+**Do**
 
 - Give each icon-only ToggleButton an accessible name for the choice, using `aria-label` or `title`.
 - Wrap related buttons in `ToggleButton.Group`, so users can move between them with arrow keys.
 
-### Don't
+**Don't**
 
 - Omit visible text unless the choice is immediately clear without a tooltip.
 - Change the accessible name when the button is selected or unselected, since the component communicates the state separately.

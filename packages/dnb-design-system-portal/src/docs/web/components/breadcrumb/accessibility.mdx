@@ -6,14 +6,14 @@ showTabs: true
 
 When `openOnFind` is enabled, find-in-page support is powered by [HeightAnimation](/web/components/height-animation/accessibility/); see its accessibility notes for behavior details and browser support.
 
-## Do and don't
+### Do and don't
 
-### Do
+**Do**
 
 - Set `openOnFind` to keep collapsed breadcrumb items findable with the browser's find-in-page feature.
 - Pass the pages to `data`, so the first item gets a home icon and a text label for the current locale.
 
-### Don't
+**Don't**
 
 - Use a `navText` that another `<nav>` on the page already uses as its `aria-label`.
 - Replace the default `homeText`, `backToText`, or `goBackText` with custom text.

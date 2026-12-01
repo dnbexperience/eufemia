@@ -8,14 +8,14 @@ The Accordion follows the [WAI-ARIA Accordion Pattern](https://www.w3.org/WAI/AR
 
 When `openOnFind` is enabled, find-in-page support is powered by [HeightAnimation](/web/components/height-animation/accessibility/); see its accessibility notes for behavior details and browser support.
 
-## Do and don't
+### Do and don't
 
-### Do
+**Do**
 
 - Enable `openOnFind` when people should find collapsed content with the browser's find-in-page feature.
 - Give a standalone tertiary content region a `title`, so it gets an `aria-label`.
 
-### Don't
+**Don't**
 
 - Use `Accordion.Group` when you can avoid it, since opening one accordion closes others outside the current context.
 - Rely on the visual layout for the tab order, since it follows the order of the markup.

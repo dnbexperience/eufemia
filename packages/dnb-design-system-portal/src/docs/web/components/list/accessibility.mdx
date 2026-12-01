@@ -9,15 +9,15 @@ showTabs: true
 - Use `aria-label` or other ARIA attributes on the container or items when needed for screen readers.
 - When `openOnFind` is enabled, find-in-page support is powered by [HeightAnimation](/web/components/height-animation/accessibility/); see its accessibility notes for behavior details and browser support.
 
-## Do and don't
+### Do and don't
 
-### Do
+**Do**
 
 - Add `aria-label` or other ARIA attributes to the container or items when screen readers need them.
 - Pass an `id` to `List.Item.Accordion` when you need stable ARIA references.
 - Pass secondary buttons or links in `List.Item.Action` through the `footer` prop, so each action has its own keyboard interaction.
 
-### Don't
+**Don't**
 
 - Place `List.Item.Action`, `List.Item.Accordion`, or a nested `List.Container` inside a `Dropdown` or `Autocomplete` option.
 - Set `variant` on a row inside a `Dropdown` or `Autocomplete` option, because the text of a selected option can become unreadable.

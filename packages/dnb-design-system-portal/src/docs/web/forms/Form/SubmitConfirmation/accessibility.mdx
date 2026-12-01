@@ -6,14 +6,14 @@ showTabs: true
 
 When the `cancelHandler` is called or the `onSubmit` event is completed, the [Form.SubmitButton](/web/forms/Form/SubmitButton/) will regain focus.
 
-## Do and don't
+### Do and don't
 
-### Do
+**Do**
 
 - Call `cancelHandler` when the user cancels, so focus returns to Form.SubmitButton.
 - Call `submitHandler` to submit the form, so focus returns to Form.SubmitButton when `onSubmit` completes.
 
-### Don't
+**Don't**
 
 - Move focus yourself after canceling or submitting, because Form.SubmitButton regains focus.
 - Close your own confirmation content without calling `cancelHandler`.

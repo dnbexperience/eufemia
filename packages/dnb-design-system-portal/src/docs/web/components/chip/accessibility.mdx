@@ -12,16 +12,16 @@ Give Chip.Group a visible `label`. A single selection group uses native radio in
 
 Use `status` for an error message that explains how to resolve the problem. `readOnly` preserves the selection while keeping the chip focusable. Read-only addable buttons expose `aria-disabled` to communicate that they cannot be changed. `disabled` removes the chip from keyboard navigation and form submission.
 
-## Do and don't
+### Do and don't
 
-### Do
+**Do**
 
 - Give every chip a short name using `text` or `children`.
 - Give Chip.Group a visible `label`.
 - Repeat the hidden name in `tooltip` when you use `labelSrOnly` with a recognizable icon.
 - Use `status` for an error message that explains how to resolve the problem.
 
-### Don't
+**Don't**
 
 - Place links, buttons, or other interactive elements inside a chip.
 - Rely on a flag or logo in `icon` as the only name of the chip.

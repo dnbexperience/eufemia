@@ -20,15 +20,15 @@ showTabs: true
 
 - `Rating` uses an accessible label (`role="img"` + `aria-label`) that includes value and max.
 
-## Do and don't
+### Do and don't
 
-### Do
+**Do**
 
 - Use a heading element inside `Stat.Label`, such as `H3`, when the label also acts as a section heading.
 - Use `srLabel` to add context for screen readers, such as "Revenue" before an amount.
 - Wrap `Stat.Root` in AriaLive to announce dynamic value updates.
 
-### Don't
+**Don't**
 
 - Rely on color alone to show the direction in `Stat.Trend`.
 - Pass percentages to `Stat.Trend` as plain text or numbers, because they are not formatted as percentages.

@@ -16,15 +16,15 @@ showTabs: true
 
 The component has automated axe coverage. Always test the finished navigation with the screen readers supported by your product because labels and hierarchy depend on application content.
 
-## Do and don't
+### Do and don't
 
-### Do
+**Do**
 
 - Give each menu a distinct `aria-label` or `aria-labelledby` value.
 - Use the same text for `aria-label` and `tooltip` on an icon-only `ResponsiveTrigger`.
 - Provide `href` or `to` when an accordion also represents a page, so it renders as a link.
 
-### Don't
+**Don't**
 
 - Set `title` on an icon-only `ResponsiveTrigger`, because it adds a second native browser tooltip.
 - Rely on the automated axe coverage alone, without testing with the screen readers your product supports.

@@ -6,6 +6,19 @@ showTabs: true
 
 The Filter component includes several accessibility features out of the box:
 
+### Do and don't
+
+**Do**
+
+- Wrap the results in `Filter.Content` and keep `resultCount` up to date, so screen readers hear the number of results.
+- Set `resultLoading` while results load, to avoid noisy announcements.
+- Set `openOnFind` to keep closed panel content findable with the browser's find-in-page feature.
+
+**Don't**
+
+- Use the default `aria-label` on every `Filter.Root` when a page has several search landmarks.
+- Set `aria-expanded` on `Filter.PanelButton`, because it already tells whether the panel is open or closed.
+
 ### Live announcements
 
 `Filter.Content` uses an `aria-live` region to announce filter result changes to screen readers:
@@ -29,16 +42,3 @@ When the filter panel is closed with the bottom "Hide filter" button, the "Apply
 ### Find-in-page
 
 When `openOnFind` is enabled, the panel and collapsible active filters keep closed content findable by the browser's find-in-page feature, powered by [HeightAnimation](/web/components/height-animation/accessibility/); see its accessibility notes for behavior details and browser support.
-
-## Do and don't
-
-### Do
-
-- Wrap the results in `Filter.Content` and keep `resultCount` up to date, so screen readers hear the number of results.
-- Set `resultLoading` while results load, to avoid noisy announcements.
-- Set `openOnFind` to keep closed panel content findable with the browser's find-in-page feature.
-
-### Don't
-
-- Use the default `aria-label` on every `Filter.Root` when a page has several search landmarks.
-- Set `aria-expanded` on `Filter.PanelButton`, because it already tells whether the panel is open or closed.

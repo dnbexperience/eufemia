@@ -16,16 +16,16 @@ Your application supplies meaningful, translated action and result text, changes
 
 The `agentAvatar` identifies the agent to the left of the action row. It defaults to Aino; set `agentAvatar={false}` to hide it, or supply an avatar appropriate to the person or system performing the action. The `targetVisual` appears beside the target text inside the progress pill and accepts an Avatar, icon, or image. A small [Avatar](/web/components/avatar/) with `hasLabel` works in either position. Both visuals are decorative; use the text to identify the action and result.
 
-## Do and don't
+### Do and don't
 
-### Do
+**Do**
 
 - Keep the component mounted and update its props.
 - Use short, complete status messages.
 - Set `announce={false}` for historical actions or when your application owns announcements.
 - Provide a longer Undo window or another reversal mechanism when a time limit is not appropriate.
 
-### Don't
+**Don't**
 
 - Wrap AgentAction in another live region while its own announcements are enabled.
 - Rely on `agentAvatar` or `targetVisual` to identify the action or result.

@@ -18,15 +18,15 @@ Users who prefer reduced motion receive an effectively immediate transition. It 
 - The content itself may change
 - The user may have a larger `font-size`
 
-## Do and don't
+### Do and don't
 
-### Do
+**Do**
 
 - Connect the control and the animated content with `aria-controls`, and expose the state with `aria-expanded`.
 - Move focus to a logical visible control before closing content that contains focus.
 - Update the state passed to `open` in `onBeforeMatch` when an external control owns it, so `aria-expanded` stays in sync.
 
-### Don't
+**Don't**
 
 - Animate to a fixed height, such as 64px.
 - Expect closed content kept with `keepInDOM` or `openOnFind` to be available to assistive technologies.

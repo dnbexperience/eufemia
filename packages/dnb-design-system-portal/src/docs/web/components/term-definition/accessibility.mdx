@@ -18,14 +18,14 @@ To ensure that the TermDefinition component is accessible, it uses semantic HTML
 - When keyboard focus moves past the TermDefinition content, it closes and returns focus to the trigger.
 - The trigger shows the hover style of an [Anchor](/web/components/anchor) when open.
 
-## Do and don't
+### Do and don't
 
-### Do
+**Do**
 
 - Use a short word or phrase as the term in `children`, because screen readers read it first.
 - Provide the explanation in `content`, which screen readers announce when the definition opens.
 
-### Don't
+**Don't**
 
 - Treat the trigger as a link, since it is a semantic button that only looks like an Anchor.
 - Expect focus to stay on the trigger when the definition opens, since the definition receives focus and its content is announced.

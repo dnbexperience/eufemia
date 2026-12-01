@@ -16,22 +16,22 @@ The Tooltip component is integrated into components like [Button](/web/component
 - To announce a status message, such as "Copied", use [AriaLive](/web/components/aria-live) and set `omitDescribedBy` on the Tooltip
 - To show a Tooltip only visually, for example when the trigger already gives screen readers the same information, use `aria-hidden` together with `omitDescribedBy`
 
-### Touch devices and keyboard support
+### Do and don't
 
-To enhance accessibility for touch devices, we add `tabindex="0"` and a `touchstart` event handler.
-
-Opening a Modal, Dialog, or Drawer closes uncontrolled tooltips and cancels pending shows. Tooltips inside the opened overlay still work.
-
-## Do and don't
-
-### Do
+**Do**
 
 - Use AriaLive and set `omitDescribedBy` to announce a status message, such as "Copied".
 - Use `aria-hidden` together with `omitDescribedBy` when the trigger already gives screen readers the same information.
 - Handle Escape yourself when you control the Tooltip with `open`.
 
-### Don't
+**Don't**
 
 - Put essential instructions or information only in a tooltip.
 - Use a tooltip as the visible label or accessible name of its trigger.
 - Rely on hover alone to give access to the tooltip information.
+
+### Touch devices and keyboard support
+
+To enhance accessibility for touch devices, we add `tabindex="0"` and a `touchstart` event handler.
+
+Opening a Modal, Dialog, or Drawer closes uncontrolled tooltips and cancels pending shows. Tooltips inside the opened overlay still work.

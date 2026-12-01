@@ -18,8 +18,8 @@ import { defaultTabsValue } from '../../src/shared/tags/defaultValues'
  *   `## Translations`. There is no Events tab of its own. The Translations
  *   section holds only the translations table.
  * - Accessibility text is in an Accessibility tab (`accessibility.mdx`),
- *   listed after Properties, not in Overview. The tab ends with
- *   `## Do and don't`, followed by `### Do` and `### Don't`.
+ *   listed after Properties, not in Overview. Its first subsection is
+ *   `### Do and don't`, with a `**Do**` and a `**Don't**` list.
  * - The table of contents lists two levels by default, so a page whose
  *   Overview, Properties or Accessibility tab has `####` headings sets
  *   `tocDepth: 3` to list them as well.
@@ -311,23 +311,44 @@ describe('portal page sections', () => {
     ).toEqual([])
   })
 
-  it('ends each Accessibility tab with a "Do and don\'t" section', () => {
-    const expected = ["## Do and don't", '### Do', "### Don't"]
+  it('starts each Accessibility tab with a "Do and don\'t" section', () => {
     const offenders = tabPages
       .filter(({ title }) => title === 'Accessibility')
-      .filter(({ headings }) => {
-        const start = headings.indexOf(expected[0])
+      .filter(({ tabFile, headings }) => {
+        const subsections = headings.filter((heading) =>
+          /^### /.test(heading)
+        )
+        if (subsections[0] !== "### Do and don't") {
+          return true
+        }
+
+        const lines = getLines(pagesByFile.get(tabFile).body)
+        const start = lines.findIndex(
+          ({ heading }) => heading === "### Do and don't"
+        )
+        const end = lines.findIndex(
+          ({ heading }, index) =>
+            index > start && heading && /^#{1,3} /.test(heading)
+        )
+        const section = lines
+          .slice(start + 1, end === -1 ? undefined : end)
+          .map(({ text }) => text.trim())
+          .filter(Boolean)
+        const dos = section.indexOf('**Do**')
+        const donts = section.indexOf("**Don't**")
         return (
-          start === -1 ||
-          headings.slice(start).join('\n') !== expected.join('\n')
+          dos === -1 ||
+          donts <= dos + 1 ||
+          !section[dos + 1].startsWith('- ') ||
+          !section[donts + 1]?.startsWith('- ')
         )
       })
       .map(({ tabFile }) => tabFile)
 
     expect(
       offenders,
-      `These Accessibility tabs don't end with "## Do and don't", followed ` +
-        `by "### Do" and "### Don't":\n` +
+      `These Accessibility tabs don't start with a "### Do and don't" ` +
+        `section, with a "**Do**" and a "**Don't**" list:\n` +
         offenders.join('\n')
     ).toEqual([])
   })

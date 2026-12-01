@@ -4,6 +4,20 @@ showTabs: true
 
 ## Accessibility
 
+### Do and don't
+
+**Do**
+
+- Use `srLabel` to give screen reader users the context of what the number represents.
+- Use the `aria` field when you render values from the formatter functions or hooks yourself.
+- Pass negative values as numbers or with `U+002D`, for example `-123`.
+- Use `cleanCopyValue` to make copied numbers easier to paste into other applications, such as Excel.
+
+**Don't**
+
+- Use the hyphen-minus (`U+002D`) to show a negative value that you render without NumberFormat.
+- Use spaces as thousand separators in English, because screen readers misread the number.
+
 ### Minus signs
 
 Use the Unicode minus sign (`U+2212`, −) when displaying negative values. It is the semantically correct mathematical sign. The hyphen-minus (`U+002D`, -) is intended for keyboard input and compatibility, not as the preferred display character.
@@ -64,17 +78,3 @@ For international number formatting we use these sources:
 **Accessibility:** WCAG [1.3.1 Info and Relationships](https://www.w3.org/WAI/WCAG21/Understanding/info-and-relationships.html) and [3.1.1 Language of Page](https://www.w3.org/WAI/WCAG21/Understanding/language-of-page.html) require that content can be correctly interpreted by assistive technologies.
 
 When using spaces as thousand separators, screen readers misinterpret numbers in English. For example: `45 804` is read as "45" and "804" instead of "forty-five thousand eight hundred and four."
-
-## Do and don't
-
-### Do
-
-- Use `srLabel` to give screen reader users the context of what the number represents.
-- Use the `aria` field when you render values from the formatter functions or hooks yourself.
-- Pass negative values as numbers or with `U+002D`, for example `-123`.
-- Use `cleanCopyValue` to make copied numbers easier to paste into other applications, such as Excel.
-
-### Don't
-
-- Use the hyphen-minus (`U+002D`) to show a negative value that you render without NumberFormat.
-- Use spaces as thousand separators in English, because screen readers misread the number.

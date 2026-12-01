@@ -8,15 +8,15 @@ A scrollable region must be reachable by keyboard when it contains no other focu
 
 When the region needs an accessible name, provide `aria-label` or `aria-labelledby`. Avoid unnecessary nested scrolling areas because they can make keyboard and touch navigation difficult.
 
-## Do and don't
+### Do and don't
 
-### Do
+**Do**
 
 - Use `interactive="auto"` to add the region to the tab order only while it overflows.
 - Use `interactive={true}` when the region must always be keyboard-focusable.
 - Provide `aria-label` or `aria-labelledby` when the region needs an accessible name.
 
-### Don't
+**Don't**
 
 - Leave a scrollable region unreachable by keyboard when it has no other focusable elements.
 - Add unnecessary nested scrolling areas, because they can make keyboard and touch navigation difficult.

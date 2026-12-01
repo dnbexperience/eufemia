@@ -8,12 +8,12 @@ The `Iterate.EditContainer` component has an `aria-label` attribute, which is se
 
 When the edit container becomes active, it will automatically receive the active element focus. And when the edit container switches to the view container, the focus will be set to the view container.
 
-## Do and don't
+### Do and don't
 
-### Do
+**Do**
 
 - Set a `title`, and use `{itemNo}` in it, so the `aria-label` of the section includes the item number.
 
-### Don't
+**Don't**
 
 - Move focus yourself when the container opens or switches to the view container, since the component moves focus for you.

@@ -6,14 +6,14 @@ showTabs: true
 
 Children of the `Form.Visibility` component will be hidden from screen readers when visually hidden, even if `keepInDOM` is enabled. You do not need to do anything to make the content additionally inaccessible.
 
-## Do and don't
+### Do and don't
 
-### Do
+**Do**
 
 - Use `keepInDOM` when hidden fields still need to run validation, since hidden children stay hidden from screen readers.
 - Use `fieldPropsWhenHidden` with `keepInDOM` to pass properties such as `disabled` to hidden fields.
 
-### Don't
+**Don't**
 
 - Add extra code to hide visually hidden children from screen readers.
 - Set `validateContinuously` in `visibleWhen` when visibility should not change while the user types.

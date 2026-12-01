@@ -9,15 +9,15 @@ showTabs: true
 - Use the `title` prop to provide a descriptive accessible label (e.g. `"Loading account details"`).
 - The `showDefaultLabel` prop adds a visible "In progress..." label, which also helps screen reader users understand the context.
 
-## Do and don't
+### Do and don't
 
-### Do
+**Do**
 
 - Use the `title` prop to give a descriptive accessible label, such as "Loading account details".
 - Set `progress` when the progress is known, so screen readers get the current value.
 - Use `showDefaultLabel` or a custom `label` to show what is loading.
 
-### Don't
+**Don't**
 
 - Rely on the default `title`, which only states the progress as a percent.
 - Set `progress` when the duration is unknown.

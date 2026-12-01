@@ -21,14 +21,14 @@ When `openOnFind` is enabled on `Menu.Accordion`, find-in-page support is powere
 - Disabled items receive `aria-disabled` and are skipped during keyboard navigation.
 - Dividers use `role="separator"`.
 
-## Do and don't
+### Do and don't
 
-### Do
+**Do**
 
 - Use `Menu.Button` as the trigger, so it gets `aria-haspopup="menu"` and `aria-expanded`.
 - Set `disabled` on unavailable items, so they get `aria-disabled` and are skipped during keyboard navigation.
 - Use `Menu.Divider` to separate items, so the divider gets `role="separator"`.
 
-### Don't
+**Don't**
 
 - Assume `openOnFind` on `Menu.Accordion` works in every browser.

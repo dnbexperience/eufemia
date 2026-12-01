@@ -12,15 +12,15 @@ This way, the user receives visual feedback on the number of characters entered 
 
 You can still set the desired maximum number of characters by using the `maxLength` property in Eufemia Forms.
 
-## Do and don't
+### Do and don't
 
-### Do
+**Do**
 
 - Use `TextCounter` together with `Field.String` to show the number of characters entered and the maximum allowed.
 - Set the maximum number of characters with the `maxLength` property.
 - Set `autoComplete`, so browsers can autofill the field.
 
-### Don't
+**Don't**
 
 - Use the `maxlength` attribute when you can avoid it, since it is not accessible.
 - Rely on `characterCounter` alone to validate the length, since `maxLength` shows an error message on blur or submit.
