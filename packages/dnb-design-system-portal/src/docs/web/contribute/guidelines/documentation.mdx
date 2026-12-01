@@ -127,7 +127,19 @@ tabs:
     key: /accessibility
 ```
 
-End the Accessibility tab with a `## Do and don't` section with a `### Do` and a `### Don't` list. Base each item on what the documentation of the component says, and keep the items short.
+After the introduction of the Accessibility tab, and before its other sections, add a `### Do and don't` section with a **Do** and a **Don't** list. Base each item on what the documentation of the component says, and keep the items short. The portal shows the two lists side by side. Start each list with a bold label, so the markdown copy of the page stays readable:
+
+```md
+### Do and don't
+
+**Do**
+
+- Use a label that describes the action.
+
+**Don't**
+
+- Rely on color alone to show an error.
+```
 
 The table of contents lists two heading levels by default, such as `## Overview` and its `###` sections. When the Overview, Properties or Accessibility tab has `####` headings, add `tocDepth: 3` to the page frontmatter so they're listed as well. This also applies to headings from MDX partials.
 
