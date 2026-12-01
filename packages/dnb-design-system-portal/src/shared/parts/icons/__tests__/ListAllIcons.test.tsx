@@ -1,5 +1,5 @@
 import { beforeEach, describe, it, expect } from 'vitest'
-import { fireEvent, render } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { resetLevels } from '@dnb/eufemia/src/components/Heading'
 import iconsMetaData from '@dnb/eufemia/src/icons/dnb/icons-meta.json'
@@ -30,10 +30,11 @@ describe('ListAllIcons', () => {
   })
 
   describe('search', () => {
-    const renderList = () =>
+    // Without a variant, as on the icons page
+    const renderList = (variant?: string) =>
       render(
         <MemoryRouter>
-          <ListAllIcons variant="primary" groupBy="category" />
+          <ListAllIcons variant={variant} groupBy="category" />
         </MemoryRouter>
       )
 
@@ -75,6 +76,43 @@ describe('ListAllIcons', () => {
 
       expect(count()).toBeGreaterThan(0)
       expect(count()).toBeLessThan(before)
+    })
+
+    it('treats spaces and hyphens like underscores', () => {
+      renderList()
+
+      search('arrow right')
+
+      expect(document.querySelector('#arrow_right')).not.toBeNull()
+      expect(document.querySelector('#bell')).toBeNull()
+
+      search('ARROW-RIGHT')
+
+      expect(document.querySelector('#arrow_right')).not.toBeNull()
+      expect(document.querySelector('#bell')).toBeNull()
+    })
+
+    it('keeps the search when Show filled is turned on, and keeps Show filled when the search is cleared', () => {
+      renderList()
+
+      search('love')
+
+      expect(document.querySelector('#heart')).not.toBeNull()
+
+      const showFilled = screen.getByRole('checkbox', {
+        name: 'Show filled',
+      })
+      fireEvent.click(showFilled)
+
+      expect(document.querySelector('#heart')).not.toBeNull()
+      expect(document.querySelector('#star')).toBeNull()
+
+      search('')
+
+      expect(document.querySelector('#heart')).not.toBeNull()
+      expect(document.querySelector('#star')).not.toBeNull()
+      expect(document.querySelector('#bell')).toBeNull()
+      expect((showFilled as HTMLInputElement).checked).toBe(true)
     })
 
     it('shows a message and keeps the search field when nothing matches', () => {

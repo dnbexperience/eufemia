@@ -74,9 +74,16 @@ const groupByCategory = (sourceIcons) => {
   return categories
 }
 
+// Icon names use underscores: "arrow right" and "arrow-right" find "arrow_right"
+const normalizeSearchValue = (value: string) =>
+  value
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, '_')
+
 type Props = {
-  groupBy: string
-  variant: string
+  groupBy?: string
+  variant?: string
 }
 
 function IconList({ children, ...props }: HTMLAttributes<HTMLElement>) {
@@ -160,12 +167,12 @@ export default function ListAllIcons(props: Props) {
       all = all.filter(({ iconName }) => isSupportedFilled(iconName))
     }
 
-    const searchTerm = query.trim().toLowerCase()
+    const searchTerm = normalizeSearchValue(query)
 
     if (searchTerm) {
       all = all.filter(({ iconName, tags }) =>
         [iconName, ...tags].some((value) =>
-          value.toLowerCase().includes(searchTerm)
+          normalizeSearchValue(value).includes(searchTerm)
         )
       )
     }
@@ -216,37 +223,38 @@ export default function ListAllIcons(props: Props) {
   const toggle = (
     <>
       <Hr bottom="medium" />
-      <Input
-        type="search"
-        label="Search icons"
-        placeholder="Search by name or tag, e.g. launch"
-        value={query}
-        onChange={({ value }) => setQuery(value)}
-        showClearButton
-        stretch
-        bottom="medium"
-      />
-      <Chip
-        checked={showFilled}
-        onChange={({ checked }) => {
-          setShowFilled(checked)
-          setShowAnimated(false)
-        }}
-        right="small"
-        bottom="medium"
-      >
-        Show filled
-      </Chip>
-      <Chip
-        checked={showAnimated}
-        onChange={({ checked }) => {
-          setShowAnimated(checked)
-          setShowFilled(false)
-        }}
-        bottom="medium"
-      >
-        Show animated
-      </Chip>
+      <Flex.Horizontal align="center" wrap bottom="medium">
+        <Flex.Item grow>
+          <Input
+            type="search"
+            label="Search icons"
+            labelSrOnly
+            placeholder="Search icons"
+            value={query}
+            onChange={({ value }) => setQuery(value)}
+            showClearButton
+            stretch
+          />
+        </Flex.Item>
+        <Chip
+          checked={showFilled}
+          onChange={({ checked }) => {
+            setShowFilled(checked)
+            setShowAnimated(false)
+          }}
+        >
+          Show filled
+        </Chip>
+        <Chip
+          checked={showAnimated}
+          onChange={({ checked }) => {
+            setShowAnimated(checked)
+            setShowFilled(false)
+          }}
+        >
+          Show animated
+        </Chip>
+      </Flex.Horizontal>
     </>
   )
 
