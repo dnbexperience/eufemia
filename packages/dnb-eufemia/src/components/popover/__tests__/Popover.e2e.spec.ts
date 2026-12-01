@@ -62,6 +62,32 @@ test('constrains the optional minimum height to available space above and below'
     .toBe(true)
 })
 
+test('fits on a 320px wide screen without horizontal scrolling', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto('/web/components/popover/demos/#minimum-height')
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-portal-ready',
+    'true'
+  )
+  const scrollWidth = () =>
+    page.evaluate(() => document.documentElement.scrollWidth)
+  const scrollWidthBefore = await scrollWidth()
+
+  await page
+    .locator('[data-visual-test="popover-minimum-height"]')
+    .getByRole('button', { name: 'Open with minimum height' })
+    .click()
+  const popover = page.locator('.dnb-popover--active')
+  await waitForOpenAnimation(popover)
+
+  const box = await popover.boundingBox()
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  expect(box.x + box.width).toBeLessThanOrEqual(320)
+  expect(await scrollWidth()).toBe(scrollWidthBefore)
+})
+
 test.describe('Popover focus restoration', () => {
   test.beforeEach(async ({ page }) => {
     // A stalled subresource can hold back the load event after the portal is ready
