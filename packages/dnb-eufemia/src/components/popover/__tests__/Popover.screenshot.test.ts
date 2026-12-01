@@ -46,6 +46,20 @@ describe.each(['ui'])(`Popover without title for %s`, (themeName) => {
       selector: '[data-visual-test="popover-minimum-height"]',
     })
   })
+
+  it('have to match a close button with text', async () => {
+    await makeScreenshot({
+      style: {
+        'padding-right': '12rem',
+        'padding-bottom': '6rem',
+        'padding-left': '12rem',
+      },
+      simulate: 'click',
+      simulateSelector:
+        '[data-visual-test="popover-close-button-text"] button',
+      selector: '[data-visual-test="popover-close-button-text"]',
+    })
+  })
 })
 
 describe.each(['ui'])(`Popover alignment for %s`, (themeName) => {

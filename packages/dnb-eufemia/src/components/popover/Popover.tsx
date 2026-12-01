@@ -27,6 +27,7 @@ import type {
 import { clsx } from 'clsx'
 import PopoverCloseButton from './internal/PopoverCloseButton'
 import useId from '../../shared/helpers/useId'
+import useCombinedRef from '../../shared/helpers/useCombinedRef'
 import useOutsideClick from '../../shared/helpers/useOutsideClick'
 import useTranslation from '../../shared/useTranslation'
 import {
@@ -640,11 +641,46 @@ export default function Popover(props: PopoverProps) {
     )
   }, [children, content, contentContext])
 
+  // A close button with text or a larger size is wider than the space the
+  // styles reserve by default
+  const closeButtonObserverRef = useRef<ResizeObserver | null>(null)
+  const observeCloseButtonWidth = useCallback(
+    (button: HTMLElement | null) => {
+      closeButtonObserverRef.current?.disconnect()
+      closeButtonObserverRef.current = null
+
+      if (!button) {
+        contentWrapperRef.current?.style.removeProperty(
+          '--popover-close-button-width'
+        )
+        return
+      }
+
+      if (typeof ResizeObserver === 'undefined') {
+        return
+      }
+
+      closeButtonObserverRef.current = new ResizeObserver(() => {
+        contentWrapperRef.current?.style.setProperty(
+          '--popover-close-button-width',
+          `${button.offsetWidth}px`
+        )
+      })
+      closeButtonObserverRef.current.observe(button)
+    },
+    []
+  )
+  const closeButtonRef = useCombinedRef<HTMLElement>(
+    closeButtonProps?.ref,
+    observeCloseButtonWidth
+  )
+
   const closeButton = !hideCloseButton && (
     <PopoverCloseButton
       variant={closeButtonProps?.variant ?? 'tertiary'}
       icon={closeButtonProps?.icon ?? 'close'}
       {...closeButtonProps}
+      ref={closeButtonRef}
       className={clsx('dnb-popover__close', closeButtonProps?.className)}
       title={
         convertJsxToString(closeButtonProps?.title) || tr.closeButtonTitle
