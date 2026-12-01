@@ -689,7 +689,7 @@ test.describe('Portal table of contents', () => {
       .getByRole('button', { name: 'On this page', exact: true })
       .click()
     await expect(
-      toc.getByRole('link', { name: 'Compose section links', exact: true })
+      toc.getByRole('link', { name: 'Relevant links', exact: true })
     ).toBeVisible()
   })
   test('does not animate heading replacements in the Portal', async ({
