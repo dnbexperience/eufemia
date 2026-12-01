@@ -1297,26 +1297,18 @@ const runDesignTokenFactory = async () => {
     in: string
     out: string
     figmaSetId: FigmaSetId
-    filter: (json: FigmaExport) => FigmaNode
   }> = [
     {
       theme: 'ui',
       in: `./src/style/themes/figma/${TOKEN_SETS.colors.fileName}`,
       out: './src/style/themes/ui/foundation.scss',
       figmaSetId: TOKEN_SETS.colors.targetVariableSetId,
-      filter: (json) => ({
-        [foundationPrefixMap.ui.figma]: json[foundationPrefixMap.ui.figma],
-      }),
     },
     {
       theme: 'sbanken',
       in: `./src/style/themes/figma/${TOKEN_SETS.colors.fileName}`,
       out: './src/style/themes/sbanken/foundation.scss',
       figmaSetId: TOKEN_SETS.colors.targetVariableSetId,
-      filter: (json) => ({
-        [foundationPrefixMap.sbanken.figma]:
-          json[foundationPrefixMap.sbanken.figma],
-      }),
     },
     // @deprecated Transitional "coconut" brand, removed later
     {
@@ -1324,39 +1316,18 @@ const runDesignTokenFactory = async () => {
       in: `./src/style/themes/figma/${TOKEN_SETS.colors.fileName}`,
       out: './src/style/themes/coconut/foundation.scss',
       figmaSetId: TOKEN_SETS.colors.targetVariableSetId,
-      // A few tokens reference the DNB and Sbanken sets, so they are kept.
-      // Unreferenced variables are filtered out before the file is written.
-      filter: (json) => ({
-        [foundationPrefixMap.coconut.figma]:
-          json[foundationPrefixMap.coconut.figma],
-        [foundationPrefixMap.ui.figma]: json[foundationPrefixMap.ui.figma],
-        [foundationPrefixMap.sbanken.figma]:
-          json[foundationPrefixMap.sbanken.figma],
-      }),
     },
     {
       theme: 'carnegie',
       in: `./src/style/themes/figma/${TOKEN_SETS.colors.fileName}`,
       out: './src/style/themes/carnegie/foundation.scss',
       figmaSetId: TOKEN_SETS.colors.targetVariableSetId,
-      // A few tokens reference the DNB set, so it is kept.
-      // Unreferenced variables are filtered out before the file is written.
-      filter: (json) => ({
-        [foundationPrefixMap.carnegie.figma]:
-          json[foundationPrefixMap.carnegie.figma],
-        [foundationPrefixMap.ui.figma]: json[foundationPrefixMap.ui.figma],
-      }),
     },
     {
       theme: 'birdhouse',
       in: `./src/style/themes/figma/${TOKEN_SETS.colors.fileName}`,
       out: './src/style/themes/birdhouse/foundation.scss',
       figmaSetId: TOKEN_SETS.colors.targetVariableSetId,
-      filter: (json) => ({
-        [foundationPrefixMap['birdhouse'].figma]:
-          json[foundationPrefixMap['birdhouse'].figma],
-        [foundationPrefixMap.ui.figma]: json[foundationPrefixMap.ui.figma],
-      }),
     },
   ]
 
@@ -1416,7 +1387,6 @@ const runDesignTokenFactory = async () => {
         inputPath: file.in,
         outputPath: file.out,
         figmaSetId: file.figmaSetId,
-        filter: file.filter,
         referencedVariables: referencedVariablesByTheme.get(file.theme),
       })
     )
