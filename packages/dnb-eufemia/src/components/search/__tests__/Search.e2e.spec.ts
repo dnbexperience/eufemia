@@ -1496,8 +1496,9 @@ test('panel keeps a visible edge in forced colors mode', async ({
 
   await page.locator('[data-testid="search-panel-default"] input').focus()
   await expect(popover).toBeVisible()
-  await expect(popover).toHaveCSS('border-top-style', 'solid')
-  await expect(popover).toHaveCSS('border-top-width', '1px')
+  await expect(popover).toHaveCSS('outline-style', 'solid')
+  await expect(popover).toHaveCSS('outline-width', '1px')
+  await expect(popover).toHaveCSS('border-top-style', 'none')
 })
 
 test('keeps the panel within the viewport near either edge', async ({
