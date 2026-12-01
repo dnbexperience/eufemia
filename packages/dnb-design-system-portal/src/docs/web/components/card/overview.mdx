@@ -91,11 +91,11 @@ Give meaningful images descriptive alternative text. Use `alt=""` for decorative
 
 For decorative video, keep all information in the text, mute the video, and hide it from assistive technology. Provide a keyboard-accessible play/pause control and a poster matching the first video frame. Respect `prefers-reduced-motion`: disable autoplay and pause playback when the preference is enabled, while allowing playback on request. Keep text readable against every frame with a sufficiently dark overlay. For video that conveys information, use native `controls`, captions, and an accessible transcript instead of hiding it or using it as a background.
 
-See the [image](/web/components/card/demos/#image-beside-content), [centered image](/web/components/card/demos/#centered-image-card), and [video compositions](/web/components/card/demos/#full-media-with-video).
+See the [image](/web/components/card/#image-beside-content), [centered image](/web/components/card/#centered-image-card), and [video compositions](/web/components/card/#full-media-with-video).
 
 #### Interactive information cards
 
-Set `href` or `to` for a whole-card link, or `onClick` for a whole-card action. Card.Info uses [Card.Action](/web/components/card/demos/#interactive-cards) for hover, focus, and keyboard behavior. Pass a router Link through `element` when using `to`.
+Set `href` or `to` for a whole-card link, or `onClick` for a whole-card action. Card.Info uses [Card.Action](/web/components/card/#interactive-cards) for hover, focus, and keyboard behavior. Pass a router Link through `element` when using `to`.
 
 ```tsx
 <Card.Info href="/savings">
@@ -129,7 +129,7 @@ Do not nest this control inside a whole-card link or action. See [Card.Info.Clos
 
 The close control uses a 24px circular button, and the media control uses a 32px circle. Both have a 16px icon and an extended click/tap area of at least 44px. Use the Button `size` and `bounding` properties to customize these defaults.
 
-See the [information card demos](/web/components/card/demos/#info-card-layout).
+See the [information card demos](/web/components/card/#info-card-layout).
 
 ### Optional media control
 
@@ -162,7 +162,7 @@ function DecorativeVideo() {
 
 The control defaults to autoplay for muted video when the user does not prefer reduced motion. Enabling reduced motion pauses playback; manual playback is still available. Set `autoPlay={false}` to require a request before playback starts. If the browser blocks autoplay, the play button remains available. Keep the video's native `autoPlay` attribute off so it does not bypass this preference handling.
 
-You own the video sources, poster, loading strategy, and error fallback. Use native controls and captions for informative video. See the [video example](/web/components/card/demos/#full-media-with-video) and [Card.Info.MediaButton properties](/web/components/card/properties/#cardinfomediabutton-properties).
+You own the video sources, poster, loading strategy, and error fallback. Use native controls and captions for informative video. See the [video example](/web/components/card/#full-media-with-video) and [Card.Info.MediaButton properties](/web/components/card/properties/#cardinfomediabutton-properties).
 
 #### Custom playback
 
@@ -205,7 +205,7 @@ Use `Card.Info.Overlay` for content over an image or decorative video. It provid
 </Card.Info.Overlay>
 ```
 
-Place the overlay inside the media container after the image or video. Control its vertical placement through spacing or inline styles, as in the [video demo](/web/components/card/demos/#full-media-with-video). Set `blur={false}` to keep only the gradient, or `gradient={false}` to keep only the blur. Check text contrast against every media frame, especially when disabling either effect. See [Overlay properties](/web/components/card/properties/#cardinfooverlay-properties).
+Place the overlay inside the media container after the image or video. Control its vertical placement through spacing or inline styles, as in the [video demo](/web/components/card/#full-media-with-video). Set `blur={false}` to keep only the gradient, or `gradient={false}` to keep only the blur. Check text contrast against every media frame, especially when disabling either effect. See [Overlay properties](/web/components/card/properties/#cardinfooverlay-properties).
 
 #### Bundles
 
