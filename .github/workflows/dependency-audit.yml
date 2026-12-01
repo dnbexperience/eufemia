@@ -1,6 +1,7 @@
 name: Dependency audit
 
-# Audits the shipped dependency tree, checks the lockfile is deduplicated, and
+# Audits the shipped dependency tree, checks the lockfile is deduplicated, checks
+# that pull requests only add npm versions older than the install age gate, and
 # smoke-tests the SBOM + audit generators that release.yml depends on.
 #
 # Split out of verify.yml because its result depends on the dependency tree and
@@ -199,3 +200,32 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: yarn workspace @dnb/eufemia audit:repository-advisories
+
+  lockfile-age:
+    name: Check lockfile age
+
+    # Pushes to main only contain versions that a pull request already checked
+    if: github.event_name == 'pull_request'
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 10
+
+    steps:
+      - name: Git checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          # The first parent of the merge commit is the base it is compared with
+          fetch-depth: 2
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: 'package.json'
+
+      - name: Check lockfile age
+        # Yarn applies npmMinimalAgeGate when it resolves a new version. This
+        # applies the same limit to the npm versions the pull request adds to
+        # yarn.lock. It uses only Node built-ins, so it needs no install.
+        run: node packages/dnb-eufemia/scripts/tools/checkLockfileAge.mjs HEAD^1
