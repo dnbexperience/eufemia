@@ -28,6 +28,11 @@ export default defineConfig({
       use: { browserName: 'firefox' },
     },
     {
+      name: 'chromium-drawer-list',
+      testMatch: 'DrawerList.e2e.spec.ts',
+      use: { browserName: 'chromium' },
+    },
+    {
       name: 'chromium-search',
       testMatch: 'Search.e2e.spec.ts',
       use: { browserName: 'chromium' },

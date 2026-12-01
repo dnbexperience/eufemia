@@ -417,9 +417,12 @@ html[data-whatinput=keyboard]:where(:not([data-whatintent=mouse])) .dnb-drawer-l
   .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner {
     forced-color-adjust: none;
   }
-  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner :not(.dnb-badge, .dnb-avatar, .dnb-avatar *) {
-    color: inherit !important;
+  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner .dnb-p,
+  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner .dnb-list__item__subline--description {
+    color: inherit;
   }
+  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner .dnb-code,
+  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner mark,
   .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner .dnb-badge {
     forced-color-adjust: auto;
   }
@@ -1041,9 +1044,12 @@ html[data-whatinput=keyboard]:where(:not([data-whatintent=mouse])) .dnb-drawer-l
   .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner {
     forced-color-adjust: none;
   }
-  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner :not(.dnb-badge, .dnb-avatar, .dnb-avatar *) {
-    color: inherit !important;
+  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner .dnb-p,
+  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner .dnb-list__item__subline--description {
+    color: inherit;
   }
+  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner .dnb-code,
+  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner mark,
   .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner .dnb-badge {
     forced-color-adjust: auto;
   }

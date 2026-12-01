@@ -546,14 +546,16 @@
       &--selected &__inner {
         forced-color-adjust: none;
 
-        // The option color is not forced on content with its own color,
-        // so let it follow the option color, as forced colors would.
-        // The Avatar keeps its own background, so it keeps its text color.
-        :not(.dnb-badge, .dnb-avatar, .dnb-avatar *) {
-          color: inherit !important;
+        // Text-only labels follow the selection. Do not override the ink
+        // of inline content that supplies its own background.
+        .dnb-p,
+        .dnb-list__item__subline--description {
+          color: inherit;
         }
 
-        // Let the Badge keep its own forced colors
+        // Let the browser choose both colors for these inline surfaces.
+        .dnb-code,
+        mark,
         .dnb-badge {
           forced-color-adjust: auto;
         }
