@@ -1,5 +1,3 @@
-import path from 'node:path'
-import * as sass from 'sass'
 import { test, expect } from '@playwright/test'
 import { PNG } from 'pngjs'
 
