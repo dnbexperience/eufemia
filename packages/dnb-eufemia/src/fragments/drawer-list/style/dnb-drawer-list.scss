@@ -539,6 +539,25 @@
       &--selected &__inner::after {
         background-color: HighlightText;
       }
+
+      // Else the browser draws a backplate in the canvas color behind the
+      // text, which hides it. Set on the inner element, so the option keeps
+      // its forced focus outline color.
+      &--selected &__inner {
+        forced-color-adjust: none;
+
+        // The option color is not forced on content with its own color,
+        // so let it follow the option color, as forced colors would.
+        // The Avatar keeps its own background, so it keeps its text color.
+        :not(.dnb-badge, .dnb-avatar, .dnb-avatar *) {
+          color: inherit !important;
+        }
+
+        // Let the Badge keep its own forced colors
+        .dnb-badge {
+          forced-color-adjust: auto;
+        }
+      }
     }
 
     // remove last bottom border
