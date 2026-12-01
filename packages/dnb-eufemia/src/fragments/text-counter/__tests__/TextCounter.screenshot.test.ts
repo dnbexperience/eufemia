@@ -29,6 +29,12 @@ describe.each(['ui', 'sbanken', 'coconut'])(
         selector: '[data-visual-test="text-counter-exceeded"]',
       })
     })
+
+    it('have to keep a wrapped exceeded message aligned with its first line', async () => {
+      await makeScreenshot({
+        selector: '[data-visual-test="text-counter-exceeded-wrapped"]',
+      })
+    })
   }
 )
 
