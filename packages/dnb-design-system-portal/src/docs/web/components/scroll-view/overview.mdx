@@ -2,11 +2,16 @@
 showTabs: true
 redirect_from:
   - /uilib/components/scroll-view/info
+  - /web/components/scroll-view/demos
+  - /uilib/components/scroll-view/demos
 legacyFragments:
+  scrollview: /web/components/scroll-view/#scroll-view
+legacyDemosFragments:
   scrollview: /web/components/scroll-view/#scroll-view
 ---
 
 import { ScrollViewInfo } from 'Docs/web/components/scroll-view/Examples'
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -48,3 +53,11 @@ Use `scrollbarGutter="stable"` to reserve space for the scrollbar, preventing ho
 This maps to `scrollbar-gutter: stable`. It has no visible effect on systems using overlay scrollbars, such as the default configuration on macOS and iOS. `Dialog` and `Drawer` enable it automatically by default.
 
 <RelatedComponents />
+
+## Demos
+
+### Keyboard-accessible overflow
+
+Use `interactive="auto"` to make the region keyboard-focusable only when its content overflows. The example constrains its height to create vertical overflow.
+
+<Examples.ScrollViewInteractive />

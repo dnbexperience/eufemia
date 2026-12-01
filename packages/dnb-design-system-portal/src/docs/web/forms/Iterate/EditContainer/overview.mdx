@@ -4,7 +4,13 @@ hideInMenu: true
 redirect_from:
   - /uilib/extensions/forms/Iterate/EditContainer/info
   - /web/extensions/forms/Iterate/EditContainer/info
+  - /web/forms/Iterate/EditContainer/demos
+  - /uilib/forms/Iterate/EditContainer/demos
+  - /uilib/extensions/forms/Iterate/EditContainer/demos
+  - /web/extensions/forms/Iterate/EditContainer/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -123,3 +129,25 @@ render(
   </Iterate.Array>
 )
 ```
+
+## Demos
+
+<Examples.ViewAndEditContainer />
+
+### Toolbar variant
+
+#### Minimum one item
+
+When having one item in the Iterate.Array:
+
+<Examples.ToolbarVariantMiniumOneItemOneItem />
+
+When having two items in the Iterate.Array:
+
+<Examples.ToolbarVariantMiniumOneItemTwoItems />
+
+#### EditContainer with error
+
+Press the submit button to see the error.
+
+<Examples.EditContainerWithError />

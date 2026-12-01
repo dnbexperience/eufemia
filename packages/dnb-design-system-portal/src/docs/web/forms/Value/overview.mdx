@@ -4,9 +4,16 @@ hideInMenu: true
 redirect_from:
   - /uilib/extensions/forms/Value/info
   - /web/extensions/forms/Value/info
+  - /web/forms/Value/demos
+  - /uilib/forms/Value/demos
+  - /uilib/extensions/forms/Value/demos
+  - /web/extensions/forms/Value/demos
 ---
 
 import { SummaryList, Composition } from './Examples'
+import { LabelAndValue } from './String/Examples'
+import { DefaultLayout } from './SummaryList/Examples'
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -114,3 +121,21 @@ And by using the [Value.Provider](/web/forms/Value/Provider/), you can transform
   <Value.String path="/myPath" inheritLabel />
 </Value.Provider>
 ```
+
+## Demos
+
+### String with label and value
+
+<LabelAndValue />
+
+### SummaryList
+
+<DefaultLayout />
+
+### Inherit visibility from fields
+
+<Examples.InheritVisibility />
+
+### Inherit label
+
+<Examples.InheritLabel />

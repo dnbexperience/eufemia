@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/elements/code/info
   - /web/elements/code/info
+  - /web/layout-and-typography/elements/code/demos
+  - /uilib/layout-and-typography/elements/code/demos
+  - /uilib/elements/code/demos
+  - /web/elements/code/demos
 ---
+
+import { CodeExample } from 'Docs/web/layout-and-typography/elements/code/Examples'
 
 ## Overview
 
@@ -35,3 +41,11 @@ font-family: var(--font-family-monospace);
 - `@dnb/eufemia/style/themes/ui/prism/dnb-prism-theme.js`
 
 You can find the theme and its definitions in the [GitHub repository](https://github.com/dnbexperience/eufemia/blob/main/packages/dnb-eufemia/src/style/themes/ui/prism/dnb-prism-theme.ts).
+
+## Demos
+
+### `code` and `pre` tags
+
+Use [Section](/web/components/section/demos/#dark-surface) or [Theme.Context](/web/styling-and-themes/brands-and-dark-mode/theme#surface-property) with `surface="dark"` to provide dark surface context to supporting components.
+
+<CodeExample />

@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/Value/PostalCodeAndCity/info
   - /web/extensions/forms/Value/PostalCodeAndCity/info
+  - /web/forms/Value/PostalCodeAndCity/demos
+  - /uilib/forms/Value/PostalCodeAndCity/demos
+  - /uilib/extensions/forms/Value/PostalCodeAndCity/demos
+  - /web/extensions/forms/Value/PostalCodeAndCity/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -27,3 +33,33 @@ render(<Value.PostalCodeAndCity />)
 
 - [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Value/PostalCodeAndCity)
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Value/PostalCodeAndCity)
+
+## Demos
+
+### Empty
+
+<Examples.Empty />
+
+### Placeholder
+
+<Examples.Placeholder />
+
+### Value
+
+<Examples.WithValue />
+
+### Label
+
+<Examples.Label />
+
+### Label and value
+
+<Examples.LabelAndValue />
+
+### Label and value from the DataContext
+
+<Examples.LabelAndValueFromDataContext />
+
+### Inline
+
+<Examples.Inline />

@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/Form/SubHeading/info
   - /web/extensions/forms/Form/SubHeading/info
+  - /web/forms/Form/SubHeading/demos
+  - /uilib/forms/Form/SubHeading/demos
+  - /uilib/extensions/forms/Form/SubHeading/demos
+  - /web/extensions/forms/Form/SubHeading/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -33,3 +39,33 @@ render(
 import { Form } from '@dnb/eufemia/extensions/forms'
 render(<Form.SubHeading />)
 ```
+
+## Demos
+
+### Text only
+
+<Examples.TextOnly />
+
+### Below MainHeading
+
+<Examples.BelowMainHeading />
+
+### Above a flex container
+
+<Examples.PrecedingFlexContainer />
+
+### Inside Card
+
+<Examples.InsideCard />
+
+### Above Card
+
+<Examples.AboveCard />
+
+### Two sub headings
+
+<Examples.TwoSubHeadings />
+
+### With HelpButton
+
+<Examples.WithHelpButton />

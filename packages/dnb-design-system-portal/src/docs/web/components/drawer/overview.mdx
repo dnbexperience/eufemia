@@ -2,7 +2,25 @@
 showTabs: true
 redirect_from:
   - /uilib/components/drawer/info
+  - /web/components/drawer/demos
+  - /uilib/components/drawer/demos
 ---
+
+import {
+  SimpleDrawerExample,
+  RevealDrawerExample,
+  FullDrawerExample,
+  FullscreenDrawerExample,
+  LeftPlacementDrawerExample,
+  TopPlacementDrawerExample,
+  BottomPlacementDrawerExample,
+  DrawerCallbackExample,
+  DrawerCustomTriggerExample,
+  DrawerNoAnimationNoSpacing,
+  DrawerScrollViewSetup,
+  LargeContentExample,
+  UpdateNavigationHeaderExample,
+} from 'Docs/web/components/drawer/Examples'
 
 ## Overview
 
@@ -78,3 +96,51 @@ The mounted reveal driver registers a non-passive document `touchmove` listener 
 The Drawer component uses [PortalRoot](/web/components/portal-root) internally to render its content. See the [PortalRoot documentation](/web/components/portal-root) for information on how to control where the portal content appears in the DOM, and for the [BrowserTranslate helper](/web/components/portal-root/#browsertranslate-helper-google-translate) when browser translation tools such as Google Translate should not modify content rendered through PortalRoot.
 
 <RelatedComponents />
+
+## Demos
+
+### Basic Drawer
+
+<SimpleDrawerExample />
+
+### Basic Drawer left placement
+
+<LeftPlacementDrawerExample />
+
+### Reveal a stationary menu
+
+The separately imported reveal driver moves the page to the right and reduces its opacity. The menu stays underneath. On touch screens, drag right on the page to open it and left inside the menu or on the exposed page to close it. The page cannot be interacted with while the menu is open.
+
+Use the menu button as an alternative to dragging. Try Tab, Shift+Tab, and Escape to check keyboard navigation and focus return. The animation respects reduced motion.
+
+<RevealDrawerExample />
+
+See [setup and bundle behavior](/web/components/drawer/#reveal-the-page).
+
+### Basic Drawer in fullscreen
+
+<FullscreenDrawerExample />
+
+### Drawer with custom content
+
+<FullDrawerExample />
+
+### Customize trigger button
+
+<DrawerCustomTriggerExample />
+
+### Close Drawer by callback method
+
+<DrawerCallbackExample />
+
+### Remove animation and spacing
+
+<DrawerNoAnimationNoSpacing />
+
+<VisibleWhenVisualTest>
+  <DrawerScrollViewSetup />
+  <TopPlacementDrawerExample />
+  <BottomPlacementDrawerExample />
+  <LargeContentExample />
+  <UpdateNavigationHeaderExample />
+</VisibleWhenVisualTest>

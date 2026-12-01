@@ -2,12 +2,28 @@
 showTabs: true
 redirect_from:
   - /uilib/components/toggle-button/info
+  - /web/components/toggle-button/demos
+  - /uilib/components/toggle-button/demos
 legacyFragments:
+  togglebutton: /web/components/toggle-button/#toggle-button
+legacyDemosFragments:
   togglebutton: /web/components/toggle-button/#toggle-button
 ---
 
 import WhenToUseForms from 'Docs/web/forms/when-to-use-forms.mdx'
 import { Blockquote } from '@dnb/eufemia/src'
+import {
+  ToggleButtonUnchecked,
+  ToggleButtonChecked,
+  ToggleButtonDefault,
+  ToggleButtonMultiselect,
+  ToggleButtonVertical,
+  ToggleButtonStatus,
+  ToggleButtonStatusMessages,
+  ToggleButtonDisabledGroup,
+  ToggleButtonSuffix,
+  ToggleButtonIconOnly,
+} from 'Docs/web/components/toggle-button/Examples'
 
 <Blockquote top="large">
 
@@ -52,3 +68,49 @@ If `multiselect` is enabled on the group, several items can be enabled or disabl
 You need to decide if you want to track the state yourself by using the `checked` property, or if you want to listen to the internal state with `onChange(({ values }) => console.log(values))`. In this case, you also need to give every item a `value` property.
 
 <RelatedComponents />
+
+## Demos
+
+### Unchecked ToggleButton
+
+<ToggleButtonUnchecked />
+
+### Checked ToggleButton
+
+<ToggleButtonChecked />
+
+### Default ToggleButton group
+
+<ToggleButtonDefault />
+
+### Multi-select ToggleButton group
+
+<ToggleButtonMultiselect />
+
+### Vertical aligned ToggleButton group with `checkbox` variant and `multiselect`
+
+<ToggleButtonVertical />
+
+### ToggleButton group as `multiselect` with a status message
+
+<ToggleButtonStatus />
+
+### ToggleButton with status messages and a group variant as `radio`
+
+<ToggleButtonStatusMessages />
+
+### Disabled ToggleButton group
+
+<ToggleButtonDisabledGroup />
+
+### ToggleButtons with a suffix
+
+<ToggleButtonSuffix />
+
+### ToggleButtons with icons only
+
+Use visible text by default. Only omit it when the choice is immediately clear without a tooltip. Follow the [icon-only button guidance](/web/components/button/demos/#icon-button).
+
+Give each icon-only ToggleButton an accessible name using `aria-label` or `title`. Name the choice, such as "Notifications", and keep the name the same when selected or unselected. The component communicates the selected state separately.
+
+<ToggleButtonIconOnly />

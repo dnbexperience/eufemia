@@ -4,7 +4,15 @@ redirect_from:
   - /web/patterns-and-extensions/ai/Conversation/info
   - /web/extensions/ai/Conversation/info
   - /uilib/extensions/ai/Conversation/info
+  - /web/patterns-and-extensions/chat/Conversation/demos
+  - /uilib/patterns-and-extensions/chat/Conversation/demos
+  - /web/patterns-and-extensions/ai/Conversation/demos
+  - /web/extensions/ai/Conversation/demos
+  - /uilib/extensions/ai/Conversation/demos
 ---
+
+import * as Examples from '../Examples'
+import VirtualizedExample from './Examples'
 
 ## Overview
 
@@ -91,3 +99,29 @@ The driver measures variable heights, follows streamed growth while at the end, 
 Only a window of items is mounted. Unmounted content is unavailable to browser search, screen-reader reading and selection across messages. Local component state is discarded when an item unmounts. Store persistent state in the application, or set `keepMounted: true` for a decision, active media or other stateful content. Focused items and their adjacent items stay mounted for keyboard navigation, along with the latest message and latest user message.
 
 The virtualized log always uses `aria-live="off"`, because scrolling remounts old messages and must not announce them as new replies. The application must announce meaningful outcomes through a separate AriaLive region, following the [announcement recipe](/web/patterns-and-extensions/chat/integrations/#screen-reader-announcements). Provide a way to show the full transcript when users need its complete content. Test your application with its supported screen readers. The [virtualized history demo](/web/patterns-and-extensions/chat/Conversation/demos/#virtualized-history) demonstrates switching to the full transcript.
+
+## Demos
+
+See [Message scroller](/web/patterns-and-extensions/chat/message-scroller/) for demos of how the conversation scrolls.
+
+### Conversation with date and info
+
+Scroll up to see the button that takes you to the latest message.
+
+<Examples.ChatConversationExample />
+
+### Reading while content changes
+
+Scroll to earlier messages, then send a new prompt or extend the reply. A new user prompt returns to the end; reading or selecting older content pauses following. Resizing the prompt keeps the latest reply visible when you are following it. Receive message adds an incoming reply; while reading earlier messages, the scroll button shows “New message” and the hook reports unread messages.
+
+<Examples.ChatConversationReading />
+
+### Virtualized history
+
+This opt-in example keeps a window of 1,000 variable-height messages mounted. Try navigating to message 100, appending a turn, extending the latest reply and prepending history. Use Show full transcript for browser search, selection across the full conversation and screen-reader access to unmounted messages.
+
+At the end, press Receive message or Append turn to see new messages scroll into view. Scroll up first to keep your reading position instead; Prepend history keeps the current message anchored. Smooth scrolling follows the reduced-motion preference.
+
+The example has no real requests. The application owns reply announcements. See [Virtualization](/web/patterns-and-extensions/chat/Conversation/#virtualization) for the tradeoffs and driver import.
+
+<VirtualizedExample />
