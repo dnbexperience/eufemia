@@ -204,7 +204,7 @@ jobs:
   lockfile-age:
     name: Check lockfile age
 
-    # Pushes to main only contain versions that a pull request already checked
+    # Runs on pull requests, which is where new versions enter yarn.lock
     if: github.event_name == 'pull_request'
 
     runs-on: ubuntu-latest
