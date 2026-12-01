@@ -344,6 +344,17 @@
       flex: 1;
     }
 
+    // A responsive card stretches across small screens,
+    // so it would cover the cards beside it.
+    &:has(
+      > .dnb-card--responsive,
+      > .dnb-card-action > .dnb-card--responsive
+    ) {
+      @include utilities.allBelow(small) {
+        width: 100%;
+      }
+    }
+
     /* stylelint-disable-next-line no-descending-specificity */
     .dnb-card,
     .dnb-card-action {
