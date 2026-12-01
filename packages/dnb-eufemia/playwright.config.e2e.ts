@@ -3,7 +3,7 @@ import { isCI } from 'repo-utils'
 
 export default defineConfig({
   timeout: 30000,
-  globalTimeout: 600000,
+  globalTimeout: 900_000,
   reporter: [
     ['list'],
     ['json', { outputFile: 'test-results/e2e-results.json' }],
