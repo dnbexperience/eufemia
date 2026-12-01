@@ -258,10 +258,17 @@ export default function ListAllIcons(props: Props) {
     </>
   )
 
-  const noResults = iconsToRender.length === 0 && (
-    <P role="status">
-      No icons found{query.trim() ? ` for "${query.trim()}"` : ''}.
-    </P>
+  const hasNoResults = iconsToRender.length === 0
+
+  // Keep the live region in the page, so screen readers announce the message
+  const noResults = (
+    <div role="status">
+      {hasNoResults && (
+        <P>
+          No icons found{query.trim() ? ` for "${query.trim()}"` : ''}.
+        </P>
+      )}
+    </div>
   )
 
   if (groupBy === 'category') {
@@ -284,7 +291,8 @@ export default function ListAllIcons(props: Props) {
   return (
     <>
       {toggle}
-      {noResults || renderList(iconsToRender)}
+      {noResults}
+      {!hasNoResults && renderList(iconsToRender)}
     </>
   )
 }

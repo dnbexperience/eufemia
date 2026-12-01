@@ -115,6 +115,20 @@ describe('ListAllIcons', () => {
       expect((showFilled as HTMLInputElement).checked).toBe(true)
     })
 
+    it('keeps the status region in the page before a search has no match', () => {
+      renderList()
+
+      const status = document.querySelector('[role="status"]')
+
+      expect(status).not.toBeNull()
+      expect(status.textContent).toBe('')
+
+      search('no-such-icon-xyz')
+
+      expect(document.querySelector('[role="status"]')).toBe(status)
+      expect(status.textContent).toContain('No icons found')
+    })
+
     it('shows a message and keeps the search field when nothing matches', () => {
       renderList()
 
