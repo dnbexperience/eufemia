@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import type { InfoCardAllProps } from '../InfoCard'
-import InfoCard from '../InfoCard'
+import InfoCard, { infoCardDefaultProps } from '../InfoCard'
 import { confetti as Confetti } from '../../../icons'
 
 import { loadScss, axeComponent } from '../../../core/test-utils/testSetup'
@@ -8,6 +8,15 @@ import { Provider } from '../../../shared'
 import { Li, Ul } from '../../../elements'
 
 describe('InfoCard', () => {
+  it('keeps skeleton in the exported default props', () => {
+    // Read through the type, so a removed key fails the type check too
+    const skeleton: InfoCardAllProps['skeleton'] =
+      infoCardDefaultProps.skeleton
+
+    expect(infoCardDefaultProps).toHaveProperty('skeleton')
+    expect(skeleton).toBeUndefined()
+  })
+
   it('renders without props', () => {
     render(<InfoCard />)
 

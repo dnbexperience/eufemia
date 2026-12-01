@@ -116,6 +116,9 @@ export type InfoCardAllProps = InfoCardProps &
 export const infoCardDefaultProps = {
   centered: false,
   dropShadow: true,
+  // Keep the key, so the exported type still has it. Undefined lets a
+  // Provider skeleton apply, and skeleton={false} turn it off.
+  skeleton: undefined as SkeletonShow,
   icon: LightbulbIcon,
 }
 
