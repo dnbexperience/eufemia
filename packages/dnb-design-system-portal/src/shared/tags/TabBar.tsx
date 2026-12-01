@@ -109,6 +109,11 @@ export default function TabBar({
       : '',
   ].join('')
 
+  // A single tab has nothing to switch to, so the page renders like a page without tabs
+  if (preparedTabs.length < 2) {
+    return <>{title}</>
+  }
+
   return (
     <div className="dnb-tab-bar dnb-tabs">
       {title}
