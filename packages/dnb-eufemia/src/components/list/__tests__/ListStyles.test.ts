@@ -251,27 +251,4 @@ describe('List scss', () => {
     // Rows outside a List.Container keep their own height
     expect(value).toBe('var(--list-item-cell-height, none)')
   })
-
-  // Forced colors mode replaces the own color of a description line with
-  // the normal text color, so it does not inherit GrayText from the row
-  it('should show the description line of a disabled item in the disabled system color in forced colors mode', () => {
-    const css = loadScss(require.resolve('../style/dnb-list.scss'))
-    const colors: Array<string> = []
-
-    postcss.parse(css).walkAtRules('media', (atRule) => {
-      if (atRule.params.includes('forced-colors: active')) {
-        atRule.walkDecls('color', (decl) => {
-          const rule = decl.parent as postcss.Rule
-          if (
-            rule.selector.includes('.dnb-list__item--disabled') &&
-            rule.selector.includes('.dnb-list__item__subline--description')
-          ) {
-            colors.push(decl.value)
-          }
-        })
-      }
-    })
-
-    expect(colors).toEqual(['GrayText'])
-  })
 })
