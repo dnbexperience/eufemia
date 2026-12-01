@@ -1,6 +1,6 @@
 import path from 'node:path'
 import * as sass from 'sass'
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect } from '@playwright/test'
 import { PNG } from 'pngjs'
 
 for (const width of [400, 1024]) {
