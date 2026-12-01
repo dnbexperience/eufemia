@@ -1791,6 +1791,25 @@ describe('Tabs scss', () => {
     const css = loadScss(require.resolve('../style/dnb-tabs.scss'))
     expect(css).toMatchSnapshot()
   })
+
+  it('shows the selected tab in forced colors mode', () => {
+    const css = loadScss(require.resolve('../style/dnb-tabs.scss'))
+
+    expect(css).toMatch(
+      /@media \(forced-colors: active\) \{\s*\.dnb-tabs__selection \{\s*box-sizing: border-box;\s*border-bottom: 2px solid Highlight;/
+    )
+  })
+
+  it('shows the selected tab in forced colors mode before the underline is measured', () => {
+    const css = loadScss(require.resolve('../style/dnb-tabs.scss'))
+
+    expect(css).toMatch(
+      /@media \(forced-colors: active\) \{\s*\.dnb-tabs__button:not\(\[aria-disabled=true\]\)\.selected::after \{\s*box-sizing: border-box;\s*border-bottom: 2px solid Highlight;/
+    )
+    expect(css).toMatch(
+      /\.dnb-tabs__tabs__tablist:has\(> \.dnb-tabs__selection--visible\) \.dnb-tabs__button:not\(\[aria-disabled=true\]\)\.selected::after \{\s*background-color: transparent;\s*border-bottom: none;/
+    )
+  })
 })
 
 describe('Tabs ARIA', () => {
