@@ -586,9 +586,11 @@
 
     background-color: var(--token-color-background-neutral-bold);
 
-    // Show the selected background of the DrawerList in forced colors mode
+    // In forced colors mode, the DrawerList marks the selected option with
+    // a bar at its start edge. Reduce the padding by the bar width, so the
+    // text does not move.
     @media (forced-colors: active) {
-      background-color: Highlight;
+      padding-inline-start: 0.25rem;
     }
   }
 
@@ -643,10 +645,6 @@ html[data-whatinput='keyboard']
   @media (forced-colors: active) {
     .dnb-drawer-list__option__inner {
       @include utilities.focusOutline($color: CanvasText);
-    }
-
-    &.dnb-drawer-list__option--selected .dnb-drawer-list__option__inner {
-      outline-color: HighlightText;
     }
   }
 }
