@@ -18,6 +18,7 @@ import {
   findMissingEntryPoints,
   findPackageContentViolations,
   findSizeViolations,
+  getNpmCli,
   getPackedFiles,
   MIN_FILE_COUNT,
 } from '../validatePackageContents.mjs'
@@ -307,11 +308,15 @@ describe('getPackedFiles', () => {
   it('would run that script without the ignore-scripts flag', () => {
     writePackageWithPrepack()
 
-    execFileSync('npm', ['pack', '--dry-run', '--json'], {
-      cwd: dir,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
-    })
+    execFileSync(
+      process.execPath,
+      [getNpmCli(), 'pack', '--dry-run', '--json'],
+      {
+        cwd: dir,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      }
+    )
 
     expect(existsSync(path.join(dir, MARKER))).toBe(true)
   })

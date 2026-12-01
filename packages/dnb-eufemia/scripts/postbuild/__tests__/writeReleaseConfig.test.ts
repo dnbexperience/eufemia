@@ -31,6 +31,7 @@ import {
   writeReleaseConfig,
 } from '../writeReleaseConfig.mjs'
 import prepareForRelease from '../prepareForRelease'
+import { getPackedFiles } from '../validatePackageContents.mjs'
 
 // Load the exact cosmiconfig instance semantic-release resolves, so the
 // precedence assertions below reflect the real loader rather than an assumption
@@ -609,18 +610,8 @@ describe('npm pack cannot reveal the forbidden artifact paths', () => {
   // covered by the separate control below, which is why it is not listed here.
   const NPM_FORCE_EXCLUDED = ['.npmrc', 'node_modules', '.git']
 
-  const packedFiles = () => {
-    // Same invocation the validator uses (see validatePackageContents.mjs).
-    const output = execFileSync(
-      'npm',
-      ['pack', '--dry-run', '--ignore-scripts', '--json'],
-      { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
-    )
-    const parsed = JSON.parse(output.slice(output.indexOf('['))) as Array<{
-      files: Array<{ path: string }>
-    }>
-    return parsed[0].files.map((file) => file.path)
-  }
+  // The validator's own invocation, so this checks the npm it packs with
+  const packedFiles = () => getPackedFiles(dir).files
 
   beforeEach(() => {
     dir = mkdtempSync(path.join(tmpdir(), 'eufemia-packblind-'))
