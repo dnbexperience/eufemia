@@ -13,7 +13,7 @@ import {
 import { DEFAULT_DATE_FORMAT } from '../../Field/DateOfBirth/DateOfBirth'
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
 import {
-  convertStringToDate,
+  convertValueToDate,
   normalizeDateFormat,
 } from '../../../../components/date-picker/DatePickerCalc'
 import { format } from 'date-fns'
@@ -88,20 +88,6 @@ function isReadableDate(value: string) {
   )
 }
 
-// Read the value like DatePicker reads its date (see useDates):
-// as ISO first, then in the date format, then in the common formats.
-// strictDateFormat only skips the warning for a value that is not a date.
-function convertValueToDate(value: string, dateFormat?: string): Date {
-  return (
-    (dateFormat &&
-      convertStringToDate(value, {
-        dateFormat,
-        strictDateFormat: true,
-      })) ||
-    convertStringToDate(value, { strictDateFormat: true })
-  )
-}
-
 function convertVariantToDateStyle(
   variant: ValueDateProps['variant']
 ): Intl.DateTimeFormatOptions {
@@ -119,7 +105,7 @@ function formatCustomDate(value: string, dateFormat: string): string {
   try {
     // A date without a time is read as local midnight, so it keeps its
     // calendar day in every time zone. A timestamp keeps its local day.
-    const date = convertValueToDate(value, dateFormat)
+    const date = convertValueToDate(value, [dateFormat])
 
     if (!date) {
       return value

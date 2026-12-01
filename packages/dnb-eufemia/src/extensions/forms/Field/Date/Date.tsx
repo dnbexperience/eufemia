@@ -33,7 +33,10 @@ import type {
   DatePickerProps,
   DisplayPickerEvent,
 } from '../../../../components/DatePicker'
-import { convertStringToDate } from '../../../../components/date-picker/DatePickerCalc'
+import {
+  convertStringToDate,
+  convertValueToDate,
+} from '../../../../components/date-picker/DatePickerCalc'
 import type { ProviderProps } from '../../../../shared/Provider'
 import { FormError } from '../../utils'
 import mergeProps from '../../../../shared/helpers/mergeProps'
@@ -97,10 +100,14 @@ function DateComponent(props: DateProps): ReactElement {
   const dateFormat = props.dateFormat ?? translation.DatePicker.dateFormat
   const parseValue = useCallback(
     (value: string) =>
-      parseFieldDate(value, returnFormat) ??
-      (dateFormat !== returnFormat
-        ? parseFieldDate(value, dateFormat)
-        : null),
+      // ISO dates are read first. For a non-ISO value such as 2028-2-9,
+      // try the display format before the common yyyy-MM-dd fallback.
+      convertValueToDate(
+        value,
+        returnFormat === 'yyyy-MM-dd'
+          ? [dateFormat]
+          : [returnFormat, dateFormat]
+      ),
     [dateFormat, returnFormat]
   )
 
@@ -547,17 +554,6 @@ export function parseRangeValue(
         !value || /(undefined|null)/.test(value) ? null : value
       )
   )
-}
-
-function parseFieldDate(value: string, dateFormat: string) {
-  if (!value) {
-    return null
-  }
-  if (dateFormat === 'yyyy-MM-dd') {
-    const date = parseISO(value)
-    return isValid(date) ? date : null
-  }
-  return convertStringToDate(value, { dateFormat, strictDateFormat: true })
 }
 
 // The picker returns formatted dates when valid, but raw ISO input for
