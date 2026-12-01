@@ -15,9 +15,7 @@ for (const theme of ['ui', 'sbanken']) {
         colorScheme,
         reducedMotion: 'no-preference',
       })
-      await page.goto(
-        `/uilib/components/skeleton/demos/?eufemia-theme=${theme}`
-      )
+      await page.goto(`/uilib/components/skeleton/?eufemia-theme=${theme}`)
       await expect(page.locator(skeletons[0]).first()).toBeVisible()
 
       await page.evaluate(() => {
@@ -111,7 +109,7 @@ test('disables text and shape motion when reduced motion is requested', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/uilib/components/skeleton/demos/')
+  await page.goto('/uilib/components/skeleton/')
 
   for (const selector of skeletons) {
     const skeleton = page.locator(selector).first()
@@ -131,9 +129,7 @@ test('disables text and shape motion when reduced motion is requested', async ({
 test('keeps disabled skeletons solid, including wide controls', async ({
   page,
 }) => {
-  await page.goto(
-    '/uilib/components/skeleton/demos/?data-visual-test=true'
-  )
+  await page.goto('/uilib/components/skeleton/?data-visual-test=true')
   const controls = page.locator(
     '[data-visual-test="skeleton-all-vertical"] .dnb-skeleton--shape'
   )

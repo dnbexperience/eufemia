@@ -24,7 +24,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/section/demos/',
+      url: '/web/components/section/',
     })
 
     it.each(sections[themeName])(
@@ -41,7 +41,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
 describe('Responsive', () => {
   it('have to match section on "small" size', async () => {
     await makeScreenshot({
-      url: '/web/components/section/demos/',
+      url: '/web/components/section/',
       pageViewport: {
         width: 400,
       },
@@ -51,7 +51,7 @@ describe('Responsive', () => {
 
   it('have to match section on "medium" size', async () => {
     await makeScreenshot({
-      url: '/web/components/section/demos/',
+      url: '/web/components/section/',
       pageViewport: {
         width: 800,
       },
@@ -61,7 +61,7 @@ describe('Responsive', () => {
 
   it('have to match section on "large" size', async () => {
     await makeScreenshot({
-      url: '/web/components/section/demos/',
+      url: '/web/components/section/',
       pageViewport: {
         width: 1000,
       },

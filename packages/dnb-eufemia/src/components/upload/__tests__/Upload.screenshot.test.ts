@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/upload/demos/',
+      url: '/web/components/upload/',
     })
 
     it('have to match the default', async () => {
@@ -164,7 +164,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
 
 describe('Upload', () => {
   setupPageScreenshot({
-    url: '/web/components/upload/demos/',
+    url: '/web/components/upload/',
     pageViewport: {
       width: 480, // 30rem
     },

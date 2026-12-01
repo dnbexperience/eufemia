@@ -7,7 +7,7 @@ import {
 describe.each(['ui', 'sbanken', 'coconut'])(`Tabs for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/tabs/demos/',
+    url: '/web/components/tabs/',
   })
 
   it('have to match the "Tablist"', async () => {
@@ -187,7 +187,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(`Tabs for %s`, (themeName) => {
 describe.each(['ui', 'sbanken', 'coconut'])(`Tabs for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/tabs/demos/',
+    url: '/web/components/tabs/',
     pageViewport: {
       width: 480, // 30rem
     },
@@ -208,7 +208,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(`Tabs for %s`, (themeName) => {
 describe.each(['ui', 'sbanken', 'coconut'])(`Tabs for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/tabs/demos/',
+    url: '/web/components/tabs/',
     pageViewport: {
       width: 800, // 50rem
     },
@@ -252,7 +252,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(`Tabs for %s`, (themeName) => {
 describe.each(['ui'])(`Tabs for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/tabs/demos/',
+    url: '/web/components/tabs/',
   })
 
   it('have to match last scrollable tabs', async () => {

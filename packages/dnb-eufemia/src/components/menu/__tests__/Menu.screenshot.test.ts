@@ -7,7 +7,7 @@ import {
 describe.each(['ui', 'sbanken', 'coconut'])(`Menu for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/menu/demos/',
+    url: '/web/components/menu/',
   })
 
   it('have to match menu with accordion item', async () => {

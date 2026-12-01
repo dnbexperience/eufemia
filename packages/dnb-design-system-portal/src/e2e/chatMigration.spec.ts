@@ -28,9 +28,7 @@ test('redirects an existing AI demo link and preserves its fragment', async ({
   await waitForApp(page)
   await expect
     .poll(() => new URL(page.url()).pathname + new URL(page.url()).hash)
-    .toBe(
-      '/web/patterns-and-extensions/chat/PromptInput/demos/#custom-actions'
-    )
+    .toBe('/web/patterns-and-extensions/chat/PromptInput/#custom-actions')
   await expect(
     page.locator('[data-visual-test="ai-prompt-input-custom"] textarea')
   ).toBeVisible()

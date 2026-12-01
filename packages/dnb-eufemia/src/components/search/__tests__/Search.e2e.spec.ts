@@ -20,7 +20,7 @@ async function waitForPanelAnimation(results: Locator) {
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/web/components/search/demos/?fullscreen')
+  await page.goto('/web/components/search/?fullscreen')
   await expect(page.locator('html')).toHaveAttribute(
     'data-portal-ready',
     'true'
@@ -42,7 +42,7 @@ for (const platform of ['MacIntel', 'Win32']) {
       })
       window.localStorage.setItem('locale', 'en-GB')
     }, platform)
-    await page.goto('/web/components/search/demos/?fullscreen')
+    await page.goto('/web/components/search/?fullscreen')
     await expect(page.locator('html')).toHaveAttribute(
       'data-portal-ready',
       'true'
@@ -681,9 +681,7 @@ test('panel uses available height above and below the input and resizes with the
 test('fixed panel stays anchored on every scroll frame', async ({
   page,
 }) => {
-  await page.goto(
-    '/web/components/search/demos/?fullscreen&data-visual-test'
-  )
+  await page.goto('/web/components/search/?fullscreen&data-visual-test')
   const search = page.locator(
     '[data-testid="search-panel-fixed"] .dnb-search'
   )
@@ -1568,7 +1566,7 @@ test('aligns the portaled surface with the left edge of the input', async ({
 
 test('keeps search results above the Portal sidebar', async ({ page }) => {
   await page.goto(
-    '/web/components/search/demos/#panel-with-filtering-and-sorting'
+    '/web/components/search/#panel-with-filtering-and-sorting'
   )
   await expect(page.locator('html')).toHaveAttribute(
     'data-portal-ready',

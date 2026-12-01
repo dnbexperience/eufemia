@@ -116,20 +116,20 @@ test.describe('Page Navigation', () => {
       expect(heading).toContain('Button')
     })
 
-    test('should contain button demos page with tab name in title', async ({
+    test('should contain button properties page with tab name in title', async ({
       page,
     }) => {
       if (await isDev(page)) {
         return // stop here
       }
 
-      await page.goto('/web/components/button/demos/')
+      await page.goto('/web/components/button/properties/')
 
       const title = await page.title()
-      expect(title).toContain('Button → Demos | Eufemia')
+      expect(title).toContain('Button → Properties | Eufemia')
 
       const heading = await page.textContent('h2')
-      expect(heading).toContain('Demos')
+      expect(heading).toContain('Properties')
     })
 
     test.skip('components page should include summary list of components', async ({
@@ -346,29 +346,29 @@ test.describe('Page Navigation', () => {
       expect(heading).toContain('Button')
     })
 
-    test.skip('click on demos tab should open /web/components/button/demos and include tab name in title', async ({
+    test.skip('click on properties tab should open /web/components/button/properties/ and include tab name in title', async ({
       page,
     }) => {
       // Vite renders all component content on a single page without tabs.
 
       await page.goto('/web/components/button/')
       await waitForApp(page)
-      const demosLink = page.locator(
-        'a[href="/web/components/button/demos/"]'
+      const propertiesLink = page.locator(
+        'a[href="/web/components/button/properties/"]'
       )
-      await demosLink.first().waitFor({
+      await propertiesLink.first().waitFor({
         state: 'visible',
         timeout: 10000,
       })
-      await demosLink.first().click()
-      await page.waitForURL('**/web/components/button/demos/')
+      await propertiesLink.first().click()
+      await page.waitForURL('**/web/components/button/properties/')
       await waitForApp(page)
 
       const title = await page.title()
-      expect(title).toContain('Button → Demos | Eufemia')
+      expect(title).toContain('Button → Properties | Eufemia')
 
       const heading = await page.textContent('h2')
-      expect(heading).toContain('Demos')
+      expect(heading).toContain('Properties')
     })
 
     test.skip('components page should include summary list of components', async ({

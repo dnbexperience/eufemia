@@ -4,7 +4,7 @@ test('keeps the indeterminate linear bar visible when reduced motion is requeste
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/web/components/progress-indicator/demos/')
+  await page.goto('/web/components/progress-indicator/')
 
   const track = page
     .locator(
@@ -27,7 +27,7 @@ test('keeps the indeterminate linear bar visible when reduced motion is requeste
 test('shows the value when the circle gets a progress value', async ({
   page,
 }) => {
-  await page.goto('/web/components/progress-indicator/demos/')
+  await page.goto('/web/components/progress-indicator/')
 
   const circular = page
     .locator(

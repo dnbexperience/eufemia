@@ -65,7 +65,7 @@ test.describe('Redirects', () => {
       return // stop here
     }
 
-    await page.goto('/uilib/components/button/demos/')
+    await page.goto('/uilib/components/button/')
     await waitForApp(page)
     expect(page.url()).toMatch(/\/web\/components\/button\/demos\/?$/)
   })

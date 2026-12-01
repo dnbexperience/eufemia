@@ -46,7 +46,7 @@ test('navigates visible items with arrow keys while preserving Tab and section s
   page,
 }) => {
   await page.goto(
-    '/uilib/extensions/sidebar-menu/demos/#declarative-composition'
+    '/uilib/extensions/sidebar-menu/#declarative-composition'
   )
   const menu = page.getByRole('navigation', {
     name: 'Personal and business navigation',

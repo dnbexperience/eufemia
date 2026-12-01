@@ -6,7 +6,7 @@ import {
 
 describe('CopyOnClick', () => {
   setupPageScreenshot({
-    url: '/web/components/copy-on-click/demos/',
+    url: '/web/components/copy-on-click/',
   })
 
   const style = {

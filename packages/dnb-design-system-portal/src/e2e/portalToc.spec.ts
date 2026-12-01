@@ -10,12 +10,12 @@ test.describe('Portal table of contents', () => {
       },
       {
         name: 'a drawer',
-        goto: (page: Page) => page.goto('/uilib/components/drawer/demos/'),
+        goto: (page: Page) => page.goto('/uilib/components/drawer/'),
         trigger: '[data-visual-test="simple-drawer"] button',
       },
       {
         name: 'a dialog',
-        goto: (page: Page) => page.goto('/uilib/components/dialog/demos/'),
+        goto: (page: Page) => page.goto('/uilib/components/dialog/'),
         trigger: '[data-visual-test="dialog-default"] button',
       },
     ]) {
@@ -92,7 +92,7 @@ test.describe('Portal table of contents', () => {
       bottom
     )
 
-    await page.goto('/web/components/tag/demos/')
+    await page.goto('/web/components/tag/')
     await expect(scroll).toBeVisible()
     await expect(scroll).toHaveCSS('overscroll-behavior-y', 'auto')
     await scroll.hover()
@@ -102,37 +102,30 @@ test.describe('Portal table of contents', () => {
       .toBeGreaterThan(0)
   })
 
-  for (const path of [
-    '/web/forms/Form/Outlet/',
-    '/web/forms/Form/Outlet/demos/',
-  ]) {
-    test(
-      'hydrates the outlet-first example with its server outline at ' +
-        path,
-      async ({ page }) => {
-        const errors: string[] = []
-        page.on('pageerror', (error) => errors.push(error.message))
-        page.on('console', (message) => {
-          if (message.type() === 'error') {
-            errors.push(message.text())
-          }
-        })
-        await page.goto(path)
-        await expect(
-          page.locator('#OutletBeforeHandler .dnb-live-preview input')
-        ).toHaveCount(2)
-        await expect(page.locator('html')).toHaveAttribute(
-          'data-portal-ready',
-          'true'
-        )
-        expect(
-          errors.filter((message) =>
-            /hydration|hydrating|#418|did not match/i.test(message)
-          )
-        ).toEqual([])
+  test('hydrates the outlet-first example with its server outline', async ({
+    page,
+  }) => {
+    const errors: string[] = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    page.on('console', (message) => {
+      if (message.type() === 'error') {
+        errors.push(message.text())
       }
+    })
+    await page.goto('/web/forms/Form/Outlet/')
+    await expect(
+      page.locator('#OutletBeforeHandler .dnb-live-preview input')
+    ).toHaveCount(2)
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-portal-ready',
+      'true'
     )
-  }
+    expect(
+      errors.filter((message) =>
+        /hydration|hydrating|#418|did not match/i.test(message)
+      )
+    ).toEqual([])
+  })
 
   test('keeps a tall outline below the header at the end of the page', async ({
     page,
@@ -230,7 +223,7 @@ test.describe('Portal table of contents', () => {
   }) => {
     await page.setViewportSize({ width: 1153, height: 900 })
     await page.goto(
-      '/web/forms/Form/schema-validation/demos/#dependent-schema-across-sections'
+      '/web/forms/Form/schema-validation/#dependent-schema-across-sections'
     )
     const example = page.locator(
       '#DependentSchemaValidation .dnb-live-preview'
@@ -257,7 +250,7 @@ test.describe('Portal table of contents', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 900 })
-    await page.goto('/web/components/button/demos/')
+    await page.goto('/web/components/button/')
     const toc = page.locator('#portal-page-toc')
     await toc
       .getByRole('button', { name: 'On this page', exact: true })
@@ -531,7 +524,7 @@ test.describe('Portal table of contents', () => {
         }
       )
     })
-    for (const tab of ['Properties', 'Demos']) {
+    for (const tab of ['Properties', 'Overview']) {
       await page.getByRole('tab', { name: tab, exact: true }).click()
       await expect(toggle).toHaveAttribute('aria-expanded', 'true')
       await expect(toc.locator('style')).toHaveCount(0)
@@ -582,7 +575,7 @@ test.describe('Portal table of contents', () => {
       toc.getByRole('link', { name: 'TableOfContent.Root', exact: true })
     ).toBeVisible()
     await page.setViewportSize({ width: 1440, height: 1000 })
-    await page.getByRole('tab', { name: 'Demos', exact: true }).click()
+    await page.getByRole('tab', { name: 'Overview', exact: true }).click()
     await page.setViewportSize({ width: 390, height: 1000 })
     await expect(
       toc.getByRole('button', { name: 'On this page', exact: true })
@@ -590,15 +583,17 @@ test.describe('Portal table of contents', () => {
     await toc
       .getByRole('button', { name: 'On this page', exact: true })
       .click()
-    await page.getByRole('tab', { name: 'Overview', exact: true }).focus()
+    await page
+      .getByRole('tab', { name: 'Properties', exact: true })
+      .focus()
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(
-      /\/web\/patterns-and-extensions\/table-of-content\/?$/
+      /\/web\/patterns-and-extensions\/table-of-content\/properties\/?$/
     )
     await expect(
       page
         .locator('main')
-        .getByRole('heading', { name: 'Overview', exact: true })
+        .getByRole('heading', { name: 'Properties', exact: true })
     ).toBeVisible()
     await expect(
       toc.getByRole('button', { name: 'On this page', exact: true })
@@ -660,8 +655,10 @@ test.describe('Portal table of contents', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
-    await page.goto('/web/patterns-and-extensions/table-of-content/')
-    await page.getByRole('tab', { name: 'Demos', exact: true }).click()
+    await page.goto(
+      '/web/patterns-and-extensions/table-of-content/properties/'
+    )
+    await page.getByRole('tab', { name: 'Overview', exact: true }).click()
     await page
       .getByRole('tab', { name: 'Properties', exact: true })
       .click()
@@ -675,7 +672,7 @@ test.describe('Portal table of contents', () => {
     await expect(toc.locator('a')).toHaveCount(10)
     await expect(page.locator('[data-toc-outgoing]')).toHaveCount(0)
     await page.setViewportSize({ width: 390, height: 844 })
-    await page.getByRole('tab', { name: 'Demos', exact: true }).click()
+    await page.getByRole('tab', { name: 'Overview', exact: true }).click()
     await expect(
       toc.getByRole('button', { name: 'On this page', exact: true })
     ).toHaveAttribute('aria-expanded', 'false')
@@ -810,7 +807,7 @@ test.describe('Portal table of contents', () => {
       }
       requestAnimationFrame(sample)
     })
-    await page.goto('/web/patterns-and-extensions/table-of-content/demos/')
+    await page.goto('/web/patterns-and-extensions/table-of-content/')
     await expect(page.locator('html')).toHaveAttribute(
       'data-toc-at-first-content-paint',
       'true'
@@ -935,12 +932,9 @@ test.describe('Portal table of contents', () => {
         await hydration
         await route.continue()
       })
-      await page.goto(
-        '/web/patterns-and-extensions/table-of-content/demos/',
-        {
-          waitUntil: 'commit',
-        }
-      )
+      await page.goto('/web/patterns-and-extensions/table-of-content/', {
+        waitUntil: 'commit',
+      })
       const content = page.locator('#tab-bar-content')
       await content.waitFor()
       await expect(content).toHaveCSS('line-height', '24px')
@@ -978,7 +972,7 @@ test.describe('Portal table of contents', () => {
     expect(hydrationErrors).toEqual([])
   })
   for (const path of [
-    '/web/patterns-and-extensions/table-of-content/demos/',
+    '/web/patterns-and-extensions/table-of-content/',
     '/web/releases-and-upgrades/',
     '/web/forms/',
   ]) {
@@ -1084,7 +1078,7 @@ test.describe('Portal table of contents', () => {
         height,
       async ({ page }) => {
         await page.setViewportSize({ width: 1440, height })
-        await page.goto('/web/components/icon-primary/demos/')
+        await page.goto('/web/components/icon-primary/')
         const toc = page.locator('#content-grid-sidebar nav')
         const link = toc.getByRole('link', {
           name: 'Default Icon with custom, but fixed size (64)',
@@ -1210,7 +1204,7 @@ test.describe('Portal table of contents', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1920, height: 1000 })
-    await page.goto('/web/components/tabs/demos/')
+    await page.goto('/web/components/tabs/')
     const tabs = page.locator('.dnb-live-preview .dnb-tabs__tabs').first()
     await expect(tabs).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
@@ -1301,7 +1295,7 @@ test.describe('Portal table of contents', () => {
   })
   test('follows headings with non-ASCII ids', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
-    await page.goto('/web/components/number-format/demos/')
+    await page.goto('/web/components/number-format/')
     const link = page.locator('#content-grid-sidebar').getByRole('link', {
       name: 'National Identification number (Fødselsnummer)',
       exact: true,
@@ -1374,7 +1368,7 @@ test.describe('Portal table of contents', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto('/web/components/button/demos/')
+    await page.goto('/web/components/button/')
     const toc = page.locator('#content-grid-sidebar nav')
     const toggle = toc.getByRole('button', {
       name: 'On this page',
