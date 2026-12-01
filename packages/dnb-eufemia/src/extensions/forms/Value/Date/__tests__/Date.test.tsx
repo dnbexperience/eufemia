@@ -410,6 +410,7 @@ describe('Value.Date', () => {
         ['Feb 1, 2024', '01.02.2024'],
         ['01.02.2024', '01.02.2024'],
         ['2024-02-01', '01.02.2024'],
+        ['2028-02-30', '2028-02-30'],
       ])(
         'formats the value %s, also when it is not in the dateFormat',
         (value, expected) => {

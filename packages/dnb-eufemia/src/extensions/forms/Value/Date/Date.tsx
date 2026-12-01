@@ -102,8 +102,14 @@ function convertVariantToDateStyle(
 }
 
 // Else a value such as 2024/02/01, from a Field.Date returnFormat, is not
-// formatted
+// formatted. An ISO value is not read again: convertValueToDate already
+// refused it, for example 2028-02-30, and new Date() would move it to
+// another day.
 function parseOtherDate(value: string): Date | null {
+  if (typeof value !== 'string' || /^[+-]?\d{4,6}-\d{2}/.test(value)) {
+    return null
+  }
+
   const date = new Date(value)
   return isNaN(date.getTime()) ? null : date
 }
