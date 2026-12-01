@@ -6,6 +6,7 @@
 import { axeComponent, loadScss } from '../../../core/test-utils/testSetup'
 import { render, screen } from '@testing-library/react'
 import ProgressIndicator from '../ProgressIndicator'
+import Provider from '../../../shared/Provider'
 import type { ProgressIndicatorAllProps } from '../types'
 import { formatPercent } from '../../number-format/NumberUtils'
 
@@ -58,6 +59,26 @@ describe('Circular ProgressIndicator component', () => {
     const indicator = screen.getByRole('progressbar')
     expect(indicator.getAttribute('aria-label')).toBe(
       formatPercent(50, { decimals: 2 })
+    )
+  })
+
+  it('formats the value label with the locale from Provider', () => {
+    const { rerender } = render(
+      <Provider locale="en-GB">
+        <ProgressIndicator type="circular" progress={40} />
+      </Provider>
+    )
+    const indicator = screen.getByRole('progressbar')
+    expect(indicator.getAttribute('aria-label')).toBe('40.00%')
+    expect(indicator.getAttribute('title')).toBe('40.00%')
+
+    rerender(
+      <Provider locale="nb-NO">
+        <ProgressIndicator type="circular" progress={40} />
+      </Provider>
+    )
+    expect(indicator.getAttribute('aria-label')).toBe(
+      formatPercent(40, { decimals: 2, locale: 'nb-NO' })
     )
   })
 
@@ -319,6 +340,26 @@ describe('Linear ProgressIndicator component', () => {
     const indicator = screen.getByRole('progressbar')
     expect(indicator.getAttribute('aria-label')).toBe(
       formatPercent(50, { decimals: 2 })
+    )
+  })
+
+  it('formats the value label with the locale from Provider', () => {
+    const { rerender } = render(
+      <Provider locale="en-GB">
+        <ProgressIndicator type="linear" progress={40} />
+      </Provider>
+    )
+    const indicator = screen.getByRole('progressbar')
+    expect(indicator.getAttribute('aria-label')).toBe('40.00%')
+    expect(indicator.getAttribute('title')).toBe('40.00%')
+
+    rerender(
+      <Provider locale="nb-NO">
+        <ProgressIndicator type="linear" progress={40} />
+      </Provider>
+    )
+    expect(indicator.getAttribute('aria-label')).toBe(
+      formatPercent(40, { decimals: 2, locale: 'nb-NO' })
     )
   })
 
