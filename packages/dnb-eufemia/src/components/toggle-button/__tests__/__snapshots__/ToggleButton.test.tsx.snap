@@ -653,7 +653,7 @@ html:not([data-whatintent=touch]) .dnb-button--tertiary:active:not([disabled]):w
   overflow-wrap: break-word;
   white-space: normal;
 }
-.dnb-button.dnb-button--inherit-font {
+.dnb-button.dnb-button--inherit-font, .dnb-h--xx-large .dnb-button, .dnb-h--x-large .dnb-button, .dnb-h--large .dnb-button, .dnb-h--medium .dnb-button, .dnb-h--basis .dnb-button, .dnb-h--small .dnb-button, .dnb-h--x-small .dnb-button {
   font-family: inherit;
 }
 .dnb-button__icon {

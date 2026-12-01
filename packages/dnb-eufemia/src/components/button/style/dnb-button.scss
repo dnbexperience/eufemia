@@ -73,7 +73,14 @@
     white-space: normal;
   }
 
-  &#{&}--inherit-font {
+  &#{&}--inherit-font,
+  .dnb-h--xx-large &,
+  .dnb-h--x-large &,
+  .dnb-h--large &,
+  .dnb-h--medium &,
+  .dnb-h--basis &,
+  .dnb-h--small &,
+  .dnb-h--x-small & {
     font-family: inherit;
   }
 
