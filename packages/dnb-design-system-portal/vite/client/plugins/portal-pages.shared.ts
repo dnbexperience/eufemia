@@ -259,7 +259,11 @@ export function getPageRedirects(files: PageFileInfo[]) {
   return Array.from(redirects.values())
 }
 
-function getRedirectFragments(file: PageFileInfo, from: string, to: string) {
+function getRedirectFragments(
+  file: PageFileInfo,
+  from: string,
+  to: string
+) {
   const fragments = file.frontmatter.legacyFragments ?? {}
 
   // Events used to be a tab of their own. A link to the old tab

@@ -661,7 +661,7 @@ describe('convertMdxToMd', () => {
       'forms',
       'Iterate',
       'Array',
-      'demos.mdx'
+      'overview.mdx'
     )
 
     const output = await convertMdxToMd({
@@ -702,7 +702,7 @@ describe('convertMdxToMd', () => {
       'layout',
       'flex',
       'item',
-      'demos.mdx'
+      'overview.mdx'
     )
 
     const output = await convertMdxToMd({
@@ -741,7 +741,7 @@ describe('convertMdxToMd', () => {
       'forms',
       'Value',
       'Name',
-      'demos.mdx'
+      'overview.mdx'
     )
 
     const output = await convertMdxToMd({
@@ -782,7 +782,7 @@ describe('convertMdxToMd', () => {
       'forms',
       'blocks',
       'ChildrenWithAge',
-      'demos.mdx'
+      'overview.mdx'
     )
 
     const output = await convertMdxToMd({
