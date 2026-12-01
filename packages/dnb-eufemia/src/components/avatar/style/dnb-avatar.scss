@@ -48,6 +48,9 @@
   // separates avatars in a group, so only the letter would be left.
   // The edge is drawn above the content, so an image does not cover it.
   @media (forced-colors: active) {
+    // Keep the edge inside the avatar, so it does not paint over a Badge or page content
+    isolation: isolate;
+
     &::after {
       content: '';
       position: absolute;

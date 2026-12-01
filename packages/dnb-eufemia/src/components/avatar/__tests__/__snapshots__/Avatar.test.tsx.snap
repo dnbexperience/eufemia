@@ -49,6 +49,9 @@ exports[`Avatar scss > should match style dependencies css 1`] = `
   color: var(--avatar-text-color);
 }
 @media (forced-colors: active) {
+  .dnb-avatar {
+    isolation: isolate;
+  }
   .dnb-avatar::after {
     content: "";
     position: absolute;
