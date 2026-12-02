@@ -90,22 +90,36 @@ export const useStickyColumn = (
 
       if (isHidden) {
         const controller = new AbortController()
+        const { signal } = controller
         const { scrollLeft } = scrollElem
         scrollEnd = controller
-        scrollElem.addEventListener(
-          'scrollend',
-          () => {
-            // WebKit may still report an earlier scroll
-            if (scrollElem.scrollLeft !== scrollLeft) {
-              controller.abort()
 
-              if (document.activeElement === element) {
-                scrollIntoView()
-              }
+        const onScrollEnd = () => {
+          // WebKit may still report an earlier scroll
+          if (scrollElem.scrollLeft !== scrollLeft) {
+            controller.abort()
+
+            if (document.activeElement === element) {
+              scrollIntoView()
             }
-          },
-          { signal: controller.signal }
-        )
+          }
+        }
+
+        if (scrollElem.onscrollend !== undefined) {
+          scrollElem.addEventListener('scrollend', onScrollEnd, { signal })
+        } else {
+          // Safari before 26.2: a pause in the scroll events ends the scrolling
+          let timeout: ReturnType<typeof setTimeout>
+          signal.addEventListener('abort', () => clearTimeout(timeout))
+          scrollElem.addEventListener(
+            'scroll',
+            () => {
+              clearTimeout(timeout)
+              timeout = setTimeout(onScrollEnd, 100)
+            },
+            { signal }
+          )
+        }
       }
     }
 
