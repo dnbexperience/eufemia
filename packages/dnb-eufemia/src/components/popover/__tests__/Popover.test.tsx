@@ -385,7 +385,7 @@ describe('Popover', () => {
     )
   })
 
-  it('keeps text and inline elements together in the body', async () => {
+  it('lets text and inline elements flow together in the body', async () => {
     renderWithTrigger({
       open: true,
       content: (
@@ -399,8 +399,59 @@ describe('Popover', () => {
       document.querySelector('.dnb-popover__body')
     )
 
-    expect(body.childNodes).toHaveLength(1)
-    expect(body.firstChild).toHaveTextContent('Text with bold and a link.')
+    expect(body).toHaveAttribute('data-inline-content')
+  })
+
+  it('lets text and inline elements rendered by a component flow together in the body', async () => {
+    const InlineText = () => (
+      <>
+        Text with <strong>bold</strong> and a <a href="#link">link</a>.
+      </>
+    )
+    renderWithTrigger({ open: true, content: <InlineText /> })
+
+    const body = await waitFor(() =>
+      document.querySelector('.dnb-popover__body')
+    )
+
+    expect(body).toHaveAttribute('data-inline-content')
+  })
+
+  it('updates the body layout when the content changes while open', async () => {
+    const popover = (content: ReactNode) => (
+      <Popover
+        open
+        trigger={({ ref, ...rest }) => (
+          <button type="button" ref={ref} {...rest}>
+            Toggle popover
+          </button>
+        )}
+      >
+        {content}
+      </Popover>
+    )
+    const { rerender } = render(popover(<p>Paragraph</p>))
+
+    const body = await waitFor(() =>
+      document.querySelector('.dnb-popover__body')
+    )
+    expect(body).not.toHaveAttribute('data-inline-content')
+
+    rerender(
+      popover(
+        <>
+          Text with <strong>bold</strong>.
+        </>
+      )
+    )
+    await waitFor(() =>
+      expect(body).toHaveAttribute('data-inline-content')
+    )
+
+    rerender(popover(<p>Paragraph</p>))
+    await waitFor(() =>
+      expect(body).not.toHaveAttribute('data-inline-content')
+    )
   })
 
   it('keeps element-only content as separate items in the body', async () => {
@@ -417,6 +468,7 @@ describe('Popover', () => {
       document.querySelector('.dnb-popover__body')
     )
 
+    expect(body).not.toHaveAttribute('data-inline-content')
     expect(
       Array.from(body.children).map((child) => child.tagName)
     ).toEqual(['P', 'P'])
