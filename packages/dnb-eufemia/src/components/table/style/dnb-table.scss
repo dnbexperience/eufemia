@@ -302,19 +302,37 @@
   /* stylelint-enable */
 
   // bottom border
+  // The cells of the last visible row draw it, so it shows in a sticky column as well.
+  // Safari does not position a tbody, so a line of its own would end up at the bottom of the first screen of the page.
   /* stylelint-disable-next-line no-descending-specificity */
   &:not(&--outline):not(&--no-border) > tbody {
-    position: relative;
-
-    @include table-mixins.tableBorder() {
-      border-bottom: var(--table-border);
+    // A closed accordion row is followed by its hidden content rows, and open content rows cover the line.
+    // The low specificity keeps the focus ring of the cells (table-cell.scss).
+    > :where(
+        tr:not([hidden], .dnb-table__tr__accordion-content):not(
+            :has(~ tr:not([hidden]))
+          )
+      )
+      > :where(td, th) {
+      @include table-mixins.tableBorder() {
+        border-bottom: var(--table-border);
+      }
     }
 
-    // The tableBorder mixin uses right: -0.0625rem to avoid gaps between
-    // adjacent cell borders, but for a full-width tbody border this offset
-    // causes horizontal overflow that triggers a scrollbar in ScrollView.
-    &::after {
-      right: 0;
+    // A cell that spans rows can reach the bottom from an earlier row
+    &:has(> tr > [rowspan]:not([rowspan='1'])) {
+      position: relative;
+
+      @include table-mixins.tableBorder() {
+        border-bottom: var(--table-border);
+      }
+
+      // The tableBorder mixin uses right: -0.0625rem to avoid gaps between
+      // adjacent cell borders, but for a full-width tbody border this offset
+      // causes horizontal overflow that triggers a scrollbar in ScrollView.
+      &::after {
+        right: 0;
+      }
     }
   }
 }
