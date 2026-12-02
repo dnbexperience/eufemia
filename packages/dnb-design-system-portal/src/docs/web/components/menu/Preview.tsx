@@ -1,4 +1,5 @@
 import { Menu } from '@dnb/eufemia/src'
+import { MenuRootProperties } from '@dnb/eufemia/src/components/menu/MenuDocs'
 import DemoPreview from '../../../../shared/parts/DemoPreview'
 
 export default function Preview() {
@@ -14,8 +15,9 @@ export default function Preview() {
       initialValues={{
         placement: 'bottom',
         arrowPosition: 'center',
-        alignOnTarget: true,
+        alignOnTarget: 'center',
       }}
+      properties={MenuRootProperties}
       controls={{
         placement: {
           options: {

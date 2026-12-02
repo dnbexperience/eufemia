@@ -10,6 +10,7 @@ import FormLabelPreview from '../../../docs/web/components/form-label/Preview'
 import FormStatusPreview from '../../../docs/web/components/form-status/Preview'
 import GlobalErrorPreview from '../../../docs/web/components/global-error/Preview'
 import ListFormatPreview from '../../../docs/web/components/list-format/Preview'
+import MenuPreview from '../../../docs/web/components/menu/Preview'
 import ModalPreview from '../../../docs/web/components/modal/Preview'
 import RadioPreview from '../../../docs/web/components/radio/Preview'
 import ScrollViewPreview from '../../../docs/web/components/scroll-view/Preview'
@@ -378,6 +379,21 @@ it('keeps ScrollView keyboard accessible with either gutter option', async () =>
   const code = await openCode(user)
   expect(code).toContain('interactive="auto"')
   expect(code).not.toContain('scrollbarGutter=')
+})
+
+it('generates a string alignment for the Menu preview', async () => {
+  const user = userEvent.setup()
+  render(<MenuPreview />)
+  const properties = within(document.querySelector('fieldset'))
+  await user.click(
+    properties.getByRole('button', { name: 'More properties' })
+  )
+  expect(
+    properties.getByRole('combobox', { name: 'Align on target' })
+      .textContent
+  ).toContain('Center')
+  await selectOption(user, properties, 'Align on target', 'Right')
+  expect(await openCode(user)).toContain('alignOnTarget="right"')
 })
 
 it('renders the Modal title and close button in its content', async () => {
