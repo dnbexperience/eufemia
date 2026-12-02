@@ -22,13 +22,7 @@ import type { TooltipAllProps } from './types'
 import { TooltipContext } from './TooltipContext'
 import getRefElement from '../../shared/internal/getRefElement'
 
-function Tooltip({
-  dismissOnTargetClick,
-  ...localProps
-}: TooltipAllProps & {
-  /** @internal */
-  dismissOnTargetClick?: boolean
-}) {
+function Tooltip(localProps: TooltipAllProps) {
   const context = useContext(Context)
   const props = resolveProps(localProps, context)
   const {
@@ -82,7 +76,6 @@ function Tooltip({
         target={target}
         attributes={attributes}
         {...props}
-        dismissOnTargetClick={dismissOnTargetClick}
       >
         {children}
       </TooltipWithEvents>

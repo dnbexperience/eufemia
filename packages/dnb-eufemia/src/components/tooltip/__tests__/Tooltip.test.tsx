@@ -12,6 +12,7 @@ import {
 import { fireEvent, render, waitFor } from '@testing-library/react'
 import OriginalTooltip from '../Tooltip'
 import Anchor from '../../anchor/Anchor'
+import Button from '../../button/Button'
 import NumberFormat from '../../number-format/NumberFormat'
 import Popover, * as PopoverModule from '../../popover/Popover'
 import type { TooltipAllProps } from '../types'
@@ -94,6 +95,43 @@ describe('Tooltip', () => {
       expect(getMainElem()).toHaveTextContent('Copied')
     })
   })
+
+  it.each([
+    ['Anchor', Anchor],
+    ['Button', Button],
+  ] as const)(
+    'dismisses a custom tooltip on a new-tab %s',
+    async (_, Link) => {
+      render(
+        <Link
+          href="/destination"
+          target="_blank"
+          tooltip={
+            <OriginalTooltip noAnimation>Custom tooltip</OriginalTooltip>
+          }
+        >
+          Visit destination
+        </Link>
+      )
+
+      const link = document.querySelector('a')
+      const customTooltip = () =>
+        Array.from(document.querySelectorAll('[role="tooltip"]')).find(
+          (tooltip) => tooltip.textContent === 'Custom tooltip'
+        )
+
+      fireEvent.focus(link)
+      await waitFor(() => expect(customTooltip()).toBeVisible())
+      const describedBy = link.getAttribute('aria-describedby')
+      expect(describedBy).toBeTruthy()
+
+      fireEvent.click(link)
+      fireEvent.blur(link)
+      fireEvent.focus(link)
+      expect(customTooltip()).toBeUndefined()
+      expect(link).toHaveAttribute('aria-describedby', describedBy)
+    }
+  )
 
   it('keeps the Popover max width', async () => {
     render(<Tooltip open>Tooltip content</Tooltip>)

@@ -25,6 +25,7 @@ import { combineDescribedBy, warn } from '../../shared/component-helper'
 import { isTouch } from './TooltipHelpers'
 import Popover from '../popover/Popover'
 import getRefElement from '../../shared/internal/getRefElement'
+import { opensNewTab } from '../../shared/helpers/opensNewTab'
 import useCanUseDOM from '../../shared/helpers/useCanUseDOM'
 import type { TooltipProps } from './types'
 import { TooltipContext } from './TooltipContext'
@@ -34,12 +35,10 @@ type TooltipWithEventsProps = {
   target: TooltipProps['targetElement']
   attributes?: HTMLAttributes<HTMLElement>
   targetRefreshKey?: TooltipProps['targetRefreshKey']
-  dismissOnTargetClick?: boolean
 }
 
 function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
-  const { children, attributes, dismissOnTargetClick, ...restProps } =
-    props
+  const { children, attributes, ...restProps } = props
   const {
     open,
     target,
@@ -219,10 +218,24 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
     setIsOpen(false)
   }, [])
 
-  const onTargetClick = useCallback(() => {
-    dismissedByTargetClick.current = true
-    dismiss()
-  }, [dismiss])
+  const onLinkClick = useCallback(
+    (event: Event) => {
+      const link = event.currentTarget as HTMLAnchorElement
+
+      if (
+        !event.defaultPrevented &&
+        link.hasAttribute('href') &&
+        opensNewTab(link.target, link.href) &&
+        !link.hasAttribute('download') &&
+        !link.hasAttribute('disabled') &&
+        link.getAttribute('aria-disabled') !== 'true'
+      ) {
+        dismissedByTargetClick.current = true
+        dismiss()
+      }
+    },
+    [dismiss]
+  )
 
   const addEvents = useCallback(
     (element: HTMLElement) => {
@@ -233,8 +246,8 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
         element.addEventListener('mouseleave', onMouseLeave)
         element.addEventListener('touchstart', onMouseEnter)
         element.addEventListener('touchend', onMouseLeave)
-        if (dismissOnTargetClick) {
-          element.addEventListener('click', onTargetClick)
+        if (element instanceof HTMLAnchorElement) {
+          element.addEventListener('click', onLinkClick)
         }
         document.addEventListener(MODAL_OPEN_EVENT, dismiss)
       } catch (e) {
@@ -244,14 +257,7 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
         )
       }
     },
-    [
-      onFocus,
-      onMouseLeave,
-      onMouseEnter,
-      dismissOnTargetClick,
-      onTargetClick,
-      dismiss,
-    ]
+    [onFocus, onMouseLeave, onMouseEnter, onLinkClick, dismiss]
   )
 
   const removeEvents = useCallback(
@@ -266,8 +272,8 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
         element.removeEventListener('mouseleave', onMouseLeave)
         element.removeEventListener('touchstart', onMouseEnter)
         element.removeEventListener('touchend', onMouseLeave)
-        if (dismissOnTargetClick) {
-          element.removeEventListener('click', onTargetClick)
+        if (element instanceof HTMLAnchorElement) {
+          element.removeEventListener('click', onLinkClick)
           element.removeEventListener('mousemove', onMouseEnter)
         }
         document.removeEventListener(MODAL_OPEN_EVENT, dismiss)
@@ -278,14 +284,7 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
         )
       }
     },
-    [
-      onFocus,
-      onMouseEnter,
-      onMouseLeave,
-      dismissOnTargetClick,
-      onTargetClick,
-      dismiss,
-    ]
+    [onFocus, onMouseEnter, onMouseLeave, onLinkClick, dismiss]
   )
 
   const overlayOpen = Boolean(isOpen || isOverlayHovered)
