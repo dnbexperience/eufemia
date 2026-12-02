@@ -15,6 +15,7 @@ export default function Preview() {
         skeleton: false,
       }}
       properties={GlobalErrorProperties}
+      omitEmpty={['title', 'text']}
       controls={{
         statusCode: { options: { '404': '404', '500': '500' } },
       }}

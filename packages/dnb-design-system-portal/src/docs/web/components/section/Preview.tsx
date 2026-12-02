@@ -8,13 +8,25 @@ export default function Preview() {
       component="Section"
       components={{ Section, P }}
       initialValues={{
-        variant: 'info',
+        variant: 'information',
         outline: false,
         dropShadow: false,
         roundedCorner: true,
         breakout: false,
       }}
       properties={SectionProperties}
+      controls={{
+        variant: {
+          options: {
+            error: 'Error',
+            information: 'Information',
+            warning: 'Warning',
+            success: 'Success',
+            divider: 'Divider',
+            transparent: 'Transparent',
+          },
+        },
+      }}
     >
       <Section>
         <P>A section groups related content.</P>

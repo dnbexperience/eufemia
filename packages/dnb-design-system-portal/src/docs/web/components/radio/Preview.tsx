@@ -9,7 +9,7 @@ export default function Preview() {
       components={{ 'Radio.Group': Radio.Group, Radio }}
       initialValues={{
         label: 'Choose an account',
-        layoutDirection: 'horizontal',
+        layoutDirection: 'row',
         size: 'default',
         readOnly: false,
         skeleton: false,

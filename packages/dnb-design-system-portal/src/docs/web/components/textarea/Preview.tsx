@@ -13,7 +13,7 @@ export default function Preview() {
         autoResize: true,
         characterCounter: 100,
         stretch: false,
-        size: 'default',
+        size: 'small',
         disabled: false,
       }}
       properties={TextareaProperties}

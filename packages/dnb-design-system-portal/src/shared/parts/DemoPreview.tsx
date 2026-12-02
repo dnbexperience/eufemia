@@ -13,6 +13,7 @@ type DemoPreviewProps<Values> = {
   initialValues: Values
   properties?: PropertiesTableProps
   controls?: Partial<Record<keyof Values, Control<Values>>>
+  omitEmpty?: Array<keyof Values>
   sourceImports?: string[]
   demosId?: string
   children: Element
@@ -26,6 +27,7 @@ export default function DemoPreview<
   initialValues,
   properties,
   controls,
+  omitEmpty,
   sourceImports = [
     'import { ' +
       [
@@ -42,7 +44,13 @@ export default function DemoPreview<
 
   function withValues(element: Element, values: Values): Element {
     if (element.type === target) {
-      return cloneElement(element, values)
+      const props: Record<string, unknown> = { ...values }
+      for (const name of omitEmpty ?? []) {
+        if (values[name] === '') {
+          props[String(name)] = undefined
+        }
+      }
+      return cloneElement(element, props)
     }
 
     if (!element.props.children) {

@@ -7,7 +7,7 @@ export default function Preview() {
     <DemoPreview
       component="CountryFlag"
       components={{ CountryFlag }}
-      initialValues={{ iso: 'NO', size: 'default', shape: 'rectangle' }}
+      initialValues={{ iso: 'NO', size: 'auto', shape: 'round' }}
       properties={CountryFlagProperties}
       controls={{
         iso: {

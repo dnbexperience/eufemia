@@ -9,7 +9,7 @@ export default function Preview() {
       components={{ Accordion, P }}
       initialValues={{
         title: 'What is an accordion?',
-        variant: 'primary',
+        variant: 'outlined',
         expanded: true,
         disabled: false,
       }}

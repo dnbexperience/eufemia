@@ -10,7 +10,7 @@ export default function Preview() {
       initialValues={{
         text: 'Account name',
         vertical: false,
-        size: 'default',
+        size: 'basis',
         disabled: false,
         skeleton: false,
       }}

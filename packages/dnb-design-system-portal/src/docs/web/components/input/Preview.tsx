@@ -19,6 +19,14 @@ export default function Preview() {
       }}
       properties={InputProperties}
       controls={{
+        size: {
+          options: {
+            small: 'Small',
+            default: 'Default',
+            medium: 'Medium',
+            large: 'Large',
+          },
+        },
         icon: {
           options: {
             '': 'None',

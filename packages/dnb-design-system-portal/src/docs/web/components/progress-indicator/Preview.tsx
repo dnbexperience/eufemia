@@ -17,6 +17,15 @@ export default function Preview() {
       }}
       properties={ProgressIndicatorProperties}
       controls={{
+        size: {
+          options: {
+            default: 'Default',
+            small: 'Small',
+            medium: 'Medium',
+            large: 'Large',
+            huge: 'Huge',
+          },
+        },
         progress: {
           options: {
             '0': '0%',

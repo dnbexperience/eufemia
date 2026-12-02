@@ -1,4 +1,4 @@
-import { ScrollView } from '@dnb/eufemia/src/fragments'
+import { ScrollView } from '@dnb/eufemia/src'
 import { ScrollViewProperties } from '@dnb/eufemia/src/components/scroll-view/ScrollViewDocs'
 import DemoPreview from '../../../../shared/parts/DemoPreview'
 
@@ -8,24 +8,18 @@ export default function Preview() {
       component="ScrollView"
       components={{ ScrollView }}
       initialValues={{
-        interactive: 'auto',
         scrollbarGutter: 'stable',
         'aria-label': 'Scrollable example',
       }}
       properties={ScrollViewProperties}
+      omitEmpty={['scrollbarGutter']}
       controls={{
-        interactive: {
-          options: { auto: 'Automatic', true: 'Always', false: 'Never' },
-        },
         scrollbarGutter: {
-          options: { auto: 'Automatic', stable: 'Stable' },
+          options: { '': 'Automatic', stable: 'Stable' },
         },
       }}
-      sourceImports={[
-        "import { ScrollView } from '@dnb/eufemia/fragments'",
-      ]}
     >
-      <ScrollView style={{ maxHeight: '7rem' }}>
+      <ScrollView interactive="auto" style={{ maxHeight: '7rem' }}>
         <div style={{ minHeight: '14rem' }}>
           Scroll to see the rest of this content.
         </div>

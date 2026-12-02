@@ -12,13 +12,11 @@ export default function Preview() {
         placement: 'top',
         size: 'default',
         open: true,
-        arrow: true,
+        arrow: 'center',
       }}
       properties={TooltipProperties}
     >
-      <Button text="More info">
-        <Tooltip />
-      </Button>
+      <Tooltip targetElement={<Button text="More info" />} />
     </DemoPreview>
   )
 }

@@ -10,7 +10,7 @@ export default function Preview() {
       initialValues={{
         text: 'Enter an account name',
         state: 'error',
-        variant: 'flat',
+        variant: 'plain',
         stretch: false,
         show: true,
       }}

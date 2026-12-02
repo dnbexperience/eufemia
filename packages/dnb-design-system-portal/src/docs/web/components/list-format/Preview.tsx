@@ -7,12 +7,17 @@ export default function Preview() {
     <DemoPreview
       component="ListFormat"
       components={{ ListFormat }}
-      initialValues={{
-        variant: 'long',
-        format: 'text',
-        listType: 'conjunction',
-      }}
+      initialValues={{ variant: 'text' }}
       properties={ListFormatProperties}
+      controls={{
+        variant: {
+          options: {
+            text: 'Text',
+            ul: 'Bulleted list',
+            ol: 'Numbered list',
+          },
+        },
+      }}
     >
       <ListFormat value={['Oslo', 'Bergen', 'Trondheim']} />
     </DemoPreview>

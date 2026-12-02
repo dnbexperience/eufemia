@@ -10,7 +10,6 @@ export default function Preview() {
       initialValues={{
         title: 'Card title',
         filled: true,
-        outline: false,
         dropShadow: false,
         stack: false,
       }}
