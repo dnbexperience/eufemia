@@ -91,7 +91,7 @@ test('fits on a 320px wide screen without horizontal scrolling', async ({
 test('keeps a labeled close button within reach beside a sized child', async ({
   page,
 }) => {
-  await page.goto('/web/components/popover/demos/', {
+  await page.goto('/web/components/popover/', {
     waitUntil: 'domcontentloaded',
   })
   await expect(page.locator('html')).toHaveAttribute(
