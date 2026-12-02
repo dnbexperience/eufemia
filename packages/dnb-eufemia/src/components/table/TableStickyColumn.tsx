@@ -35,6 +35,7 @@ export const useStickyColumn = (
     // Browsers scroll only fully hidden elements into view, so the sticky column may still cover a part of them.
     // The scroll padding includes a gap for the focus ring.
     let frame: number
+    let scrollEnd: AbortController
     const onFocusIn = ({ target }: FocusEvent) => {
       const element = target as HTMLElement
       const cell = element.closest?.('td, th')
@@ -52,9 +53,7 @@ export const useStickyColumn = (
         return // stop here
       }
 
-      // WebKit would stop the scrolling when it scrolls the focused element into view itself
-      window.cancelAnimationFrame(frame)
-      frame = window.requestAnimationFrame(() => {
+      const scrollIntoView = () => {
         const style = window.getComputedStyle(scrollElem)
         const padding =
           parseFloat(
@@ -72,7 +71,32 @@ export const useStickyColumn = (
         if (offset && isPartlyVisible) {
           scrollElem.scrollBy({ left: offset })
         }
-      })
+      }
+
+      // WebKit would stop the scrolling when it scrolls the focused element into view itself
+      window.cancelAnimationFrame(frame)
+      frame = window.requestAnimationFrame(scrollIntoView)
+
+      // Browsers center elements that are wider than the room next to the sticky column, so check again once they have scrolled
+      const controller = new AbortController()
+      const { scrollLeft } = scrollElem
+      scrollEnd?.abort()
+      scrollEnd = controller
+      scrollElem.addEventListener(
+        'scrollend',
+        () => {
+          // WebKit may still report an earlier scroll
+          if (scrollElem.scrollLeft !== scrollLeft) {
+            controller.abort()
+
+            if (document.activeElement === element) {
+              scrollIntoView()
+            }
+          }
+        },
+        { signal: controller.signal }
+      )
+      window.setTimeout(() => controller.abort(), 1000)
     }
 
     const onResize = () => {
@@ -138,6 +162,7 @@ export const useStickyColumn = (
 
     return () => {
       window.cancelAnimationFrame(frame)
+      scrollEnd?.abort()
       observer?.disconnect()
       window.removeEventListener('resize', onResize)
       scrollElem.removeEventListener('scroll', onScroll)

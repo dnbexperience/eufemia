@@ -202,6 +202,110 @@ test.describe('Table sticky column', () => {
     })
   })
 
+  // Browsers center elements that are wider than the room next to the sticky column when they scroll them into view
+  test('keeps wide focused elements clear of the sticky column', async ({
+    page,
+    browserName,
+  }) => {
+    const row = page.locator('.dnb-table tbody tr').nth(2)
+    const wideButton = row.getByRole('button', { name: 'Wide' })
+    const addButtons = (side: 'first' | 'last') =>
+      row.evaluate((tr: HTMLTableRowElement, side) => {
+        const scrollView = tr.closest('.dnb-table__scroll-view')
+        const sticky =
+          side === 'first' ? tr.cells[0] : tr.cells[tr.cells.length - 1]
+        const addButton = (index: number, text: string) => {
+          const button = document.createElement('button')
+          button.type = 'button'
+          button.textContent = text
+          tr.cells[index].replaceChildren(button)
+          return button
+        }
+
+        Array.from(tr.querySelectorAll('button')).forEach((button) => {
+          button.remove()
+        })
+        addButton(side === 'first' ? 1 : 9, 'Narrow')
+        addButton(side === 'first' ? 8 : 2, 'Wide').style.width = `${
+          scrollView.clientWidth - sticky.offsetWidth + 64
+        }px`
+
+        // Fully hides the wide button on the other side
+        scrollView.scrollTo({
+          left: side === 'first' ? 0 : scrollView.scrollWidth,
+          behavior: 'instant',
+        })
+      }, side)
+    // Measures once the button is scrolled into view and the scrolling has stopped
+    const hiddenWidth = (side: 'first' | 'last') =>
+      row.evaluate(
+        (tr: HTMLTableRowElement, side) =>
+          new Promise<number>((resolve) => {
+            const scrollView = tr.closest('.dnb-table__scroll-view')
+            const button = Array.from(tr.querySelectorAll('button')).find(
+              (button) => button.textContent === 'Wide'
+            )
+            let scrollLeft: number
+            let stillFrames = 0
+            const measure = () => {
+              const view = scrollView.getBoundingClientRect()
+              const sticky = (
+                side === 'first'
+                  ? tr.cells[0]
+                  : tr.cells[tr.cells.length - 1]
+              ).getBoundingClientRect()
+              const rect = button.getBoundingClientRect()
+              const isInView =
+                rect.left < view.right && rect.right > view.left
+
+              stillFrames =
+                scrollView.scrollLeft === scrollLeft ? stillFrames + 1 : 0
+              scrollLeft = scrollView.scrollLeft
+
+              if (isInView && stillFrames > 20) {
+                resolve(
+                  side === 'first'
+                    ? sticky.right - rect.left
+                    : rect.right - sticky.left
+                )
+              } else {
+                window.requestAnimationFrame(measure)
+              }
+            }
+            measure()
+          }),
+        side
+      )
+
+    await test.step('with the first column, when tabbing forwards', async () => {
+      await addButtons('first')
+      await row.getByRole('button', { name: 'Narrow' }).focus()
+      await page.keyboard.press(
+        browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+      )
+
+      await expect(wideButton).toBeFocused()
+      expect(await hiddenWidth('first')).toBeLessThanOrEqual(0)
+    })
+
+    await test.step('with the last column, when tabbing backwards', async () => {
+      await page
+        .getByRole('button', { name: 'Sticky column: first' })
+        .click()
+      await expect(page.locator('table')).toHaveClass(
+        /dnb-table--sticky-column-last/
+      )
+      await addButtons('last')
+      await row.getByRole('button', { name: 'Narrow' }).focus()
+      await page.keyboard.press(
+        browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab'
+      )
+
+      await expect(wideButton).toBeFocused()
+      expect(await hiddenWidth('last')).toBeLessThanOrEqual(0)
+    })
+  })
+
   // Forced colors remove box shadows, which draw the divider
   test('keeps the divider in forced colors', async ({ page }) => {
     const scrollView = page.locator('.dnb-table__scroll-view')
