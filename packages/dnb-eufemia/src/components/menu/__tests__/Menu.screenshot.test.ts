@@ -17,6 +17,12 @@ describe.each(['ui', 'sbanken', 'coconut'])(`Menu for %s`, (themeName) => {
         'padding-bottom': '16.5rem',
         width: '12rem',
       },
+      // Leave room below the trigger, so the menu opens below it
+      executeBeforeSimulate: () => {
+        document
+          .querySelector('[data-visual-test="menu-accordion"]')
+          .scrollIntoView({ block: 'start', behavior: 'instant' })
+      },
       simulate: 'click',
       simulateSelector: '[data-visual-test="menu-accordion"] .dnb-button',
       simulateAfter: { keypress: 'Escape' },
