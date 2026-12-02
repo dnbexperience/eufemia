@@ -903,6 +903,10 @@ caption:first-child + tbody) :is(tr, .dnb-table__tr):first-of-type > .dnb-table_
   top: var(--table-top, 0);
 }
 
+:where(.dnb-table--sticky > tbody) * {
+  scroll-margin-top: calc(var(--table-sticky-header-covered-height, 0px) + 0.5rem);
+}
+
 @supports (animation-timeline: scroll(root block)) and (animation-range: 0 1px) {
   @media screen {
     .dnb-table tr[data-sticky][data-page-scroll] {

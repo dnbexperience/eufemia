@@ -199,6 +199,81 @@ test.describe('Table sticky header with minified CSS', () => {
     await expect(header).not.toHaveAttribute('style', /--table-/)
   })
 
+  // Browsers scroll focused elements only to the edge of the scroll container, underneath the sticky header
+  test('keeps elements that get keyboard focus clear of the sticky header', async ({
+    page,
+    browserName,
+  }) => {
+    const header = page.locator('thead tr')
+    const rows = page.locator('tbody tr')
+    const addButtons = () =>
+      rows.evaluateAll((trs: Array<HTMLTableRowElement>) => {
+        trs.slice(0, 40).forEach((tr, index) => {
+          const button = document.createElement('button')
+          button.type = 'button'
+          button.textContent = `Row ${index}`
+          tr.cells[1].replaceChildren(button)
+        })
+      })
+    // Moves focus up from the first button below the header to the one underneath it
+    const focusButtonUnderneathHeader = async () => {
+      const index = await rows.evaluateAll((trs: Array<HTMLElement>) => {
+        const bottom = document
+          .querySelector('thead tr')
+          .getBoundingClientRect().bottom
+        return trs.findIndex(
+          (tr) =>
+            tr.querySelector('button').getBoundingClientRect().top > bottom
+        )
+      })
+      await rows.nth(index).getByRole('button').focus()
+      await page.keyboard.press(
+        browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab'
+      )
+      await expect(rows.nth(index - 1).getByRole('button')).toBeFocused()
+    }
+    // How much of the focused element the sticky header covers
+    const coveredHeight = () =>
+      page.evaluate(() => {
+        const header = document.querySelector('thead tr')
+        return (
+          header.getBoundingClientRect().bottom -
+          document.activeElement.getBoundingClientRect().top
+        )
+      })
+
+    await test.step('when the header follows page scrolling', async () => {
+      await addButtons()
+      await page.evaluate(() =>
+        window.scrollTo({ top: 1000, behavior: 'instant' })
+      )
+      await expect(header).toHaveAttribute('data-is-sticky')
+
+      await focusButtonUnderneathHeader()
+      await expect.poll(coveredHeight).toBeLessThanOrEqual(0)
+    })
+
+    await test.step('when the header follows a scroll view with a scrollbar', async () => {
+      await page.evaluate(() =>
+        window.scrollTo({ top: 0, behavior: 'instant' })
+      )
+      await page
+        .getByRole('button', { name: 'Toggle internal scroll' })
+        .click()
+      await page.setViewportSize({ width: 601, height: 720 })
+      await expect(header).not.toHaveAttribute('data-page-scroll')
+      await page
+        .locator('.dnb-table__scroll-view')
+        .evaluate((element) =>
+          element.scrollTo({ top: 600, behavior: 'instant' })
+        )
+      await expect(header).toHaveAttribute('data-is-sticky')
+
+      await focusButtonUnderneathHeader()
+      await expect.poll(coveredHeight).toBeLessThanOrEqual(0)
+    })
+  })
+
   // The outline of the header row must not add a column in the fixed table layout
   test('keeps the columns across the whole width of a fixed table with an outline', async ({
     page,
