@@ -33,6 +33,7 @@ export const useStickyHeader = ({
       let totalOffset = 0
       let hasScrollbar = null
       let scrollViewElem = null
+      let contentFitsElem: HTMLElement = null
       let scrollTargetElem: HTMLElement | Document = null
       let timeout: NodeJS.Timeout = null
       let resizeObserver: ResizeObserver = null
@@ -111,9 +112,17 @@ export const useStickyHeader = ({
             ) as HTMLElement
 
             if (scrollElem) {
-              hasScrollbar =
-                scrollElem.scrollHeight - 1 > scrollElem.offsetHeight &&
-                !contentFits(scrollElem)
+              const overflows =
+                scrollElem.scrollHeight - 1 > scrollElem.offsetHeight
+              const fits = overflows && contentFits(scrollElem)
+              hasScrollbar = overflows && !fits
+
+              // Firefox would still scroll the overflow, e.g. with the mouse wheel, and move the table away from the header
+              scrollElem.toggleAttribute('data-table-content-fits', fits)
+              if (fits) {
+                scrollElem.scrollTop = 0
+                contentFitsElem = scrollElem
+              }
 
               // without a scrollbar the page scrolls, not the scroll view
               scrollViewElem = hasScrollbar ? scrollElem : null
@@ -231,6 +240,7 @@ export const useStickyHeader = ({
         return () => {
           clearTimeout(timeout)
           resizeObserver?.disconnect()
+          contentFitsElem?.removeAttribute('data-table-content-fits')
           scrollTargetElem?.removeEventListener('scroll', onScroll)
           window.removeEventListener('resize', onResize)
         }

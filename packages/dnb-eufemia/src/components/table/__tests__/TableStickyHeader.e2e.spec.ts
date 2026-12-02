@@ -228,6 +228,17 @@ test.describe('Table sticky header with minified CSS', () => {
     )
     await expect(header).toHaveAttribute('data-page-scroll')
 
+    // The mouse wheel scrolls the page, not the overflow
+    await page.locator('tbody tr').nth(2).hover()
+    await page.mouse.wheel(0, 200)
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY))
+      .toBeGreaterThan(0)
+    await expect(page.locator('.dnb-table__scroll-view')).toHaveJSProperty(
+      'scrollTop',
+      0
+    )
+
     await page.evaluate(() => window.scrollTo(0, 700))
     await expect
       .poll(() =>

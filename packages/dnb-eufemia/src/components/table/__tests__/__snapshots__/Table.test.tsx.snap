@@ -1001,6 +1001,10 @@ caption:first-child + tbody) :is(tr, .dnb-table__tr):first-of-type > .dnb-table_
     transform: translate3d(0, var(--table-scroll-distance), 0);
   }
 }
+.dnb-scroll-view[data-table-content-fits] {
+  overflow-y: hidden;
+}
+
 /*
 * Table component
 *
