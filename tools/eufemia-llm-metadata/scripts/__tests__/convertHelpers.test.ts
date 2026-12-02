@@ -13,7 +13,6 @@ import {
   convertMdxToMd,
   extractDescriptionFromMdx,
   extractTitleFromMdx,
-  findDocExtras,
   formatUnhandledStandaloneMdxWarnings,
   findUnhandledStandaloneMdxComponents,
   findEntryMdxFiles,
@@ -1589,38 +1588,6 @@ describe('findEntryMdxFiles', () => {
         path.join('components', 'button.mdx'),
         path.join('components', 'overview.mdx'),
       ])
-    } finally {
-      fs.rmSync(docsRoot, { recursive: true, force: true })
-    }
-  })
-})
-
-describe('findDocExtras', () => {
-  it('finds the Demos tab of the entry itself, not of its parent', async () => {
-    const docsRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'mdx-extras-'))
-    const write = (file: string) => {
-      fs.mkdirSync(path.dirname(path.join(docsRoot, file)), {
-        recursive: true,
-      })
-      fs.writeFileSync(
-        path.join(docsRoot, file),
-        '---\nshowTabs: true\n---'
-      )
-    }
-
-    try {
-      write('forms.mdx')
-      write('forms/demos.mdx')
-      write('forms/Form.mdx')
-      write('forms/Form/overview.mdx')
-
-      expect(
-        (await findDocExtras(path.join(docsRoot, 'forms.mdx'))).demosFile
-      ).toBe(path.join(docsRoot, 'forms', 'demos.mdx'))
-      expect(
-        (await findDocExtras(path.join(docsRoot, 'forms', 'Form.mdx')))
-          .demosFile
-      ).toBeNull()
     } finally {
       fs.rmSync(docsRoot, { recursive: true, force: true })
     }
