@@ -253,6 +253,47 @@ test.describe('Table sticky header with minified CSS', () => {
       await expect.poll(coveredHeight).toBeLessThanOrEqual(0)
     })
 
+    // A focused row starts right at the bottom of the header, like a row in an accordion table
+    await test.step('without scrolling when the header is not stuck', async () => {
+      await rows.first().evaluate((tr: HTMLTableRowElement) => {
+        tr.tabIndex = 0
+
+        // Any scrolling finishes right away
+        document.documentElement.style.scrollBehavior = 'auto'
+        // Leaves room to scroll up, while the table stays below the page header
+        window.scrollTo({
+          top:
+            window.scrollY +
+            tr.closest('table').getBoundingClientRect().top -
+            120,
+          behavior: 'instant',
+        })
+      })
+      await expect(header).not.toHaveAttribute('data-is-sticky')
+      const scrollY = await page.evaluate(() => window.scrollY)
+
+      await rows.first().getByRole('button').focus()
+      await page.keyboard.press(
+        browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab'
+      )
+      await expect(rows.first()).toBeFocused()
+
+      // The correction runs in the next frame
+      const scrollYAfterFrames = await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() => resolve(window.scrollY))
+            )
+          )
+      )
+      expect(scrollYAfterFrames).toBe(scrollY)
+      await rows.first().evaluate((tr: HTMLTableRowElement) => {
+        tr.removeAttribute('tabindex')
+        document.documentElement.style.removeProperty('scroll-behavior')
+      })
+    })
+
     await test.step('when the header follows a scroll view with a scrollbar', async () => {
       await page.evaluate(() =>
         window.scrollTo({ top: 0, behavior: 'instant' })
