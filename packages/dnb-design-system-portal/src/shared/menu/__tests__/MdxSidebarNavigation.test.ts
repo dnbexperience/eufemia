@@ -110,7 +110,7 @@ describe('MDX-defined Portal navigation', () => {
         'Radio button',
         'Search',
         'Switch',
-        'Text area',
+        'Text area (Textarea)',
         'Upload',
       ])
     )
@@ -261,12 +261,12 @@ describe('MDX-defined Portal navigation', () => {
     )
     expect(elements.subheadings.map(({ title }) => title)).toEqual([
       'HTML elements',
-      'Block quote',
+      'Block quote (Blockquote)',
       'Code',
       'Headings',
       'Horizontal rule',
       'Image',
-      'Introductory paragraph',
+      'Introductory paragraph (Ingress)',
       'Lead paragraph',
       'Lists',
       'Paragraph',
@@ -274,8 +274,8 @@ describe('MDX-defined Portal navigation', () => {
     ])
     for (const item of elements.subheadings.slice(1)) {
       const page = pages.find(({ fields }) => fields.slug === item.path)
-      expect(page.frontmatter.contentTitle || page.frontmatter.title).toBe(
-        item.title
+      expect(item.title.replace(/ \((Blockquote|Ingress)\)$/, '')).toBe(
+        page.frontmatter.contentTitle || page.frontmatter.title
       )
     }
     const horizontalRule = pages.find(
@@ -287,6 +287,22 @@ describe('MDX-defined Portal navigation', () => {
       horizontalrule:
         '/web/layout-and-typography/elements/horizontal-rule/#horizontal-rule',
     })
+  })
+
+  it('includes the code name when a sidebar label uses different words', () => {
+    const items = flatten(tree().sections[0].items)
+    for (const [path, name] of [
+      ['web/components/textarea', 'Textarea'],
+      ['web/forms/Iterate', 'Iterate'],
+      ['web/forms/Iterate/ItemNo', 'ItemNo'],
+      ['web/forms/Wizard', 'Wizard'],
+      ['web/layout-and-typography/elements/blockquote', 'Blockquote'],
+      ['web/layout-and-typography/elements/ingress', 'Ingress'],
+    ]) {
+      expect(items.find((item) => item.path === path)?.title).toContain(
+        `(${name})`
+      )
+    }
   })
 
   it('preserves old component heading fragments through legacy routes', () => {
