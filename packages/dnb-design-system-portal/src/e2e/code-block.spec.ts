@@ -12,8 +12,11 @@ test.describe('CodeBlock', () => {
   test('should tab to next element except when code change is made', async ({
     page,
   }) => {
-    const textareaList = page.locator('textarea')
-    const preList = page.locator('pre')
+    // The demos come after the examples of the overview
+    const textareaList = page.locator(
+      'xpath=//*[@id="demos"]/following::textarea'
+    )
+    const preList = page.locator('xpath=//*[@id="demos"]/following::pre')
 
     // Set our starting point
     textareaList.nth(0).focus()
