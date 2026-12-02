@@ -110,7 +110,7 @@ describe('Pagination bar', () => {
 
     expect(
       onChange.mock.calls.map(([{ pageNumber }]) => pageNumber)
-    ).toEqual([5])
+    ).toEqual([5, 2])
     expect(
       renderPage.mock.calls.map(([{ pageNumber }]) => pageNumber)
     ).toEqual([1, 5, 2])
@@ -201,6 +201,72 @@ describe('Pagination bar', () => {
       ).toHaveTextContent('Page 4')
     }
   )
+
+  it('requests the content of a page that the bar selects after the page count changes', () => {
+    const requests: Record<number, () => void> = {}
+    const onChange = vi.fn(({ pageNumber, setContent }) => {
+      requests[pageNumber] = () =>
+        setContent(pageNumber, <p>Page {pageNumber}</p>)
+    })
+    const pagination = (pageCount: number) => (
+      <Pagination pageCount={pageCount} onChange={onChange} />
+    )
+    const { getByRole, rerender } = render(pagination(5))
+    const content = () =>
+      document.querySelector('.dnb-pagination__content')
+
+    fireEvent.click(
+      getByRole('button', { name: nb.buttonTitle.replace('%s', '3') })
+    )
+    rerender(pagination(2))
+    act(requests[3])
+
+    expect(
+      onChange.mock.calls.map(([{ pageNumber }]) => pageNumber)
+    ).toEqual([3, 2])
+    expect(document.body).not.toHaveTextContent('Page 3')
+
+    act(requests[2])
+
+    expect(content()).toHaveTextContent('Page 2')
+    expect(
+      document.querySelector('[aria-current="page"]')
+    ).toHaveTextContent('2')
+
+    rerender(pagination(5))
+
+    expect(
+      onChange.mock.calls.map(([{ pageNumber }]) => pageNumber)
+    ).toEqual([3, 2, 3])
+
+    act(requests[3])
+
+    expect(content()).toHaveTextContent('Page 3')
+    expect(
+      document.querySelector('[aria-current="page"]')
+    ).toHaveTextContent('3')
+  })
+
+  it('does not call onChange when the currentPage prop changes', () => {
+    const onChange = vi.fn()
+    const pagination = (currentPage: number) => (
+      <Pagination
+        pageCount={5}
+        currentPage={currentPage}
+        onChange={onChange}
+      >
+        {({ pageNumber }) => <p>Page {pageNumber}</p>}
+      </Pagination>
+    )
+    const { rerender } = render(pagination(2))
+
+    rerender(pagination(4))
+
+    expect(
+      document.querySelector('.dnb-pagination__content')
+    ).toHaveTextContent('Page 4')
+    expect(onChange).not.toHaveBeenCalled()
+  })
 
   it('keeps the selection when a late page arrives through onChange', () => {
     const requests: Record<number, () => void> = {}
