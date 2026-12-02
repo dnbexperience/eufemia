@@ -66,9 +66,7 @@ it('keeps the button, code and property controls in sync through reset', async (
   const properties = within(propertiesGroup)
   const toolbar = within(document.querySelector('.dnb-live-toolbar'))
   expect(properties.queryByText('Properties')).toBeNull()
-  expect(
-    toolbar.queryByRole('button', { name: 'Reset', exact: true })
-  ).toBeNull()
+  expect(toolbar.queryByRole('button', { name: 'Reset' })).toBeNull()
   const codeToggle = toolbar.getByRole('button', { name: 'Code' })
   expect(codeToggle.getAttribute('aria-expanded')).toBe('false')
   await user.click(codeToggle)
@@ -83,10 +81,8 @@ it('keeps the button, code and property controls in sync through reset', async (
   fireEvent.change(properties.getByLabelText('Label'), {
     target: { value: label },
   })
-  const reset = toolbar.getByRole('button', { name: 'Reset', exact: true })
-  expect(
-    properties.queryByRole('button', { name: 'Reset', exact: true })
-  ).toBeNull()
+  const reset = toolbar.getByRole('button', { name: 'Reset' })
+  expect(properties.queryByRole('button', { name: 'Reset' })).toBeNull()
   await selectOption(user, properties, 'Variant', 'Secondary')
   expect(
     properties.queryByRole('checkbox', { name: 'Disabled' })
@@ -124,9 +120,7 @@ it('keeps the button, code and property controls in sync through reset', async (
   expect(code.querySelector('pre').textContent).toBe(
     '<Button text="Button label" />'
   )
-  expect(
-    toolbar.queryByRole('button', { name: 'Reset', exact: true })
-  ).toBeNull()
+  expect(toolbar.queryByRole('button', { name: 'Reset' })).toBeNull()
 })
 
 it('can remove an icon by reselecting None', async () => {
@@ -141,16 +135,12 @@ it('can remove an icon by reselecting None', async () => {
 
   await selectOption(user, properties, 'Icon', 'Bell')
   expect(canvas.querySelector('svg')).toBeTruthy()
-  expect(
-    toolbar.getByRole('button', { name: 'Reset', exact: true })
-  ).toBeTruthy()
+  expect(toolbar.getByRole('button', { name: 'Reset' })).toBeTruthy()
 
   await selectOption(user, properties, 'Icon', 'None')
   expect(icon.textContent).toContain('None')
   expect(canvas.querySelector('svg')).toBeNull()
-  expect(
-    toolbar.queryByRole('button', { name: 'Reset', exact: true })
-  ).toBeNull()
+  expect(toolbar.queryByRole('button', { name: 'Reset' })).toBeNull()
 })
 
 it('offers the Figma sizes for labeled and icon-only buttons', async () => {

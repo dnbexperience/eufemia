@@ -12,9 +12,10 @@ import { defaultTabsValue } from '../../src/shared/tags/defaultValues'
  *   heading named after its tab, such as `## Overview`. Overview ends with
  *   an optional `## Demos` section and has no other `##` sections, except
  *   for the `## Components` list of a landing page, which comes before the
- *   demos. There is no Demos tab of its own. In Overview, `### Import` is
- *   the first subsection, followed by `### Relevant links`. Headings of the
- *   MDX partials a tab renders count as part of the tab.
+ *   demos. There is no Demos tab of its own. In Overview, an optional
+ *   `### Component preview` comes before `### Import` and
+ *   `### Relevant links`. Headings of the MDX partials a tab renders count
+ *   as part of the tab.
  * - The Properties tab documents events in an `## Events` section, before
  *   `## Translations`. There is no Events tab of its own. The Translations
  *   section holds only the translations table.
@@ -492,9 +493,15 @@ describe('portal page sections', () => {
         }
       }
 
-      const subsections = headings.filter((heading) =>
+      const allSubsections = headings.filter((heading) =>
         /^### /.test(heading)
       )
+      const preview =
+        title === 'Overview'
+          ? allSubsections.indexOf('### Component preview')
+          : -1
+      const subsections =
+        preview === 0 ? allSubsections.slice(1) : allSubsections
       const imports = subsections.indexOf('### Import')
       const links = subsections.indexOf('### Relevant links')
 
@@ -502,6 +509,10 @@ describe('portal page sections', () => {
         offenders.push(`${tabFile}: ${headings[0] ?? 'no heading'}`)
       } else if (title === 'Overview' && unexpectedSections.length) {
         offenders.push(`${tabFile}: ${unexpectedSections[0]}`)
+      } else if (preview > 0) {
+        offenders.push(
+          `${tabFile}: ${allSubsections[0]} before ### Component preview`
+        )
       } else if (imports > 0) {
         offenders.push(`${tabFile}: ${subsections[0]} before ### Import`)
       } else if (imports === 0 && links !== -1 && links !== 1) {
@@ -520,7 +531,8 @@ describe('portal page sections', () => {
         `"## Accessibility", matching its tab. In Overview, use "###" for ` +
         `the sections below it, also in the MDX partials it renders, and end ` +
         `with an optional "## Components" list and "## Demos" section. Start ` +
-        `with "### Import" and "### Relevant links".`
+        `with "### Import" and "### Relevant links", preceded by ` +
+        `"### Component preview" when present.`
     ).toEqual([])
   })
 
