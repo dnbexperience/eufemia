@@ -38,12 +38,12 @@ test('live code editors show an outer focus outline with a transparent gap', asy
   await page.goto('/web/components/copy-on-click/')
   await waitForApp(page)
 
-  const editor = page.locator('.dnb-live-editor').first()
+  const demo = page.locator('#Default')
+  const editor = demo.locator('.dnb-live-editor')
   const code = editor.locator('pre[contenteditable]')
 
-  await page
+  await demo
     .getByRole('button', { name: 'Focus mode', exact: true })
-    .first()
     .press('Tab')
   await expect(code).toBeFocused()
   await expect(editor).toHaveCSS('outline-style', 'solid')

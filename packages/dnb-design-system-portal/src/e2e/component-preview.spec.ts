@@ -211,16 +211,19 @@ test('loads another page in the InfinityScroller preview', async ({
   await expect(preview.getByText('Page 2', { exact: true })).toBeVisible()
 })
 
-for (const [component, firstDemo] of [
-  ['button', 'Choose a variant'],
-  ['checkbox', 'Unchecked Checkbox (default state)'],
+for (const [component, overview, firstDemo] of [
+  ['button', '/web/components/button/', 'Choose a variant'],
+  [
+    'checkbox',
+    '/web/components/checkbox/',
+    'Unchecked Checkbox (default state)',
+  ],
 ]) {
   test(
     'jumps from the ' +
       component +
       ' preview to the demos on the same page',
     async ({ page }) => {
-      const overview = '/web/components/' + component + '/'
       await page.goto(overview + '#component-preview')
       await waitForApp(page)
 
