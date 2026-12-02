@@ -2924,7 +2924,7 @@ __metadata:
     stylelint-config-standard-scss: "npm:15.0.1"
     stylelint-scss: "npm:6.14.0"
     svgo: "npm:3.3.5"
-    tar: "npm:8.0.0"
+    tar: "npm:8.0.2"
     traverse: "npm:0.6.6"
     tsdown: "npm:0.23.4"
     typescript: "npm:6.0.3"
@@ -18378,10 +18378,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tar@npm:8.0.0":
-  version: 8.0.0
-  resolution: "tar@npm:8.0.0"
-  checksum: 10/0e661f5d61ff80c951248716a841551a1bfe330b09498642e495aeadf7410a09dda15776beb3b218040c3377bfff4e5b29c97ce38618c52610115cb9ef1438f4
+"tar@npm:8.0.2":
+  version: 8.0.2
+  resolution: "tar@npm:8.0.2"
+  checksum: 10/18b840fa41443597a2d0e372550336e95f1aef4cea7618ca8832b279361cfbe5b3048ddec32f8a7361ca18a8deedad8ddedf4f8c168f5062017ad8d6dc629f53
   languageName: node
   linkType: hard
 
