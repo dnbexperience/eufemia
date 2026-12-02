@@ -75,7 +75,7 @@ describe.each(['ui'])(`Popover without title for %s`, (themeName) => {
 describe.each(['ui'])(`Popover content for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/popover/demos/',
+    url: '/web/components/popover/',
   })
 
   it('have to match inline content rendered by a component', async () => {
