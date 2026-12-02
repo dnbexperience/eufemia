@@ -125,6 +125,16 @@ export const useStickyHeader = ({
 
           thHeight = thElem.offsetHeight
           tableHeight = tableElem.offsetHeight
+
+          // The space the stuck header covers, so browsers scroll elements that get focus below it
+          const coveredHeight =
+            thHeight +
+            (hasScrollbar && sticky !== 'css-position' ? 0 : offsetTopPx)
+          tableElem.style.setProperty(
+            '--table-sticky-header-covered-height',
+            `${coveredHeight}px`
+          )
+
           tableOffset = getOffsetTop(tableElem)
           totalOffset = tableOffset - offsetTopPx
           setScrollRange()
@@ -259,6 +269,8 @@ export const useStickyHeader = ({
 }
 
 const resetStickyHeader = (tableElem: HTMLTableElement) => {
+  tableElem?.style.removeProperty('--table-sticky-header-covered-height')
+
   const trElem = getTrElement(tableElem)
 
   if (!trElem) {

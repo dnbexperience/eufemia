@@ -22,6 +22,13 @@
     top: var(--table-top, 0); // is set by "stickyOffset" prop
   }
 
+  // Keep elements that get focus below the stuck header, without overriding your own scroll-margin
+  :where(&--sticky > tbody) * {
+    scroll-margin-top: calc(
+      var(--table-sticky-header-covered-height, 0px) + 0.5rem
+    );
+  }
+
   // Follow page scrolling without waiting for JavaScript scroll events.
   @supports (animation-timeline: scroll(root block)) and
     (animation-range: 0 1px) {
