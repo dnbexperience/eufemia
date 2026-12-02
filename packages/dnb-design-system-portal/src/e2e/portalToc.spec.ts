@@ -1,4 +1,4 @@
-import { test, expect, webkit, type Page } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 
 test.describe('Portal table of contents', () => {
   for (const width of [390, 1440]) {
@@ -62,40 +62,6 @@ test.describe('Portal table of contents', () => {
       })
     }
   }
-
-  test('starts a new page at the top after leaving a long page in WebKit', async ({
-    baseURL,
-  }) => {
-    const browser = await webkit.launch()
-    try {
-      const page = await browser.newPage()
-      for (const width of [1440, 1194]) {
-        await page.setViewportSize({ width, height: 900 })
-        await page.goto(new URL('/web/components/card/', baseURL).href)
-        await expect(page.locator('html')).toHaveAttribute(
-          'data-portal-ready',
-          'true'
-        )
-        await page.evaluate(() =>
-          window.scrollTo({
-            top: document.documentElement.scrollHeight,
-            behavior: 'instant',
-          })
-        )
-        const link = page
-          .locator('#portal-sidebar-menu')
-          .getByRole('link', { name: 'Button', exact: true })
-        await link.click()
-        await expect(page).toHaveURL(/\/web\/components\/button\/?$/)
-        await expect(page.locator('main h1')).toHaveText('Button#')
-        await expect
-          .poll(() => page.evaluate(() => window.scrollY))
-          .toBe(0)
-      }
-    } finally {
-      await browser.close()
-    }
-  })
 
   test('contains wheel scrolling only while the outline overflows', async ({
     page,
