@@ -30,7 +30,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
 describe.each(['ui'])(`Popover without title for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/popover/demos/',
+    url: '/web/components/popover/',
   })
 
   it('have to match the close button beside the content', async () => {

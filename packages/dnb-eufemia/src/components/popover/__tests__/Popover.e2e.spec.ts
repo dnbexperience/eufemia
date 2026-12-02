@@ -66,7 +66,7 @@ test('fits on a 320px wide screen without horizontal scrolling', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 800 })
-  await page.goto('/web/components/popover/demos/#minimum-height')
+  await page.goto('/web/components/popover/#minimum-height')
   await expect(page.locator('html')).toHaveAttribute(
     'data-portal-ready',
     'true'
