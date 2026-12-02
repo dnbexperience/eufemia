@@ -320,6 +320,25 @@ describe('getPackedFiles', () => {
 
     expect(existsSync(path.join(dir, MARKER))).toBe(true)
   })
+
+  // semantic-release publishes with the npm from yarn.lock, so the file list
+  // has to come from that npm rather than the one the runner puts on PATH.
+  it('packs with the npm from yarn.lock, not the npm on PATH', () => {
+    writePackageWithPrepack()
+
+    const bin = path.join(dir, 'bin')
+    mkdirSync(bin)
+    writeFileSync(path.join(bin, 'npm'), '#!/bin/sh\nexit 1\n', {
+      mode: 0o755,
+    })
+    vi.stubEnv('PATH', `${bin}${path.delimiter}${process.env.PATH}`)
+
+    try {
+      expect(getPackedFiles(dir).files).toContain('index.js')
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
 })
 
 // Same entry-point property as the sibling guard (see the symlink case in
