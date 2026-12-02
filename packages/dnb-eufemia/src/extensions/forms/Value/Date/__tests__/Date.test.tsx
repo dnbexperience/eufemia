@@ -288,6 +288,17 @@ describe('Value.Date', () => {
         ).toHaveTextContent('01/09/2024')
       })
 
+      it('keeps spaces that are part of the date format', () => {
+        render(
+          <Value.Date value=" 01/02/2024 " dateFormat=" MM/dd/yyyy " />
+        )
+
+        expect(
+          document.querySelector('.dnb-forms-value-block__content')
+            .textContent
+        ).toBe(' 01/02/2024 ')
+      })
+
       it('reads lowercase mm in the date format as month', () => {
         render(<Value.Date value="2024-09-01" dateFormat="dd/mm/yyyy" />)
 
@@ -409,8 +420,10 @@ describe('Value.Date', () => {
         ['2024/02/01', '01.02.2024'],
         ['Feb 1, 2024', '01.02.2024'],
         ['01.02.2024', '01.02.2024'],
+        [' 01.02.2024 ', '01.02.2024'],
         ['2024-02-01', '01.02.2024'],
         ['2028-02-30', '2028-02-30'],
+        [' 2028-02-30 ', ' 2028-02-30 '],
       ])(
         'formats the value %s, also when it is not in the dateFormat',
         (value, expected) => {
@@ -418,7 +431,8 @@ describe('Value.Date', () => {
 
           expect(
             document.querySelector('.dnb-forms-value-block__content')
-          ).toHaveTextContent(expected)
+              .textContent
+          ).toBe(expected)
         }
       )
 

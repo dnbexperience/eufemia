@@ -118,8 +118,13 @@ function formatCustomDate(value: string, dateFormat: string): string {
   try {
     // A date without a time is read as local midnight, so it keeps its
     // calendar day in every time zone. A timestamp keeps its local day.
+    const trimmed = typeof value === 'string' ? value.trim() : value
     const date =
-      convertValueToDate(value, [dateFormat]) ?? parseOtherDate(value)
+      convertValueToDate(value, [dateFormat]) ??
+      (trimmed !== value
+        ? convertValueToDate(trimmed, [dateFormat])
+        : null) ??
+      parseOtherDate(trimmed)
 
     if (!date) {
       return value
