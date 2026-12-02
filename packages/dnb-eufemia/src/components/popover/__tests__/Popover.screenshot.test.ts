@@ -40,6 +40,12 @@ describe.each(['ui'])(`Popover without title for %s`, (themeName) => {
         'padding-right': '10rem',
         'padding-bottom': '18rem',
       },
+      // Leave room below the trigger, so the popover opens below it
+      executeBeforeSimulate: () => {
+        document
+          .querySelector('[data-visual-test="popover-minimum-height"]')
+          .scrollIntoView({ block: 'start', behavior: 'instant' })
+      },
       simulate: 'click',
       simulateSelector:
         '[data-visual-test="popover-minimum-height"] button',
