@@ -101,10 +101,10 @@ test('keeps more properties in one column while opening', async ({
   expect(overflow).toBeLessThan(1)
 
   await test.step('leaves room above the first expanded property', async () => {
-    const size = properties.getByText('Size', { exact: true })
-    await expect(size).toBeVisible()
+    const firstField = properties.getByText('Label', { exact: true })
+    await expect(firstField).toBeVisible()
     const header = await toggle.boundingBox()
-    const label = await size.boundingBox()
+    const label = await firstField.boundingBox()
     expect(label.y - (header.y + header.height)).toBeGreaterThanOrEqual(16)
   })
 })

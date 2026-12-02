@@ -21,7 +21,6 @@ export default function Preview() {
       component="Switch"
       initialValues={initialValues}
       properties={SwitchProperties}
-      primary={['label', 'checked', 'size']}
       controls={{
         size: { options: { medium: 'Medium', large: 'Large' } },
         status: { label: 'Status message' },

@@ -13,7 +13,6 @@ export default function Preview() {
         hideProgressIndicator: false,
         parallelLoadCount: 1,
       }}
-      primary={['useLoadButton', 'pageCount', 'hideProgressIndicator']}
       properties={PaginationProperties}
       controls={{
         pageCount: { options: { 3: '3', 5: '5', 8: '8' } },

@@ -25,7 +25,6 @@ export default function Preview() {
       component="Checkbox"
       initialValues={initialValues}
       properties={CheckboxProperties}
-      primary={['label', 'checked', 'indeterminate']}
       controls={{
         labelSrOnly: { label: 'Screen reader only label' },
         status: { label: 'Status message' },

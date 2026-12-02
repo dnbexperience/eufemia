@@ -33,7 +33,7 @@ export default function Preview() {
       component="Button"
       initialValues={initialValues}
       properties={ButtonProperties}
-      primary={['variant', 'text', 'icon']}
+      primary="variant"
       controls={{
         variant: {
           options: {

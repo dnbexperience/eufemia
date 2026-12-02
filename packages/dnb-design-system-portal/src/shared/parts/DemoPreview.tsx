@@ -64,7 +64,6 @@ export default function DemoPreview<
     <ComponentPreview
       component={component}
       initialValues={initialValues}
-      primary={Object.keys(initialValues)}
       properties={properties}
       controls={controls}
       sourceImports={sourceImports}

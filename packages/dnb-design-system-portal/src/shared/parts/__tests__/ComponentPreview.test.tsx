@@ -22,7 +22,7 @@ vi.mock('../ComponentPreview.module.scss', () => ({ default: {} }))
 beforeEach(() => vi.stubGlobal('IS_TEST', false))
 afterEach(() => vi.unstubAllGlobals())
 
-it('shows at most three primary properties before expanding the panel', async () => {
+it('shows only the first property by default and reveals the rest on demand', async () => {
   const user = userEvent.setup()
   render(
     <ComponentPreview
@@ -33,7 +33,6 @@ it('shows at most three primary properties before expanding the panel', async ()
         placeholder: '',
         disabled: false,
       }}
-      primary={['label', 'title', 'placeholder', 'disabled']}
       properties={{}}
     >
       {(values) => <input aria-label={values.label} {...values} />}
@@ -41,13 +40,19 @@ it('shows at most three primary properties before expanding the panel', async ()
   )
 
   const properties = within(document.querySelector('fieldset'))
-  expect(properties.getAllByRole('textbox')).toHaveLength(3)
+  expect(properties.getAllByRole('textbox')).toEqual([
+    properties.getByRole('textbox', { name: 'Label' }),
+  ])
   expect(
     properties.queryByRole('checkbox', { name: 'Disabled' })
   ).toBeNull()
   await user.click(
     properties.getByRole('button', { name: 'More properties' })
   )
+  expect(properties.getByRole('textbox', { name: 'Title' })).toBeTruthy()
+  expect(
+    properties.getByRole('textbox', { name: 'Placeholder' })
+  ).toBeTruthy()
   expect(
     properties.getByRole('checkbox', { name: 'Disabled' })
   ).toBeTruthy()
@@ -77,19 +82,20 @@ it('keeps the button, code and property controls in sync through reset', async (
     '<Button text="Button label" />'
   )
 
-  const label = 'Save "A&B"'
-  fireEvent.change(properties.getByLabelText('Label'), {
-    target: { value: label },
-  })
-  const reset = toolbar.getByRole('button', { name: 'Reset' })
-  expect(properties.queryByRole('button', { name: 'Reset' })).toBeNull()
+  expect(properties.queryByRole('textbox', { name: 'Label' })).toBeNull()
   await selectOption(user, properties, 'Variant', 'Secondary')
   expect(
     properties.queryByRole('checkbox', { name: 'Disabled' })
   ).toBeNull()
+  const reset = toolbar.getByRole('button', { name: 'Reset' })
+  expect(properties.queryByRole('button', { name: 'Reset' })).toBeNull()
   await user.click(
     properties.getByRole('button', { name: 'More properties' })
   )
+  const label = 'Save "A&B"'
+  fireEvent.change(properties.getByLabelText('Label'), {
+    target: { value: label },
+  })
   await user.click(properties.getByLabelText('Disabled'))
 
   const button = preview.getByRole<HTMLButtonElement>('button', {
@@ -130,6 +136,10 @@ it('can remove an icon by reselecting None', async () => {
   const canvas = document.querySelector('[aria-label="Live preview"]')
   const properties = within(document.querySelector('fieldset'))
   const toolbar = within(document.querySelector('.dnb-live-toolbar'))
+  expect(properties.queryByRole('combobox', { name: 'Icon' })).toBeNull()
+  await user.click(
+    properties.getByRole('button', { name: 'More properties' })
+  )
   const icon = properties.getByRole('combobox', { name: 'Icon' })
   expect(icon.textContent).toContain('None')
 
@@ -214,6 +224,13 @@ it('keeps the live checkbox and its property controls in sync', async () => {
     '[aria-label="Live preview"] .dnb-checkbox__input'
   )
   const properties = within(document.querySelector('fieldset'))
+  expect(properties.queryByRole('combobox', { name: 'Size' })).toBeNull()
+  expect(
+    properties.queryByRole('checkbox', { name: 'Disabled' })
+  ).toBeNull()
+  await user.click(
+    properties.getByRole('button', { name: 'More properties' })
+  )
   const checked = properties.getByLabelText<HTMLInputElement>('Checked')
   const indeterminate =
     properties.getByLabelText<HTMLInputElement>('Indeterminate')
@@ -229,13 +246,6 @@ it('keeps the live checkbox and its property controls in sync', async () => {
   expect(indeterminate.checked).toBe(false)
   expect(checkbox.indeterminate).toBe(false)
 
-  expect(properties.queryByRole('combobox', { name: 'Size' })).toBeNull()
-  expect(
-    properties.queryByRole('checkbox', { name: 'Disabled' })
-  ).toBeNull()
-  await user.click(
-    properties.getByRole('button', { name: 'More properties' })
-  )
   await selectOption(user, properties, 'Size', 'Large')
   await user.click(properties.getByLabelText('Disabled'))
   expect(checkbox.closest('.dnb-checkbox--large')).toBeTruthy()

@@ -21,7 +21,7 @@ type ComponentPreviewProps<Values> = {
   component: string
   initialValues: Values
   properties?: PropertiesTableProps
-  primary: Array<keyof Values & string>
+  primary?: keyof Values & string
   controls?: Partial<Record<keyof Values, Control<Values>>>
   demosId?: string
   sourceImports?: string[]
@@ -48,8 +48,8 @@ export default function ComponentPreview<
   const [values, setValues] = useState(initialValues)
   const propertiesRef = useRef<HTMLFieldSetElement>(null)
   const keys = Object.keys(initialValues) as Array<keyof Values & string>
-  const visible = primary.slice(0, 3)
-  const more = keys.filter((name) => !visible.includes(name))
+  const firstProperty = primary ?? keys[0]
+  const more = keys.filter((name) => name !== firstProperty)
   const hasChanges = keys.some(
     (name) => values[name] !== initialValues[name]
   )
@@ -147,7 +147,7 @@ export default function ComponentPreview<
       tabIndex={-1}
     >
       <Flex.Stack element="div" layoutEngine="css">
-        {visible.map(renderControl)}
+        {firstProperty && renderControl(firstProperty)}
         {more.length > 0 && (
           <Accordion variant="tertiary" title="More properties">
             <Flex.Stack
