@@ -479,7 +479,7 @@ exports[`makePropertiesFile > Tokens snapshots for > birdhouse 1`] = `
   --token-color-background-positive: var(--dnb-green-700);
   --token-color-background-positive-subtle: var(--dnb-green-100);
   --token-color-background-warning: var(--dnb-yellow-500);
-  --token-color-background-warning-subtle: var(--dnb-yellow-50);
+  --token-color-background-warning-subtle: var(--dnb-yellow-200);
   --token-color-background-error: var(--dnb-red-600);
   --token-color-background-error-subtle: var(--dnb-red-100);
   --token-color-background-marketing: var(--birdhouse-emeraldgreen-700);
@@ -593,7 +593,7 @@ exports[`makePropertiesFile > Tokens snapshots for > birdhouse 1`] = `
   --token-color-stroke-neutral-alternative: var(--birdhouse-beige-200);
   --token-color-stroke-info: var(--dnb-blue-700);
   --token-color-stroke-positive: var(--dnb-green-700);
-  --token-color-stroke-warning: var(--dnb-yellow-500);
+  --token-color-stroke-warning: var(--dnb-yellow-600);
   --token-color-stroke-error: var(--dnb-red-600);
   --token-color-stroke-marketing: var(--birdhouse-emeraldgreen-700);
   --token-color-decorative-first-muted: var(--birdhouse-emeraldgreen-50);
@@ -760,9 +760,13 @@ exports[`makePropertiesFile > Tokens snapshots for > birdhouse 1`] = `
     var(--birdhouse-emeraldgreen-700) 40%,
     transparent
   );
+  --token-color-component-switch-selected: var(
+    --birdhouse-emeraldgreen-700
+  );
   --token-color-component-switch-action-disabled-ondark: var(
     --birdhouse-greyscale-800
   );
+  --token-color-component-switch-error-subtle: var(--dnb-red-100);
   --token-color-component-tooltip-background-neutral: var(
     --birdhouse-emeraldgreen-700
   );
@@ -884,7 +888,7 @@ exports[`makePropertiesFile > Tokens snapshots for > birdhouse 2`] = `
     --birdhouse-emeraldgreen-800
   );
   --token-color-background-info: var(--dnb-blue-300);
-  --token-color-background-info-subtle: var(--dnb-blue-950);
+  --token-color-background-info-subtle: var(--dnb-blue-900);
   --token-color-background-positive: var(--dnb-green-500);
   --token-color-background-positive-subtle: var(--dnb-green-950);
   --token-color-background-warning: var(--dnb-yellow-500);
@@ -958,7 +962,7 @@ exports[`makePropertiesFile > Tokens snapshots for > birdhouse 2`] = `
   --token-color-icon-neutral-ondark: var(--birdhouse-beige-50);
   --token-color-icon-neutral-alternative: var(--birdhouse-beige-300);
   --token-color-icon-info: var(--dnb-blue-300);
-  --token-color-icon-info-subtle: var(--dnb-blue-950);
+  --token-color-icon-info-subtle: var(--dnb-blue-900);
   --token-color-icon-positive: var(--dnb-green-500);
   --token-color-icon-positive-subtle: var(--dnb-green-950);
   --token-color-icon-warning: var(--dnb-yellow-500);
@@ -1167,9 +1171,11 @@ exports[`makePropertiesFile > Tokens snapshots for > birdhouse 2`] = `
     var(--birdhouse-beige-200) 40%,
     transparent
   );
+  --token-color-component-switch-selected: var(--birdhouse-beige-200);
   --token-color-component-switch-action-disabled-ondark: var(
     --birdhouse-greyscale-800
   );
+  --token-color-component-switch-error-subtle: var(--dnb-greyscale-950);
   --token-color-component-tooltip-background-neutral: var(
     --birdhouse-beige-50
   );
@@ -1228,8 +1234,9 @@ exports[`makePropertiesFile > Tokens snapshots for > birdhouse 3`] = `
   --dnb-red-700: #b21e1e;
   --dnb-red-900: #541515;
   --dnb-red-950: #401a1a;
-  --dnb-yellow-50: #fbf6ec;
+  --dnb-yellow-200: #ffedc8;
   --dnb-yellow-500: #fdbb31;
+  --dnb-yellow-600: #d99710;
   --dnb-yellow-800: #805b0e;
   --dnb-yellow-950: #3d2e0f;
   --dnb-blue-50: #f2f2f5;
@@ -1237,8 +1244,9 @@ exports[`makePropertiesFile > Tokens snapshots for > birdhouse 3`] = `
   --dnb-blue-300: #a9c0ef;
   --dnb-blue-600: #276ace;
   --dnb-blue-700: #1955a9;
-  --dnb-blue-950: #152640;
+  --dnb-blue-900: #16315a;
   --dnb-greyscale-0: #fff;
+  --dnb-greyscale-950: #1c1c1e;
   --dnb-greyscale-1000: #000;
   --birdhouse-emeraldgreen-50: #e8f0f2;
   --birdhouse-emeraldgreen-100: #b1cbd2;

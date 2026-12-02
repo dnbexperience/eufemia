@@ -75,7 +75,7 @@
     --birdhouse-emeraldgreen-800
   );
   --token-color-background-info: var(--dnb-blue-300);
-  --token-color-background-info-subtle: var(--dnb-blue-950);
+  --token-color-background-info-subtle: var(--dnb-blue-900);
   --token-color-background-positive: var(--dnb-green-500);
   --token-color-background-positive-subtle: var(--dnb-green-950);
   --token-color-background-warning: var(--dnb-yellow-500);
@@ -149,7 +149,7 @@
   --token-color-icon-neutral-ondark: var(--birdhouse-beige-50);
   --token-color-icon-neutral-alternative: var(--birdhouse-beige-300);
   --token-color-icon-info: var(--dnb-blue-300);
-  --token-color-icon-info-subtle: var(--dnb-blue-950);
+  --token-color-icon-info-subtle: var(--dnb-blue-900);
   --token-color-icon-positive: var(--dnb-green-500);
   --token-color-icon-positive-subtle: var(--dnb-green-950);
   --token-color-icon-warning: var(--dnb-yellow-500);
@@ -358,9 +358,11 @@
     var(--birdhouse-beige-200) 40%,
     transparent
   );
+  --token-color-component-switch-selected: var(--birdhouse-beige-200);
   --token-color-component-switch-action-disabled-ondark: var(
     --birdhouse-greyscale-800
   );
+  --token-color-component-switch-error-subtle: var(--dnb-greyscale-950);
   --token-color-component-tooltip-background-neutral: var(
     --birdhouse-beige-50
   );
