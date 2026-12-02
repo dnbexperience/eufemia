@@ -262,6 +262,13 @@ describe.each(['ui'])(`Tabs for %s`, (themeName) => {
         padding: '0 3rem 4rem 3rem',
       },
       selector: '[data-visual-test="tabs-tablist-scrollable"]',
+      // Scroll the page first, so the click does not land while the
+      // tab list is still scrolling to the last tab
+      executeBeforeSimulate: () => {
+        document
+          .querySelector('[data-visual-test="tabs-tablist-scrollable"]')
+          .scrollIntoView({ block: 'center', behavior: 'instant' })
+      },
       simulateSelector:
         '[data-visual-test="tabs-tablist-scrollable"] .dnb-tabs__tabs__tablist .dnb-tabs__button__snap:last-of-type button',
       simulate: 'click',
