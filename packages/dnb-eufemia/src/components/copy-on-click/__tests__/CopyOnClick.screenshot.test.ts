@@ -20,7 +20,8 @@ describe('CopyOnClick', () => {
       selector: '[data-visual-test="copy-on-click-default"]',
       style,
       simulate: 'click',
-      simulateSelector: '.dnb-copy-on-click',
+      simulateSelector:
+        '[data-visual-test="copy-on-click-default"] .dnb-copy-on-click',
       recalculateHeightAfterSimulate: true,
     })
   })
