@@ -272,6 +272,71 @@ test.describe('Table sticky header with minified CSS', () => {
       await focusButtonUnderneathHeader()
       await expect.poll(coveredHeight).toBeLessThanOrEqual(0)
     })
+
+    // Browsers do not scroll an element that is inside the scroll container, even when the header covers it
+    await test.step('when a script moves focus to an element underneath the header', async () => {
+      // Scrolls a button 40px underneath the bottom of the stuck header
+      await rows.nth(20).evaluate((tr: HTMLTableRowElement) => {
+        const scrollView = tr.closest('.dnb-table__scroll-view')
+        const button = tr.querySelector('button')
+        const bottom = document
+          .querySelector('thead tr')
+          .getBoundingClientRect().bottom
+        scrollView.scrollTo({
+          top:
+            scrollView.scrollTop +
+            button.getBoundingClientRect().top -
+            (bottom - 40),
+          behavior: 'instant',
+        })
+      })
+      await expect.poll(coveredHeight).toBeGreaterThan(0)
+      await rows
+        .nth(20)
+        .getByRole('button')
+        .evaluate((button) => {
+          button.focus()
+        })
+      await expect.poll(coveredHeight).toBeLessThanOrEqual(0)
+    })
+
+    await test.step('without scrolling a scroll area inside a cell', async () => {
+      await rows.nth(30).evaluate((tr: HTMLTableRowElement) => {
+        const area = document.createElement('div')
+        area.id = 'inner-area'
+        area.style.cssText = 'height: 6rem; overflow: auto'
+        for (let index = 0; index < 8; index++) {
+          const button = document.createElement('button')
+          button.type = 'button'
+          button.textContent = `Option ${index}`
+          // Three options fit exactly, so none is partly hidden from the start
+          button.style.cssText = 'display: block; height: 2rem; margin: 0'
+          area.append(button)
+        }
+        tr.cells[2].replaceChildren(area)
+        tr.scrollIntoView({ block: 'center', behavior: 'instant' })
+      })
+      await page.locator('#inner-area button').first().focus()
+
+      // The focused option stays inside the scroll area
+      const isInsideArea = () =>
+        page.evaluate(() => {
+          const area = document
+            .getElementById('inner-area')
+            .getBoundingClientRect()
+          const rect = document.activeElement.getBoundingClientRect()
+          return rect.top >= area.top - 1 && rect.bottom <= area.bottom + 1
+        })
+      for (let index = 1; index < 8; index++) {
+        await page.keyboard.press(
+          browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+        )
+        await expect(
+          page.getByRole('button', { name: `Option ${index}` })
+        ).toBeFocused()
+        await expect.poll(isInsideArea).toBe(true)
+      }
+    })
   })
 
   // The outline of the header row must not add a column in the fixed table layout
