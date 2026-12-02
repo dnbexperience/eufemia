@@ -122,15 +122,6 @@ export const useStickyHeader = ({
           thHeight = thElem.offsetHeight
           tableHeight = tableElem.offsetHeight
 
-          // The space the stuck header covers, so browsers scroll elements that get focus below it
-          const coveredHeight =
-            thHeight +
-            (hasScrollbar && sticky !== 'css-position' ? 0 : offsetTopPx)
-          tableElem.style.setProperty(
-            '--table-sticky-header-covered-height',
-            `${coveredHeight}px`
-          )
-
           tableOffset = getOffsetTop(tableElem)
           totalOffset = tableOffset - offsetTopPx
           setScrollRange()
@@ -209,6 +200,107 @@ export const useStickyHeader = ({
           }
         }
 
+        // Browsers scroll focused elements only to the edge of the scroll container, where the stuck header covers them
+        let focusFrame: number
+        let focusScrollEnd: AbortController
+        const onFocusIn = ({ target }: FocusEvent) => {
+          const element = target as HTMLElement
+
+          if (
+            element.closest?.('table') !== tableElem ||
+            !element.closest('tbody') ||
+            !element.matches(':focus-visible')
+          ) {
+            return // stop here
+          }
+
+          const scrollIntoView = () => {
+            if (document.activeElement !== element) {
+              return // stop here
+            }
+
+            // Includes a gap for the focus ring
+            const rem =
+              parseFloat(
+                window.getComputedStyle(document.documentElement).fontSize
+              ) || 16
+            const covered =
+              trElem.getBoundingClientRect().bottom +
+              0.5 * rem -
+              element.getBoundingClientRect().top
+
+            // The header covers rows only while it is stuck
+            if (covered > 0) {
+              // iOS Safari moves twice as far with an instant scrollBy
+              if (scrollViewElem) {
+                scrollViewElem.scrollTo({
+                  top: scrollViewElem.scrollTop - covered,
+                })
+              } else {
+                window.scrollTo({ top: window.scrollY - covered })
+              }
+            }
+          }
+
+          window.cancelAnimationFrame(focusFrame)
+          focusScrollEnd?.abort()
+
+          const rect = element.getBoundingClientRect()
+          const view = scrollViewElem?.getBoundingClientRect() || {
+            top: 0,
+            bottom: window.innerHeight,
+          }
+
+          if (rect.top >= view.top && rect.bottom <= view.bottom) {
+            focusFrame = window.requestAnimationFrame(scrollIntoView)
+            return // stop here
+          }
+
+          // The browser scrolls the element into view itself, possibly smoothly, so check once it has stopped
+          const scrollElem: HTMLElement | Document =
+            scrollViewElem || document
+          const getScrollTop = () =>
+            scrollViewElem ? scrollViewElem.scrollTop : window.scrollY
+          const scrollTop = getScrollTop()
+          const controller = new AbortController()
+          const { signal } = controller
+          focusScrollEnd = controller
+
+          const onScrollEnd = () => {
+            if (getScrollTop() !== scrollTop) {
+              controller.abort()
+              scrollIntoView()
+            }
+          }
+
+          // Firefox does not scroll elements that are still partly visible
+          const noScroll = setTimeout(() => {
+            if (getScrollTop() === scrollTop) {
+              controller.abort()
+              scrollIntoView()
+            }
+          }, 150)
+          signal.addEventListener('abort', () => clearTimeout(noScroll))
+
+          if (scrollElem.onscrollend !== undefined) {
+            scrollElem.addEventListener('scrollend', onScrollEnd, {
+              signal,
+            })
+          } else {
+            // Safari before 26.2: a pause in the scroll events ends the scrolling
+            let timeout: ReturnType<typeof setTimeout>
+            signal.addEventListener('abort', () => clearTimeout(timeout))
+            scrollElem.addEventListener(
+              'scroll',
+              () => {
+                clearTimeout(timeout)
+                timeout = setTimeout(onScrollEnd, 100)
+              },
+              { signal }
+            )
+          }
+        }
+
         const onResize = () => {
           setSizes()
           bindScroll()
@@ -224,6 +316,7 @@ export const useStickyHeader = ({
 
             bindScroll()
             window.addEventListener('resize', onResize)
+            tableElem.addEventListener('focusin', onFocusIn)
 
             // Rows can be added or removed without a scroll or resize event
             if (typeof ResizeObserver !== 'undefined') {
@@ -240,6 +333,9 @@ export const useStickyHeader = ({
         return () => {
           clearTimeout(timeout)
           resizeObserver?.disconnect()
+          window.cancelAnimationFrame(focusFrame)
+          focusScrollEnd?.abort()
+          tableElem.removeEventListener('focusin', onFocusIn)
           scrollTargetElem?.removeEventListener('scroll', onScroll)
           window.removeEventListener('resize', onResize)
         }
@@ -258,8 +354,6 @@ export const useStickyHeader = ({
 }
 
 const resetStickyHeader = (tableElem: HTMLTableElement) => {
-  tableElem?.style.removeProperty('--table-sticky-header-covered-height')
-
   const trElem = getTrElement(tableElem)
 
   if (!trElem) {
