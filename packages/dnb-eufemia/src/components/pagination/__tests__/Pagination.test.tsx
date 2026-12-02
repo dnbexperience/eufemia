@@ -110,7 +110,7 @@ describe('Pagination bar', () => {
 
     expect(
       onChange.mock.calls.map(([{ pageNumber }]) => pageNumber)
-    ).toEqual([5, 2])
+    ).toEqual([5])
     expect(
       renderPage.mock.calls.map(([{ pageNumber }]) => pageNumber)
     ).toEqual([1, 5, 2])

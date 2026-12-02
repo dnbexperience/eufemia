@@ -660,8 +660,13 @@ const PaginationProviderComponent = (props: any) => {
       setCurrentPageInternal(nextPage)
       const setRequestContent = updatePageContent(nextPage)
 
-      // The bar changed the page on its own, so let onChange load it
-      if (isPaginated && !currentPageChanged) {
+      // The bar changed the page on its own. Without children, only
+      // onChange can load the content of the new page.
+      if (
+        isPaginated &&
+        !currentPageChanged &&
+        propsRef.current.internalContent == null
+      ) {
         dispatchCustomElementEvent(
           { props: propsRef.current },
           'onChange',
