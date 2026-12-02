@@ -275,7 +275,7 @@ test.describe('Page Navigation', () => {
       await expect(page).toHaveURL('/web/get-started/design-for-web/')
       await waitForApp(page)
       await expect(
-        page.getByRole('heading', { name: 'Set up Eufemia Web in Figma' })
+        page.getByRole('heading', { name: 'Set up Eufemia in Figma' })
       ).toBeVisible()
     })
 

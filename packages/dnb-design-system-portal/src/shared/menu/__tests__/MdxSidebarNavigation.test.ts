@@ -472,7 +472,7 @@ describe('MDX-defined Portal navigation', () => {
       ({ path }) => path === 'web/get-started/design-for-web'
     )
     expect(design).toMatchObject({
-      title: 'Set up Eufemia Web in Figma',
+      title: 'Set up Eufemia in Figma',
       isMenuLink: true,
     })
     expect(design.subheadings).toBeUndefined()
@@ -585,7 +585,7 @@ describe('MDX-defined Portal navigation', () => {
     )
     for (const [path, title] of [
       ['web/get-started/quick-start', 'Quick start'],
-      ['web/get-started/design-for-web', 'Set up Eufemia Web in Figma'],
+      ['web/get-started/design-for-web', 'Set up Eufemia in Figma'],
       ['design-foundations/brand-guidelines', 'Brand guidelines'],
       ['collections/icons', 'Icons'],
       [
@@ -667,7 +667,7 @@ describe('MDX-defined Portal navigation', () => {
       'Quick start',
       'Guided introduction',
       'Requirements and browser support',
-      'Set up Eufemia Web in Figma',
+      'Set up Eufemia in Figma',
     ])
   })
 

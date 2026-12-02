@@ -37,7 +37,7 @@ for (const width of [1440, 390]) {
         .click()
       await nav
         .getByRole('link', {
-          name: 'Set up Eufemia Web in Figma',
+          name: 'Set up Eufemia in Figma',
           exact: true,
         })
         .click()
@@ -45,7 +45,7 @@ for (const width of [1440, 390]) {
         new RegExp('/web/get-started/design-for-web/?$')
       )
       await expect(page.locator('h1')).toContainText(
-        'Set up Eufemia Web in Figma'
+        'Set up Eufemia in Figma'
       )
       nav = await menu()
       await nav
