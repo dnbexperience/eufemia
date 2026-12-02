@@ -10,10 +10,11 @@ import { defaultTabsValue } from '../../src/shared/tags/defaultValues'
  *
  * - A tab page for Overview, Properties or Accessibility starts with a
  *   heading named after its tab, such as `## Overview`. Overview ends with
- *   an optional `## Demos` section and has no other `##` sections. There is
- *   no Demos tab of its own. In Overview, `### Import` is the first
- *   subsection, followed by `### Relevant links`. Headings of the MDX
- *   partials a tab renders count as part of the tab.
+ *   an optional `## Demos` section and has no other `##` sections, except
+ *   for the `## Components` list of a landing page, which comes before the
+ *   demos. There is no Demos tab of its own. In Overview, `### Import` is
+ *   the first subsection, followed by `### Relevant links`. Headings of the
+ *   MDX partials a tab renders count as part of the tab.
  * - The Properties tab documents events in an `## Events` section, before
  *   `## Translations`. There is no Events tab of its own. The Translations
  *   section holds only the translations table.
@@ -234,6 +235,30 @@ describe('portal page sections', () => {
         `\n\nMove their content into a "## Demos" section at the end of the ` +
         `overview.mdx next to them, and remove the Demos tab from the ` +
         `"tabs" of the page.`
+    ).toEqual([])
+  })
+
+  it('shows the Components list of a landing page before its demos', () => {
+    const offenders = pages
+      .filter(({ data }) =>
+        data.tabs?.some(({ title }) => title === 'Components')
+      )
+      .filter(({ file, body }) => {
+        const headings = getRenderedHeadings(
+          path.join(docsDir, file),
+          body
+        )
+        const components = headings.indexOf('## Components')
+        const demos = headings.indexOf('## Demos')
+        return demos > -1 && components > demos
+      })
+      .map(({ file }) => file)
+
+    expect(
+      offenders,
+      `These landing pages show their demos before the Components list:\n` +
+        offenders.join('\n') +
+        `\n\nRender the Components list in overview.mdx, before "## Demos".`
     ).toEqual([])
   })
 
@@ -458,10 +483,14 @@ describe('portal page sections', () => {
       const otherSections = headings.filter(
         (heading, index) => index > 0 && /^## /.test(heading)
       )
-      const unexpectedSections =
-        otherSections.at(-1) === '## Demos'
-          ? otherSections.slice(0, -1)
-          : otherSections
+      // Overview can end with the Components list of a landing page, then
+      // the demos.
+      let unexpectedSections = otherSections
+      for (const section of ['## Demos', '## Components']) {
+        if (unexpectedSections.at(-1) === section) {
+          unexpectedSections = unexpectedSections.slice(0, -1)
+        }
+      }
 
       const subsections = headings.filter((heading) =>
         /^### /.test(heading)
@@ -490,8 +519,8 @@ describe('portal page sections', () => {
         `\n\nStart the page with "## Overview", "## Properties" or ` +
         `"## Accessibility", matching its tab. In Overview, use "###" for ` +
         `the sections below it, also in the MDX partials it renders, and end ` +
-        `with an optional "## Demos" section. Start with "### Import" and ` +
-        `"### Relevant links".`
+        `with an optional "## Components" list and "## Demos" section. Start ` +
+        `with "### Import" and "### Relevant links".`
     ).toEqual([])
   })
 
