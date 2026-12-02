@@ -8,7 +8,7 @@ export default function Preview() {
       component="ScrollView"
       components={{ ScrollView }}
       initialValues={{
-        scrollbarGutter: 'stable',
+        scrollbarGutter: '',
         'aria-label': 'Scrollable example',
       }}
       properties={ScrollViewProperties}

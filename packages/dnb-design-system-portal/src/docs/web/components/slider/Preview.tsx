@@ -1,17 +1,22 @@
+import { useState } from 'react'
 import { Slider } from '@dnb/eufemia/src'
 import { SliderProperties } from '@dnb/eufemia/src/components/slider/SliderDocs'
-import DemoPreview from '../../../../shared/parts/DemoPreview'
+import type { SliderValue } from '@dnb/eufemia/src/components/slider/types'
+import ComponentPreview from '../../../../shared/parts/ComponentPreview'
+import { elementCode } from '../../../../shared/parts/DemoPreview'
 
 export default function Preview() {
+  const [value, setValue] = useState<SliderValue>(0)
+
   return (
-    <DemoPreview
+    <ComponentPreview
       component="Slider"
-      components={{ Slider }}
+      code={(element) => elementCode(element, { Slider })}
       initialValues={{
         label: 'Amount',
         vertical: false,
         hideButtons: false,
-        step: 5,
+        step: '',
         stretch: false,
         alwaysShowTooltip: false,
         reverse: false,
@@ -19,10 +24,41 @@ export default function Preview() {
       }}
       properties={SliderProperties}
       controls={{
-        step: { options: { '1': '1', '5': '5', '10': '10', '25': '25' } },
+        step: {
+          options: {
+            '': 'Default',
+            '1': '1',
+            '5': '5',
+            '10': '10',
+            '25': '25',
+          },
+        },
       }}
     >
-      <Slider min={0} max={100} />
-    </DemoPreview>
+      {({ step, vertical, reverse, ...values }) => {
+        const slider = (
+          <Slider
+            // Slider reads its orientation and direction when it mounts.
+            key={`${vertical}-${reverse}`}
+            {...values}
+            vertical={vertical}
+            reverse={reverse}
+            min={0}
+            max={100}
+            step={step ? Number(step) : undefined}
+            value={value === 0 ? undefined : value}
+            onChange={({ value }) => setValue(value)}
+          />
+        )
+
+        return vertical ? (
+          <div style={{ display: 'inline-block', height: '12rem' }}>
+            {slider}
+          </div>
+        ) : (
+          slider
+        )
+      }}
+    </ComponentPreview>
   )
 }

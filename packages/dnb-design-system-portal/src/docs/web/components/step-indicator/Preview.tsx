@@ -1,16 +1,17 @@
 import { StepIndicator } from '@dnb/eufemia/src'
 import { StepIndicatorProperties } from '@dnb/eufemia/src/components/step-indicator/StepIndicatorDocs'
-import DemoPreview from '../../../../shared/parts/DemoPreview'
+import ComponentPreview from '../../../../shared/parts/ComponentPreview'
+import { elementCode } from '../../../../shared/parts/DemoPreview'
 
 export default function Preview() {
   return (
-    <DemoPreview
+    <ComponentPreview
       component="StepIndicator"
-      components={{ StepIndicator }}
+      code={(element) => elementCode(element, { StepIndicator })}
       initialValues={{
-        overviewTitle: 'Open an account',
-        currentStep: 1,
-        expandedInitially: true,
+        overviewTitle: '',
+        currentStep: 0,
+        expandedInitially: false,
         hideNumbers: false,
         skeleton: false,
       }}
@@ -25,10 +26,16 @@ export default function Preview() {
         },
       }}
     >
-      <StepIndicator
-        mode="static"
-        data={['Your details', 'Review', 'Confirmation']}
-      />
-    </DemoPreview>
+      {({ overviewTitle, expandedInitially, ...values }) => (
+        <StepIndicator
+          key={String(expandedInitially)}
+          mode="static"
+          data={['Your details', 'Review', 'Confirmation']}
+          {...values}
+          overviewTitle={overviewTitle || undefined}
+          expandedInitially={expandedInitially}
+        />
+      )}
+    </ComponentPreview>
   )
 }

@@ -83,7 +83,7 @@ export default function DemoPreview<
   )
 }
 
-function elementCode(
+export function elementCode(
   element: Element,
   components: Components,
   indent = ''
@@ -98,7 +98,7 @@ function elementCode(
       : Object.keys(components).find((name) => components[name] === type)
   const childIndent = indent + '  '
   const attributes = Object.entries(props).flatMap(([name, value]) => {
-    if (value === undefined) {
+    if (value === undefined || typeof value === 'function') {
       return []
     }
     if (value === true) {

@@ -1,22 +1,42 @@
 import { Button, Tooltip } from '@dnb/eufemia/src'
 import { TooltipProperties } from '@dnb/eufemia/src/components/tooltip/TooltipDocs'
-import DemoPreview from '../../../../shared/parts/DemoPreview'
+import ComponentPreview from '../../../../shared/parts/ComponentPreview'
+import { elementCode } from '../../../../shared/parts/DemoPreview'
+
+const components = { Button, Tooltip }
 
 export default function Preview() {
   return (
-    <DemoPreview
+    <ComponentPreview
       component="Tooltip"
-      components={{ Button, Tooltip }}
+      sourceImports={["import { Button, Tooltip } from '@dnb/eufemia'"]}
+      code={(element) => elementCode(element, components)}
       initialValues={{
         children: 'More information',
-        placement: 'top',
-        size: 'default',
-        open: true,
-        arrow: 'center',
+        open: '',
+        placement: 'top' as const,
+        size: 'default' as const,
+        arrow: 'center' as const,
       }}
       properties={TooltipProperties}
+      controls={{
+        open: {
+          label: 'Visibility',
+          options: {
+            '': 'On hover or focus',
+            open: 'Open',
+            closed: 'Closed',
+          },
+        },
+      }}
     >
-      <Tooltip targetElement={<Button text="More info" />} />
-    </DemoPreview>
+      {({ open, ...values }) => (
+        <Tooltip
+          {...values}
+          open={open === '' ? undefined : open === 'open'}
+          targetElement={<Button text="More info" />}
+        />
+      )}
+    </ComponentPreview>
   )
 }

@@ -7,7 +7,7 @@ test('keeps variant option labels on one line in the Button preview', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 600, height: 900 })
-  await page.goto('/web/components/button/#component-preview')
+  await page.goto('/web/components/button/#preview')
   await waitForApp(page)
 
   await page
@@ -36,7 +36,7 @@ test('keeps more properties in one column while opening', async ({
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.setViewportSize({ width: 600, height: 900 })
-  await page.goto('/web/components/button/#component-preview')
+  await page.goto('/web/components/button/#preview')
   await waitForApp(page)
 
   const properties = page.getByRole('group', {
@@ -113,7 +113,7 @@ test('insets the generated code and fills the bottom of the Button preview', asy
   page,
 }) => {
   await page.setViewportSize({ width: 600, height: 900 })
-  await page.goto('/web/components/button/#component-preview')
+  await page.goto('/web/components/button/#preview')
   await waitForApp(page)
 
   const properties = page.getByRole('group', {
@@ -146,7 +146,7 @@ test('insets the generated code and fills the bottom of the Button preview', asy
 test('lays out a Button with a status message like the editable demo', async ({
   page,
 }) => {
-  await page.goto('/web/components/button/#component-preview')
+  await page.goto('/web/components/button/#preview')
   await waitForApp(page)
 
   const properties = page.getByRole('group', { name: 'Properties' })
@@ -198,12 +198,61 @@ test('lays out a Button with a status message like the editable demo', async ({
     .toEqual(await layout(demoOutput))
 })
 
+test('switches the Slider preview to a usable vertical track', async ({
+  page,
+}) => {
+  await page.goto('/web/components/slider/#preview')
+  await waitForApp(page)
+
+  const properties = page.getByRole('group', { name: 'Properties' })
+  const vertical = properties.getByRole('checkbox', { name: 'Vertical' })
+  const preview = page.getByRole('group', { name: 'Live preview' })
+  const slider = preview.getByRole('slider')
+
+  await slider.press('End')
+  await vertical.check()
+
+  await expect(slider).toHaveAttribute('aria-orientation', 'vertical')
+  await expect(slider).toHaveAttribute('aria-valuenow', '100')
+  const track = await preview.locator('.dnb-slider__track').boundingBox()
+  expect(track.height).toBeGreaterThan(track.width)
+
+  await vertical.uncheck()
+  await expect(slider).toHaveAttribute('aria-orientation', 'horizontal')
+  await expect(slider).toHaveAttribute('aria-valuenow', '100')
+})
+
+test('toggles alternating row backgrounds in the Table preview', async ({
+  page,
+}) => {
+  await page.goto('/web/components/table/#preview')
+  await waitForApp(page)
+
+  const properties = page.getByRole('group', { name: 'Properties' })
+  const striped = properties.getByRole('checkbox', { name: 'Striped' })
+  const preview = page.getByRole('group', { name: 'Live preview' })
+  const cells = preview.getByRole('cell', {
+    name: /^(Groceries|Transport)$/,
+  })
+  const hasAlternatingBackgrounds = () =>
+    cells.evaluateAll((elements) => {
+      const colors = elements.map(
+        (element) => getComputedStyle(element).backgroundColor
+      )
+      return new Set(colors).size === 2
+    })
+
+  await expect.poll(hasAlternatingBackgrounds).toBe(true)
+  await striped.uncheck()
+  await expect.poll(hasAlternatingBackgrounds).toBe(false)
+  await striped.check()
+  await expect.poll(hasAlternatingBackgrounds).toBe(true)
+})
+
 test('loads another page in the InfinityScroller preview', async ({
   page,
 }) => {
-  await page.goto(
-    '/web/components/pagination/infinity-scroller/#component-preview'
-  )
+  await page.goto('/web/components/pagination/infinity-scroller/#preview')
   await waitForApp(page)
 
   const preview = page.getByRole('group', { name: 'Live preview' })
@@ -224,7 +273,7 @@ for (const [component, overview, firstDemo] of [
       component +
       ' preview to the demos on the same page',
     async ({ page }) => {
-      await page.goto(overview + '#component-preview')
+      await page.goto(overview + '#preview')
       await waitForApp(page)
 
       const main = page.getByRole('main')

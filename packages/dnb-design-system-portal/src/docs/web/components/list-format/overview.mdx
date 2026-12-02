@@ -18,20 +18,7 @@ import Preview from './Preview'
 
 A ready-to-use list formatter. Use it wherever you have to display a list of strings, numbers, or React components (JSX).
 
-Good reasons for why we have this is to:
-
-- Uniform the creation and formatting of lists.
-- Supports translation and localization.
-- Built on top of web standards.
-
-The component is designed to maximum display 10-20 items.
-If you need to display more items than that, consider a different design, and perhaps using [Pagination](/web/components/pagination) and/or [InfinityScroller](/web/components/pagination/infinity-scroller).
-
-When the `variant` property is set to `text` (default), the browser API [Intl.ListFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/ListFormat) will be used with additional React components (JSX) support.
-
-When the `variant` is set to a non-`text` variant, it uses [Lists](/web/layout-and-typography/elements/lists/) to render the given list.
-
-### Component preview
+### Preview
 
 <Preview />
 
@@ -45,6 +32,21 @@ import { ListFormat } from '@dnb/eufemia'
 
 - [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/list-format)
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/list-format)
+
+### Usage
+
+Good reasons for why we have this is to:
+
+- Uniform the creation and formatting of lists.
+- Supports translation and localization.
+- Built on top of web standards.
+
+The component is designed to maximum display 10-20 items.
+If you need to display more items than that, consider a different design, and perhaps using [Pagination](/web/components/pagination) and/or [InfinityScroller](/web/components/pagination/infinity-scroller).
+
+When the `variant` property is set to `text` (default), the browser API [Intl.ListFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/ListFormat) will be used with additional React components (JSX) support.
+
+When the `variant` is set to a non-`text` variant, it uses [Lists](/web/layout-and-typography/elements/lists/) to render the given list.
 
 ### Formatting only
 

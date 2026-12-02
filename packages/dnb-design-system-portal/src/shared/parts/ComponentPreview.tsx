@@ -14,7 +14,9 @@ export type PreviewValue = string | boolean | number
 
 export type Control<Values> = {
   label?: string
+  disabled?: (values: Values) => boolean
   options?: Options | ((values: Values) => Options)
+  stepper?: { minimum: number; maximum: number; decimalLimit?: number }
 }
 
 type ComponentPreviewProps<Values> = {
@@ -48,8 +50,14 @@ export default function ComponentPreview<
   const [values, setValues] = useState(initialValues)
   const propertiesRef = useRef<HTMLFieldSetElement>(null)
   const keys = Object.keys(initialValues) as Array<keyof Values & string>
-  const firstProperty = primary ?? keys[0]
-  const more = keys.filter((name) => name !== firstProperty)
+  const interactive = keys.filter(
+    (name) =>
+      typeof initialValues[name] !== 'string' || getControlOptions(name)
+  )
+  const visible = [
+    ...new Set([...(primary ? [primary] : []), ...interactive, ...keys]),
+  ].slice(0, 3)
+  const more = keys.filter((name) => !visible.includes(name))
   const hasChanges = keys.some(
     (name) => values[name] !== initialValues[name]
   )
@@ -70,10 +78,18 @@ export default function ComponentPreview<
     })
   }
 
+  function getControlOptions(name: keyof Values & string) {
+    return (
+      controls?.[name]?.options ?? literalOptions(properties?.[name]?.type)
+    )
+  }
+
   function renderControl(name: keyof Values & string) {
     const value = values[name]
     const control = controls?.[name]
     const label = control?.label ?? controlLabel(name)
+    const disabled = control?.disabled?.(values)
+    const stepper = control?.stepper
     const changeValue = (value: PreviewValue) => {
       updateValues({ [name]: value } as Partial<Values>)
     }
@@ -83,23 +99,26 @@ export default function ComponentPreview<
         <Field.Boolean
           key={name}
           label={label}
+          disabled={disabled}
           value={value}
           onChange={(value) => changeValue(Boolean(value))}
         />
       )
     }
 
+    const controlOptions = getControlOptions(name)
     const options =
-      typeof control?.options === 'function'
-        ? control.options(values)
-        : (control?.options ?? literalOptions(properties?.[name]?.type))
+      typeof controlOptions === 'function'
+        ? controlOptions(values)
+        : controlOptions
 
-    if (options) {
+    if (options && !stepper) {
       // Field.Selection needs a nonempty key for the empty-string option.
       return (
         <Field.Selection
           key={name}
           label={label}
+          disabled={disabled}
           variant="dropdown"
           width="stretch"
           value={':' + value}
@@ -120,9 +139,22 @@ export default function ComponentPreview<
         <Field.Number
           key={name}
           label={label}
+          disabled={disabled}
           value={value}
           width="stretch"
-          onChange={(next) => changeValue(next ?? initialValues[name])}
+          showStepControls={Boolean(stepper)}
+          {...stepper}
+          onChange={(next) => {
+            if (
+              stepper &&
+              (next == null ||
+                next < stepper.minimum ||
+                next > stepper.maximum)
+            ) {
+              return
+            }
+            changeValue(next ?? initialValues[name])
+          }}
         />
       )
     }
@@ -131,6 +163,7 @@ export default function ComponentPreview<
       <Field.String
         key={name}
         label={label}
+        disabled={disabled}
         value={value}
         width="stretch"
         onChange={(value) => changeValue(value ?? '')}
@@ -147,7 +180,7 @@ export default function ComponentPreview<
       tabIndex={-1}
     >
       <Flex.Stack element="div" layoutEngine="css">
-        {firstProperty && renderControl(firstProperty)}
+        {visible.map(renderControl)}
         {more.length > 0 && (
           <Accordion variant="tertiary" title="More properties">
             <Flex.Stack

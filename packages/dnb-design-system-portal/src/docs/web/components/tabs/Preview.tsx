@@ -15,12 +15,12 @@ export default function Preview() {
       component="Tabs"
       components={{ Tabs, 'Tabs.Content': Tabs.Content }}
       initialValues={{
-        align: 'left',
+        noBorder: false,
+        breakout: true,
         tabsStyle: '',
         contentStyle: '',
-        noBorder: false,
-        breakout: false,
         skeleton: false,
+        align: 'left',
       }}
       properties={TabsProperties}
       controls={{

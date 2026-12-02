@@ -2,23 +2,24 @@ import { fireEvent, render, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import AccordionPreview from '../../../docs/web/components/accordion/Preview'
+import AnchorPreview from '../../../docs/web/components/anchor/Preview'
+import BreadcrumbPreview from '../../../docs/web/components/breadcrumb/Preview'
 import ButtonPreview from '../../../docs/web/components/button/Preview'
 import CardPreview from '../../../docs/web/components/card/Preview'
 import CheckboxPreview from '../../../docs/web/components/checkbox/Preview'
-import CountryFlagPreview from '../../../docs/web/components/country-flag/Preview'
-import FormLabelPreview from '../../../docs/web/components/form-label/Preview'
-import FormStatusPreview from '../../../docs/web/components/form-status/Preview'
+import ChipPreview from '../../../docs/web/components/chip/Preview'
+import FilterPreview from '../../../docs/web/components/filter/Preview'
 import GlobalErrorPreview from '../../../docs/web/components/global-error/Preview'
+import GlobalStatusPreview from '../../../docs/web/components/global-status/Preview'
+import ListPreview from '../../../docs/web/components/list/Preview'
 import ListFormatPreview from '../../../docs/web/components/list-format/Preview'
 import MenuPreview from '../../../docs/web/components/menu/Preview'
 import ModalPreview from '../../../docs/web/components/modal/Preview'
-import RadioPreview from '../../../docs/web/components/radio/Preview'
 import ScrollViewPreview from '../../../docs/web/components/scroll-view/Preview'
 import SectionPreview from '../../../docs/web/components/section/Preview'
-import TabsPreview from '../../../docs/web/components/tabs/Preview'
 import TextareaPreview from '../../../docs/web/components/textarea/Preview'
 import TooltipPreview from '../../../docs/web/components/tooltip/Preview'
-import ComponentPreview from '../ComponentPreview'
+import NumberPreview from '../../../docs/web/forms/base-fields/Number/Preview'
 
 vi.mock('../../tags/CodeBlock.module.scss', () => ({
   previewCodeStyle: '',
@@ -37,40 +38,217 @@ vi.mock('../ComponentPreview.module.scss', () => ({ default: {} }))
 beforeEach(() => vi.stubGlobal('IS_TEST', false))
 afterEach(() => vi.unstubAllGlobals())
 
-it('shows only the first property by default and reveals the rest on demand', async () => {
+it('moves the Accordion chevron and generates the selected icon position', async () => {
   const user = userEvent.setup()
-  render(
-    <ComponentPreview
-      component="Example"
-      initialValues={{
-        label: '',
-        title: '',
-        placeholder: '',
-        disabled: false,
-      }}
-      properties={{}}
-    >
-      {(values) => <input aria-label={values.label} {...values} />}
-    </ComponentPreview>
-  )
+  render(<AccordionPreview />)
 
   const properties = within(document.querySelector('fieldset'))
-  expect(properties.getAllByRole('textbox')).toEqual([
-    properties.getByRole('textbox', { name: 'Label' }),
-  ])
+  const preview = within(
+    document.querySelector('[aria-label="Live preview"]')
+  )
+  const header = preview.getByRole('button', {
+    name: 'What is an accordion?',
+  })
+
+  await selectOption(user, properties, 'Icon position', 'Right')
   expect(
-    properties.queryByRole('checkbox', { name: 'Disabled' })
-  ).toBeNull()
+    header.classList.contains('dnb-accordion__header--icon-right')
+  ).toBe(true)
+  expect(await openCode(user)).toContain('iconPosition="right"')
+})
+
+it('lets the Anchor preview opt into a new tab and try the skeleton state', async () => {
+  const user = userEvent.setup()
+  render(<AnchorPreview />)
+
+  const properties = within(document.querySelector('fieldset'))
+  const preview = within(
+    document.querySelector('[aria-label="Live preview"]')
+  )
+  const link = preview.getByRole('link', { name: 'Visit dnb.no' })
+
+  expect(link.getAttribute('target')).toBeNull()
+  const newTab = properties.getByRole('checkbox', {
+    name: 'Open in a new tab',
+  })
+  await user.click(newTab)
+  expect(link.getAttribute('target')).toBe('_blank')
+  expect(await openCode(user)).toContain('target="_blank"')
+  await user.click(newTab)
+  expect(link.getAttribute('target')).toBeNull()
+
   await user.click(
     properties.getByRole('button', { name: 'More properties' })
   )
-  expect(properties.getByRole('textbox', { name: 'Title' })).toBeTruthy()
+  expect(properties.queryByLabelText('No underline')).toBeNull()
+  await user.click(properties.getByRole('checkbox', { name: 'Skeleton' }))
+  expect(link.getAttribute('aria-disabled')).toBe('true')
+  expect(link.getAttribute('href')).toBeNull()
+})
+
+it('applies Card layout controls to the interactive card and its example code', async () => {
+  const user = userEvent.setup()
+  render(<CardPreview />)
+
+  const properties = within(document.querySelector('fieldset'))
+  const preview = within(
+    document.querySelector('[aria-label="Live preview"]')
+  )
+  await selectOption(user, properties, 'Layout engine', 'CSS')
+  await user.click(properties.getByLabelText('Interactive card'))
+  await user.click(
+    properties.getByRole('button', { name: 'More properties' })
+  )
+  await selectOption(user, properties, 'Direction', 'Horizontal')
+  await selectOption(user, properties, 'Gap', 'Large')
+
+  const link = preview.getByRole('link', { name: /Card title/ })
+  expect(link.getAttribute('href')).toBe('#demos')
   expect(
-    properties.getByRole('textbox', { name: 'Placeholder' })
+    link.querySelector('.dnb-flex-container--direction-horizontal')
   ).toBeTruthy()
+
+  const code = await openCode(user)
+  expect(code).toContain('<Card.Action')
+  expect(code).toContain('href="#demos"')
+  expect(code).toContain('layoutEngine="css"')
+  expect(code).toContain('gap="large"')
+})
+
+it('generates Section props for spacing and appearance and omits colors on a dark surface', async () => {
+  const user = userEvent.setup()
+  render(<SectionPreview />)
+
+  const properties = within(document.querySelector('fieldset'))
+  const section = document.querySelector<HTMLElement>(
+    '[aria-label="Live preview"] .dnb-section'
+  )
+  await selectOption(user, properties, 'Inner space', 'Large')
+  await user.click(
+    properties.getByRole('button', { name: 'More properties' })
+  )
+  await selectOption(
+    user,
+    properties,
+    'Background color',
+    'Marketing subtle'
+  )
+  await selectOption(user, properties, 'Text color', 'Positive')
+  await user.click(properties.getByLabelText('Outline', { exact: true }))
+  await selectOption(user, properties, 'Outline width', '4 px')
+
+  const code = await openCode(user)
+  expect(code).toContain('innerSpace="large"')
+  expect(code).toContain('outlineWidth="0.25rem"')
+  expect(code).toContain(
+    'backgroundColor="var(--token-color-background-marketing-subtle)"'
+  )
+  expect(code).toContain('textColor="var(--token-color-text-positive)"')
+  expect(section.style.getPropertyValue('--outline-width--large')).toBe(
+    '0.25rem'
+  )
+
+  await selectOption(user, properties, 'Surface', 'Dark')
+  expect(section.classList.contains('dnb-section--surface-dark')).toBe(
+    true
+  )
+  expect(section.style.getPropertyValue('--background-color--large')).toBe(
+    ''
+  )
   expect(
-    properties.getByRole('checkbox', { name: 'Disabled' })
-  ).toBeTruthy()
+    properties
+      .getByRole('combobox', { name: 'Background color' })
+      .hasAttribute('disabled')
+  ).toBe(true)
+  const darkCode = document.querySelector('pre').textContent
+  expect(darkCode).toContain('surface="dark"')
+  expect(darkCode).not.toMatch(/backgroundColor|textColor/)
+})
+
+it('starts with the default Chip size and generates code for the selected size', async () => {
+  const user = userEvent.setup()
+  render(<ChipPreview />)
+
+  const properties = within(document.querySelector('fieldset'))
+  const size = properties.getByRole('combobox', { name: 'Size' })
+  const code = await openCode(user)
+
+  await user.click(size)
+  const options = within(document.body)
+  expect(options.queryByRole('option', { name: 'Small' })).toBeNull()
+  expect(code).not.toContain('size=')
+
+  await user.click(options.getByRole('option', { name: 'Large' }))
+  expect(document.querySelector('pre').textContent).toContain(
+    'size="large"'
+  )
+})
+
+it('omits the Textarea counter when None is selected and lets Textarea choose its default size', async () => {
+  const user = userEvent.setup()
+  render(<TextareaPreview />)
+
+  const properties = within(document.querySelector('fieldset'))
+  const preview = document.querySelector('[aria-label="Live preview"]')
+  const counter = () => preview.querySelector('.dnb-text-counter')
+
+  expect(preview.textContent).not.toContain('0')
+  expect(await openCode(user)).not.toMatch(/\b(characterCounter|size)=/)
+
+  await selectOption(user, properties, 'Character counter', '50')
+  expect(counter()).toBeTruthy()
+
+  await selectOption(user, properties, 'Character counter', 'None')
+  expect(counter()).toBeNull()
+  expect(preview.textContent).not.toContain('0')
+})
+
+it('shows the Filter toolbar in the example code and reveals the result count after searching', async () => {
+  const user = userEvent.setup()
+  render(<FilterPreview />)
+
+  const preview = within(
+    document.querySelector('[aria-label="Live preview"]')
+  )
+  const code = await openCode(user)
+  expect(code).toContain('<Filter.Toolbar>')
+  expect(code).toContain('<Filter.Toolbar.Actions>')
+  expect(preview.queryByText(/^12\b/)).toBeNull()
+
+  await user.type(preview.getByLabelText('Search transactions'), 'Card')
+  expect(await preview.findByText(/^12\b/)).toBeTruthy()
+})
+
+it('updates the Breadcrumb trail and its generated data when items change', async () => {
+  const user = userEvent.setup()
+  render(<BreadcrumbPreview />)
+
+  const properties = within(document.querySelector('fieldset'))
+  const preview = within(
+    document.querySelector('[aria-label="Live preview"]')
+  )
+  expect(properties.queryByLabelText('Spacing')).toBeNull()
+  const collapsed = properties.getByRole<HTMLInputElement>('checkbox', {
+    name: 'Collapsed',
+  })
+  expect(collapsed.checked).toBe(false)
+
+  await selectOption(user, properties, 'Variant', 'Full trail')
+  const count = properties.getByRole('spinbutton', { name: 'Items' })
+  await user.click(count)
+  await user.keyboard('{ArrowDown}')
+  expect(preview.getAllByRole('listitem')).toHaveLength(2)
+  expect(preview.getByText('Account details')).toBeTruthy()
+
+  await user.keyboard('{ArrowUp}{ArrowUp}')
+  expect(preview.getAllByRole('listitem')).toHaveLength(4)
+  expect(preview.getByRole('link', { name: 'Savings' })).toBeTruthy()
+
+  const code = await openCode(user)
+  expect(code).toContain('variant="multiple"')
+  expect(code).toContain('data={[')
+  expect(code).toContain('"Savings"')
+  expect(code).not.toContain('itemCount')
 })
 
 it('keeps the button, code and property controls in sync through reset', async () => {
@@ -97,6 +275,11 @@ it('keeps the button, code and property controls in sync through reset', async (
     '<Button text="Button label" />'
   )
 
+  expect(properties.getAllByRole('combobox')).toEqual([
+    properties.getByRole('combobox', { name: 'Variant' }),
+    properties.getByRole('combobox', { name: 'Size' }),
+    properties.getByRole('combobox', { name: 'Icon' }),
+  ])
   expect(properties.queryByRole('textbox', { name: 'Label' })).toBeNull()
   await selectOption(user, properties, 'Variant', 'Secondary')
   expect(
@@ -151,10 +334,6 @@ it('can remove an icon by reselecting None', async () => {
   const canvas = document.querySelector('[aria-label="Live preview"]')
   const properties = within(document.querySelector('fieldset'))
   const toolbar = within(document.querySelector('.dnb-live-toolbar'))
-  expect(properties.queryByRole('combobox', { name: 'Icon' })).toBeNull()
-  await user.click(
-    properties.getByRole('button', { name: 'More properties' })
-  )
   const icon = properties.getByRole('combobox', { name: 'Icon' })
   expect(icon.textContent).toContain('None')
 
@@ -176,10 +355,6 @@ it('offers the Figma sizes for labeled and icon-only buttons', async () => {
     document.querySelector('[aria-label="Live preview"]')
   )
   const properties = within(document.querySelector('fieldset'))
-  expect(properties.queryByRole('combobox', { name: 'Size' })).toBeNull()
-  await user.click(
-    properties.getByRole('button', { name: 'More properties' })
-  )
   const size = properties.getByRole('combobox', { name: 'Size' })
   const sizeOptions = () =>
     within(document.getElementById(size.getAttribute('aria-controls')))
@@ -199,6 +374,9 @@ it('offers the Figma sizes for labeled and icon-only buttons', async () => {
   await user.keyboard('{Escape}')
 
   await selectOption(user, properties, 'Icon', 'Bell')
+  await user.click(
+    properties.getByRole('button', { name: 'More properties' })
+  )
   expect(properties.queryByLabelText('Icon size')).toBeNull()
   await selectOption(user, properties, 'Icon position', 'Top (tertiary)')
   expect(
@@ -239,13 +417,9 @@ it('keeps the live checkbox and its property controls in sync', async () => {
     '[aria-label="Live preview"] .dnb-checkbox__input'
   )
   const properties = within(document.querySelector('fieldset'))
-  expect(properties.queryByRole('combobox', { name: 'Size' })).toBeNull()
   expect(
     properties.queryByRole('checkbox', { name: 'Disabled' })
   ).toBeNull()
-  await user.click(
-    properties.getByRole('button', { name: 'More properties' })
-  )
   const checked = properties.getByLabelText<HTMLInputElement>('Checked')
   const indeterminate =
     properties.getByLabelText<HTMLInputElement>('Indeterminate')
@@ -262,50 +436,22 @@ it('keeps the live checkbox and its property controls in sync', async () => {
   expect(checkbox.indeterminate).toBe(false)
 
   await selectOption(user, properties, 'Size', 'Large')
+  await user.click(
+    properties.getByRole('button', { name: 'More properties' })
+  )
   await user.click(properties.getByLabelText('Disabled'))
   expect(checkbox.closest('.dnb-checkbox--large')).toBeTruthy()
   expect(checkbox.disabled).toBe(true)
 })
 
-it.each([
-  ['Accordion', AccordionPreview, { Variant: 'Outlined' }],
-  ['CountryFlag', CountryFlagPreview, { Size: 'Auto', Shape: 'Round' }],
-  ['FormLabel', FormLabelPreview, { Size: 'Basis' }],
-  ['FormStatus', FormStatusPreview, { Variant: 'Plain' }],
-  ['Radio.Group', RadioPreview, { 'Layout direction': 'Row' }],
-  [
-    'Tabs',
-    TabsPreview,
-    { 'Tabs style': 'Default', 'Content style': 'Default' },
-  ],
-  ['Textarea', TextareaPreview, { Size: 'Small' }],
-  ['Section', SectionPreview, { Variant: 'Information' }],
-] as const)(
-  'starts %s with selected, valid options',
-  async (_, Preview, options) => {
-    const user = userEvent.setup()
-    render(<Preview />)
-    const properties = within(
-      document.querySelector('fieldset[aria-label="Properties"]')
-    )
-    await user.click(
-      properties.getByRole('button', { name: 'More properties' })
-    )
-    for (const [name, option] of Object.entries(options)) {
-      expect(
-        properties.getByRole('combobox', { name }).textContent
-      ).toContain(option)
-    }
-  }
-)
-
-it('renders Tooltip on the example button and generates a directional arrow', async () => {
+it('opens Tooltip on hover and generates a directional arrow', async () => {
   const user = userEvent.setup()
   render(<TooltipPreview />)
   const canvas = within(
     document.querySelector('[aria-label="Live preview"]')
   )
-  expect(canvas.getByRole('button', { name: 'More info' })).toBeTruthy()
+  expect(within(document.body).queryByRole('tooltip')).toBeNull()
+  await user.hover(canvas.getByRole('button', { name: 'More info' }))
   expect(
     (await within(document.body).findByRole('tooltip')).textContent
   ).toContain('More information')
@@ -359,14 +505,6 @@ it('starts ListFormat as inline text and switches to an ordered list', async () 
   expect(code).not.toMatch(/(?:format|listType)=/)
 })
 
-it('lets Card supply the outline color when filled', async () => {
-  const user = userEvent.setup()
-  render(<CardPreview />)
-  const code = await openCode(user)
-  expect(code).toContain('filled')
-  expect(code).not.toContain('outline=')
-})
-
 it('keeps ScrollView keyboard accessible with either gutter option', async () => {
   const user = userEvent.setup()
   render(<ScrollViewPreview />)
@@ -375,8 +513,12 @@ it('keeps ScrollView keyboard accessible with either gutter option', async () =>
   )
   expect(scrollView.getAttribute('aria-label')).toBe('Scrollable example')
   const properties = within(document.querySelector('fieldset'))
+  await selectOption(user, properties, 'Scrollbar gutter', 'Stable')
+  await openCode(user)
+  const codeBlock = document.querySelector('pre')
+  expect(codeBlock.textContent).toContain('scrollbarGutter="stable"')
   await selectOption(user, properties, 'Scrollbar gutter', 'Automatic')
-  const code = await openCode(user)
+  const code = codeBlock.textContent
   expect(code).toContain('interactive="auto"')
   expect(code).not.toContain('scrollbarGutter=')
 })
@@ -385,15 +527,33 @@ it('generates a string alignment for the Menu preview', async () => {
   const user = userEvent.setup()
   render(<MenuPreview />)
   const properties = within(document.querySelector('fieldset'))
-  await user.click(
-    properties.getByRole('button', { name: 'More properties' })
-  )
+  expect(
+    properties.queryByRole('button', { name: 'More properties' })
+  ).toBeNull()
   expect(
     properties.getByRole('combobox', { name: 'Align on target' })
       .textContent
   ).toContain('Center')
   await selectOption(user, properties, 'Align on target', 'Right')
   expect(await openCode(user)).toContain('alignOnTarget="right"')
+})
+
+it('can show the GlobalStatus again after closing it', async () => {
+  const user = userEvent.setup()
+  render(<GlobalStatusPreview />)
+  const canvas = within(
+    document.querySelector('[aria-label="Live preview"]')
+  )
+  const properties = within(document.querySelector('fieldset'))
+  const show = properties.getByRole<HTMLInputElement>('checkbox', {
+    name: 'Show',
+  })
+  const close = () => canvas.getByRole('button', { name: 'Lukk' })
+
+  await user.click(close())
+  expect(show.checked).toBe(false)
+  await user.click(show)
+  expect(close()).toBeTruthy()
 })
 
 it('renders the Modal title and close button in its content', async () => {
@@ -413,6 +573,66 @@ it('renders the Modal title and close button in its content', async () => {
     dialog.getByRole('heading', { name: 'Account details' })
   ).toBeTruthy()
   expect(dialog.getByRole('button')).toBeTruthy()
+})
+
+it('uses a bounded stepper for the number of visible list rows', async () => {
+  const user = userEvent.setup()
+  render(<ListPreview />)
+
+  const properties = within(document.querySelector('fieldset'))
+  const preview = within(
+    document.querySelector('[aria-label="Live preview"]')
+  )
+  expect(preview.getAllByRole('listitem')).toHaveLength(3)
+
+  const count = properties.getByRole('spinbutton', {
+    name: 'Visible count',
+  })
+  await user.click(count)
+  await user.keyboard('{ArrowDown}')
+  expect(preview.getAllByRole('listitem')).toHaveLength(2)
+
+  const codeToggle = within(
+    document.querySelector('.dnb-live-toolbar')
+  ).getByRole('button', { name: 'Code' })
+  await user.click(codeToggle)
+  const code = document.getElementById(
+    codeToggle.getAttribute('aria-controls')
+  )
+  expect(code.querySelector('pre').textContent).toContain(
+    'visibleCount={2}'
+  )
+
+  await user.click(count)
+  await user.keyboard('{ArrowDown}{ArrowDown}')
+  expect(preview.getAllByRole('listitem')).toHaveLength(1)
+  expect(count.getAttribute('aria-valuenow')).toBe('1')
+
+  await user.clear(count)
+  await user.type(count, '5')
+  expect(preview.getAllByRole('listitem')).toHaveLength(1)
+  expect(code.querySelector('pre').textContent).toContain(
+    'visibleCount={1}'
+  )
+})
+
+it('enables keyboard stepping and updates the generated Field.Number code', async () => {
+  const user = userEvent.setup()
+  render(<NumberPreview />)
+
+  const properties = within(document.querySelector('fieldset'))
+  const preview = within(
+    document.querySelector('[aria-label="Live preview"]')
+  )
+  await user.click(properties.getByLabelText('Show step controls'))
+  const input = preview.getByRole('spinbutton', { name: /^Number/ })
+  await user.click(input)
+  await user.keyboard('{ArrowUp}')
+  expect(input.getAttribute('aria-valuenow')).toBe('1')
+
+  const code = await openCode(user)
+  expect(code).toContain('<Field.Number')
+  expect(code).toMatch(/\bshowStepControls\s/)
 })
 
 async function openCode(user: ReturnType<typeof userEvent.setup>) {

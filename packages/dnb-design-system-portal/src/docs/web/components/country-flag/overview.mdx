@@ -18,17 +18,13 @@ import Preview from './Preview'
 
 The `CountryFlag` component lets you display a country flag based on a [ISO 3166-1 alpha-2 code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) like `NO` for Norway.
 
-In order to use the CountryFlag component, you need to import the flag styles as CSS or SCSS. The flag styles are available in the `dnb-country-flag-icons.min.css` and `dnb-country-flag-icons.scss` files. See the import example below.
-
-These style files will import the SVG flag icon via a CSS `background-image`. This way only the used flags will be loaded by the browser.
-
-For UX designers, there is the [Figma Flags Library](https://www.figma.com/design/Uc4ydRIqv0Ab4YiR6mSOZH/Eufemia---Flags), which provides a comprehensive collection of flag icons that can be used in your design projects.
-
-### Component preview
+### Preview
 
 <Preview />
 
 ### Import
+
+Import the flag styles as CSS or SCSS.
 
 ```tsx
 import { CountryFlag } from '@dnb/eufemia'
@@ -40,10 +36,16 @@ import '@dnb/eufemia/components/country-flag/style/dnb-country-flag-icons.min.cs
 import '@dnb/eufemia/components/country-flag/style/dnb-country-flag-icons.scss'
 ```
 
+The browser loads only the flags in use, via CSS `background-image`.
+
 ### Relevant links
 
 - [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/country-flag)
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/country-flag)
+
+### Design assets
+
+For UX designers, there is the [Figma Flags Library](https://www.figma.com/design/Uc4ydRIqv0Ab4YiR6mSOZH/Eufemia---Flags), which provides a comprehensive collection of flag icons that can be used in your design projects.
 
 <RelatedComponents />
 

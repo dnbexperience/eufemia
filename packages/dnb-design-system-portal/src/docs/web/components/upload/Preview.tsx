@@ -11,7 +11,7 @@ export default function Preview() {
         variant: 'default',
         title: 'Upload a document',
         text: 'Choose a file or drag it here.',
-        filesAmountLimit: 2,
+        filesAmountLimit: 100,
         disableDragAndDrop: false,
         allowDuplicates: false,
         skeleton: false,
@@ -19,7 +19,13 @@ export default function Preview() {
       properties={UploadProperties}
       controls={{
         filesAmountLimit: {
-          options: { '1': 'One', '2': 'Two', '3': 'Three', '5': 'Five' },
+          options: {
+            '1': 'One',
+            '2': 'Two',
+            '3': 'Three',
+            '5': 'Five',
+            '100': '100 (default)',
+          },
         },
       }}
     >

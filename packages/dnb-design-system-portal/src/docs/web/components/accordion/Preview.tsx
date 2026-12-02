@@ -10,7 +10,8 @@ export default function Preview() {
       initialValues={{
         title: 'What is an accordion?',
         variant: 'outlined',
-        expanded: true,
+        iconPosition: 'left',
+        expanded: false,
         disabled: false,
       }}
       properties={AccordionProperties}

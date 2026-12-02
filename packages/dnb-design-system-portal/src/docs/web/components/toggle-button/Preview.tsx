@@ -9,7 +9,7 @@ export default function Preview() {
       components={{ ToggleButton }}
       initialValues={{
         text: 'Show details',
-        variant: 'checkbox',
+        variant: 'default',
         icon: '',
         size: 'default',
         disabled: false,

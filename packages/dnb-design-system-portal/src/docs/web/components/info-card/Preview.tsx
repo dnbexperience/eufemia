@@ -11,7 +11,7 @@ export default function Preview() {
         title: 'Keep your details up to date',
         text: 'Check that your contact information is correct.',
         centered: false,
-        dropShadow: false,
+        dropShadow: true,
         stretch: false,
         skeleton: false,
       }}

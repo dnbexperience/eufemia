@@ -20,7 +20,7 @@ export default function Preview() {
       properties={ContainerProperties}
       controls={{
         visibleCount: {
-          options: { '1': 'One', '2': 'Two', '3': 'Three' },
+          stepper: { minimum: 1, maximum: 3, decimalLimit: 0 },
         },
       }}
     >

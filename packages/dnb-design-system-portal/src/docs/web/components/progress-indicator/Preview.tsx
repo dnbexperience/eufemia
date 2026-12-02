@@ -8,14 +8,15 @@ export default function Preview() {
       component="ProgressIndicator"
       components={{ ProgressIndicator }}
       initialValues={{
-        type: 'linear',
-        progress: 50,
-        label: 'Loading',
+        type: 'circular',
+        progress: '',
+        label: '',
         size: 'default',
         showDefaultLabel: false,
         show: true,
       }}
       properties={ProgressIndicatorProperties}
+      omitEmpty={['progress', 'label']}
       controls={{
         size: {
           options: {
@@ -28,11 +29,12 @@ export default function Preview() {
         },
         progress: {
           options: {
-            '0': '0%',
-            '25': '25%',
-            '50': '50%',
-            '75': '75%',
-            '100': '100%',
+            '': 'Indeterminate',
+            '0%': '0%',
+            '25%': '25%',
+            '50%': '50%',
+            '75%': '75%',
+            '100%': '100%',
           },
         },
       }}

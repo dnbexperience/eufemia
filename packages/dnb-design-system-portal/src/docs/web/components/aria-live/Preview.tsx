@@ -13,7 +13,7 @@ export default function Preview() {
         children: message,
         priority: 'low',
         disabled: true,
-        delay: 500,
+        delay: 1000,
       }}
       properties={AriaLiveProperties}
       controls={{

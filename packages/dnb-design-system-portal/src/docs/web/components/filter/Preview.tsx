@@ -8,10 +8,14 @@ export default function Preview() {
       component="Filter.Root"
       components={{
         'Filter.Root': Filter.Root,
+        'Filter.Header': Filter.Header,
+        'Filter.Toolbar': Filter.Toolbar,
         'Filter.Search': Filter.Search,
+        'Filter.Toolbar.Actions': Filter.Toolbar.Actions,
         'Filter.PanelButton': Filter.PanelButton,
         'Filter.Panel': Filter.Panel,
         'Filter.Selection': Filter.Selection,
+        'Filter.ActiveFilters': Filter.ActiveFilters,
         'Filter.ResultCount': Filter.ResultCount,
       }}
       initialValues={{
@@ -22,19 +26,26 @@ export default function Preview() {
       properties={RootProperties}
     >
       <Filter.Root id="filter-preview" aria-label="Filter preview">
-        <Filter.Search label="Search transactions" />
-        <Filter.PanelButton />
-        <Filter.Panel>
-          <Filter.Selection
-            label="Payment type"
-            filterKey="/type"
-            data={[
-              { value: 'card', label: 'Card' },
-              { value: 'transfer', label: 'Transfer' },
-            ]}
-          />
-        </Filter.Panel>
-        <Filter.ResultCount alwaysVisible />
+        <Filter.Header>
+          <Filter.Toolbar>
+            <Filter.Search label="Search transactions" />
+            <Filter.Toolbar.Actions>
+              <Filter.PanelButton />
+            </Filter.Toolbar.Actions>
+          </Filter.Toolbar>
+          <Filter.Panel>
+            <Filter.Selection
+              label="Payment type"
+              filterKey="/type"
+              data={[
+                { value: 'card', label: 'Card' },
+                { value: 'transfer', label: 'Transfer' },
+              ]}
+            />
+          </Filter.Panel>
+          <Filter.ActiveFilters />
+          <Filter.ResultCount />
+        </Filter.Header>
       </Filter.Root>
     </DemoPreview>
   )

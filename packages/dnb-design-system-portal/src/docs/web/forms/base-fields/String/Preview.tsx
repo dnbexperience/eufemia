@@ -14,8 +14,8 @@ export default function Preview() {
         required: false,
         disabled: false,
         readOnly: false,
-        width: 'medium',
-        size: 'medium',
+        width: 'large',
+        size: 'default',
       }}
       controls={{
         width: {
@@ -26,7 +26,13 @@ export default function Preview() {
             stretch: 'Stretch',
           },
         },
-        size: { options: { medium: 'Medium', large: 'Large' } },
+        size: {
+          options: {
+            default: 'Default',
+            medium: 'Medium',
+            large: 'Large',
+          },
+        },
       }}
       sourceImports={[
         "import { Field } from '@dnb/eufemia/extensions/forms'",

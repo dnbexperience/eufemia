@@ -1,26 +1,78 @@
-import { Breadcrumb } from '@dnb/eufemia/src'
-import { BreadcrumbProperties } from '@dnb/eufemia/src/components/breadcrumb/BreadcrumbDocs'
-import DemoPreview from '../../../../shared/parts/DemoPreview'
+import Breadcrumb, {
+  type BreadcrumbProps,
+} from '@dnb/eufemia/src/components/Breadcrumb'
+import ComponentPreview from '../../../../shared/parts/ComponentPreview'
+import { elementCode } from '../../../../shared/parts/DemoPreview'
+
+const intermediateItems = [
+  { text: 'Accounts', href: '/web/components/' },
+  { text: 'Savings', href: '/web/components/' },
+  { text: 'Savings accounts', href: '/web/components/' },
+  { text: 'Account overview', href: '/web/components/' },
+]
 
 export default function Preview() {
   return (
-    <DemoPreview
+    <ComponentPreview
       component="Breadcrumb"
-      components={{ Breadcrumb }}
       initialValues={{
-        navText: 'Back to accounts',
-        spacing: true,
-        collapsed: false,
+        variant: 'responsive' as BreadcrumbProps['variant'],
+        itemCount: 3,
+        collapsed: false as boolean,
+        navText: 'Account navigation',
       }}
-      properties={BreadcrumbProperties}
+      controls={{
+        variant: {
+          options: {
+            responsive: 'Responsive (collapsible on small screens)',
+            single: 'Back button',
+            multiple: 'Full trail',
+            collapse: 'Collapsible',
+          },
+        },
+        itemCount: {
+          label: 'Items',
+          disabled: ({ variant }) => variant === 'single',
+          stepper: {
+            minimum: 2,
+            maximum: intermediateItems.length + 2,
+            decimalLimit: 0,
+          },
+        },
+        collapsed: {
+          disabled: ({ variant }) =>
+            variant === 'single' || variant === 'multiple',
+        },
+        navText: { label: 'Navigation label' },
+      }}
+      code={(element) => elementCode(element, { Breadcrumb })}
     >
-      <Breadcrumb
-        data={[
-          { text: 'Home', href: '/' },
-          { text: 'Accounts', href: '/web/components/' },
-          { text: 'Account details' },
-        ]}
-      />
-    </DemoPreview>
+      {({ variant, itemCount, collapsed, navText }, updateValues) => {
+        const canCollapse =
+          variant === 'responsive' || variant === 'collapse'
+
+        return (
+          <Breadcrumb
+            variant={variant}
+            data={
+              variant !== 'single'
+                ? [
+                    { text: 'Home', href: '/' },
+                    ...intermediateItems.slice(0, itemCount - 2),
+                    { text: 'Account details' },
+                  ]
+                : undefined
+            }
+            navText={navText.trim() || 'Account navigation'}
+            collapsed={canCollapse ? collapsed : undefined}
+            onToggle={
+              canCollapse
+                ? (collapsed) => updateValues({ collapsed })
+                : undefined
+            }
+          />
+        )
+      }}
+    </ComponentPreview>
   )
 }

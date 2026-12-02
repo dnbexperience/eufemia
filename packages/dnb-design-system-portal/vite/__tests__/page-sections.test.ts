@@ -2,6 +2,10 @@ import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
 import matter from '@11ty/gray-matter'
+import remarkGfm from 'remark-gfm'
+import remarkMdx from 'remark-mdx'
+import remarkParse from 'remark-parse'
+import { unified } from 'unified'
 import { docsDir, walk, resolveImportCandidates } from './shared/helpers'
 import { defaultTabsValue } from '../../src/shared/tags/defaultValues'
 
@@ -13,9 +17,9 @@ import { defaultTabsValue } from '../../src/shared/tags/defaultValues'
  *   an optional `## Demos` section and has no other `##` sections, except
  *   for the `## Components` list of a landing page, which comes before the
  *   demos. There is no Demos tab of its own. In Overview, an optional
- *   `### Component preview` comes before `### Import` and
- *   `### Relevant links`. Headings of the MDX partials a tab renders count
- *   as part of the tab.
+ *   `### Preview` comes before `### Import` and
+ *   `### Relevant links`. Only a short introduction precedes the preview.
+ *   Headings of the MDX partials a tab renders count as part of the tab.
  * - The Properties tab documents events in an `## Events` section, before
  *   `## Translations`. There is no Events tab of its own. The Translations
  *   section holds only the translations table.
@@ -497,9 +501,7 @@ describe('portal page sections', () => {
         /^### /.test(heading)
       )
       const preview =
-        title === 'Overview'
-          ? allSubsections.indexOf('### Component preview')
-          : -1
+        title === 'Overview' ? allSubsections.indexOf('### Preview') : -1
       const subsections =
         preview === 0 ? allSubsections.slice(1) : allSubsections
       const imports = subsections.indexOf('### Import')
@@ -511,7 +513,7 @@ describe('portal page sections', () => {
         offenders.push(`${tabFile}: ${unexpectedSections[0]}`)
       } else if (preview > 0) {
         offenders.push(
-          `${tabFile}: ${allSubsections[0]} before ### Component preview`
+          `${tabFile}: ${allSubsections[0]} before ### Preview`
         )
       } else if (imports > 0) {
         offenders.push(`${tabFile}: ${subsections[0]} before ### Import`)
@@ -532,7 +534,47 @@ describe('portal page sections', () => {
         `the sections below it, also in the MDX partials it renders, and end ` +
         `with an optional "## Components" list and "## Demos" section. Start ` +
         `with "### Import" and "### Relevant links", preceded by ` +
-        `"### Component preview" when present.`
+        `"### Preview" when present.`
+    ).toEqual([])
+  })
+
+  it('keeps the introduction above Preview brief', () => {
+    const parser = unified().use(remarkParse).use(remarkMdx).use(remarkGfm)
+    const offenders: string[] = []
+
+    for (const { file, body } of pages) {
+      const lines = getLines(body)
+      const overview = lines.findIndex(
+        ({ heading }) => heading === '## Overview'
+      )
+      const preview = lines.findIndex(
+        ({ heading }) => heading === '### Preview'
+      )
+      if (overview === -1 || preview <= overview) {
+        continue
+      }
+
+      const intro = lines
+        .slice(overview + 1, preview)
+        .map(({ text }) => text)
+        .join('\n')
+      const blocks = parser
+        .parse(intro)
+        .children.filter(({ type }) => type !== 'definition')
+
+      if (
+        blocks.length > 2 ||
+        blocks.some(({ type }) => type !== 'paragraph')
+      ) {
+        offenders.push(file)
+      }
+    }
+
+    expect(
+      offenders,
+      `Move lists, code, examples and detailed guidance below "### Preview". ` +
+        `Keep at most two short introductory paragraphs above it:\n` +
+        offenders.join('\n')
     ).toEqual([])
   })
 

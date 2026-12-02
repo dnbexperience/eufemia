@@ -9,18 +9,23 @@ export default function Preview() {
       components={{ Chip }}
       initialValues={{
         children: 'Choice',
-        variant: 'checkbox',
-        size: 'medium',
+        variant: 'default',
+        size: '',
         disabled: false,
         readOnly: false,
       }}
       properties={ChipProperties}
+      omitEmpty={['size']}
       controls={{
+        size: {
+          options: { '': 'Default', medium: 'Medium', large: 'Large' },
+        },
         variant: {
           options: {
+            default: 'Default',
             checkbox: 'Checkbox',
             radio: 'Radio',
-            button: 'Button',
+            addable: 'Addable',
           },
         },
       }}

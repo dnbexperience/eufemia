@@ -27,13 +27,7 @@ import Preview from './Preview'
 
 The step indicator (progress indicator) is a visual representation of a user's progress through a set of steps or series of actions. Their purpose is to both guide the user through the process and to help them create a mental model of the amount of time and effort that is required to fulfill the process.
 
-If the user should be able to navigate back and forth, use the `mode="loose"` property. More about the modes further down.
-
-The current active step is set with the `currentStep` property or within the data with the `isCurrent` object property.
-
-**NB:** Whenever possible, ensure you bind the `currentStep` to the browsers path location. See the [example below](/web/components/step-indicator/#stepindicator-with-a-router).
-
-### Component preview
+### Preview
 
 <Preview />
 
@@ -70,6 +64,12 @@ Use `loose` if the user should be able to navigate freely between all steps. Als
 #### Static mode
 
 Use `static` for non-interactive steps.
+
+### Active step
+
+The current active step is set with the `currentStep` property or within the data with the `isCurrent` object property.
+
+**NB:** Whenever possible, ensure you bind `currentStep` to the browser's path. See the [example below](/web/components/step-indicator/#stepindicator-with-a-router).
 
 ### Modify a step
 

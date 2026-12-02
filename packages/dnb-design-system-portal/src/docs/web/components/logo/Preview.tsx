@@ -8,14 +8,16 @@ export default function Preview() {
       component="Logo"
       components={{ Logo }}
       initialValues={{
-        height: '48',
+        height: '',
         inheritColor: false,
         inheritSize: false,
       }}
       properties={LogoProperties}
+      omitEmpty={['height']}
       controls={{
         height: {
           options: {
+            '': 'Default',
             '32': '32 px',
             '48': '48 px',
             '64': '64 px',

@@ -9,12 +9,25 @@ export default function Preview() {
       components={{ Heading }}
       initialValues={{
         children: 'Example heading',
-        size: 'large',
+        size: '',
         level: '2',
         skeleton: false,
       }}
       properties={HeadingProperties}
+      omitEmpty={['size']}
       controls={{
+        size: {
+          options: {
+            '': 'Automatic',
+            'xx-large': 'Extra extra large',
+            'x-large': 'Extra large',
+            large: 'Large',
+            medium: 'Medium',
+            basis: 'Basis',
+            small: 'Small',
+            'x-small': 'Extra small',
+          },
+        },
         level: {
           options: {
             '2': 'H2',

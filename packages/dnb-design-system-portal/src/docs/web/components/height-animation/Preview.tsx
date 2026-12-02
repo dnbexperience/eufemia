@@ -7,11 +7,11 @@ export default function Preview() {
     <DemoPreview
       component="HeightAnimation"
       components={{ HeightAnimation, P }}
-      initialValues={{ open: true, animate: true, duration: 300 }}
+      initialValues={{ open: true, animate: true, duration: 400 }}
       properties={HeightAnimationProperties}
       controls={{
         duration: {
-          options: { '150': '150 ms', '300': '300 ms', '600': '600 ms' },
+          options: { '150': '150 ms', '400': '400 ms', '600': '600 ms' },
         },
       }}
     >

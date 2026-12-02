@@ -33,7 +33,7 @@ export default function Preview() {
       }}
     >
       <Menu.Root>
-        <Menu.Button text="Account actions" />
+        <Menu.Button text="Menu" icon="chevron_down" />
         <Menu.List>
           <Menu.Action text="Account details" />
           <Menu.Action text="Manage notifications" />

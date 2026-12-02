@@ -1,18 +1,20 @@
 import { Anchor } from '@dnb/eufemia/src'
 import { AnchorProperties } from '@dnb/eufemia/src/components/anchor/AnchorDocs'
-import DemoPreview from '../../../../shared/parts/DemoPreview'
+import ComponentPreview from '../../../../shared/parts/ComponentPreview'
+import { elementCode } from '../../../../shared/parts/DemoPreview'
 
 export default function Preview() {
   return (
-    <DemoPreview
+    <ComponentPreview
       component="Anchor"
-      components={{ Anchor }}
+      code={(element) => elementCode(element, { Anchor })}
       initialValues={{
         children: 'Visit dnb.no',
         icon: '',
-        noUnderline: false,
-        iconPosition: 'left',
+        iconPosition: 'left' as 'left' | 'right',
+        openInNewTab: false,
         disabled: false,
+        skeleton: false,
       }}
       properties={AnchorProperties}
       controls={{
@@ -24,9 +26,16 @@ export default function Preview() {
             information: 'Information',
           },
         },
+        openInNewTab: { label: 'Open in a new tab' },
       }}
     >
-      <Anchor href="https://dnb.no/" target="_blank" rel="noreferrer" />
-    </DemoPreview>
+      {({ openInNewTab, ...values }) => (
+        <Anchor
+          href="https://dnb.no/"
+          {...values}
+          target={openInNewTab ? '_blank' : undefined}
+        />
+      )}
+    </ComponentPreview>
   )
 }

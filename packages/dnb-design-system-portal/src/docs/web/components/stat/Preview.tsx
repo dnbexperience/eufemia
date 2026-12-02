@@ -15,7 +15,7 @@ export default function Preview() {
       initialValues={{
         value: 1234.5,
         fontSize: 'large',
-        decimals: 1,
+        decimals: 0,
         signDisplay: 'auto',
         colorizeBySign: false,
         compact: false,

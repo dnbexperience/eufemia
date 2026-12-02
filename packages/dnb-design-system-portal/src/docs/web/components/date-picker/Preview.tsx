@@ -9,7 +9,7 @@ export default function Preview() {
       components={{ DatePicker }}
       initialValues={{
         label: 'Choose a date',
-        date: '2026-04-15',
+        date: '',
         onlyMonth: false,
         inline: false,
         stretch: false,
@@ -17,9 +17,11 @@ export default function Preview() {
         showSubmitButton: false,
       }}
       properties={DatePickerProperties}
+      omitEmpty={['date']}
       controls={{
         date: {
           options: {
+            '': 'No date selected',
             '2026-04-15': 'April 15, 2026',
             '2026-06-05': 'June 5, 2026',
           },

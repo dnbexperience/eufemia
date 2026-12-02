@@ -1,44 +1,78 @@
-import { Table } from '@dnb/eufemia/src'
+import Table, { Td, Th, Tr } from '@dnb/eufemia/src/components/Table'
+import type { TableSizes } from '@dnb/eufemia/src/components/Table'
 import { TableProperties } from '@dnb/eufemia/src/components/table/TableDocs'
-import DemoPreview from '../../../../shared/parts/DemoPreview'
+import ComponentPreview from '../../../../shared/parts/ComponentPreview'
+import { elementCode } from '../../../../shared/parts/DemoPreview'
 
 export default function Preview() {
   return (
-    <DemoPreview
+    <ComponentPreview
       component="Table"
-      components={{ Table }}
+      code={(element) => elementCode(element, { Table, Td, Th, Tr })}
+      sourceImports={[
+        "import Table, { Td, Th, Tr } from '@dnb/eufemia/components/Table'",
+      ]}
       initialValues={{
+        size: '' as TableSizes | '',
+        border: '',
         striped: true,
-        border: false,
         outline: false,
-        size: 'medium',
         skeleton: false,
       }}
       properties={TableProperties}
+      controls={{
+        size: {
+          options: {
+            '': 'Default (large)',
+            medium: 'Medium',
+            small: 'Small',
+          },
+        },
+        border: {
+          options: {
+            '': 'Default',
+            all: 'All',
+            horizontal: 'Horizontal',
+            none: 'None',
+          },
+        },
+      }}
     >
-      <Table>
-        <caption>Recent transactions</caption>
-        <thead>
-          <tr>
-            <th scope="col">Description</th>
-            <th scope="col">Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Groceries</td>
-            <td>250 kr</td>
-          </tr>
-          <tr>
-            <td>Transport</td>
-            <td>120 kr</td>
-          </tr>
-          <tr>
-            <td>Books</td>
-            <td>180 kr</td>
-          </tr>
-        </tbody>
-      </Table>
-    </DemoPreview>
+      {({ border, size, ...values }) => (
+        <Table
+          {...values}
+          {...(size ? { size } : {})}
+          border={
+            border === ''
+              ? undefined
+              : border === 'horizontal'
+                ? border
+                : border === 'all'
+          }
+        >
+          <caption>Recent transactions</caption>
+          <thead>
+            <Tr>
+              <Th scope="col">Description</Th>
+              <Th scope="col">Amount</Th>
+            </Tr>
+          </thead>
+          <tbody>
+            <Tr>
+              <Td>Groceries</Td>
+              <Td>250 kr</Td>
+            </Tr>
+            <Tr>
+              <Td>Transport</Td>
+              <Td>120 kr</Td>
+            </Tr>
+            <Tr>
+              <Td>Books</Td>
+              <Td>180 kr</Td>
+            </Tr>
+          </tbody>
+        </Table>
+      )}
+    </ComponentPreview>
   )
 }

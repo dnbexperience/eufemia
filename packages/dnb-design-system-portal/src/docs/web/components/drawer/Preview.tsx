@@ -1,29 +1,51 @@
 import { Drawer, P } from '@dnb/eufemia/src'
 import { DrawerProperties } from '@dnb/eufemia/src/components/drawer/DrawerDocs'
-import DemoPreview from '../../../../shared/parts/DemoPreview'
+import ComponentPreview from '../../../../shared/parts/ComponentPreview'
+import { elementCode } from '../../../../shared/parts/DemoPreview'
 
 export default function Preview() {
   return (
-    <DemoPreview
+    <ComponentPreview
       component="Drawer"
-      components={{ Drawer, P }}
+      sourceImports={["import { Drawer, P } from '@dnb/eufemia'"]}
+      code={(element) => elementCode(element, { Drawer, P })}
       initialValues={{
         title: 'Drawer title',
-        containerPlacement: 'right',
-        fullscreen: false,
-        alignContent: 'left',
+        containerPlacement: 'right' as const,
+        fullscreen: '',
+        alignContent: 'left' as const,
         spacing: true,
       }}
       properties={DrawerProperties}
       controls={{
+        fullscreen: {
+          options: {
+            '': 'Default',
+            auto: 'Automatic',
+            always: 'Always',
+            never: 'Never',
+          },
+        },
         alignContent: {
           options: { left: 'Left', center: 'Center', right: 'Right' },
         },
       }}
     >
-      <Drawer triggerProps={{ text: 'Open drawer' }}>
-        <P>Drawer content</P>
-      </Drawer>
-    </DemoPreview>
+      {({ fullscreen, ...values }) => (
+        <Drawer
+          {...values}
+          fullscreen={
+            fullscreen === ''
+              ? undefined
+              : fullscreen === 'auto'
+                ? fullscreen
+                : fullscreen === 'always'
+          }
+          triggerProps={{ text: 'Open drawer' }}
+        >
+          <P>Drawer content</P>
+        </Drawer>
+      )}
+    </ComponentPreview>
   )
 }

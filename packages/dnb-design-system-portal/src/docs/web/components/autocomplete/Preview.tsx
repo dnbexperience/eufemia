@@ -10,12 +10,15 @@ export default function Preview() {
       initialValues={{
         label: 'Choose a city',
         placeholder: 'Start typing',
-        showClearButton: true,
+        showClearButton: false,
         size: 'default',
         stretch: false,
-        openOnFocus: true,
+        openOnFocus: false,
       }}
       properties={AutocompleteProperties}
+      controls={{
+        openOnFocus: { label: 'Open when tabbing into the field' },
+      }}
     >
       <Autocomplete data={['Oslo', 'Bergen', 'Trondheim']} />
     </DemoPreview>

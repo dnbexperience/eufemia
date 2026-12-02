@@ -10,7 +10,7 @@ export default function Preview() {
       initialValues={{
         label: 'Choose a city',
         title: 'Select a city',
-        variant: 'primary',
+        variant: 'secondary',
         stretch: false,
         independentWidth: false,
         disabled: false,
