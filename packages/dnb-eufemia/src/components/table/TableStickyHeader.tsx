@@ -125,7 +125,6 @@ export const useStickyHeader = ({
 
           thHeight = thElem.offsetHeight
           tableHeight = tableElem.offsetHeight
-
           tableOffset = getOffsetTop(tableElem)
           totalOffset = tableOffset - offsetTopPx
           setScrollRange()
@@ -240,8 +239,8 @@ export const useStickyHeader = ({
               0.5 * rem -
               element.getBoundingClientRect().top
 
-            // The header covers rows only while it is stuck
-            if (covered > 0) {
+            // The header covers rows only while it is stuck or rests on the last row
+            if (covered > 0 && (isSticky || isAtEnd)) {
               // iOS Safari moves twice as far with an instant scrollBy
               if (scrollViewElem) {
                 scrollViewElem.scrollTo({
