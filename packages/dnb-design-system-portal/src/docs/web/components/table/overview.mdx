@@ -97,7 +97,8 @@ Use `stickyColumn="first"` or `stickyColumn="last"` to keep the first or last co
 </Table.ScrollView>
 ```
 
-- Keep the sticky column narrow. While it is wider than half of the visible width, e.g. on small screens or when zoomed in, it stops sticking, so there is room left for the other columns.
+- Keep the sticky column narrow. While less than 8rem of the visible width is left for the other columns, e.g. on small screens or when zoomed in, it stops sticking, so the other columns can still be read.
+- Tables share spare width between all their columns, e.g. when the table has a `min-width`. To keep the sticky column as narrow as its content allows, give its header cell a width, e.g. `<Th style={{ width: '1%' }}>`, or a fixed width in `rem`.
 - Cells that span several columns (`colSpan`) do not stick. Avoid `rowSpan` in the sticky column, because the cells of the following rows take its place.
 - In `mode="accordion"`, the chevron column comes first. Use `accordionChevronPlacement="right"` to keep your own first column sticky. In `mode="navigation"`, the chevron column comes last.
 

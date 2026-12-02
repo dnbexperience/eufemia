@@ -3,10 +3,12 @@ import type { RefObject } from 'react'
 
 export type TableStickyColumnProps = {
   /**
-   * Use `"first"` or `"last"` to keep the first or last column visible while the table scrolls horizontally, e.g. inside a `Table.ScrollView`. The column stops sticking while it is wider than half of the visible width.
+   * Use `"first"` or `"last"` to keep the first or last column visible while the table scrolls horizontally, e.g. inside a `Table.ScrollView`. The column stops sticking while less than 8rem of the visible width is left for the other columns.
    */
   stickyColumn?: 'first' | 'last'
 }
+
+const minRoomForOtherColumnsInRem = 8
 
 export const useStickyColumn = (
   elementRef: RefObject<HTMLTableElement>,
@@ -94,9 +96,13 @@ export const useStickyColumn = (
 
       const width = cell?.offsetWidth || 0
       const visibleWidth = scrollElem.clientWidth
+      const rem =
+        parseFloat(
+          window.getComputedStyle(document.documentElement).fontSize
+        ) || 16
 
-      // Leave room for the other columns, e.g. on small screens or when zoomed in
-      isDisabled = width > visibleWidth / 2
+      // Leave room for at least one of the other columns, e.g. on small screens or when zoomed in
+      isDisabled = visibleWidth - width < minRoomForOtherColumnsInRem * rem
       tableElem.toggleAttribute('data-sticky-column-disabled', isDisabled)
 
       // Lets focused elements scroll into view next to the sticky column, not underneath it
