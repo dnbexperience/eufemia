@@ -1,5 +1,13 @@
+@use '@dnb/eufemia/src/style/core/utilities.scss' as utilities;
+
 .panelClassStyle {
   z-index: 6000;
+
+  &:global(.dnb-popover--fixed) {
+    @include utilities.allBelow(small) {
+      min-width: min(21.25rem, calc(100vw - 32px));
+    }
+  }
 }
 
 .toolbarClassStyle {

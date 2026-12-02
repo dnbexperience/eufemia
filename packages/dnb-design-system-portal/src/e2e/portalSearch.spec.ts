@@ -93,7 +93,11 @@ test('keeps header and hero results aligned across screen sizes', async ({
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   for (const [id, url, widths] of [
-    ['portal-search', '/web/components/overview/', [375, 640, 641, 1440]],
+    [
+      'portal-search',
+      '/web/components/overview/',
+      [320, 375, 640, 641, 1440],
+    ],
     ['portal-home-search', '/', [375, 639, 641, 1440]],
   ] as const) {
     await page.goto(url)
@@ -116,7 +120,13 @@ test('keeps header and hero results aligned across screen sizes', async ({
           .poll(async () => {
             const panelBox = await panel.boundingBox()
             const inputBox = await search.boundingBox()
-            return panelBox.width - Math.min(inputBox.width, width - 32)
+            const minWidth =
+              id === 'portal-search' && width <= 640 ? 340 : 0
+            const expectedWidth = Math.min(
+              Math.max(inputBox.width, minWidth),
+              width - 32
+            )
+            return panelBox.width - expectedWidth
           })
           .toBeCloseTo(0, 0)
         const box = await panel.boundingBox()
