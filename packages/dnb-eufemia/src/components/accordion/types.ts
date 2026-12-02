@@ -88,7 +88,7 @@ export type AccordionProps = Omit<
      */
     expandedSsr?: boolean
     /**
-     * If set to `true` the content will be present, even when the accordion is not expanded. Can be useful for assistive technology or SEO.
+     * If set to `true` the content will be present, even when the accordion is not expanded. Closed content stays hidden from assistive technology. Can be useful for SEO.
      */
     keepInDOM?: boolean
     /**
