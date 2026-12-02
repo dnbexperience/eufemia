@@ -393,6 +393,22 @@ describe('docs_read', () => {
     expect(payload.error).toBe('EISDIR')
     expect(payload.suggestions).toContain('/uilib/components/button.md')
   })
+
+  it.each([
+    '/uilib/components/button/demos.md',
+    '/uilib/components/button/properties.md',
+    '/uilib/components/button/info.md',
+    '/uilib/components/button/demos',
+  ])('suggests the page document for the tab path %s', async (tabPath) => {
+    const tools = createDocsTools({ docsRoot })
+    const result = await tools.docsRead({ path: tabPath })
+    const payload = JSON.parse(getText(result)) as {
+      error?: string
+      suggestions?: string[]
+    }
+    expect(payload.error).toBe('ENOENT')
+    expect(payload.suggestions).toEqual(['/uilib/components/button.md'])
+  })
 })
 
 describe('docs content cache', () => {

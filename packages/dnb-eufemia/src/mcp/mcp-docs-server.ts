@@ -904,15 +904,24 @@ export function createDocsTools(
 
     if (st.kind === 'missing') {
       const base = relWithLeadingSlash.replace(/\/+$/, '')
-      const mdGuess = `${base}.md`
+      // The document of a page includes all of its tabs, so a tab path, such
+      // as `/uilib/components/button/demos.md`, points to the page document.
+      const pageDoc = `${base.replace(/\.md$/, '').replace(/\/[^/]+$/, '')}.md`
+      const candidates = [`${base}.md`, pageDoc].filter(
+        (candidate) => candidate !== '.md'
+      )
 
-      const mdExists = await (async () => {
+      let suggestion: string | undefined
+      for (const candidate of candidates) {
         try {
-          return (await context.source.stat(mdGuess)).kind === 'file'
+          if ((await context.source.stat(candidate)).kind === 'file') {
+            suggestion = candidate
+            break
+          }
         } catch {
-          return false
+          // ignore
         }
-      })()
+      }
 
       return makeTextResult(
         JSON.stringify(
@@ -920,7 +929,7 @@ export function createDocsTools(
             error: 'ENOENT',
             message: 'Not found.',
             path: relWithLeadingSlash,
-            suggestions: mdExists ? [mdGuess] : [],
+            suggestions: suggestion ? [suggestion] : [],
           },
           null,
           2
@@ -936,16 +945,9 @@ export function createDocsTools(
         `${base}.md`,
         `${base}/README.md`,
         `${base}/index.md`,
-        `${base}/info.md`,
-        `${base}/demos.md`,
       ]
 
-      const childCandidates = [
-        'README.md',
-        'index.md',
-        'info.md',
-        'demos.md',
-      ]
+      const childCandidates = ['README.md', 'index.md']
         .filter((f) => children.includes(f))
         .map((f) => `${base}/${f}`)
 
