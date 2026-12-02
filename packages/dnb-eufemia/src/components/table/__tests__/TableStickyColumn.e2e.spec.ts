@@ -339,6 +339,8 @@ test.describe('Table sticky column', () => {
     await expect(
       row.getByRole('button', { name: 'Details' })
     ).toBeFocused()
+    // The focused element is checked in the next frame
+    await waitForScrollEnd(scrollView)
 
     // Like the user scrolling the table, e.g. with a trackpad
     await scrollView.evaluate((element) => {
