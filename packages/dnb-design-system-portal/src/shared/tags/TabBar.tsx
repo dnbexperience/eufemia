@@ -151,11 +151,13 @@ export default function TabBar({
   )
 }
 
-TabBar.ContentWrapper = (props) => (
+TabBar.ContentWrapper = ({ hasTabBar = true, ...props }) => (
   <Tabs.ContentWrapper
     id="tab-bar"
     contentInnerSpace={false}
     data-portal-page-content
+    // Without a tab bar, the page content is not a tab panel
+    role={hasTabBar ? 'tabpanel' : undefined}
     {...props}
   />
 )

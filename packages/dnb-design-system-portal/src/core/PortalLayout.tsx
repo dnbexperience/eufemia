@@ -212,6 +212,7 @@ export default function PortalLayout(props: PortalLayoutProps) {
           sourcePath={editSourcePath}
           pagePath={`${location.pathname}${location.hash || ''}`}
           showEditLink={!fmData.hideEditLink}
+          hasTabBar={Boolean(pageFm.showTabs)}
           showPropertiesUsage={
             !pageFm.hidePropertiesUsage &&
             slug.startsWith('web/') &&
@@ -300,10 +301,11 @@ function Content({
   pagePath = undefined,
   showEditLink = false,
   showPropertiesUsage = false,
+  hasTabBar = false,
   children,
 }) {
   return (
-    <ContentWrapper>
+    <ContentWrapper hasTabBar={hasTabBar}>
       {showPropertiesUsage && (
         <MDXProvider components={propertiesUsageTags}>
           <PropertiesUsage />

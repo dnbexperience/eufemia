@@ -1076,6 +1076,73 @@ describe('Tabs aria-controls', () => {
     expect(selectedTab().getAttribute('aria-controls')).toBeNull()
   })
 
+  it('labels an external Tabs.Content by the selected tab only while its Tabs is mounted', () => {
+    const Wrapper = ({ showTabs }: { showTabs: boolean }) => (
+      <>
+        <Tabs.Content id="later">
+          {({ key }) => <h2>{key}</h2>}
+        </Tabs.Content>
+        {showTabs && (
+          <Tabs
+            id="later"
+            data={tablistData}
+            selectedKey={startupSelectedKey}
+          />
+        )}
+      </>
+    )
+
+    const content = () => document.getElementById('later-content')
+
+    const { rerender } = render(<Wrapper showTabs={false} />)
+    expect(content()).not.toHaveAttribute('aria-labelledby')
+
+    // A Tabs that mounts after its Tabs.Content still labels it
+    rerender(<Wrapper showTabs />)
+    expect(content()).toHaveAttribute(
+      'aria-labelledby',
+      `later-tab-${startupSelectedKey}`
+    )
+    expect(
+      document.getElementById(`later-tab-${startupSelectedKey}`)
+    ).toBeTruthy()
+
+    // Removing the Tabs must not leave a reference to a tab that no longer exists
+    rerender(<Wrapper showTabs={false} />)
+    expect(content()).not.toHaveAttribute('aria-labelledby')
+  })
+
+  it('keeps the label of an external Tabs.Content correct when its Tabs mounts in StrictMode', () => {
+    const Wrapper = ({ showTabs }: { showTabs: boolean }) => (
+      <StrictMode>
+        <Tabs.Content id="later-strict">
+          {({ key }) => <h2>{key}</h2>}
+        </Tabs.Content>
+        {showTabs && (
+          <Tabs
+            id="later-strict"
+            data={tablistData}
+            selectedKey={startupSelectedKey}
+          />
+        )}
+      </StrictMode>
+    )
+
+    const content = () => document.getElementById('later-strict-content')
+
+    const { rerender } = render(<Wrapper showTabs={false} />)
+
+    // StrictMode mounts, cleans up and mounts the Tabs effects again
+    rerender(<Wrapper showTabs />)
+    expect(content()).toHaveAttribute(
+      'aria-labelledby',
+      `later-strict-tab-${startupSelectedKey}`
+    )
+
+    rerender(<Wrapper showTabs={false} />)
+    expect(content()).not.toHaveAttribute('aria-labelledby')
+  })
+
   it('resolves render-prop content once per render (no double evaluation)', () => {
     const contentFn = vi.fn((key: string | number) => (
       <h2>content-{key}</h2>

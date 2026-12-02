@@ -814,6 +814,28 @@ function TabsComponent(ownProps: TabsProps) {
     )
   }
 
+  // A Tabs.Content that rendered before these Tabs is told the selected tab
+  // after mount, and stops referencing it when these Tabs unmount.
+  useEffect(() => {
+    if (!ownProps.id) {
+      return undefined // stop here
+    }
+
+    const sharedState = createSharedState(
+      ownProps.id,
+      undefined,
+      sharedStateStore
+    )
+    sharedState.set(
+      { ...sharedState.get(), key: selectedKeyRef.current },
+      { forceSync: true }
+    )
+
+    return () => {
+      sharedState.set({ ...sharedState.get(), key: null })
+    }
+  }, [ownProps.id, sharedStateStore])
+
   // Init on mount / window load
   useIsomorphicLayoutEffect(() => {
     let isMounted = true
