@@ -1,6 +1,28 @@
 import { test, expect } from '@playwright/test'
 import type { Locator } from '@playwright/test'
 
+// Resolves once the scroll position has not changed for a while, so also after a correction that follows the scrolling
+const waitForScrollEnd = (scrollView: Locator) =>
+  scrollView.evaluate(
+    (element) =>
+      new Promise<void>((resolve) => {
+        let scrollLeft: number
+        let stillFrames = 0
+        const check = () => {
+          stillFrames =
+            element.scrollLeft === scrollLeft ? stillFrames + 1 : 0
+          scrollLeft = element.scrollLeft
+
+          if (stillFrames > 20) {
+            resolve()
+          } else {
+            window.requestAnimationFrame(check)
+          }
+        }
+        check()
+      })
+  )
+
 test.describe('Table sticky column', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 600, height: 720 })
@@ -207,6 +229,7 @@ test.describe('Table sticky column', () => {
     page,
     browserName,
   }) => {
+    const scrollView = page.locator('.dnb-table__scroll-view')
     const row = page.locator('.dnb-table tbody tr').nth(2)
     const wideButton = row.getByRole('button', { name: 'Wide' })
     const addButtons = (side: 'first' | 'last') =>
@@ -236,46 +259,37 @@ test.describe('Table sticky column', () => {
           behavior: 'instant',
         })
       }, side)
-    // Measures once the button is scrolled into view and the scrolling has stopped
-    const hiddenWidth = (side: 'first' | 'last') =>
-      row.evaluate(
-        (tr: HTMLTableRowElement, side) =>
-          new Promise<number>((resolve) => {
-            const scrollView = tr.closest('.dnb-table__scroll-view')
-            const button = Array.from(tr.querySelectorAll('button')).find(
-              (button) => button.textContent === 'Wide'
-            )
-            let scrollLeft: number
-            let stillFrames = 0
-            const measure = () => {
-              const view = scrollView.getBoundingClientRect()
-              const sticky = (
-                side === 'first'
-                  ? tr.cells[0]
-                  : tr.cells[tr.cells.length - 1]
-              ).getBoundingClientRect()
-              const rect = button.getBoundingClientRect()
-              const isInView =
-                rect.left < view.right && rect.right > view.left
+    const position = (side: 'first' | 'last') =>
+      row.evaluate((tr: HTMLTableRowElement, side) => {
+        const view = tr
+          .closest('.dnb-table__scroll-view')
+          .getBoundingClientRect()
+        const sticky = (
+          side === 'first' ? tr.cells[0] : tr.cells[tr.cells.length - 1]
+        ).getBoundingClientRect()
+        const rect = Array.from(tr.querySelectorAll('button'))
+          .find((button) => button.textContent === 'Wide')
+          .getBoundingClientRect()
 
-              stillFrames =
-                scrollView.scrollLeft === scrollLeft ? stillFrames + 1 : 0
-              scrollLeft = scrollView.scrollLeft
+        return {
+          isInView: rect.left < view.right && rect.right > view.left,
+          hiddenWidth:
+            side === 'first'
+              ? sticky.right - rect.left
+              : rect.right - sticky.left,
+        }
+      }, side)
+    const expectClearOfStickyColumn = async (side: 'first' | 'last') => {
+      await expect(wideButton).toBeFocused()
 
-              if (isInView && stillFrames > 20) {
-                resolve(
-                  side === 'first'
-                    ? sticky.right - rect.left
-                    : rect.right - sticky.left
-                )
-              } else {
-                window.requestAnimationFrame(measure)
-              }
-            }
-            measure()
-          }),
-        side
-      )
+      // The browser scrolls the button into view first
+      await expect
+        .poll(async () => (await position(side)).isInView)
+        .toBe(true)
+      await waitForScrollEnd(scrollView)
+
+      expect((await position(side)).hiddenWidth).toBeLessThanOrEqual(0)
+    }
 
     await test.step('with the first column, when tabbing forwards', async () => {
       await addButtons('first')
@@ -284,8 +298,7 @@ test.describe('Table sticky column', () => {
         browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
       )
 
-      await expect(wideButton).toBeFocused()
-      expect(await hiddenWidth('first')).toBeLessThanOrEqual(0)
+      await expectClearOfStickyColumn('first')
     })
 
     await test.step('with the last column, when tabbing backwards', async () => {
@@ -301,9 +314,40 @@ test.describe('Table sticky column', () => {
         browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab'
       )
 
-      await expect(wideButton).toBeFocused()
-      expect(await hiddenWidth('last')).toBeLessThanOrEqual(0)
+      await expectClearOfStickyColumn('last')
     })
+  })
+
+  test('keeps the scroll position when the table is scrolled after an element next to the sticky column gets focus', async ({
+    page,
+    browserName,
+  }) => {
+    const scrollView = page.locator('.dnb-table__scroll-view')
+    const row = page.locator('.dnb-table tbody tr').nth(2)
+
+    await row
+      .locator('td')
+      .nth(1)
+      .evaluate((cell) => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = 'Details'
+        cell.replaceChildren(button)
+      })
+    await scrollView.focus()
+    await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
+    await expect(
+      row.getByRole('button', { name: 'Details' })
+    ).toBeFocused()
+
+    // Like the user scrolling the table, e.g. with a trackpad
+    await scrollView.evaluate((element) => {
+      element.scrollBy({ left: 40, behavior: 'instant' })
+    })
+    await expect(scrollView).toHaveJSProperty('scrollLeft', 40)
+    await waitForScrollEnd(scrollView)
+
+    await expect(scrollView).toHaveJSProperty('scrollLeft', 40)
   })
 
   // Forced colors remove box shadows, which draw the divider

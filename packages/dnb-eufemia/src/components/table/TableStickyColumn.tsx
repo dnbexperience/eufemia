@@ -77,26 +77,36 @@ export const useStickyColumn = (
       window.cancelAnimationFrame(frame)
       frame = window.requestAnimationFrame(scrollIntoView)
 
-      // Browsers center elements that are wider than the room next to the sticky column, so check again once they have scrolled
-      const controller = new AbortController()
-      const { scrollLeft } = scrollElem
+      // Browsers center hidden elements that are wider than the room next to the sticky column, so check again once they have scrolled them into view
       scrollEnd?.abort()
-      scrollEnd = controller
-      scrollElem.addEventListener(
-        'scrollend',
-        () => {
-          // WebKit may still report an earlier scroll
-          if (scrollElem.scrollLeft !== scrollLeft) {
-            controller.abort()
+      const sticky = observedCell.getBoundingClientRect()
+      const rect = element.getBoundingClientRect()
+      const left =
+        scrollElem.getBoundingClientRect().left + scrollElem.clientLeft
+      const isHidden = isFirst
+        ? rect.right <= sticky.right ||
+          rect.left >= left + scrollElem.clientWidth
+        : rect.left >= sticky.left || rect.right <= left
 
-            if (document.activeElement === element) {
-              scrollIntoView()
+      if (isHidden) {
+        const controller = new AbortController()
+        const { scrollLeft } = scrollElem
+        scrollEnd = controller
+        scrollElem.addEventListener(
+          'scrollend',
+          () => {
+            // WebKit may still report an earlier scroll
+            if (scrollElem.scrollLeft !== scrollLeft) {
+              controller.abort()
+
+              if (document.activeElement === element) {
+                scrollIntoView()
+              }
             }
-          }
-        },
-        { signal: controller.signal }
-      )
-      window.setTimeout(() => controller.abort(), 1000)
+          },
+          { signal: controller.signal }
+        )
+      }
     }
 
     const onResize = () => {
