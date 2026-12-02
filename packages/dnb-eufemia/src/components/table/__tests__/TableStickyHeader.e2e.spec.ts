@@ -163,42 +163,6 @@ test.describe('Table sticky header with minified CSS', () => {
       .toBe('solid')
   })
 
-  test('updates the scroll range after layout changes and clears it when switching modes', async ({
-    page,
-  }) => {
-    const header = page.locator('thead tr')
-    await page.getByRole('button', { name: 'Toggle banner' }).click()
-    await page.evaluate(() => window.scrollTo(0, 700))
-    await expect
-      .poll(() =>
-        header.evaluate((element) => element.getBoundingClientRect().top)
-      )
-      .toBeCloseTo(56, 0)
-
-    await page.evaluate(() => window.scrollTo(0, 0))
-    await page
-      .getByRole('button', { name: 'Toggle internal scroll' })
-      .click()
-    await page.setViewportSize({ width: 601, height: 720 })
-    await expect(header).not.toHaveAttribute('data-page-scroll')
-    await expect(header).not.toHaveAttribute('style', /--table-scroll-/)
-
-    await page
-      .getByRole('button', { name: 'Toggle internal scroll' })
-      .click()
-    await page.setViewportSize({ width: 600, height: 720 })
-    await expect(header).toHaveAttribute('data-page-scroll')
-
-    await page.getByRole('button', { name: 'Use CSS position' }).click()
-    await expect(header).toHaveAttribute('data-sticky', 'css-position')
-    await expect(header).not.toHaveAttribute('data-page-scroll')
-    await expect(header).not.toHaveAttribute('style', /--table-scroll-/)
-
-    await page.getByRole('button', { name: 'Toggle sticky' }).click()
-    await expect(header).not.toHaveAttribute('data-sticky')
-    await expect(header).not.toHaveAttribute('style', /--table-/)
-  })
-
   // Browsers scroll focused elements only to the edge of the scroll container, underneath the sticky header
   test('keeps elements that get keyboard focus clear of the sticky header', async ({
     page,
@@ -278,14 +242,17 @@ test.describe('Table sticky header with minified CSS', () => {
       )
       await expect(rows.first()).toBeFocused()
 
-      // The correction runs in the next frame
+      // The correction waits until nothing has scrolled for a few frames
       const scrollYAfterFrames = await page.evaluate(
         () =>
-          new Promise((resolve) =>
-            requestAnimationFrame(() =>
-              requestAnimationFrame(() => resolve(window.scrollY))
-            )
-          )
+          new Promise((resolve) => {
+            let frames = 0
+            const next = () =>
+              ++frames < 20
+                ? requestAnimationFrame(next)
+                : resolve(window.scrollY)
+            requestAnimationFrame(next)
+          })
       )
       expect(scrollYAfterFrames).toBe(scrollY)
       await rows.first().evaluate((tr: HTMLTableRowElement) => {
@@ -378,6 +345,165 @@ test.describe('Table sticky header with minified CSS', () => {
         await expect.poll(isInsideArea).toBe(true)
       }
     })
+  })
+
+  // A scroll by the header correction would stop the browser scrolling the element into view sideways, or the sticky column moving it clear of the column
+  test('lets other scrolling finish before it keeps focus clear of the sticky header', async ({
+    page,
+    browserName,
+  }) => {
+    const rows = page.locator('tbody tr')
+    const scrollView = page.locator('.dnb-table__scroll-view')
+    const shiftTab =
+      browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab'
+    const addButtons = (column: number) =>
+      rows.evaluateAll((trs: Array<HTMLTableRowElement>, column) => {
+        trs.slice(0, 40).forEach((tr, index) => {
+          // Only one button per row is called "Row", also after an earlier step
+          tr.querySelectorAll('button').forEach((button) =>
+            button.remove()
+          )
+          const day = document.createElement('button')
+          day.type = 'button'
+          day.textContent = `Day ${index}`
+          tr.cells[0].replaceChildren(day)
+          const button = document.createElement('button')
+          button.type = 'button'
+          button.textContent = `Row ${index}`
+          tr.cells[column].replaceChildren(button)
+        })
+      }, column)
+    // Puts row 19 inside the scroll view, underneath the stuck header, and moves focus from row 20 to the end of row 19.
+    // The browser does not scroll it into view vertically, since it is inside the scroll view.
+    const focusRowUnderneathHeader = async (left: number) => {
+      await scrollView.evaluate((element: HTMLElement, left) => {
+        element.scrollTo({ top: 1000, left, behavior: 'instant' })
+        const button = element
+          .querySelectorAll('tbody tr')[19]
+          .querySelector('button')
+        element.scrollTo({
+          top:
+            element.scrollTop +
+            button.getBoundingClientRect().top -
+            element.getBoundingClientRect().top -
+            10,
+          left,
+          behavior: 'instant',
+        })
+      }, left)
+      await expect(page.locator('thead tr')).toHaveAttribute(
+        'data-is-sticky'
+      )
+
+      await page
+        .getByRole('button', { name: 'Day 20', exact: true })
+        .focus()
+      await page.keyboard.press(shiftTab)
+      await expect(
+        page.getByRole('button', { name: 'Row 19', exact: true })
+      ).toBeFocused()
+    }
+    // Waits until nothing has scrolled for 20 frames, then measures the focused element
+    const measureWhenSettled = () =>
+      page.evaluate(
+        () =>
+          new Promise<Record<string, number>>((resolve) => {
+            const view = document.querySelector<HTMLElement>(
+              '.dnb-table__scroll-view'
+            )
+            let last = ''
+            let quiet = 0
+            const next = () => {
+              const position = `${view.scrollTop},${view.scrollLeft}`
+              quiet = position === last ? quiet + 1 : 0
+              last = position
+              if (quiet < 20) {
+                requestAnimationFrame(next)
+                return // stop here
+              }
+              const rect = document.activeElement.getBoundingClientRect()
+              const box = view.getBoundingClientRect()
+              const sticky = document.activeElement
+                .closest('tr')
+                .cells[0].getBoundingClientRect()
+              resolve({
+                underHeader:
+                  document
+                    .querySelector('thead tr')
+                    .getBoundingClientRect().bottom - rect.top,
+                pastRightEdge: rect.right - (box.left + view.clientWidth),
+                underColumn: sticky.right - rect.left,
+              })
+            }
+            requestAnimationFrame(next)
+          })
+      )
+
+    await page
+      .getByRole('button', { name: 'Toggle internal scroll' })
+      .click()
+    await page.setViewportSize({ width: 601, height: 720 })
+    await expect(page.locator('thead tr')).not.toHaveAttribute(
+      'data-page-scroll'
+    )
+
+    await test.step('when the browser scrolls the element into view sideways', async () => {
+      await addButtons(10)
+      await focusRowUnderneathHeader(0)
+      const result = await measureWhenSettled()
+      expect(result.pastRightEdge).toBeLessThanOrEqual(0)
+      expect(result.underHeader).toBeLessThanOrEqual(0)
+    })
+
+    await test.step('when the sticky column moves the element clear of it', async () => {
+      await page.getByRole('button', { name: /Sticky column/ }).click()
+      await expect(scrollView).toHaveAttribute(
+        'data-table-sticky-column',
+        'first'
+      )
+      await addButtons(1)
+      // The element next to the sticky column is partly underneath it
+      await focusRowUnderneathHeader(30)
+      const result = await measureWhenSettled()
+      expect(result.underColumn).toBeLessThanOrEqual(0)
+      expect(result.underHeader).toBeLessThanOrEqual(0)
+    })
+  })
+
+  test('updates the scroll range after layout changes and clears it when switching modes', async ({
+    page,
+  }) => {
+    const header = page.locator('thead tr')
+    await page.getByRole('button', { name: 'Toggle banner' }).click()
+    await page.evaluate(() => window.scrollTo(0, 700))
+    await expect
+      .poll(() =>
+        header.evaluate((element) => element.getBoundingClientRect().top)
+      )
+      .toBeCloseTo(56, 0)
+
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await page
+      .getByRole('button', { name: 'Toggle internal scroll' })
+      .click()
+    await page.setViewportSize({ width: 601, height: 720 })
+    await expect(header).not.toHaveAttribute('data-page-scroll')
+    await expect(header).not.toHaveAttribute('style', /--table-scroll-/)
+
+    await page
+      .getByRole('button', { name: 'Toggle internal scroll' })
+      .click()
+    await page.setViewportSize({ width: 600, height: 720 })
+    await expect(header).toHaveAttribute('data-page-scroll')
+
+    await page.getByRole('button', { name: 'Use CSS position' }).click()
+    await expect(header).toHaveAttribute('data-sticky', 'css-position')
+    await expect(header).not.toHaveAttribute('data-page-scroll')
+    await expect(header).not.toHaveAttribute('style', /--table-scroll-/)
+
+    await page.getByRole('button', { name: 'Toggle sticky' }).click()
+    await expect(header).not.toHaveAttribute('data-sticky')
+    await expect(header).not.toHaveAttribute('style', /--table-/)
   })
 
   // The outline of the header row must not add a column in the fixed table layout
