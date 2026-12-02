@@ -60,6 +60,16 @@ describe.each(['ui'])(`Popover without title for %s`, (themeName) => {
       selector: '[data-visual-test="popover-close-button-text"]',
     })
   })
+
+  it('have to match a sized image on a small screen', async () => {
+    await makeScreenshot({
+      pageViewport: { width: 320 },
+      simulate: 'click',
+      simulateSelector: '[data-visual-test="popover-sized-image"] button',
+      selector: '[data-visual-test="popover-sized-image"]',
+      screenshotSelector: '.dnb-popover--active',
+    })
+  })
 })
 
 describe.each(['ui'])(`Popover content for %s`, (themeName) => {

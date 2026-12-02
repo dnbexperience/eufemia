@@ -88,6 +88,40 @@ test('fits on a 320px wide screen without horizontal scrolling', async ({
   expect(await scrollWidth()).toBe(scrollWidthBefore)
 })
 
+test('keeps a labeled close button within reach beside a sized child', async ({
+  page,
+}) => {
+  await page.goto('/web/components/popover/demos/', {
+    waitUntil: 'domcontentloaded',
+  })
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-portal-ready',
+    'true'
+  )
+  await page.locator('.dnb-live-editor pre[contenteditable]').first()
+    .fill(`
+      <Popover closeButtonProps={{ text: 'Close' }} trigger={<button>Show reference</button>}>
+        <span style={{ width: 280 }}>Transfer reference</span>
+      </Popover>
+    `)
+  await page.keyboard.press('End')
+  await page.setViewportSize({ width: 320, height: 800 })
+  const trigger = page.getByRole('button', { name: 'Show reference' })
+  const scrollWidth = () =>
+    page.evaluate(() => document.documentElement.scrollWidth)
+  const widthBefore = await scrollWidth()
+  await trigger.click()
+  const popover = page.locator('.dnb-popover--active')
+  await waitForOpenAnimation(popover)
+
+  const close = popover.getByRole('button').filter({ hasText: 'Close' })
+  await expect(close).toBeInViewport({ ratio: 1 })
+  expect(await scrollWidth()).toBe(widthBefore)
+  await close.click()
+  await expect(popover).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+})
+
 test.describe('Popover focus restoration', () => {
   test.beforeEach(async ({ page }) => {
     // A stalled subresource can hold back the load event after the portal is ready

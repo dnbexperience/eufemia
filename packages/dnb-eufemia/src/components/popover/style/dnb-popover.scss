@@ -137,6 +137,23 @@
     }
   }
 
+  // Fit sized children between the viewport margins, surface padding and Close.
+  :where(
+    &:not(&--no-max-width) > &__content > &__body--beside-close-button
+  ) {
+    > * {
+      max-width: calc(
+        100vw - 32px - var(--inner-space) *
+          4 - var(--popover-close-button-width, 2rem)
+      );
+    }
+
+    // Keep the shape of a narrowed image, also when it has a height
+    > img {
+      object-fit: contain;
+    }
+  }
+
   &__arrow {
     position: absolute;
     pointer-events: none;
