@@ -307,12 +307,14 @@
   /* stylelint-disable-next-line no-descending-specificity */
   &:not(&--outline):not(&--no-border) > tbody {
     @supports (selector(:has(*))) {
-      // A closed accordion row is followed by its hidden content rows, and open content rows cover the line.
+      // A closed accordion row is followed by its hidden content row, and open content rows cover the line.
+      // Only the next row is checked: checking all following rows (~) makes each change of a row slow in long tables.
       // The low specificity keeps the focus ring of the cells (table-cell.scss).
       // In a document, the cells have a border of their own (dnb-ui-document.scss).
       > :where(
-          tr:not([hidden], .dnb-table__tr__accordion-content):not(
-              :has(~ tr:not([hidden]))
+          tr:not([hidden], .dnb-table__tr__accordion-content):last-child,
+          tr:not([hidden], .dnb-table__tr__accordion-content):has(
+              + tr[hidden]:last-child
             )
         )
         > :where(td, th):where(:not(.dnb-document *)) {
@@ -321,8 +323,10 @@
         }
       }
 
-      // A cell that spans rows can reach the bottom from an earlier row
-      &:has(> tr > [rowspan]:not([rowspan='1'])) {
+      // A cell that spans rows can reach the bottom from an earlier row,
+      // and with more than one hidden row at the end, no cell is in the last row
+      &:has(> tr > [rowspan]:not([rowspan='1'])),
+      &:has(> tr[hidden] + tr[hidden]:last-child) {
         @include table-mixins.tbodyBorder();
       }
     }
