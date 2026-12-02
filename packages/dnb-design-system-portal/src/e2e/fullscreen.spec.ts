@@ -74,4 +74,31 @@ test.describe('Fullscreen', () => {
     await expect(selectedTab).toBeVisible()
     await expect(selectedTab).toContainText('Properties')
   })
+
+  test('keeps the fullscreen button next to the title of a page with one tab', async ({
+    page,
+  }) => {
+    await page.goto('/web/forms/Form/getData/')
+    await waitForApp(page)
+
+    await expect(page.getByRole('tab')).toHaveCount(0)
+
+    const button = page.getByRole('link', { name: 'Fullscreen' })
+    const title = page.locator('main h1').first()
+    await expect(button).toBeVisible()
+
+    const buttonBox = await button.boundingBox()
+    const titleBox = await title.boundingBox()
+    expect(buttonBox.y).toBeGreaterThanOrEqual(titleBox.y)
+    expect(buttonBox.y + buttonBox.height).toBeLessThanOrEqual(
+      titleBox.y + titleBox.height
+    )
+
+    await button.click()
+    await page.waitForURL('**/web/forms/Form/getData/?fullscreen')
+    await expect(page.locator('#portal-sidebar-menu')).toHaveCount(0)
+
+    await page.getByRole('link', { name: 'Quit Fullscreen' }).click()
+    await page.waitForURL('**/web/forms/Form/getData/')
+  })
 })

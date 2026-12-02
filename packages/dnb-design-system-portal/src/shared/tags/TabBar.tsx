@@ -8,7 +8,7 @@ import type { ReactNode } from 'react'
 import { Button, Tabs } from '@dnb/eufemia/src/components'
 import type { TabsTabElement } from '@dnb/eufemia/src/components/tabs/Tabs'
 import { fullscreen as fullscreenIcon } from '@dnb/eufemia/src/icons'
-import { tabsWrapperStyle } from './TabBar.module.scss'
+import { tabsWrapperStyle, titleRowStyle } from './TabBar.module.scss'
 import { Link } from './Anchor'
 import { navigate } from 'portal-query'
 import { defaultTabsValue } from './defaultValues'
@@ -109,9 +109,28 @@ export default function TabBar({
       : '',
   ].join('')
 
-  // A single tab has nothing to switch to, so the page renders like a page without tabs
+  const fullscreenButton = (
+    <Button
+      onClick={wasFullscreen ? quitFullscreen : openFullscreen}
+      href={wasFullscreen ? quitFullscreenPath : fullscreenPath}
+      // @ts-expect-error -- strictFunctionTypes
+      element={Link}
+      variant="tertiary"
+      title={wasFullscreen ? 'Quit Fullscreen' : 'Fullscreen'}
+      aria-label={wasFullscreen ? 'Quit Fullscreen' : 'Fullscreen'}
+      icon={wasFullscreen ? 'close' : fullscreenIcon}
+      className="fullscreen"
+    />
+  )
+
+  // A single tab has nothing to switch to, so only the fullscreen button stays, next to the title
   if (preparedTabs.length < 2) {
-    return <>{title}</>
+    return (
+      <div className={titleRowStyle} data-portal-page-title-row>
+        {title}
+        <div className="dnb-print-hidden">{fullscreenButton}</div>
+      </div>
+    )
   }
 
   return (
@@ -130,21 +149,7 @@ export default function TabBar({
             <Wrapper className={tabsWrapperStyle}>
               <TabsList className="dnb-print-hidden" data-portal-page-tabs>
                 <Tabs />
-                <Button
-                  onClick={wasFullscreen ? quitFullscreen : openFullscreen}
-                  href={
-                    wasFullscreen ? quitFullscreenPath : fullscreenPath
-                  }
-                  // @ts-expect-error -- strictFunctionTypes
-                  element={Link}
-                  variant="tertiary"
-                  title={wasFullscreen ? 'Quit Fullscreen' : 'Fullscreen'}
-                  aria-label={
-                    wasFullscreen ? 'Quit Fullscreen' : 'Fullscreen'
-                  }
-                  icon={wasFullscreen ? 'close' : fullscreenIcon}
-                  className="fullscreen"
-                />
+                {fullscreenButton}
               </TabsList>
               {children}
               <Content />
