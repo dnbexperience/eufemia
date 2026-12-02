@@ -26,6 +26,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
       await makeScreenshot({
         style: {
           width: '14rem',
+          'padding-top': '3rem',
         },
         selector: '[data-visual-test="drawer-list-disabled"]',
       })
