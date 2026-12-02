@@ -86,6 +86,14 @@ If your application uses Tooltip for a status message, such as "Copied", announc
 
 CopyOnClick, CopyOnClick.Button and NumberFormat handle their own copy announcements. Tests that expect no `aria-describedby` on a closed Tooltip trigger, or that wait for the live region, need an update.
 
+## Search in v11.x
+
+[Search](/web/components/search/) now uses a pill-shaped input by default. Set `shape="rounded"` to keep the theme's standard input corners.
+
+Search.Panel follows the width of the input and hides the close button by default. Escape still closes the panel and returns focus to the input. Set `popoverProps={{ hideCloseButton: false }}` to restore the close button and the previous content padding.
+
+With the close button hidden, the panel no longer adds outer padding around custom content. Give custom controls their own padding, for example `1rem` around a toolbar with regular Chips. Keep the results outside that wrapper so the results span the panel width.
+
 ## DNB font update
 
 The current DNB Sans Text and DNB Sans Mono update targets a v11 minor

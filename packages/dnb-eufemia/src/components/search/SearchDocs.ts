@@ -7,7 +7,7 @@ export const SearchProperties: PropertiesTableProps = {
     status: 'optional',
   },
   shape: {
-    doc: "Choose `pill` or `rounded` for the theme's standard input corners. Defaults to `pill`.",
+    doc: "Use `rounded` for the theme's standard input corners. Defaults to `pill`.",
     type: ['"pill"', '"rounded"'],
     status: 'optional',
   },

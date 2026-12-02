@@ -1,25 +1,14 @@
 .panelClassStyle {
   z-index: 6000;
+}
 
-  &:global(.dnb-search__panel) {
-    :global {
-      .dnb-popover__content {
-        padding-top: 0;
-      }
+.toolbarClassStyle {
+  padding: 1rem;
+  background-color: var(--token-color-background-neutral-subtle);
+  border-bottom: 1px solid var(--token-color-stroke-neutral-subtle);
 
-      .dnb-popover__close.dnb-button {
-        top: 0.25rem;
-      }
-
-      .dnb-search__panel-content {
-        padding-bottom: 0.5rem;
-        max-height: var(--popover-available-height, 70vh);
-      }
-
-      .dnb-chip-group {
-        padding-right: 2rem;
-      }
-    }
+  :global(.dnb-flex-container:has(> .dnb-chip)) {
+    --gap: 0.5rem;
   }
 }
 

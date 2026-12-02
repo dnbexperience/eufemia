@@ -25,7 +25,7 @@ export type SearchProps = Pick<
    */
   variant?: 'default' | 'hero' | 'compact'
   /**
-   * Choose `pill` or `rounded` for the theme's standard input corners. Defaults to `pill`.
+   * Use `rounded` for the theme's standard input corners. Defaults to `pill`.
    */
   shape?: 'pill' | 'rounded'
   /**

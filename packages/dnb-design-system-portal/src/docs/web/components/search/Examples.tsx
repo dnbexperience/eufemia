@@ -245,10 +245,20 @@ const FilteredSearchPanel = styled(Search.Panel)`
   }
 `
 
+const SearchPanelChips = styled(Chip.Group)`
+  .dnb-flex-container:has(> .dnb-chip) {
+    --gap: 0.5rem;
+  }
+
+  .dnb-chip__text {
+    white-space: nowrap;
+  }
+`
+
 export const SearchPanel = () => (
   <ComponentBox
     hideCode
-    scope={{ FilteredSearchPanel }}
+    scope={{ FilteredSearchPanel, SearchPanelChips }}
     data-visual-test="search-panel"
   >
     {() => {
@@ -322,7 +332,7 @@ export const SearchPanel = () => (
                         '1px solid var(--token-color-stroke-neutral-subtle)',
                     }}
                   >
-                    <Chip.Group
+                    <SearchPanelChips
                       aria-label="Show results from"
                       value={category}
                       onChange={({ value }) => setCategory(String(value))}
@@ -330,7 +340,7 @@ export const SearchPanel = () => (
                       <Chip value="all">All</Chip>
                       <Chip value="components">Components</Chip>
                       <Chip value="guidance">Guidance</Chip>
-                    </Chip.Group>
+                    </SearchPanelChips>
                     <Menu.Root
                       alignOnTarget="right"
                       arrowPosition="right"
