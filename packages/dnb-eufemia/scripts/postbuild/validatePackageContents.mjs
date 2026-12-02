@@ -259,13 +259,25 @@ export function getPackedFiles(cwd) {
     }
   )
 
-  const start = output.indexOf('[')
+  return parsePackOutput(output)
+}
+
+/**
+ * Read the packed files of the first package in `npm pack --json` output.
+ * npm 11 prints an array of packages, and npm 12 an object keyed by name.
+ */
+export function parsePackOutput(output) {
+  const start = output.search(/^[[{]/m)
   if (start === -1) {
     throw new Error('Could not parse `npm pack --json` output')
   }
 
   const data = JSON.parse(output.slice(start))
-  const entry = Array.isArray(data) ? data[0] : data
+  const entry = Array.isArray(data)
+    ? data[0]
+    : Array.isArray(data?.files)
+      ? data
+      : Object.values(data ?? {})[0]
   if (!entry || !Array.isArray(entry.files)) {
     throw new Error('Unexpected `npm pack --json` output shape')
   }
