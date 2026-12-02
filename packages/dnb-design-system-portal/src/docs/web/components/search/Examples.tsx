@@ -1,5 +1,6 @@
-import { Search, Flex, FormLabel, Chip, Menu, P } from '@dnb/eufemia/src'
-import { useId, useState } from 'react'
+import { Search, Flex, Chip, Menu, P } from '@dnb/eufemia/src'
+import { useState } from 'react'
+import styled from '@emotion/styled'
 import ComponentBox from '../../../../shared/tags/ComponentBox'
 
 export const SearchDefault = () => (
@@ -38,11 +39,18 @@ export const SearchDefault = () => (
         <P>Search.Panel</P>
         <Search.Panel
           label="Search components in a panel"
+          minHeight={0}
           panelDescription="Use the arrow keys to navigate search results."
           data={['Button', 'Input', 'Table']}
         />
       </Flex.Stack>
     </Flex.Stack>
+  </ComponentBox>
+)
+
+export const SearchRounded = () => (
+  <ComponentBox data-visual-test="search-rounded">
+    <Search.Input label="Search content" shape="rounded" shortcut />
   </ComponentBox>
 )
 
@@ -153,7 +161,7 @@ export const SearchFixedPanel = () => (
   <Search.Panel
     variant="compact"
     label="Search components in a fixed panel"
-    popoverProps={{ fixedPosition: true }}
+    popoverProps={{ fixedPosition: true, hideCloseButton: false }}
     panelDescription="Use the arrow keys to navigate search results."
     data={['Button', 'Input', 'Table']}
   />
@@ -231,15 +239,23 @@ export const SearchAsync = () => (
   </ComponentBox>
 )
 
+const FilteredSearchPanel = styled(Search.Panel)`
+  && {
+    --search-width: 28.4375rem;
+  }
+`
+
 export const SearchPanel = () => (
-  <ComponentBox hideCode scope={{ useId }} data-visual-test="search-panel">
+  <ComponentBox
+    hideCode
+    scope={{ FilteredSearchPanel }}
+    data-visual-test="search-panel"
+  >
     {() => {
       const Example = () => {
-        const categoryLabelId = useId()
         const [category, setCategory] = useState('all')
         const [sort, setSort] = useState('relevance')
-        const sortLabel =
-          sort === 'relevance' ? 'Relevance' : 'Alphabetical'
+        const sortLabel = sort === 'relevance' ? 'Sort' : 'Sorted: A–Z'
         const [selected, setSelected] = useState('')
         const items = [
           { content: 'Input', category: 'components' },
@@ -276,7 +292,7 @@ export const SearchPanel = () => (
             wrap={false}
             data-testid="search-panel"
           >
-            <Search.Panel
+            <FilteredSearchPanel
               variant="compact"
               shortcut
               label="Search with filters"
@@ -290,69 +306,69 @@ export const SearchPanel = () => (
               }}
             >
               {({ results }) => (
-                <Flex.Stack layoutEngine="css" wrap={false} gap="small">
+                <>
                   <Flex.Container
                     layoutEngine="css"
+                    data-testid="search-panel-toolbar"
                     justify="space-between"
                     align="center"
                     gap="x-small"
                     wrap
+                    style={{
+                      padding: '1rem',
+                      backgroundColor:
+                        'var(--token-color-background-neutral-subtle)',
+                      borderBottom:
+                        '1px solid var(--token-color-stroke-neutral-subtle)',
+                    }}
                   >
-                    <FormLabel
-                      id={categoryLabelId}
-                      element="span"
-                      vertical={false}
-                      right={false}
+                    <Chip.Group
+                      aria-label="Show results from"
+                      value={category}
+                      onChange={({ value }) => setCategory(String(value))}
                     >
-                      Show results from
-                    </FormLabel>
-                    <Flex.Item style={{ marginLeft: 'auto' }}>
-                      <Menu.Root
-                        alignOnTarget="right"
-                        arrowPosition="right"
-                        arrowPositionSelector=".dnb-button__icon"
+                      <Chip value="all">All</Chip>
+                      <Chip value="components">Components</Chip>
+                      <Chip value="guidance">Guidance</Chip>
+                    </Chip.Group>
+                    <Menu.Root
+                      alignOnTarget="right"
+                      arrowPosition="right"
+                      arrowPositionSelector=".dnb-button__icon"
+                    >
+                      <Menu.Button
+                        variant="tertiary"
+                        icon="chevron_down"
+                        text={sortLabel}
+                        aria-label={
+                          sort === 'relevance'
+                            ? 'Sort results: Relevance'
+                            : 'Sorted: A–Z (alphabetical)'
+                        }
+                      />
+                      <Menu.List
+                        aria-label="Sort results"
+                        style={{ whiteSpace: 'nowrap' }}
                       >
-                        <Menu.Button
-                          variant="tertiary"
-                          icon="chevron_down"
-                          text={sortLabel}
-                          aria-label={`Sort results: ${sortLabel}`}
+                        <Menu.Action
+                          text="Relevance"
+                          icon={sort === 'relevance' ? 'check' : undefined}
+                          onClick={() => setSort('relevance')}
                         />
-                        <Menu.List
-                          aria-label="Sort results"
-                          style={{ whiteSpace: 'nowrap' }}
-                        >
-                          <Menu.Action
-                            text="Relevance"
-                            icon={
-                              sort === 'relevance' ? 'check' : undefined
-                            }
-                            onClick={() => setSort('relevance')}
-                          />
-                          <Menu.Action
-                            text="Alphabetical"
-                            icon={
-                              sort === 'alphabetical' ? 'check' : undefined
-                            }
-                            onClick={() => setSort('alphabetical')}
-                          />
-                        </Menu.List>
-                      </Menu.Root>
-                    </Flex.Item>
+                        <Menu.Action
+                          text="Alphabetical"
+                          icon={
+                            sort === 'alphabetical' ? 'check' : undefined
+                          }
+                          onClick={() => setSort('alphabetical')}
+                        />
+                      </Menu.List>
+                    </Menu.Root>
                   </Flex.Container>
-                  <Chip.Group
-                    aria-labelledby={categoryLabelId}
-                    value={category}
-                    onChange={({ value }) => setCategory(String(value))}
-                  >
-                    <Chip value="all">All</Chip>
-                    <Chip value="components">Components</Chip>
-                    <Chip value="guidance">Guidance</Chip>
-                  </Chip.Group>
                   {results}
-                </Flex.Stack>
+                </>
               )}
-            </Search.Panel>
+            </FilteredSearchPanel>
             <P aria-live="polite">
               {selected
                 ? `Selected: ${selected}`

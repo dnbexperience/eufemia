@@ -25,6 +25,10 @@ export type SearchProps = Pick<
    */
   variant?: 'default' | 'hero' | 'compact'
   /**
+   * Choose `pill` or `rounded` for the theme's standard input corners. Defaults to `pill`.
+   */
+  shape?: 'pill' | 'rounded'
+  /**
    * Enable Cmd+K on Mac and Ctrl+K elsewhere to focus the first visible, enabled Search with a shortcut. Leaves shortcuts to other focused text fields and editors. Shows a platform-specific hint when the input is empty. Defaults to `false`.
    */
   shortcut?: boolean

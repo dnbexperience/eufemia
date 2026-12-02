@@ -6,6 +6,11 @@ export const SearchProperties: PropertiesTableProps = {
     type: ['"default"', '"hero"', '"compact"'],
     status: 'optional',
   },
+  shape: {
+    doc: "Choose `pill` or `rounded` for the theme's standard input corners. Defaults to `pill`.",
+    type: ['"pill"', '"rounded"'],
+    status: 'optional',
+  },
   shortcut: {
     doc: 'Enable Cmd+K on Mac and Ctrl+K elsewhere to focus the first visible, enabled Search with a shortcut. Leaves shortcuts to other focused text fields and editors. Shows a platform-specific hint when the input is empty. Defaults to `false`.',
     type: 'boolean',
@@ -40,7 +45,7 @@ export const SearchPanelProperties: PropertiesTableProps = {
     status: 'optional',
   },
   popoverProps: {
-    doc: 'Configure the underlying [Popover](/web/components/popover/properties) with `fixedPosition`, `placement`, `triggerOffset`, `autoAlignMode`, `className`, or `noAnimation`. Use `fixedPosition: true` for a fixed or sticky header. Defaults to `triggerOffset: 8` pixels and `autoAlignMode: "initial"`, keeping the opening direction while the panel is open.',
+    doc: 'Configure the underlying [Popover](/web/components/popover/properties) with `fixedPosition`, `placement`, `triggerOffset`, `autoAlignMode`, `className`, `noAnimation`, or `hideCloseButton`. Use `fixedPosition: true` for a fixed or sticky header. Defaults to `triggerOffset: 8` pixels and `autoAlignMode: "initial"`, keeping the opening direction while the panel is open. The close button is hidden by default. Set `hideCloseButton: false` to show it.',
     type: 'object',
     status: 'optional',
   },
