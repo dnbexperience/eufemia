@@ -106,7 +106,7 @@ describe('MDX-defined Portal navigation', () => {
         'Dialog',
         'Dropdown',
         'Input',
-        'Masked input',
+        'Masked input (InputMasked)',
         'Radio button',
         'Search',
         'Switch',
@@ -180,13 +180,20 @@ describe('MDX-defined Portal navigation', () => {
     }
   })
 
-  it('uses readable component labels and matching page headings', () => {
+  it('uses readable component labels and page headings', () => {
     const links = flatten(tree().sections[0].items).filter(
       ({ isMenuLink }) => isMenuLink
     )
-    for (const [slug, title] of [
+    for (const [slug, title, menuTitle = title] of [
+      ['anchor', 'Text link', 'Text link (Anchor)'],
       ['date-picker', 'Date picker'],
-      ['input-masked', 'Masked input'],
+      ['input-masked', 'Masked input', 'Masked input (InputMasked)'],
+      [
+        'pagination/infinity-scroller',
+        'Infinite scrolling',
+        'Infinite scrolling (InfinityScroller)',
+      ],
+      ['stat', 'Statistics', 'Statistics (Stat)'],
       ['country-flag', 'Country flags'],
       ['icon', 'Icon component'],
       ['logo', 'Logos'],
@@ -194,7 +201,9 @@ describe('MDX-defined Portal navigation', () => {
       ['skip-content', 'Skip content'],
     ]) {
       const path = 'web/components/' + slug
-      expect(links.find((item) => item.path === path)?.title).toBe(title)
+      expect(links.find((item) => item.path === path)?.title).toBe(
+        menuTitle
+      )
       const page = pages.find(({ fields }) => fields.slug === path)
       expect(page.frontmatter.contentTitle || page.frontmatter.title).toBe(
         title
