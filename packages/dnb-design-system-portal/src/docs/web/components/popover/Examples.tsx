@@ -126,6 +126,33 @@ export function PopoverExampleCloseButtonText() {
   )
 }
 
+function InlineContent() {
+  return (
+    <>
+      Text with <strong>bold</strong> words, rendered by a component, flows
+      as one paragraph.
+    </>
+  )
+}
+
+export function PopoverExampleInlineContent() {
+  return (
+    <Box>
+      <section data-visual-test="popover-inline-content">
+        <Popover
+          title="Inline content"
+          autoAlignMode="never"
+          trigger={(triggerProps) => (
+            <Button text="Inline content" {...triggerProps} />
+          )}
+        >
+          <InlineContent />
+        </Popover>
+      </section>
+    </Box>
+  )
+}
+
 export function PopoverExampleBasic() {
   return (
     <Box>
