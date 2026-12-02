@@ -85,11 +85,33 @@
     position: sticky;
     z-index: 1;
     top: var(--content-sidebar-top);
-    max-height: calc(100dvh - var(--content-sidebar-top) - 5.5rem);
+    // Let the outline shrink above the footer without moving its sticky top.
+    height: 0;
 
-    display: flex;
-    flex-direction: column;
-    background-color: var(--token-color-background-neutral);
+    > :global(.dnb-table-of-content--sidebar) {
+      --portal-toc-footer-offset: 0px;
+
+      max-height: max(
+        0px,
+        calc(
+          100dvh - var(--content-sidebar-top) -
+            0.5rem - var(--portal-toc-footer-offset)
+        )
+      );
+
+      background-color: var(--token-color-background-neutral);
+
+      &[data-portal-toc-more-below]::after {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        inset-block-start: 100%;
+
+        border-block-end: 0.0625rem dotted
+          var(--token-color-stroke-neutral-subtle);
+        pointer-events: none;
+      }
+    }
   }
 }
 
