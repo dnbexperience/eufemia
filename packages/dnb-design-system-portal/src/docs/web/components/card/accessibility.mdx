@@ -1,0 +1,28 @@
+---
+showTabs: true
+---
+
+import * as Examples from './Examples'
+
+## Accessibility
+
+Card uses a `section` element, which screen readers announce as a landmark when it has an accessible name.
+
+### Do and don't
+
+**Do**
+
+- Add `aria-label` or `aria-labelledby` when a noninteractive card needs a named landmark.
+- Give meaningful images descriptive alternative text, and use `alt=""` for decorative images.
+- Move focus to a suitable remaining control when you dismiss focused content.
+- Respect `prefers-reduced-motion` and provide a keyboard-accessible play/pause control for decorative video.
+
+**Don't**
+
+- Place buttons, links, inputs, or a close button inside a whole-card action.
+- Hide informative video from assistive technology or use it as a background.
+- Clip the card itself to round media corners, since this can hide keyboard focus outlines.
+
+### Landmark example
+
+<Examples.WithHeadingsAndAriaLabel />
