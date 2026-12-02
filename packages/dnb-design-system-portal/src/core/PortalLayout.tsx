@@ -9,7 +9,7 @@ import { useFocusModeCode } from './FocusModeCodeContext'
 import { MDXProvider } from '@mdx-js/react'
 import { graphql, useStaticQuery } from 'portal-query'
 import Layout from '../shared/parts/Layout'
-import TabBar from '../shared/tags/TabBar'
+import TabBar, { getVisibleTabs } from '../shared/tags/TabBar'
 import AutoLinkHeader from '../shared/tags/AutoLinkHeader'
 import PortalToc from '../shared/parts/PortalToc'
 import pageLayoutStyles from './PortalLayout.module.scss'
@@ -212,7 +212,14 @@ export default function PortalLayout(props: PortalLayoutProps) {
           sourcePath={editSourcePath}
           pagePath={`${location.pathname}${location.hash || ''}`}
           showEditLink={!fmData.hideEditLink}
-          hasTabBar={Boolean(pageFm.showTabs)}
+          hasTabBar={
+            Boolean(pageFm.showTabs) &&
+            getVisibleTabs(
+              fmData.tabs,
+              fmData.defaultTabs,
+              fmData.hideTabs
+            ).length > 1
+          }
           showPropertiesUsage={
             !pageFm.hidePropertiesUsage &&
             slug.startsWith('web/') &&

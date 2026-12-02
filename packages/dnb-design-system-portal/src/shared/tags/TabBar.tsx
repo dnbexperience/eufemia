@@ -24,6 +24,19 @@ type TabbarProps = {
   children?: ReactNode
 }
 
+/**
+ * The tabs a page shows, without the ones hidden in its frontmatter.
+ */
+export function getVisibleTabs(
+  tabs: TabbarTabs | undefined,
+  defaultTabs: TabbarTabs = defaultTabsValue,
+  hideTabs?: Array<{ title: string }>
+) {
+  return (tabs || defaultTabs).filter(
+    ({ title }) => !hideTabs?.find(({ title: t }) => t === title)
+  )
+}
+
 export default function TabBar({
   location,
   title,
@@ -64,33 +77,28 @@ export default function TabBar({
   ].join('')
 
   const preparedTabs = useMemo(() => {
-    return (
-      (tabs || defaultTabs)
-        // remove the tab if it is hidden in frontmatter
-        .filter(
-          ({ title }) => !hideTabs?.find(({ title: t }) => t === title)
-        )
-        .map(({ key, ...rest }, index) => {
-          const search = cleanFullscreen(location.search)
-          // First tab links to the parent path instead of a sub-page
-          const tabPath =
-            index === 0
-              ? ''
-              : key.replace(rootPath, '').replace(/(\/+)$/, '')
-          const pathname = [rootPath, tabPath].join('')
-          const tabSearch = [
-            search,
-            wasFullscreen ? (search ? '&' : '?') + 'fullscreen' : '',
-          ].join('')
+    return getVisibleTabs(tabs, defaultTabs, hideTabs).map(
+      ({ key, ...rest }, index) => {
+        const search = cleanFullscreen(location.search)
+        // First tab links to the parent path instead of a sub-page
+        const tabPath =
+          index === 0
+            ? ''
+            : key.replace(rootPath, '').replace(/(\/+)$/, '')
+        const pathname = [rootPath, tabPath].join('')
+        const tabSearch = [
+          search,
+          wasFullscreen ? (search ? '&' : '?') + 'fullscreen' : '',
+        ].join('')
 
-          key = [rootPath, tabPath, tabSearch].join('')
+        key = [rootPath, tabPath, tabSearch].join('')
 
-          return {
-            ...rest,
-            key,
-            to: { pathname, search: tabSearch, hash: '' },
-          }
-        })
+        return {
+          ...rest,
+          key,
+          to: { pathname, search: tabSearch, hash: '' },
+        }
+      }
     )
   }, [
     wasFullscreen,

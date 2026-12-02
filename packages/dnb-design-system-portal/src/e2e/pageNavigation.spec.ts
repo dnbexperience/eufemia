@@ -241,6 +241,18 @@ test.describe('Page Navigation', () => {
       ).toHaveCount(1)
     })
 
+    test('does not mark the content of a page with one tab as a tab panel', async ({
+      page,
+    }) => {
+      await page.goto('/web/forms/Form/getData/')
+      await waitForApp(page)
+
+      const content = page.locator('#tab-bar-content')
+      await expect(page.getByRole('tablist')).toHaveCount(0)
+      await expect(content).not.toHaveAttribute('role', 'tabpanel')
+      await expect(content).not.toHaveAttribute('aria-labelledby')
+    })
+
     test('prerendered content should stay visible during JS hydration', async ({
       page,
     }) => {
