@@ -229,6 +229,15 @@ export const useStickyHeader = ({
             if (typeof ResizeObserver !== 'undefined') {
               resizeObserver = new ResizeObserver(onResize)
               resizeObserver.observe(tableElem)
+
+              // A max-height can make the scroll view scroll, without resizing the table
+              const scrollElem = getClosestParent(
+                '.dnb-scroll-view',
+                tableElem
+              )
+              if (scrollElem) {
+                resizeObserver.observe(scrollElem)
+              }
             }
           } catch (e) {
             stickyWarning(String(e))
