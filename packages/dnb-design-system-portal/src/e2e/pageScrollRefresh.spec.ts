@@ -82,9 +82,9 @@ for (const resource of ['fonts', 'images']) {
       await page.goto('/web/get-started/design-for-web/')
       await waitForApp(page)
       await page.evaluate(() => document.fonts.ready)
-      const image = page.getByAltText(
-        "DNB Bank ASA in Figma's team selector"
-      )
+      const image = page
+        .getByAltText("DNB Bank ASA in Figma's team selector")
+        .filter({ visible: true })
       await expect(image).toHaveJSProperty('complete', true)
       await page.evaluate(() =>
         window.scrollTo({ top: 378, behavior: 'instant' })
@@ -111,7 +111,7 @@ for (const resource of ['fonts', 'images']) {
         requestAnimationFrame(sample)
       })
       await page.route(
-        resource === 'fonts' ? /\.woff2?(?:\?|$)/ : /figma-.*[.]svg/,
+        resource === 'fonts' ? /\.woff2?(?:\?|$)/ : /figma-.*[.]png/,
         async (route) => {
           await new Promise((resolve) => setTimeout(resolve, 500))
           await route.continue()

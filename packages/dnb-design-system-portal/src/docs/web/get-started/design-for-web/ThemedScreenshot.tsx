@@ -5,6 +5,7 @@ type ThemedScreenshotProps = {
   light: string
   dark: string
   width: number
+  height: number
   alt: string
   caption: string
 }
