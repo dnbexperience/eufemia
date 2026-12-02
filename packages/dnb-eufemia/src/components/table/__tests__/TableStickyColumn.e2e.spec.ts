@@ -420,6 +420,32 @@ test.describe('Table sticky column', () => {
       await focusTargetFromStickyColumn(8, { wide: true })
       await expect.poll(hiddenWidth).toBeLessThanOrEqual(0)
     })
+
+    await test.step('without moving elements out of view in a right-to-left table', async () => {
+      await page.evaluate(() => {
+        document.documentElement.dir = 'rtl'
+      })
+      await focusTargetFromStickyColumn(1)
+
+      // The correction runs in the next frame
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve))
+          )
+      )
+      expect(
+        await row.evaluate((tr: HTMLTableRowElement) => {
+          const scrollView = tr.closest('.dnb-table__scroll-view')
+          const view = scrollView.getBoundingClientRect()
+          const rect = document.activeElement.getBoundingClientRect()
+          return (
+            rect.left >= view.left &&
+            rect.right <= view.left + scrollView.clientWidth
+          )
+        })
+      ).toBe(true)
+    })
   })
 
   test('keeps the scroll position when an element in the sticky column gets focus', async ({
