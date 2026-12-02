@@ -303,11 +303,13 @@ describe('portal page sections', () => {
   it('keeps the accessibility text of a page in its Accessibility tab', () => {
     const offenders = tabPages
       .filter(({ title }) => title === 'Overview')
-      .flatMap(({ tabFile, headings }) =>
-        headings
+      .flatMap(({ tabFile, headings }) => {
+        // Demos may be named after what they show, such as accessible overflow.
+        const demos = headings.indexOf('## Demos')
+        return (demos > -1 ? headings.slice(0, demos) : headings)
           .filter((heading) => /accessib/i.test(heading))
           .map((heading) => `${tabFile}: ${heading}`)
-      )
+      })
 
     expect(
       offenders,
