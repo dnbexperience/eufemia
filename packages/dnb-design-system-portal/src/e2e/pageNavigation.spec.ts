@@ -3,6 +3,15 @@ import type { ConsoleMessage, Page } from '@playwright/test'
 import isDev from './shared/isDev'
 import waitForApp from './shared/waitForApp'
 
+async function openInApp(page: Page, href: string) {
+  await page.evaluate((href) => {
+    const link = document.createElement('a')
+    link.href = href
+    document.body.appendChild(link)
+    link.click()
+  }, href)
+}
+
 function captureConsoleErrors(page: Page) {
   const errors: Array<Promise<string[]>> = []
   page.on('console', (message) => {
@@ -195,6 +204,41 @@ test.describe('Page Navigation', () => {
         page.getByRole('heading', { name: 'Quick start', level: 1 })
       ).toBeVisible()
       await expectCurrentDocument(page)
+    })
+
+    test('marks the page content as a tab panel only on pages with tabs', async ({
+      page,
+    }) => {
+      await page.goto('/web/components/button/')
+      await waitForApp(page)
+
+      const content = page.locator('#tab-bar-content')
+      await expect(content).toHaveAttribute('role', 'tabpanel')
+      const labelledBy = await content.getAttribute('aria-labelledby')
+      await expect(page.locator(`[id="${labelledBy}"]`)).toHaveCount(1)
+
+      await markCurrentDocument(page)
+      await openInApp(page, '/web/get-started/quick-start/')
+      await expect(
+        page.getByRole('heading', { name: 'Quick start', level: 1 })
+      ).toBeVisible()
+      await expectCurrentDocument(page)
+
+      await expect(content).not.toHaveAttribute('role', 'tabpanel')
+      await expect(content).not.toHaveAttribute('aria-labelledby')
+
+      await openInApp(page, '/web/components/button/')
+      await expect(
+        page.getByRole('heading', { name: 'Button', level: 1 })
+      ).toBeVisible()
+      await expect(content).toHaveAttribute('role', 'tabpanel')
+      await expect(content).toHaveAttribute(
+        'aria-labelledby',
+        'tab-bar-tab-/web/components/button'
+      )
+      await expect(
+        page.locator('[id="tab-bar-tab-/web/components/button"]')
+      ).toHaveCount(1)
     })
 
     test('prerendered content should stay visible during JS hydration', async ({
