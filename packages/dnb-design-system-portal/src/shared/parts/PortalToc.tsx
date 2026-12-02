@@ -1,5 +1,11 @@
-import { createElement, useContext, useMemo, useState } from 'react'
-import type { ReactNode } from 'react'
+import {
+  createElement,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
+import type { ReactNode, RefObject } from 'react'
 import useLayoutEffect from '@dnb/eufemia/src/shared/helpers/useIsomorphicLayoutEffect'
 import { TableOfContent } from '@dnb/eufemia/src/extensions'
 import type { TableOfContentSection } from '@dnb/eufemia/src/extensions/table-of-content'
@@ -42,6 +48,9 @@ export default function PortalToc({
       })),
     [headings]
   )
+  const navRef = useRef<HTMLElement>(null)
+  const hasToc = headings.some(({ level }) => level > 1)
+  useSidebarEdge(navRef, resolvedPath, hasToc)
 
   if (!initialData && !headings.length) {
     return <template data-portal-toc-depth={maxDepth ?? 2} />
@@ -58,9 +67,10 @@ export default function PortalToc({
           }}
         />
       )}
-      {headings.some(({ level }) => level > 1) && (
+      {hasToc && (
         <TableOfContent.Data
           key={resolvedPath}
+          ref={navRef}
           id="portal-page-toc"
           locale="en-GB"
           includeH1
@@ -74,6 +84,106 @@ export default function PortalToc({
       )}
     </>
   )
+}
+
+function useSidebarEdge(
+  navRef: RefObject<HTMLElement>,
+  key: string,
+  hasToc: boolean
+) {
+  useLayoutEffect(() => {
+    const nav = navRef.current
+    const grid = nav?.parentElement?.parentElement
+    const scroll = nav?.querySelector<HTMLElement>(
+      '.dnb-table-of-content__scroll'
+    )
+    if (!grid || !scroll) {
+      return
+    }
+
+    const remainingScroll = () =>
+      scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop
+    const updateCue = () => {
+      nav.toggleAttribute(
+        'data-portal-toc-more-below',
+        remainingScroll() > 1
+      )
+    }
+
+    let footerOffset = -1
+    const fit = () => {
+      if (!nav.classList.contains('dnb-table-of-content--sidebar')) {
+        return
+      }
+      const offset = Math.max(
+        0,
+        Math.ceil(window.innerHeight - grid.getBoundingClientRect().bottom)
+      )
+      if (offset === footerOffset) {
+        return
+      }
+
+      footerOffset = offset
+      nav.style.setProperty('--portal-toc-footer-offset', offset + 'px')
+    }
+
+    let previousHeight = scroll.clientHeight
+    const observer = new ResizeObserver(() => {
+      fit()
+      const height = scroll.clientHeight
+      if (
+        height < previousHeight &&
+        nav.classList.contains('dnb-table-of-content--sidebar')
+      ) {
+        keepLinkVisible(previousHeight - height)
+      }
+      previousHeight = height
+      updateCue()
+    })
+
+    // Keep the end of the list or a visible active link in view as it shrinks.
+    const keepLinkVisible = (heightLost: number) => {
+      const focused = document.activeElement
+      const focusInList = scroll.contains(focused)
+      if (
+        !focusInList &&
+        scroll.scrollTop > 0 &&
+        remainingScroll() <= heightLost + 1
+      ) {
+        scroll.scrollTop = scroll.scrollHeight
+        return
+      }
+
+      const activeLink = focusInList
+        ? focused
+        : scroll.querySelector('[aria-current="location"]')
+      if (activeLink) {
+        const link = activeLink.getBoundingClientRect()
+        const bottom = scroll.getBoundingClientRect().bottom
+        const padding = parseFloat(getComputedStyle(scroll).paddingBottom)
+        const clipped = link.bottom + padding - bottom
+        if (clipped > 0 && link.top < bottom + heightLost) {
+          scroll.scrollTop += Math.ceil(clipped)
+        }
+      }
+    }
+
+    observer.observe(grid)
+    observer.observe(scroll)
+    if (scroll.firstElementChild) {
+      observer.observe(scroll.firstElementChild)
+    }
+    window.addEventListener('scroll', fit, { passive: true })
+    scroll.addEventListener('scroll', updateCue, { passive: true })
+    fit()
+    updateCue()
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', fit)
+      scroll.removeEventListener('scroll', updateCue)
+    }
+  }, [navRef, key, hasToc])
 }
 
 /**

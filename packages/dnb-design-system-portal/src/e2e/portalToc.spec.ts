@@ -160,6 +160,59 @@ test.describe('Portal table of contents', () => {
     )
   })
 
+  test('shows when more outline links can be scrolled into view', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/web/forms/changelog/')
+    const toc = page.locator('#portal-page-toc')
+    const scroll = toc.locator('.dnb-table-of-content__scroll')
+    const lastLink = toc.getByRole('link').last()
+    const footer = page.getByRole('contentinfo')
+    const more = 'data-portal-toc-more-below'
+
+    await expect(toc).toHaveAttribute(more, '')
+    const initialToc = await toc.boundingBox()
+    const initialScroll = await scroll.boundingBox()
+    expect(900 - initialScroll.y - initialScroll.height).toBeLessThan(16)
+
+    await scroll.evaluate((element) =>
+      element.scrollTo({ top: element.scrollHeight, behavior: 'instant' })
+    )
+    await expect(toc).not.toHaveAttribute(more, '')
+
+    await scroll.evaluate((element) =>
+      element.scrollTo({ top: 0, behavior: 'instant' })
+    )
+    await expect(toc).toHaveAttribute(more, '')
+
+    await lastLink.click()
+    await expect(lastLink).toHaveAttribute('aria-current', 'location')
+    await page.evaluate(() =>
+      window.scrollTo({
+        top: document.documentElement.scrollHeight,
+        behavior: 'instant',
+      })
+    )
+
+    await expect(async () => {
+      await expect(toc).not.toHaveAttribute(more, '', { timeout: 0 })
+      const finalToc = await toc.boundingBox()
+      const finalScroll = await scroll.boundingBox()
+      const finalLink = await lastLink.boundingBox()
+      expect(finalToc.y).toBeCloseTo(initialToc.y)
+      expect(finalToc.x).toBeCloseTo(initialToc.x)
+      expect(finalLink.y).toBeGreaterThan(finalScroll.y)
+      expect(finalLink.y + finalLink.height).toBeLessThan(
+        finalScroll.y + finalScroll.height
+      )
+      expect(
+        (await footer.boundingBox()).y - finalScroll.y - finalScroll.height
+      ).toBeGreaterThanOrEqual(7)
+    }).toPass({ timeout: 5000 })
+  })
+
   test('omits title-only outlines on desktop and mobile', async ({
     page,
   }) => {
