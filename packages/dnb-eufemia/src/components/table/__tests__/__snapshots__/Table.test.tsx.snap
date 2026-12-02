@@ -389,35 +389,57 @@ html:where([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-table > the
   /* stylelint-enable */
   /* stylelint-disable-next-line no-descending-specificity */
 }
-.dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody > :where(tr:not([hidden], .dnb-table__tr__accordion-content):not(:has(~ tr:not([hidden])))) > :where(td, th)::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  right: -0.0625rem;
-  z-index: 1;
-  pointer-events: none;
-  border-bottom: var(--table-border);
+@supports (selector(:has(*))) {
+  .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody > :where(tr:not([hidden], .dnb-table__tr__accordion-content):not(:has(~ tr:not([hidden])))) > :where(td, th):where(:not(.dnb-document *))::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    right: -0.0625rem;
+    z-index: 1;
+    pointer-events: none;
+    border-bottom: var(--table-border);
+  }
+  .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody > :where(tr:not([hidden], .dnb-table__tr__accordion-content):not(:has(~ tr:not([hidden])))) > :where(td, th):where(:not(.dnb-document *)):last-child::after {
+    right: 0;
+  }
+  .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody:has(> tr > [rowspan]:not([rowspan="1"])) {
+    position: relative;
+  }
+  .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody:has(> tr > [rowspan]:not([rowspan="1"]))::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    right: -0.0625rem;
+    z-index: 1;
+    pointer-events: none;
+    border-bottom: var(--table-border);
+  }
+  .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody:has(> tr > [rowspan]:not([rowspan="1"])):last-child::after {
+    right: 0;
+  }
+  .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody:has(> tr > [rowspan]:not([rowspan="1"]))::after {
+    right: 0;
+  }
 }
-.dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody > :where(tr:not([hidden], .dnb-table__tr__accordion-content):not(:has(~ tr:not([hidden])))) > :where(td, th):last-child::after {
-  right: 0;
-}
-.dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody:has(> tr > [rowspan]:not([rowspan="1"])) {
-  position: relative;
-}
-.dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody:has(> tr > [rowspan]:not([rowspan="1"]))::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  right: -0.0625rem;
-  z-index: 1;
-  pointer-events: none;
-  border-bottom: var(--table-border);
-}
-.dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody:has(> tr > [rowspan]:not([rowspan="1"])):last-child::after {
-  right: 0;
-}
-.dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody:has(> tr > [rowspan]:not([rowspan="1"]))::after {
-  right: 0;
+@supports not (selector(:has(*))) {
+  .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody {
+    position: relative;
+  }
+  .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    right: -0.0625rem;
+    z-index: 1;
+    pointer-events: none;
+    border-bottom: var(--table-border);
+  }
+  .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody:last-child::after {
+    right: 0;
+  }
+  .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody::after {
+    right: 0;
+  }
 }
 
 /*
