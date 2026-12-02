@@ -8,8 +8,8 @@ import { defaultTabsValue } from '../../src/shared/tags/defaultValues'
 /**
  * Guards the section structure of portal documentation pages.
  *
- * - A tab page for Overview, Demos or Properties starts with a heading
- *   named after its tab, such as `## Overview`. Overview and Demos have no
+ * - A tab page for Overview, Demos, Properties or Accessibility starts with
+ *   a heading named after its tab, such as `## Overview`. Overview and Demos have no
  *   other `##` sections, since a component page shows them together. In
  *   Overview, `### Import` is the first subsection, followed by
  *   `### Relevant links`. Headings of the MDX partials a tab renders count as
@@ -17,9 +17,13 @@ import { defaultTabsValue } from '../../src/shared/tags/defaultValues'
  * - The Properties tab documents events in an `## Events` section, before
  *   `## Translations`. There is no Events tab of its own. The Translations
  *   section holds only the translations table.
+ * - Accessibility text is in an Accessibility tab (`accessibility.mdx`),
+ *   listed after Properties, not in Overview. A one-sentence introduction
+ *   is followed by `### Do and don't`, its first subsection, with a
+ *   `**Do**` and a `**Don't**` list. Other text goes in sections after it.
  * - The table of contents lists two levels by default, so a page whose
- *   Overview or Properties tab has `####` headings sets `tocDepth: 3` to list
- *   them as well.
+ *   Overview, Properties or Accessibility tab has `####` headings sets
+ *   `tocDepth: 3` to list them as well.
  * - "Relevant links" only lists links. Other content placed after the list
  *   would be announced as part of the links section, so it belongs in the
  *   description or in a section of its own. `<RelatedComponents />` and MDX
@@ -117,7 +121,8 @@ describe('portal page sections', () => {
       return { file: path.relative(docsDir, file), data, body: content }
     })
   const pagesByFile = new Map(pages.map((page) => [page.file, page]))
-  const tabTitles = ['Overview', 'Demos', 'Properties']
+  const tabTitles = ['Overview', 'Demos', 'Properties', 'Accessibility']
+  const missingTabFiles: string[] = []
 
   const tabPages = pages.flatMap(({ file, data }) => {
     if (data.showTabs !== true) {
@@ -135,6 +140,10 @@ describe('portal page sections', () => {
         ? path.normalize(`${tabPath}.mdx`)
         : path.join(file.replace(/\.mdx$/, ''), `${tabPath}.mdx`)
       const tabPage = pagesByFile.get(tabFile)
+
+      if (title === 'Accessibility' && !tabPage) {
+        missingTabFiles.push(`${file}: ${tabFile}`)
+      }
 
       // A tab whose key is the page itself, such as the Overview tab of a
       // guide, has the page title as its heading.
@@ -260,7 +269,153 @@ describe('portal page sections', () => {
     ).toEqual([])
   })
 
-  it('structures each Overview, Demos and Properties tab around its tab heading', () => {
+  it('keeps the accessibility text of a page in its Accessibility tab', () => {
+    const offenders = tabPages
+      .filter(({ title }) => title === 'Overview')
+      .flatMap(({ tabFile, headings }) =>
+        headings
+          .filter((heading) => /accessib/i.test(heading))
+          .map((heading) => `${tabFile}: ${heading}`)
+      )
+
+    expect(
+      offenders,
+      `These Overview tabs have accessibility sections:\n` +
+        offenders.join('\n') +
+        `\n\nMove them to the accessibility.mdx next to them, and list the ` +
+        `Accessibility tab in the "tabs" of the page.`
+    ).toEqual([])
+  })
+
+  it('lists an Accessibility tab for each accessibility.mdx', () => {
+    const listed = new Set(
+      tabPages
+        .filter(({ title }) => title === 'Accessibility')
+        .map(({ tabFile }) => tabFile)
+    )
+    const unlisted = pages
+      .filter(
+        ({ file, data }) =>
+          path.basename(file) === 'accessibility.mdx' &&
+          data.showTabs === true &&
+          !data.title &&
+          !listed.has(file)
+      )
+      .map(({ file }) => file)
+
+    expect(
+      [...unlisted, ...missingTabFiles],
+      `These Accessibility tabs and accessibility.mdx files don't match:\n` +
+        [...unlisted, ...missingTabFiles].join('\n') +
+        `\n\nList each accessibility.mdx in the "tabs" of its page, after ` +
+        `Properties, and point each Accessibility tab to an existing file.`
+    ).toEqual([])
+  })
+
+  it('lists the Accessibility tab after Properties', () => {
+    const offenders = pages
+      .filter(({ data }) => data.showTabs === true && data.tabs)
+      .filter(({ data }) => {
+        const titles = data.tabs.map(({ title }) => title)
+        const properties = titles.indexOf('Properties')
+        return (
+          properties !== -1 &&
+          titles.includes('Accessibility') &&
+          titles.indexOf('Accessibility') < properties
+        )
+      })
+      .map(({ file }) => file)
+
+    expect(
+      offenders,
+      `These pages list the Accessibility tab before Properties:\n` +
+        offenders.join('\n')
+    ).toEqual([])
+  })
+
+  it('starts each Accessibility tab with a "Do and don\'t" section', () => {
+    const offenders = tabPages
+      .filter(({ title }) => title === 'Accessibility')
+      .filter(({ tabFile, headings }) => {
+        const subsections = headings.filter((heading) =>
+          /^### /.test(heading)
+        )
+        if (subsections[0] !== "### Do and don't") {
+          return true
+        }
+
+        const lines = getLines(pagesByFile.get(tabFile).body)
+        const start = lines.findIndex(
+          ({ heading }) => heading === "### Do and don't"
+        )
+        const end = lines.findIndex(
+          ({ heading }, index) =>
+            index > start && heading && /^#{1,3} /.test(heading)
+        )
+        const section = lines
+          .slice(start + 1, end === -1 ? undefined : end)
+          .map(({ text }) => text.trim())
+          .filter(Boolean)
+        const dos = section.indexOf('**Do**')
+        const donts = section.indexOf("**Don't**")
+        return (
+          dos === -1 ||
+          donts <= dos + 1 ||
+          !section[dos + 1].startsWith('- ') ||
+          !section[donts + 1]?.startsWith('- ')
+        )
+      })
+      .map(({ tabFile }) => tabFile)
+
+    expect(
+      offenders,
+      `These Accessibility tabs don't start with a "### Do and don't" ` +
+        `section, with a "**Do**" and a "**Don't**" list:\n` +
+        offenders.join('\n')
+    ).toEqual([])
+  })
+
+  it('introduces each Accessibility tab with one sentence', () => {
+    const offenders = tabPages
+      .filter(({ title }) => title === 'Accessibility')
+      .filter(({ tabFile }) => {
+        const lines = getLines(pagesByFile.get(tabFile).body)
+        const start = lines.findIndex(
+          ({ heading }) => heading === '## Accessibility'
+        )
+        const end = lines.findIndex(
+          ({ heading }) => heading === "### Do and don't"
+        )
+        const intro = lines
+          .slice(start + 1, end)
+          .map(({ text }) => text.trim())
+          .filter(Boolean)
+        const sentences = intro
+          .join(' ')
+          .replace(/`[^`]*`/g, 'code')
+          .replace(/\]\([^)]*\)/g, ']')
+          .match(/[.!?](?=\s|$)/g)
+
+        return (
+          start === -1 ||
+          intro.length !== 1 ||
+          /^([-*>|<]|\d+\.)/.test(intro[0]) ||
+          sentences?.length !== 1
+        )
+      })
+      .map(({ tabFile }) => tabFile)
+
+    expect(
+      offenders,
+      `These Accessibility tabs don't start with a one-sentence ` +
+        `introduction before "### Do and don't":\n` +
+        offenders.join('\n') +
+        `\n\nKeep the introduction to one sentence, and move other text ` +
+        `to sections after the "Do and don't" section.`
+    ).toEqual([])
+  })
+
+  it('structures each tab around its tab heading', () => {
     const offenders: string[] = []
 
     // A component page shows these tabs together, so each of them is one
@@ -296,14 +451,15 @@ describe('portal page sections', () => {
       `These tab pages don't start with a heading named after their tab, ` +
         `or have other "##" sections:\n` +
         offenders.join('\n') +
-        `\n\nStart the page with "## Overview", "## Demos" or ` +
-        `"## Properties", matching its tab. In Overview and Demos, use "###" ` +
+        `\n\nStart the page with "## Overview", "## Demos", ` +
+        `"## Properties" or "## Accessibility", matching its tab. In ` +
+        `Overview and Demos, use "###" ` +
         `for the sections below it, also in the MDX partials they render. ` +
         `In Overview, start with "### Import" and "### Relevant links".`
     ).toEqual([])
   })
 
-  it('lists the "####" headings of Overview and Properties in the table of contents', () => {
+  it('lists the "####" headings of the tabs, except Demos, in the table of contents', () => {
     const offenders = new Set<string>()
 
     for (const { file, title, headings, tocDepth } of tabPages) {
@@ -318,8 +474,8 @@ describe('portal page sections', () => {
 
     expect(
       [...offenders],
-      `These pages have "####" headings in their Overview or Properties ` +
-        `tab, which the table of contents doesn't list:\n` +
+      `These pages have "####" headings in their Overview, Properties or ` +
+        `Accessibility tab, which the table of contents doesn't list:\n` +
         [...offenders].join('\n') +
         `\n\nAdd "tocDepth: 3" to the frontmatter of the page.`
     ).toEqual([])

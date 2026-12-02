@@ -5,7 +5,6 @@ redirect_from:
 ---
 
 import * as Examples from './Examples'
-import { MultipleOneRow } from '../../forms/base-fields/String/Examples'
 import WhenToUseForms from 'Docs/web/forms/when-to-use-forms.mdx'
 
 ## Overview
@@ -47,13 +46,5 @@ For a number input with stepper buttons to increment and decrement the value (pl
 When users insert values using autofill in their browser, the browser applies its own background and text colors that override Eufemia's styling.
 
 Different browsers use different color schemes. However, Eufemia does not currently overwrite the `:autofill` background color. We only ensure the border (outline) is styled correctly in all states.
-
-### Accessibility
-
-Please avoid using the `maxlength` attribute when possible, as it may reduce accessibility. You can instead use the [TextCounter](/web/components/fragments/text-counter/) component.
-
-You may also consider using a multiline input with a `characterCounter`:
-
-<MultipleOneRow />
 
 <RelatedComponents />

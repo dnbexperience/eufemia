@@ -26,26 +26,6 @@ Use tooltips for short, supplementary information. Keep essential instructions a
 
 A tooltip does not replace a visible label or provide an accessible name for its trigger. For icon-only buttons, set `aria-label` or `title` on the Button and follow the [icon-only button guidance](/web/components/button/demos/#icon-button).
 
-### Tooltip accessibility problems
-
-Because tooltips are often triggered by hover actions, developers and UX designers need to find alternative ways to support access to that information.
-
-The Tooltip component is integrated into components like [Button](/web/components/button), which allows us to make tooltip information accessible to screen readers.
-
-- All content inside the Tooltip can be selected when it is open
-- When the mouse moves over the Tooltip content, the Tooltip remains open
-- Pressing Escape hides the Tooltip without moving focus. When you control the Tooltip with `open`, handle Escape yourself
-- Custom triggers receive the necessary ARIA attributes (`aria-describedby`) so assistive technologies can announce the tooltip content without hovering
-- The trigger is described by a hidden copy of the content, which is in the DOM before the Tooltip opens. Screen readers read it together with the trigger when it gets focus, and the Tooltip doesn't announce its content again when it opens
-- To announce a status message, such as "Copied", use [AriaLive](/web/components/aria-live) and set `omitDescribedBy` on the Tooltip
-- To show a Tooltip only visually, for example when the trigger already gives screen readers the same information, use `aria-hidden` together with `omitDescribedBy`
-
-#### Touch devices and keyboard support
-
-To enhance accessibility for touch devices, we add `tabindex="0"` and a `touchstart` event handler.
-
-Opening a Modal, Dialog, or Drawer closes uncontrolled tooltips and cancels pending shows. Tooltips inside the opened overlay still work.
-
 ### Links (anchor) with target blank
 
 The Eufemia [Anchor](/web/components/anchor) and [Button](/web/components/button) components display a Tooltip when the URL target is set to `_blank` to improve accessibility by informing users that a new window will open (out of context).

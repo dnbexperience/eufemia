@@ -1,0 +1,30 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+The question and description label the card, and state changes are announced politely with [AriaLive](/web/components/aria-live/).
+
+### Do and don't
+
+**Do**
+
+- Use `level` to fit the card heading into the surrounding document.
+- Set `announce={false}` if your application already announces the outcome.
+- Move focus to the appropriate next location when your application removes the card.
+- Let users turn off, adjust, or extend a time limit before it expires.
+
+**Don't**
+
+- Expect the initial state or updates to the details to be announced automatically.
+- Expect a focus trap, since the card is not a modal dialog.
+- Rely on color alone to show a declined decision.
+
+### Screen readers
+
+The initial state is available through the card's description. Verify the final flow with your supported screen readers.
+
+### Focus and buttons
+
+When a state change disables the focused decision, focus moves to the card content; focus elsewhere is preserved. Buttons use `type="button"`, so they do not submit surrounding forms.

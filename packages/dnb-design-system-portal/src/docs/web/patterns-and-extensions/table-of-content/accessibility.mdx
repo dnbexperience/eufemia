@@ -1,0 +1,43 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+The table of contents is a named navigation landmark, and following a link moves focus to its destination so keyboard and screen reader users can continue reading there.
+
+### Do and don't
+
+**Do**
+
+- Give multiple tables of contents on a page distinct `title` or `aria-label` values.
+- Use clear link labels in `text` that match the destination headings.
+- Check the finished page with the screen readers and zoom settings your application supports.
+
+**Don't**
+
+- Rely on the table of contents to repair the heading hierarchy of the page.
+- Put buttons or links inside link labels.
+- Change heading ids or use the same id twice.
+
+### Landmark and links
+
+- The navigation landmark uses its localized title as its name by default.
+- Links use native fragments and semantic nested lists. The current section uses aria-current="location".
+
+### Keyboard and focus
+
+- Tab and Shift+Tab move between links. Enter follows a link and moves focus to its destination. Pointer activation also moves destination focus. Focus uses preventScroll so it does not interrupt the anchor scroll.
+- Automatic destination focus suppresses the destination's Eufemia tooltip, avoiding a tooltip flash on heading permalinks. Direct keyboard focus and pointer hover still show the tooltip normally. This behavior is built into the component.
+- Destinations without a tabindex receive a temporary tabindex of -1, removed on blur. Existing focus order is preserved. Heading ids are never duplicated on navigation items.
+
+### Small screens and overflow
+
+- The small-screen button exposes aria-expanded and aria-controls. Enter or Space opens it. Collapsed links are hidden from the accessibility tree and keyboard navigation; browser find-in-page can open the disclosure and reveal links beyond maxVisibleItems where hidden="until-found" is supported. Matching content is revealed before the browser scrolls to it, without moving keyboard focus.
+- The translated “Show all” button uses aria-controls to identify the list and disappears after activation. Hidden overflow links are excluded from the accessibility tree and keyboard order. Revealing them focuses the first new link; focus stays available when the viewport changes.
+- If resizing hides a list that contains keyboard focus, focus moves to its disclosure button. Its chosen expanded state is preserved across breakpoints, and applications can also control that state.
+
+### Motion, targets, and zoom
+
+- The current marker and disclosure animation respect the reader's reduced-motion preference. Scrolling never moves keyboard focus.
+- Desktop rows use compact 36px targets with 8px between them. Small screens use standard text links. Both layouts have visible keyboard focus, and labels wrap with text zoom.
