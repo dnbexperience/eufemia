@@ -80,24 +80,26 @@ export const useStickyColumn = (
 
       // Browsers center hidden elements that are wider than the room next to the sticky column, so check again once they have scrolled them into view
       scrollEnd?.abort()
-      const sticky = observedCell.getBoundingClientRect()
-      const rect = element.getBoundingClientRect()
-      const left =
-        scrollElem.getBoundingClientRect().left + scrollElem.clientLeft
-      const isHidden = isFirst
-        ? rect.right <= sticky.right ||
-          rect.left >= left + scrollElem.clientWidth
-        : rect.left >= sticky.left || rect.right <= left
+      const isHidden = () => {
+        const sticky = observedCell.getBoundingClientRect()
+        const rect = element.getBoundingClientRect()
+        const left =
+          scrollElem.getBoundingClientRect().left + scrollElem.clientLeft
+        return isFirst
+          ? rect.right <= sticky.right ||
+              rect.left >= left + scrollElem.clientWidth
+          : rect.left >= sticky.left || rect.right <= left
+      }
 
-      if (isHidden) {
+      if (isHidden()) {
         const controller = new AbortController()
         const { signal } = controller
         const { scrollLeft } = scrollElem
         scrollEnd = controller
 
         const onScrollEnd = () => {
-          // WebKit may still report an earlier scroll
-          if (scrollElem.scrollLeft !== scrollLeft) {
+          // WebKit may still report an earlier scroll, and it starts scrolling the element into view about 150ms after focus
+          if (scrollElem.scrollLeft !== scrollLeft && !isHidden()) {
             controller.abort()
 
             if (document.activeElement === element) {
