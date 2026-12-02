@@ -72,11 +72,14 @@ export const useStickyColumn = (
           ? rect.right > sticky.right
           : rect.left < sticky.left
 
-        // Without smooth scrolling, the browser has already scrolled, so a fully covered element stays covered
+        // Without smooth scrolling, the browser has already scrolled, so an element underneath the sticky column stays there
+        const isUnderneath = isFirst
+          ? rect.right > sticky.left
+          : rect.left < sticky.right
         const hasScrolled =
           window.getComputedStyle(scrollElem).scrollBehavior !== 'smooth'
 
-        if (offset && (isPartlyVisible || hasScrolled)) {
+        if (offset && (isPartlyVisible || (isUnderneath && hasScrolled))) {
           // iOS Safari moves twice as far with an instant scrollBy
           scrollElem.scrollTo({ left: scrollElem.scrollLeft + offset })
         }
