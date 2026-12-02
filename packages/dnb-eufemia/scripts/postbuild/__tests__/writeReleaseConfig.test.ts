@@ -31,7 +31,7 @@ import {
   writeReleaseConfig,
 } from '../writeReleaseConfig.mjs'
 import prepareForRelease from '../prepareForRelease'
-import { getPackedFiles } from '../validatePackageContents.mjs'
+import { getNpmCli, getPackedFiles } from '../validatePackageContents.mjs'
 
 // Load the exact cosmiconfig instance semantic-release resolves, so the
 // precedence assertions below reflect the real loader rather than an assumption
@@ -1002,8 +1002,8 @@ describe('publishConfig outranks the ignore-scripts environment', () => {
   let dir
 
   // Run the same npm invocation @semantic-release/npm builds (see its
-  // lib/publish.js), plus --dry-run so nothing is published, and report whether
-  // the package's prepack script executed.
+  // lib/publish.js) with the npm it publishes with, plus --dry-run so nothing
+  // is published, and report whether the package's prepack script executed.
   const publishAndReportScriptRan = (publishConfig?: object) => {
     const userconfig = path.join(dir, 'empty.npmrc')
     const pkg = path.join(dir, 'build')
@@ -1026,8 +1026,9 @@ describe('publishConfig outranks the ignore-scripts environment', () => {
 
     // spawnSync so a non-zero exit does not throw: only the marker matters.
     spawnSync(
-      'npm',
+      process.execPath,
       [
+        getNpmCli(),
         'publish',
         pkg,
         '--userconfig',
