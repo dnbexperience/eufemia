@@ -112,7 +112,8 @@ export const useStickyHeader = ({
 
             if (scrollElem) {
               hasScrollbar =
-                scrollElem.scrollHeight - 1 > scrollElem.offsetHeight
+                scrollElem.scrollHeight - 1 > scrollElem.offsetHeight &&
+                !contentFits(scrollElem)
 
               // without a scrollbar the page scrolls, not the scroll view
               scrollViewElem = hasScrollbar ? scrollElem : null
@@ -268,6 +269,21 @@ const resetStickyHeader = (tableElem: HTMLTableElement) => {
 const stickyWarning = (message = '') => {
   warn('Could not enable Sticky mode in table:', message)
 }
+
+// Firefox may report overflow below the content, e.g. when baseline aligned cells sit next to a logo in a flex container
+const contentFits = (element: HTMLElement) => {
+  const top = element.getBoundingClientRect().top - element.scrollTop
+  const bottom = Math.max(
+    0,
+    ...Array.from(
+      element.children,
+      (child) => child.getBoundingClientRect().bottom - top
+    )
+  )
+
+  return bottom > 0 && bottom - 1 <= element.offsetHeight
+}
+
 const getThElement = (element: HTMLTableElement): HTMLTableCellElement => {
   return element.querySelector(
     'thead > tr:first-of-type > th:first-of-type, thead > .dnb-table__tr:first-of-type > .dnb-table__th:first-of-type'

@@ -199,6 +199,43 @@ test.describe('Table sticky header with minified CSS', () => {
     await expect(header).not.toHaveAttribute('style', /--table-/)
   })
 
+  // Firefox reports overflow below the rows when baseline aligned cells sit next to a logo in a flex container
+  test('follows page scrolling when the scroll view reports overflow beyond its content', async ({
+    page,
+  }) => {
+    const header = page.locator('thead tr')
+
+    await page
+      .locator('tbody tr')
+      .last()
+      .evaluate((tr: HTMLTableRowElement) => {
+        const logo = document.createElement('span')
+        logo.style.cssText = 'width: 2rem; height: 2rem; flex-shrink: 0'
+        const name = document.createElement('span')
+        name.style.cssText =
+          'display: flex; align-items: center; white-space: nowrap'
+        name.append(logo, 'DNB Bank ASA')
+        tr.cells[0].replaceChildren(name)
+        tr.cells[1].innerHTML = '326,10<br>NOK'
+      })
+
+    // The table resizes, so the scroll view is measured again
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve))
+        )
+    )
+    await expect(header).toHaveAttribute('data-page-scroll')
+
+    await page.evaluate(() => window.scrollTo(0, 700))
+    await expect
+      .poll(() =>
+        header.evaluate((element) => element.getBoundingClientRect().top)
+      )
+      .toBeCloseTo(56, 0)
+  })
+
   // The outline of the header row must not add a column in the fixed table layout
   test('keeps the columns across the whole width of a fixed table with an outline', async ({
     page,
