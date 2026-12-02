@@ -59,10 +59,12 @@ jobs:
         if: steps.changes.outputs.packages-unaffected != 'true'
         run: yarn workspace @dnb/eufemia build:ci
 
+      # pkg-pr-new packs with the npm on PATH, so the npm from yarn.lock, which
+      # semantic-release publishes with, goes first.
       - name: Publish to StackBlitz
         id: publish
         if: steps.changes.outputs.packages-unaffected != 'true'
-        run: yarn workspace eufemia-starter remove-src && yarn dlx pkg-pr-new@0.0.88 publish './packages/dnb-eufemia/build' --template './packages/eufemia-starter' --packageManager=yarn --comment=off
+        run: yarn workspace eufemia-starter remove-src && PATH="$GITHUB_WORKSPACE/node_modules/.bin:$PATH" yarn dlx pkg-pr-new@0.0.88 publish './packages/dnb-eufemia/build' --template './packages/eufemia-starter' --packageManager=yarn --comment=off
 
   deployment:
     name: Register package preview
