@@ -276,6 +276,9 @@ export function AnchorComponent(localProps: AnchorAllProps) {
           targetElement={tooltipRef}
           tooltip={tooltip}
           {...(_opensNewTab && { hideDelay: 100 })}
+          dismissOnTargetClick={
+            _opensNewTab && !tooltip && !isDisabled && !attributes.skeleton
+          }
         >
           {allProps.title || targetBlankTitle}
         </Tooltip>

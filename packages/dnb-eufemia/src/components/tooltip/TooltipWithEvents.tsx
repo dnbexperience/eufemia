@@ -34,10 +34,12 @@ type TooltipWithEventsProps = {
   target: TooltipProps['targetElement']
   attributes?: HTMLAttributes<HTMLElement>
   targetRefreshKey?: TooltipProps['targetRefreshKey']
+  dismissOnTargetClick?: boolean
 }
 
 function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
-  const { children, attributes, ...restProps } = props
+  const { children, attributes, dismissOnTargetClick, ...restProps } =
+    props
   const {
     open,
     target,
@@ -72,6 +74,7 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
   const delayTimeout = useRef<NodeJS.Timeout>(undefined)
   const overlayDelayTimeout = useRef<NodeJS.Timeout>(undefined)
   const isHideAnimationRunning = useRef(false)
+  const dismissedByTargetClick = useRef(false)
   const cloneRef = useRef<HTMLElement>(undefined)
   const previousDescribedByIdRef = useRef<string | null>(null)
 
@@ -100,10 +103,27 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
   }, [])
 
   const onMouseEnter = useCallback(
-    (e: Event) => {
-      try {
-        const elem = e.currentTarget as HTMLElement
+    function showTooltip(e: Event) {
+      const elem = e.currentTarget as HTMLElement
 
+      if (dismissedByTargetClick.current) {
+        // Returning to a tab can restore focus and hover on the clicked link.
+        if ('relatedTarget' in e && !e.relatedTarget) {
+          if (e.type === 'focus') {
+            return
+          }
+          if (e.type === 'mouseenter') {
+            // Wait for pointer movement to distinguish a fresh hover.
+            elem.addEventListener('mousemove', showTooltip, { once: true })
+            return
+          }
+        }
+
+        elem.removeEventListener('mousemove', showTooltip)
+        dismissedByTargetClick.current = false
+      }
+
+      try {
         if (elem.getAttribute('data-autofocus')) {
           return undefined // stop here
         }
@@ -150,6 +170,10 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
 
   const onMouseLeave = useCallback(
     (e: Event) => {
+      if (e.type === 'mouseleave' && dismissedByTargetClick.current) {
+        e.currentTarget?.removeEventListener('mousemove', onMouseEnter)
+      }
+
       if (open) {
         return // stop here, because it is set to true by the original prop
       }
@@ -177,7 +201,13 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
         run()
       }
     },
-    [open, hideDelayMs, markHideAnimationStarted, shouldDelayHide]
+    [
+      onMouseEnter,
+      open,
+      hideDelayMs,
+      markHideAnimationStarted,
+      shouldDelayHide,
+    ]
   )
 
   const dismiss = useCallback(() => {
@@ -189,6 +219,11 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
     setIsOpen(false)
   }, [])
 
+  const onTargetClick = useCallback(() => {
+    dismissedByTargetClick.current = true
+    dismiss()
+  }, [dismiss])
+
   const addEvents = useCallback(
     (element: HTMLElement) => {
       try {
@@ -198,6 +233,9 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
         element.addEventListener('mouseleave', onMouseLeave)
         element.addEventListener('touchstart', onMouseEnter)
         element.addEventListener('touchend', onMouseLeave)
+        if (dismissOnTargetClick) {
+          element.addEventListener('click', onTargetClick)
+        }
         document.addEventListener(MODAL_OPEN_EVENT, dismiss)
       } catch (e) {
         warn(
@@ -206,7 +244,14 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
         )
       }
     },
-    [onFocus, onMouseLeave, onMouseEnter, dismiss]
+    [
+      onFocus,
+      onMouseLeave,
+      onMouseEnter,
+      dismissOnTargetClick,
+      onTargetClick,
+      dismiss,
+    ]
   )
 
   const removeEvents = useCallback(
@@ -221,6 +266,10 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
         element.removeEventListener('mouseleave', onMouseLeave)
         element.removeEventListener('touchstart', onMouseEnter)
         element.removeEventListener('touchend', onMouseLeave)
+        if (dismissOnTargetClick) {
+          element.removeEventListener('click', onTargetClick)
+          element.removeEventListener('mousemove', onMouseEnter)
+        }
         document.removeEventListener(MODAL_OPEN_EVENT, dismiss)
       } catch (e) {
         warn(
@@ -229,7 +278,14 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
         )
       }
     },
-    [onFocus, onMouseEnter, onMouseLeave, dismiss]
+    [
+      onFocus,
+      onMouseEnter,
+      onMouseLeave,
+      dismissOnTargetClick,
+      onTargetClick,
+      dismiss,
+    ]
   )
 
   const overlayOpen = Boolean(isOpen || isOverlayHovered)
