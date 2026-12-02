@@ -4,9 +4,7 @@ showTabs: true
 
 ## Accessibility
 
-When `preventSelection` is true, the Dropdown will use `role="menu"`, instead of `role="listbox"` for better screen reader support.
-
-Links, buttons and other interactive elements inside options are not supported. Use the arrow keys to navigate options and Tab to leave the list. Handle selection in `onChange`. For navigation, use a [Menu](/web/components/menu/) or a results list with real links.
+By default, the Dropdown list uses `role="listbox"`, and users navigate its options with the arrow keys and leave the list with Tab.
 
 ### Do and don't
 
@@ -14,7 +12,7 @@ Links, buttons and other interactive elements inside options are not supported. 
 
 - Set `preventSelection` when the Dropdown makes no permanent selection, so it uses `role="menu"` for screen readers.
 - Handle selection in `onChange`, which runs on click or Space/Enter confirmation.
-- Use a Menu or a results list with real links for navigation.
+- Use a [Menu](/web/components/menu/) or a results list with real links for navigation.
 
 **Don't**
 

@@ -4,7 +4,7 @@ showTabs: true
 
 ## Accessibility
 
-ToggleButton components use `role="button"` with `aria-pressed` to communicate their state to assistive technologies. When used in a group, navigation between buttons is possible using arrow keys, following standard toolbar interaction patterns.
+ToggleButton components use `role="button"` with `aria-pressed` to communicate their state to assistive technologies.
 
 ### Do and don't
 
@@ -18,3 +18,7 @@ ToggleButton components use `role="button"` with `aria-pressed` to communicate t
 - Omit visible text unless the choice is immediately clear without a tooltip.
 - Change the accessible name when the button is selected or unselected, since the component communicates the state separately.
 - Set `status` to `true` without showing the message yourself, since a color change alone is not enough.
+
+### Keyboard support
+
+When used in a group, navigation between buttons is possible using arrow keys, following standard toolbar interaction patterns.

@@ -4,9 +4,7 @@ showTabs: true
 
 ## Accessibility
 
-The `EditContainer` component has an `aria-label` attribute, which is set to the `title` property value. It uses a section element to wrap the content, which helps users with screen readers to get the needed announcement.
-
-When the edit container becomes active, it will automatically receive the active element focus. And when the edit container switches to the view container, the focus will be set to the view container.
+The `EditContainer` component uses a section element to wrap the content, which helps users with screen readers to get the needed announcement.
 
 ### Do and don't
 
@@ -17,3 +15,7 @@ When the edit container becomes active, it will automatically receive the active
 **Don't**
 
 - Move focus yourself when switching between the edit and view containers, since the component moves focus to the active container.
+
+### Focus management
+
+When the edit container becomes active, it will automatically receive the active element focus. And when the edit container switches to the view container, the focus will be set to the view container.

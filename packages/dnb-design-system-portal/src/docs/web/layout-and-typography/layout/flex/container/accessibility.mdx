@@ -4,7 +4,7 @@ showTabs: true
 
 ## Accessibility
 
-In CSS mode, `divider="line"` and `divider="line-framed"` are painted visual lines. Unlike the legacy engine, they do not render `<hr>` elements and therefore do not add separator roles to the accessibility tree. If the separation is meaningful rather than decorative, render explicit `Hr` elements instead of relying on the `divider` property.
+In CSS mode, `divider="line"` and `divider="line-framed"` are painted visual lines that, unlike the legacy engine, do not render `<hr>` elements.
 
 ### Do and don't
 
@@ -15,5 +15,4 @@ In CSS mode, `divider="line"` and `divider="line-framed"` are painted visual lin
 
 **Don't**
 
-- Rely on the `divider` property for meaningful separation.
 - Expect CSS mode dividers to add separator roles to the accessibility tree.

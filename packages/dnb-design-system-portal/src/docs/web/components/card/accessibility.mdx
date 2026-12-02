@@ -6,9 +6,7 @@ import * as Examples from './Examples'
 
 ## Accessibility
 
-It uses a `section` element. Which allows you to add an `aria-label` or `aria-labelledby` to provide screen readers with landmarks.
-
-<Examples.WithHeadingsAndAriaLabel />
+Card uses a `section` element, which screen readers announce as a landmark when it has an accessible name.
 
 ### Do and don't
 
@@ -24,3 +22,7 @@ It uses a `section` element. Which allows you to add an `aria-label` or `aria-la
 - Place buttons, links, inputs, or a close button inside a whole-card action.
 - Hide informative video from assistive technology or use it as a background.
 - Clip the card itself to round media corners, since this can hide keyboard focus outlines.
+
+### Landmark example
+
+<Examples.WithHeadingsAndAriaLabel />

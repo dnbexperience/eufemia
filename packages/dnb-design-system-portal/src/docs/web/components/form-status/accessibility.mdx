@@ -4,11 +4,7 @@ showTabs: true
 
 ## Accessibility
 
-The `FormStatus` component is designed to be accessible. It is important to provide a meaningful message to the user. The `FormStatus` component should be used to provide feedback to the user about the status of the form or form input.
-
-When you use `FormStatus` directly, place it before the related form element in the DOM and link it with `aria-describedby`. This lets screen readers find and announce the status message.
-
-Eufemia components set this link automatically when the `status` property is used. Fields that use [useFieldProps](/web/forms/create-component/useFieldProps/) do the same. Their [FieldBlock](/web/forms/create-component/FieldBlock) renders status messages after the field contents in the DOM so grouped messages can include nested fields in server-rendered HTML. `FieldBlock` also supports showing error, warning, and info messages at the same time.
+Linking `FormStatus` to its form element with `aria-describedby` lets screen readers find and announce the status message.
 
 ### Do and don't
 
@@ -22,6 +18,10 @@ Eufemia components set this link automatically when the `status` property is use
 
 - Use `FormStatus` for content that is not feedback about the status of the form or a form input.
 - Use `stretch` on a status message that is linked to a form element.
+
+### Fields
+
+Fields that use [useFieldProps](/web/forms/create-component/useFieldProps/) also set the `aria-describedby` link automatically. Their [FieldBlock](/web/forms/create-component/FieldBlock) renders status messages after the field contents in the DOM so grouped messages can include nested fields in server-rendered HTML. `FieldBlock` also supports showing error, warning, and info messages at the same time.
 
 ### Width alignment
 

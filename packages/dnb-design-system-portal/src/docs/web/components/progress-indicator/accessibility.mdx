@@ -4,10 +4,7 @@ showTabs: true
 
 ## Accessibility
 
-- The component uses `role="progressbar"` with `aria-valuenow` for determinate states, giving screen readers the current progress.
-- For indeterminate states, `role="alert"` is used to announce that loading is in progress.
-- Use the `title` prop to provide a descriptive accessible label (e.g. `"Loading account details"`).
-- The `showDefaultLabel` prop adds a visible "In progress..." label, which also helps screen reader users understand the context.
+ProgressIndicator gives screen readers the current progress, or announces that loading is in progress when the progress is unknown.
 
 ### Do and don't
 
@@ -20,4 +17,9 @@ showTabs: true
 **Don't**
 
 - Rely on the default `title`, which only states the progress as a percent.
-- Set `progress` when the duration is unknown.
+
+### Screen readers
+
+- The component uses `role="progressbar"` with `aria-valuenow` for determinate states, giving screen readers the current progress.
+- For indeterminate states, `role="alert"` is used to announce that loading is in progress.
+- The `showDefaultLabel` prop adds a visible "In progress..." label, which also helps screen reader users understand the context.
