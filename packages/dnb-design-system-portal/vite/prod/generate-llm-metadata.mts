@@ -72,7 +72,7 @@ async function main() {
 
     allowedEntryFiles.push(file)
 
-    const { propsFile, demosFile } = await findDocExtras(file)
+    const { propsFile } = await findDocExtras(file)
 
     let props: Record<string, any> = {}
     let events: Record<string, any> = {}
@@ -109,7 +109,6 @@ async function main() {
       sourceInfo,
       overviewFile,
       propsFile,
-      demosFile,
       version,
     })
 

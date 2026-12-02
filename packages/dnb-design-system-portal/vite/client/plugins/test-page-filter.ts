@@ -35,7 +35,7 @@ const repoRoot = path.resolve(
 
 const GENERAL_TEST_PAGES = ['/404', '/404.html', '/500', '/500.html']
 
-const VISUAL_TEST_FALLBACK_PAGES = ['/visual-tests', '/demos']
+const VISUAL_TEST_FALLBACK_PAGES = ['/visual-tests']
 
 const E2E_TEST_FALLBACK_PAGES = [
   '/',
