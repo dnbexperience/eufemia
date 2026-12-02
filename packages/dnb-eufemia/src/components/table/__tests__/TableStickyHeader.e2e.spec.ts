@@ -245,6 +245,23 @@ test.describe('Table sticky header with minified CSS', () => {
         header.evaluate((element) => element.getBoundingClientRect().top)
       )
       .toBeCloseTo(56, 0)
+
+    // A max-height makes the rows scroll inside the scroll view, without resizing the table
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await page
+      .getByRole('button', { name: 'Toggle internal scroll' })
+      .click()
+    await expect(header).not.toHaveAttribute('data-page-scroll')
+
+    await page.locator('tbody tr').nth(2).hover()
+    await page.mouse.wheel(0, 200)
+    await expect
+      .poll(() =>
+        page
+          .locator('.dnb-table__scroll-view')
+          .evaluate((element) => element.scrollTop)
+      )
+      .toBeGreaterThan(0)
   })
 
   // The outline of the header row must not add a column in the fixed table layout
