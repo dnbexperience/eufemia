@@ -18,8 +18,9 @@ import { defaultTabsValue } from '../../src/shared/tags/defaultValues'
  *   `## Translations`. There is no Events tab of its own. The Translations
  *   section holds only the translations table.
  * - Accessibility text is in an Accessibility tab (`accessibility.mdx`),
- *   listed after Properties, not in Overview. Its first subsection is
- *   `### Do and don't`, with a `**Do**` and a `**Don't**` list.
+ *   listed after Properties, not in Overview. A one-sentence introduction
+ *   is followed by `### Do and don't`, its first subsection, with a
+ *   `**Do**` and a `**Don't**` list. Other text goes in sections after it.
  * - The table of contents lists two levels by default, so a page whose
  *   Overview, Properties or Accessibility tab has `####` headings sets
  *   `tocDepth: 3` to list them as well.
@@ -311,6 +312,27 @@ describe('portal page sections', () => {
     ).toEqual([])
   })
 
+  it('lists the Accessibility tab after Properties', () => {
+    const offenders = pages
+      .filter(({ data }) => data.showTabs === true && data.tabs)
+      .filter(({ data }) => {
+        const titles = data.tabs.map(({ title }) => title)
+        const properties = titles.indexOf('Properties')
+        return (
+          properties !== -1 &&
+          titles.includes('Accessibility') &&
+          titles.indexOf('Accessibility') < properties
+        )
+      })
+      .map(({ file }) => file)
+
+    expect(
+      offenders,
+      `These pages list the Accessibility tab before Properties:\n` +
+        offenders.join('\n')
+    ).toEqual([])
+  })
+
   it('starts each Accessibility tab with a "Do and don\'t" section', () => {
     const offenders = tabPages
       .filter(({ title }) => title === 'Accessibility')
@@ -350,6 +372,46 @@ describe('portal page sections', () => {
       `These Accessibility tabs don't start with a "### Do and don't" ` +
         `section, with a "**Do**" and a "**Don't**" list:\n` +
         offenders.join('\n')
+    ).toEqual([])
+  })
+
+  it('introduces each Accessibility tab with one sentence', () => {
+    const offenders = tabPages
+      .filter(({ title }) => title === 'Accessibility')
+      .filter(({ tabFile }) => {
+        const lines = getLines(pagesByFile.get(tabFile).body)
+        const start = lines.findIndex(
+          ({ heading }) => heading === '## Accessibility'
+        )
+        const end = lines.findIndex(
+          ({ heading }) => heading === "### Do and don't"
+        )
+        const intro = lines
+          .slice(start + 1, end)
+          .map(({ text }) => text.trim())
+          .filter(Boolean)
+        const sentences = intro
+          .join(' ')
+          .replace(/`[^`]*`/g, 'code')
+          .replace(/\]\([^)]*\)/g, ']')
+          .match(/[.!?](?=\s|$)/g)
+
+        return (
+          start === -1 ||
+          intro.length !== 1 ||
+          /^([-*>|<]|\d+\.)/.test(intro[0]) ||
+          sentences?.length !== 1
+        )
+      })
+      .map(({ tabFile }) => tabFile)
+
+    expect(
+      offenders,
+      `These Accessibility tabs don't start with a one-sentence ` +
+        `introduction before "### Do and don't":\n` +
+        offenders.join('\n') +
+        `\n\nKeep the introduction to one sentence, and move other text ` +
+        `to sections after the "Do and don't" section.`
     ).toEqual([])
   })
 
