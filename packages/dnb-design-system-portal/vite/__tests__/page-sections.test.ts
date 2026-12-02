@@ -219,18 +219,21 @@ describe('portal page sections', () => {
       )
     )
     const offenders = pages
-      .map(({ file }) => file)
       .filter(
-        (file) =>
-          path.basename(file) === 'demos.mdx' && !examplesTabs.has(file)
+        ({ file, data }) =>
+          (path.basename(file) === 'demos.mdx' &&
+            !examplesTabs.has(file)) ||
+          data.tabs?.some(({ title }) => title === 'Demos')
       )
+      .map(({ file }) => file)
 
     expect(
       offenders,
       `These files use the removed Demos tab:\n` +
         offenders.join('\n') +
         `\n\nMove their content into a "## Demos" section at the end of the ` +
-        `overview.mdx next to them.`
+        `overview.mdx next to them, and remove the Demos tab from the ` +
+        `"tabs" of the page.`
     ).toEqual([])
   })
 
