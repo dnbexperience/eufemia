@@ -1,0 +1,21 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+The `EditContainer` component uses a section element to wrap the content, which helps users with screen readers to get the needed announcement.
+
+### Do and don't
+
+**Do**
+
+- Set a `title` that describes the content, since it becomes the `aria-label` of the section.
+
+**Don't**
+
+- Move focus yourself when switching between the edit and view containers, since the component moves focus to the active container.
+
+### Focus management
+
+When the edit container becomes active, it will automatically receive the active element focus. And when the edit container switches to the view container, the focus will be set to the view container.

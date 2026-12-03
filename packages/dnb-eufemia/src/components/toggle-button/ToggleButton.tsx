@@ -46,7 +46,7 @@ export type * from './types'
 const toggleButtonDefaultProps: Partial<ToggleButtonProps> = {
   text: null,
   label: null,
-  labelDirection: 'vertical',
+  labelDirection: undefined,
   labelSrOnly: null,
   title: null,
   checked: undefined,
@@ -239,7 +239,11 @@ function ToggleButton(ownProps: ToggleButtonProps) {
     (context.translation as Record<string, unknown>)
       ?.ToggleButton as Record<string, unknown>,
     pickFormElementProps(context.formElement),
-    context.ToggleButton
+    context.ToggleButton,
+    // An explicit group value wins over the Provider.
+    typeof groupContext?.skeleton === 'boolean'
+      ? { skeleton: groupContext.skeleton }
+      : undefined
   )
 
   const {
@@ -250,7 +254,7 @@ function ToggleButton(ownProps: ToggleButtonProps) {
     globalStatus,
     suffix,
     label,
-    labelDirection,
+    labelDirection = 'vertical',
     labelSrOnly,
     text,
     title,

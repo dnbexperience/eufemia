@@ -21,6 +21,7 @@
 
 import { execFileSync } from 'node:child_process'
 import { readFileSync, realpathSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -226,6 +227,19 @@ export function findMissingEntryPoints(files, options = {}) {
 }
 
 /**
+ * The CLI of the npm from yarn.lock, which semantic-release publishes with and
+ * the smoke tests pack with. npm does not export the file, so this reads it
+ * from the `bin` field of its package.json.
+ */
+export function getNpmCli() {
+  const manifest = createRequire(import.meta.url).resolve(
+    'npm/package.json'
+  )
+  const { bin } = JSON.parse(readFileSync(manifest, 'utf8'))
+  return path.join(path.dirname(manifest), bin.npm)
+}
+
+/**
  * Resolve what `npm pack` would include for the package in `cwd`: the list of
  * file paths plus the reported unpacked size in bytes (undefined if npm does
  * not report it).
@@ -234,8 +248,8 @@ export function getPackedFiles(cwd) {
   // `--ignore-scripts` keeps validation side-effect free (npm runs prepack /
   // postpack even on `--dry-run`) and matches the release and smoke pack steps.
   const output = execFileSync(
-    'npm',
-    ['pack', '--dry-run', '--ignore-scripts', '--json'],
+    process.execPath,
+    [getNpmCli(), 'pack', '--dry-run', '--ignore-scripts', '--json'],
     {
       cwd,
       encoding: 'utf8',

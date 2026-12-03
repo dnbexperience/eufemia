@@ -48,6 +48,12 @@
     $extendShadow: var(--shadow-default)
   );
 
+  // Forced colors mode removes the shadows that show the edge of the
+  // dialog, so it would blend into the page behind it
+  @media (forced-colors: active) {
+    outline: 1px solid CanvasText;
+  }
+
   & > .dnb-scroll-view {
     height: 100%; // ensure a Dropdown opens with the full height
     max-height: 90vh; // make it scrollable

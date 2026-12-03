@@ -1,0 +1,24 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+Radio buttons use semantic `<input type="radio">` elements grouped by the `name` attribute.
+
+### Do and don't
+
+**Do**
+
+- Group related radio buttons with `Radio.Group` or the `group` property.
+- Give the group a `label`, since screen readers announce it.
+- Set `readOnly` on `Radio.Group` when the selection cannot be changed, so assistive technology knows it is read-only.
+
+**Don't**
+
+- Set `status` to `true` without showing the message yourself, since a color change alone is not enough.
+- Remove a label to hide it visually, since `labelSrOnly` keeps it readable by screen readers.
+
+### Keyboard and screen readers
+
+Arrow keys navigate between options within a group, and Space selects an option. Screen readers announce the group label, current selection, and number of options.

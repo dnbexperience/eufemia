@@ -3,7 +3,7 @@ import { isCI } from 'repo-utils'
 
 export default defineConfig({
   timeout: 30_000,
-  globalTimeout: 1_500_000,
+  globalTimeout: 30 * 60_000,
   retries: 3,
   reporter: [
     ['list'],
@@ -19,8 +19,19 @@ export default defineConfig({
       use: { browserName: 'chromium' },
     },
     {
+      name: 'chromium-search',
+      testMatch: '**/portalSearch.spec.ts',
+      use: { browserName: 'chromium' },
+    },
+    {
       name: 'chromium-routes',
       testMatch: '**/deferredRoutes.spec.ts',
+      use: { browserName: 'chromium' },
+    },
+    {
+      name: 'chromium-hybrid-touch',
+      testMatch: '**/portalHeaderTools.spec.ts',
+      grep: /both touch and a mouse/,
       use: { browserName: 'chromium' },
     },
   ],

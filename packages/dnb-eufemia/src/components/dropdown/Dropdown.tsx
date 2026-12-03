@@ -182,7 +182,6 @@ export type DropdownAllProps = DropdownProps &
 
 const dropdownDefaultProps: Partial<DropdownAllProps> = {
   variant: 'secondary',
-  labelDirection: 'vertical',
   statusState: 'error',
   scrollable: true,
   focusable: false,
@@ -426,7 +425,7 @@ const DropdownComponent = memo(function DropdownComponent({
 
   const {
     label,
-    labelDirection,
+    labelDirection = 'vertical',
     labelSrOnly,
     iconSize,
     size,
@@ -631,6 +630,7 @@ const DropdownComponent = memo(function DropdownComponent({
                 statusState={statusState}
                 icon={false} // only to suppress the warning about the icon when tertiary variant is used
                 size={(size === 'default' ? 'medium' : size) as ButtonSize}
+                skeleton={skeleton}
                 ref={setButtonRef}
                 customContent={
                   <>
@@ -652,6 +652,7 @@ const DropdownComponent = memo(function DropdownComponent({
                       {icon !== false && (
                         <Icon
                           icon={icon || 'chevron_down'}
+                          skeleton={skeleton}
                           size={
                             iconSize ||
                             (size === 'large' ? 'medium' : 'default')

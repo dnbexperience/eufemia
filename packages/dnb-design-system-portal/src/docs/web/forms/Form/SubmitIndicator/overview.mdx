@@ -1,0 +1,82 @@
+---
+showTabs: true
+redirect_from:
+  - /uilib/extensions/forms/Form/SubmitIndicator/info
+  - /web/extensions/forms/Form/SubmitIndicator/info
+  - /web/forms/Form/SubmitIndicator/demos
+  - /uilib/forms/Form/SubmitIndicator/demos
+  - /uilib/extensions/forms/Form/SubmitIndicator/demos
+  - /web/extensions/forms/Form/SubmitIndicator/demos
+---
+
+import * as Examples from './Examples'
+
+## Overview
+
+`Form.SubmitIndicator` lets you show an indicator while async form operations are performed.
+
+```jsx
+import { Form } from '@dnb/eufemia/extensions/forms'
+
+render(<Form.SubmitIndicator state="pending" />)
+```
+
+### Import
+
+```tsx
+import { Form } from '@dnb/eufemia/extensions/forms'
+render(<Form.SubmitIndicator />)
+```
+
+### Integration
+
+A border glow is shown by default around [Form.SubmitButton](/web/forms/Form/SubmitButton/) and the fields inside [FieldBlock](/web/forms/create-component/FieldBlock/) while pending. It will be displayed when the `onSubmit` event handler on the [Form.Handler](/web/forms/Form/Handler/) component is an async function. You can find some examples down below.
+
+### Border glow
+
+To show the border glow on a field, set `fieldState="pending"` on [FieldBlock](/web/forms/create-component/FieldBlock/). This adds the glow styling around the field contents and includes the status text for screen readers. When hover or focus styling is visible, the glow is adjusted so both states remain visible.
+
+```tsx
+import { Input } from '@dnb/eufemia'
+import { FieldBlock } from '@dnb/eufemia/extensions/forms'
+
+render(
+  <FieldBlock label="Label" fieldState="pending">
+    <Input defaultValue="Value" />
+  </FieldBlock>
+)
+```
+
+For custom compositions, apply `dnb-indicator-border-glow` to the wrapper and add `dnb-indicator-border-glow--active` while the operation is pending.
+
+## Demos
+
+### Dot indicator appearance
+
+<Examples.Default />
+
+### Border glow in submit button
+
+<Examples.SubmitButton />
+
+### SubmitIndicator in a simple form
+
+Press the "Send" button to see the submit indicator.
+
+<Examples.AsyncSubmitBehavior />
+
+### SubmitIndicator with field validation
+
+This example shows a combination of async validation and async change behavior, which could be used for e.g. **autosaving** the field value.
+
+Make a change in the input field.
+
+<Examples.AsyncChangeBehavior />
+
+### Dot indicator in other components
+
+<Examples.WithinOtherComponents />
+
+### Border glow on all fields
+
+<Examples.BorderGlow />

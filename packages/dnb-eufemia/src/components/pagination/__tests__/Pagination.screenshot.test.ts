@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/pagination/demos/',
+      url: '/web/components/pagination/',
     })
 
     it('have to match the default pagination bar', async () => {
@@ -131,7 +131,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
 describe('Pagination for ui', () => {
   setupPageScreenshot({
     themeName: 'ui',
-    url: '/web/components/pagination/demos/',
+    url: '/web/components/pagination/',
   })
 
   it('have to match pagination with href', async () => {
@@ -173,7 +173,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/pagination/demos/',
+      url: '/web/components/pagination/',
       pageViewport: {
         width: 500,
         height: 600,
