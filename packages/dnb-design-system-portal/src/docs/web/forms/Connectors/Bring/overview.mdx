@@ -3,6 +3,10 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/Connectors/Bring/info
   - /web/extensions/forms/Connectors/Bring/info
+  - /web/forms/Connectors/Bring/demos
+  - /uilib/forms/Connectors/Bring/demos
+  - /uilib/extensions/forms/Connectors/Bring/demos
+  - /web/extensions/forms/Connectors/Bring/demos
 ---
 
 import * as Examples from './Examples'
@@ -116,12 +120,6 @@ function MyForm() {
 }
 ```
 
-#### Verify a postal code
-
-This demo contains only a mocked API call, so only a postal code of `1391` for Norway and `11432` for Sweden is valid.
-
-<Examples.PostalCode />
-
 ---
 
 ### Address Suggestions API
@@ -225,8 +223,16 @@ Ensure you use one of the [following endpoints](https://developer.bring.com/api/
 
 <TranslationsTable localeKey={['StreetAddress.suggestionPlaceholder']} />
 
-#### Address suggestion demos
+## Demos
 
-This demo contains only a mocked API call, so you can enter anything in the Street field.
+### Verify a postal code
+
+This demo contains only a mocked API call, so only a postal code of `1391` for Norway and `11432` for Sweden is valid.
+
+<Examples.PostalCode />
+
+### Address suggestion
+
+This demo contains only a mocked API call, so you can enter anything in the Gateadresse/Street field.
 
 <Examples.Address />

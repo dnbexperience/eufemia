@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/DataContext/Provider/info
   - /web/extensions/forms/DataContext/Provider/info
+  - /web/forms/DataContext/Provider/demos
+  - /uilib/forms/DataContext/Provider/demos
+  - /uilib/extensions/forms/DataContext/Provider/demos
+  - /web/extensions/forms/DataContext/Provider/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -24,3 +30,13 @@ render(
   <DataContext.Provider data={existingData}>...</DataContext.Provider>
 )
 ```
+
+## Demos
+
+### Data and callback events (and session store)
+
+<Examples.Default />
+
+### Validation with Json Schema
+
+<Examples.ValidationWithJsonSchema />

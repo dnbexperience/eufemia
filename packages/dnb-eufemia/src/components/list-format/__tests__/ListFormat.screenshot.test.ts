@@ -6,7 +6,7 @@ import {
 
 describe('ListFormat', () => {
   setupPageScreenshot({
-    url: '/web/components/list-format/demos/',
+    url: '/web/components/list-format/',
   })
 
   it('have to match default list', async () => {

@@ -19,7 +19,10 @@
   }
 
   display: flex;
-  min-width: 320px; // Use px to avoid scaling issues
+
+  // Use px to avoid scaling issues. Leave room for the 16px margins on
+  // screens narrower than the popover.
+  min-width: min(320px, calc(100vw - 32px));
   padding: 0 calc(var(--inner-space) * 2);
 
   &--no-inner-space {
@@ -104,7 +107,9 @@
 
   &__title {
     display: flex;
-    padding-right: 2rem; // space for close button
+
+    // space for close button
+    padding-right: var(--popover-close-button-width, 2rem);
 
     strong {
       font-weight: var(--font-weight-medium);
@@ -117,8 +122,35 @@
     flex-direction: column;
     align-items: flex-start;
 
+    // Text next to inline elements flows as one paragraph
+    &[data-inline-content] {
+      display: block;
+    }
+
     &:not(:first-child) {
       margin-top: 0.5rem;
+    }
+
+    &--beside-close-button {
+      // space for close button
+      padding-right: var(--popover-close-button-width, 2rem);
+    }
+  }
+
+  // Fit sized children between the viewport margins, surface padding and Close.
+  :where(
+    &:not(&--no-max-width) > &__content > &__body--beside-close-button
+  ) {
+    > * {
+      max-width: calc(
+        100vw - 32px - var(--inner-space) *
+          4 - var(--popover-close-button-width, 2rem)
+      );
+    }
+
+    // Keep the shape of a narrowed image, also when it has a height
+    > img {
+      object-fit: contain;
     }
   }
 

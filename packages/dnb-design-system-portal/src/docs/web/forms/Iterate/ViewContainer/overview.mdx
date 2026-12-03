@@ -4,7 +4,13 @@ hideInMenu: true
 redirect_from:
   - /uilib/extensions/forms/Iterate/ViewContainer/info
   - /web/extensions/forms/Iterate/ViewContainer/info
+  - /web/forms/Iterate/ViewContainer/demos
+  - /uilib/forms/Iterate/ViewContainer/demos
+  - /uilib/extensions/forms/Iterate/ViewContainer/demos
+  - /web/extensions/forms/Iterate/ViewContainer/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -100,8 +106,18 @@ render(
 )
 ```
 
-### Accessibility
+## Demos
 
-The `Iterate.ViewContainer` component has an `aria-label` attribute, which is set to the `title` property value. It uses a section element to wrap the content, which helps users with screen readers to get the needed announcement.
+<Examples.ViewAndEditContainer />
 
-When the item (view and edit) container gets removed, the active element focus will be set on the previous item.
+### Toolbar variant
+
+#### Minimum one item
+
+When having one item in the Iterate.Array:
+
+<Examples.ToolbarVariantMiniumOneItemOneItem />
+
+When having two items in the Iterate.Array:
+
+<Examples.ToolbarVariantMiniumOneItemTwoItems />

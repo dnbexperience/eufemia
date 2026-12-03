@@ -529,11 +529,10 @@ function getPageMeta(url, allMdxNodes) {
         const tabKey = slug.split('/').pop()
         const defaultTabs = [
           { title: 'Overview', key: '/overview' },
-          { title: 'Demos', key: '/demos' },
           { title: 'Properties', key: '/properties' },
         ]
         const tabs = parent.frontmatter.tabs || defaultTabs
-        // Keys can be relative (`/demos`) or full paths, like TabBar accepts
+        // Keys can be relative (`/properties`) or full paths, like TabBar accepts
         const tab = tabs.find(
           (t) => t.key.split('/').filter(Boolean).pop() === tabKey
         )

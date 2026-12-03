@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/fragments/text-counter/demos/',
+      url: '/web/components/fragments/text-counter/',
     })
 
     it('have to character counter downwards', async () => {
@@ -45,7 +45,7 @@ describe.each(['ui', 'sbanken', 'coconut', 'eiendom'])(
     setupPageScreenshot({
       themeName,
       colorScheme: 'dark',
-      url: '/uilib/components/fragments/text-counter/demos/',
+      url: '/uilib/components/fragments/text-counter/',
     })
 
     it('keeps over-limit text readable inside a filled form section', async () => {

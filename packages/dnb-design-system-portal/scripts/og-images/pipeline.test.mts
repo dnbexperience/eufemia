@@ -62,12 +62,6 @@ test('plans without Chromium, renders, reuses unchanged images, repairs missing 
     response.setHeader('etag', etag)
     response.setHeader('content-type', 'text/html')
     if (request.url === '/uilib/components/button/') {
-      response.end(
-        '<title>Button</title><main><h1>Button</h1><a href="/uilib/components/button/demos/">Demos</a></main>'
-      )
-      return
-    }
-    if (request.url === '/uilib/components/button/demos/') {
       if (
         captureFailed &&
         request.headers['user-agent'] !== 'Eufemia-OG-Catalogue/1.0'
@@ -154,7 +148,7 @@ test('plans without Chromium, renders, reuses unchanged images, repairs missing 
     )
     assert.equal(
       repaired.sources['/uilib/components/button/'].card.captureRoute,
-      '/uilib/components/button/demos/'
+      '/uilib/components/button/'
     )
     repaired.sources['/uilib/components/button/'].modified =
       '2026-01-01T00:00:00.000Z'

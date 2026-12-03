@@ -16,6 +16,7 @@ export function getSearchOptions({
 
 const searchDefaultProps: Partial<SearchProps> = {
   variant: 'default',
+  shape: 'pill',
   shortcut: false,
   size: 'medium',
   labelSrOnly: true,
@@ -48,7 +49,7 @@ export default function useSearchProps<Props extends SearchProps>(
     isMac,
     getServerPlatform
   )
-  const { variant, shortcut, className, ...props } =
+  const { variant, shape, shortcut, className, ...props } =
     extendPropsWithContext(
       Object.fromEntries(
         Object.entries(localProps).filter(
@@ -191,6 +192,7 @@ export default function useSearchProps<Props extends SearchProps>(
     className: clsx(
       'dnb-search',
       `dnb-search--${variant}`,
+      shape === 'pill' && 'dnb-search--pill',
       shortcut && !props.disabled && 'dnb-search--shortcut',
       className
     ),

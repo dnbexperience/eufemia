@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/badge/demos/',
+      url: '/web/components/badge/',
     })
 
     describe('variant', () => {

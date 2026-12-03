@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/card/demos/',
+      url: '/web/components/card/',
     })
 
     it('have to match border', async () => {
@@ -100,7 +100,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
       pageViewport: {
         width: 400,
       },
-      url: '/web/components/card/demos/',
+      url: '/web/components/card/',
     }
 
     it('have to match border', async () => {
@@ -154,7 +154,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
 describe.each(['ui'])(`Interactive Card for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/card/demos/',
+    url: '/web/components/card/',
   })
 
   it('have to match default state', async () => {

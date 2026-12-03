@@ -1,0 +1,21 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+The `Iterate.EditContainer` component uses a section element to wrap the content, which helps users with screen readers to get the needed announcement.
+
+### Do and don't
+
+**Do**
+
+- Set a `title`, and use `{itemNo}` in it, so the `aria-label` of the section includes the item number.
+
+**Don't**
+
+- Move focus yourself when the container opens or switches to the view container, since the component moves focus for you.
+
+### Focus management
+
+When the edit container becomes active, it will automatically receive the active element focus. And when the edit container switches to the view container, the focus will be set to the view container.

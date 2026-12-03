@@ -71,7 +71,7 @@ test.describe('openOnFind', () => {
   test('selects the tab from native fragment navigation', async ({
     page,
   }) => {
-    await page.goto('/uilib/components/tabs/demos')
+    await page.goto('/uilib/components/tabs/')
 
     const example = page.locator('[data-visual-test="tabs-open-on-find"]')
     const matchingContent = example.locator('#open-on-find-tab-match')
@@ -91,7 +91,7 @@ test.describe('openOnFind', () => {
   test('expands the table row from native fragment navigation', async ({
     page,
   }) => {
-    await page.goto('/uilib/components/table/demos')
+    await page.goto('/uilib/components/table/')
 
     const example = page.locator('[data-visual-test="table-accordion"]')
     const table = example.locator('table').first()

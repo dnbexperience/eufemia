@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/layout/flex/info
   - /web/layout/flex/info
+  - /web/layout-and-typography/layout/flex/demos
+  - /uilib/layout-and-typography/layout/flex/demos
+  - /uilib/layout/flex/demos
+  - /web/layout/flex/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -47,3 +53,21 @@ function MyForm() {
 ```
 
 You can find more related information in the [Layout](/web/layout-and-typography/layout) pages.
+
+## Demos
+
+### Used in forms
+
+<Examples.LayoutComponents />
+
+### Responsive Flex.Item
+
+With the default `sizeCount` of 12 parts.
+
+<Examples.HorizontalFlexItemResponsiveSize />
+
+### Customized Flex.Item spans
+
+With a custom amount of 4 parts (`sizeCount`) as well as custom breakpoints and media queries.
+
+<Examples.HorizontalFlexItemResponsiveSizeCustomColumns />

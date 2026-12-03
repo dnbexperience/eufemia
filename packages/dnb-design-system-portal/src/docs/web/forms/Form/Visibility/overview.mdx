@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/Form/Visibility/info
   - /web/extensions/forms/Form/Visibility/info
+  - /web/forms/Form/Visibility/demos
+  - /uilib/forms/Form/Visibility/demos
+  - /uilib/extensions/forms/Form/Visibility/demos
+  - /web/extensions/forms/Form/Visibility/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -83,10 +89,6 @@ render(
 
 To prevent visibility changes during user interactions like typing, it shows the children only when the field both has no errors and has lost focus (blurred). You can use the `validateContinuously: true` property to immediately show the children when the field has no errors.
 
-### Accessibility
-
-Children of the `Form.Visibility` component will be hidden from screen readers when visually hidden, even if `keepInDOM` is enabled. You do not need to do anything to make the content additionally inaccessible.
-
 ### Animate
 
 You can use the `animate` property to animate the visibility change. It can be used in combination with `keepInDOM`.
@@ -161,3 +163,60 @@ render(
   </Form.Handler>
 )
 ```
+
+## Demos
+
+### Boolean example
+
+<Examples.BooleanExample />
+
+### Matching value
+
+`visibleWhen` is pretty powerful. You can use it to show/hide based on the value of a `path`. You can also give it a `hasValue` function that gives you the current value, so you can assert it and return a boolean based on that.
+
+```jsx
+<Form.Visibility
+  visibleWhen={{
+    path: '/toggleValue',
+    hasValue: (value) => value === 'checked',
+  }}
+>
+  Content
+</Form.Visibility>
+```
+
+<Examples.PathValue />
+
+### Direct properties
+
+<Examples.BasedOnBooleanTrue />
+
+### Based on DataContext
+
+<Examples.BasedOnContext />
+
+### InferData
+
+<Examples.InferData />
+
+### Nested visibility example
+
+Use `fieldPropsWhenHidden` and `keepInDOM` to keep the content in the DOM, even if it's not visible.
+
+In this example we filter out all fields that have the `data-exclude-field` attribute. See the console output for the result.
+
+<Examples.NestedExample />
+
+### Filter data
+
+**Note:** This example uses `filterData` with `pathDefined` on a Visibility component along, which is a declarative way to describe the data to be shown.
+
+<Examples.FilterData />
+
+### Inherit visibility \{#inherit-visibility-demo\}
+
+<Examples.InheritVisibility />
+
+### Show children when field has no errors (validation)
+
+<Examples.VisibilityOnValidation />

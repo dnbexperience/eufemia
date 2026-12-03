@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/feature-fields/Name/info
   - /web/extensions/forms/feature-fields/Name/info
+  - /web/forms/feature-fields/Name/demos
+  - /uilib/forms/feature-fields/Name/demos
+  - /uilib/extensions/forms/feature-fields/Name/demos
+  - /web/extensions/forms/feature-fields/Name/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -113,3 +119,49 @@ const myValidator: CompanyNameValidator = (value, { validators }) => {
 
 render(<Field.Name.Company onBlurValidator={myValidator} />)
 ```
+
+## Demos
+
+### Name
+
+<Examples.Name />
+
+### First name
+
+<Examples.FirstName />
+
+### Last name
+
+<Examples.LastName />
+
+### Company name
+
+<Examples.CompanyName />
+
+### Placeholder
+
+<Examples.Placeholder />
+
+### Field composition
+
+<Examples.Composition />
+
+### Data Context
+
+<Examples.FormHandler />
+
+### With help
+
+<Examples.WithHelp />
+
+### Invalid syntax
+
+<Examples.InvalidSyntax />
+
+### Error message
+
+<Examples.WithError />
+
+### Validation - Required
+
+<Examples.ValidationRequired />

@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/Value/Date/info
   - /web/extensions/forms/Value/Date/info
+  - /web/forms/Value/Date/demos
+  - /uilib/forms/Value/Date/demos
+  - /uilib/extensions/forms/Value/Date/demos
+  - /web/extensions/forms/Value/Date/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -29,3 +35,31 @@ render(<Value.Date />)
 
 - [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Value/Date)
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Value/Date)
+
+## Demos
+
+### Label and value
+
+<Examples.LabelAndValue />
+
+### Variant short
+
+<Examples.VariantShort />
+
+### Variant numeric
+
+<Examples.VariantNumeric />
+
+### Custom date format
+
+A date without a time always shows the same calendar day, regardless of the reader’s time zone.
+
+<Examples.CustomDateFormat />
+
+### Date range
+
+<Examples.Range />
+
+### Inline
+
+<Examples.Inline />

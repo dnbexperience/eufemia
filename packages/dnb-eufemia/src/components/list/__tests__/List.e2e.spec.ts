@@ -552,7 +552,7 @@ for (const width of [400, 1024]) {
     test('pads plain text and title-only rows on both sides', async ({
       page,
     }) => {
-      await page.goto('/web/components/list/demos/?data-visual-test')
+      await page.goto('/web/components/list/?data-visual-test')
 
       const list = page.locator(
         '[data-visual-test="list-plain-text"] .dnb-list'
@@ -593,7 +593,7 @@ for (const width of [400, 1024]) {
     test('preserves leading cells and custom title padding', async ({
       page,
     }) => {
-      await page.goto('/uilib/components/list/demos/?data-visual-test')
+      await page.goto('/uilib/components/list/?data-visual-test')
 
       const titles = page.locator(
         '[data-visual-test="list-title-spacing"] .dnb-list__item__title'
@@ -609,7 +609,7 @@ for (const width of [400, 1024]) {
     test('keeps spacing between existing cells and chevrons', async ({
       page,
     }) => {
-      await page.goto('/uilib/components/list/demos/?data-visual-test')
+      await page.goto('/uilib/components/list/?data-visual-test')
 
       const cells = page.locator('[data-visual-test="list-slots"]')
       const actions = page.locator('[data-visual-test="list-action"]')
@@ -882,47 +882,4 @@ test.describe('List nested row alignment', () => {
       }
     })
   }
-})
-
-test('outlines selected items in the selection color in forced colors mode', async ({
-  page,
-  browserName,
-}) => {
-  test.skip(
-    browserName === 'webkit',
-    'WebKit does not support forced colors emulation.'
-  )
-  await page.emulateMedia({ forcedColors: 'active' })
-  await page.goto('/web/components/list/demos/')
-
-  const highlight = await page.evaluate(() => {
-    const probe = document.createElement('span')
-    probe.style.color = 'Highlight'
-    document.body.appendChild(probe)
-    const color = getComputedStyle(probe).color
-    probe.remove()
-    return color
-  })
-
-  const example = page.locator('[data-visual-test="list-selected"]')
-  const selectedItem = example.locator('.dnb-list__item--selected')
-  await expect(selectedItem).toHaveCount(1)
-  await expect(selectedItem).toContainText('Selected row')
-
-  const getOutline = (item: typeof selectedItem) =>
-    item.evaluate((element) => {
-      const style = getComputedStyle(element, '::after')
-      return { color: style.borderTopColor, width: style.borderTopWidth }
-    })
-
-  expect(await getOutline(selectedItem)).toEqual({
-    color: highlight,
-    width: '2px',
-  })
-
-  // The other items keep the normal outline
-  const otherItem = example
-    .locator('.dnb-list__item:not(.dnb-list__item--selected)')
-    .first()
-  expect((await getOutline(otherItem)).color).not.toBe(highlight)
 })

@@ -196,11 +196,12 @@ jobs:
 
       # Pack once and run both consumer builds last. A regression fails this job,
       # and the OIDC-enabled release job (`needs: build`) never starts — so the
-      # artifact uploaded above is only ever published if these pass.
+      # artifact uploaded above is only ever published if these pass. It packs
+      # with the npm from yarn.lock, which semantic-release publishes with.
       - name: Pack @dnb/eufemia for consumer smoke tests
         id: smoke-pack
         run: |
-          tarball="$(cd packages/dnb-eufemia/build && npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP" | tail -1)"
+          tarball="$(cd packages/dnb-eufemia/build && "$GITHUB_WORKSPACE/node_modules/.bin/npm" pack --ignore-scripts --pack-destination "$RUNNER_TEMP" | tail -1)"
           echo "tarball=$RUNNER_TEMP/$tarball" >> "$GITHUB_OUTPUT"
 
       # Both consumers in one step: run-smoke.mjs builds them in parallel. On

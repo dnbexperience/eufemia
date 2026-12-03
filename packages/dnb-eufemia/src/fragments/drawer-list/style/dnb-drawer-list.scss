@@ -529,34 +529,24 @@
       }
     }
 
-    // Forced colors mode replaces the selected colors and the check icon color
+    // Forced colors mode removes the background color that shows the
+    // selected option, so mark it with a bar in the selection color. The
+    // option keeps the forced text colors and its own focus outline.
     @media (forced-colors: active) {
-      &--selected {
-        color: HighlightText;
-        background-color: Highlight;
-      }
-
-      &--selected &__inner::after {
-        background-color: HighlightText;
-      }
-
-      // Else the browser draws a backplate in the canvas color behind the
-      // text, which hides it. Set on the inner element, so the option keeps
-      // its forced focus outline color.
       &--selected &__inner {
-        forced-color-adjust: none;
+        border-inline-start: 0.25rem solid Highlight;
+        padding-inline-start: 0.75rem;
+      }
 
-        // The option color is not forced on content with its own color,
-        // so let it follow the option color, as forced colors would.
-        // The Avatar keeps its own background, so it keeps its text color.
-        :not(.dnb-badge, .dnb-avatar, .dnb-avatar *) {
-          color: inherit !important;
-        }
+      // Else Chromium paints the check icon in the canvas color
+      &--selected &__inner::after {
+        forced-color-adjust: preserve-parent-color;
+      }
 
-        // Let the Badge keep its own forced colors
-        .dnb-badge {
-          forced-color-adjust: auto;
-        }
+      // Else a disabled option looks the same as an enabled one. A selected
+      // option keeps its selected colors.
+      &[disabled]:not(#{&}--selected) {
+        color: GrayText;
       }
     }
 

@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/Wizard/useStep/info
   - /web/extensions/forms/Wizard/useStep/info
+  - /web/forms/Wizard/useStep/demos
+  - /uilib/forms/Wizard/useStep/demos
+  - /uilib/extensions/forms/Wizard/useStep/demos
+  - /web/extensions/forms/Wizard/useStep/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -87,3 +93,15 @@ function MyStep() {
   return <Wizard.Step>...</Wizard.Step>
 }
 ```
+
+## Demos
+
+<Examples.Default />
+
+### Outside of context
+
+<Examples.OutsideOfContext />
+
+### Using `onStepChange` event
+
+<Examples.OnStepChange />

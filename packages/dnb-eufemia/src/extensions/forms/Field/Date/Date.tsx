@@ -21,6 +21,7 @@ import FieldBlock from '../../FieldBlock'
 import SharedContext from '../../../../shared/Context'
 import {
   format,
+  parse,
   parseISO,
   isValid,
   isBefore,
@@ -98,7 +99,7 @@ function DateComponent(props: DateProps): ReactElement {
   const returnFormat =
     props.returnFormat || translation.DatePicker.returnFormat
   const dateFormat = props.dateFormat ?? translation.DatePicker.dateFormat
-  const parseValue = useCallback(
+  const parseFallbackValue = useCallback(
     (value: string) =>
       // ISO dates are read first. For a non-ISO value such as 2028-2-9,
       // try the display format before the common yyyy-MM-dd fallback.
@@ -109,6 +110,25 @@ function DateComponent(props: DateProps): ReactElement {
           : [returnFormat, dateFormat]
       ),
     [dateFormat, returnFormat]
+  )
+
+  const parseValue = useCallback(
+    (value: string) => {
+      // A stored calendar date can match both the return format and ISO.
+      // Timestamps and min/max props are not return-format days.
+      if (
+        returnFormat !== 'yyyy-MM-dd' &&
+        /^\d{4}(?:-\d{2}-\d{2}|\d{4})$/.test(value)
+      ) {
+        const day = parse(value, returnFormat, new Date())
+        if (isValid(day)) {
+          return day
+        }
+      }
+
+      return parseFallbackValue(value)
+    },
+    [parseFallbackValue, returnFormat]
   )
 
   const { invalidDatesRef, setInvalidDates } = useInvalidDates()
@@ -486,12 +506,12 @@ function DateComponent(props: DateProps): ReactElement {
 
   useMemo(() => {
     if ((path || itemPath) && value) {
-      const date = parseValue(value)
-      if (date) {
+      const date = parseISO(value)
+      if (isValid(date)) {
         setDisplayValue(formatDate(date, { locale }))
       }
     }
-  }, [itemPath, locale, path, setDisplayValue, value, parseValue])
+  }, [itemPath, locale, path, setDisplayValue, value])
 
   const fieldBlockProps: FieldBlockProps = {
     ...sharedFieldBlockProps,

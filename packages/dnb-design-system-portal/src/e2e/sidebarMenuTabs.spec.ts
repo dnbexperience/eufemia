@@ -436,6 +436,8 @@ test.describe('Portal SidebarMenu', () => {
   test('keeps the moved pages accessible and versions out of the sidebar', async ({
     page,
   }) => {
+    // An opened group scrolls the menu, so a smooth scroll would move the next button away from the click
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/whats-new/upgrade')
     await waitForApp(page)
     const menu = page.getByRole('navigation', {
@@ -720,7 +722,7 @@ test.describe('Portal SidebarMenu', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto('/web/patterns-and-extensions/sidebar-menu/demos/')
+    await page.goto('/web/patterns-and-extensions/sidebar-menu/')
     await waitForApp(page)
 
     const trigger = page.locator('#toggle-sidebar-menu')

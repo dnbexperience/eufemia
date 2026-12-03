@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/feature-fields/OrganizationNumber/info
   - /web/extensions/forms/feature-fields/OrganizationNumber/info
+  - /web/forms/feature-fields/OrganizationNumber/demos
+  - /uilib/forms/feature-fields/OrganizationNumber/demos
+  - /uilib/extensions/forms/feature-fields/OrganizationNumber/demos
+  - /web/extensions/forms/feature-fields/OrganizationNumber/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -31,7 +37,7 @@ render(<Field.OrganizationNumber />)
 
 #### Internal validators exposed
 
-`Field.OrganizationNumber` exposes the `organizationNumberValidator` validator through its `onChangeValidator` and `onBlurValidator` properties. Take a look at [this demo](/web/forms/feature-fields/OrganizationNumber/demos/#extend-validation-with-custom-validation-function).
+`Field.OrganizationNumber` exposes the `organizationNumberValidator` validator through its `onChangeValidator` and `onBlurValidator` properties. Take a look at [this demo](/web/forms/feature-fields/OrganizationNumber/#extend-validation-with-custom-validation-function).
 The `organizationNumberValidator` validator validates whether the organization number provided is a [Norwegian organization number](https://www.brreg.no/om-oss/registrene-vare/om-enhetsregisteret/organisasjonsnummeret/) or not.
 
 #### Extending validators
@@ -59,3 +65,47 @@ const myValidator: OrganizationNumberValidator = (
 
 render(<Field.OrganizationNumber onBlurValidator={myValidator} />)
 ```
+
+## Demos
+
+### Empty
+
+<Examples.Empty />
+
+### Omit mask
+
+<Examples.OmitMask />
+
+### Placeholder
+
+<Examples.Placeholder />
+
+### Label
+
+<Examples.Label />
+
+### Label and value
+
+<Examples.LabelAndValue />
+
+### With help
+
+<Examples.WithHelp />
+
+### Disabled
+
+<Examples.Disabled />
+
+### Error
+
+<Examples.WithError />
+
+### Validation - Required
+
+<Examples.ValidationRequired />
+
+### Extend validation with custom validation function
+
+You can [extend the existing validation](/web/forms/create-component/useFieldProps/#validators)(`organizationNumberValidator`) with your own validation function.
+
+<Examples.ValidationExtendValidator />
