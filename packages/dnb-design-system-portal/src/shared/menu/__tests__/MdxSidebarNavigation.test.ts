@@ -106,7 +106,7 @@ describe('MDX-defined Portal navigation', () => {
         'Dialog',
         'Dropdown',
         'Input',
-        'Masked input (InputMasked)',
+        'Masked input',
         'Radio button',
         'Search',
         'Switch',
@@ -187,7 +187,7 @@ describe('MDX-defined Portal navigation', () => {
     for (const [slug, title, menuTitle = title] of [
       ['anchor', 'Text link', 'Text link (Anchor)'],
       ['date-picker', 'Date picker'],
-      ['input-masked', 'Masked input', 'Masked input (InputMasked)'],
+      ['input-masked', 'Masked input'],
       [
         'pagination/infinity-scroller',
         'Infinite scrolling',
