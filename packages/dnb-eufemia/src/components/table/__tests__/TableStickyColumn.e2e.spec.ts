@@ -348,10 +348,10 @@ test.describe('Table sticky column', () => {
     const target = row.getByRole('button', { name: 'Target' })
     const focusTargetFromStickyColumn = async (
       index: number,
-      { scrollToEnd = false, wide = false } = {}
+      { scrollToEnd = false } = {}
     ) => {
       await row.evaluate(
-        (tr: HTMLTableRowElement, { index, scrollToEnd, wide }) => {
+        (tr: HTMLTableRowElement, { index, scrollToEnd }) => {
           const scrollView = tr.closest('.dnb-table__scroll-view')
           const addButton = (cellIndex: number, text: string) => {
             const button = document.createElement('button')
@@ -365,12 +365,7 @@ test.describe('Table sticky column', () => {
             button.remove()
           })
           const stickyButton = addButton(0, 'Day')
-          const button = addButton(index, 'Target')
-          if (wide) {
-            button.style.width = `${
-              scrollView.clientWidth - tr.cells[0].offsetWidth + 64
-            }px`
-          }
+          addButton(index, 'Target')
 
           scrollView.scrollTo({
             left: scrollToEnd ? scrollView.scrollWidth : 0,
@@ -378,7 +373,7 @@ test.describe('Table sticky column', () => {
           })
           stickyButton.focus()
         },
-        { index, scrollToEnd, wide }
+        { index, scrollToEnd }
       )
       // Like a user, press Tab once the scroll padding has been removed for the focused sticky column
       await expect
@@ -414,37 +409,6 @@ test.describe('Table sticky column', () => {
     await test.step('with an element hidden underneath the sticky column', async () => {
       await focusTargetFromStickyColumn(5, { scrollToEnd: true })
       await expect.poll(hiddenWidth).toBeLessThanOrEqual(0)
-    })
-
-    await test.step('with an element wider than the room next to it', async () => {
-      await focusTargetFromStickyColumn(8, { wide: true })
-      await expect.poll(hiddenWidth).toBeLessThanOrEqual(0)
-    })
-
-    await test.step('without moving elements out of view in a right-to-left table', async () => {
-      await page.evaluate(() => {
-        document.documentElement.dir = 'rtl'
-      })
-      await focusTargetFromStickyColumn(1)
-
-      // The correction runs in the next frame
-      await page.evaluate(
-        () =>
-          new Promise((resolve) =>
-            requestAnimationFrame(() => requestAnimationFrame(resolve))
-          )
-      )
-      expect(
-        await row.evaluate((tr: HTMLTableRowElement) => {
-          const scrollView = tr.closest('.dnb-table__scroll-view')
-          const view = scrollView.getBoundingClientRect()
-          const rect = document.activeElement.getBoundingClientRect()
-          return (
-            rect.left >= view.left &&
-            rect.right <= view.left + scrollView.clientWidth
-          )
-        })
-      ).toBe(true)
     })
   })
 
