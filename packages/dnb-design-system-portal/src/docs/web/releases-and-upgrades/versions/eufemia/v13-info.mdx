@@ -70,7 +70,7 @@ The deprecated Sbanken-prefixed properties are still emitted. Their values diffe
 
 ## Keyboard focus styling
 
-The [keyboard focus guidance](/web/accessibility/focus/#keyboard-focus-styling) now uses a 3px blue outline with a 2px transparent gap, without changing text, icon, or background colors. Input fields keep their field focus styles. Lists, tables, cards, and similar layouts use no gap, and hover styling takes precedence while focused.
+The [keyboard focus guidance](/web/accessibility/focus/#keyboard-focus-styling) now uses a 3px blue outline with a 2px transparent gap, without changing text, icon, or background colors. Input fields keep their field focus styles. Lists, tables, cards, and similar layouts use no gap, and the focus edge stays visible while hovered.
 
 For new and updated custom styles, use `--token-color-stroke-action-focus` with `--focus-outline-width` (`0.1875rem`) and `--focus-outline-offset` (`0.125rem`), or the [focusOutline()](/web/ai-tools-and-resources/utilities/sass/#keyboard-focus) Sass helper. Layouts use a 3px blue edge: pass `$offset: 0` without an existing edge, or overlap a 1px border or inset shadow with `$offset: -0.0625rem` and replace its color with the focus token. Use `$width: 0.125rem` (2px) if a scroll container's existing spacing would clip 3px. Remove focus-only text, icon, and background color overrides when migrating to the blue outline.
 
@@ -420,7 +420,7 @@ Use string or number identifiers instead of object or array values. Match option
 
 Chip renders native inputs, except for addable chips outside single selection groups, which use native toggle buttons with `aria-pressed`. Update refs, event target assumptions, CSS selectors, and tests that depend on ToggleButton's button markup. Selected, enabled options in Chip.Group participate in native form submission. Set `name` on Chip.Group to choose the submitted field name; otherwise a generated name is used. Radio groups use one Tab stop and arrow keys; multiple selection uses independently focusable checkboxes or addable toggle buttons. `variant` controls appearance independently of selection mode.
 
-See [Chip's API differences](/web/components/chip/#toggle-buttons) and [examples](/web/components/chip/demos/).
+See [Chip's API differences](/web/components/chip/#toggle-buttons) and [examples](/web/components/chip/#demos).
 
 ### Flex compatibility APIs
 

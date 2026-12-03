@@ -513,7 +513,7 @@ export const WithAvatar = () => {
 
 export const SelectedState = () => {
   return (
-    <ComponentBox>
+    <ComponentBox data-visual-test="list-selected">
       <List.Container>
         <List.Item.Basic>Normal row</List.Item.Basic>
 

@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react'
+import { clsx } from 'clsx'
 import type { FieldStringProps as StringFieldProps } from '../String'
 import StringField from '../String'
 import { norwegianOrgNumberValidator } from './validators'
@@ -66,7 +67,10 @@ function OrganizationNumber(props: FieldOrganizationNumberProps) {
 
   const StringFieldProps: StringFieldProps = {
     ...props,
-    className: 'dnb-forms-field-organization-number',
+    className: clsx(
+      'dnb-forms-field-organization-number',
+      props.className
+    ),
     label: labelProp ?? label,
     errorMessages,
     mask,

@@ -9,13 +9,17 @@ test('Tab skips the VoiceOver announcement for an option with a legacy link', as
       value: { platform: 'macOS' },
     })
   })
-  await page.goto('/web/components/autocomplete/demos/')
+  await page.goto('/web/components/autocomplete/')
   await expect(page.locator('html')).toHaveAttribute(
     'data-portal-ready',
     'true'
   )
-  await page.locator('.dnb-live-editor pre[contenteditable]').first()
-    .fill(`
+  // Use the first demo, not an example in the overview text
+  await page
+    .locator(
+      'xpath=//*[@id="demos"]/following::*[contains(@class, "dnb-live-editor")]//pre[@contenteditable]'
+    )
+    .first().fill(`
     <>
       <Autocomplete
         label="VoiceOver regression"
@@ -66,7 +70,7 @@ test('Tab skips the VoiceOver announcement for an option with a legacy link', as
 test('Tab leaves autocomplete options and Enter selects the active option', async ({
   page,
 }) => {
-  await page.goto('/web/components/autocomplete/demos/?fullscreen')
+  await page.goto('/web/components/autocomplete/?fullscreen')
   await expect(page.locator('html')).toHaveAttribute(
     'data-portal-ready',
     'true'

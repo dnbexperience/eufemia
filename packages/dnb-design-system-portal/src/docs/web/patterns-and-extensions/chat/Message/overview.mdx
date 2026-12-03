@@ -4,7 +4,14 @@ redirect_from:
   - /web/patterns-and-extensions/ai/Message/info
   - /web/extensions/ai/Message/info
   - /uilib/extensions/ai/Message/info
+  - /web/patterns-and-extensions/chat/Message/demos
+  - /uilib/patterns-and-extensions/chat/Message/demos
+  - /web/patterns-and-extensions/ai/Message/demos
+  - /web/extensions/ai/Message/demos
+  - /uilib/extensions/ai/Message/demos
 ---
+
+import * as Examples from '../Examples'
 
 ## Overview
 
@@ -25,3 +32,25 @@ import { Message } from '@dnb/eufemia/extensions/chat'
 import '@dnb/eufemia/extensions/chat/style'
 render(<Message />)
 ```
+
+## Demos
+
+### Chat bubbles and sender groups
+
+<Examples.ChatMessageDesign />
+
+### Plain message
+
+Content like a list can be shown without a bubble by using `variant="plain"`.
+
+<Examples.ChatMessagePlain />
+
+### Message actions
+
+<Examples.ChatMessageActions />
+
+### Composing message content
+
+Compose the content inside `Chat.Message` using `children`.
+
+<Examples.ChatMessageComposition />

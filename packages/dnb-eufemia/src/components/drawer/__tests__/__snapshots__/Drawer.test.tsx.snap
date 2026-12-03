@@ -1557,6 +1557,13 @@ html[data-dnb-modal-active] .eufemia-portal-root {
   min-width: var(--drawer-min-width);
   max-width: var(--drawer-max-width);
   box-shadow: var(--shadow-default);
+}
+@media (forced-colors: active) {
+  .dnb-drawer {
+    outline: 1px solid CanvasText;
+  }
+}
+.dnb-drawer {
   user-select: text;
   border: none;
   -webkit-tap-highlight-color: rgba(0, 0, 0, 0);

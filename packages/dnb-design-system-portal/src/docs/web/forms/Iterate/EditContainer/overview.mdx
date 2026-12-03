@@ -4,7 +4,13 @@ hideInMenu: true
 redirect_from:
   - /uilib/extensions/forms/Iterate/EditContainer/info
   - /web/extensions/forms/Iterate/EditContainer/info
+  - /web/forms/Iterate/EditContainer/demos
+  - /uilib/forms/Iterate/EditContainer/demos
+  - /uilib/extensions/forms/Iterate/EditContainer/demos
+  - /web/extensions/forms/Iterate/EditContainer/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -124,8 +130,24 @@ render(
 )
 ```
 
-### Accessibility
+## Demos
 
-The `Iterate.EditContainer` component has an `aria-label` attribute, which is set to the `title` property value. It uses a section element to wrap the content, which helps users with screen readers to get the needed announcement.
+<Examples.ViewAndEditContainer />
 
-When the edit container becomes active, it will automatically receive the active element focus. And when the edit container switches to the view container, the focus will be set to the view container.
+### Toolbar variant
+
+#### Minimum one item
+
+When having one item in the Iterate.Array:
+
+<Examples.ToolbarVariantMiniumOneItemOneItem />
+
+When having two items in the Iterate.Array:
+
+<Examples.ToolbarVariantMiniumOneItemTwoItems />
+
+#### EditContainer with error
+
+Press the submit button to see the error.
+
+<Examples.EditContainerWithError />

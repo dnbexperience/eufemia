@@ -8,7 +8,7 @@ import type { ReactNode } from 'react'
 import { Button, Tabs } from '@dnb/eufemia/src/components'
 import type { TabsTabElement } from '@dnb/eufemia/src/components/tabs/Tabs'
 import { fullscreen as fullscreenIcon } from '@dnb/eufemia/src/icons'
-import { tabsWrapperStyle } from './TabBar.module.scss'
+import { tabsWrapperStyle, titleRowStyle } from './TabBar.module.scss'
 import { Link } from './Anchor'
 import { navigate } from 'portal-query'
 import { defaultTabsValue } from './defaultValues'
@@ -22,6 +22,19 @@ type TabbarProps = {
   hideTabs: Array<{ title: string }>
   rootPath: string
   children?: ReactNode
+}
+
+/**
+ * The tabs a page shows, without the ones hidden in its frontmatter.
+ */
+export function getVisibleTabs(
+  tabs: TabbarTabs | undefined,
+  defaultTabs: TabbarTabs = defaultTabsValue,
+  hideTabs?: Array<{ title: string }>
+) {
+  return (tabs || defaultTabs).filter(
+    ({ title }) => !hideTabs?.find(({ title: t }) => t === title)
+  )
 }
 
 export default function TabBar({
@@ -64,33 +77,28 @@ export default function TabBar({
   ].join('')
 
   const preparedTabs = useMemo(() => {
-    return (
-      (tabs || defaultTabs)
-        // remove the tab if it is hidden in frontmatter
-        .filter(
-          ({ title }) => !hideTabs?.find(({ title: t }) => t === title)
-        )
-        .map(({ key, ...rest }, index) => {
-          const search = cleanFullscreen(location.search)
-          // First tab links to the parent path instead of a sub-page
-          const tabPath =
-            index === 0
-              ? ''
-              : key.replace(rootPath, '').replace(/(\/+)$/, '')
-          const pathname = [rootPath, tabPath].join('')
-          const tabSearch = [
-            search,
-            wasFullscreen ? (search ? '&' : '?') + 'fullscreen' : '',
-          ].join('')
+    return getVisibleTabs(tabs, defaultTabs, hideTabs).map(
+      ({ key, ...rest }, index) => {
+        const search = cleanFullscreen(location.search)
+        // First tab links to the parent path instead of a sub-page
+        const tabPath =
+          index === 0
+            ? ''
+            : key.replace(rootPath, '').replace(/(\/+)$/, '')
+        const pathname = [rootPath, tabPath].join('')
+        const tabSearch = [
+          search,
+          wasFullscreen ? (search ? '&' : '?') + 'fullscreen' : '',
+        ].join('')
 
-          key = [rootPath, tabPath, tabSearch].join('')
+        key = [rootPath, tabPath, tabSearch].join('')
 
-          return {
-            ...rest,
-            key,
-            to: { pathname, search: tabSearch, hash: '' },
-          }
-        })
+        return {
+          ...rest,
+          key,
+          to: { pathname, search: tabSearch, hash: '' },
+        }
+      }
     )
   }, [
     wasFullscreen,
@@ -109,6 +117,30 @@ export default function TabBar({
       : '',
   ].join('')
 
+  const fullscreenButton = (
+    <Button
+      onClick={wasFullscreen ? quitFullscreen : openFullscreen}
+      href={wasFullscreen ? quitFullscreenPath : fullscreenPath}
+      // @ts-expect-error -- strictFunctionTypes
+      element={Link}
+      variant="tertiary"
+      title={wasFullscreen ? 'Quit Fullscreen' : 'Fullscreen'}
+      aria-label={wasFullscreen ? 'Quit Fullscreen' : 'Fullscreen'}
+      icon={wasFullscreen ? 'close' : fullscreenIcon}
+      className="fullscreen"
+    />
+  )
+
+  // A single tab has nothing to switch to, so only the fullscreen button stays, next to the title
+  if (preparedTabs.length < 2) {
+    return (
+      <div className={titleRowStyle} data-portal-page-title-row>
+        {title}
+        <div className="dnb-print-hidden">{fullscreenButton}</div>
+      </div>
+    )
+  }
+
   return (
     <div className="dnb-tab-bar dnb-tabs">
       {title}
@@ -125,21 +157,7 @@ export default function TabBar({
             <Wrapper className={tabsWrapperStyle}>
               <TabsList className="dnb-print-hidden" data-portal-page-tabs>
                 <Tabs />
-                <Button
-                  onClick={wasFullscreen ? quitFullscreen : openFullscreen}
-                  href={
-                    wasFullscreen ? quitFullscreenPath : fullscreenPath
-                  }
-                  // @ts-expect-error -- strictFunctionTypes
-                  element={Link}
-                  variant="tertiary"
-                  title={wasFullscreen ? 'Quit Fullscreen' : 'Fullscreen'}
-                  aria-label={
-                    wasFullscreen ? 'Quit Fullscreen' : 'Fullscreen'
-                  }
-                  icon={wasFullscreen ? 'close' : fullscreenIcon}
-                  className="fullscreen"
-                />
+                {fullscreenButton}
               </TabsList>
               {children}
               <Content />
@@ -151,11 +169,13 @@ export default function TabBar({
   )
 }
 
-TabBar.ContentWrapper = (props) => (
+TabBar.ContentWrapper = ({ hasTabBar = true, ...props }) => (
   <Tabs.ContentWrapper
     id="tab-bar"
     contentInnerSpace={false}
     data-portal-page-content
+    // Without a tab bar, the page content is not a tab panel
+    role={hasTabBar ? 'tabpanel' : undefined}
     {...props}
   />
 )

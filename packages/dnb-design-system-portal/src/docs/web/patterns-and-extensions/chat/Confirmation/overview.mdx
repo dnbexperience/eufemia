@@ -4,7 +4,14 @@ redirect_from:
   - /web/patterns-and-extensions/ai/Confirmation/info
   - /web/extensions/ai/Confirmation/info
   - /uilib/extensions/ai/Confirmation/info
+  - /web/patterns-and-extensions/chat/Confirmation/demos
+  - /uilib/patterns-and-extensions/chat/Confirmation/demos
+  - /web/patterns-and-extensions/ai/Confirmation/demos
+  - /web/extensions/ai/Confirmation/demos
+  - /uilib/extensions/ai/Confirmation/demos
 ---
+
+import * as Examples from '../Examples'
 
 ## Overview
 
@@ -31,14 +38,28 @@ render(
 )
 ```
 
-### Accessibility
-
-The question and description label the card. Use `level` to fit its heading into the surrounding document. There is no modal dialog or focus trap. Buttons use `type="button"`, so they do not submit surrounding forms.
-
-State changes are announced politely with [AriaLive](/web/components/aria-live/); updates to the details are not announced automatically. Set `announce={false}` if your application already announces the outcome. The initial state is available through the card's description and is not announced automatically. When a state change disables the focused decision, focus moves to the card content; focus elsewhere is preserved. If your application removes the card, it must move focus to the appropriate next location. Verify the final flow with your supported screen readers.
-
 ### Labels and translations
 
 Time limits belong to the application. Let users turn off, adjust or extend a limit before it expires. Give an accessible warning and at least 20 seconds to extend it, unless a WCAG timing exception applies.
 
 `confirmLabel` and `declineLabel` override the translated Yes and No labels. Choose specific labels when they make the decision clearer, such as “Add to watchlist” and “Keep current list”. Your application translates the question and details. Override the extension's state labels through Provider translations. See [Chat translations](/web/patterns-and-extensions/chat/translations/) and [properties](/web/patterns-and-extensions/chat/Confirmation/properties/#translations).
+
+## Demos
+
+### Confirmation states
+
+The four design states: pending, required, confirmed and expired. The application owns their state.
+
+<Examples.ChatConfirmationStates />
+
+### Choose and reset
+
+Confirm or decline the request, then reset it to try again. A declined decision stays visible, with a text label rather than color alone.
+
+<Examples.ChatConfirmationInteractive />
+
+### Application-owned expiry
+
+Start a one-minute request, extend it or turn off the limit. The application warns before expiry and keeps completed decisions visible.
+
+<Examples.ChatConfirmationExpiry />

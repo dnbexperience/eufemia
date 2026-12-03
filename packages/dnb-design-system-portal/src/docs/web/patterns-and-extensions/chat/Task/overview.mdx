@@ -4,7 +4,14 @@ redirect_from:
   - /web/patterns-and-extensions/ai/Task/info
   - /web/extensions/ai/Task/info
   - /uilib/extensions/ai/Task/info
+  - /web/patterns-and-extensions/chat/Task/demos
+  - /uilib/patterns-and-extensions/chat/Task/demos
+  - /web/patterns-and-extensions/ai/Task/demos
+  - /web/extensions/ai/Task/demos
+  - /uilib/extensions/ai/Task/demos
 ---
+
+import * as Examples from '../Examples'
 
 ## Overview
 
@@ -25,3 +32,9 @@ import { Task } from '@dnb/eufemia/extensions/chat'
 import '@dnb/eufemia/extensions/chat/style'
 render(<Task title="Looking up your transactions" />)
 ```
+
+## Demos
+
+### Task states
+
+<Examples.ChatTaskStates />

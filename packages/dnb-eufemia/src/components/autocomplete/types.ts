@@ -193,7 +193,7 @@ export type AutocompleteProps = {
    */
   inputRef?: AutocompleteInputRef
   /**
-   * Render the inline result list in a custom surface. Receives `results`, `open`, `close`, and `resultsRef`. `open` is true when the list is expanded and contains results or an explicit loading or no-options item. Attach `resultsRef` to a custom surface that renders through a portal so interacting with its controls keeps the results open. Keep custom controls outside the listbox. The input retains result navigation. See [Search.Panel](/web/components/search/demos#panel-with-filtering-and-sorting) for a composed example.
+   * Render the inline result list in a custom surface. Receives `results`, `open`, `close`, and `resultsRef`. `open` is true when the list is expanded and contains results or an explicit loading or no-options item. Attach `resultsRef` to a custom surface that renders through a portal so interacting with its controls keeps the results open. Keep custom controls outside the listbox. The input retains result navigation. See [Search.Panel](/web/components/search/#panel-with-filtering-and-sorting) for a composed example.
    */
   resultsRender?: AutocompleteResultsRender
   /**
@@ -340,7 +340,7 @@ export type AutocompleteProps = {
   onSelect?: (event: AutocompleteOnSelectParams) => void
   onClear?: (event: AutocompleteOnClearParams) => void
   /**
-   * Will be called when the user presses Enter in the input field without selecting an item from the list. Useful for triggering custom actions like navigating to a search results page. Returns `{ value, event, attributes }` including [these methods](/web/components/autocomplete/events#dynamically-change-data).
+   * Will be called when the user presses Enter in the input field without selecting an item from the list. Useful for triggering custom actions like navigating to a search results page. Returns `{ value, event, attributes }` including [these methods](/web/components/autocomplete/properties#dynamically-change-data).
    */
   onSubmit?: (event: AutocompleteOnSubmitParams) => void
 }

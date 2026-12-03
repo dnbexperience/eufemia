@@ -15,6 +15,21 @@ const nbNO = locales['nb-NO']
 const enGB = locales['en-GB']
 
 describe('Field.PhoneNumber', { retry: isCI ? 5 : 0 }, () => {
+  it('should keep the country code label above the field inside a horizontal formElement Provider', () => {
+    render(
+      <SharedProvider formElement={{ labelDirection: 'horizontal' }}>
+        <Field.PhoneNumber />
+      </SharedProvider>
+    )
+
+    const countryCode = document.querySelector(
+      '.dnb-forms-field-phone-number__country-code'
+    )
+
+    expect(countryCode).not.toHaveClass('dnb-autocomplete--horizontal')
+    expect(countryCode).toHaveClass('dnb-autocomplete--vertical')
+  })
+
   it('should default to 47', () => {
     render(<Field.PhoneNumber />)
 

@@ -14,7 +14,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
     setupPageScreenshot({
       themeName,
       pageViewport,
-      url: '/web/components/global-error/demos/',
+      url: '/web/components/global-error/',
     })
 
     it('have to match the 404 status', async () => {

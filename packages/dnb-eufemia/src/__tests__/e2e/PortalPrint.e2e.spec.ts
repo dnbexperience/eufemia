@@ -26,7 +26,7 @@ test('prints an empty Input without its placeholder and restores the hint on scr
 test('prints an empty Textarea with a frame but without its placeholder, and restores the hint on screen', async ({
   page,
 }) => {
-  await page.goto('/uilib/components/textarea/demos/')
+  await page.goto('/uilib/components/textarea/')
   const textarea = page.getByLabel('Placeholder', { exact: true })
   const placeholder = page
     .locator('.dnb-textarea')
@@ -55,7 +55,7 @@ test('prints an empty Textarea with a frame but without its placeholder, and res
 test('prints the selected ToggleButton with a thicker outline', async ({
   page,
 }) => {
-  await page.goto('/uilib/components/toggle-button/demos/')
+  await page.goto('/uilib/components/toggle-button/')
   const group = page.locator(
     '[data-visual-test="toggle-button-group-default"]'
   )
@@ -135,7 +135,7 @@ test('prints documentation while Settings is open', async ({ page }) => {
 test('hides page navigation while retaining tab controls inside examples', async ({
   page,
 }) => {
-  await page.goto('/web/components/tabs/demos/')
+  await page.goto('/web/components/tabs/')
   const exampleTabs = page.locator(
     '[data-visual-test="tabs-tablist"] .dnb-tabs__tabs'
   )

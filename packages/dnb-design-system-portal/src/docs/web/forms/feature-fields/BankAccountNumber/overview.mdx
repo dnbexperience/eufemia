@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/feature-fields/BankAccountNumber/info
   - /web/extensions/forms/feature-fields/BankAccountNumber/info
+  - /web/forms/feature-fields/BankAccountNumber/demos
+  - /uilib/forms/feature-fields/BankAccountNumber/demos
+  - /uilib/extensions/forms/feature-fields/BankAccountNumber/demos
+  - /web/extensions/forms/feature-fields/BankAccountNumber/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -41,7 +47,7 @@ render(<Field.BankAccountNumber />)
 
 #### Internal validators exposed
 
-`Field.BankAccountNumber` exposes the `bankAccountNumberValidator` validator through its `onChangeValidator` and `onBlurValidator` properties. Take a look at [this demo](/web/forms/feature-fields/BankAccountNumber/demos/#extend-validation-with-custom-validation-function).
+`Field.BankAccountNumber` exposes the `bankAccountNumberValidator` validator through its `onChangeValidator` and `onBlurValidator` properties. Take a look at [this demo](/web/forms/feature-fields/BankAccountNumber/#extend-validation-with-custom-validation-function).
 The `bankAccountNumberValidator` validator validates whether the bank account number provided is a [Norwegian bank account number](https://no.wikipedia.org/wiki/Kontonummer) or not.
 
 #### Extending validators
@@ -69,3 +75,53 @@ const myValidator: BankAccountNumberValidator = (
 
 render(<Field.BankAccountNumber onBlurValidator={myValidator} />)
 ```
+
+## Demos
+
+### Empty
+
+<Examples.Empty />
+
+### Omit mask
+
+<Examples.OmitMask />
+
+### Placeholder
+
+<Examples.Placeholder />
+
+### Label
+
+<Examples.Label />
+
+### Label and value
+
+<Examples.LabelAndValue />
+
+### With help
+
+<Examples.WithHelp />
+
+### Disabled
+
+<Examples.Disabled />
+
+### Error
+
+<Examples.WithError />
+
+### Validation - Required
+
+<Examples.ValidationRequired />
+
+### Extend validation with custom validation function
+
+You can [extend the existing validation](/web/forms/create-component/useFieldProps/#validators) (`bankAccountNumberValidator`) with your own validation function.
+
+<Examples.ValidationExtendValidator />
+
+### Bank account types
+
+Use the `bankAccountType` prop to switch between formats.
+
+<Examples.BankAccountTypes />

@@ -1,0 +1,19 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+When `openOnFind` is enabled, find-in-page support is powered by [HeightAnimation](/web/components/height-animation/accessibility/); see its accessibility notes for behavior details and browser support.
+
+### Do and don't
+
+**Do**
+
+- Set `openOnFind` to keep the collapsed step list findable with the browser's find-in-page feature.
+- Use `disabled` instead of `inactive` when a step should expose `aria-disabled="true"`.
+
+**Don't**
+
+- Leave out `%step` or `%count` in a custom `stepTitle`, because it is also used as screen reader text.
+- Use an interactive `mode` for steps that are not interactive; use `mode="static"` instead.

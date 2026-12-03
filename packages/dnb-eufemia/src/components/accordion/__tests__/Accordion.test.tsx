@@ -10,6 +10,7 @@ import { hydrateRoot } from 'react-dom/client'
 import { axeComponent, loadScss } from '../../../core/test-utils/testSetup'
 import type { AccordionProps } from '../Accordion'
 import Accordion from '../Accordion'
+import Provider from '../../../shared/Provider'
 import {
   add_medium as AddIcon,
   subtract_medium as SubtractIcon,
@@ -17,6 +18,7 @@ import {
 import { render, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useSharedState } from '../../../shared/helpers/useSharedState'
+import { Provider as SharedProvider } from '../../../shared'
 import '../../../core/vitest/mockMatchMediaSetup'
 
 const props: AccordionProps = {
@@ -157,12 +159,18 @@ describe('Accordion component', () => {
     expect(document.querySelector('.dnb-accordion__content')).toHaveClass(
       'dnb-height-animation--hidden'
     )
+    expect(
+      document.querySelector('.dnb-accordion__content')
+    ).toHaveAttribute('aria-hidden', 'true')
 
     fireEvent.click(document.querySelector('.dnb-accordion__header'))
 
     expect(document.querySelector('.dnb-accordion__content')).toHaveClass(
       'dnb-height-animation--is-in-dom'
     )
+    expect(
+      document.querySelector('.dnb-accordion__content')
+    ).toHaveAttribute('aria-hidden', 'false')
   })
 
   it('should validate with ARIA rules', async () => {
@@ -1581,9 +1589,61 @@ describe('Accordion with server-rendered markup', () => {
   })
 })
 
+describe('Accordion.Group skeleton', () => {
+  it('lets skeleton={false} override a skeleton Provider', () => {
+    render(
+      <SharedProvider skeleton>
+        <Accordion.Group skeleton={false}>
+          <Accordion title="Title" />
+        </Accordion.Group>
+      </SharedProvider>
+    )
+
+    expect(
+      document.querySelector('.dnb-accordion__header')
+    ).not.toHaveClass('dnb-skeleton')
+  })
+
+  it('shows its accordions as a skeleton', () => {
+    render(
+      <Accordion.Group skeleton>
+        <Accordion title="Title" />
+      </Accordion.Group>
+    )
+
+    expect(document.querySelector('.dnb-accordion__header')).toHaveClass(
+      'dnb-skeleton'
+    )
+  })
+})
+
 describe('Accordion scss', () => {
   it('has to match style dependencies css', () => {
     const css = loadScss(require.resolve('../style/deps.scss'))
     expect(css).toMatchSnapshot()
+  })
+})
+
+describe('Accordion skeleton', () => {
+  it('lets skeleton={false} override a skeleton Provider', () => {
+    render(
+      <Provider skeleton>
+        <Accordion skeleton={false} title="Title" />
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-skeleton')).toBeNull()
+  })
+
+  it('inherits the skeleton from the Provider', () => {
+    render(
+      <Provider skeleton>
+        <Accordion title="Title" />
+      </Provider>
+    )
+
+    expect(
+      document.querySelector('.dnb-accordion__header__icon .dnb-icon')
+    ).toHaveClass('dnb-skeleton')
   })
 })

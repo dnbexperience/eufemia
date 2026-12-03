@@ -7,7 +7,7 @@ import {
 describe.each(['ui', 'sbanken', 'coconut'])(`Tabs for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/tabs/demos/',
+    url: '/web/components/tabs/',
   })
 
   it('have to match the "Tablist"', async () => {
@@ -187,7 +187,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(`Tabs for %s`, (themeName) => {
 describe.each(['ui', 'sbanken', 'coconut'])(`Tabs for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/tabs/demos/',
+    url: '/web/components/tabs/',
     pageViewport: {
       width: 480, // 30rem
     },
@@ -208,7 +208,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(`Tabs for %s`, (themeName) => {
 describe.each(['ui', 'sbanken', 'coconut'])(`Tabs for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/tabs/demos/',
+    url: '/web/components/tabs/',
     pageViewport: {
       width: 800, // 50rem
     },
@@ -252,7 +252,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(`Tabs for %s`, (themeName) => {
 describe.each(['ui'])(`Tabs for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/tabs/demos/',
+    url: '/web/components/tabs/',
   })
 
   it('have to match last scrollable tabs', async () => {
@@ -262,6 +262,13 @@ describe.each(['ui'])(`Tabs for %s`, (themeName) => {
         padding: '0 3rem 4rem 3rem',
       },
       selector: '[data-visual-test="tabs-tablist-scrollable"]',
+      // Scroll the page first, so the click does not land while the
+      // tab list is still scrolling to the last tab
+      executeBeforeSimulate: () => {
+        document
+          .querySelector('[data-visual-test="tabs-tablist-scrollable"]')
+          .scrollIntoView({ block: 'center', behavior: 'instant' })
+      },
       simulateSelector:
         '[data-visual-test="tabs-tablist-scrollable"] .dnb-tabs__tabs__tablist .dnb-tabs__button__snap:last-of-type button',
       simulate: 'click',

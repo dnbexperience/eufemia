@@ -2,9 +2,15 @@
 showTabs: true
 redirect_from:
   - /uilib/components/form-label/info
+  - /web/components/form-label/demos
+  - /uilib/components/form-label/demos
 legacyFragments:
   formlabel: /web/components/form-label/#form-label
+legacyDemosFragments:
+  formlabel: /web/components/form-label/#form-label
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -27,3 +33,21 @@ import { FormLabel } from '@dnb/eufemia'
 DNB UX has chosen to not use colon on the end of form element labels. For consistency throughout our websites, please avoid using them.
 
 <RelatedComponents />
+
+## Demos
+
+### Default form-label
+
+<Examples.Default />
+
+### Horizontal form-label
+
+<Examples.Horizontal />
+
+### Form-label without a `forId`
+
+<Examples.NoForId />
+
+### Linked label (pattern)
+
+<Examples.LinkedLabel />

@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/Form/MainHeading/info
   - /web/extensions/forms/Form/MainHeading/info
+  - /web/forms/Form/MainHeading/demos
+  - /uilib/forms/Form/MainHeading/demos
+  - /uilib/extensions/forms/Form/MainHeading/demos
+  - /web/extensions/forms/Form/MainHeading/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -40,3 +46,21 @@ render(
   </Form.Handler>
 )
 ```
+
+## Demos
+
+### Text only
+
+<Examples.Default />
+
+### Above a flex container
+
+<Examples.PrecedingFlexContainer />
+
+### Above Card
+
+<Examples.AboveCard />
+
+### With HelpButton
+
+<Examples.WithHelpButton />

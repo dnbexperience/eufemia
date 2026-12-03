@@ -64,14 +64,8 @@ export function extractCard(html: string, route: string): CardContent {
       )
       .filter((value) => value.startsWith('/assets/'))
       .sort()
-    const demoRoute = normalizeRoute(route) + 'demos/'
-    const hasDemosTab = [...document.querySelectorAll('a[href]')].some(
-      (link) =>
-        normalizeRoute(link.getAttribute('href') || '/') === demoRoute
-    )
-    const captureRoute = hasDemosTab ? demoRoute : normalizeRoute(route)
     const captureSelector =
-      (main?.querySelector('.dnb-live-preview') || hasDemosTab) &&
+      main?.querySelector('.dnb-live-preview') &&
       /\/components\/|\/extensions\/|\/elements\//.test(route)
         ? '.dnb-live-preview'
         : null
@@ -98,7 +92,7 @@ export function extractCard(html: string, route: string): CardContent {
       route: normalizeRoute(route),
       title,
       captureSelector,
-      captureRoute,
+      captureRoute: normalizeRoute(route),
       assets,
     }
   } finally {

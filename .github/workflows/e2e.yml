@@ -45,7 +45,7 @@ jobs:
     # Pinned until Playwright can install its system dependencies on Ubuntu 26.04
     runs-on: ubuntu-24.04
 
-    timeout-minutes: 40
+    timeout-minutes: 45
 
     steps:
       - name: Git checkout

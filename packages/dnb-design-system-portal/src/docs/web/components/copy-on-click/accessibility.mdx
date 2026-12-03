@@ -1,0 +1,24 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+`CopyOnClick` only works with a mouse or touch: it is not reachable with the keyboard, and screen readers do not announce that the text can be copied.
+
+### Do and don't
+
+**Do**
+
+- Use `CopyOnClick.Button` instead of, or together with, `CopyOnClick`.
+- Give each `CopyOnClick.Button` a `title` that describes what it copies, such as "Copy account number".
+
+**Don't**
+
+- Use `CopyOnClick` as the only way to copy, because it is not reachable with the keyboard.
+
+### Copy button
+
+`CopyOnClick.Button` is a [Button](/web/components/button) that copies the given `copyContent` and shows the same confirmation tooltip, which screen readers also announce.
+
+The default `title`, the translation `CopyOnClick.buttonTitle`, only says "Copy", so people using a screen reader cannot tell several copy buttons apart.

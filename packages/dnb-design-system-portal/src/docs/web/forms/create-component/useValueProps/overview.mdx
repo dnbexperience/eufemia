@@ -4,7 +4,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/create-component/useValueProps/info
   - /web/extensions/forms/create-component/useValueProps/info
+  - /web/forms/create-component/useValueProps/demos
+  - /uilib/forms/create-component/useValueProps/demos
+  - /uilib/extensions/forms/create-component/useValueProps/demos
+  - /web/extensions/forms/create-component/useValueProps/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -67,3 +73,7 @@ They should return a transformed value: `(value) => value`
 In addition there are **value transformers** which should be used outside of the value component (by the value consumer):
 
 - `transformIn` transforms the `value` before it's displayed in the value component.
+
+## Demos
+
+<Examples.CustomComponentExample />

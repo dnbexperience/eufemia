@@ -8,15 +8,17 @@ import type { KeyboardEvent, MouseEvent, SVGProps } from 'react'
 import algoliasearch from 'algoliasearch/lite'
 import Search from '@dnb/eufemia/src/components/search/Search'
 import Chip from '@dnb/eufemia/src/components/chip/Chip'
-import Flex from '@dnb/eufemia/src/components/flex/Flex'
-import Hr from '@dnb/eufemia/src/elements/hr/Hr'
 import type { SearchProps } from '@dnb/eufemia/src/components/search/Search'
 import type {
   AutocompleteOnChangeParams,
   AutocompleteOnTypeParams,
 } from '@dnb/eufemia/src/components/autocomplete/Autocomplete'
 import { navigate } from 'portal-query'
-import { panelClassStyle, drawerClassStyle } from './SearchBar.module.scss'
+import {
+  panelClassStyle,
+  toolbarClassStyle,
+  drawerClassStyle,
+} from './SearchBar.module.scss'
 import { isModifiedClickEvent } from '@dnb/eufemia/src/shared/helpers'
 import { formatSearchResultMarkdown } from './SearchBarMarkdown'
 import { markNextViewFromSearch } from '../../../vite/client/track-page-view'
@@ -209,7 +211,7 @@ export const SearchBarInput = ({
       popoverProps={{
         fixedPosition: variant === 'compact',
         placement: 'bottom',
-        autoAlignMode: 'never',
+        autoAlignMode: variant === 'compact' ? 'never' : 'initial',
         className: panelClassStyle,
       }}
       placeholder={placeholder}
@@ -242,26 +244,27 @@ export const SearchBarInput = ({
       }}
     >
       {({ results }) => (
-        <Flex.Stack layoutEngine="css" gap="x-small">
-          <Chip.Group
-            aria-label="Search platform"
-            size="small"
-            value={platform}
-            onChange={({ value }) => {
-              const nextPlatform = value as PortalPlatform
-              setPlatform(nextPlatform)
-              if (latestQuery.current) {
-                searchForQuery(latestQuery.current, nextPlatform, false)
-              }
-            }}
-          >
-            <Chip value="web">Web</Chip>
-            <Chip value="ios">iOS</Chip>
-            <Chip value="android">Android</Chip>
-          </Chip.Group>
-          <Hr />
+        <>
+          <div className={toolbarClassStyle}>
+            <Chip.Group
+              aria-label="Search platform"
+              rowGap="x-small"
+              value={platform}
+              onChange={({ value }) => {
+                const nextPlatform = value as PortalPlatform
+                setPlatform(nextPlatform)
+                if (latestQuery.current) {
+                  searchForQuery(latestQuery.current, nextPlatform, false)
+                }
+              }}
+            >
+              <Chip value="web">Web</Chip>
+              <Chip value="ios">iOS</Chip>
+              <Chip value="android">Android</Chip>
+            </Chip.Group>
+          </div>
           {results}
-        </Flex.Stack>
+        </>
       )}
     </Search.Panel>
   )

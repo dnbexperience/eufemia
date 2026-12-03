@@ -7,7 +7,7 @@ import {
 describe.each(['ui', 'sbanken', 'coconut'])(`List for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/list/demos',
+    url: '/web/components/list/',
   })
 
   it('have to match slots list', async () => {
@@ -204,7 +204,7 @@ describe.each(['ui'])(`List for %s on small viewport`, (themeName) => {
   setupPageScreenshot({
     themeName,
     pageViewport: smallViewport,
-    url: '/web/components/list/demos',
+    url: '/web/components/list/',
   })
 
   it('have to match separated list', async () => {

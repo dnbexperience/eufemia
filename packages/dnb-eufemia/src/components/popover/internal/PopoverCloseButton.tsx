@@ -1,5 +1,10 @@
 import { createElement, isValidElement, useContext } from 'react'
-import type { ButtonHTMLAttributes, ComponentType, ReactNode } from 'react'
+import type {
+  ButtonHTMLAttributes,
+  ComponentType,
+  ReactNode,
+  Ref,
+} from 'react'
 import { clsx } from 'clsx'
 import Context from '../../../shared/Context'
 import { useSpacing } from '../../space/SpacingUtils'
@@ -14,6 +19,7 @@ type CloseButtonProps = Omit<
   'type'
 > &
   SpacingProps & {
+    ref?: Ref<HTMLElement>
     type?: string
     icon?: IconIcon | ReactNode
     iconSize?: IconSize

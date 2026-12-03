@@ -92,7 +92,7 @@ export const GlobalStatusProperties: PropertiesTableProps = {
     status: 'optional',
   },
   skeleton: {
-    doc: 'If set to `true`, an overlaying skeleton with animation will be shown.',
+    doc: 'If set to `true`, an overlaying skeleton with animation will be shown. Your own content inside the GlobalStatus is shown as a skeleton too.',
     type: 'boolean',
     status: 'optional',
   },

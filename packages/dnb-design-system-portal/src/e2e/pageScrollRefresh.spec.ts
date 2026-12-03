@@ -17,7 +17,7 @@ for (const width of [390, 1440]) {
           }
         }) as typeof window.scrollTo
       })
-      await page.goto('/web/components/button/demos/')
+      await page.goto('/web/components/button/')
       await waitForApp(page)
       await page.evaluate(() =>
         window.scrollTo({ top: 1200, behavior: 'instant' })
