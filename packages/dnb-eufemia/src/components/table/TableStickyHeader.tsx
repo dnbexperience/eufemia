@@ -118,7 +118,7 @@ export const useStickyHeader = ({
             if (scrollElem) {
               const overflows =
                 scrollElem.scrollHeight - 1 > scrollElem.offsetHeight
-              const fits = overflows && contentFits(scrollElem)
+              const fits = overflows && contentFits(scrollElem, tableElem)
               hasScrollbar = overflows && !fits
 
               // Firefox would still scroll the overflow, e.g. with the mouse wheel, and move the table away from the header
@@ -301,7 +301,10 @@ const stickyWarning = (message = '') => {
 }
 
 // Firefox may report overflow below the content, e.g. when baseline aligned cells sit next to a logo in a flex container
-const contentFits = (element: HTMLElement) => {
+const contentFits = (
+  element: HTMLElement,
+  tableElem: HTMLTableElement
+) => {
   const top = element.getBoundingClientRect().top - element.scrollTop
   const bottom = Math.max(
     0,
@@ -311,7 +314,22 @@ const contentFits = (element: HTMLElement) => {
     )
   )
 
-  return bottom > 0 && bottom - 1 <= element.offsetHeight
+  if (bottom <= 0 || bottom - 1 > element.offsetHeight) {
+    return false // stop here
+  }
+
+  // The text of the last row can extend below the table, e.g. in cells without spacing. It must stay readable.
+  const lastRow = tableElem.rows[tableElem.rows.length - 1]
+  if (!lastRow) {
+    return true // stop here
+  }
+  const range = document.createRange()
+  range.selectNodeContents(lastRow)
+
+  return (
+    range.getBoundingClientRect().bottom - top - 1 <=
+    element.clientTop + element.clientHeight
+  )
 }
 
 const getThElement = (element: HTMLTableElement): HTMLTableCellElement => {
