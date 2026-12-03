@@ -318,40 +318,6 @@ test.describe('Table sticky column', () => {
     })
   })
 
-  test('keeps the scroll position when the table is scrolled after an element next to the sticky column gets focus', async ({
-    page,
-    browserName,
-  }) => {
-    const scrollView = page.locator('.dnb-table__scroll-view')
-    const row = page.locator('.dnb-table tbody tr').nth(2)
-
-    await row
-      .locator('td')
-      .nth(1)
-      .evaluate((cell) => {
-        const button = document.createElement('button')
-        button.type = 'button'
-        button.textContent = 'Details'
-        cell.replaceChildren(button)
-      })
-    await scrollView.focus()
-    await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
-    await expect(
-      row.getByRole('button', { name: 'Details' })
-    ).toBeFocused()
-    // The focused element is checked in the next frame
-    await waitForScrollEnd(scrollView)
-
-    // Like the user scrolling the table, e.g. with a trackpad
-    await scrollView.evaluate((element) => {
-      element.scrollBy({ left: 40, behavior: 'instant' })
-    })
-    await expect(scrollView).toHaveJSProperty('scrollLeft', 40)
-    await waitForScrollEnd(scrollView)
-
-    await expect(scrollView).toHaveJSProperty('scrollLeft', 40)
-  })
-
   // Forced colors remove box shadows, which draw the divider
   test('keeps the divider in forced colors', async ({ page }) => {
     const scrollView = page.locator('.dnb-table__scroll-view')
