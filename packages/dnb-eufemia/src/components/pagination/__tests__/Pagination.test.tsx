@@ -1690,3 +1690,15 @@ describe('Pagination skeleton', () => {
     )
   })
 })
+
+describe('Pagination with a scoped Provider skeleton', () => {
+  it('lets a scoped Provider skeleton={false} override the Provider skeleton', () => {
+    render(
+      <Provider skeleton Pagination={{ skeleton: false }}>
+        <Pagination pageCount={5} />
+      </Provider>
+    )
+
+    expect(document.querySelectorAll('.dnb-skeleton')).toHaveLength(0)
+  })
+})
