@@ -22,6 +22,7 @@ import useId from '../../shared/helpers/useId'
 import { getOffsetTop } from '../../shared/helpers'
 import decodeHashId from '../../shared/helpers/decodeHashId'
 import { isDangerousHref } from '../../shared/helpers/isDangerousHref'
+import { opensNewTab } from '../../shared/helpers/opensNewTab'
 import IconPrimary from '../icon-primary/IconPrimary'
 import Tooltip from '../tooltip/Tooltip'
 import LaunchIcon from '../../icons/launch'
@@ -346,8 +347,7 @@ export function pickIcon(icon, className?: string) {
   return null
 }
 
-export const opensNewTab = (target: string, href: string): boolean =>
-  target === '_blank' && !/^(mailto|tel|sms):/i.test(href)
+export { opensNewTab }
 
 // Re-exported from the shared helper so importing it does not pull the whole
 // Anchor module (and its dependency chain) into lightweight consumers.
