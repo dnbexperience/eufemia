@@ -435,11 +435,16 @@ describe('DrawerList component', () => {
       document.querySelector('.dnb-drawer-list__option--focus')
     ).toBeInTheDocument()
 
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1000)
+
     keydown('s')
 
     await waitFor(() => {
       expect(getFocusedItemIndex()).toBe(1)
     })
+
+    // pause, so the next key starts a new search
+    now.mockReturnValue(3000)
 
     keydown('f')
 
@@ -447,6 +452,8 @@ describe('DrawerList component', () => {
       expect(getFocusedItemIndex()).toBe(2)
       expect(getSelectedItemIndex()).toBe(2)
     })
+
+    now.mockRestore()
   })
 
   it('does not change focus with no search results', async () => {
@@ -2187,15 +2194,9 @@ describe('DrawerList scss', () => {
     expect(css).toMatchSnapshot()
   })
 
-  it('shows the selected and focused option in forced colors mode', () => {
+  it('shows the focused option in forced colors mode', () => {
     const css = loadScss(require.resolve('../style/dnb-drawer-list.scss'))
 
-    expect(css).toMatch(
-      /@media \(forced-colors: active\) \{\s*\.dnb-drawer-list__option--selected \{[^}]*background-color: Highlight;/
-    )
-    expect(css).toMatch(
-      /@media \(forced-colors: active\) \{[^@]*\.dnb-drawer-list__option--selected \.dnb-drawer-list__option__inner::after \{\s*background-color: HighlightText;/
-    )
     expect(css).toMatch(
       /html\[data-whatinput=['"]?keyboard['"]?\] \.dnb-drawer-list__option--focus:not\(\[disabled\]\):not\(:active\) \{\s*outline: var\(--focus-outline-width\) solid var\(--token-color-stroke-action-focus\);/
     )

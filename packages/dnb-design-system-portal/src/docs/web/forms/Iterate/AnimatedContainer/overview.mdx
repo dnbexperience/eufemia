@@ -4,7 +4,13 @@ hideInMenu: true
 redirect_from:
   - /uilib/extensions/forms/Iterate/AnimatedContainer/info
   - /web/extensions/forms/Iterate/AnimatedContainer/info
+  - /web/forms/Iterate/AnimatedContainer/demos
+  - /uilib/forms/Iterate/AnimatedContainer/demos
+  - /uilib/extensions/forms/Iterate/AnimatedContainer/demos
+  - /web/extensions/forms/Iterate/AnimatedContainer/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -50,6 +56,6 @@ render(
 )
 ```
 
-### Accessibility
+## Demos
 
-The `Iterate.AnimatedContainer` component has an `aria-label` attribute, which is set to the `title` property value. It uses a section element to wrap the content, which helps users with screen readers to get the needed announcement.
+<Examples.Default />

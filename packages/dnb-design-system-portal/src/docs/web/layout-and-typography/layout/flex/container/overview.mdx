@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/layout/flex/container/info
   - /web/layout/flex/container/info
+  - /web/layout-and-typography/layout/flex/container/demos
+  - /uilib/layout-and-typography/layout/flex/container/demos
+  - /uilib/layout/flex/container/demos
+  - /web/layout/flex/container/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -116,9 +122,7 @@ Components that support [spacing properties](/web/layout-and-typography/layout/s
 
 Ordinary custom components do not need a marker or wrapper to receive the container gap. Use `Flex.Item` when you need an explicit layout item, span sizing, or spacing props around a component that does not expose spacing on its own root.
 
-#### Divider accessibility
-
-In CSS mode, `divider="line"` and `divider="line-framed"` are painted visual lines. Unlike the legacy engine, they do not render `<hr>` elements and therefore do not add separator roles to the accessibility tree. If the separation is meaningful rather than decorative, render explicit `Hr` elements instead of relying on the `divider` property.
+Read how [line dividers in CSS mode](/web/layout-and-typography/layout/flex/container/accessibility/) relate to the accessibility tree.
 
 ### Configure the layout engine with Provider
 
@@ -144,3 +148,69 @@ The existing React child-inspection engine remains the default, so applications 
 ```
 
 Use `layoutEngine="css"` when migrating a layout to native gaps. The explicit `layoutEngine="legacy"` value is still supported when an integration needs to document that dependency.
+
+## Demos
+
+### No properties
+
+<Examples.Default />
+
+### Horizontal Flex.Item
+
+<Examples.HorizontalWithFlexItem />
+
+### Horizontal Flex.Item, `justify="center"`
+
+<Examples.HorizontalWithFlexItemJustifyCenter />
+
+### Horizontal Flex.Item, `justify="flex-end"`
+
+<Examples.HorizontalWithFlexItemJustifyFlexEnd />
+
+### Horizontal Flex.Item, `align="center"`
+
+Centers items vertically inside a horizontal container.
+
+<Examples.HorizontalWithFlexItemAlignCenter />
+
+### Vertical Flex.Item, `align="center"`
+
+Centers items horizontally inside a vertical container.
+
+<Examples.VerticalWithFlexItemAlignCenter />
+
+### Horizontal with `size` and `grow`
+
+<Examples.LayoutHorizontalFlexGrowItems />
+
+### Horizontal Field.String
+
+Will wrap on small screens.
+
+<Examples.HorizontalWithFieldString />
+
+### Vertical Flex.Item
+
+<Examples.VerticalWithFlexItem />
+
+### Vertical aligned Card
+
+<Examples.VerticalWithCard />
+
+### Vertical line divider
+
+<Examples.VerticalLineDivider />
+
+<Examples.CssMigrationFixtures />
+
+### Framed line dividers
+
+This example shows how to use the `Flex.Container` component to create a framed line divider (`line-framed`), which includes a line before the first item and above the last item.
+
+<Examples.FramedLineDividers />
+
+### Deprecated Flex.withChildren compatibility example
+
+`Flex.withChildren` is a temporary compatibility adapter for wrapper components that relied on the legacy child-inspection engine. Do not use it for new integrations.
+
+<Examples.WrappedWithChildren />

@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/dialog/demos/',
+      url: '/web/components/dialog/',
       pageViewport: {
         width: 700,
         height: 600,
@@ -171,7 +171,7 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
     describe('scrollable content', () => {
       setupPageScreenshot({
         themeName,
-        url: '/web/components/dialog/demos/',
+        url: '/web/components/dialog/',
         pageViewport: {
           width: 400,
           height: 400,
@@ -207,7 +207,7 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
     describe('scrollable content in variant info', () => {
       setupPageScreenshot({
         themeName,
-        url: '/web/components/dialog/demos/',
+        url: '/web/components/dialog/',
         pageViewport: {
           width: 375,
           height: 667, // Set viewport size to iPhone 6 dimensions
@@ -243,7 +243,7 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
     describe('narrow screen', () => {
       setupPageScreenshot({
         themeName,
-        url: '/uilib/components/dialog/demos/',
+        url: '/uilib/components/dialog/',
         pageViewport: {
           width: 375,
           height: 667,

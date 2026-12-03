@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/Form/ButtonRow/info
   - /web/extensions/forms/Form/ButtonRow/info
+  - /web/forms/Form/ButtonRow/demos
+  - /uilib/forms/Form/ButtonRow/demos
+  - /uilib/extensions/forms/Form/ButtonRow/demos
+  - /web/extensions/forms/Form/ButtonRow/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -28,3 +34,13 @@ render(
 import { Form } from '@dnb/eufemia/extensions/forms'
 render(<Form.ButtonRow />)
 ```
+
+## Demos
+
+### Without any surrounding layout
+
+<Examples.Default />
+
+### In combination with a Layout
+
+<Examples.WithLayout />

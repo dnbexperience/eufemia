@@ -1,6 +1,19 @@
 ---
 showTabs: true
+redirect_from:
+  - /web/components/search/demos
+  - /uilib/components/search/demos
 ---
+
+import {
+  SearchDefault,
+  SearchRounded,
+  SearchHero,
+  SearchCompact,
+  SearchPanel,
+  SearchAsync,
+  SearchFixedPanel,
+} from 'Docs/web/components/search/Examples'
 
 ## Overview
 
@@ -35,8 +48,8 @@ import SearchPanel from '@dnb/eufemia/components/search/SearchPanel'
 ### Relevant links
 
 - [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/search)
-- [Input events](/web/components/input/events)
-- [Autocomplete events](/web/components/autocomplete/events)
+- [Input events](/web/components/input/properties#events)
+- [Autocomplete events](/web/components/autocomplete/properties#events)
 
 ### Behavior
 
@@ -52,7 +65,7 @@ For a fixed or sticky header, set `fixedPosition` on Search.Autocomplete or `pop
 
 #### Panel behavior
 
-Search.Panel combines Autocomplete's inline results with [Popover](/web/components/popover). It opens on focus when results are available and includes Popover's close button. Results render through a React portal, avoiding clipping by the input's container. The rounded panel uses the same corner radius and horizontal padding as Filter.Panel, with a 0.5rem gap below the input and space for the close button. The surface aligns with the input's left edge by default. Set `align="center"` or `align="right"` to change this; the surface stays inside the viewport. Use a render function to place filters, sorting, or actions around the provided `results`. These controls stay outside the listbox and retain their own keyboard behavior.
+Search.Panel combines Autocomplete's inline results with [Popover](/web/components/popover). It opens on focus when results are available. Results render through a React portal, avoiding clipping by the input's container. The panel uses the same corner radius as Filter.Panel, with a 0.5rem gap below the input. The surface aligns with the input's left edge by default. Set `align="center"` or `align="right"` to change this; the surface stays inside the viewport. Use a render function to place filters, sorting, or actions around the provided `results`. These controls stay outside the listbox and retain their own keyboard behavior.
 
 ```tsx
 <Search.Panel
@@ -69,23 +82,23 @@ Search.Panel combines Autocomplete's inline results with [Popover](/web/componen
 </Search.Panel>
 ```
 
-The results grow with their content into the available space above or below the input. The panel reserves room for custom controls, padding, and the close button, and scrolls the results when needed. It keeps its opening direction while open and updates the available height when the page scrolls or the viewport changes, including when a mobile keyboard opens. The results have a minimum height of 10rem, configurable with `minHeight`. This minimum is reduced when less space is available on the opening side. The panel scrolls when custom controls need more room. It closes if the opening side has less than 7rem available, keeping focus in the input. Use `minHeight={0}` for the natural height of a short list. Set `maxHeight={16}` to cap the results at 16rem. A smaller explicit `maxHeight` takes precedence over `minHeight`.
+The results grow with their content into the available space above or below the input. The panel reserves room for custom controls, padding, and an optional close button. It scrolls the results when needed. It keeps its opening direction while open and updates the available height when the page scrolls or the viewport changes, including when a mobile keyboard opens. The results have a minimum height of 10rem, configurable with `minHeight`. This minimum is reduced when less space is available on the opening side. The panel scrolls when custom controls need more room. It closes if the opening side has less than 7rem available, keeping focus in the input. Use `minHeight={0}` for the natural height of a short list. Set `maxHeight={16}` to cap the results at 16rem. A smaller explicit `maxHeight` takes precedence over `minHeight`.
 
-The panel defaults to a maximum width of 32rem, including the hero variant. Use `popoverProps.className` to customize the surface width.
+The panel follows the input width between 21.25rem (340px) and 35rem (560px). It shrinks further to leave 16px margins on narrow screens. Use `popoverProps.className` to customize the surface width. The close button is hidden by default. Set `popoverProps={{ hideCloseButton: false }}` to show it.
 
-Up and Down navigate results while the input has focus, and Enter selects a result. Pressing text or empty space in the panel keeps focus in the input. Tab moves between the input and custom controls without trapping focus. Escape closes the results and returns focus to the input. See the [sorting and filter example](/web/components/search/demos#panel-with-filtering-and-sorting).
+Up and Down navigate results while the input has focus, and Enter selects a result. Pressing text or empty space in the panel keeps focus in the input. Tab moves between the input and custom controls without trapping focus. Escape closes the results and returns focus to the input. See the [sorting and filter example](/web/components/search/#panel-with-filtering-and-sorting).
 
 Provide the required `panelDescription` in the user's language. Describe what the panel contains, including any filters, sorting, or other actions, and how to reach them. For example: "Search results include category filters and sorting. Use the arrow keys to navigate results and press Tab to reach the filters and sorting controls." The input exposes this description to screen readers even before results are available. It supplements the input's label and any existing help or status text. Autocomplete separately announces the number of available results through a live region as results change, including asynchronous updates.
 
-For asynchronous results, use `mode="async"` and load data in `onType`, just like Search.Autocomplete. An empty panel stays closed on focus and while waiting for results. Use `showIndicator()` for a loading indicator inside the input. Call `updateData()` when results arrive, or `showNoOptionsItem()` for an explicit no-results message. Use `showIndicatorItem()` if the loading state should appear inside the panel instead. See the [asynchronous examples](/web/components/search/demos#asynchronous-results).
+For asynchronous results, use `mode="async"` and load data in `onType`, just like Search.Autocomplete. An empty panel stays closed on focus and while waiting for results. Use `showIndicator()` for a loading indicator inside the input. Call `updateData()` when results arrive, or `showNoOptionsItem()` for an explicit no-results message. Use `showIndicatorItem()` if the loading state should appear inside the panel instead. See the [asynchronous examples](/web/components/search/#asynchronous-results).
 
 #### Variants
 
 All three components accept `variant="default"`, `variant="hero"` for a large input that fills its container, or `variant="compact"` for an input that expands on focus. Compact stays expanded while it has a query or the suggestions are open. Reduced motion preferences disable the width transition.
 
-All variants use the theme's normal corner radius.
+All variants use the theme's XL corner radius by default. This produces a pill shape on regular DNB inputs. Set `shape="rounded"` to use the theme's standard input corners.
 
-Set `--search-width` and `--search-compact-width` to customize the expanded and collapsed widths. Their defaults are `17.5rem` and `11rem`. Widths are limited to the available container. `stretch` fills the container in every state.
+Set `--search-width` and `--search-compact-width` to customize the expanded and collapsed widths. Their defaults are `17.5rem` and `11rem`. The collapsed width defaults to `11.5rem` when the default shape shows the shortcut hint. Widths are limited to the available container. `stretch` fills the container in every state.
 
 #### Keyboard shortcut
 
@@ -94,3 +107,57 @@ Set `shortcut` to enable Cmd+K on Mac and Ctrl+K elsewhere and display a platfor
 When the shortcut moves focus into Search, Escape closes open results first. Press Escape again to return focus to the original control without clearing the query. An empty compact input collapses after losing focus; a query keeps it expanded.
 
 <RelatedComponents />
+
+## Demos
+
+### Default
+
+Compare the three search components. `Search.Input` provides a search field without suggestions and supports Input's `onChange` and `onSubmit` events. `Search.Autocomplete` adds suggestions, while `Search.Panel` presents them in a flexible panel.
+
+Autocomplete and DrawerList dependencies are excluded when only `Search.Input` is used in a production bundle.
+
+<SearchDefault />
+
+### Compact with shortcut
+
+All three components expand on focus and display the shortcut inside the input. When several examples enable the shortcut, Cmd+K or Ctrl+K focuses the first visible one. The Portal header owns the shortcut on this page. Open the examples in fullscreen to try their shortcuts.
+
+With `labelSrOnly={false}`, a vertical label keeps the expanded width while only the input changes width. This keeps wrapping and the input's vertical position stable.
+
+<SearchCompact />
+
+### Rounded input
+
+Set `shape="rounded"` to use the theme's standard input corners.
+
+<SearchRounded />
+
+### Hero
+
+Use the hero variant for a prominent search field, such as a home page search. It supports the same suggestions, panel, and keyboard shortcut behavior.
+
+<SearchHero />
+
+### Panel with filtering and sorting
+
+Use a panel when results need additional controls. This example filters by category with [Chip.Group](/web/components/chip/) and sorts by relevance or alphabetically. Set `rowGap="x-small"` on Chip.Group for 8px between wrapped rows. The controls belong to the application, so the component also works with other filters or actions.
+
+The required `panelDescription` tells screen reader users what they can find in the panel and how to reach its controls. Describe the controls your application provides and supply the text in the user's language. Result counts are announced separately.
+
+The render function receives `results`, the inline Autocomplete list, and `close`. Keep controls outside `results` so they retain their own keyboard behavior. Up and Down navigate results while the input has focus, Enter selects, and Tab reaches the controls. Category chips keep focus when selected; return to the input to type a query. Escape closes the surface and returns focus to the input.
+
+<SearchPanel />
+
+### Asynchronous results
+
+Both Search.Autocomplete and Search.Panel support `mode="async"`. These examples simulate a delayed response with Autocomplete's managed `debounce` method. Focusing an empty input keeps the results closed. The input shows a loading indicator while waiting, then opens the results or an explicit no-results message. Clearing the query closes the results and cancels the pending response.
+
+The `onType` callback receives the same result and loading methods as Autocomplete. For remote results, see [loading data asynchronously](/web/components/autocomplete/properties#dynamically-change-data). Ignore outdated responses when a newer query is typed or the input is cleared.
+
+<SearchAsync />
+
+<VisibleWhenVisualTest>
+  <div data-testid="search-panel-fixed">
+    <SearchFixedPanel />
+  </div>
+</VisibleWhenVisualTest>

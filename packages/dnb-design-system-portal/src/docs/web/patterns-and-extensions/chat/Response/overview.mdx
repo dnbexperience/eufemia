@@ -4,7 +4,14 @@ redirect_from:
   - /web/patterns-and-extensions/ai/Response/info
   - /web/extensions/ai/Response/info
   - /uilib/extensions/ai/Response/info
+  - /web/patterns-and-extensions/chat/Response/demos
+  - /uilib/patterns-and-extensions/chat/Response/demos
+  - /web/patterns-and-extensions/ai/Response/demos
+  - /web/extensions/ai/Response/demos
+  - /uilib/extensions/ai/Response/demos
 ---
+
+import * as Examples from '../Examples'
 
 ## Overview
 
@@ -48,7 +55,7 @@ If the generated text uses another locale, set `currencyFormatting={{ locale: 'e
 
 While streaming, an amount at the end of unfinished text remains unformatted until following content confirms its boundary. Whitespace alone is not enough because it could be a grouping separator. Set `parseIncompleteMarkdown={false}` when streaming finishes, stops or fails so a final amount can be formatted. Keep this setting specific to each message.
 
-When the application already knows the amount and currency, render [NumberFormat.Currency](/web/components/number-format/) directly from those values. Prefer this for financial content rather than extracting values from generated prose. See the [structured amount demo](/web/patterns-and-extensions/chat/Response/demos/#structured-amount).
+When the application already knows the amount and currency, render [NumberFormat.Currency](/web/components/number-format/) directly from those values. Prefer this for financial content rather than extracting values from generated prose. See the [structured amount demo](/web/patterns-and-extensions/chat/Response/#structured-amount).
 
 Not supported: syntax highlighting, math, diagrams, indented code blocks, HTML and HTML entities. You can add syntax highlighting by overriding the `code` element with `components`. Code blocks get a `language-*` class.
 
@@ -59,3 +66,65 @@ Markdown tables use `Table.ScrollView`. If a table is wider than its available s
 | Key             | nb-NO                                | en-GB                                     | sv-SE                                   | da-DK                               |
 | --------------- | ------------------------------------ | ----------------------------------------- | --------------------------------------- | ----------------------------------- |
 | `tableOverflow` | Rull vannrett for å se hele tabellen | Scroll horizontally to see the full table | Rulla i sidled för att se hela tabellen | Rul vandret for at se hele tabellen |
+
+## Demos
+
+### Response
+
+<Examples.ChatResponseDefault />
+
+### Wide tables
+
+Tables retain horizontal scrolling and keyboard access. A translated hint appears below the table only when some columns are outside the visible area. Resize the example to see the hint appear or disappear.
+
+<Examples.ChatResponseOverflowTable />
+
+### Streaming response
+
+Unfinished markdown is closed while the text streams in. Finished blocks are not rendered again.
+
+<Examples.ChatResponseStreaming />
+
+### Formatted currency amounts
+
+Explicit currencies in text, emphasis and table cells use `NumberFormat.Currency`. Bare numbers and ambiguous symbols remain text.
+
+Prefix amounts followed by a word also remain text. This includes scaled amounts in any language and ordinary prose such as `NOK 150 betales nå.` Suffix amounts such as `150 kr betales nå.` can still be formatted.
+
+<Examples.ChatResponseCurrencies />
+
+### Source locale
+
+Set the source locale when the response uses different separators from the display locale. This example reads English amounts and displays them in Norwegian.
+
+<Examples.ChatResponseCurrencyLocale />
+
+### Structured amount
+
+When the application knows the amount and currency, render `NumberFormat.Currency` directly. This example uses a numeric value from structured data alongside generated prose, without extracting or interpreting the amount from the text.
+
+<Examples.ChatResponseStructuredAmount />
+
+### Streaming currency amounts
+
+An amount stays as text until following content confirms its boundary or streaming completes.
+
+<Examples.ChatResponseCurrencyStreaming />
+
+### Images require a trusted origin
+
+Images render as alternative text by default, without an image request. Applications can allow trusted image origins explicitly.
+
+<Examples.ChatResponseImagePolicy />
+
+### Allowed URLs
+
+Links and images that are not allowed are rendered as text.
+
+<Examples.ChatResponseAllowedUrls />
+
+### Custom elements
+
+Use `components` to override how a markdown element is rendered.
+
+<Examples.ChatResponseComponents />

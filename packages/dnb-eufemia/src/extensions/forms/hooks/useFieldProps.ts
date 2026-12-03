@@ -2030,7 +2030,7 @@ export default function useFieldProps<Value, EmptyValue, Props>(
   setFieldConnectionDataContext?.(identifier, connections)
 
   // - Handle htmlAttributes
-  const htmlAttributes = useMemo(() => {
+  const htmlAttributesFromProps = useMemo(() => {
     return Object.keys(props).reduce<AriaAttributes>(
       (acc, cur) => {
         if (cur.startsWith('aria-') || cur.startsWith('data-')) {
@@ -2041,6 +2041,9 @@ export default function useFieldProps<Value, EmptyValue, Props>(
       { ...props.htmlAttributes }
     )
   }, [props])
+
+  // Copy, so the state-based attributes below do not stay in the memoized object
+  const htmlAttributes: AriaAttributes = { ...htmlAttributesFromProps }
 
   if (bufferedError) {
     htmlAttributes['aria-invalid'] = 'true'

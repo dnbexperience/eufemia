@@ -13,7 +13,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
         width: 1280,
         height: 1024,
       },
-      url: '/web/components/step-indicator/demos/',
+      url: '/web/components/step-indicator/',
     })
 
     it('have to match statuses', async () => {
@@ -113,7 +113,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/step-indicator/demos/',
+      url: '/web/components/step-indicator/',
       pageViewport: {
         width: 500,
         height: 600,

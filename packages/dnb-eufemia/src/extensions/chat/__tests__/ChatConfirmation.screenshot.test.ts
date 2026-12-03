@@ -6,7 +6,7 @@ import {
 
 describe('Chat confirmation', () => {
   setupPageScreenshot({
-    url: '/web/patterns-and-extensions/chat/Confirmation/demos/',
+    url: '/web/patterns-and-extensions/chat/Confirmation/',
   })
 
   it('shows the focus ring on the card after a keyboard decision', async () => {

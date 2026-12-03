@@ -2,9 +2,24 @@
 showTabs: true
 redirect_from:
   - /uilib/components/step-indicator/info
+  - /web/components/step-indicator/demos
+  - /uilib/components/step-indicator/demos
 legacyFragments:
   stepindicator: /web/components/step-indicator/#step-indicator
+legacyDemosFragments:
+  stepindicator: /web/components/step-indicator/#step-indicator
 ---
+
+import {
+  StepIndicatorStatic,
+  StepIndicatorStrict,
+  StepIndicatorLoose,
+  StepIndicatorCustomized,
+  StepIndicatorTextOnly,
+  StepIndicatorRouter,
+  StepIndicatorStatuses,
+  StepIndicatorSkeleton,
+} from 'Docs/web/components/step-indicator/Examples'
 
 ## Overview
 
@@ -63,8 +78,48 @@ const steps = [
 
 More details about modifying steps in the [properties panel](/web/components/step-indicator/properties#step-item-properties).
 
-### Accessibility
-
-When `openOnFind` is enabled, find-in-page support is powered by [HeightAnimation](/web/components/height-animation/#accessibility); see its accessibility notes for behavior details and browser support.
-
 <RelatedComponents />
+
+## Demos
+
+### StepIndicator in loose mode
+
+Every step can be clicked.
+
+<StepIndicatorLoose />
+
+### StepIndicator in strict mode
+
+Every visited step can be clicked, including the current step.
+
+<StepIndicatorStrict />
+
+### StepIndicator in static mode
+
+None of the steps are clickable.
+
+<StepIndicatorStatic />
+
+### StepIndicator with a router
+
+<StepIndicatorRouter />
+
+### StepIndicator customized
+
+Completely customized step indicator.
+
+<StepIndicatorCustomized />
+
+### StepIndicator with text only
+
+This example also demonstrates the `expandedInitially` property.
+
+<StepIndicatorTextOnly />
+
+### With skeleton
+
+<StepIndicatorSkeleton />
+
+<VisibleWhenVisualTest>
+  <StepIndicatorStatuses />
+</VisibleWhenVisualTest>

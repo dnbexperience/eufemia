@@ -243,7 +243,9 @@ function useRouteFocus() {
       window.dispatchEvent(new Event('portal:ready'))
     }
     if (hash && !samePageClick) {
-      // Destination fonts can change the layout above the hash target.
+      // Destination fonts can change the layout above the hash target. The
+      // table of contents can also mount after this effect and narrow the
+      // content, so this waits even when the fonts have loaded.
       void document.fonts.ready.then(focusRoute)
     } else {
       focusRoute()

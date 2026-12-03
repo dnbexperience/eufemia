@@ -11,7 +11,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       setupPageScreenshot({
         themeName,
         colorScheme,
-        url: '/web/patterns-and-extensions/chat/Message/demos/',
+        url: '/web/patterns-and-extensions/chat/Message/',
       })
       it('matches bubble colors, sender grouping and avatars', async () => {
         await makeScreenshot({

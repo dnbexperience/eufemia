@@ -6,7 +6,7 @@ import {
 
 describe('MultiSelection', () => {
   setupPageScreenshot({
-    url: '/web/forms/base-fields/MultiSelection/demos/',
+    url: '/web/forms/base-fields/MultiSelection/',
   })
 
   it('should match trigger button', async () => {

@@ -206,7 +206,7 @@ export type PopoverProps = PopoverOverlayProps & {
    */
   closeButtonProps?: Partial<ButtonProps>
   /**
-   * Remove the default padding inside the popover by setting `--inner-space: 0` on the surface.
+   * Remove the default padding inside the popover. Make room for the close button in your content, or hide it with `hideCloseButton`.
    */
   noInnerSpace?: boolean
   /**

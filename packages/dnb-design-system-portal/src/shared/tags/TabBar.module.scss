@@ -5,3 +5,19 @@
     }
   }
 }
+
+// The title keeps its normal flow, so its margins and the content spacing stay the same as on pages without tabs
+.titleRowStyle {
+  position: relative;
+
+  > :global(.dnb-heading) {
+    padding-right: 3rem;
+  }
+
+  > :global(.dnb-print-hidden) {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+  }
+}

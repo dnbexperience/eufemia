@@ -12,7 +12,7 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
     }
     setupPageScreenshot({
       themeName,
-      url: '/web/components/textarea/demos/',
+      url: '/web/components/textarea/',
     })
 
     it('have to match the "default" textarea style', async () => {

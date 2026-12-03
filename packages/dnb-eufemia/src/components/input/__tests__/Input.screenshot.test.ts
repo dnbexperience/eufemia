@@ -16,7 +16,7 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
     })
     setupPageScreenshot({
       themeName,
-      url: '/web/components/input/demos/',
+      url: '/web/components/input/',
     })
 
     it('have to match input with placeholder', async () => {

@@ -1,7 +1,7 @@
 import { it, describe } from 'vitest'
 import { makeScreenshot } from '../../../../../core/vitest-screenshots/setupVitestScreenshots'
 
-const url = '/web/forms/Form/Card/demos/'
+const url = '/web/forms/Form/Card/'
 
 describe('Form.Card', () => {
   it('have to match when used in wizard', async () => {

@@ -7,7 +7,7 @@ import {
 describe.each(['ui'])(`Filter for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/filter/demos/',
+    url: '/web/components/filter/',
   })
 
   it('have to match date and selection filter', async () => {

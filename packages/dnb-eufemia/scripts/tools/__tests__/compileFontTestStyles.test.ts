@@ -21,7 +21,7 @@ it('compiles each font style entry once and preserves the font loading policy', 
   expect(second).toBe(first)
   expect(sass.compile).toHaveBeenCalledTimes(1)
 
-  compileFontTestStyles('style/themes/sbanken/fonts.scss')
+  compileFontTestStyles('style/themes/sbanken/sbanken-theme-basis.scss')
 
   expect(sass.compile).toHaveBeenCalledTimes(2)
 })

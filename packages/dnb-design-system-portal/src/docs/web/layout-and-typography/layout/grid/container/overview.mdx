@@ -3,9 +3,14 @@ showTabs: true
 redirect_from:
   - /uilib/layout/grid/container/info
   - /web/layout/grid/container/info
+  - /web/layout-and-typography/layout/grid/container/demos
+  - /uilib/layout-and-typography/layout/grid/container/demos
+  - /uilib/layout/grid/container/demos
+  - /web/layout/grid/container/demos
 ---
 
 import * as Examples from '../item/Examples'
+import * as ContainerExamples from './Examples'
 
 ## Overview
 
@@ -47,3 +52,15 @@ render(<Grid.Container />)
 ### Gap
 
 By default is no gap given.
+
+## Demos
+
+### Responsive grid usage
+
+<ContainerExamples.ResponsiveUsage />
+
+### Custom columns
+
+When `medium` CSS Grid is disabled by using `false`.
+
+<ContainerExamples.CustomColumns />

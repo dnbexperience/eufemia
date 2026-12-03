@@ -1,4 +1,4 @@
-import { act } from 'react'
+import { act, createRef } from 'react'
 import type { ReactNode, RefObject } from 'react'
 import { fireEvent, render, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -7,6 +7,7 @@ import { Dialog } from '../../'
 import Button from '../../button/Button'
 import Dropdown from '../../dropdown/Dropdown'
 import Popover from '../Popover'
+import type { PopoverProps } from '../Popover'
 import * as PopoverContainerModule from '../PopoverContainer'
 import Provider from '../../../shared/Provider'
 import defaultLocales from '../../../shared/locales'
@@ -382,6 +383,95 @@ describe('Popover', () => {
         document.querySelector('.dnb-popover__title strong')
       ).toHaveClass('dnb-h--basis', 'dnb-t__family--basis')
     )
+  })
+
+  it('lets text and inline elements flow together in the body', async () => {
+    renderWithTrigger({
+      open: true,
+      content: (
+        <>
+          Text with <strong>bold</strong> and a <a href="#link">link</a>.
+        </>
+      ),
+    })
+
+    const body = await waitFor(() =>
+      document.querySelector('.dnb-popover__body')
+    )
+
+    expect(body).toHaveAttribute('data-inline-content')
+  })
+
+  it('lets text and inline elements rendered by a component flow together in the body', async () => {
+    const InlineText = () => (
+      <>
+        Text with <strong>bold</strong> and a <a href="#link">link</a>.
+      </>
+    )
+    renderWithTrigger({ open: true, content: <InlineText /> })
+
+    const body = await waitFor(() =>
+      document.querySelector('.dnb-popover__body')
+    )
+
+    expect(body).toHaveAttribute('data-inline-content')
+  })
+
+  it('updates the body layout when the content changes while open', async () => {
+    const popover = (content: ReactNode) => (
+      <Popover
+        open
+        trigger={({ ref, ...rest }) => (
+          <button type="button" ref={ref} {...rest}>
+            Toggle popover
+          </button>
+        )}
+      >
+        {content}
+      </Popover>
+    )
+    const { rerender } = render(popover(<p>Paragraph</p>))
+
+    const body = await waitFor(() =>
+      document.querySelector('.dnb-popover__body')
+    )
+    expect(body).not.toHaveAttribute('data-inline-content')
+
+    rerender(
+      popover(
+        <>
+          Text with <strong>bold</strong>.
+        </>
+      )
+    )
+    await waitFor(() =>
+      expect(body).toHaveAttribute('data-inline-content')
+    )
+
+    rerender(popover(<p>Paragraph</p>))
+    await waitFor(() =>
+      expect(body).not.toHaveAttribute('data-inline-content')
+    )
+  })
+
+  it('keeps element-only content as separate items in the body', async () => {
+    renderWithTrigger({
+      open: true,
+      content: (
+        <>
+          <p>First</p> <p>Second</p>
+        </>
+      ),
+    })
+
+    const body = await waitFor(() =>
+      document.querySelector('.dnb-popover__body')
+    )
+
+    expect(body).not.toHaveAttribute('data-inline-content')
+    expect(
+      Array.from(body.children).map((child) => child.tagName)
+    ).toEqual(['P', 'P'])
   })
 
   it('does not mark direct Button triggers as selected automatically', async () => {
@@ -797,6 +887,107 @@ describe('Popover', () => {
 
     expect(closeButton).toBeInTheDocument()
     expect(closeButton?.previousElementSibling).toBe(contentWrapper)
+  })
+
+  it('reserves space for the close button beside the body when there is no title', async () => {
+    renderWithTrigger({ open: true })
+
+    const body = await waitFor(() =>
+      document.querySelector('.dnb-popover__body')
+    )
+
+    expect(body).toHaveClass('dnb-popover__body--beside-close-button')
+  })
+
+  it('does not reserve close button space on the body when a title, no close button or no inner space is used', async () => {
+    for (const props of [
+      { title: 'Title' },
+      { hideCloseButton: true },
+      { noInnerSpace: true },
+    ]) {
+      const { unmount } = renderWithTrigger({ open: true, ...props })
+
+      const body = await waitFor(() =>
+        document.querySelector('.dnb-popover__body')
+      )
+
+      expect(body).not.toHaveClass(
+        'dnb-popover__body--beside-close-button'
+      )
+
+      unmount()
+    }
+  })
+
+  it('reserves the measured width of the close button, also when it has text', async () => {
+    const originalResizeObserver = global.ResizeObserver
+    global.ResizeObserver = class ResizeObserver {
+      constructor(private callback: ResizeObserverCallback) {}
+      observe(target: Element) {
+        if (target.classList.contains('dnb-popover__close')) {
+          this.callback([], this)
+        }
+      }
+      unobserve() {
+        return null
+      }
+      disconnect() {
+        return null
+      }
+    }
+    const offsetWidth = vi
+      .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        return this.classList.contains('dnb-popover__close') ? 84 : 0
+      })
+
+    try {
+      const popover = (props: PopoverProps) => (
+        <Popover
+          open
+          closeButtonProps={{ text: 'Lukk' }}
+          trigger={({ ref, ...rest }) => (
+            <button type="button" ref={ref} {...rest}>
+              Toggle popover
+            </button>
+          )}
+          {...props}
+        >
+          {contentText}
+        </Popover>
+      )
+      const { rerender } = render(popover({}))
+
+      const content = await waitFor(() =>
+        document.querySelector<HTMLElement>('.dnb-popover__content')
+      )
+
+      await waitFor(() =>
+        expect(
+          content.style.getPropertyValue('--popover-close-button-width')
+        ).toBe('84px')
+      )
+
+      rerender(popover({ hideCloseButton: true }))
+
+      expect(
+        content.style.getPropertyValue('--popover-close-button-width')
+      ).toBe('')
+    } finally {
+      offsetWidth.mockRestore()
+      global.ResizeObserver = originalResizeObserver
+    }
+  })
+
+  it('forwards closeButtonProps.ref to the close button', async () => {
+    const ref = createRef<HTMLElement>()
+    renderWithTrigger({ open: true, closeButtonProps: { ref } })
+
+    await waitFor(() =>
+      expect(ref.current).toBe(
+        document.querySelector('.dnb-popover__close')
+      )
+    )
   })
 
   it('closes when the focus-trap button receives focus and returns focus to the trigger', async () => {

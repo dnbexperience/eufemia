@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/feature-fields/Email/info
   - /web/extensions/forms/feature-fields/Email/info
+  - /web/forms/feature-fields/Email/demos
+  - /uilib/forms/feature-fields/Email/demos
+  - /uilib/extensions/forms/feature-fields/Email/demos
+  - /web/extensions/forms/feature-fields/Email/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -32,3 +38,45 @@ render(<Field.Email />)
 - `autocomplete` is set to `email`.
 - `inputmode` is set to `email`.
 - `maxLength` defaults to `254`, based on the RFC 5321 email address length limit. Can be overridden.
+
+## Demos
+
+### Empty
+
+<Examples.Empty />
+
+### Placeholder
+
+<Examples.Placeholder />
+
+### Label
+
+<Examples.Label />
+
+### Label and value
+
+<Examples.LabelAndValue />
+
+### With help
+
+<Examples.WithHelp />
+
+### Disabled
+
+<Examples.Disabled />
+
+### Invalid syntax
+
+<Examples.InvalidSyntax />
+
+### Error message
+
+<Examples.WithError />
+
+### Validation - Required
+
+<Examples.ValidationRequired />
+
+### Asynchronous on blur validator
+
+<Examples.WithAsyncOnBlurValidator />

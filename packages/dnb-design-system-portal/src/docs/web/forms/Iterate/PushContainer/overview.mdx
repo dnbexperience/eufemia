@@ -4,7 +4,13 @@ hideInMenu: true
 redirect_from:
   - /uilib/extensions/forms/Iterate/PushContainer/info
   - /web/extensions/forms/Iterate/PushContainer/info
+  - /web/forms/Iterate/PushContainer/demos
+  - /uilib/forms/Iterate/PushContainer/demos
+  - /uilib/extensions/forms/Iterate/PushContainer/demos
+  - /web/extensions/forms/Iterate/PushContainer/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -128,3 +134,31 @@ render(
 Under the hood, it uses the [Form.Isolation](/web/forms/Form/Isolation/) component to isolate the data from the rest of the form. It also uses the [Iterate.EditContainer](/web/forms/Iterate/EditContainer/) inside the [Iterate.Array](/web/forms/Iterate/Array/) component to render the fields.
 
 All fields inside the container will be stored in the data context at this path: `/pushContainerItems/0`.
+
+## Demos
+
+### Prevent uncommitted changes
+
+This example uses the `preventUncommittedChanges` property to display an error message if the user has made changes and attempts to navigate to the next Wizard step.
+
+Try entering something in the input field, then navigate to the next step. An error message will appear to indicate that changes must be committed first.
+
+<Examples.PreventUncommittedChanges />
+
+### Initially open
+
+<Examples.InitiallyOpen />
+
+### With existing data
+
+<Examples.ViewAndEditContainer />
+
+### Isolated data
+
+This demo shows how to use the `isolatedData` property to provide data to the PushContainer.
+
+<Examples.IsolatedData />
+
+<VisibleWhenVisualTest>
+  <Examples.Variants />
+</VisibleWhenVisualTest>
