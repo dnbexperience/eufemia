@@ -787,12 +787,17 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
                 if (propsRef.current.inline) {
                   const listRect = ulElement.getBoundingClientRect()
                   const itemRect = liElement.getBoundingClientRect()
-                  const top = itemRect.top - listRect.top - 8
+                  const { scrollMarginTop, scrollMarginBottom } =
+                    getComputedStyle(liElement)
+                  const top =
+                    itemRect.top -
+                    listRect.top -
+                    parseFloat(scrollMarginTop)
                   const bottom =
                     itemRect.bottom -
                     listRect.top -
                     ulElement.clientHeight +
-                    8
+                    parseFloat(scrollMarginBottom)
                   const offset = top < 0 ? top : bottom > 0 ? bottom : 0
 
                   // Reveal only the hidden edge, without scrolling the page.

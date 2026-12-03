@@ -4,6 +4,7 @@ showTabs: true
 
 import {
   SearchDefault,
+  SearchRounded,
   SearchHero,
   SearchCompact,
   SearchPanel,
@@ -29,6 +30,12 @@ With `labelSrOnly={false}`, a vertical label keeps the expanded width while only
 
 <SearchCompact />
 
+### Rounded input
+
+Set `shape="rounded"` to use the theme's standard input corners.
+
+<SearchRounded />
+
 ### Hero
 
 Use the hero variant for a prominent search field, such as a home page search. It supports the same suggestions, panel, and keyboard shortcut behavior.
@@ -37,7 +44,7 @@ Use the hero variant for a prominent search field, such as a home page search. I
 
 ### Panel with filtering and sorting
 
-Use a panel when results need additional controls. This example filters by category with [Chip.Group](/web/components/chip/) and sorts by relevance or alphabetically. The controls belong to the application, so the component also works with other filters or actions.
+Use a panel when results need additional controls. This example filters by category with [Chip.Group](/web/components/chip/) and sorts by relevance or alphabetically. Set `rowGap="x-small"` on Chip.Group for 8px between wrapped rows. The controls belong to the application, so the component also works with other filters or actions.
 
 The required `panelDescription` tells screen reader users what they can find in the panel and how to reach its controls. Describe the controls your application provides and supply the text in the user's language. Result counts are announced separately.
 

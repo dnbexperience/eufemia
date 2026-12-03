@@ -52,7 +52,7 @@ For a fixed or sticky header, set `fixedPosition` on Search.Autocomplete or `pop
 
 #### Panel behavior
 
-Search.Panel combines Autocomplete's inline results with [Popover](/web/components/popover). It opens on focus when results are available and includes Popover's close button. Results render through a React portal, avoiding clipping by the input's container. The rounded panel uses the same corner radius and horizontal padding as Filter.Panel, with a 0.5rem gap below the input and space for the close button. The surface aligns with the input's left edge by default. Set `align="center"` or `align="right"` to change this; the surface stays inside the viewport. Use a render function to place filters, sorting, or actions around the provided `results`. These controls stay outside the listbox and retain their own keyboard behavior.
+Search.Panel combines Autocomplete's inline results with [Popover](/web/components/popover). It opens on focus when results are available. Results render through a React portal, avoiding clipping by the input's container. The panel uses the same corner radius as Filter.Panel, with a 0.5rem gap below the input. The surface aligns with the input's left edge by default. Set `align="center"` or `align="right"` to change this; the surface stays inside the viewport. Use a render function to place filters, sorting, or actions around the provided `results`. These controls stay outside the listbox and retain their own keyboard behavior.
 
 ```tsx
 <Search.Panel
@@ -69,9 +69,9 @@ Search.Panel combines Autocomplete's inline results with [Popover](/web/componen
 </Search.Panel>
 ```
 
-The results grow with their content into the available space above or below the input. The panel reserves room for custom controls, padding, and the close button, and scrolls the results when needed. It keeps its opening direction while open and updates the available height when the page scrolls or the viewport changes, including when a mobile keyboard opens. The results have a minimum height of 10rem, configurable with `minHeight`. This minimum is reduced when less space is available on the opening side. The panel scrolls when custom controls need more room. It closes if the opening side has less than 7rem available, keeping focus in the input. Use `minHeight={0}` for the natural height of a short list. Set `maxHeight={16}` to cap the results at 16rem. A smaller explicit `maxHeight` takes precedence over `minHeight`.
+The results grow with their content into the available space above or below the input. The panel reserves room for custom controls, padding, and an optional close button. It scrolls the results when needed. It keeps its opening direction while open and updates the available height when the page scrolls or the viewport changes, including when a mobile keyboard opens. The results have a minimum height of 10rem, configurable with `minHeight`. This minimum is reduced when less space is available on the opening side. The panel scrolls when custom controls need more room. It closes if the opening side has less than 7rem available, keeping focus in the input. Use `minHeight={0}` for the natural height of a short list. Set `maxHeight={16}` to cap the results at 16rem. A smaller explicit `maxHeight` takes precedence over `minHeight`.
 
-The panel defaults to a maximum width of 32rem, including the hero variant. Use `popoverProps.className` to customize the surface width.
+The panel follows the input width between 21.25rem (340px) and 35rem (560px). It shrinks further to leave 16px margins on narrow screens. Use `popoverProps.className` to customize the surface width. The close button is hidden by default. Set `popoverProps={{ hideCloseButton: false }}` to show it.
 
 Up and Down navigate results while the input has focus, and Enter selects a result. Pressing text or empty space in the panel keeps focus in the input. Tab moves between the input and custom controls without trapping focus. Escape closes the results and returns focus to the input. See the [sorting and filter example](/web/components/search/demos#panel-with-filtering-and-sorting).
 
@@ -83,9 +83,9 @@ For asynchronous results, use `mode="async"` and load data in `onType`, just lik
 
 All three components accept `variant="default"`, `variant="hero"` for a large input that fills its container, or `variant="compact"` for an input that expands on focus. Compact stays expanded while it has a query or the suggestions are open. Reduced motion preferences disable the width transition.
 
-All variants use the theme's normal corner radius.
+All variants use the theme's XL corner radius by default. This produces a pill shape on regular DNB inputs. Set `shape="rounded"` to use the theme's standard input corners.
 
-Set `--search-width` and `--search-compact-width` to customize the expanded and collapsed widths. Their defaults are `17.5rem` and `11rem`. Widths are limited to the available container. `stretch` fills the container in every state.
+Set `--search-width` and `--search-compact-width` to customize the expanded and collapsed widths. Their defaults are `17.5rem` and `11rem`. The collapsed width defaults to `11.5rem` when the default shape shows the shortcut hint. Widths are limited to the available container. `stretch` fills the container in every state.
 
 #### Keyboard shortcut
 

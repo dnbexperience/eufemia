@@ -93,8 +93,12 @@ test('keeps header and hero results aligned across screen sizes', async ({
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   for (const [id, url, widths] of [
-    ['portal-search', '/web/components/overview/', [375, 640, 641, 1440]],
-    ['portal-home-search', '/', [375, 639, 641, 1440]],
+    [
+      'portal-search',
+      '/web/components/overview/',
+      [320, 375, 640, 641, 1440],
+    ],
+    ['portal-home-search', '/', [375, 639, 641, 1100, 1440]],
   ] as const) {
     await page.goto(url)
     await waitForApp(page)
@@ -113,8 +117,17 @@ test('keeps header and hero results aligned across screen sizes', async ({
         await expect(results.getByRole('option')).toHaveCount(3)
 
         await expect
-          .poll(async () => (await panel.boundingBox()).width)
-          .toBeCloseTo(Math.min(512, width - 32), 0)
+          .poll(async () => {
+            const panelBox = await panel.boundingBox()
+            const inputBox = await search.boundingBox()
+            const expectedWidth = Math.min(
+              Math.max(inputBox.width, 340),
+              560,
+              width - 32
+            )
+            return panelBox.width - expectedWidth
+          })
+          .toBeCloseTo(0, 0)
         const box = await panel.boundingBox()
         const inputBox = await search.boundingBox()
         expect(box.x).toBeGreaterThanOrEqual(15)
@@ -123,10 +136,12 @@ test('keeps header and hero results aligned across screen sizes', async ({
           id === 'portal-search'
             ? inputBox.x + inputBox.width - box.width
             : inputBox.x
-        expect(box.x).toBeCloseTo(
-          Math.max(16, Math.min(alignedX, width - box.width - 16)),
-          0
-        )
+        expect(
+          Math.abs(
+            box.x -
+              Math.max(16, Math.min(alignedX, width - box.width - 16))
+          )
+        ).toBeLessThan(1)
         for (const delta of [64, -64]) {
           await page.evaluate((delta) => window.scrollBy(0, delta), delta)
           await expect
@@ -145,7 +160,7 @@ test('keeps header and hero results aligned across screen sizes', async ({
     }
   }
 
-  await test.step('shows a complete result below the hero input in a short mobile viewport', async () => {
+  await test.step('shows a complete hero result in a short mobile viewport', async () => {
     await page.route(
       /(?:algolia(net)?\.(net|com)\/|\/_search\?)/,
       (route) =>
@@ -191,6 +206,18 @@ test('keeps header and hero results aligned across screen sizes', async ({
       await input.fill('')
     }
   })
+})
+
+test('keeps the platform chips clickable near the panel corners on mobile', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 800 })
+  await page.locator('#portal-search').fill('date')
+  await expect(page.getByRole('option')).toHaveCount(3)
+
+  const web = page.getByRole('radio', { name: 'Web', exact: true })
+  await web.click({ position: { x: 4, y: 4 }, timeout: 5000 })
+  await expect(web).toBeFocused()
 })
 
 test('opens the third section with the keyboard and focuses its anchor', async ({
@@ -275,10 +302,6 @@ test('clears sections and tabs out of results without scrolling the page', async
   await expect(web).toBeFocused()
   expect(await page.evaluate(() => window.scrollY)).toBe(scrollY)
   await web.press('Tab')
-  const close = page.locator('.dnb-search__panel .dnb-popover__close')
-  await expect(close).toBeFocused()
-  expect(await page.evaluate(() => window.scrollY)).toBe(scrollY)
-  await close.press('Tab')
   await expect(page.locator('#portal-tools')).toBeFocused()
   await expect(page.getByRole('option')).toHaveCount(0)
   expect(await page.evaluate(() => window.scrollY)).toBe(scrollY)
@@ -361,11 +384,6 @@ test('switches platforms with the keyboard and keeps chips available with no res
   await expect(web).toBeFocused()
   await expect(web).toBeChecked()
   await expect(page.getByRole('option')).toHaveText('web button')
-  await web.press('Tab')
-  const close = page.locator('.dnb-search__panel .dnb-popover__close')
-  await expect(close).toBeFocused()
-  await close.press('Shift+Tab')
-  await expect(web).toBeFocused()
   await web.press('Shift+Tab')
   await expect(clear).toBeFocused()
   await clear.press('Shift+Tab')

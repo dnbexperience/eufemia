@@ -8,6 +8,7 @@ import type {
 import type { CheckboxProps } from '../checkbox/Checkbox'
 import type { RadioGroupProps } from '../radio/group-types'
 import type { IconIcon } from '../icon/Icon'
+import type { FlexGap } from '../flex/types'
 
 export type ChipVariant = 'default' | 'addable' | 'radio' | 'checkbox'
 export type ChipSize = 'default' | 'small' | 'medium' | 'large'
@@ -42,6 +43,8 @@ export type ChipGroupProps = Omit<
     size?: ChipSize
     /** Shared appearance. Each Chip can override it. Defaults to `default`. */
     variant?: ChipVariant
+    /** Spacing between rows of chips. Use `false` for no row spacing. Defaults to `small` in a row layout and `x-small` in a column layout. */
+    rowGap?: FlexGap
     readOnly?: boolean
     onChange?: (event: ChipGroupChangeEvent) => void
   }

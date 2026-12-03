@@ -2,7 +2,7 @@
 
 .dnb-search {
   --search-width: 17.5rem;
-  --search-compact-width: 11rem;
+  --search-shortcut-inset: 0.5rem;
 
   width: var(--search-width);
   max-width: 100%;
@@ -35,7 +35,7 @@
     .dnb-input[data-has-content='false']:has(.dnb-search__shortcut) {
       .dnb-input__input,
       .dnb-input__placeholder {
-        padding-right: 3.5rem;
+        padding-right: calc(var(--search-shortcut-inset) + 3rem);
       }
     }
   }
@@ -53,7 +53,7 @@
   &__shortcut {
     position: absolute;
     top: 50%;
-    right: 0.5rem;
+    right: var(--search-shortcut-inset);
     transform: translateY(-50%);
 
     display: inline-flex;
@@ -77,18 +77,35 @@
     }
   }
 
+  &--pill {
+    --autocomplete-border-radius: var(--token-radius-xl);
+    --search-shortcut-inset: 1.5rem;
+
+    &.dnb-input,
+    .dnb-input.dnb-autocomplete__input {
+      --input-border-radius--default: var(--token-radius-xl);
+    }
+
+    .dnb-search__shortcut {
+      height: auto;
+      padding: 0.125rem 0.25rem;
+      border-color: var(--token-color-stroke-neutral-bold);
+      line-height: var(--line-height-x-small);
+    }
+  }
+
   &--hero {
     --autocomplete-height--medium: 3.5rem;
     --input-height--medium: 3.5rem;
+
+    &:not(.dnb-search--pill) {
+      --search-shortcut-inset: 1rem;
+    }
 
     width: 100%;
 
     .dnb-input {
       --input-height--medium: 3.5rem;
-    }
-
-    .dnb-search__shortcut {
-      right: 1rem;
     }
 
     &.dnb-input--medium .dnb-input--clear.dnb-input__submit-element,
@@ -112,10 +129,18 @@
   }
 
   &--compact {
+    --search-compact-width-default: 11rem;
+    --search-compact-width: var(--search-compact-width-default);
     --search-current-width: var(--search-compact-width);
 
     width: var(--search-current-width);
     transition: width 250ms var(--easing-default);
+
+    @include utilities.allAbove(small) {
+      &.dnb-search--pill.dnb-search--shortcut {
+        --search-compact-width-default: 11.5rem;
+      }
+    }
 
     &:focus-within,
     &:has(input[aria-expanded='true']),
@@ -184,6 +209,7 @@
 
   &__panel {
     --popover-border-radius: var(--token-radius-xl);
+    --search-panel-close-space: 2.5rem;
     --search-panel-results-min-height: min(
       var(--search-panel-min-height, 10rem),
       var(
@@ -201,9 +227,9 @@
       )
     );
 
-    width: min(32rem, calc(100vw - 2rem));
-    min-width: 0;
-    max-width: calc(100vw - 2rem);
+    width: var(--search-panel-input-width, 17.5rem);
+    min-width: min(21.25rem, calc(100vw - 32px));
+    max-width: min(35rem, calc(100vw - 32px));
 
     @media (prefers-reduced-motion: reduce) {
       // Avoid delayed inherited visibility when reopening the panel.
@@ -226,13 +252,20 @@
     .dnb-popover__content {
       box-sizing: border-box;
       max-height: var(--popover-available-height, 70vh);
-      padding-top: min(2.5rem, var(--popover-available-height, 70vh));
+      padding-top: min(
+        var(--search-panel-close-space),
+        var(--popover-available-height, 70vh)
+      );
+      border-radius: inherit;
       overflow: hidden;
       // Settle available height before Popover measures its position.
       transition: none;
     }
 
-    .dnb-drawer-list {
+    .dnb-drawer-list--inline {
+      --drawer-list-padding: 0.25rem;
+      --drawer-list-option-gap: 0.25rem;
+
       display: block;
       width: calc(100% + 3rem);
       margin: -0.5rem -1.5rem 0;
@@ -249,7 +282,7 @@
         var(--search-panel-max-height, 100vh),
         max(
           var(--search-panel-results-min-height),
-          calc(var(--drawer-list-list-line-height) + 2rem),
+          calc(var(--drawer-list-list-line-height) + 2.25rem),
           calc(
             var(--popover-available-height, 70vh) - var(
                 --search-panel-reserved-height,
@@ -261,7 +294,29 @@
 
       min-height: var(--search-panel-results-min-height);
       max-height: var(--search-panel-results-height-limit);
-      padding-left: var(--drawer-list-padding);
+      padding-inline: var(--drawer-list-padding);
+    }
+
+    .dnb-drawer-list__option__inner {
+      padding: 0.875rem 0.75rem;
+
+      &::before {
+        left: 0.75rem;
+        right: 0.75rem;
+      }
+    }
+
+    &--no-close {
+      --search-panel-close-space: 0rem;
+
+      .dnb-search__panel-content {
+        padding: 0;
+      }
+
+      .dnb-drawer-list--inline {
+        width: 100%;
+        margin: 0;
+      }
     }
   }
 
@@ -269,7 +324,11 @@
     display: block;
     width: 100%;
     padding: 0.5rem 1.5rem 1rem;
-    max-height: calc(var(--popover-available-height, 70vh) - 2.5rem);
+    max-height: calc(
+      var(--popover-available-height, 70vh) - var(
+          --search-panel-close-space
+        )
+    );
     overflow-y: auto;
   }
 }

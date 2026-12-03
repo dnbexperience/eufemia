@@ -12,6 +12,16 @@ describe.each(['ui', 'sbanken', 'carnegie'])(
       url: '/web/components/search/demos/',
     })
 
+    it('matches the rounded input', async () => {
+      await makeScreenshot({
+        selector: '[data-visual-test="search-rounded"]',
+        wrapperStyle: { width: '20rem' },
+        colorScheme: 'dark',
+        simulateSelector: '[data-visual-test="search-rounded"] input',
+        simulate: 'focus',
+      })
+    })
+
     it.each(['default', 'hero', 'compact'])(
       'matches the %s variant',
       async (variant) => {
@@ -133,6 +143,9 @@ describe.each(['ui', 'sbanken', 'carnegie'])(
               ? {}
               : { 'min-width': '40rem', 'padding-left': '8rem' }),
           },
+          ...(mode === 'small'
+            ? { wrapperStyle: { width: '20rem' } }
+            : {}),
           ...(mode === 'dark' ? { colorScheme: 'dark' } : {}),
           pageViewport: {
             height: 640,
