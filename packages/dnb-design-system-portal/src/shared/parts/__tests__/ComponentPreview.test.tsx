@@ -249,6 +249,14 @@ it('updates the Breadcrumb trail and its generated data when items change', asyn
   expect(code).toContain('data={[')
   expect(code).toContain('"Savings"')
   expect(code).not.toContain('itemCount')
+
+  await selectOption(user, properties, 'Variant', 'Back button')
+  expect(preview.getByRole('link').getAttribute('href')).toBe(
+    '/web/components/'
+  )
+  expect(document.querySelector('pre').textContent).toContain(
+    'href="/web/components/"'
+  )
 })
 
 it('keeps the button, code and property controls in sync through reset', async () => {

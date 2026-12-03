@@ -137,7 +137,7 @@ export const Tooltips = () => (
 export const Sizes = () => (
   <ComponentBox data-visual-test="chip-sizes">
     <Flex.Stack>
-      {(['default', 'medium', 'large'] as const).map((size) => (
+      {(['small', 'medium', 'default', 'large'] as const).map((size) => (
         <Chip.Group
           key={size}
           label={size}
@@ -159,8 +159,8 @@ export const Sizes = () => (
       ))}
       <Chip.Group label="Individual size override" size="large">
         <Chip value="inherited">Inherited</Chip>
-        <Chip value="override" size="medium">
-          Medium
+        <Chip value="override" size="small">
+          Small
         </Chip>
       </Chip.Group>
     </Flex.Stack>

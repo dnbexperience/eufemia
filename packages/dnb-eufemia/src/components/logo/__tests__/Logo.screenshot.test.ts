@@ -38,6 +38,8 @@ describe.each(['ui', 'sbanken', 'coconut'])(`Logo for %s`, (themeName) => {
   it('have to match the inherited color', async () => {
     await makeScreenshot({
       selector: '[data-visual-test="logo-color"]',
+      // Keep the frame height independent of the demo's position on the page.
+      wrapperStyle: { height: '15rem' },
     })
   })
 

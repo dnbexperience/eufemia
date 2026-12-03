@@ -54,6 +54,7 @@ export default function Preview() {
         return (
           <Breadcrumb
             variant={variant}
+            href={variant === 'single' ? '/web/components/' : undefined}
             data={
               variant !== 'single'
                 ? [
