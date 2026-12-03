@@ -1,0 +1,31 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+Buttons support keyboard interaction: Tab moves focus, and Enter or Space activates the button.
+
+### Do and don't
+
+**Do**
+
+- Use a label that describes the action.
+- Keep the focus indicator visible.
+- Set `aria-label` on [icon-only buttons](/web/components/button/#icon-button), and add a matching `tooltip`.
+- Leave a gap of at least 1rem between default-size buttons with `bounding`, so their click areas do not overlap.
+
+**Don't**
+
+- Rely on `tooltip` alone to give an icon-only button an accessible name.
+- Remove a text label only because space is limited.
+- Rely on color alone to show an error with `status="error"`.
+- Expect `bounding` to guarantee a minimum target size, such as 44 × 44px.
+
+### Click and touch area
+
+Use `bounding` to make a button easier to click or tap without changing its visible size or layout spacing. It extends the area equally on every side by 20% of the button's single-line height.
+
+Leave a gap of at least 40% of the taller button's single-line height between buttons with `bounding` (1rem for default-size buttons) to keep their click areas from overlapping. Containers with scrolling or hidden overflow can clip the area. `bounding` does not guarantee a minimum target size, such as 44 × 44px.
+
+Customize the area with `.dnb-button__bounding`. When using `transform`, also set `inset: 0` to reset the default expansion. Built-in components with custom hit areas keep their existing behavior.

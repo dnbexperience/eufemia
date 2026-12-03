@@ -1,0 +1,27 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+The Tabs component follows the [WAI-ARIA Tabs Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/).
+
+### Do and don't
+
+**Do**
+
+- Use `tooltip` together with `disabled` to explain why a tab is unavailable.
+- Set `openOnFind` to keep inactive tab content findable with the browser's find-in-page feature.
+
+**Don't**
+
+- Render `Tabs.Content` separately without an `id` on both `Tabs` and `Tabs.Content`.
+- Disable a tab that users still need to open, because it cannot be selected by clicking or with the keyboard.
+
+### Roles and keyboard support
+
+Tabs use `role="tablist"`, `role="tab"`, and `role="tabpanel"` with proper ARIA attributes. Keyboard navigation includes arrow keys to move between tabs and Tab key to navigate into the active panel content.
+
+### Find in page
+
+When `openOnFind` is enabled, find-in-page support is powered by [HeightAnimation](/web/components/height-animation/accessibility/); see its accessibility notes for behavior details and browser support.

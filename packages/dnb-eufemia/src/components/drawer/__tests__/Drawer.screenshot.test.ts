@@ -7,7 +7,7 @@ import {
 describe('Drawer', () => {
   describe('large', () => {
     setupPageScreenshot({
-      url: '/web/components/drawer/demos/',
+      url: '/web/components/drawer/',
     })
 
     it('have to match default drawer trigger with title', async () => {
@@ -36,7 +36,7 @@ describe('Drawer', () => {
     }
 
     setupPageScreenshot({
-      url: '/web/components/drawer/demos/',
+      url: '/web/components/drawer/',
       pageViewport,
     })
 
@@ -144,7 +144,7 @@ describe('Drawer', () => {
 
   describe('small', () => {
     setupPageScreenshot({
-      url: '/web/components/drawer/demos/',
+      url: '/web/components/drawer/',
       pageViewport: {
         width: 640,
         height: 800,
@@ -178,7 +178,7 @@ describe('Drawer', () => {
 
   describe('reveal', () => {
     setupPageScreenshot({
-      url: '/web/components/drawer/demos/',
+      url: '/web/components/drawer/',
       pageViewport: { width: 640, height: 800 },
     })
 
@@ -251,7 +251,7 @@ describe('Drawer', () => {
 
   describe('reveal header', () => {
     setupPageScreenshot({
-      url: '/web/components/drawer/demos/',
+      url: '/web/components/drawer/',
       pageViewport: { width: 640, height: 800 },
     })
 

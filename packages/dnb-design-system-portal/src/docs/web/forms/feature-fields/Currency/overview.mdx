@@ -1,0 +1,87 @@
+---
+showTabs: true
+redirect_from:
+  - /uilib/extensions/forms/feature-fields/Currency/info
+  - /web/extensions/forms/feature-fields/Currency/info
+  - /web/forms/feature-fields/Currency/demos
+  - /uilib/forms/feature-fields/Currency/demos
+  - /uilib/extensions/forms/feature-fields/Currency/demos
+  - /web/extensions/forms/feature-fields/Currency/demos
+---
+
+import * as Examples from './Examples'
+
+## Overview
+
+`Field.Currency` is a wrapper component for [number input](/web/forms/base-fields/Number), with user experience tailored for currency values.
+
+It supports the HTML [autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete) attribute. Consider setting `autoComplete="transaction-amount"` if used to set the amount of a transaction, in a payment form.
+
+There is a corresponding [Value.Currency](/web/forms/Value/Currency) component.
+
+### Import
+
+```tsx
+import { Field } from '@dnb/eufemia/extensions/forms'
+render(<Field.Currency />)
+```
+
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Field/Currency)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/feature-fields/Currency)
+
+## Demos
+
+### Empty
+
+<Examples.Empty />
+
+### Placeholder
+
+<Examples.Placeholder />
+
+### Label
+
+<Examples.Label />
+
+### Label and value
+
+<Examples.LabelAndValue />
+
+### Exclusive minimum and exclusive maximum
+
+<Examples.ExclusiveMinMax />
+
+### With step controls
+
+<Examples.WithStepControls />
+
+### Locale
+
+This field is using `NOK` when `locale` is `en-GB`.
+
+<Examples.WithGBLocale />
+
+### With help
+
+<Examples.WithHelp />
+
+### Disabled
+
+<Examples.Disabled />
+
+### Error
+
+<Examples.WithError />
+
+### Validation - Required
+
+<Examples.ValidationRequired />
+
+### With `Field.SelectCurrency`
+
+This example demonstrates how to use `Field.Currency` together with `Field.SelectCurrency`.
+It imitates a transaction, and therefore sets the HTML [autofill](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete) attribute for both fields, `transaction-currency` in `Field.SelectCurrency` and `transaction-amount` in `Field.Currency`.
+
+<Examples.WithFieldSelectCurrency />

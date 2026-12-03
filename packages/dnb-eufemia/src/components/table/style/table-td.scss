@@ -154,7 +154,10 @@
       right: 0;
     }
 
-    &:not(:active):not(:hover):focus-visible {
+    // Keep the focus border under the mouse, so keyboard focus stays
+    // visible (#11104). :not([disabled]) and :focus match every focused
+    // button; they only make this rule win over the hover rule.
+    &:not([disabled]):not(:active):focus:focus-visible {
       &::before,
       // Take precedence over the selected border
       .dnb-table__td--selected &::before {
@@ -225,6 +228,25 @@
     .dnb-table__td__button:not(:hover):not(:active)::before {
       --border-width: var(--table-accordion-outline-width--active);
       --border-color: var(--token-color-stroke-selected);
+    }
+
+    // A tapped cell keeps :hover on touch devices, so show the selected
+    // border there too
+    html:where([data-whatintent='touch'], [data-whatintent='keyboard'])
+      &
+      .dnb-table__td__button:not(:active)::before {
+      --border-width: var(--table-accordion-outline-width--active);
+      --border-color: var(--token-color-stroke-selected);
+    }
+
+    // Devices that cannot hover show no hover styles at all
+    @media (any-hover: none) {
+      html:where(:not([data-whatintent='mouse']))
+        &
+        .dnb-table__td__button:not(:active)::before {
+        --border-width: var(--table-accordion-outline-width--active);
+        --border-color: var(--token-color-stroke-selected);
+      }
     }
   }
 

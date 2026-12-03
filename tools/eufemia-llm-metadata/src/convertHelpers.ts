@@ -223,16 +223,12 @@ export async function findDocExtras(file: string) {
     path.join(extrasDir, 'properties.mdx'),
     path.join(path.dirname(file), 'properties.mdx'),
   ])
-  const eventsFile = await findExisting([
-    path.join(extrasDir, 'events.mdx'),
-    path.join(path.dirname(file), 'events.mdx'),
-  ])
-  const demosFile = await findExisting([
-    path.join(extrasDir, 'demos.mdx'),
-    path.join(path.dirname(file), 'demos.mdx'),
-  ])
+  const accessibilityPath = path.join(extrasDir, 'accessibility.mdx')
+  const accessibilityFile = (await isTabMdx(accessibilityPath))
+    ? accessibilityPath
+    : null
 
-  return { propsFile, eventsFile, demosFile }
+  return { propsFile, accessibilityFile }
 }
 
 export async function loadTsDocs(rel: string) {
@@ -348,25 +344,25 @@ export function mergeDocs(
 }
 
 export async function resolveMetaText(file: string) {
-  const infoFile = await findExisting([
+  const overviewFile = await findExisting([
     path.join(
       path.dirname(file),
       path.basename(file, path.extname(file)),
-      'info.mdx'
+      'overview.mdx'
     ),
-    path.join(path.dirname(file), 'info.mdx'),
+    path.join(path.dirname(file), 'overview.mdx'),
   ])
 
   const name =
     (await extractTitleFromMdx(file)) ||
-    (await extractTitleFromMdx(infoFile)) ||
+    (await extractTitleFromMdx(overviewFile)) ||
     toPascalCase(path.basename(file, path.extname(file)))
   const description =
     (await extractDescriptionFromMdx(file)) ||
-    (await extractDescriptionFromMdx(infoFile)) ||
+    (await extractDescriptionFromMdx(overviewFile)) ||
     null
 
-  return { name, description, infoFile }
+  return { name, description, overviewFile }
 }
 
 export type SourceInfo = Awaited<ReturnType<typeof findSourceInfo>>
@@ -382,10 +378,8 @@ export function buildMetadata({
   events,
   related,
   sourceInfo,
-  infoFile,
+  overviewFile,
   propsFile,
-  eventsFile,
-  demosFile,
   version,
   publicUrlBase = DEFAULT_PUBLIC_URL,
 }: {
@@ -399,10 +393,8 @@ export function buildMetadata({
   events: DocEntryMap
   related: string[]
   sourceInfo: SourceInfo
-  infoFile: string | null
+  overviewFile: string | null
   propsFile: string | null
-  eventsFile: string | null
-  demosFile: string | null
   version: string
   publicUrlBase?: string
 }) {
@@ -434,16 +426,13 @@ export function buildMetadata({
         local: toWorkspacePath(file, siteDir),
         public: toPublicUrl(slug, publicUrlBase),
       },
-      info: infoFile
+      overview: overviewFile
         ? {
-            local: toWorkspacePath(infoFile, siteDir),
-            public: toPublicUrl(joinSlug(slug, 'info/'), publicUrlBase),
-          }
-        : null,
-      demos: demosFile
-        ? {
-            local: toWorkspacePath(demosFile, siteDir),
-            public: toPublicUrl(joinSlug(slug, 'demos/'), publicUrlBase),
+            local: toWorkspacePath(overviewFile, siteDir),
+            public: toPublicUrl(
+              joinSlug(slug, 'overview/'),
+              publicUrlBase
+            ),
           }
         : null,
       props: propsFile
@@ -453,12 +442,6 @@ export function buildMetadata({
               joinSlug(slug, 'properties/'),
               publicUrlBase
             ),
-          }
-        : null,
-      events: eventsFile
-        ? {
-            local: toWorkspacePath(eventsFile, siteDir),
-            public: toPublicUrl(joinSlug(slug, 'events/'), publicUrlBase),
           }
         : null,
     },
@@ -586,7 +569,7 @@ export async function findEntryMdxFiles(docsRoot: string) {
     }
     const base = path.basename(f)
 
-    if (/^(info|demos|properties|events)\.mdx$/i.test(base)) {
+    if (/^(demos|properties)\.mdx$/i.test(base)) {
       return false
     }
     const rel = path.relative(docsRoot, f)
@@ -606,15 +589,14 @@ export async function findEntryMdxFiles(docsRoot: string) {
     }
     return true
   })
-  const withDraftFlags: Array<{ file: string; isDraft: boolean }> = []
+  const entries: string[] = []
 
   for (const file of candidates) {
-    const isDraft = await isDraftMdx(file)
-    withDraftFlags.push({ file, isDraft })
+    if (!(await isDraftMdx(file)) && !(await isTabMdx(file))) {
+      entries.push(file)
+    }
   }
-  return withDraftFlags
-    .filter((entry) => !entry.isDraft)
-    .map((entry) => entry.file)
+  return entries
 }
 
 async function listFilesRecursive(dir: string) {
@@ -631,6 +613,27 @@ async function listFilesRecursive(dir: string) {
     }
   }
   return out
+}
+
+/**
+ * The Overview and Accessibility tabs are part of their parent's copy, the
+ * same way the portal shows them under the parent page. An `overview.mdx` or
+ * `accessibility.mdx` with a title of its own, such as the Components by
+ * category page, is an entry.
+ */
+async function isTabMdx(file: string) {
+  if (
+    !['overview.mdx', 'accessibility.mdx'].includes(path.basename(file))
+  ) {
+    return false
+  }
+
+  try {
+    const { data: attributes } = fm(await fs.readFile(file, 'utf-8'))
+    return attributes.showTabs === true && !attributes.title
+  } catch {
+    return false
+  }
 }
 
 async function isDraftMdx(file: string) {
@@ -1438,41 +1441,29 @@ export async function createMarkdownCopies({
       skipFormat,
       frontmatterLinks: entryLinks,
     })
-    const { propsFile, eventsFile } = await findDocExtras(file)
-    const extras: string[] = []
+    const { propsFile, accessibilityFile } = await findDocExtras(file)
+    const convertTab = async (inputPath: string | null) =>
+      inputPath
+        ? (
+            await convertMdxToMd({
+              inputPath,
+              docsRoot,
+              docsBaseRoot,
+              prettierConfig,
+              includeFrontmatter: false,
+              publicUrlBase,
+              state,
+              skipFormat,
+              frontmatterLinks: entryLinks,
+            })
+          ).trim()
+        : ''
 
-    if (propsFile) {
-      const propsMd = await convertMdxToMd({
-        inputPath: propsFile,
-        docsRoot,
-        docsBaseRoot,
-        prettierConfig,
-        includeFrontmatter: false,
-        publicUrlBase,
-        state,
-        skipFormat,
-        frontmatterLinks: entryLinks,
-      })
-      extras.push(propsMd)
-    }
-
-    if (eventsFile) {
-      const eventsMd = await convertMdxToMd({
-        inputPath: eventsFile,
-        docsRoot,
-        docsBaseRoot,
-        prettierConfig,
-        includeFrontmatter: false,
-        publicUrlBase,
-        state,
-        skipFormat,
-        frontmatterLinks: entryLinks,
-      })
-      extras.push(eventsMd)
-    }
+    // The accessibility guidance stays next to the Overview it was part of,
+    // ahead of the demos and the property tables.
     const combinedMd = [
-      md.trimEnd(),
-      ...extras.map((extra) => extra.trim()),
+      insertBeforeDemos(md.trimEnd(), await convertTab(accessibilityFile)),
+      await convertTab(propsFile),
     ]
       .filter(Boolean)
       .join('\n\n')
@@ -1498,6 +1489,37 @@ export async function createMarkdownCopies({
   }
 }
 
+/**
+ * Place a tab section before the `## Demos` heading of a component copy,
+ * or at the end when the copy has no demos.
+ */
+function insertBeforeDemos(markdown: string, section: string) {
+  if (!section) {
+    return markdown
+  }
+
+  const lines = markdown.split('\n')
+  let inFence = false
+  const demosIndex = lines.findIndex((line) => {
+    if (/^(```+|~~~+)/.test(line)) {
+      inFence = !inFence
+      return false
+    }
+    return !inFence && line === '## Demos'
+  })
+
+  if (demosIndex === -1) {
+    return `${markdown}\n\n${section}`
+  }
+
+  return [
+    ...lines.slice(0, demosIndex),
+    section,
+    '',
+    ...lines.slice(demosIndex),
+  ].join('\n')
+}
+
 export async function convertMdxToMd({
   inputPath,
   docsRoot,
@@ -1508,6 +1530,7 @@ export async function convertMdxToMd({
   state,
   frontmatterLinks,
   skipFormat = false,
+  excludeMdxPaths,
 }: {
   inputPath: string
   docsRoot: string
@@ -1517,6 +1540,8 @@ export async function convertMdxToMd({
   publicUrlBase?: string
   state: ConvertState
   skipFormat?: boolean
+  /** Omit imports indexed separately by a caller. Use a separate conversion state. */
+  excludeMdxPaths?: ReadonlySet<string>
   frontmatterLinks?: {
     docUrl?: string | null
     propertiesUrl?: string | null
@@ -1537,6 +1562,7 @@ export async function convertMdxToMd({
     prettierConfig,
     state,
     skipFormat,
+    excludeMdxPaths,
   })
 
   let outputBody = cleanedBody
@@ -2580,6 +2606,7 @@ async function collectComponentCode({
   prettierConfig,
   state,
   skipFormat = false,
+  excludeMdxPaths,
 }: {
   importsByFile: Map<string, string[]>
   inputDir: string
@@ -2588,6 +2615,7 @@ async function collectComponentCode({
   prettierConfig: PrettierConfig
   state: ConvertState
   skipFormat?: boolean
+  excludeMdxPaths?: ReadonlySet<string>
 }) {
   const componentCode = new Map<string, ComponentEntry>()
   const parsedFiles = new Map<string, Map<string, ComponentEntry>>()
@@ -2662,6 +2690,12 @@ async function collectComponentCode({
     }
 
     if (resolvedPath.endsWith('.mdx')) {
+      if (excludeMdxPaths?.has(resolvedPath)) {
+        for (const name of names) {
+          componentCode.set(name, { code: '', format: 'md' })
+        }
+        continue
+      }
       let md = mdxCache.get(resolvedPath)
 
       if (!md && !inProgress.has(resolvedPath)) {
@@ -2674,6 +2708,7 @@ async function collectComponentCode({
           includeFrontmatter: false,
           skipFormat,
           state,
+          excludeMdxPaths,
         })
         inProgress.delete(resolvedPath)
         mdxCache.set(resolvedPath, md)

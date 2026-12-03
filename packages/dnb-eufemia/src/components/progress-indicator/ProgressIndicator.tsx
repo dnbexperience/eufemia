@@ -33,7 +33,8 @@ import { isValidSize } from './types'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 function ProgressIndicator(props: ProgressIndicatorAllProps) {
-  const allProps = updatePropsWithContext(props, useContext(Context))
+  const context = useContext(Context)
+  const allProps = updatePropsWithContext(props, context)
 
   const {
     type = 'circular',
@@ -73,7 +74,8 @@ function ProgressIndicator(props: ProgressIndicatorAllProps) {
         : undefined
 
   const usedIndicatorLabel = label || (showDefaultLabel && indicatorLabel)
-  const progressTitle = title || formatProgress(progressNumber)
+  const progressTitle =
+    title || formatProgress(progressNumber, context?.locale)
 
   useEffect(() => {
     return () => {
@@ -169,9 +171,10 @@ function updatePropsWithContext(
   )
 }
 
-function formatProgress(progress) {
+function formatProgress(progress, locale?: string) {
   if (parseFloat(progress) > -1) {
     return formatPercent(progress, {
+      locale,
       decimals: 2,
     })
   }

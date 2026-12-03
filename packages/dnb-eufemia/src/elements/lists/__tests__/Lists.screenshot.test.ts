@@ -6,7 +6,7 @@ import {
 
 describe('List', () => {
   setupPageScreenshot({
-    url: '/web/layout-and-typography/elements/lists/demos/',
+    url: '/web/layout-and-typography/elements/lists/',
   })
 
   it('have to match ul list', async () => {
@@ -70,7 +70,7 @@ describe('List', () => {
 
 describe('Lists with skeleton', () => {
   setupPageScreenshot({
-    url: '/web/layout-and-typography/elements/lists/demos/?skeleton',
+    url: '/web/layout-and-typography/elements/lists/?skeleton',
   })
 
   it('have to match ul list', async () => {

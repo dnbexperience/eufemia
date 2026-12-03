@@ -24,7 +24,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/patterns-and-extensions/sidebar-menu/demos/',
+      url: '/web/patterns-and-extensions/sidebar-menu/',
     })
 
     it('matches the declarative menu', async () => {
@@ -141,12 +141,17 @@ describe.each(['ui', 'sbanken', 'coconut'])(
               '[data-visual-test="sidebar-menu-declarative"] .dnb-dropdown__trigger',
           },
           {
-            action: 'realhover',
-            // The list ignores keys until it is open and sets this attribute
+            // Wait for the list to open and focus the selected option.
             selector:
-              'html[data-dnb-drawer-list-active] .dnb-sidebar-menu__sections-portal [role="option"]:nth-of-type(2)',
+              'html[data-dnb-drawer-list-active] .dnb-sidebar-menu__sections-portal [aria-selected="true"]:focus',
+            keypress: 'ArrowDown',
           },
-          { keypress: 'ArrowDown' },
+          {
+            action: 'realhover',
+            // Moving focus can scroll the option. Hover once it has focus.
+            selector:
+              '.dnb-sidebar-menu__sections-portal [role="option"]:nth-of-type(2):focus',
+          },
         ],
       })
     })

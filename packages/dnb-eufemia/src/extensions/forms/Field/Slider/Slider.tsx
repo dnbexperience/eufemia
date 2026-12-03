@@ -4,7 +4,10 @@ import type { FieldBlockProps, FieldBlockWidth } from '../../FieldBlock'
 import FieldBlock from '../../FieldBlock'
 import { useFieldProps } from '../../hooks'
 import type { FieldProps, Path } from '../../types'
-import { getFormattedNumber } from '../../../../components/slider/SliderHelpers'
+import {
+  getFormattedNumber,
+  getNumberFormatWithLocale,
+} from '../../../../components/slider/SliderHelpers'
 import type { SliderProps } from '../../../../components/Slider'
 import Slider from '../../../../components/Slider'
 import { pickSpacingProps } from '../../../../components/flex/utils'
@@ -13,6 +16,7 @@ import DataContext from '../../DataContext/Context'
 import useDataValue from '../../hooks/useDataValue'
 import { isPath } from '../../utils/json-pointer'
 import { useTranslation as useSharedTranslation } from '../../../../shared'
+import SharedContext from '../../../../shared/Context'
 import mergeProps from '../../../../shared/helpers/mergeProps'
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
 
@@ -92,6 +96,7 @@ function SliderComponent(props: FieldSliderProps) {
   }
 
   const {
+    fieldBlockProps: sharedFieldBlockProps,
     id,
     path,
     itemPath,
@@ -129,15 +134,17 @@ function SliderComponent(props: FieldSliderProps) {
     ? getValues(props.paths)
     : (value as SliderValue)
 
+  const locale = useContext(SharedContext)?.locale
+
   useEffect(() => {
     if ((path || itemPath) && numberFormat) {
       const { number } = getFormattedNumber(
         (sliderValue as number) ?? 0,
-        numberFormat
+        getNumberFormatWithLocale(numberFormat, locale)
       )
       setDisplayValue(number)
     }
-  }, [itemPath, numberFormat, path, setDisplayValue, sliderValue])
+  }, [itemPath, locale, numberFormat, path, setDisplayValue, sliderValue])
 
   const handleLocalChange = useCallback(
     ({ value }: { value: number | number[] }) => {
@@ -156,6 +163,7 @@ function SliderComponent(props: FieldSliderProps) {
   )
 
   const fieldBlockProps: FieldBlockProps = {
+    ...sharedFieldBlockProps,
     id: id,
     forId: `${id}-slider-thumb-0`,
     width,

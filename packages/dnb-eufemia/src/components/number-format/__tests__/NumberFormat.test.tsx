@@ -2553,3 +2553,25 @@ describe('NumberFormat copy tooltip', () => {
     ).not.toBeInTheDocument()
   })
 })
+
+describe('NumberFormat options', () => {
+  it('keeps the format when components share an options object and re-render', () => {
+    const options = { maximumFractionDigits: 1 }
+    const Formats = ({ value }: { value: number }) => (
+      <>
+        <NumberFormat.Number value={value} options={options} />
+        <NumberFormat.Percent value={12.5} options={options} />
+      </>
+    )
+
+    const { rerender } = render(<Formats value={1234.5} />)
+    rerender(<Formats value={1235.5} />)
+
+    const visible = Array.from(
+      document.querySelectorAll('.dnb-number-format__visible')
+    ).map((element) => element.textContent)
+
+    expect(visible).toEqual(['1\u00A0235,5', '12,5\u00A0%'])
+    expect(options).toEqual({ maximumFractionDigits: 1 })
+  })
+})

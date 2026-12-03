@@ -6,7 +6,7 @@ import {
 
 describe('Icon', () => {
   setupPageScreenshot({
-    url: '/web/components/icon/demos/',
+    url: '/web/components/icon/',
   })
 
   it('have to match default icons setup', async () => {
