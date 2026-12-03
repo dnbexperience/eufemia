@@ -2195,12 +2195,9 @@ html[data-whatinput=keyboard] .dnb-checkbox--surface-dark .dnb-checkbox__input:n
   );
 }
 @supports (-moz-appearance: none) {
-  .dnb-radio:where(:not(.dnb-radio__status--error, .dnb-chip, .dnb-toggle-button *)) .dnb-radio__input:is(:checked, [data-checked=true]):not([disabled]) ~ .dnb-radio__button {
-    background-image: radial-gradient(closest-side, transparent calc(100% - 0.09375rem - 0.25px), var(--radio-color-border, var(--radio-color-border--default)) calc(100% - 0.09375rem + 0.25px));
-  }
-  @media (forced-colors: active) {
+  @media (forced-colors: none) {
     .dnb-radio:where(:not(.dnb-radio__status--error, .dnb-chip, .dnb-toggle-button *)) .dnb-radio__input:is(:checked, [data-checked=true]):not([disabled]) ~ .dnb-radio__button {
-      background-image: none;
+      background-image: var(--radio-ring-firefox, radial-gradient(closest-side, transparent calc(100% - var(--radio-border-width, var(--radio-border-width--default)) - 0.25px), var(--radio-color-border, var(--radio-color-border--default)) calc(100% - var(--radio-border-width, var(--radio-border-width--default)) + 0.25px)));
     }
   }
 }
@@ -2256,7 +2253,7 @@ html[data-whatinput=keyboard] .dnb-checkbox--surface-dark .dnb-checkbox__input:n
     --radio-border-width: var(--radio-border-width--hover);
     --radio-color-border: var(--radio-color-border--hover);
     --radio-color-background: var(--radio-color-background--hover);
-    background-image: none;
+    --radio-ring-firefox: none;
   }
 }
 @media (any-hover: hover) {
