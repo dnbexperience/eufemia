@@ -3,9 +3,7 @@ import { test, expect } from '@playwright/test'
 test('provides large targets without an interactive empty area or touch hover', async ({
   page,
 }) => {
-  await page.goto(
-    '/web/components/scroll-indicator/demos/?data-visual-test'
-  )
+  await page.goto('/web/components/scroll-indicator/?data-visual-test')
   const toolbar = page.locator(
     '[data-visual-test="scroll-indicator-multiple"] .dnb-scroll-indicator'
   )
@@ -42,9 +40,7 @@ for (const direction of ['ltr', 'rtl']) {
   test(`supports one tab stop and explicit activation in ${direction}`, async ({
     page,
   }) => {
-    await page.goto(
-      '/web/components/scroll-indicator/demos/?data-visual-test'
-    )
+    await page.goto('/web/components/scroll-indicator/?data-visual-test')
     const example = page.locator(
       '[data-visual-test="scroll-indicator-gallery"]'
     )
@@ -83,9 +79,7 @@ for (const direction of ['ltr', 'rtl']) {
 test('keeps gallery dots in sync with native scrolling', async ({
   page,
 }) => {
-  await page.goto(
-    '/web/components/scroll-indicator/demos/?data-visual-test'
-  )
+  await page.goto('/web/components/scroll-indicator/?data-visual-test')
   const example = page.locator(
     '[data-visual-test="scroll-indicator-gallery"]'
   )

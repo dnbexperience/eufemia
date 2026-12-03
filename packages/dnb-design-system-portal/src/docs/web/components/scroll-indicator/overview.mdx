@@ -2,6 +2,8 @@
 showTabs: true
 ---
 
+import * as Examples from './Examples'
+
 ## Overview
 
 ScrollIndicator shows which items are in view with a row of clickable dots. Use it with horizontally scrolling content, such as a table or image gallery, when more content may be hidden. Filled dots represent visible items; outlined dots represent items outside the view. Several dots can be active at once.
@@ -30,3 +32,13 @@ Moving focus does not scroll or change the visible content. Activation keeps foc
 The dots are not tabs or radio buttons because several items can be visible at once. Visible state is separate from keyboard focus. Motion follows the user's reduced-motion preference.
 
 <RelatedComponents />
+
+## Demos
+
+### Multiple visible items
+
+<Examples.MultipleVisibleItems />
+
+### Gallery
+
+<Examples.Gallery />
