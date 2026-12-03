@@ -37,6 +37,7 @@ export const useStickyHeader = ({
       let scrollTargetElem: HTMLElement | Document = null
       let timeout: NodeJS.Timeout = null
       let resizeObserver: ResizeObserver = null
+      let resizeFrame = 0
       let usesScrollTimeline = false
 
       try {
@@ -116,8 +117,9 @@ export const useStickyHeader = ({
             ) as HTMLElement
 
             if (scrollElem) {
+              // clientHeight leaves out a horizontal scrollbar, which could hide a few pixels of overflow
               const overflows =
-                scrollElem.scrollHeight - 1 > scrollElem.offsetHeight
+                scrollElem.scrollHeight - 1 > scrollElem.clientHeight
               const fits = overflows && contentFits(scrollElem, tableElem)
               hasScrollbar = overflows && !fits
 
@@ -238,7 +240,11 @@ export const useStickyHeader = ({
 
             // Rows can be added or removed without a scroll or resize event
             if (typeof ResizeObserver !== 'undefined') {
-              resizeObserver = new ResizeObserver(onResize)
+              // Measuring in the next frame avoids a ResizeObserver loop error, when hiding the overflow adds or removes a scrollbar
+              resizeObserver = new ResizeObserver(() => {
+                cancelAnimationFrame(resizeFrame)
+                resizeFrame = requestAnimationFrame(onResize)
+              })
               resizeObserver.observe(tableElem)
 
               // A max-height can make the scroll view scroll, without resizing the table
@@ -260,6 +266,7 @@ export const useStickyHeader = ({
         return () => {
           clearTimeout(timeout)
           resizeObserver?.disconnect()
+          cancelAnimationFrame(resizeFrame)
           contentFitsElem?.removeAttribute('data-table-content-fits')
           scrollTargetElem?.removeEventListener('scroll', onScroll)
           window.removeEventListener('resize', onResize)
@@ -306,6 +313,7 @@ const contentFits = (
   tableElem: HTMLTableElement
 ) => {
   const top = element.getBoundingClientRect().top - element.scrollTop
+  const visibleBottom = element.clientTop + element.clientHeight
   const bottom = Math.max(
     0,
     ...Array.from(
@@ -314,7 +322,7 @@ const contentFits = (
     )
   )
 
-  if (bottom <= 0 || bottom - 1 > element.offsetHeight) {
+  if (bottom <= 0 || bottom - 1 > visibleBottom) {
     return false // stop here
   }
 
@@ -326,10 +334,7 @@ const contentFits = (
   const range = document.createRange()
   range.selectNodeContents(lastRow)
 
-  return (
-    range.getBoundingClientRect().bottom - top - 1 <=
-    element.clientTop + element.clientHeight
-  )
+  return range.getBoundingClientRect().bottom - top - 1 <= visibleBottom
 }
 
 const getThElement = (element: HTMLTableElement): HTMLTableCellElement => {

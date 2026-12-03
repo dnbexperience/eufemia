@@ -426,6 +426,7 @@ describe('useStickyHeader', () => {
     // The rows are removed, so only the header row is left
     vi.spyOn(tableElement, 'offsetHeight', 'get').mockReturnValue(72)
     triggerResize()
+    vi.advanceTimersToNextFrame() // the sizes are measured in the next frame
 
     expect(trElem.style.getPropertyValue('--table-scroll-end')).toEqual(
       '96px'
@@ -434,6 +435,7 @@ describe('useStickyHeader', () => {
 
     vi.spyOn(tableElement, 'offsetHeight', 'get').mockReturnValue(480)
     triggerResize()
+    vi.advanceTimersToNextFrame()
 
     expect(trElem.style.getPropertyValue('--table-scroll-end')).toEqual(
       '504px'
@@ -502,7 +504,7 @@ describe('useStickyHeader', () => {
 
     // Make ScrollView have a scrollbar
     vi.spyOn(scrollElem, 'scrollHeight', 'get').mockReturnValue(120)
-    vi.spyOn(scrollElem, 'offsetHeight', 'get').mockReturnValue(80)
+    vi.spyOn(scrollElem, 'clientHeight', 'get').mockReturnValue(80)
 
     setSizes()
 
@@ -670,7 +672,7 @@ describe('useStickyHeader', () => {
       document.querySelector('.dnb-scroll-view')
 
     vi.spyOn(scrollElem, 'scrollHeight', 'get').mockReturnValue(100)
-    vi.spyOn(scrollElem, 'offsetHeight', 'get').mockReturnValue(100)
+    vi.spyOn(scrollElem, 'clientHeight', 'get').mockReturnValue(100)
 
     setSizes()
 
@@ -718,7 +720,7 @@ describe('useStickyHeader', () => {
       document.querySelector('.dnb-scroll-view')
 
     vi.spyOn(scrollElem, 'scrollHeight', 'get').mockReturnValue(1000)
-    vi.spyOn(scrollElem, 'offsetHeight', 'get').mockReturnValue(100)
+    vi.spyOn(scrollElem, 'clientHeight', 'get').mockReturnValue(100)
 
     setSizes()
     simulateScroll(320, scrollElem)
@@ -730,6 +732,7 @@ describe('useStickyHeader', () => {
     // The rows shrink before the scroll position is updated
     vi.spyOn(tableElement, 'offsetHeight', 'get').mockReturnValue(200)
     triggerResize()
+    vi.advanceTimersToNextFrame() // the sizes are measured in the next frame
 
     // 200 - 72 (the header height) = 128
     expect(trElem.style.getPropertyValue('--table-offset')).toEqual(
@@ -760,7 +763,7 @@ describe('useStickyHeader', () => {
         document.querySelector('.dnb-scroll-view')
 
       vi.spyOn(scrollElem, 'scrollHeight', 'get').mockReturnValue(1000)
-      vi.spyOn(scrollElem, 'offsetHeight', 'get').mockReturnValue(100)
+      vi.spyOn(scrollElem, 'clientHeight', 'get').mockReturnValue(100)
 
       setSizes()
 
