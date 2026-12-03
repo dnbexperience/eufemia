@@ -506,6 +506,35 @@ describe('Chip.Group', () => {
     ['multiple', 'default'],
     ['multiple', 'addable'],
   ] as const)(
+    'lets skeleton={false} override a Provider skeleton with selectionMode=%s and variant=%s',
+    (selectionMode, variant) => {
+      render(
+        <Provider skeleton>
+          <Chip.Group
+            label="Filters"
+            selectionMode={selectionMode}
+            variant={variant}
+            skeleton={false}
+          >
+            <Chip value="savings">Savings</Chip>
+          </Chip.Group>
+        </Provider>
+      )
+
+      expect(document.querySelectorAll('.dnb-skeleton')).toHaveLength(0)
+      expect(
+        document.querySelector<ChipElement>(
+          'input:not([type="hidden"]), .dnb-chip__button'
+        )
+      ).not.toBeDisabled()
+    }
+  )
+
+  it.each([
+    ['single', 'default'],
+    ['multiple', 'default'],
+    ['multiple', 'addable'],
+  ] as const)(
     'has a named, described accessible group with selectionMode=%s and variant=%s',
     async (selectionMode, variant) => {
       const component = render(
