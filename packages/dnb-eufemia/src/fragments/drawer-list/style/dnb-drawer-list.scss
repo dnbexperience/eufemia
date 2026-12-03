@@ -205,6 +205,12 @@
       border-radius: inherit;
       box-shadow: 0 0 0 var(--drawer-list-list-border-width)
         var(--token-color-stroke-neutral-subtle);
+
+      // Forced colors mode removes the shadow that shows the edge of the
+      // list, so it would blend into the page behind it
+      @media (forced-colors: active) {
+        outline: var(--drawer-list-list-border-width) solid CanvasText;
+      }
     }
   }
 
@@ -523,15 +529,24 @@
       }
     }
 
-    // Forced colors mode replaces the selected colors and the check icon color
+    // Forced colors mode removes the background color that shows the
+    // selected option, so mark it with a bar in the selection color. The
+    // option keeps the forced text colors and its own focus outline.
     @media (forced-colors: active) {
-      &--selected {
-        color: HighlightText;
-        background-color: Highlight;
+      &--selected &__inner {
+        border-inline-start: 0.25rem solid Highlight;
+        padding-inline-start: 0.75rem;
       }
 
+      // Else Chromium paints the check icon in the canvas color
       &--selected &__inner::after {
-        background-color: HighlightText;
+        forced-color-adjust: preserve-parent-color;
+      }
+
+      // Else a disabled option looks the same as an enabled one. A selected
+      // option keeps its selected colors.
+      &[disabled]:not(#{&}--selected) {
+        color: GrayText;
       }
     }
 

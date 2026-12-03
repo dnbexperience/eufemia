@@ -13,7 +13,7 @@ import {
 import { DEFAULT_DATE_FORMAT } from '../../Field/DateOfBirth/DateOfBirth'
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
 import {
-  convertStringToDate,
+  convertValueToDate,
   normalizeDateFormat,
 } from '../../../../components/date-picker/DatePickerCalc'
 import { format } from 'date-fns'
@@ -88,20 +88,6 @@ function isReadableDate(value: string) {
   )
 }
 
-// Read the value like DatePicker reads its date (see useDates):
-// as ISO first, then in the date format, then in the common formats.
-// strictDateFormat only skips the warning for a value that is not a date.
-function convertValueToDate(value: string, dateFormat?: string): Date {
-  return (
-    (dateFormat &&
-      convertStringToDate(value, {
-        dateFormat,
-        strictDateFormat: true,
-      })) ||
-    convertStringToDate(value, { strictDateFormat: true })
-  )
-}
-
 function convertVariantToDateStyle(
   variant: ValueDateProps['variant']
 ): Intl.DateTimeFormatOptions {
@@ -115,11 +101,25 @@ function convertVariantToDateStyle(
   return { dateStyle: 'short' }
 }
 
+// Else a value such as 2024/02/01, from a Field.Date returnFormat, is not
+// formatted. An ISO value is not read again: convertValueToDate already
+// refused it, for example 2028-02-30, and new Date() would move it to
+// another day.
+function parseOtherDate(value: string): Date | null {
+  if (typeof value !== 'string' || /^[+-]?\d{4,6}-\d{2}/.test(value)) {
+    return null
+  }
+
+  const date = new Date(value)
+  return isNaN(date.getTime()) ? null : date
+}
+
 function formatCustomDate(value: string, dateFormat: string): string {
   try {
     // A date without a time is read as local midnight, so it keeps its
     // calendar day in every time zone. A timestamp keeps its local day.
-    const date = convertValueToDate(value, dateFormat)
+    const date =
+      convertValueToDate(value, [dateFormat]) ?? parseOtherDate(value)
 
     if (!date) {
       return value

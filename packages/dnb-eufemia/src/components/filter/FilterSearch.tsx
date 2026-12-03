@@ -111,6 +111,7 @@ function FilterSearch({
     >
       <SearchInput
         {...rest}
+        shape="rounded"
         label={label}
         labelSrOnly={rest.labelSrOnly ?? false}
         labelDirection="vertical"

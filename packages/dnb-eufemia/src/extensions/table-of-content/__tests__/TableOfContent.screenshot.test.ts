@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/patterns-and-extensions/table-of-content/demos/',
+      url: '/web/patterns-and-extensions/table-of-content/',
     })
 
     it('matches nested declarative navigation', async () => {

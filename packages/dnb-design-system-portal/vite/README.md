@@ -76,7 +76,7 @@ In production, `prerender.mjs` builds the client and server bundles, collects ro
 
 The search panel offers Web, iOS, and Android platform chips, defaulting to Web. Changing the platform reruns the current query. Each section record carries a `platform` facet. Routes under `/web/`, `/ios/`, and `/android/` belong to their platform; all other routes, such as `/collections/icons/`, belong to all three. Algolia applies the selected `platform` filter before ranking and limiting results.
 
-Search indexes each routable MDX source once. Imported tabs with their own route stay under that route, so Button demos link to `/web/components/button/demos/#primary-button`. Fragments and first-tab overviews are inlined into their consuming page. The Portal page composition remains unchanged.
+Search indexes each routable MDX source once. Imported tabs with their own route stay under that route, so Button properties link to `/web/components/button/properties/#unstyled-variant`. Fragments and first-tab overviews, including their demos, are inlined into their consuming page. The Portal page composition remains unchanged.
 
 Search excludes drafts, non-routes, and pages marked `search: false`. Crawler rules in `robots.txt` apply independently, so a page such as `/collections/icons/` can remain available in Portal search.
 

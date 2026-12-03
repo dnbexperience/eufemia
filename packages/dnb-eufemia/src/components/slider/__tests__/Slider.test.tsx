@@ -328,6 +328,31 @@ describe('Slider component', () => {
       expect(getRangeElement(1)).toHaveValue('25')
     })
 
+    it('should keep a selection that moved away from its starting value within a new min', () => {
+      const props = { max: 30, step: 10, value: 0 }
+      const { rerender } = render(<Slider {...props} min={0} />)
+
+      fireEvent.click(document.querySelector('.dnb-slider__button--add'))
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '10')
+
+      rerender(<Slider {...props} min={20} />)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '20')
+      expect(getRangeElement(0)).toHaveValue('20')
+    })
+
+    it('should keep moved thumbs within a new min', () => {
+      const props = { max: 30, step: 10, value: [0, 30] }
+      const { rerender } = render(<Slider {...props} min={0} />)
+
+      fireEvent.change(getRangeElement(0), { target: { value: '10' } })
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '10')
+
+      rerender(<Slider {...props} min={20} />)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '20')
+      expect(getRangeElement(0)).toHaveValue('20')
+      expect(getRangeElement(1)).toHaveAttribute('aria-valuenow', '30')
+    })
+
     it('should leave a value the app keeps in sync to the app when max is lowered', () => {
       const { rerender } = render(
         <Slider min={0} step={10} max={30} value={30} />
@@ -944,6 +969,45 @@ describe('Slider component', () => {
     expect(changeEvent.event).toBeInstanceOf(MouseEvent)
     expect(changeEvent.event.pageX).toBe(80)
     expect(changeEvent.event.pageY).toBe(0)
+  })
+
+  it('should format numbers with the locale of the Provider', () => {
+    const onChange = vi.fn()
+
+    render(
+      <Provider locale="en-GB">
+        <Slider
+          onChange={onChange}
+          numberFormat={{ currency: true, decimals: 1 }}
+        />
+      </Provider>
+    )
+
+    simulateMouseMove({ pageX: 80, width: 100, height: 10 })
+
+    expect(onChange.mock.calls[0][0].number).toBe('NOK\u00A080.0')
+    expect(
+      document
+        .querySelector('.dnb-slider__button-helper')
+        .getAttribute('aria-valuetext')
+    ).toBe('80.0 kroner')
+  })
+
+  it('should prefer the locale given in numberFormat over the Provider locale', () => {
+    render(
+      <Provider locale="en-GB">
+        <Slider
+          value={80}
+          numberFormat={{ currency: true, decimals: 1, locale: 'nb-NO' }}
+        />
+      </Provider>
+    )
+
+    expect(
+      document
+        .querySelector('.dnb-slider__button-helper')
+        .getAttribute('aria-valuetext')
+    ).toBe('80,0 kroner')
   })
 
   it('return valid value if numberFormat was given', () => {

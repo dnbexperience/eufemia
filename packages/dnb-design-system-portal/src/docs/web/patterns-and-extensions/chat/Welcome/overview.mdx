@@ -4,7 +4,14 @@ redirect_from:
   - /web/patterns-and-extensions/ai/Welcome/info
   - /web/extensions/ai/Welcome/info
   - /uilib/extensions/ai/Welcome/info
+  - /web/patterns-and-extensions/chat/Welcome/demos
+  - /uilib/patterns-and-extensions/chat/Welcome/demos
+  - /web/patterns-and-extensions/ai/Welcome/demos
+  - /web/extensions/ai/Welcome/demos
+  - /uilib/extensions/ai/Welcome/demos
 ---
+
+import * as Examples from '../Examples'
 
 ## Overview
 
@@ -29,3 +36,15 @@ render(
   />
 )
 ```
+
+## Demos
+
+### Welcome with suggestions
+
+<Examples.ChatWelcomeChips />
+
+### Long labels in a narrow container
+
+Suggestion labels wrap inside their buttons, including long words and translated text.
+
+<Examples.ChatWelcomeLongLabels />

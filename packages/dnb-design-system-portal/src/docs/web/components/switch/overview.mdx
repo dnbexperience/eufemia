@@ -2,9 +2,19 @@
 showTabs: true
 redirect_from:
   - /uilib/components/switch/info
+  - /web/components/switch/demos
+  - /uilib/components/switch/demos
 ---
 
 import WhenToUseForms from 'Docs/web/forms/when-to-use-forms.mdx'
+import {
+  SwitchExampleDefault,
+  SwitchExampleChecked,
+  SwitchExampleErrorMessage,
+  SwitchExampleSuffix,
+  SwitchExampleSizes,
+  SwitchExampleDisabled,
+} from 'Docs/web/components/switch/Examples'
 
 ## Overview
 
@@ -32,10 +42,6 @@ import { Switch } from '@dnb/eufemia'
 
 The Eufemia Forms equivalent of `Switch` is [Field.Boolean](/web/forms/base-fields/Boolean/) with the switch variant (`variant="switch"`), or [Field.Toggle](/web/forms/base-fields/Toggle/) for toggling between two values.
 
-### Accessibility
-
-The Switch component uses a semantic checkbox input with `role="switch"` to properly communicate its toggle functionality. It is keyboard accessible (Space to toggle) and announces its current state to screen readers.
-
 ### How it **should** work
 
 "Toggle switches should take immediate effect and should not require the user to click Save or Submit to apply the new state. As always, we should strive to match the system to the real world." – [Source][1]
@@ -53,3 +59,31 @@ The label should describe what the toggle will do when the switch is on.
 [1]: https://www.nngroup.com/articles/toggle-switch-guidelines/
 
 <RelatedComponents />
+
+## Demos
+
+### Unchecked Switch
+
+<SwitchExampleDefault />
+
+### Checked Switch
+
+<SwitchExampleChecked />
+
+### Checked Switch with error message
+
+<SwitchExampleErrorMessage />
+
+### Switch with suffix
+
+<SwitchExampleSuffix />
+
+### Switch in different sizes
+
+As for now, there are two sizes. `medium` is the default size.
+
+<SwitchExampleSizes />
+
+### Switch in disabled state
+
+<SwitchExampleDisabled />

@@ -9,7 +9,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     setupPageScreenshot({
       themeName: 'ui',
       colorScheme,
-      url: '/web/patterns-and-extensions/chat/PromptInput/demos/',
+      url: '/web/patterns-and-extensions/chat/PromptInput/',
     })
 
     it('places custom controls around the default toolbar', async () => {

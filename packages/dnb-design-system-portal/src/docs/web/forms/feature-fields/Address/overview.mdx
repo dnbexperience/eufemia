@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/feature-fields/Address/info
   - /web/extensions/forms/feature-fields/Address/info
+  - /web/forms/feature-fields/Address/demos
+  - /uilib/forms/feature-fields/Address/demos
+  - /uilib/extensions/forms/feature-fields/Address/demos
+  - /web/extensions/forms/feature-fields/Address/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -47,3 +53,41 @@ Is for physical locations of people or businesses.
 import { Field } from '@dnb/eufemia/extensions/forms'
 render(<Field.Address.Street />)
 ```
+
+## Demos
+
+### Postal address \{#postal-address-demo\}
+
+<Examples.EmptyPostal />
+
+### Street address \{#street-address-demo\}
+
+<Examples.EmptyStreet />
+
+### Placeholder
+
+<Examples.Placeholder />
+
+### Label
+
+<Examples.Label />
+
+### Label and value
+
+<Examples.LabelAndValue />
+
+### With help
+
+<Examples.WithHelp />
+
+### Disabled
+
+<Examples.Disabled />
+
+### Error message
+
+<Examples.WithError />
+
+### Validation - Required
+
+<Examples.ValidationRequired />

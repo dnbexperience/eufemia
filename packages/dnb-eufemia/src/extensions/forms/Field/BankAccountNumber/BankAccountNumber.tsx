@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { clsx } from 'clsx'
 import type { FieldStringProps as StringFieldProps } from '../String'
 import StringField from '../String'
 
@@ -167,7 +168,10 @@ function BankAccountNumber(props: FieldBankAccountNumberProps) {
 
   const stringFieldProps: StringFieldProps = {
     ...restProps,
-    className: 'dnb-forms-field-bank-account-number',
+    className: clsx(
+      'dnb-forms-field-bank-account-number',
+      restProps.className
+    ),
     label,
     errorMessages,
     mask,

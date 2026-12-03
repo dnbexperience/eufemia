@@ -10,7 +10,7 @@ describe.each(['light', 'dark'] as const)(
     setupPageScreenshot({
       themeName: 'birdhouse',
       colorScheme,
-      url: '/web/components/anchor/demos/',
+      url: '/web/components/anchor/',
     })
 
     it('matches default, hover, active and focus states', async () => {
@@ -29,7 +29,7 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie', 'eiendom'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/anchor/demos/',
+      url: '/web/components/anchor/',
     })
 
     it('have to match the preview states', async () => {
@@ -333,7 +333,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/anchor/demos/',
+      url: '/web/components/anchor/',
     })
 
     it('have to match blank target anchor in heading', async () => {

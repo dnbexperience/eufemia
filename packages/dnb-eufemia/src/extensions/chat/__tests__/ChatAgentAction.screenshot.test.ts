@@ -6,7 +6,7 @@ import {
 
 describe('Chat agent action', () => {
   setupPageScreenshot({
-    url: '/web/patterns-and-extensions/chat/AgentAction/demos/',
+    url: '/web/patterns-and-extensions/chat/AgentAction/',
   })
 
   it('shows the focus ring on the status after Undo with the keyboard', async () => {

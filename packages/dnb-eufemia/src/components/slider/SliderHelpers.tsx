@@ -124,6 +124,22 @@ export const closestIndex = (goal: number, array: Array<number>) => {
   return array.findIndex((num) => num === res)
 }
 
+export const getNumberFormatWithLocale = (
+  numberFormat: SliderNumberFormat,
+  locale: string
+): SliderNumberFormat => {
+  if (
+    numberFormat &&
+    typeof numberFormat === 'object' &&
+    locale &&
+    !numberFormat.locale
+  ) {
+    return { ...numberFormat, locale }
+  }
+
+  return numberFormat
+}
+
 export const getFormattedNumber = (
   value: number,
   numberFormat: SliderNumberFormat

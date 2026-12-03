@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/forms/feature-fields/Currency/demos/',
+      url: '/web/forms/feature-fields/Currency/',
     })
 
     describe('with step control buttons', () => {

@@ -5,7 +5,7 @@ test.describe('TableOfContent extension', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto('/web/patterns-and-extensions/table-of-content/demos/')
+    await page.goto('/web/patterns-and-extensions/table-of-content/')
     const toc = page.locator(
       '[data-visual-test="table-of-content-declarative"] nav'
     )
@@ -440,7 +440,7 @@ test.describe('TableOfContent extension', () => {
           )
         }, colorScheme)
         await page.goto(
-          '/web/patterns-and-extensions/table-of-content/demos/?eufemia-color-scheme=' +
+          '/web/patterns-and-extensions/table-of-content/?eufemia-color-scheme=' +
             colorScheme
         )
         const example = page.locator(
@@ -560,6 +560,7 @@ test.describe('TableOfContent extension', () => {
       name: 'Integration guide',
     })
     const marker = navigation.locator('.dnb-table-of-content__marker')
+    await example.scrollIntoViewIfNeeded()
     await expect(
       navigation.locator('.dnb-table-of-content__title')
     ).toHaveText('On this page')
@@ -582,7 +583,7 @@ test.describe('TableOfContent extension', () => {
       .toBeGreaterThan(firstMarkerTop)
   })
   test.beforeEach(async ({ page }) => {
-    await page.goto('/web/patterns-and-extensions/table-of-content/demos/')
+    await page.goto('/web/patterns-and-extensions/table-of-content/')
   })
 
   test('scrolls only the example article and preserves destination focus', async ({

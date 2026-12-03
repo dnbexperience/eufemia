@@ -67,7 +67,7 @@ export const AccordionProperties: PropertiesTableProps = {
     status: 'optional',
   },
   keepInDOM: {
-    doc: 'If set to `true` the content will be present, even when the accordion is not expanded. Can be useful for assistive technology or SEO.',
+    doc: 'If set to `true` the content will be present, even when the accordion is not expanded. Closed content stays hidden from assistive technology. Can be useful for SEO.',
     type: 'boolean',
     status: 'optional',
   },

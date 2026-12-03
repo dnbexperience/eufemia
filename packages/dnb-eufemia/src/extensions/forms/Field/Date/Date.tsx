@@ -1,4 +1,4 @@
-import { useCallback, useContext, useMemo, useRef } from 'react'
+import { useCallback, useContext, useMemo, useRef, useState } from 'react'
 import type {
   ChangeEvent,
   MouseEvent as ReactMouseEvent,
@@ -6,7 +6,8 @@ import type {
 } from 'react'
 import * as z from 'zod'
 import { DatePicker } from '../../../../components'
-import { useFieldProps } from '../../hooks'
+import { useFieldProps, usePath } from '../../hooks'
+import useIsomorphicLayoutEffect from '../../../../shared/helpers/useIsomorphicLayoutEffect'
 import type {
   FieldProps,
   Validator,
@@ -20,6 +21,7 @@ import FieldBlock from '../../FieldBlock'
 import SharedContext from '../../../../shared/Context'
 import {
   format,
+  parse,
   parseISO,
   isValid,
   isBefore,
@@ -32,7 +34,10 @@ import type {
   DatePickerProps,
   DisplayPickerEvent,
 } from '../../../../components/DatePicker'
-import { convertStringToDate } from '../../../../components/date-picker/DatePickerCalc'
+import {
+  convertStringToDate,
+  convertValueToDate,
+} from '../../../../components/date-picker/DatePickerCalc'
 import type { ProviderProps } from '../../../../shared/Provider'
 import { FormError } from '../../utils'
 import mergeProps from '../../../../shared/helpers/mergeProps'
@@ -94,13 +99,36 @@ function DateComponent(props: DateProps): ReactElement {
   const returnFormat =
     props.returnFormat || translation.DatePicker.returnFormat
   const dateFormat = props.dateFormat ?? translation.DatePicker.dateFormat
-  const parseValue = useCallback(
+  const parseFallbackValue = useCallback(
     (value: string) =>
-      parseFieldDate(value, returnFormat) ??
-      (dateFormat !== returnFormat
-        ? parseFieldDate(value, dateFormat)
-        : null),
+      // ISO dates are read first. For a non-ISO value such as 2028-2-9,
+      // try the display format before the common yyyy-MM-dd fallback.
+      convertValueToDate(
+        value,
+        returnFormat === 'yyyy-MM-dd'
+          ? [dateFormat]
+          : [returnFormat, dateFormat]
+      ),
     [dateFormat, returnFormat]
+  )
+
+  const parseValue = useCallback(
+    (value: string) => {
+      // A stored calendar date can match both the return format and ISO.
+      // Timestamps and min/max props are not return-format days.
+      if (
+        returnFormat !== 'yyyy-MM-dd' &&
+        /^\d{4}(?:-\d{2}-\d{2}|\d{4})$/.test(value)
+      ) {
+        const day = parse(value, returnFormat, new Date())
+        if (isValid(day)) {
+          return day
+        }
+      }
+
+      return parseFallbackValue(value)
+    },
+    [parseFallbackValue, returnFormat]
   )
 
   const { invalidDatesRef, setInvalidDates } = useInvalidDates()
@@ -300,7 +328,29 @@ function DateComponent(props: DateProps): ReactElement {
   } = useFieldProps(preparedProps)
 
   const datePickerProps = pickDatePickerProps(rest)
-  const initialValueRef = useRef(props.value ?? props.defaultValue)
+  const { path: fieldPath } = usePath({ id, path, itemPath })
+  const [boundPath, setBoundPath] = useState(fieldPath)
+  const initialValueRef = useRef({
+    path: fieldPath,
+    value: props.value ?? props.defaultValue ?? internalValue,
+  })
+  useIsomorphicLayoutEffect(() => {
+    if (boundPath !== fieldPath) {
+      // useFieldProps syncs the new path's value in a layout effect.
+      setBoundPath(fieldPath)
+    } else if (initialValueRef.current.path !== fieldPath) {
+      initialValueRef.current = {
+        path: fieldPath,
+        value: props.value ?? props.defaultValue ?? internalValue,
+      }
+    }
+  }, [
+    boundPath,
+    fieldPath,
+    internalValue,
+    props.value,
+    props.defaultValue,
+  ])
   const valueOnOpenRef = useRef(internalValue)
 
   const handleOpen = useCallback(
@@ -344,7 +394,7 @@ function DateComponent(props: DateProps): ReactElement {
         ReactMouseEvent<HTMLButtonElement, MouseEvent>
       >
     ) => {
-      const initialValue = initialValueRef.current
+      const initialValue = initialValueRef.current.value
 
       if (initialValue) {
         if (range) {
@@ -456,12 +506,12 @@ function DateComponent(props: DateProps): ReactElement {
 
   useMemo(() => {
     if ((path || itemPath) && value) {
-      const date = parseValue(value)
-      if (date) {
+      const date = parseISO(value)
+      if (isValid(date)) {
         setDisplayValue(formatDate(date, { locale }))
       }
     }
-  }, [itemPath, locale, path, setDisplayValue, value, parseValue])
+  }, [itemPath, locale, path, setDisplayValue, value])
 
   const fieldBlockProps: FieldBlockProps = {
     ...sharedFieldBlockProps,
@@ -524,17 +574,6 @@ export function parseRangeValue(
         !value || /(undefined|null)/.test(value) ? null : value
       )
   )
-}
-
-function parseFieldDate(value: string, dateFormat: string) {
-  if (!value) {
-    return null
-  }
-  if (dateFormat === 'yyyy-MM-dd') {
-    const date = parseISO(value)
-    return isValid(date) ? date : null
-  }
-  return convertStringToDate(value, { dateFormat, strictDateFormat: true })
 }
 
 // The picker returns formatted dates when valid, but raw ISO input for

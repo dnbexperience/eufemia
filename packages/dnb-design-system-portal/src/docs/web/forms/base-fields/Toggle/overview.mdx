@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/base-fields/Toggle/info
   - /web/extensions/forms/base-fields/Toggle/info
+  - /web/forms/base-fields/Toggle/demos
+  - /uilib/forms/base-fields/Toggle/demos
+  - /uilib/extensions/forms/base-fields/Toggle/demos
+  - /web/extensions/forms/base-fields/Toggle/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -31,3 +37,94 @@ render(<Field.Toggle />)
 ### Indeterminate checkbox
 
 Here is an indeterminate state (partially checked) [working example](/web/forms/base-fields/Indeterminate/).
+
+## Demos
+
+### Value On
+
+<Examples.ValueOn />
+
+### Value Off
+
+<Examples.ValueOff />
+
+### Text On
+
+<Examples.TextOn />
+
+### Text Off
+
+<Examples.TextOff />
+
+### Disabled
+
+<Examples.Disabled />
+
+### Info
+
+<Examples.Info />
+
+### Warning
+
+<Examples.Warning />
+
+### Error
+
+<Examples.WithError />
+
+### Value types
+
+#### Boolean value - On state
+
+<Examples.BooleanValueOn />
+
+#### Boolean value - Off state
+
+<Examples.BooleanValueOff />
+
+#### Number value - On state
+
+<Examples.NumberValueOn />
+
+#### Number value - Off state
+
+<Examples.NumberValueOff />
+
+### Variants
+
+#### Switch
+
+<Examples.VariantSwitch />
+
+#### Button
+
+<Examples.VariantButton />
+
+#### Buttons
+
+<Examples.VariantButtons />
+
+#### Buttons with help
+
+<Examples.VariantButtonsWithHelp />
+
+#### Radio
+
+<Examples.VariantRadio />
+
+#### Radio with help
+
+<Examples.VariantRadioWithHelp />
+
+<VisibleWhenVisualTest>
+  <Examples.VariantButtonsWithoutLabel />
+  <Examples.VariantRadioWithoutLabel />
+</VisibleWhenVisualTest>
+
+#### Checkbox button
+
+<Examples.VariantCheckboxButton />
+
+#### Radio button
+
+<Examples.VariantRadioButton />

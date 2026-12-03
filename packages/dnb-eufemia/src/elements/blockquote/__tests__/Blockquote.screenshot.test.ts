@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/layout-and-typography/elements/blockquote/demos/',
+      url: '/web/layout-and-typography/elements/blockquote/',
     })
 
     const style = {
@@ -58,7 +58,7 @@ describe.each(['sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/layout-and-typography/elements/blockquote/demos/',
+      url: '/web/layout-and-typography/elements/blockquote/',
       pageViewport: { width: 640 },
     })
 

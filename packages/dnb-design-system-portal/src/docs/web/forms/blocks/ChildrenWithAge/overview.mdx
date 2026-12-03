@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/blocks/ChildrenWithAge/info
   - /web/extensions/forms/blocks/ChildrenWithAge/info
+  - /web/forms/blocks/ChildrenWithAge/demos
+  - /uilib/forms/blocks/ChildrenWithAge/demos
+  - /uilib/extensions/forms/blocks/ChildrenWithAge/demos
+  - /web/extensions/forms/blocks/ChildrenWithAge/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -13,3 +19,39 @@ redirect_from:
 import { ChildrenWithAge } from '@dnb/eufemia/extensions/forms/blocks'
 render(<ChildrenWithAge />)
 ```
+
+## Demos
+
+### In Wizard
+
+All features, and additional questions (`enableAdditionalQuestions`) and custom translations, are enabled in this example.
+
+<Examples.ChildrenWithAgeWizard />
+
+### Basic
+
+<Examples.ChildrenWithAge />
+
+### With `joint-responsibility` question
+
+<Examples.ChildrenWithAge
+  enableAdditionalQuestions={['joint-responsibility']}
+/>
+
+### With `daycare` question
+
+<Examples.ChildrenWithAge enableAdditionalQuestions={['daycare']} />
+
+### With `daycare` and `joint-responsibility` question
+
+<Examples.ChildrenWithAge
+  enableAdditionalQuestions={['daycare', 'joint-responsibility']}
+/>
+
+<VisibleWhenVisualTest>
+  <Examples.ChildrenWithAgePrefilledYes />
+  <Examples.ChildrenWithAgeSummaryNoChildren />
+  <Examples.ChildrenWithAgeSummaryMultipleChildren />
+  <Examples.ChildrenWithAgeSummaryMultipleNoAnswers />
+  <Examples.ChildrenWithAgeSummaryNoChildrenAfterFilledOutData />
+</VisibleWhenVisualTest>

@@ -46,7 +46,7 @@ test('navigates visible items with arrow keys while preserving Tab and section s
   page,
 }) => {
   await page.goto(
-    '/uilib/extensions/sidebar-menu/demos/#declarative-composition'
+    '/uilib/extensions/sidebar-menu/#declarative-composition'
   )
   const menu = page.getByRole('navigation', {
     name: 'Personal and business navigation',
@@ -295,3 +295,83 @@ test.describe('hover and focus after switching input', () => {
     })
   })
 })
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`shows the selected section with keyboard focus in forced colors ${colorScheme}`, async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(
+      browserName === 'webkit',
+      'WebKit does not support forced colors emulation.'
+    )
+    await page.emulateMedia({ forcedColors: 'active', colorScheme })
+    await page.setContent(`
+      <style>
+        :root {
+          --focus-outline-width: 0.1875rem;
+          --focus-outline-offset: 0.125rem;
+        }
+        ${compile('fragments/drawer-list/style/dnb-drawer-list.scss')}
+        ${compile('extensions/sidebar-menu/style/dnb-sidebar-menu.scss')}
+      </style>
+      <div class="dnb-sidebar-menu__sections-portal">
+        <ul class="dnb-drawer-list__options">
+          <li class="dnb-drawer-list__option dnb-drawer-list__option--selected dnb-drawer-list__option--focus" id="selected">
+            <span class="dnb-drawer-list__option__inner">
+              <span class="dnb-drawer-list__option__item">Personal</span>
+            </span>
+          </li>
+          <li class="dnb-drawer-list__option" id="other">
+            <span class="dnb-drawer-list__option__inner">
+              <span class="dnb-drawer-list__option__item">Business</span>
+            </span>
+          </li>
+        </ul>
+      </div>
+    `)
+    await setIntent(page, 'keyboard', 'keyboard')
+
+    const inner = page.locator('#selected .dnb-drawer-list__option__inner')
+    const systemColor = (name: string) =>
+      page.evaluate((name) => {
+        const probe = document.createElement('span')
+        probe.style.forcedColorAdjust = 'none'
+        probe.style.backgroundColor = name
+        document.body.appendChild(probe)
+        const color = getComputedStyle(probe).backgroundColor
+        probe.remove()
+        return color
+      }, name)
+
+    await test.step('the focus outline differs from the canvas', async () => {
+      await expect(inner).toHaveCSS('outline-style', 'solid')
+      await expect(inner).not.toHaveCSS(
+        'outline-color',
+        await systemColor('Canvas')
+      )
+    })
+
+    // The content keeps the forced text color, which is not readable on
+    // the selection color
+    await test.step('the option has no selection fill', async () => {
+      await expect(inner).not.toHaveCSS(
+        'background-color',
+        await systemColor('Highlight')
+      )
+    })
+
+    await test.step('the selection bar does not move the text', async () => {
+      const textStart = (selector: string) =>
+        page.locator(selector).evaluate((element) => {
+          const range = document.createRange()
+          range.selectNodeContents(element)
+          return range.getBoundingClientRect().left
+        })
+
+      expect(
+        await textStart('#selected .dnb-drawer-list__option__item')
+      ).toBe(await textStart('#other .dnb-drawer-list__option__item'))
+    })
+  })
+}

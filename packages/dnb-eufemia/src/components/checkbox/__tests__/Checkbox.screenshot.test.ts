@@ -10,7 +10,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
     describe('unchecked', () => {
       setupPageScreenshot({
         themeName,
-        url: '/web/components/checkbox/demos/',
+        url: '/web/components/checkbox/',
       })
 
       it('have to match checkbox in unchecked state', async () => {

@@ -6,7 +6,7 @@ import {
 
 describe('Field.SelectCurrency', () => {
   setupPageScreenshot({
-    url: '/web/forms/feature-fields/SelectCurrency/demos/',
+    url: '/web/forms/feature-fields/SelectCurrency/',
   })
 
   it('match vertical layout', async () => {

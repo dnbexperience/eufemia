@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/forms/feature-fields/Time/demos/',
+      url: '/web/forms/feature-fields/Time/',
     })
 
     it('have to match the empty state', async () => {

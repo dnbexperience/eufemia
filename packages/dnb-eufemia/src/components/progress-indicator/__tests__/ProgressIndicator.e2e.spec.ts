@@ -17,7 +17,7 @@ async function sampleOverTime(read: () => Promise<string>) {
 test.describe('with reduced motion', () => {
   test.beforeEach(async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto('/web/components/progress-indicator/demos/')
+    await page.goto('/web/components/progress-indicator/')
   })
 
   test('shows a still part of the indeterminate linear bar', async ({
@@ -136,7 +136,7 @@ test.describe('with reduced motion', () => {
 test('shows the value when the circle gets a progress value', async ({
   page,
 }) => {
-  await page.goto('/web/components/progress-indicator/demos/')
+  await page.goto('/web/components/progress-indicator/')
 
   const circular = page
     .locator(

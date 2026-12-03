@@ -44,6 +44,7 @@ export type SearchPanelProps = Omit<
     | 'autoAlignMode'
     | 'className'
     | 'noAnimation'
+    | 'hideCloseButton'
   >
 }
 
@@ -66,6 +67,7 @@ function SearchPanel(localProps: SearchPanelProps) {
   })
   const descriptionId = `${useId()}-panel-description`
   const triggerOffset = popoverProps?.triggerOffset ?? 8
+  const hideCloseButton = popoverProps?.hideCloseButton ?? true
   const targetRef = useRef<HTMLInputElement>(null)
   const nestedInteractionRef = useRef(false)
   const setInputRef = useCallback(
@@ -94,7 +96,12 @@ function SearchPanel(localProps: SearchPanelProps) {
         resultsRender={({ results, open, close, resultsRef }) => (
           <SearchPanelSurface
             {...popoverProps}
-            className={clsx('dnb-search__panel', popoverProps?.className)}
+            hideCloseButton={hideCloseButton}
+            className={clsx(
+              'dnb-search__panel',
+              hideCloseButton && 'dnb-search__panel--no-close',
+              popoverProps?.className
+            )}
             inputRef={targetRef}
             nestedInteractionRef={nestedInteractionRef}
             close={close}
@@ -237,6 +244,13 @@ function SearchPanelSurface({
       return undefined
     }
 
+    const updateWidth = () => {
+      surface.style.setProperty(
+        '--search-panel-input-width',
+        input.getBoundingClientRect().width + 'px'
+      )
+    }
+
     const updateHeight = (checkSpace = false) => {
       const availableHeight = parseFloat(
         getComputedStyle(surface).getPropertyValue(
@@ -266,6 +280,7 @@ function SearchPanelSurface({
         reservedHeight + 'px'
       )
     }
+    updateWidth()
     updateHeight()
     if (typeof ResizeObserver === 'undefined') {
       return undefined
@@ -273,8 +288,12 @@ function SearchPanelSurface({
     let frame: number
     const observer = new ResizeObserver(() => {
       cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => updateHeight(true))
+      frame = requestAnimationFrame(() => {
+        updateWidth()
+        updateHeight(true)
+      })
     })
+    observer.observe(input)
     observer.observe(content)
     observer.observe(results)
     observer.observe(surface)

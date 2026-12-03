@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/card/demos/',
+      url: '/web/components/card/',
     })
 
     it.each(['layout', 'actions', 'close', 'graphic'])(
