@@ -97,6 +97,8 @@ If a logo in a flex container stops the sticky header from following page scroll
 
 Only the first header row sticks. With several header rows, e.g. for grouped columns, the other rows scroll away, and a header cell with `rowSpan` covers the body rows while the header is stuck. Use a single header row in a table with a sticky header.
 
+The sticky header follows the scrolling of the window, of a `Table.ScrollView` with a `max-height`, and of a [Modal](/web/components/modal) or [Drawer](/web/components/drawer). It does not follow a page that scrolls inside your own element, e.g. an app shell with `overflow: auto` around the page content.
+
 ### Sticky column
 
 Use `stickyColumn="first"` or `stickyColumn="last"` to keep the first or last column visible while the table scrolls horizontally inside a `Table.ScrollView` or another horizontally scrolling element. A divider shows while columns are scrolled underneath the sticky column, and keyboard focus scrolls cells into view next to it instead of underneath it. You can combine it with a sticky header.
