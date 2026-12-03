@@ -379,12 +379,12 @@
   // ToggleButton and Chip set their own ring, and the error state uses 1px.
   // The hover state sets --radio-ring-firefox to none.
   @include utilities.isFirefox() {
-    @media (forced-colors: none) {
-      &:where(
-          :not(.dnb-radio__status--error, .dnb-chip, .dnb-toggle-button *)
-        )
-        &__input:is(:checked, [data-checked='true']):not([disabled])
-        ~ &__button {
+    &:where(
+        :not(.dnb-radio__status--error, .dnb-chip, .dnb-toggle-button *)
+      )
+      &__input:is(:checked, [data-checked='true']):not([disabled])
+      ~ &__button {
+      @media (forced-colors: none) {
         background-image: var(
           --radio-ring-firefox,
           radial-gradient(
