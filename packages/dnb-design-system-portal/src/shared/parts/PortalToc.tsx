@@ -103,12 +103,6 @@ function useSidebarEdge(
 
     const remainingScroll = () =>
       scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop
-    const updateCue = () => {
-      nav.toggleAttribute(
-        'data-portal-toc-more-below',
-        remainingScroll() > 1
-      )
-    }
 
     let footerOffset = -1
     const fit = () => {
@@ -138,7 +132,6 @@ function useSidebarEdge(
         keepLinkVisible(previousHeight - height)
       }
       previousHeight = height
-      updateCue()
     })
 
     // Keep the end of the list or a visible active link in view as it shrinks.
@@ -168,20 +161,27 @@ function useSidebarEdge(
       }
     }
 
+    const showLastLink = (event: FocusEvent) => {
+      if (!nav.classList.contains('dnb-table-of-content--sidebar')) {
+        return
+      }
+
+      const links = scroll.querySelectorAll('a[href]')
+      if (event.target === links[links.length - 1]) {
+        scroll.scrollTop = scroll.scrollHeight
+      }
+    }
+
     observer.observe(grid)
     observer.observe(scroll)
-    if (scroll.firstElementChild) {
-      observer.observe(scroll.firstElementChild)
-    }
     window.addEventListener('scroll', fit, { passive: true })
-    scroll.addEventListener('scroll', updateCue, { passive: true })
+    scroll.addEventListener('focusin', showLastLink)
     fit()
-    updateCue()
 
     return () => {
       observer.disconnect()
       window.removeEventListener('scroll', fit)
-      scroll.removeEventListener('scroll', updateCue)
+      scroll.removeEventListener('focusin', showLastLink)
     }
   }, [navRef, key, hasToc])
 }
