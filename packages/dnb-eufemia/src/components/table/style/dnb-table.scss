@@ -303,19 +303,34 @@
 
   // bottom border
   // The cells of the last visible row draw it, so it shows in a sticky column as well.
-  // Safari does not position a tbody, so a line of its own would end up at the bottom of the first screen of the page.
+  // Safari does not position a tbody, so the line of the tbody would end up at the bottom of the first screen of the page.
   /* stylelint-disable-next-line no-descending-specificity */
   &:not(&--outline):not(&--no-border) > tbody {
+    position: relative;
+
+    @include table-mixins.tableBorder() {
+      border-bottom: var(--table-border);
+    }
+
+    // The tableBorder mixin uses right: -0.0625rem to avoid gaps between
+    // adjacent cell borders, but for a full-width tbody border this offset
+    // causes horizontal overflow that triggers a scrollbar in ScrollView.
+    &::after {
+      right: 0;
+    }
+
     @supports (selector(:has(*))) {
       // A closed accordion row is followed by its hidden content row, and open content rows cover the line.
-      // Only the next row is checked: checking all following rows (~) makes each change of a row slow in long tables.
+      // In Chromium, each row that checks its next row makes every change of a row restyle all rows of the tbody.
+      // So only the last row of the table checks it, and in an accordion table, the rows of a tbody that is not the last child.
       // The low specificity keeps the focus ring of the cells (table-cell.scss).
       // In a document, the cells have a border of their own (dnb-ui-document.scss).
       > :where(
           tr:not([hidden], .dnb-table__tr__accordion-content):last-child,
-          tr:not([hidden], .dnb-table__tr__accordion-content):has(
-              + tr[hidden]:last-child
-            )
+          tr:not([hidden], .dnb-table__tr__accordion-content):is(
+              .dnb-table__tr--last,
+              .dnb-table--accordion > :not(:last-child) > *
+            ):has(+ tr[hidden]:last-child)
         )
         > :where(td, th):where(:not(.dnb-document *)) {
         @include table-mixins.tableBorder() {
@@ -323,16 +338,27 @@
         }
       }
 
-      // A cell that spans rows can reach the bottom from an earlier row,
-      // and with more than one hidden row at the end, no cell is in the last row
-      &:has(> tr > [rowspan]:not([rowspan='1'])),
-      &:has(> tr[hidden] + tr[hidden]:last-child) {
-        @include table-mixins.tbodyBorder();
+      // Browsers without :has() show the line of the tbody.
+      // Here it is only hidden, so showing or hiding a row does not lay out the tbody again.
+      &::after {
+        border-bottom: none;
       }
-    }
 
-    @supports not (selector(:has(*))) {
-      @include table-mixins.tbodyBorder();
+      // The tbody shows it where no cell draws it:
+      // a cell that spans rows can reach the bottom from an earlier row,
+      // and when the last row is hidden, the row before it may not draw it (see above)
+      &:has(> tr > [rowspan]:not([rowspan='1'])),
+      &:has(
+        > :is([hidden], .dnb-table__tr__accordion-content)
+          + tr[hidden]:last-child
+      ),
+      &:is(:not(.dnb-table--accordion > *), :last-child):has(
+          > tr:not(.dnb-table__tr--last) + tr[hidden]:last-child
+        ) {
+        &::after {
+          border-bottom: var(--table-border);
+        }
+      }
     }
   }
 }
