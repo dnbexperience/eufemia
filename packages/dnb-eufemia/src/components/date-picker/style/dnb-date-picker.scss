@@ -410,6 +410,12 @@
 
         border-radius: 50%;
         background-color: currentcolor;
+
+        // Else Chromium paints the dot in the canvas color in forced
+        // colors mode, which hides it
+        @media (forced-colors: active) {
+          forced-color-adjust: preserve-parent-color;
+        }
       }
     }
 
@@ -422,6 +428,26 @@
       .dnb-button:not(:hover) {
       @include utilities.notFocusVisible() {
         background-color: transparent;
+      }
+    }
+
+    // Touch browsers keep :hover on the last tapped element
+    html:is([data-whatintent='touch'], [data-whatintent='keyboard'])
+      &--within-selection:not(#{&}--start-date):not(#{&}--end-date)
+      .dnb-button:not(:active) {
+      @include utilities.notFocusVisible() {
+        background-color: transparent;
+      }
+    }
+
+    // Devices that cannot hover show no hover styles at all
+    @media (any-hover: none) {
+      html:not([data-whatintent='mouse'])
+        &--within-selection:not(#{&}--start-date):not(#{&}--end-date)
+        .dnb-button:not(:active) {
+        @include utilities.notFocusVisible() {
+          background-color: transparent;
+        }
       }
     }
 
@@ -463,22 +489,24 @@
     }
 
     // Hover states for checked date buttons
-    html:not([data-whatintent='touch'])
-      &--within-selection:not(#{&}--start-date):not(#{&}--end-date)
-      .dnb-button:hover:not([disabled]),
-    html:not([data-whatintent='touch'])
-      &--start-date#{&}--within-selection
-      .dnb-button:hover:not([disabled]),
-    html:not([data-whatintent='touch'])
-      &--end-date#{&}--within-selection
-      .dnb-button:hover:not([disabled]) {
-      color: var(--token-color-text-action);
-      background-color: var(--token-color-background-neutral);
+    @media (any-hover: hover) {
+      html:not([data-whatintent='touch'], [data-whatintent='keyboard'])
+        &--within-selection:not(#{&}--start-date):not(#{&}--end-date)
+        .dnb-button:hover:not([disabled]),
+      html:not([data-whatintent='touch'], [data-whatintent='keyboard'])
+        &--start-date#{&}--within-selection
+        .dnb-button:hover:not([disabled]),
+      html:not([data-whatintent='touch'], [data-whatintent='keyboard'])
+        &--end-date#{&}--within-selection
+        .dnb-button:hover:not([disabled]) {
+        color: var(--token-color-text-action);
+        background-color: var(--token-color-background-neutral);
 
-      @include utilities.fakeBorder(
-        var(--token-color-stroke-action-pressed),
-        0.125rem
-      );
+        @include utilities.fakeBorder(
+          var(--token-color-stroke-action-pressed),
+          0.125rem
+        );
+      }
     }
 
     // Active states for selected date buttons
@@ -531,6 +559,58 @@
       .dnb-button:focus-visible:not([disabled]) {
       z-index: 2;
       @include utilities.focusOutline();
+
+      // Else the focus outline has the color of the selected dates
+      @media (forced-colors: active) {
+        outline-color: CanvasText;
+      }
+    }
+
+    // Forced colors mode removes the background colors that show the
+    // selected dates, so use the system colors for them
+    @media (forced-colors: active) {
+      &--start-date:not(#{&}--inactive):not(#{&}--outside-month),
+      &--end-date:not(#{&}--inactive):not(#{&}--outside-month) {
+        // As specific as the hover and active states, so that they keep
+        // the selected colors. Disabled dates are inactive, so they never
+        // get these colors.
+        html & .dnb-button[aria-current]:not([disabled]) {
+          background-color: Highlight;
+          color: HighlightText;
+          outline-color: Highlight;
+
+          // Else the browser draws a backplate in the canvas color behind
+          // the text, which hides it
+          .dnb-button__text {
+            forced-color-adjust: none;
+          }
+
+          &:focus-visible {
+            outline-color: CanvasText;
+          }
+        }
+      }
+
+      &--preview:not(#{&}--inactive):not(#{&}--outside-month):not(
+          #{&}--start-date
+        ):not(#{&}--end-date),
+      &--within-selection:not(#{&}--inactive):not(#{&}--outside-month):not(
+          #{&}--start-date
+        ):not(#{&}--end-date) {
+        // A border, so that the focus outline does not replace it
+        .dnb-button {
+          // Else the border makes the round button wider than it is high
+          padding: 0;
+          border: 0.1875rem solid Highlight;
+
+          // Else the browser draws a backplate in the canvas color behind
+          // the text, and its corners cover the border
+          .dnb-button__text {
+            forced-color-adjust: none;
+            color: CanvasText;
+          }
+        }
+      }
     }
 
     html:not([data-whatintent='touch']) &--inactive .dnb-button[disabled] {
@@ -545,9 +625,37 @@
         box-shadow: none;
       }
     }
-    .dnb-button:hover:not(:active) {
+
+    // Touch browsers keep :hover on the last tapped element, so style a
+    // tapped button like one without the mouse over it
+    html:is([data-whatintent='touch'], [data-whatintent='keyboard'])
+      &
+      .dnb-button:not(:active) {
       @include utilities.notFocusVisible() {
-        background-color: var(--token-color-background-neutral);
+        box-shadow: none;
+      }
+    }
+
+    // Devices that cannot hover show no hover styles at all
+    @media (any-hover: none) {
+      html:not([data-whatintent='mouse']) & .dnb-button:not(:active) {
+        @include utilities.notFocusVisible() {
+          box-shadow: none;
+        }
+      }
+    }
+
+    @media (any-hover: hover) {
+      &
+        .dnb-button:hover:not(
+          :where(
+            html[data-whatintent='touch'] *,
+            html[data-whatintent='keyboard'] *
+          )
+        ):not(:active) {
+        @include utilities.notFocusVisible() {
+          background-color: var(--token-color-background-neutral);
+        }
       }
     }
   }

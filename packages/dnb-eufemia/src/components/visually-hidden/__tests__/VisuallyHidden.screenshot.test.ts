@@ -5,7 +5,7 @@ import {
 } from '../../../core/vitest-screenshots/setupVitestScreenshots'
 
 describe('VisuallyHidden', () => {
-  setupPageScreenshot({ url: '/web/components/visually-hidden/demos/' })
+  setupPageScreenshot({ url: '/web/components/visually-hidden/' })
 
   it('have to match VisuallyHidden default', async () => {
     await makeScreenshot({
@@ -29,7 +29,7 @@ describe('VisuallyHidden', () => {
     await makeScreenshot({
       selector: '[data-visual-test="visually-hidden-focusable"]',
       simulateSelector:
-        '[data-visual-test="visually-hidden-focusable"] .dnb-visually-hidden',
+        '[data-visual-test="visually-hidden-focusable"] .dnb-visually-hidden a',
       simulate: 'focus',
     })
   })

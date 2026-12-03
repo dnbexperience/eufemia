@@ -19,6 +19,11 @@ test('reuses screenshots for tab routes and strips tracking parameters', () => {
       ?.url,
     'https://assets.eufemia.dnb.no/og/' + file
   )
+  assert.equal(
+    getSocialImage('/uilib/components/button/accessibility/', manifest)
+      ?.url,
+    'https://assets.eufemia.dnb.no/og/' + file
+  )
 })
 test('uses the default image when no valid component screenshot exists', () => {
   const fallback = {

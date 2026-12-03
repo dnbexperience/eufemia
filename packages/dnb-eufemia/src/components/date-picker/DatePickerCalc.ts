@@ -29,8 +29,6 @@ type ZeroDayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6
 
 type DateRange = { startDate: Date; endDate: Date }
 
-const calendarCache: { [isoString: string]: Date[] } = {}
-
 // Is used as DatePickerCalc
 export function makeDayObject(
   date: Date,
@@ -76,16 +74,10 @@ export function getCalendar(
     hideNextMonthWeek = false,
   }: { onlyMonth?: boolean; hideNextMonthWeek?: boolean } = {}
 ) {
-  const cacheKey = month.toISOString()
-
   // Get the main month
   const thisMonth = getMonth(month)
   if (onlyMonth) {
-    return (calendarCache[cacheKey] = [...thisMonth])
-  }
-
-  if (calendarCache[cacheKey]) {
-    return calendarCache[cacheKey]
+    return thisMonth
   }
 
   // Get day of the week of the first day of month, e.g. => 3
@@ -108,11 +100,7 @@ export function getCalendar(
     0,
     fillCount > -1 ? fillCount : 0
   )
-  return (calendarCache[cacheKey] = [
-    ...lastMonth,
-    ...thisMonth,
-    ...nextMonth,
-  ])
+  return [...lastMonth, ...thisMonth, ...nextMonth]
 }
 
 // calculates offset from Sunday, e.g. Monday is +1
@@ -289,6 +277,30 @@ export function convertStringToDate(
   return dateObject
 }
 
-function normalizeDateFormat(format: string) {
+/**
+ * Reads a date value the way DatePicker reads its date props:
+ * as ISO first, then in each given date format, then in the common
+ * formats (dd.MM.yyyy, dd/MM/yyyy, yyyy-MM-dd).
+ * Field.Date and Value.Date use it, so they accept the same values.
+ * Unlike convertStringToDate, it does not warn for a value that is not a date.
+ */
+export function convertValueToDate(
+  value: string | Date,
+  dateFormats: Array<string | null | undefined> = []
+): Date | null {
+  for (const dateFormat of dateFormats) {
+    const date =
+      dateFormat &&
+      convertStringToDate(value, { dateFormat, strictDateFormat: true })
+
+    if (date) {
+      return date
+    }
+  }
+
+  return convertStringToDate(value, { strictDateFormat: true })
+}
+
+export function normalizeDateFormat(format: string) {
   return format.replace(/mm/g, 'MM')
 }

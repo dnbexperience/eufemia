@@ -5,7 +5,7 @@ test('animated Stat currencies stay together in narrow example containers', asyn
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
-  await page.goto('/web/components/stat/demos/#animated-updates')
+  await page.goto('/web/components/stat/#animated-updates')
   await waitForApp(page)
   const example = page.locator('#AnimatedUpdates .dnb-live-preview')
   const update = example.getByRole('button', { name: 'Update values' })

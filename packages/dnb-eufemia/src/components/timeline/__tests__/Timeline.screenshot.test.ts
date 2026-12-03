@@ -5,7 +5,7 @@ import {
 } from '../../../core/vitest-screenshots/setupVitestScreenshots'
 
 describe('Timeline', () => {
-  setupPageScreenshot({ url: '/web/components/timeline/demos/' })
+  setupPageScreenshot({ url: '/web/components/timeline/' })
 
   it('have to match Timeline single completed', async () => {
     await makeScreenshot({

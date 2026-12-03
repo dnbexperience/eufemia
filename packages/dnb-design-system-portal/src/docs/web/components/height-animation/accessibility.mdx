@@ -1,0 +1,41 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+HeightAnimation does not manage focus or connect the animated content to the control that opens it.
+
+### Do and don't
+
+**Do**
+
+- Connect the control and the animated content with `aria-controls`, and expose the state with `aria-expanded`.
+- Move focus to a logical visible control before closing content that contains focus.
+- Update the state passed to `open` in `onBeforeMatch` when an external control owns it, so `aria-expanded` stays in sync.
+
+**Don't**
+
+- Animate to a fixed height, such as 64px.
+- Expect closed content kept with `keepInDOM` or `openOnFind` to be available to assistive technologies.
+- Rely on `openOnFind` for find-in-page in browsers without support for `hidden="until-found"`.
+
+### Focus and closed content
+
+Avoid closing content while focus is inside it, or move focus to a logical visible control first.
+
+When `keepInDOM` or `openOnFind` keeps closed content in the DOM, HeightAnimation applies `aria-hidden="true"`. The collapsed content is therefore unavailable to assistive technologies until it opens.
+
+### Find in page
+
+`openOnFind` uses the native `hidden="until-found"` behavior, making collapsed text available to browser find-in-page. HeightAnimation opens matching content internally, so `onBeforeMatch` is optional. When an external control owns the `open` state, handle `onBeforeMatch` by updating the same state passed to `open`. This keeps the control's `aria-expanded` value synchronized when the browser reveals a match.
+
+`openOnFind` depends on native browser support for [`hidden="until-found"`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/hidden); see MDN for details and current compatibility. In browsers without support, it falls back to `keepInDOM` behavior: the content remains mounted and hidden, but is unavailable to browser find-in-page.
+
+### Animation
+
+Users who prefer reduced motion receive an effectively immediate transition. It is important to never animate to a fixed height such as 64px, because:
+
+- The content may differ based on the viewport width (screen size)
+- The content itself may change
+- The user may have a larger `font-size`

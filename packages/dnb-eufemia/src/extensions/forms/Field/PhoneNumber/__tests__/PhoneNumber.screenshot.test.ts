@@ -4,7 +4,7 @@ import {
   setupPageScreenshot,
 } from '../../../../../core/vitest-screenshots/setupVitestScreenshots'
 
-const url = '/web/forms/feature-fields/PhoneNumber/demos/'
+const url = '/web/forms/feature-fields/PhoneNumber/'
 
 describe.each(['ui'])(`PhoneNumber for %s`, (themeName) => {
   setupPageScreenshot({

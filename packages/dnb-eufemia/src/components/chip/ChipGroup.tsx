@@ -35,6 +35,7 @@ function ChipGroup(localProps: ChipGroupProps) {
     labelSrOnly,
     vertical,
     layoutDirection = 'row',
+    rowGap,
     variant = 'default',
     size,
     selectionMode = 'single',
@@ -171,6 +172,7 @@ function ChipGroup(localProps: ChipGroupProps) {
                       : 'horizontal'
                   }
                   gap="x-small"
+                  rowGap={rowGap}
                 >
                   {children}
                 </Flex.Container>

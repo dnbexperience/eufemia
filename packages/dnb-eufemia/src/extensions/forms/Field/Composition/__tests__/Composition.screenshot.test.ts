@@ -4,7 +4,7 @@ import {
   setupPageScreenshot,
 } from '../../../../../core/vitest-screenshots/setupVitestScreenshots'
 
-const url = '/web/forms/base-fields/Composition/demos/'
+const url = '/web/forms/base-fields/Composition/'
 
 describe.each(['ui', 'sbanken', 'coconut'])(
   `Composition for %s`,
