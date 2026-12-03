@@ -119,7 +119,8 @@ function ChipGroup(localProps: ChipGroupProps) {
         selectionMode,
         disabled,
         readOnly,
-        skeleton,
+        // Only an explicit group value wins over the Provider
+        skeleton: localProps.skeleton ?? context.ChipGroup?.skeleton,
         invalid,
         describedBy,
         onChange: handleChange,
