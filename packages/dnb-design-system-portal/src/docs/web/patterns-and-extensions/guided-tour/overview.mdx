@@ -2,14 +2,9 @@
 showTabs: true
 ---
 
-## Import
+import * as Examples from './Examples'
 
-```tsx
-import GuidedTour from '@dnb/eufemia/extensions/guided-tour'
-import '@dnb/eufemia/extensions/guided-tour/style'
-```
-
-## Description
+## Overview
 
 `GuidedTour` walks users through a page, one step at a time. Each step highlights an element and explains it in a [Popover](/uilib/components/popover/). An optional intro and outro are shown in a [Dialog](/uilib/components/dialog/).
 
@@ -32,7 +27,19 @@ const [open, setOpen] = useState(false)
 
 See the [demo case](/web/patterns-and-extensions/guided-tour/demo-cases/payment/) for a full-page example.
 
-## Key behaviors
+### Import
+
+```tsx
+import GuidedTour from '@dnb/eufemia/extensions/guided-tour'
+import '@dnb/eufemia/extensions/guided-tour/style'
+```
+
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/guided-tour)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/patterns-and-extensions/guided-tour)
+
+### Key behaviors
 
 - `target` points a step at an element: a CSS selector, an element, a ref or a function. Without a `target`, the step is centered on the screen.
 - Steps whose target is missing or hidden are skipped, and are not counted in the progress (e.g. "2 of 5").
@@ -40,20 +47,32 @@ See the [demo case](/web/patterns-and-extensions/guided-tour/demo-cases/payment/
 - During the tour, the rest of the page is dimmed and can't be clicked.
 - To cover several screens, render `GuidedTour` above them, so it stays mounted.
 
-## Status
+### Status
 
 This extension is a proof of concept. Open question: should the intro and outro use a Popover too, so the whole tour uses one surface?
 
-## Relevant links
-
-- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/guided-tour)
-- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/patterns-and-extensions/guided-tour)
-
-## Accessibility
-
-- Each step is a `dialog`, labeled by its title and described by its content.
-- During the tour, the rest of the page is hidden from keyboard and screen readers.
-- Focus moves into each step, and returns to the element that started the tour when it closes.
-- **ArrowRight/ArrowLeft** move between steps. **Escape** closes the tour.
-
 <RelatedComponents />
+
+## Demos
+
+See the [demo case](/web/patterns-and-extensions/guided-tour/demo-cases/payment/) for a full-page example.
+
+### Basic
+
+A tour with an intro, steps and an outro.
+
+<Examples.GuidedTourBasicExample />
+
+### Centered step and hidden target
+
+A step without a `target` is centered on the screen. A step whose target is hidden is skipped, and is not counted in the progress.
+
+<Examples.GuidedTourCenteredExample />
+
+### Reveal hidden elements with onBeforeShow
+
+Use `onBeforeShow` when a step's target isn't visible yet, e.g. inside a collapsed Accordion. It runs right before the step is shown, so it can open the Accordion. Without it, the step would be skipped.
+
+The tour doesn't undo these changes. Reset them in `onOpenChange` if needed, as this example does.
+
+<Examples.GuidedTourOnBeforeShowExample />
