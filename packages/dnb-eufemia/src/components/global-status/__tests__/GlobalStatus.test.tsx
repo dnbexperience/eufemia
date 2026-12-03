@@ -964,6 +964,12 @@ describe('GlobalStatus component', () => {
   })
 
   it('should take focus and call onOpen when the content grows during the opening', async () => {
+    const startTime = Date.now()
+    const now = vi.spyOn(Date, 'now').mockReturnValue(startTime)
+    onTestFinished(() => {
+      now.mockRestore()
+    })
+
     const onOpen = vi.fn()
     const onShow = vi.fn()
     const onAdjust = vi.fn()
@@ -1012,6 +1018,7 @@ describe('GlobalStatus component', () => {
     expect(onAdjust).toHaveBeenCalledTimes(0)
 
     // Later adjustments do not count as an opening
+    now.mockReturnValue(startTime + globalThis.readjustTime + 1)
     let count = 0
     vi.spyOn(element, 'clientHeight', 'get').mockImplementation(() =>
       count++ === 0 ? 100 : 200
