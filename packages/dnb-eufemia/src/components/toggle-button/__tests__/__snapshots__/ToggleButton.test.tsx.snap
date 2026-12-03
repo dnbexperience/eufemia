@@ -1687,9 +1687,7 @@ button.dnb-button::-moz-focus-inner {
 }
 @supports (-moz-appearance: none) {
   @media (forced-colors: none) {
-    .dnb-checkbox:where(:not(.dnb-checkbox__status--error,
-    .dnb-chip,
-    .dnb-toggle-button *)) .dnb-checkbox__input:indeterminate:not([disabled]) ~ .dnb-checkbox__button {
+    .dnb-checkbox:where(:not(.dnb-checkbox__status--error, .dnb-chip, .dnb-toggle-button *)) .dnb-checkbox__input:indeterminate:not([disabled]) ~ .dnb-checkbox__button {
       background-image: var(--checkbox-frame-firefox, linear-gradient(to right, var(--checkbox-color-border, var(--checkbox-color-border-off)) calc(var(--checkbox-border-width--default) - 0.25px), transparent calc(var(--checkbox-border-width--default) + 0.25px)), linear-gradient(to left, var(--checkbox-color-border, var(--checkbox-color-border-off)) calc(var(--checkbox-border-width--default) - 0.25px), transparent calc(var(--checkbox-border-width--default) + 0.25px)), linear-gradient(to bottom, var(--checkbox-color-border, var(--checkbox-color-border-off)) calc(var(--checkbox-border-width--default) - 0.25px), transparent calc(var(--checkbox-border-width--default) + 0.25px)), linear-gradient(to top, var(--checkbox-color-border, var(--checkbox-color-border-off)) calc(var(--checkbox-border-width--default) - 0.25px), transparent calc(var(--checkbox-border-width--default) + 0.25px)));
     }
   }

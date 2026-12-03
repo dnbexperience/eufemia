@@ -449,16 +449,12 @@
   // ToggleButton and Chip set their own frame, and the disabled and error states use 1px.
   // The hover state sets --checkbox-frame-firefox to none.
   @include utilities.isFirefox() {
-    @media (forced-colors: none) {
-      &:where(
-          :not(
-            .dnb-checkbox__status--error,
-            .dnb-chip,
-            .dnb-toggle-button *
-          )
-        )
-        &__input:indeterminate:not([disabled])
-        ~ &__button {
+    &:where(
+        :not(.dnb-checkbox__status--error, .dnb-chip, .dnb-toggle-button *)
+      )
+      &__input:indeterminate:not([disabled])
+      ~ &__button {
+      @media (forced-colors: none) {
         background-image: var(
           --checkbox-frame-firefox,
           linear-gradient(
