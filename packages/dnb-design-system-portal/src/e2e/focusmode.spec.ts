@@ -3,7 +3,7 @@ import waitForApp from './shared/waitForApp'
 
 test.describe('Focus mode', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/web/components/radio/demos/')
+    await page.goto('/web/components/radio/')
     await waitForApp(page)
   })
 
@@ -122,7 +122,7 @@ test.describe('Focus mode', () => {
         (hash ? ' with a hash' : ''),
       async ({ page }) => {
         if (hash) {
-          await page.goto('/web/components/radio/demos/' + hash)
+          await page.goto('/web/components/radio/' + hash)
           await waitForApp(page)
         }
 
@@ -241,9 +241,7 @@ test.describe('Focus mode', () => {
       }
     })
 
-    await page.goto(
-      '/web/components/radio/demos/?q=term#with-different-sizes'
-    )
+    await page.goto('/web/components/radio/?q=term#with-different-sizes')
     await waitForApp(page)
 
     const focusModeButton = page
@@ -296,9 +294,7 @@ test.describe('Focus mode', () => {
   test('should enter focusmode when visiting a focusmode URL directly', async ({
     page,
   }) => {
-    await page.goto(
-      '/web/components/radio/demos/?focusmode=RadioExampleSizes'
-    )
+    await page.goto('/web/components/radio/?focusmode=RadioExampleSizes')
     await waitForApp(page)
 
     // Should be in focusmode

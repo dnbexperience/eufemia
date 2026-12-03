@@ -167,7 +167,10 @@ const Tag = (
       size="small"
       icon={
         addIcon
-          ? getIcon(variant === 'addable' ? addIconTitle : removeIconTitle)
+          ? getIcon(
+              variant === 'addable' ? addIconTitle : removeIconTitle,
+              skeleton
+            )
           : icon
       }
       iconPosition={addIcon ? 'right' : 'left'}
@@ -189,10 +192,11 @@ const Tag = (
   )
 }
 
-const getIcon = (title: string) => (
+const getIcon = (title: string, skeleton: SkeletonShow) => (
   <IconPrimary
     title={title}
     inheritColor={false}
+    skeleton={skeleton}
     icon={
       <svg
         width="16"

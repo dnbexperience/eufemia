@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/forms/base-fields/Number/demos/',
+      url: '/web/forms/base-fields/Number/',
     })
 
     describe('with step control buttons', () => {
@@ -45,7 +45,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
           selector:
             '[data-visual-test="number-input-step-controls"] .dnb-forms-field-number',
           simulateSelector:
-            '[data-visual-test="number-input-step-controls"] .dnb-input',
+            '[data-visual-test="number-input-step-controls"] .dnb-input__input',
           simulate: 'focusclick',
         })
       })
@@ -85,7 +85,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
 
 describe('Field.Number', () => {
   setupPageScreenshot({
-    url: '/web/forms/base-fields/Number/demos/',
+    url: '/web/forms/base-fields/Number/',
   })
 
   it('have to match widths', async () => {

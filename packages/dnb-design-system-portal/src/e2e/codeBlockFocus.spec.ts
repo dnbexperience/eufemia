@@ -35,7 +35,7 @@ test('static code blocks show keyboard focus and scroll with arrow keys', async 
 test('live code editors show an outer focus outline with a transparent gap', async ({
   page,
 }) => {
-  await page.goto('/web/components/copy-on-click/demos/')
+  await page.goto('/web/components/copy-on-click/')
   await waitForApp(page)
 
   const editor = page.locator('.dnb-live-editor').first()

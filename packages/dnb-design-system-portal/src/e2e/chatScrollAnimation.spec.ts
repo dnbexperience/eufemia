@@ -120,7 +120,7 @@ for (const virtualized of [false, true]) {
   }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.goto(
-      '/web/patterns-and-extensions/chat/Conversation/demos/#virtualized-history'
+      '/web/patterns-and-extensions/chat/Conversation/#virtualized-history'
     )
     await waitForApp(page)
     const demo = page.locator(

@@ -3,7 +3,7 @@ import { simulateOlderBrowser } from '../../../core/test-utils/simulateOlderBrow
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/web/components/chip/demos/?fullscreen')
+  await page.goto('/web/components/chip/?fullscreen')
   await expect(page.locator('.dnb-chip').first()).toBeVisible()
 })
 
@@ -20,7 +20,7 @@ test('default selection has sufficient non-text contrast across themes', async (
           )
         }, colorScheme)
         await page.goto(
-          '/web/components/chip/demos/?fullscreen&eufemia-theme=' + theme
+          '/web/components/chip/?fullscreen&eufemia-theme=' + theme
         )
         await expect(page.locator('body')).toHaveClass(
           new RegExp('eufemia-theme__' + theme + '(?: |$)')

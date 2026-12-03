@@ -40,6 +40,9 @@ export type RadioGroupProps = {
   title?: string
   disabled?: boolean
   readOnly?: boolean
+  /**
+   * If set to `true`, an overlaying skeleton with animation will be shown on the label and all radio buttons. Set it to `false` to show them as normal, also when a surrounding `Provider` or `Skeleton` turns on the skeleton.
+   */
   skeleton?: SkeletonShow
   id?: string
   name?: string

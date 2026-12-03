@@ -7,6 +7,7 @@ import { createSkeletonClass } from '../skeleton/SkeletonHelper'
 import type { SkeletonShow } from '../Skeleton'
 import type { DynamicElement } from '../../shared/types'
 import Context from '../../shared/Context'
+import useSkeletonContext from './useSkeletonContext'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 /**
@@ -43,9 +44,9 @@ function ItemStart({
   children,
   ...rest
 }: ItemStartProps) {
-  const context = useContext(Context)
   const inheritedSkeleton = useContext(ListContext)?.skeleton
   const appliedSkeleton = skeleton ?? inheritedSkeleton
+  const skeletonContext = useSkeletonContext(appliedSkeleton)
 
   const content = (
     <FlexItem
@@ -63,15 +64,7 @@ function ItemStart({
     </FlexItem>
   )
 
-  if (appliedSkeleton) {
-    return (
-      <Context value={{ ...context, skeleton: appliedSkeleton }}>
-        {content}
-      </Context>
-    )
-  }
-
-  return content
+  return <Context value={skeletonContext}>{content}</Context>
 }
 withComponentMarkers(ItemStart, {
   _supportsSpacingProps: true,

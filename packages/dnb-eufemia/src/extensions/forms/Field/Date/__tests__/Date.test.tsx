@@ -1230,7 +1230,11 @@ describe('Field.Date', () => {
 
     render(
       <Form.Handler>
-        <Field.Date defaultValue="2023-10-01" path="/myValue" />
+        <Field.Date
+          defaultValue="2023-01-10"
+          path="/myValue"
+          returnFormat="yyyy-dd-MM"
+        />
         <DataContext.Consumer>
           {(context) => {
             dataContext = context
@@ -1407,16 +1411,418 @@ describe('Field.Date', () => {
     ).toHaveAttribute('aria-current', 'date')
   })
 
-  it('should return dates in specified return format', async () => {
-    const onChange = vi.fn()
+  it.each([false, true])(
+    'should submit a typed date in the return format (required: %s)',
+    async (required) => {
+      const onSubmit = vi.fn()
+
+      render(
+        <Form.Handler onSubmit={onSubmit}>
+          <Field.Date
+            path="/value"
+            dateFormat="dd/MM/yyyy"
+            returnFormat="dd/MM/yyyy"
+            required={required}
+          />
+          <Form.SubmitButton />
+        </Form.Handler>
+      )
+
+      await userEvent.click(
+        document.querySelector('.dnb-date-picker__input--day')
+      )
+      await userEvent.keyboard('29022028')
+      await userEvent.click(
+        document.querySelector('button[type="submit"]')
+      )
+
+      expect(onSubmit).toHaveBeenCalledWith(
+        { value: '29/02/2028' },
+        expect.anything()
+      )
+    }
+  )
+
+  it('should keep the typed date visible when the return format differs', async () => {
+    const onSubmit = vi.fn()
 
     render(
+      <Form.Handler onSubmit={onSubmit}>
+        <Field.Date
+          path="/value"
+          dateFormat="dd/MM/yyyy"
+          returnFormat="MM/dd/yyyy"
+        />
+        <Form.SubmitButton />
+      </Form.Handler>
+    )
+
+    const [day, month, year]: Array<HTMLInputElement> = Array.from(
+      document.querySelectorAll('.dnb-date-picker__input')
+    )
+
+    await userEvent.click(day)
+    await userEvent.keyboard('04032028')
+    await userEvent.click(document.querySelector('button[type="submit"]'))
+
+    expect(day).toHaveValue('04')
+    expect(month).toHaveValue('03')
+    expect(year).toHaveValue('2028')
+    expect(onSubmit).toHaveBeenCalledWith(
+      { value: '03/04/2028' },
+      expect.anything()
+    )
+  })
+
+  it('should submit a pasted date in the return format', async () => {
+    const onSubmit = vi.fn()
+
+    render(
+      <Form.Handler onSubmit={onSubmit}>
+        <Field.Date
+          path="/value"
+          dateFormat="dd/MM/yyyy"
+          returnFormat="MM/dd/yyyy"
+        />
+        <Form.SubmitButton />
+      </Form.Handler>
+    )
+
+    const [day]: Array<HTMLInputElement> = Array.from(
+      document.querySelectorAll('.dnb-date-picker__input')
+    )
+
+    const getData = vi.fn(() => '04.03.2028')
+
+    day.focus()
+    fireEvent.paste(day, { clipboardData: { getData } })
+    await userEvent.click(document.querySelector('button[type="submit"]'))
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      { value: '03/04/2028' },
+      expect.anything()
+    )
+  })
+
+  it.each(['type', 'paste'])(
+    'should enforce the ISO minimum for a date entered by %s',
+    async (method) => {
+      const onSubmit = vi.fn()
+      render(
+        <Form.Handler locale="en-GB" onSubmit={onSubmit}>
+          <Field.Date
+            path="/v"
+            required
+            dateFormat="dd/MM/yyyy"
+            returnFormat="yyyy-dd-MM"
+            minDate="2028-04-01"
+          />
+          <Form.SubmitButton />
+        </Form.Handler>
+      )
+
+      const [day, month, year] = document.querySelectorAll(
+        '.dnb-date-picker__input'
+      )
+      await userEvent.click(day)
+      if (method === 'type') {
+        await userEvent.keyboard('04032028')
+      } else {
+        fireEvent.paste(day, {
+          clipboardData: { getData: () => '04/03/2028' },
+        })
+      }
+      await userEvent.click(
+        document.querySelector('button[type="submit"]')
+      )
+
+      expect(onSubmit).not.toHaveBeenCalled()
+      expect(document.querySelector('[role="alert"]')).toHaveTextContent(
+        'Chosen date cannot be before 1 April 2028.'
+      )
+      expect(day).toHaveValue('04')
+      expect(month).toHaveValue('03')
+      expect(year).toHaveValue('2028')
+    }
+  )
+
+  it.each([
+    ['2028-04-03', undefined, new Date(2028, 3, 3)],
+    [
+      '2028-04-03T00:30:00Z',
+      'yyyy-dd-MM',
+      new Date('2028-04-03T00:30:00Z'),
+    ],
+  ] as const)(
+    'should keep the local calendar day for %s',
+    async (value, returnFormat, localDate) => {
+      const onSubmit = vi.fn()
+      render(
+        <Form.Handler data={{ v: value }} onSubmit={onSubmit}>
+          <Field.Date
+            path="/v"
+            required
+            returnFormat={returnFormat}
+            minDate={localDate}
+            maxDate={localDate}
+          />
+          <Form.SubmitButton />
+        </Form.Handler>
+      )
+
+      const [day, month] = document.querySelectorAll(
+        '.dnb-date-picker__input'
+      )
+      expect(day).toHaveValue(String(localDate.getDate()).padStart(2, '0'))
+      expect(month).toHaveValue(
+        String(localDate.getMonth() + 1).padStart(2, '0')
+      )
+      await userEvent.click(
+        document.querySelector('button[type="submit"]')
+      )
+      expect(onSubmit).toHaveBeenCalledWith(
+        { v: value },
+        expect.anything()
+      )
+    }
+  )
+
+  it('should submit only valid dates in the configured window', async () => {
+    const onSubmit = vi.fn()
+    render(
+      <Form.Handler locale="en-GB" onSubmit={onSubmit}>
+        <Field.Date
+          path="/v"
+          required
+          dateFormat="dd/MM/yyyy"
+          returnFormat="yyyy-dd-MM"
+          minDate="2028-04-01"
+          maxDate="2028-04-05"
+        />
+        <Form.SubmitButton />
+      </Form.Handler>
+    )
+
+    const [day, month] = document.querySelectorAll(
+      '.dnb-date-picker__input'
+    )
+    const enterAndSubmit = async (digits: string) => {
+      await userEvent.click(day)
+      await userEvent.keyboard(digits)
+      await userEvent.click(
+        document.querySelector('button[type="submit"]')
+      )
+    }
+
+    await enterAndSubmit('31042028')
+    expect(document.querySelector('[role="alert"]')).toBeInTheDocument()
+    expect(onSubmit).not.toHaveBeenCalled()
+
+    await enterAndSubmit('04052028')
+    expect(document.querySelector('[role="alert"]')).toHaveTextContent(
+      'Chosen date cannot be after 5 April 2028.'
+    )
+    expect(onSubmit).not.toHaveBeenCalled()
+
+    await enterAndSubmit('05042028')
+    expect(day).toHaveValue('05')
+    expect(month).toHaveValue('04')
+    expect(document.querySelector('[role="alert"]')).toBeNull()
+    expect(onSubmit).toHaveBeenCalledWith(
+      { v: '2028-05-04' },
+      expect.anything()
+    )
+  })
+
+  it('should keep the typed range visible when the return format differs', async () => {
+    const onSubmit = vi.fn()
+
+    render(
+      <Form.Handler onSubmit={onSubmit}>
+        <Field.Date
+          path="/value"
+          range
+          dateFormat="dd/MM/yyyy"
+          returnFormat="MM/dd/yyyy"
+        />
+        <Form.SubmitButton />
+      </Form.Handler>
+    )
+
+    const [start, end] = document.querySelectorAll(
+      '.dnb-date-picker__input--day'
+    )
+
+    await userEvent.click(start)
+    await userEvent.keyboard('04032028')
+    await userEvent.click(end)
+    await userEvent.keyboard('05042028')
+    await userEvent.click(document.querySelector('button[type="submit"]'))
+
+    const inputs = Array.from(
+      document.querySelectorAll<HTMLInputElement>(
+        '.dnb-date-picker__input'
+      )
+    ).map((input) => input.value)
+    expect(inputs).toEqual(['04', '03', '2028', '05', '04', '2028'])
+    expect(onSubmit).toHaveBeenCalledWith(
+      { value: '03/04/2028|04/05/2028' },
+      expect.anything()
+    )
+  })
+
+  it.each([
+    ['2028-2-9', undefined, ['09', '02', '2028']],
+    ['29.02.2028', 'dd/MM/yyyy', ['29', '02', '2028']],
+    ['01.09.2024', undefined, ['01', '09', '2024']],
+  ])(
+    'should accept %s like DatePicker shows it',
+    (value, dateFormat, shown) => {
+      render(
+        <Field.Date
+          required
+          value={value}
+          dateFormat={dateFormat}
+          validateInitially
+        />
+      )
+
+      // The picker reads the value in the common formats too,
+      // so the field must not ask for a date it already shows
+      const inputs = Array.from(
+        document.querySelectorAll<HTMLInputElement>(
+          '.dnb-date-picker__input'
+        )
+      ).map((input) => input.value)
+      expect(inputs).toEqual(shown)
+      expect(document.querySelector('[role="alert"]')).toBeNull()
+    }
+  )
+
+  it('should use the display format before a common format for a stored date', async () => {
+    const onSubmit = vi.fn()
+
+    render(
+      <Form.Handler data={{ value: '2028-2-9' }} onSubmit={onSubmit}>
+        <Field.Date
+          path="/value"
+          required
+          dateFormat="yyyy-dd-MM"
+          minDate="2028-08-01"
+        />
+        <Form.SubmitButton />
+      </Form.Handler>
+    )
+
+    const [day, month] = document.querySelectorAll(
+      '.dnb-date-picker__input'
+    )
+    expect(day).toHaveValue('02')
+    expect(month).toHaveValue('09')
+    await userEvent.click(document.querySelector('button[type="submit"]'))
+    expect(onSubmit).toHaveBeenCalledWith(
+      { value: '2028-2-9' },
+      expect.anything()
+    )
+  })
+
+  it('should check minDate for a value in a common format', () => {
+    render(
       <Field.Date
-        value="01/10/2024"
-        dateFormat="dd/MM/yyyy"
-        returnFormat="dd/MM/yyyy"
-        onChange={onChange}
+        value="01.09.2024"
+        minDate="2024-10-01"
+        validateInitially
       />
+    )
+
+    expect(document.querySelector('[role="alert"]')).toHaveTextContent(
+      nb.Date.errorMinDate.replace('{date}', '1. oktober 2024')
+    )
+  })
+
+  it('should not accept a value that is not a date', () => {
+    render(<Field.Date required value="31.02.2028" validateInitially />)
+
+    expect(document.querySelector('[role="alert"]')).toHaveTextContent(
+      nb.Date.errorRequired
+    )
+  })
+
+  it('should check the order and limits of a range in the return format', async () => {
+    const onSubmit = vi.fn()
+
+    render(
+      <Form.Handler locale="en-GB" onSubmit={onSubmit}>
+        <Field.Date
+          path="/value"
+          range
+          required
+          dateFormat="MM/dd/yyyy"
+          returnFormat="MM/dd/yyyy"
+          minDate="02/29/2028"
+          maxDate="03/01/2028"
+        />
+        <Form.SubmitButton />
+      </Form.Handler>
+    )
+
+    const [start, end] = document.querySelectorAll(
+      '.dnb-date-picker__input--day'
+    )
+    const submit = document.querySelector('button[type="submit"]')
+
+    // Mask order follows the locale, not the return format.
+    await userEvent.click(start)
+    await userEvent.keyboard('28022028')
+    await userEvent.click(end)
+    await userEvent.keyboard('02032028')
+    await userEvent.click(submit)
+    expect(document.querySelector('[role="alert"]')).toHaveTextContent(
+      'Start date cannot be before 29 February 2028.'
+    )
+    expect(document.querySelector('[role="alert"]')).toHaveTextContent(
+      'End date cannot be after 1 March 2028.'
+    )
+    expect(onSubmit).not.toHaveBeenCalled()
+
+    await userEvent.click(start)
+    await userEvent.keyboard('01032028')
+    await userEvent.click(end)
+    await userEvent.keyboard('29022028')
+    await userEvent.click(submit)
+    expect(document.querySelector('[role="alert"]')).toHaveTextContent(
+      'End date cannot be before 1 March 2028.'
+    )
+    expect(onSubmit).not.toHaveBeenCalled()
+
+    await userEvent.click(start)
+    await userEvent.keyboard('29022028')
+    await userEvent.click(end)
+    await userEvent.keyboard('01032028')
+    await userEvent.click(submit)
+    expect(onSubmit).toHaveBeenCalledWith(
+      { value: '02/29/2028|03/01/2028' },
+      expect.anything()
+    )
+  })
+
+  it('should return and submit a picked date in the return format', async () => {
+    const onChange = vi.fn()
+    const onSubmit = vi.fn()
+
+    render(
+      <Form.Handler onSubmit={onSubmit}>
+        <Field.Date
+          path="/value"
+          required
+          value="01/10/2024"
+          dateFormat="dd/MM/yyyy"
+          returnFormat="dd/MM/yyyy"
+          onChange={onChange}
+          showSubmitButton
+        />
+        <Form.SubmitButton />
+      </Form.Handler>
     )
 
     const [startDay, startMonth, startYear]: Array<HTMLInputElement> =
@@ -1445,6 +1851,17 @@ describe('Field.Date', () => {
     expect(
       screen.getByLabelText('torsdag 31. oktober 2024')
     ).toHaveAttribute('aria-current', 'date')
+
+    await userEvent.click(
+      document.querySelector(
+        '.dnb-date-picker__footer button[data-testid="submit"]'
+      )
+    )
+    await userEvent.click(document.querySelector('button[type="submit"]'))
+    expect(onSubmit).toHaveBeenCalledWith(
+      { value: '31/10/2024' },
+      expect.anything()
+    )
   })
 
   it('should display input by default', () => {
@@ -1712,6 +2129,85 @@ describe('Field.Date', () => {
       'dnb-date-picker--open'
     )
   })
+
+  it('should reset to the date from Form.Handler data when clicking the reset button', async () => {
+    let dataContext = null
+
+    render(
+      <Form.Handler defaultData={{ date: '2024-10-15' }}>
+        <Field.Date path="/date" />
+        <DataContext.Consumer>
+          {(context) => {
+            dataContext = context
+            return null
+          }}
+        </DataContext.Consumer>
+      </Form.Handler>
+    )
+
+    const [day, month, year]: Array<HTMLInputElement> = Array.from(
+      document.querySelectorAll('.dnb-date-picker__input')
+    )
+
+    // Open the date picker and select a new date
+    await userEvent.click(
+      document.querySelector('button.dnb-input__submit-button__button')
+    )
+    await userEvent.click(
+      screen.getByLabelText('torsdag 24. oktober 2024')
+    )
+
+    expect(day.value).toBe('24')
+    expect(dataContext.internalDataRef.current).toEqual({
+      date: '2024-10-24',
+    })
+
+    await userEvent.click(
+      document.querySelector('button[data-testid="reset"]')
+    )
+
+    // Like a defaultValue, the date the field started with comes back
+    expect([day.value, month.value, year.value]).toEqual([
+      '15',
+      '10',
+      '2024',
+    ])
+    expect(dataContext.internalDataRef.current).toEqual({
+      date: '2024-10-15',
+    })
+  })
+
+  it.each(['2024-10-12', undefined])(
+    'should reset to the initial value at the new path (%s) after changing path',
+    async (other) => {
+      const onSubmit = vi.fn()
+      const data = { date: '2024-10-15', other }
+      const form = (path: string) => (
+        <Form.Handler data={data} onSubmit={onSubmit}>
+          <Field.Date path={path} month="2024-10-01" />
+          <Form.SubmitButton />
+        </Form.Handler>
+      )
+      const { rerender } = render(form('/date'))
+      rerender(form('/other'))
+
+      const day = document.querySelector('.dnb-date-picker__input--day')
+      await userEvent.click(day)
+      await userEvent.keyboard('24102024')
+      expect(day).toHaveValue('24')
+      await userEvent.click(
+        document.querySelector('button.dnb-input__submit-button__button')
+      )
+      await userEvent.click(
+        document.querySelector('button[data-testid="reset"]')
+      )
+      await userEvent.click(
+        document.querySelector('button[type="submit"]')
+      )
+
+      expect(onSubmit).toHaveBeenCalledWith(data, expect.anything())
+    }
+  )
 
   it('should reset to initial value when clicking the reset button', async () => {
     render(<Field.Date value="2024-10-15" />)
