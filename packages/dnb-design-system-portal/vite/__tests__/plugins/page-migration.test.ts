@@ -286,6 +286,14 @@ legacyFragments:
         '/web/components/search/events#searchinput',
         '/web/components/search/properties/#searchinput-events',
       ],
+      [
+        '/web/components/autocomplete/events#properties',
+        '/web/components/autocomplete/properties/#data-properties',
+      ],
+      [
+        '/uilib/components/autocomplete/properties#properties',
+        '/web/components/autocomplete/properties/#properties',
+      ],
     ]) {
       const url = new URL(from, 'https://eufemia.dnb.no')
       const routes = generated(
