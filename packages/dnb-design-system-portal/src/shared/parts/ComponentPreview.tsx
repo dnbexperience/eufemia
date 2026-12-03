@@ -22,6 +22,7 @@ export type Control<Values> = {
 type ComponentPreviewProps<Values> = {
   component: string
   initialValues: Values
+  normalizeValues?: (values: Values) => Values
   properties?: PropertiesTableProps
   primary?: keyof Values & string
   controls?: Partial<Record<keyof Values, Control<Values>>>
@@ -39,6 +40,7 @@ export default function ComponentPreview<
 >({
   component,
   initialValues,
+  normalizeValues,
   properties,
   primary,
   controls,
@@ -64,7 +66,8 @@ export default function ComponentPreview<
 
   function updateValues(updates: Partial<Values>) {
     setValues((current) => {
-      const next = { ...current, ...updates }
+      const merged = { ...current, ...updates }
+      const next = normalizeValues?.(merged) ?? merged
       for (const name of keys) {
         const options = controls?.[name]?.options
         if (

@@ -355,6 +355,46 @@ it('can remove an icon by reselecting None', async () => {
   expect(toolbar.queryByRole('button', { name: 'Reset' })).toBeNull()
 })
 
+it('requires an icon for tertiary buttons and preserves an existing choice', async () => {
+  const user = userEvent.setup()
+  render(<ButtonPreview />)
+
+  const canvas = within(
+    document.querySelector('[aria-label="Live preview"]')
+  )
+  const properties = within(document.querySelector('fieldset'))
+  const icon = properties.getByRole('combobox', { name: 'Icon' })
+
+  await selectOption(user, properties, 'Variant', 'Tertiary')
+  expect(icon.textContent).toContain('Chevron right')
+  expect(
+    canvas
+      .getByRole('button', { name: 'Button label' })
+      .querySelector('svg')
+  ).toBeTruthy()
+  expect(await openCode(user)).toContain('icon="chevron_right"')
+
+  await user.click(icon)
+  const options = within(
+    document.getElementById(icon.getAttribute('aria-controls'))
+  )
+  expect(options.queryByRole('option', { name: 'None' })).toBeNull()
+  await user.click(options.getByRole('option', { name: 'Bell' }))
+  expect(document.querySelector('pre').textContent).toContain(
+    'icon="bell"'
+  )
+
+  await selectOption(user, properties, 'Variant', 'Secondary')
+  await selectOption(user, properties, 'Variant', 'Tertiary')
+  expect(icon.textContent).toContain('Bell')
+
+  await selectOption(user, properties, 'Variant', 'Primary')
+  await selectOption(user, properties, 'Icon', 'None')
+  expect(document.querySelector('pre').textContent).toBe(
+    '<Button text="Button label" />'
+  )
+})
+
 it('offers the Figma sizes for labeled and icon-only buttons', async () => {
   const user = userEvent.setup()
   render(<ButtonPreview />)

@@ -11,6 +11,12 @@ const iconButtonSizes = {
   large: 'default',
 } as const
 
+const iconOptions = {
+  chevron_right: 'Chevron right',
+  bell: 'Bell',
+  download: 'Download',
+}
+
 const initialValues = {
   text: 'Button label',
   variant: 'primary' as ButtonProps['variant'],
@@ -32,6 +38,11 @@ export default function Preview() {
     <ComponentPreview
       component="Button"
       initialValues={initialValues}
+      normalizeValues={(values) =>
+        values.variant === 'tertiary' && !values.icon
+          ? { ...values, icon: 'chevron_right' }
+          : values
+      }
       properties={ButtonProperties}
       primary="variant"
       controls={{
@@ -59,12 +70,10 @@ export default function Preview() {
           },
         },
         icon: {
-          options: {
-            '': 'None',
-            chevron_right: 'Chevron right',
-            bell: 'Bell',
-            download: 'Download',
-          },
+          options: ({ variant }) =>
+            variant === 'tertiary'
+              ? iconOptions
+              : { '': 'None', ...iconOptions },
         },
         iconPosition: {
           options: { left: 'Left', right: 'Right', top: 'Top (tertiary)' },
@@ -106,7 +115,7 @@ export default function Preview() {
             }
             size={buttonSize}
             aria-label={hasText ? undefined : 'Preview button'}
-            icon={icon || (variant === 'tertiary' ? false : undefined)}
+            icon={icon || undefined}
             iconPosition={
               hasText &&
               icon &&
