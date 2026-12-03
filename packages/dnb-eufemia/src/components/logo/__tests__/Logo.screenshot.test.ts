@@ -66,6 +66,8 @@ describe.each(['ui', 'sbanken', 'coconut', 'eiendom', 'carnegie'])(
     it('aligns with text', async () => {
       await makeScreenshot({
         selector: '[data-visual-test="logo-in-text"]',
+        // Keep the frame height independent of subpixel text measurements.
+        wrapperStyle: { height: '3.5rem' },
       })
     })
   }
