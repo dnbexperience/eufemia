@@ -2,7 +2,7 @@ import path from 'node:path'
 import { compile } from 'sass'
 import postcss from 'postcss'
 import { PNG } from 'pngjs'
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 import isolateStyles from '../../../plugins/postcss-isolated-style-scope'
 import { transformCssnano } from '../../../../scripts/prebuild/tasks/transformUtils'
 
@@ -199,33 +199,40 @@ test.describe('Table sticky header with minified CSS', () => {
     await expect(header).not.toHaveAttribute('style', /--table-/)
   })
 
+  // In Firefox, a logo next to baseline aligned cells adds empty space below the rows
+  test('follows page scrolling when the scroll view only overflows with empty space', async ({
+    page,
+  }) => {
+    const header = page.locator('thead tr')
+
+    await addLogoToLastRow(page, { size: '2rem' })
+    await expect(header).toHaveAttribute('data-page-scroll')
+
+    // hover() would scroll the scroll view itself, so the mouse is moved directly
+    const box = await page.locator('tbody tr').nth(2).boundingBox()
+    await page.mouse.move(box.x + 20, box.y + 10)
+    await page.mouse.wheel(0, 400)
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY))
+      .toBeGreaterThan(200)
+    await expect(page.locator('.dnb-table__scroll-view')).toHaveJSProperty(
+      'scrollTop',
+      0
+    )
+    await expect
+      .poll(() =>
+        header.evaluate((element) => element.getBoundingClientRect().top)
+      )
+      .toBeCloseTo(56, 0)
+  })
+
   // In Firefox, the text next to a logo can extend below the table, e.g. in cells without spacing
   test('keeps the text of the last row readable when it extends below the table', async ({
     page,
   }) => {
     const scrollView = page.locator('.dnb-table__scroll-view')
 
-    await page
-      .locator('tbody tr')
-      .last()
-      .evaluate((tr: HTMLTableRowElement) => {
-        const logo = document.createElement('span')
-        logo.style.cssText = 'width: 3rem; height: 3rem; flex-shrink: 0'
-        const name = document.createElement('span')
-        name.style.cssText =
-          'display: flex; align-items: center; white-space: nowrap'
-        name.append(logo, 'DNB Bank ASA')
-        tr.cells[0].replaceChildren(name)
-        tr.cells[1].innerHTML = '326,10<br><span id="last-line">NOK</span>'
-        tr.cells[0].classList.add('dnb-table__td--no-spacing')
-        tr.cells[1].classList.add('dnb-table__td--no-spacing')
-      })
-    await page.evaluate(
-      () =>
-        new Promise((resolve) =>
-          requestAnimationFrame(() => requestAnimationFrame(resolve))
-        )
-    )
+    await addLogoToLastRow(page, { size: '3rem', noSpacing: true })
 
     // The mouse wheel scrolls the line into view, when it extends below the scroll view
     await page
@@ -345,3 +352,37 @@ test.describe('Table sticky header with minified CSS', () => {
     expect(await headerOffset()).toBeCloseTo(printedOffset, 0)
   })
 })
+
+async function addLogoToLastRow(
+  page: Page,
+  { size, noSpacing = false }: { size: string; noSpacing?: boolean }
+) {
+  await page
+    .locator('tbody tr')
+    .last()
+    .evaluate(
+      (tr: HTMLTableRowElement, { size, noSpacing }) => {
+        const logo = document.createElement('span')
+        logo.style.cssText = `width: ${size}; height: ${size}; flex-shrink: 0`
+        const name = document.createElement('span')
+        name.style.cssText =
+          'display: flex; align-items: center; white-space: nowrap'
+        name.append(logo, 'DNB Bank ASA')
+        tr.cells[0].replaceChildren(name)
+        tr.cells[1].innerHTML = '326,10<br><span id="last-line">NOK</span>'
+        if (noSpacing) {
+          tr.cells[0].classList.add('dnb-table__td--no-spacing')
+          tr.cells[1].classList.add('dnb-table__td--no-spacing')
+        }
+      },
+      { size, noSpacing }
+    )
+
+  // The table resizes, so the scroll view is measured again
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve))
+      )
+  )
+}
