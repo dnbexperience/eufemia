@@ -136,12 +136,14 @@ export function buildSearchRecords({
   markdown,
   slug,
   title: pageTitle,
+  description,
   keywords = '',
   renderedHeadings,
 }: {
   markdown: string
   slug: string
   title: string
+  description?: string
   keywords?: string
   renderedHeadings?: PortalTocHeading[]
 }): SearchRecord[] {
@@ -160,7 +162,7 @@ export function buildSearchRecords({
       hash: '',
       title: pageTitle,
       headings: [] as string[],
-      text: [] as string[],
+      text: description ? [clean(description)] : [],
     },
   ]
   const hierarchy: { depth: number; title: string }[] = []
