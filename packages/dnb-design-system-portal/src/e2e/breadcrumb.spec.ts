@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 test('shows animated navigation as an interactive component demo', async ({
   page,
 }) => {
-  await page.goto('/web/components/breadcrumb/demos/#animated-navigation')
+  await page.goto('/web/components/breadcrumb/#animated-navigation')
   const breadcrumb = page.getByRole('navigation', {
     name: 'Animated example',
   })
