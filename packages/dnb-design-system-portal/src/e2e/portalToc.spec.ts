@@ -154,57 +154,65 @@ test.describe('Portal table of contents', () => {
     )
   })
 
-  test('shows when more outline links can be scrolled into view', async ({
+  test('keeps the last outline link fully visible when focused or selected', async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.setViewportSize({ width: 1440, height: 650 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto('/web/forms/changelog/')
+    await page.goto('/web/components/date-format/')
     const toc = page.locator('#portal-page-toc')
     const scroll = toc.locator('.dnb-table-of-content__scroll')
-    const lastLink = toc.getByRole('link').last()
+    const links = toc.getByRole('link')
+    const lastLink = links.last()
     const footer = page.getByRole('contentinfo')
-    const more = 'data-portal-toc-more-below'
 
-    await expect(toc).toHaveAttribute(more, '')
+    await expect(lastLink).toHaveText('Duration with different styles')
     const initialToc = await toc.boundingBox()
     const initialScroll = await scroll.boundingBox()
-    expect(900 - initialScroll.y - initialScroll.height).toBeLessThan(16)
 
-    await scroll.evaluate((element) =>
-      element.scrollTo({ top: element.scrollHeight, behavior: 'instant' })
-    )
-    await expect(toc).not.toHaveAttribute(more, '')
+    const expectLastLinkAtEnd = async () => {
+      await expect(async () => {
+        const remaining = await scroll.evaluate(
+          (element) =>
+            element.scrollHeight - element.clientHeight - element.scrollTop
+        )
+        const scrollBox = await scroll.boundingBox()
+        const linkBox = await lastLink.boundingBox()
+        expect(remaining).toBeLessThanOrEqual(1)
+        expect(linkBox.y).toBeGreaterThanOrEqual(scrollBox.y)
+        expect(
+          scrollBox.y + scrollBox.height - linkBox.y - linkBox.height
+        ).toBeGreaterThanOrEqual(4)
+      }).toPass({ timeout: 5000 })
+    }
 
-    await scroll.evaluate((element) =>
-      element.scrollTo({ top: 0, behavior: 'instant' })
-    )
-    await expect(toc).toHaveAttribute(more, '')
+    await links.nth(-2).focus()
+    await page.keyboard.press('Tab')
+    await expect(lastLink).toBeFocused()
+    await expectLastLinkAtEnd()
 
-    await lastLink.click()
+    await page.keyboard.press('Enter')
     await expect(lastLink).toHaveAttribute('aria-current', 'location')
-    await page.evaluate(() =>
-      window.scrollTo({
-        top: document.documentElement.scrollHeight,
-        behavior: 'instant',
-      })
-    )
-
+    await expect(page).toHaveURL(/#duration-with-different-styles$/)
     await expect(async () => {
-      await expect(toc).not.toHaveAttribute(more, '', { timeout: 0 })
-      const finalToc = await toc.boundingBox()
+      await footer.scrollIntoViewIfNeeded({ timeout: 1000 })
       const finalScroll = await scroll.boundingBox()
-      const finalLink = await lastLink.boundingBox()
-      expect(finalToc.y).toBeCloseTo(initialToc.y)
-      expect(finalToc.x).toBeCloseTo(initialToc.x)
-      expect(finalLink.y).toBeGreaterThan(finalScroll.y)
-      expect(finalLink.y + finalLink.height).toBeLessThan(
-        finalScroll.y + finalScroll.height
-      )
       expect(
-        (await footer.boundingBox()).y - finalScroll.y - finalScroll.height
-      ).toBeGreaterThanOrEqual(7)
+        Math.abs(
+          (await footer.boundingBox()).y -
+            finalScroll.y -
+            finalScroll.height
+        )
+      ).toBeLessThanOrEqual(1)
     }).toPass({ timeout: 5000 })
+    await expectLastLinkAtEnd()
+
+    const finalToc = await toc.boundingBox()
+    expect(finalToc.y).toBeCloseTo(initialToc.y)
+    expect(finalToc.x).toBeCloseTo(initialToc.x)
+    expect(
+      Math.abs(650 - initialScroll.y - initialScroll.height)
+    ).toBeLessThanOrEqual(1)
   })
 
   test('omits title-only outlines on desktop and mobile', async ({

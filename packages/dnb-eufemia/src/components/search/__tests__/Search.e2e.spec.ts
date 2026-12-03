@@ -134,6 +134,15 @@ for (const fixture of [
     const search = page.locator(`[data-testid="${fixture}"] .dnb-search`)
     const input = search.locator('input')
     const collapsed = (await search.boundingBox()).width
+    const shortcut = search.locator('kbd')
+    const getShortcutInset = async () => {
+      const field = await input.boundingBox()
+      const badge = await shortcut.boundingBox()
+      return field.x + field.width - badge.x - badge.width
+    }
+    await expect(shortcut).toBeVisible()
+    expect(await getShortcutInset()).toBeCloseTo(24)
+
     await page
       .locator('.dnb-search--shortcut')
       .evaluateAll((elements, fixture) => {
@@ -148,21 +157,23 @@ for (const fixture of [
       heading.focus()
     })
     await page.keyboard.press(
-      (await search.locator('kbd').textContent()).includes('⌘')
-        ? 'Meta+k'
-        : 'Control+k'
+      (await shortcut.textContent()).includes('⌘') ? 'Meta+k' : 'Control+k'
     )
     await expect(input).toBeFocused()
     await expect
       .poll(async () => (await search.boundingBox()).width)
       .toBeGreaterThan(collapsed)
+
+    expect(await getShortcutInset()).toBeCloseTo(24)
+    expect((await shortcut.boundingBox()).height).toBe(26)
+
     await input.fill('Button')
     await page.keyboard.press('Escape')
     await page.keyboard.press('Escape')
     await expect(page.locator('h1')).toBeFocused()
     await expect(input).toHaveValue('Button')
     await input.focus()
-    await expect(search.locator('kbd')).toBeHidden()
+    await expect(shortcut).toBeHidden()
     await page.locator('h1').click()
     await expect(input).toHaveValue('Button')
     await expect
@@ -422,7 +433,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
           const box = list.getBoundingClientRect()
           const item = option.getBoundingClientRect()
           const visible =
-            item.top >= box.top + 8 && item.bottom <= box.bottom - 8
+            item.top >= box.top + 4 && item.bottom <= box.bottom - 4
           list.scrollPositions = []
           return { scrollTop: list.scrollTop, visible }
         })
@@ -439,8 +450,8 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
                   .getBoundingClientRect()
                 const item = option.getBoundingClientRect()
                 return (
-                  item.top >= box.top + 7.5 &&
-                  item.bottom <= box.bottom - 7.5
+                  item.top >= box.top + 3.5 &&
+                  item.bottom <= box.bottom - 3.5
                 )
               }),
             {
@@ -553,7 +564,7 @@ test('panel uses available height above and below the input and resizes with the
       })
       .toBe(true)
     await expect(
-      page.getByRole('button', { name: /^Sort results:/ })
+      page.getByRole('button', { name: /^(Sort results|Sorted):/ })
     ).toBeVisible()
     await expect(
       page.getByRole('radio', { name: 'Guidance', exact: true })
@@ -669,8 +680,8 @@ test('panel uses available height above and below the input and resizes with the
     .poll(async () => (await results.boundingBox()).height)
     .toBeLessThan(192)
   for (const control of [
-    page.getByRole('button', { name: /^Sort results:/ }),
     page.getByRole('radio', { name: 'All', exact: true }),
+    page.getByRole('button', { name: /^(Sort results|Sorted):/ }),
   ]) {
     await page.keyboard.press('Tab')
     await expect(control).toBeFocused()
@@ -850,14 +861,6 @@ test('panel reveals keyboard results when controls fill a short viewport', async
     .toBe(true)
   const pageScroll = await page.evaluate(() => window.scrollY)
 
-  const closeBox = await panel
-    .getByRole('button', { name: 'Lukk', exact: true })
-    .boundingBox()
-  const sortBox = await page
-    .getByRole('button', { name: /^Sort results:/ })
-    .boundingBox()
-  expect(sortBox.y).toBeGreaterThanOrEqual(closeBox.y + closeBox.height)
-
   for (const [key, index] of [
     ['End', 19],
     ['Home', 0],
@@ -876,10 +879,10 @@ test('panel reveals keyboard results when controls fill a short viewport', async
         const list = await results.boundingBox()
         const option = await options.nth(index).boundingBox()
         return (
-          option.y >= surface.y + 7 &&
-          option.y + option.height <= surface.y + surface.height - 7 &&
-          option.y >= list.y + 7 &&
-          option.y + option.height <= list.y + list.height - 7
+          option.y >= surface.y + 4 &&
+          option.y + option.height <= surface.y + surface.height - 4 &&
+          option.y >= list.y + 4 &&
+          option.y + option.height <= list.y + list.height - 4
         )
       })
       .toBe(true)
@@ -888,9 +891,8 @@ test('panel reveals keyboard results when controls fill a short viewport', async
   await expect(input).toBeFocused()
 
   for (const control of [
-    page.getByRole('button', { name: /^Sort results:/ }),
     page.getByRole('radio', { name: 'All', exact: true }),
-    panel.getByRole('button', { name: 'Lukk', exact: true }),
+    page.getByRole('button', { name: /^(Sort results|Sorted):/ }),
   ]) {
     await page.keyboard.press('Tab')
     await expect(control).toBeFocused()
@@ -1189,19 +1191,19 @@ test('panel supports results, chip filters, sorting, and natural keyboard focus'
   await input.click()
   await expect(results).toBeVisible()
   await waitForPanelAnimation(results)
-  const sort = page.getByRole('button', { name: /^Sort results:/ })
+  const sort = page.getByRole('button', {
+    name: /^(Sort results|Sorted):/,
+  })
+  const all = page.getByRole('radio', { name: 'All', exact: true })
   const pageScroll = await page.evaluate(() => window.scrollY)
   await input.press(tab)
-  await expect(sort).toBeFocused()
+  await expect(all).toBeFocused()
   expect(await page.evaluate(() => window.scrollY)).toBe(pageScroll)
   await page.keyboard.press(reverseTab)
   await expect(input).toBeFocused()
   expect(await page.evaluate(() => window.scrollY)).toBe(pageScroll)
   await page.keyboard.press(tab)
-  await page.keyboard.press(tab)
-  await expect(
-    page.getByRole('radio', { name: 'All', exact: true })
-  ).toBeFocused()
+  await expect(all).toBeFocused()
   await page.keyboard.press('ArrowRight')
   await expect(
     page.getByRole('radio', { name: 'Components', exact: true })
@@ -1242,7 +1244,7 @@ test('panel supports results, chip filters, sorting, and natural keyboard focus'
     page.getByRole('menuitem', { name: 'Alphabetical', exact: true })
   ).toBeFocused()
   await page.keyboard.press('Enter')
-  await expect(sort).toContainText('Alphabetical')
+  await expect(sort).toHaveAccessibleName('Sorted: A–Z (alphabetical)')
   await expect(sort).toBeFocused()
   await expect(input).toHaveAttribute('aria-expanded', 'true')
   await expect(results.getByRole('option').first()).toHaveText('Button')
@@ -1254,7 +1256,9 @@ test('panel supports results, chip filters, sorting, and natural keyboard focus'
     await input.press(tab)
     await expect(clear).toBeFocused()
     await page.keyboard.press(tab)
-    await expect(sort).toBeFocused()
+    await expect(
+      page.getByRole('radio', { name: 'Components' })
+    ).toBeFocused()
     await page.keyboard.press(reverseTab)
     await expect(clear).toBeFocused()
     await page.keyboard.press(reverseTab)
@@ -1270,7 +1274,7 @@ test('panel supports results, chip filters, sorting, and natural keyboard focus'
   await expect(input).toBeFocused()
   await input.fill('')
   await input.click()
-  await page.getByRole('button', { name: 'Lukk', exact: true }).focus()
+  await sort.focus()
   await page.keyboard.press(tab)
   await expect(input).not.toBeFocused()
   await expect(input).toHaveAttribute('aria-expanded', 'false')
@@ -1282,7 +1286,9 @@ test('panel keeps nested sorting controls open through Tab keyup', async ({
 }) => {
   const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
   const input = page.getByRole('combobox', { name: 'Search with filters' })
-  const sort = page.getByRole('button', { name: /^Sort results:/ })
+  const sort = page.getByRole('button', {
+    name: /^(Sort results|Sorted):/,
+  })
   const menu = page.getByRole('menu', { name: 'Sort results' })
 
   await input.scrollIntoViewIfNeeded()
@@ -1293,6 +1299,7 @@ test('panel keeps nested sorting controls open through Tab keyup', async ({
   await expect(results).toBeVisible()
   await waitForPanelAnimation(results)
   await input.press(tab)
+  await page.keyboard.press(tab)
   await expect(sort).toBeFocused()
   await sort.press('Enter')
   await expect(menu).toBeFocused()
@@ -1327,9 +1334,8 @@ test('panel keeps the input and results stationary when tabbing through every co
     name: 'Search with filters',
   })
   const controls = [
-    page.getByRole('button', { name: /^Sort results:/ }),
     page.getByRole('radio', { name: 'All', exact: true }),
-    panel.getByRole('button', { name: 'Lukk', exact: true }),
+    page.getByRole('button', { name: /^(Sort results|Sorted):/ }),
   ]
   await page.evaluate(() => {
     document.querySelector<HTMLElement>('main').style.paddingBottom =
@@ -1388,11 +1394,12 @@ test('panel sorting menu stays above results and supports pointer selection', as
     .focus()
   const input = fixture.getByRole('combobox')
   await page
-    .getByText('Show results from', { exact: true })
-    .first()
-    .click()
+    .getByTestId('search-panel-toolbar')
+    .click({ position: { x: 8, y: 8 } })
   await expect(input).toBeFocused()
-  const sort = page.getByRole('button', { name: /^Sort results:/ })
+  const sort = page.getByRole('button', {
+    name: /^(Sort results|Sorted):/,
+  })
   await sort.click()
   const alphabetical = page.getByRole('menuitem', {
     name: 'Alphabetical',
@@ -1419,7 +1426,7 @@ test('panel sorting menu stays above results and supports pointer selection', as
     )
     .toBeLessThan(1)
   await alphabetical.click()
-  await expect(sort).toContainText('Alphabetical')
+  await expect(sort).toHaveAccessibleName('Sorted: A–Z (alphabetical)')
   await expect(
     page
       .getByRole('listbox', { name: 'Search with filters' })
@@ -1431,9 +1438,10 @@ test('panel sorting menu stays above results and supports pointer selection', as
 test('panel closes from controls and preserves outside interaction focus', async ({
   page,
 }) => {
-  const fixture = page.locator('[data-testid="search-panel"]')
+  await page.goto('/web/components/search/?fullscreen&data-visual-test')
+  const fixture = page.locator('[data-testid="search-panel-fixed"]')
   const input = fixture.getByRole('combobox', {
-    name: 'Search with filters',
+    name: 'Search components in a fixed panel',
   })
   const close = page.getByRole('button', {
     name: 'Lukk',
@@ -1454,13 +1462,13 @@ test('panel closes from controls and preserves outside interaction focus', async
   await close.press('Escape')
   await expect(input).toHaveAttribute('aria-expanded', 'false')
   await expect(input).toBeFocused()
-  await page.keyboard.type('dr')
+  await page.keyboard.type('Bu')
   await expect(input).toHaveAttribute('aria-expanded', 'true')
   await input.fill('')
 
   await input.click()
   await waitForPanelAnimation(
-    page.getByRole('listbox', { name: 'Search with filters' })
+    page.locator('.dnb-search__panel').getByRole('listbox')
   )
   await close.hover()
   const closeBounds = await close.boundingBox()
@@ -1470,7 +1478,7 @@ test('panel closes from controls and preserves outside interaction focus', async
   await page.mouse.up()
   await expect(input).toHaveAttribute('aria-expanded', 'false')
   await expect(input).toBeFocused()
-  await page.keyboard.type('dr')
+  await page.keyboard.type('Bu')
   await expect(input).toHaveAttribute('aria-expanded', 'true')
   await input.fill('')
 
@@ -1534,7 +1542,7 @@ test('keeps the panel within the viewport near either edge', async ({
   }
 })
 
-test('aligns the portaled surface with the left edge of the input', async ({
+test('aligns the portaled surface with the input within the panel width limits', async ({
   page,
 }) => {
   const fixture = page.locator('[data-testid="search-panel"]')
@@ -1545,16 +1553,36 @@ test('aligns the portaled surface with the left edge of the input', async ({
   await fixture.evaluate((element) => {
     element.style.cssText =
       'position: fixed; top: 100px; left: 400px; width: 400px;'
+    element
+      .querySelector<HTMLElement>('.dnb-search')
+      .style.setProperty('--search-width', '700px')
   })
   await input.focus()
   await expect(popover).toBeVisible()
-  await expect
-    .poll(async () => {
-      const target = await input.boundingBox()
-      const surface = await popover.boundingBox()
-      return Math.abs(surface.x - target.x)
-    })
-    .toBeLessThan(1)
+  for (const [width, panelWidth] of [
+    [400, 400],
+    [280, 340],
+    [650, 560],
+  ]) {
+    await test.step(
+      'sets the panel to ' + panelWidth + 'px for a ' + width + 'px input',
+      async () => {
+        await fixture.evaluate((element, width) => {
+          element.style.width = width + 'px'
+        }, width)
+        await expect
+          .poll(async () => {
+            const target = await input.boundingBox()
+            const surface = await popover.boundingBox()
+            return Math.max(
+              Math.abs(surface.x - target.x),
+              Math.abs(surface.width - panelWidth)
+            )
+          })
+          .toBeLessThan(1)
+      }
+    )
+  }
   await expect
     .poll(async () => {
       const target = await input.boundingBox()

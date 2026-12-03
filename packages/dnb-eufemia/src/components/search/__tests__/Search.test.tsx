@@ -88,6 +88,16 @@ describe.each([
     expect(input).toHaveAttribute('spellcheck', 'true')
   })
 
+  it('uses a pill shape by default and supports opting out', () => {
+    const { rerender } = render(<Component {...requiredProps} />)
+    const search = document.querySelector('.dnb-search')
+    expect(search).toHaveClass('dnb-search--pill')
+
+    rerender(<Component {...requiredProps} shape="rounded" />)
+    expect(search).not.toHaveClass('dnb-search--pill')
+    expect(document.querySelector('[shape]')).toBeNull()
+  })
+
   it('supports Norwegian and custom labels', () => {
     const { rerender } = render(<Component {...requiredProps} />)
     expect(document.querySelector('input')).toHaveAccessibleName('Søk')
@@ -727,7 +737,7 @@ describe('Search.Panel', () => {
     expect(document.querySelector('.dnb-search__panel')).not.toBeNull()
     expect(input).toHaveAccessibleDescription(description)
 
-    await userEvent.click(document.querySelector('.dnb-popover__close'))
+    await userEvent.keyboard('{Escape}')
     await waitFor(() =>
       expect(document.querySelector('.dnb-search__panel')).toBeNull()
     )
@@ -886,7 +896,7 @@ describe('Search.Panel', () => {
     }
   )
 
-  it('renders results in the shared portal outside the input container', async () => {
+  it('renders results outside the input container without a close button by default', async () => {
     const { container } = render(
       <Search.Panel
         panelDescription="Search results. Use the arrow keys to navigate."
@@ -899,6 +909,7 @@ describe('Search.Panel', () => {
     expect(results).not.toBeNull()
     expect(container).not.toContainElement(results)
     expect(results.closest('.dnb-popover__portal')).not.toBeNull()
+    expect(document.querySelector('.dnb-popover__close')).toBeNull()
   })
 
   it('keeps focus in the input when pressing empty space or text in the panel', async () => {
@@ -943,6 +954,7 @@ describe('Search.Panel', () => {
       <Search.Panel
         panelDescription="Search results. Use the arrow keys to navigate."
         data={['Button', 'Input']}
+        popoverProps={{ hideCloseButton: false }}
       />
     )
     const input = document.querySelector('input')
@@ -1071,10 +1083,12 @@ describe('Search.Panel', () => {
   it.each([
     [
       'the close button',
+      false,
       () => userEvent.click(document.querySelector('.dnb-popover__close')),
     ],
     [
       'Escape from a control',
+      true,
       async () => {
         await userEvent.tab()
         await userEvent.keyboard('{Escape}')
@@ -1082,11 +1096,12 @@ describe('Search.Panel', () => {
     ],
   ])(
     'opens the results when typing after closing with %s',
-    async (_, closePanel) => {
+    async (_, hideCloseButton, closePanel) => {
       render(
         <Search.Panel
           panelDescription="Search results. Use the arrow keys to navigate."
           data={['Button', 'Input']}
+          popoverProps={{ hideCloseButton }}
         >
           {({ results }) => (
             <>
