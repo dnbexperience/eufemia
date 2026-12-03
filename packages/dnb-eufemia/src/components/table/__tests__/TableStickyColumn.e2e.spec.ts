@@ -311,15 +311,19 @@ test.describe('Table sticky column', () => {
     // Like WebKit, which may scroll the focused element into view only after the next frame
     await test.step('with the first column, when scrolled into view after getting focus', async () => {
       await addButtons('first')
-      await wideButton.evaluate(async (button) => {
+      await wideButton.evaluate((button) => {
         button.focus({ preventScroll: true })
 
         // Once "useStickyColumn" has found the button hidden
-        await new Promise((resolve) => {
+        return new Promise((resolve) => {
           window.requestAnimationFrame(() => {
             window.requestAnimationFrame(resolve)
           })
         })
+      })
+      expect((await position('first')).isInView).toBe(false)
+
+      await wideButton.evaluate((button) => {
         button.scrollIntoView({ block: 'nearest', inline: 'center' })
       })
 
