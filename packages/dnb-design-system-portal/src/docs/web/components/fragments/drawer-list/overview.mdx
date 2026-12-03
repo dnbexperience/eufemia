@@ -2,11 +2,30 @@
 showTabs: true
 redirect_from:
   - /uilib/components/fragments/drawer-list/info
+  - /web/components/fragments/drawer-list/demos
+  - /uilib/components/fragments/drawer-list/demos
 legacyFragments:
   drawerlist: /web/components/fragments/drawer-list/#drawer-list
+legacyDemosFragments:
+  drawerlist: /web/components/fragments/drawer-list/#drawer-list
+  default-drawerlist-triggered-by-a-togglebutton: /web/components/fragments/drawer-list/#default-drawerlist-triggered-by-a-button
+  custom-event-and-link-on-single-item: /web/components/fragments/drawer-list/#custom-event-on-single-item
 ---
 
-import { DrawerListExampleOptionsRender } from 'Docs/web/components/fragments/drawer-list/Examples'
+import {
+  DrawerListExampleOptionsRender,
+  DrawerListExampleInteractive,
+  DrawerListExampleOnlyToVisualize,
+  DrawerListExampleDefault,
+  DrawerListExampleDisabled,
+  DrawerListExampleSingleItem,
+  DrawerListExampleMarkup,
+  DrawerListExampleInlineStyling,
+  DrawerListExampleInlineStylingData,
+  DrawerListGroups,
+  DrawerListSuffixValue,
+  DrawerListNoDivider,
+} from 'Docs/web/components/fragments/drawer-list/Examples'
 
 ## Overview
 
@@ -16,7 +35,7 @@ It is used e.g. in the [Dropdown](/web/components/dropdown).
 
 When you use the DrawerList on its own, give the list an accessible name with `aria-label` or `aria-labelledby`.
 
-Keep item content free of links, buttons and other interactive elements. Arrow-key navigation skips nested controls, which can make mouse and keyboard behavior differ. Handle selection in `onChange`. For navigation, use a [Menu](/web/components/menu/) or a results list with real links.
+Links, buttons and other interactive elements inside options are not supported. Use the arrow keys to navigate options and Tab to leave the list. Handle selection in `onChange`. For navigation, use a [Menu](/web/components/menu/) or a results list with real links.
 
 ### Import
 
@@ -80,3 +99,53 @@ html[data-dnb-drawer-list-active='DrawerList-ID'] {
   /* Your css */
 }
 ```
+
+## Demos
+
+### Default DrawerList, triggered by a Button
+
+<DrawerListExampleInteractive />
+
+### DrawerList list - only to visualize
+
+<DrawerListExampleOnlyToVisualize />
+
+### Default DrawerList
+
+<DrawerListExampleDefault />
+
+### Disabled
+
+<DrawerListExampleDisabled />
+
+### Custom event on single item
+
+<DrawerListExampleSingleItem />
+
+### Using List and Items markup
+
+**NB:** By using this method you lose currently a lot of the core functionality like keyboard support and other accessibility features.
+
+<DrawerListExampleMarkup />
+
+### Inline styling using JSX
+
+<DrawerListExampleInlineStyling />
+
+### Inline styling using `data`
+
+<DrawerListExampleInlineStylingData />
+
+### Groups
+
+If an item has a `groupIndex` property, it will use the groups in the `groups` property. Only the first group can be without title, all other groups must have a title.
+
+<DrawerListGroups />
+
+### No dividers
+
+<DrawerListNoDivider />
+
+<VisibleWhenVisualTest>
+  <DrawerListSuffixValue />
+</VisibleWhenVisualTest>

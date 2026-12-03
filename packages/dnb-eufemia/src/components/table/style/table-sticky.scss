@@ -45,31 +45,62 @@
   }
 
   // Continue the outer frame above the focused body cells.
-  // The cells draw it, because a pseudo-element of the row would add a column to a fixed table.
+  // A pseudo-element of the row would add a column to a fixed table,
+  // and inset shadows on the cells show lines between them in Firefox on high-density displays.
   &--outline tr[data-sticky] > * {
-    --table-outline-shadow-top: inset 0 var(--table-outline-width)
-      var(--table-outline-color);
-    --table-outline-shadow-left: inset var(--table-outline-width) 0
-      var(--table-outline-color);
-    --table-outline-shadow-right: inset
-      calc(var(--table-outline-width) * -1) 0 var(--table-outline-color);
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-top: var(--table-outline);
+      pointer-events: none;
+    }
 
-    box-shadow: var(--table-outline-shadow-top);
+    &:first-child::after {
+      border-left: var(--table-outline);
+      border-top-left-radius: var(--table-outline-radius-top);
+    }
+
+    &:last-child::after {
+      border-right: var(--table-outline);
+      border-top-right-radius: var(--table-outline-radius-top);
+    }
+  }
+
+  // While the header is stuck or at the last row, it is not at the top of the table.
+  // If it were rounded, the outline of the table would show through its corners.
+  &--outline#{&}
+    > thead:first-of-type
+    > tr[data-sticky]:is([data-is-sticky], [data-is-at-end]):first-of-type
+    > :is(.dnb-table__th, th, td) {
+    &,
+    &::after {
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+    }
+  }
+
+  // At the last row, the header covers the bottom of the outline, so it draws it instead
+  &--outline#{&}
+    > thead:first-of-type
+    > tr[data-sticky][data-is-at-end]:first-of-type
+    > :is(.dnb-table__th, th, td) {
+    &::after {
+      border-bottom: var(--table-outline);
+    }
 
     &:first-child {
-      box-shadow:
-        var(--table-outline-shadow-top), var(--table-outline-shadow-left);
+      &,
+      &::after {
+        border-bottom-left-radius: var(--table-outline-radius);
+      }
     }
 
     &:last-child {
-      box-shadow:
-        var(--table-outline-shadow-top), var(--table-outline-shadow-right);
-    }
-
-    &:only-child {
-      box-shadow:
-        var(--table-outline-shadow-top), var(--table-outline-shadow-left),
-        var(--table-outline-shadow-right);
+      &,
+      &::after {
+        border-bottom-right-radius: var(--table-outline-radius);
+      }
     }
   }
 

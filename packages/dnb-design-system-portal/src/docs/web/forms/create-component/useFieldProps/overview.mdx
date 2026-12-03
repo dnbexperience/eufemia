@@ -4,7 +4,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/create-component/useFieldProps/info
   - /web/extensions/forms/create-component/useFieldProps/info
+  - /web/forms/create-component/useFieldProps/demos
+  - /uilib/forms/create-component/useFieldProps/demos
+  - /uilib/extensions/forms/create-component/useFieldProps/demos
+  - /web/extensions/forms/create-component/useFieldProps/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -289,3 +295,29 @@ In addition there are **field value transformers** which should be used outside 
 - `transformIn` transforms the `value` before it's displayed in the field (e.g. input).
 
 - `transformOut` transforms the value before it gets forwarded to the form data object or returned as the onChange value parameter.
+
+## Demos
+
+On the consumer side, we can use this custom component like so:
+
+```jsx
+<Form.Handler data={{ sliderValue: 50 }}>
+  <MySliderComponent
+    path="/sliderValue"
+    minimum={50}
+    maximum={80}
+    required
+    info="Info"
+  />
+</Form.Handler>
+```
+
+### Using a Zod schema
+
+It is recommended to use Zod schemas instead of JSON Schemas, as they provide better TypeScript integration.
+
+<Examples.CustomComponentWithZodSchemaExample />
+
+### Using an Ajv schema
+
+<Examples.CustomComponentWithAjvSchemaExample />

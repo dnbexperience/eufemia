@@ -2,7 +2,18 @@
 showTabs: true
 redirect_from:
   - /uilib/components/breadcrumb/info
+  - /web/components/breadcrumb/demos
+  - /uilib/components/breadcrumb/demos
 ---
+
+import {
+  BreadcrumbDefault,
+  BreadcrumbChildren,
+  BreadcrumbSingle,
+  BreadcrumbCollapse,
+  BreadcrumbMultiple,
+  BreadcrumbAnimated,
+} from 'Docs/web/components/breadcrumb/Examples'
 
 ## Overview
 
@@ -44,10 +55,48 @@ Give child items stable React keys for their page identity. Change the key when 
 </Breadcrumb>
 ```
 
-[Try the animated navigation example](/web/components/breadcrumb/demos/#animated-navigation).
-
-### Accessibility
-
-When `openOnFind` is enabled, find-in-page support is powered by [HeightAnimation](/web/components/height-animation/#accessibility); see its accessibility notes for behavior details and browser support.
+[Try the animated navigation example](/web/components/breadcrumb/#animated-navigation).
 
 <RelatedComponents />
+
+## Demos
+
+### Breadcrumb with pages as data
+
+To ensure the correct use of the Breadcrumb, we recommend passing down pages as a variable to `data`. If you have other specific cases, check out how to customize with [children in Breadcrumb](/web/components/breadcrumb/#pages-as-child-components).
+
+<BreadcrumbDefault />
+
+- The first item, `Home`, gets assigned a home icon and an appropriate text label based on the current locale.
+- The last item in pages will be static text, corresponding to the current page.
+- Breadcrumb will collapse on small screens
+
+### Pages as child components
+
+For customizing the Breadcrumb to fit your needs, you can add each page as a child component.
+
+<BreadcrumbChildren />
+
+### Single Breadcrumb
+
+When you only want a single button for `back`.
+
+<BreadcrumbSingle />
+
+This can also be forced using the `variant="single"` property.
+
+### Always be collapsed (`variant="collapse"`)
+
+Expands when user clicks
+
+<BreadcrumbCollapse />
+
+### Never collapse (`variant="multiple"`)
+
+<BreadcrumbMultiple />
+
+### Animated navigation
+
+Changes to the path animate by default. Choose a page or return to Overview using the Breadcrumb.
+
+<BreadcrumbAnimated />

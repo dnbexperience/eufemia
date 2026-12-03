@@ -1,19 +1,11 @@
-@use '@dnb/eufemia/src/style/core/utilities.scss' as utilities;
-
-.portalClassStyle {
+.panelClassStyle {
   z-index: 6000;
-
-  &:global(.dnb-drawer-list__portal__style) {
-    transition: none;
-  }
 }
 
-.compactPortalClassStyle {
-  // The compact input is too narrow for result titles on small screens.
-  @include utilities.allBelow(small) {
-    left: 1rem !important;
-    width: calc(100vw - 2rem) !important;
-  }
+.toolbarClassStyle {
+  padding: 1rem;
+  background-color: var(--token-color-background-neutral-subtle);
+  border-bottom: 1px solid var(--token-color-stroke-neutral-subtle);
 }
 
 .drawerClassStyle {

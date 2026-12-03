@@ -1,6 +1,6 @@
 # Portal social images
 
-Component, extension and element pages with a visible, compact live demo are eligible. The Demos tab is preferred when available. Mark one ComponentBox with socialPreview to choose its specimen explicitly. Otherwise, the first demo is used. The selected demo is tried at compact, wider and native widths before it is rejected. Selection never falls through to a later demo or a nested field group. Hidden or clipped examples get no screenshot and are reported in the generator output. Choose a populated example explicitly for Value pages, or a suitable static example for animated components. Tabs reuse their parent image.
+Component, extension and element pages with a visible, compact live demo are eligible. Mark one ComponentBox with socialPreview to choose its specimen explicitly. Otherwise, the first demo of the Demos section is used, or the first demo on the page when it has no Demos section. The selected demo is tried at compact, wider and native widths before it is rejected. Selection never falls through to a later demo or a nested field group. Hidden or clipped examples get no screenshot and are reported in the generator output. Choose a populated example explicitly for Value pages, or a suitable static example for animated components. Tabs reuse their parent image.
 
     <ComponentBox socialPreview>
       <Button text="Continue" />

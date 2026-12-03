@@ -6,6 +6,7 @@
 import { axeComponent, loadScss } from '../../../core/test-utils/testSetup'
 import { render, screen } from '@testing-library/react'
 import ProgressIndicator from '../ProgressIndicator'
+import Provider from '../../../shared/Provider'
 import type { ProgressIndicatorAllProps } from '../types'
 import { formatPercent } from '../../number-format/NumberUtils'
 
@@ -26,11 +27,58 @@ describe('Circular ProgressIndicator component', () => {
     ).toBe(`stroke-dashoffset: ${Math.PI * 50}%;`)
   })
 
+  it('keeps the value when onComplete is given', () => {
+    vi.useFakeTimers()
+    onTestFinished(() => {
+      vi.useRealTimers()
+    })
+
+    const { rerender } = render(
+      <ProgressIndicator type="circular" onComplete={vi.fn()} />
+    )
+
+    vi.advanceTimersByTime(1500)
+
+    rerender(
+      <ProgressIndicator
+        type="circular"
+        progress={40}
+        onComplete={vi.fn()}
+      />
+    )
+
+    vi.advanceTimersByTime(1500)
+
+    expect(
+      document.querySelector(mainLineSelector).getAttribute('style')
+    ).toBe(`stroke-dashoffset: ${Math.PI * 60}%;`)
+  })
+
   it('should have a aria-label with a 50% value', () => {
     render(<ProgressIndicator {...props} type="circular" progress={50} />)
     const indicator = screen.getByRole('progressbar')
     expect(indicator.getAttribute('aria-label')).toBe(
       formatPercent(50, { decimals: 2 })
+    )
+  })
+
+  it('formats the value label with the locale from Provider', () => {
+    const { rerender } = render(
+      <Provider locale="en-GB">
+        <ProgressIndicator type="circular" progress={40} />
+      </Provider>
+    )
+    const indicator = screen.getByRole('progressbar')
+    expect(indicator.getAttribute('aria-label')).toBe('40.00%')
+    expect(indicator.getAttribute('title')).toBe('40.00%')
+
+    rerender(
+      <Provider locale="nb-NO">
+        <ProgressIndicator type="circular" progress={40} />
+      </Provider>
+    )
+    expect(indicator.getAttribute('aria-label')).toBe(
+      formatPercent(40, { decimals: 2, locale: 'nb-NO' })
     )
   })
 
@@ -292,6 +340,26 @@ describe('Linear ProgressIndicator component', () => {
     const indicator = screen.getByRole('progressbar')
     expect(indicator.getAttribute('aria-label')).toBe(
       formatPercent(50, { decimals: 2 })
+    )
+  })
+
+  it('formats the value label with the locale from Provider', () => {
+    const { rerender } = render(
+      <Provider locale="en-GB">
+        <ProgressIndicator type="linear" progress={40} />
+      </Provider>
+    )
+    const indicator = screen.getByRole('progressbar')
+    expect(indicator.getAttribute('aria-label')).toBe('40.00%')
+    expect(indicator.getAttribute('title')).toBe('40.00%')
+
+    rerender(
+      <Provider locale="nb-NO">
+        <ProgressIndicator type="linear" progress={40} />
+      </Provider>
+    )
+    expect(indicator.getAttribute('aria-label')).toBe(
+      formatPercent(40, { decimals: 2, locale: 'nb-NO' })
     )
   })
 

@@ -12,6 +12,13 @@ import type { ComponentMarkers } from '../../../../../shared/helpers/withCompone
 const nb = nbNO['nb-NO']
 
 describe('Field.DateOfBirth', () => {
+  it('should keep the given className on the root', () => {
+    render(<Field.DateOfBirth className="custom-class" />)
+
+    const root = document.querySelector('.dnb-forms-field-date-of-birth')
+    expect(root).toHaveClass('custom-class')
+  })
+
   it('should have correct label', () => {
     render(<Field.DateOfBirth />)
     expect(screen.queryByText(nb.DateOfBirth.label)).toBeInTheDocument()
@@ -1309,6 +1316,19 @@ describe('Field.DateOfBirth', () => {
 
       const input = document.querySelector('input')
       expect(input).toHaveAttribute('aria-invalid', 'true')
+    })
+
+    it('should link every input to the shown error message', () => {
+      render(<Field.DateOfBirth required validateInitially />)
+
+      const status = document.querySelector('.dnb-form-status--error')
+      expect(status).toBeInTheDocument()
+
+      const inputs = document.querySelectorAll('input')
+      expect(inputs).toHaveLength(3)
+      inputs.forEach((input) => {
+        expect(input.getAttribute('aria-describedby')).toContain(status.id)
+      })
     })
   })
 

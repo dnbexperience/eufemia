@@ -56,6 +56,13 @@
   max-width: var(--drawer-max-width);
 
   @include utilities.defaultDropShadow();
+
+  // Forced colors mode removes the shadow that shows the edge of the
+  // drawer, so it would blend into the page behind it
+  @media (forced-colors: active) {
+    outline: 1px solid CanvasText;
+  }
+
   user-select: text; // Safari / Touch fix
   border: none;
   -webkit-tap-highlight-color: rgb(0 0 0 / 0%);

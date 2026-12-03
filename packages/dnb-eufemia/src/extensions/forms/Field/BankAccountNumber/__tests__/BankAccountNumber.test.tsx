@@ -10,6 +10,15 @@ import nbNO from '../../../constants/locales/nb-NO'
 const nb = nbNO['nb-NO']
 
 describe('Field.BankAccountNumber', () => {
+  it('should keep the given className on the root', () => {
+    render(<Field.BankAccountNumber className="custom-class" />)
+
+    const root = document.querySelector(
+      '.dnb-forms-field-bank-account-number'
+    )
+    expect(root).toHaveClass('custom-class')
+  })
+
   it('should render with props', () => {
     const props: FieldBankAccountNumberProps = {}
 

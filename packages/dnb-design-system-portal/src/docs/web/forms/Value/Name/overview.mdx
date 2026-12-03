@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/Value/Name/info
   - /web/extensions/forms/Value/Name/info
+  - /web/forms/Value/Name/demos
+  - /uilib/forms/Value/Name/demos
+  - /uilib/extensions/forms/Value/Name/demos
+  - /web/extensions/forms/Value/Name/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -40,3 +46,33 @@ render(<Value.Name.Company />)
 
 - [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Value/Name)
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Value/Name)
+
+## Demos
+
+### Name
+
+<Examples.Name />
+
+### First name
+
+<Examples.FirstName value="Nora" />
+
+### Last name
+
+<Examples.LastName value="Mørk" />
+
+### Company name
+
+<Examples.CompanyName value="DNB" />
+
+### Placeholder
+
+<Examples.Placeholder />
+
+### Value composition
+
+<Examples.Composition />
+
+### Inline
+
+<Examples.Inline />

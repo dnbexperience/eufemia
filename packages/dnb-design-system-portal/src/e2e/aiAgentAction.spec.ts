@@ -9,7 +9,7 @@ test.describe('Chat.AgentAction', () => {
         await page.clock.install()
         await page.emulateMedia({ reducedMotion })
         await page.goto(
-          '/web/patterns-and-extensions/chat/AgentAction/demos/#known-progress-and-timed-undo'
+          '/web/patterns-and-extensions/chat/AgentAction/#known-progress-and-timed-undo'
         )
         await waitForApp(page)
         // Freeze CSS timelines before Replay mounts the animated elements.
@@ -96,7 +96,7 @@ test.describe('Chat.AgentAction', () => {
     await page.clock.install()
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.goto(
-      '/web/patterns-and-extensions/chat/AgentAction/demos/#known-progress-and-timed-undo'
+      '/web/patterns-and-extensions/chat/AgentAction/#known-progress-and-timed-undo'
     )
     await waitForApp(page)
     await page.addStyleTag({
@@ -165,7 +165,7 @@ test.describe('Chat.AgentAction', () => {
   }) => {
     await page.clock.install()
     await page.goto(
-      '/web/patterns-and-extensions/chat/AgentAction/demos/#pending-undo'
+      '/web/patterns-and-extensions/chat/AgentAction/#pending-undo'
     )
     await waitForApp(page)
     const add = page.getByRole('button', {
@@ -201,7 +201,7 @@ test.describe('Chat.AgentAction', () => {
   }) => {
     await page.clock.install()
     await page.goto(
-      '/web/patterns-and-extensions/chat/AgentAction/demos/#historical-actions'
+      '/web/patterns-and-extensions/chat/AgentAction/#historical-actions'
     )
     await waitForApp(page)
     await page.clock.fastForward(1100)
@@ -222,9 +222,7 @@ test.describe('Chat.AgentAction', () => {
       'keeps known progress free of a bottom line in ' + colorScheme,
       async ({ page }) => {
         await page.emulateMedia({ colorScheme })
-        await page.goto(
-          '/web/patterns-and-extensions/chat/AgentAction/demos/'
-        )
+        await page.goto('/web/patterns-and-extensions/chat/AgentAction/')
         await waitForApp(page)
         const fill = page.locator(
           '#States [aria-valuenow="35"] .dnb-ai-agent-action__fill'
@@ -248,7 +246,7 @@ test.describe('Chat.AgentAction', () => {
     const now = new Date('2026-01-01T12:00:00Z')
     await page.clock.install({ time: now })
     await page.clock.pauseAt(now)
-    await page.goto('/web/patterns-and-extensions/chat/AgentAction/demos/')
+    await page.goto('/web/patterns-and-extensions/chat/AgentAction/')
     await waitForApp(page)
     await page.evaluate(() => document.fonts.ready)
     // Keep the timed demo at the same progress as the static example.
@@ -281,7 +279,7 @@ test.describe('Chat.AgentAction', () => {
   }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.goto(
-      '/web/patterns-and-extensions/chat/AgentAction/demos/#unknown-progress-and-cancellation'
+      '/web/patterns-and-extensions/chat/AgentAction/#unknown-progress-and-cancellation'
     )
     await waitForApp(page)
     const action = page
@@ -342,7 +340,7 @@ test.describe('Chat.AgentAction', () => {
   }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.goto(
-      '/web/patterns-and-extensions/chat/AgentAction/demos/#unknown-progress-and-cancellation'
+      '/web/patterns-and-extensions/chat/AgentAction/#unknown-progress-and-cancellation'
     )
     await waitForApp(page)
     const action = page
@@ -379,7 +377,7 @@ test.describe('Chat.AgentAction', () => {
     page,
   }) => {
     await page.goto(
-      '/web/patterns-and-extensions/chat/AgentAction/demos/#pending-undo'
+      '/web/patterns-and-extensions/chat/AgentAction/#pending-undo'
     )
     await waitForApp(page)
     const confirm = page.getByRole('button', {
@@ -404,7 +402,7 @@ test.describe('Chat.AgentAction', () => {
 
   test('keeps Undo mounted when a deadline is added', async ({ page }) => {
     await page.goto(
-      '/web/patterns-and-extensions/chat/AgentAction/demos/#pending-undo'
+      '/web/patterns-and-extensions/chat/AgentAction/#pending-undo'
     )
     await waitForApp(page)
     const add = page.getByRole('button', {
@@ -428,7 +426,7 @@ test.describe('Chat.AgentAction', () => {
   }) => {
     await page.clock.install()
     await page.goto(
-      '/web/patterns-and-extensions/chat/AgentAction/demos/#pending-undo'
+      '/web/patterns-and-extensions/chat/AgentAction/#pending-undo'
     )
     await waitForApp(page)
     const add = page.getByRole('button', {
@@ -462,9 +460,7 @@ test.describe('Chat.AgentAction', () => {
             )),
           'This browser does not support forced colors.'
         )
-        await page.goto(
-          '/web/patterns-and-extensions/chat/AgentAction/demos/'
-        )
+        await page.goto('/web/patterns-and-extensions/chat/AgentAction/')
         await waitForApp(page)
         if (forcedColors === 'none') {
           for (const fill of await page
@@ -537,7 +533,7 @@ test.describe('Chat.AgentAction', () => {
   test('uses regular action text and medium Undo text', async ({
     page,
   }) => {
-    await page.goto('/web/patterns-and-extensions/chat/AgentAction/demos/')
+    await page.goto('/web/patterns-and-extensions/chat/AgentAction/')
     await waitForApp(page)
     const text = page.locator('.dnb-ai-agent-action__text').first()
     const action = page.locator('.dnb-ai-agent-action').first()
@@ -564,9 +560,7 @@ test.describe('Chat.AgentAction', () => {
           reducedMotion,
         async ({ page }) => {
           await page.emulateMedia({ colorScheme, reducedMotion })
-          await page.goto(
-            '/web/patterns-and-extensions/chat/AgentAction/demos/'
-          )
+          await page.goto('/web/patterns-and-extensions/chat/AgentAction/')
           await waitForApp(page)
           await page.evaluate(() => document.fonts.ready)
 
@@ -640,9 +634,7 @@ test.describe('Chat.AgentAction', () => {
       async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 900 })
         await page.emulateMedia({ reducedMotion })
-        await page.goto(
-          '/web/patterns-and-extensions/chat/AgentAction/demos/'
-        )
+        await page.goto('/web/patterns-and-extensions/chat/AgentAction/')
         await waitForApp(page)
         await page.evaluate(() => document.fonts.ready)
 

@@ -21,14 +21,9 @@
 // Firefox 115–120 support :focus-visible, so a mouse click shows no
 // outline there. Safari before 15.4 does not, so it uses :focus.
 @mixin focusFallback() {
+  // Keep the outline under the mouse, so keyboard focus stays visible.
   @supports (not (selector(:has(*)))) and (selector(:focus-visible)) {
-    &:focus-visible:where(:not(:hover):not(:active))::before {
-      @include focusFallbackOutline();
-    }
-
-    // Touch browsers keep :hover on the last tapped element
-    html:not([data-whatintent='mouse'])
-      &:focus-visible:where(:not(:active))::before {
+    &:focus-visible:where(:not(:active))::before {
       @include focusFallbackOutline();
     }
   }
@@ -37,7 +32,9 @@
       @include focusFallbackOutline();
     }
 
-    html:not([data-whatintent='mouse']) &:focus:not(:active)::before {
+    // :focus also matches after a click, so check the last input here.
+    html:not([data-whatintent='mouse']) &:focus:not(:active)::before,
+    html[data-whatinput='keyboard'] &:focus:not(:active)::before {
       @include focusFallbackOutline();
     }
   }
@@ -595,17 +592,8 @@
           @include navigationOutline();
         }
       }
-      &:not(.dnb-list__item--disabled):where(
-          :not(:hover):not(:active)
-        ):has(
-          > a:focus-visible,
-          > .dnb-list__item__action__button:focus-visible
-        ) {
-        @include navigationFocusOutline();
-      }
-      // A tapped item keeps :hover, so do not exclude it on touch devices
-      html:not([data-whatintent='mouse'])
-        &:not(.dnb-list__item--disabled):where(:not(:active)):has(
+      // Keep the outline under the mouse, so keyboard focus stays visible.
+      &:not(.dnb-list__item--disabled):where(:not(:active)):has(
           > a:focus-visible,
           > .dnb-list__item__action__button:focus-visible
         ) {
@@ -677,15 +665,8 @@
         @include navigationOutline();
       }
     }
+    // Keep the outline under the mouse, so keyboard focus stays visible.
     &:not(.dnb-list__item--disabled):has(
-        > #{&}__accordion__header:focus-visible:where(
-            :not(:hover):not(:active)
-          )
-      ) {
-      @include navigationFocusOutline();
-    }
-    html:not([data-whatintent='mouse'])
-      &:not(.dnb-list__item--disabled):has(
         > #{&}__accordion__header:focus-visible:where(:not(:active))
       ) {
       @include navigationFocusOutline();
@@ -801,11 +782,24 @@
       );
       --list-item-icon-color: var(--token-color-icon-action-disabled);
 
+      // Forced colors mode shows the disabled text in the normal text color
+      @media (forced-colors: active) {
+        color: GrayText;
+
+        --list-item-navigation-color: GrayText;
+        --list-item-icon-color: GrayText;
+
+        // A description line sets its own color, so it does not inherit
+        .dnb-list__item__subline--description {
+          color: GrayText;
+        }
+      }
+
       .dnb-list__item__accordion__header {
         cursor: not-allowed;
       }
 
-      a {
+      a[aria-disabled='true'] {
         cursor: not-allowed;
       }
     }
@@ -940,5 +934,18 @@
         border-bottom-right-radius: var(--rounded-corner, 0);
       }
     }
+  }
+}
+
+// Forced colors mode removes the background color that shows a selected
+// item, so outline it in the selection color. The outline sits inside the
+// row border, so neighbor rows and a Card do not cover it. Keyboard focus
+// still shows its own outline.
+@media (forced-colors: active) {
+  .dnb-list__item.dnb-list__item--selected:not(
+      .dnb-list__item__accordion
+    ) {
+    outline: 0.125rem solid Highlight;
+    outline-offset: -0.1875rem;
   }
 }

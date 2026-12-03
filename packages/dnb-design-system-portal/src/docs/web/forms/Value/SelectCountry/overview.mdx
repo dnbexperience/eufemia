@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/Value/SelectCountry/info
   - /web/extensions/forms/Value/SelectCountry/info
+  - /web/forms/Value/SelectCountry/demos
+  - /uilib/forms/Value/SelectCountry/demos
+  - /uilib/extensions/forms/Value/SelectCountry/demos
+  - /web/extensions/forms/Value/SelectCountry/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -39,3 +45,33 @@ const MyComponent = () => {
   const { getCountryNameByIso } = Value.SelectCountry.useCountry('NO')
 }
 ```
+
+## Demos
+
+### Interactive
+
+<Examples.WithFieldAndValue />
+
+### Placeholder
+
+<Examples.Placeholder />
+
+### Value
+
+<Examples.WithValue />
+
+### Use different locale
+
+<Examples.DifferentLocale />
+
+### Label
+
+<Examples.Label />
+
+### Label and value
+
+<Examples.LabelAndValue />
+
+### Inline
+
+<Examples.Inline />

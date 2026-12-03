@@ -3,6 +3,10 @@ showTabs: true
 redirect_from:
   - /uilib/layout/flex/stack/info
   - /web/layout/flex/stack/info
+  - /web/layout-and-typography/layout/flex/stack/demos
+  - /uilib/layout-and-typography/layout/flex/stack/demos
+  - /uilib/layout/flex/stack/demos
+  - /web/layout/flex/stack/demos
 ---
 
 import * as Examples from './Examples'
@@ -27,8 +31,28 @@ render(<Flex.Stack layoutEngine="css" />)
 - [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/flex/Stack.tsx)
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/layout-and-typography/layout/flex/stack)
 
-### Accessibility
+## Demos
 
-It uses a `section` element. Which allows you to add an `aria-label` or `aria-labelledby` to provide screen readers with landmarks.
+### With input fields
 
-<Examples.WithHeadingsAndAriaLabel />
+<Examples.WithFieldString />
+
+### With paragraphs
+
+<Examples.WithParagraphs />
+
+### With main heading
+
+<Examples.WithMainHeading />
+
+### With Card
+
+<Examples.WithCard />
+
+### With Card and heading
+
+<Examples.WithCardAndHeading />
+
+### With Card and headings
+
+<Examples.WithCardAndHeadings />

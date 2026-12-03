@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/Wizard/Container/info
   - /web/extensions/forms/Wizard/Container/info
+  - /web/forms/Wizard/Container/demos
+  - /uilib/forms/Wizard/Container/demos
+  - /uilib/extensions/forms/Wizard/Container/demos
+  - /web/extensions/forms/Wizard/Container/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -199,10 +205,48 @@ const MyForm = () => {
 - The `strict` mode is the default. The user can only navigate forward using the [Wizard.NextButton](/web/forms/Wizard/NextButton/), not via the menu. However, the previous step remains active, allowing the user to go back at any time—even if there are errors in the current step.
 - Use `loose` mode if the user should be able to navigate freely between all steps, including those that have not been visited before. When there is an error in the current step, the user can navigate to other steps via the menu but not via the [Wizard.NextButton](/web/forms/Wizard/NextButton/).
 
-### Accessibility
+## Demos
 
-The `Wizard.Step` component uses an `aria-label` attribute that matches the title property value. The step content is enclosed within a section element, which further enhances accessibility.
+### Basic usage
 
-Whenever a new step becomes active, it automatically receives focus, ensuring that screen readers convey the relevant information to users.
+<Examples.Default />
 
-Additionally, during a step change, the Wizard will scroll to the top of the form to ensure the user is aware of the new content.
+### Async wizard
+
+<Examples.AsyncWizardContainer />
+
+### With StatusMessage in Menu
+
+This example uses the `loose` mode to demonstrate status messages. Press the `Send` button to see the status message. You may also navigate to the previous steps and press the `Send` button again.
+
+<Examples.WithStatusMessageInMenu />
+
+### With StatusMessage
+
+<Examples.WithStatusMessage />
+
+### Get errors before submit or step change
+
+You can use the `onSubmitRequest` property on the [Form.Handler](/web/forms/Form/Handler/) to get visible errors before the form is submitted.
+
+Each item in the error array contains the following properties in an object:
+
+- `path` The path of the field.
+- `value` The value of the field.
+- `displayValue` The displayed value of the field.
+- `label` The label of the field.
+- `props` The given field properties.
+- `error` The error of the field.
+
+```tsx
+const onSubmitRequest: OnSubmitRequest = ({ getErrors }) => {
+  getErrors().forEach(
+    ({ path, value, displayValue, label, props, error }) => {
+      // Do something with the error
+      console.log(label, error.message)
+    }
+  )
+}
+```
+
+<Examples.OnSubmitRequest />

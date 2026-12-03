@@ -2,9 +2,20 @@
 showTabs: true
 redirect_from:
   - /uilib/components/height-animation/info
+  - /web/components/height-animation/demos
+  - /uilib/components/height-animation/demos
 legacyFragments:
   heightanimation: /web/components/height-animation/#height-animation
+legacyDemosFragments:
+  heightanimation: /web/components/height-animation/#height-animation
 ---
+
+import {
+  HeightAnimationDefault,
+  HeightAnimationAutosizing,
+  HeightAnimationKeepInDOM,
+  HeightAnimationOpenOnFind,
+} from 'Docs/web/components/height-animation/Examples'
 
 ## Overview
 
@@ -35,20 +46,30 @@ HeightAnimation is SSR-compatible. When `open` is `true` (the default), the comp
 
 Custom `duration` and `delay` props are applied after hydration via a DOM effect to avoid hydration mismatches caused by differences in how React serializes CSS custom properties on the server versus the client.
 
-### Accessibility
-
-Connect the control and animated content with `aria-controls`, and expose the current state with `aria-expanded`. HeightAnimation does not manage focus. Avoid closing content while focus is inside it, or move focus to a logical visible control first.
-
-When `keepInDOM` or `openOnFind` keeps closed content in the DOM, HeightAnimation applies `aria-hidden="true"`. The collapsed content is therefore unavailable to assistive technologies until it opens.
-
-`openOnFind` uses the native `hidden="until-found"` behavior, making collapsed text available to browser find-in-page. HeightAnimation opens matching content internally, so `onBeforeMatch` is optional. When an external control owns the `open` state, handle `onBeforeMatch` by updating the same state passed to `open`. This keeps the control's `aria-expanded` value synchronized when the browser reveals a match.
-
-`openOnFind` depends on native browser support for [`hidden="until-found"`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/hidden); see MDN for details and current compatibility. In browsers without support, it falls back to `keepInDOM` behavior: the content remains mounted and hidden, but is unavailable to browser find-in-page.
-
-Users who prefer reduced motion receive an effectively immediate transition. It is important to never animate to a fixed height such as 64px, because:
-
-- The content may differ based on the viewport width (screen size)
-- The content itself may change
-- The user may have a larger `font-size`
-
 <RelatedComponents />
+
+## Demos
+
+### Animation during height changes
+
+This example shows how you easily can enhance the user experience. Here we also use `showOverflow` to avoid hidden overflow during the animation.
+
+<HeightAnimationAutosizing />
+
+### Basic open/close
+
+This example removes its given children, when open is `open={false}`.
+
+<HeightAnimationDefault />
+
+### Keep in DOM
+
+When providing `keepInDOM={true}`, your nested content will never be removed from the DOM. But rather be "hidden" with `visually: hidden` and `aria-hidden`.
+
+<HeightAnimationKeepInDOM />
+
+### Find collapsed content
+
+The `openOnFind` prop keeps collapsed content available to the browser's find-in-page feature using `hidden="until-found"`. Search this page for **“Findable banking content”**. HeightAnimation opens the match itself, while the optional `onBeforeMatch` callback synchronizes the toggle's external state.
+
+<HeightAnimationOpenOnFind />

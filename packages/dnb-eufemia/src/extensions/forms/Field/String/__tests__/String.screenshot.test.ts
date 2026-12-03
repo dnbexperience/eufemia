@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/forms/base-fields/String/demos/',
+      url: '/web/forms/base-fields/String/',
     })
 
     it('have to match widths', async () => {

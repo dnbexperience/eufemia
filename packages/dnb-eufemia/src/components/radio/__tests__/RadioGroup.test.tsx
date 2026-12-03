@@ -432,6 +432,134 @@ describe('Radio group component', () => {
   })
 })
 
+describe('Radio.Group skeleton', () => {
+  it('lets skeleton={false} override a skeleton Provider', () => {
+    render(
+      <Provider skeleton>
+        <Radio.Group label="Label" skeleton={false}>
+          <Radio label="A" value="a" />
+        </Radio.Group>
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-skeleton')).toBeNull()
+  })
+
+  it('lets skeleton={false} override a formElement skeleton Provider', () => {
+    render(
+      <Provider formElement={{ skeleton: true }}>
+        <Radio.Group label="Label" skeleton={false}>
+          <Radio label="A" value="a" />
+          <Radio label="B" value="b" skeleton />
+        </Radio.Group>
+      </Provider>
+    )
+
+    const [first, second] = Array.from(
+      document.querySelectorAll('.dnb-radio__button')
+    )
+    const [firstInput, secondInput] = Array.from(
+      document.querySelectorAll('input')
+    )
+
+    expect(document.querySelector('legend')).not.toHaveClass(
+      'dnb-skeleton'
+    )
+    expect(first).not.toHaveClass('dnb-skeleton')
+    expect(firstInput).not.toBeDisabled()
+    expect(second).toHaveClass('dnb-skeleton')
+    expect(secondInput).toBeDisabled()
+  })
+
+  it('keeps a formElement skeleton when the group has no skeleton', () => {
+    render(
+      <Provider formElement={{ skeleton: true }}>
+        <Radio.Group label="Label">
+          <Radio label="A" value="a" />
+        </Radio.Group>
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-radio__button')).toHaveClass(
+      'dnb-skeleton'
+    )
+    expect(document.querySelector('input')).toBeDisabled()
+  })
+
+  it('keeps a Radio Provider value under a formElement skeleton without a group value', () => {
+    render(
+      <Provider
+        formElement={{ skeleton: true }}
+        Radio={{ skeleton: false }}
+      >
+        <Radio.Group label="Label">
+          <Radio label="A" value="a" />
+        </Radio.Group>
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-radio__button')).not.toHaveClass(
+      'dnb-skeleton'
+    )
+    expect(document.querySelector('input')).not.toBeDisabled()
+  })
+
+  it('lets skeleton={false} override a Radio skeleton Provider', () => {
+    render(
+      <Provider Radio={{ skeleton: true }}>
+        <Radio.Group label="Label" skeleton={false}>
+          <Radio label="A" value="a" />
+        </Radio.Group>
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-radio__button')).not.toHaveClass(
+      'dnb-skeleton'
+    )
+    expect(document.querySelector('input')).not.toBeDisabled()
+  })
+
+  it('lets skeleton override a Radio Provider with skeleton={false}', () => {
+    render(
+      <Provider Radio={{ skeleton: false }}>
+        <Radio.Group label="Label" skeleton>
+          <Radio label="A" value="a" />
+        </Radio.Group>
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-radio__button')).toHaveClass(
+      'dnb-skeleton'
+    )
+    expect(document.querySelector('input')).toBeDisabled()
+  })
+
+  it('lets a radio with skeleton={false} override a skeleton group', () => {
+    render(
+      <Radio.Group label="Label" skeleton>
+        <Radio label="A" value="a" skeleton={false} />
+      </Radio.Group>
+    )
+
+    expect(document.querySelector('.dnb-radio__button')).not.toHaveClass(
+      'dnb-skeleton'
+    )
+  })
+
+  it('shows the label and the radios as a skeleton', () => {
+    render(
+      <Radio.Group label="Label" skeleton>
+        <Radio label="A" value="a" />
+      </Radio.Group>
+    )
+
+    expect(document.querySelector('legend')).toHaveClass('dnb-skeleton')
+    expect(document.querySelector('.dnb-radio__button')).toHaveClass(
+      'dnb-skeleton'
+    )
+  })
+})
+
 describe('Radio ARIA', () => {
   it('should validate with ARIA rules for Radio.Group with label', async () => {
     const Comp = render(

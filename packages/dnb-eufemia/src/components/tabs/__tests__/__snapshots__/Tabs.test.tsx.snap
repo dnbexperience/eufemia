@@ -288,6 +288,12 @@ html:not([data-whatintent=touch]) .dnb-tabs__button:hover:not([aria-disabled=tru
   border-radius: var(--token-radius-sm);
   background-color: var(--tab-title-border--selected);
 }
+@media (forced-colors: active) {
+  .dnb-tabs__button:not([aria-disabled=true]).selected::after {
+    box-sizing: border-box;
+    border-bottom: 2px solid Highlight;
+  }
+}
 @media (any-hover: hover) {
   html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-tabs__button:not([aria-disabled=true]).selected:hover[disabled] {
     cursor: not-allowed;
@@ -329,12 +335,6 @@ html:not([data-whatintent=touch]) .dnb-tabs__button:hover:not([aria-disabled=tru
   right: -0.5rem;
   height: inherit;
   border-radius: var(--token-radius-xl);
-}
-.dnb-tabs__button:focus-visible:not(:hover)::before {
-  outline: var(--focus-outline-width) solid var(--token-color-stroke-action-focus);
-  outline-offset: var(--focus-outline-offset);
-}
-html:where(:not([data-whatintent=mouse])) .dnb-tabs__button:focus-visible::before {
   outline: var(--focus-outline-width) solid var(--token-color-stroke-action-focus);
   outline-offset: var(--focus-outline-offset);
 }
@@ -380,6 +380,12 @@ html:where(:not([data-whatintent=mouse])) .dnb-tabs__button:focus-visible::befor
   background-color: var(--tab-title-border--selected);
   transform: translateX(var(--tabs-selection-x, 0));
 }
+@media (forced-colors: active) {
+  .dnb-tabs__selection {
+    box-sizing: border-box;
+    border-bottom: 2px solid Highlight;
+  }
+}
 .dnb-tabs__selection--visible {
   opacity: 1;
 }
@@ -391,6 +397,7 @@ html:where(:not([data-whatintent=mouse])) .dnb-tabs__button:focus-visible::befor
 }
 .dnb-tabs__tabs__tablist:has(> .dnb-tabs__selection--visible) .dnb-tabs__button:not([aria-disabled=true]).selected::after {
   background-color: transparent;
+  border-bottom: none;
 }
 .dnb-tabs__button__snap.selected:has(.dnb-tabs__button:active) ~ .dnb-tabs__selection {
   background-color: var(--token-color-background-action-pressed);
@@ -767,6 +774,12 @@ html:not([data-whatintent=touch]) .dnb-tabs__button:hover:not([aria-disabled=tru
   border-radius: var(--token-radius-sm);
   background-color: var(--tab-title-border--selected);
 }
+@media (forced-colors: active) {
+  .dnb-tabs__button:not([aria-disabled=true]).selected::after {
+    box-sizing: border-box;
+    border-bottom: 2px solid Highlight;
+  }
+}
 @media (any-hover: hover) {
   html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-tabs__button:not([aria-disabled=true]).selected:hover[disabled] {
     cursor: not-allowed;
@@ -808,12 +821,6 @@ html:not([data-whatintent=touch]) .dnb-tabs__button:hover:not([aria-disabled=tru
   right: -0.5rem;
   height: inherit;
   border-radius: var(--token-radius-xl);
-}
-.dnb-tabs__button:focus-visible:not(:hover)::before {
-  outline: var(--focus-outline-width) solid var(--token-color-stroke-action-focus);
-  outline-offset: var(--focus-outline-offset);
-}
-html:where(:not([data-whatintent=mouse])) .dnb-tabs__button:focus-visible::before {
   outline: var(--focus-outline-width) solid var(--token-color-stroke-action-focus);
   outline-offset: var(--focus-outline-offset);
 }
@@ -859,6 +866,12 @@ html:where(:not([data-whatintent=mouse])) .dnb-tabs__button:focus-visible::befor
   background-color: var(--tab-title-border--selected);
   transform: translateX(var(--tabs-selection-x, 0));
 }
+@media (forced-colors: active) {
+  .dnb-tabs__selection {
+    box-sizing: border-box;
+    border-bottom: 2px solid Highlight;
+  }
+}
 .dnb-tabs__selection--visible {
   opacity: 1;
 }
@@ -870,6 +883,7 @@ html:where(:not([data-whatintent=mouse])) .dnb-tabs__button:focus-visible::befor
 }
 .dnb-tabs__tabs__tablist:has(> .dnb-tabs__selection--visible) .dnb-tabs__button:not([aria-disabled=true]).selected::after {
   background-color: transparent;
+  border-bottom: none;
 }
 .dnb-tabs__button__snap.selected:has(.dnb-tabs__button:active) ~ .dnb-tabs__selection {
   background-color: var(--token-color-background-action-pressed);

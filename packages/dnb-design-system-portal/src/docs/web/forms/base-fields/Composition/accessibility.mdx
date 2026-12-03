@@ -1,0 +1,22 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+`Field.Composition` places and links its status messages so screen readers can find and announce them properly.
+
+### Do and don't
+
+**Do**
+
+- Use the `error`, `warning` or `info` property, so the [FormStatus](/web/components/form-status) messages come after the fields in the DOM and match the visual order.
+- Set `labelSrOnly` when the `label` should only be readable by screen readers.
+
+**Don't**
+
+- Leave out [useFieldProps](/web/forms/create-component/useFieldProps) in custom fields, because it links the status messages with `aria-describedby`.
+
+### Status messages
+
+Messages given to nested fields are included in the server-rendered HTML.

@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/breadcrumb/demos/',
+      url: '/web/components/breadcrumb/',
     })
 
     it('have to match Breadcrumb single', async () => {
@@ -104,7 +104,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
 
     describe('on small screen', () => {
       setupPageScreenshot({
-        url: '/web/components/breadcrumb/demos/',
+        url: '/web/components/breadcrumb/',
         themeName,
         pageViewport: {
           width: 700,

@@ -3,9 +3,17 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/sidebar-menu/info
   - /web/extensions/sidebar-menu/info
+  - /web/patterns-and-extensions/sidebar-menu/demos
+  - /uilib/patterns-and-extensions/sidebar-menu/demos
+  - /uilib/extensions/sidebar-menu/demos
+  - /web/extensions/sidebar-menu/demos
 legacyFragments:
   sidebarmenu: /web/patterns-and-extensions/sidebar-menu/#sidebar-menu
+legacyDemosFragments:
+  sidebarmenu: /web/patterns-and-extensions/sidebar-menu/#sidebar-menu
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -356,7 +364,7 @@ function App() {
 
 Create the driver once outside rendering, or memoize it. `target` accepts a CSS selector for one or more page surfaces, including a separate sticky header. Keep the Drawer and its portal outside the target surfaces. Keep a menu button available as an alternative to dragging.
 
-The reveal driver provides touch dragging, page opacity, and the menu-facing edge shadow. Drawer keeps focus inside the menu, blocks page interaction, supports Escape, and restores focus on close. Reduced motion is respected. Ordinary Drawer and SidebarMenu imports exclude the reveal JavaScript; only the additional CSS is included by default. See [the demo](/web/patterns-and-extensions/sidebar-menu/demos/#reveal-navigation-on-narrow-screens) and [Drawer setup](/web/components/drawer/#reveal-the-page).
+The reveal driver provides touch dragging, page opacity, and the menu-facing edge shadow. Drawer keeps focus inside the menu, blocks page interaction, supports Escape, and restores focus on close. Reduced motion is respected. Ordinary Drawer and SidebarMenu imports exclude the reveal JavaScript; only the additional CSS is included by default. See [the demo](/web/patterns-and-extensions/sidebar-menu/#reveal-navigation-on-narrow-screens) and [Drawer setup](/web/components/drawer/#reveal-the-page).
 
 #### Dismissible inline navigation
 
@@ -398,18 +406,78 @@ function AppNavigation() {
 
 Above `drawerAt`, the trigger restores a dismissed sidebar at `expandedWidth`. Enter or double-click on the resize divider also restores that width. While dragging below `ResizeHandle`'s `minWidth`, the content keeps that minimum width and ScrollView provides horizontal overflow instead of rewrapping menu labels. Keep the trigger and brand together at the start of the header so they replace the dismissed sidebar's leading content. At or below `drawerAt`, the same trigger controls the Drawer instead.
 
-### Accessibility
-
-- Root and Data render a `nav` landmark. Give each menu a distinct `aria-label` or `aria-labelledby` value.
-- Navigation levels use semantic nested lists.
-- Items render as native links when `href` or `to` is supplied, and native buttons otherwise.
-- Accordion triggers use `aria-expanded` and `aria-controls`. They are native buttons unless `href` or `to` makes the trigger a link.
-- Selected destinations use `aria-current="page"`.
-- Disabled button items use the native `disabled` attribute. Disabled links use `aria-disabled`, have no destination, and are removed from the tab order.
-- Sections are selected through a labeled dropdown.
-- **Tab/Shift+Tab** moves through interactive elements. **Enter/Space** activates buttons and accordion triggers.
-- Expansion and dismiss/restore animations respect `prefers-reduced-motion`.
-
-The component has automated axe coverage. Always test the finished navigation with the screen readers supported by your product because labels and hierarchy depend on application content.
-
 <RelatedComponents />
+
+## Demos
+
+### Declarative composition
+
+Use compound React components when the menu structure is authored in JSX.
+This example persists manually opened and closed groups in session storage.
+
+<Examples.SidebarMenuDeclarative />
+
+### Header groups
+
+Use headers to group related items within the same menu or accordion.
+
+<Examples.SidebarMenuHeaders />
+
+### Data composition
+
+Use `sections` or `data` to render the same recursive structure from JavaScript objects.
+This example is placed inside a `ScrollView` with a viewport-aware maximum height and persists its scroll position in session storage.
+
+<Examples.SidebarMenuData />
+
+### Responsive navigation
+
+Compact mode is designed for menu items with icons and works best when every item has a suitable icon. Items without icons remain supported and use a faded text fallback, but this is less immediately recognizable in the narrow rail.
+
+The same data renders as a full inline menu on wide screens, a narrow icon rail that expands over the page on hover, keyboard focus, or with its toggle button at the compact threshold, and behind a hamburger button at the Drawer threshold. `ResponsiveProvider` owns these thresholds, Drawer state, and optional collapsed-inline state, while `ResponsiveDrawer` handles the dialog, focus trapping, Escape key, backdrop, left-side close button, and focus return.
+
+The full `ResponsiveAside` includes `ScrollView`, Portal-style menu spacing, and `ResizeHandle`. Drag its divider, use the arrow keys while it is focused, or press Enter to restore the default width.
+Accordion state and ScrollView position persist in session storage.
+
+Drag the demo viewport to the medium breakpoint or narrower to reveal the hamburger button and try the drawer.
+The icon-only hamburger uses the same text for its `aria-label` and `tooltip`, giving screen readers a name and showing a hint on hover or keyboard focus without a native `title` popup.
+
+<Examples.SidebarMenuResponsiveNavigation />
+
+### Reveal navigation on narrow screens
+
+Use the optional Drawer reveal driver to keep the menu stationary while the page moves right. The page becomes translucent and cannot be interacted with while the menu is open. The close button sits on the right, with a subtle border below the menu header.
+
+This example switches to the reveal menu at `40em`. On touch screens, drag right on the page to open it and left inside the menu or on the exposed page to close it. The hamburger, Close button, Escape, and tapping the exposed page remain available. On wider screens, the same menu appears inline.
+
+<Examples.SidebarMenuReveal />
+
+Resize your browser to try narrow and wide layouts. See [reveal setup](/web/patterns-and-extensions/sidebar-menu/#reveal-navigation).
+
+### Toggle navigation
+
+`SidebarMenu.Toggle` hides and restores the full inline menu with the same width animation as dragging the divider to dismiss it. The embedded sidebar toggle uses the same component. At or below `drawerAt`, the external toggle opens and closes the Drawer.
+
+This example remembers inline dismissal in session storage using `inlineCollapsedStorageKey`. Reload the page to try it.
+
+<Examples.SidebarMenuToggle />
+
+### External content control
+
+Turn on the Payments app to add its navigation to the application shell. Receive notifications to update its badge, then turn the app off to remove its contribution. The shell's Home item stays in place.
+
+Open “Try loading order” to let the Payments app load before the sidebar. Its contribution appears when the sidebar mounts. The app uses `transformContent()` without a shared provider; the same calls work from a separate React root or bundle in the same window. See [Content controlled by micro frontends](/web/patterns-and-extensions/sidebar-menu#content-controlled-by-micro-frontends) for replacing the entire menu with `setContent()`.
+
+<Examples.SidebarMenuContentController />
+
+### External prop control
+
+Turn on “Payments needs more space” to make the sidebar compact and select Payments. Turn it off to restore the shell's responsive thresholds and selected item. The switch lives outside the responsive provider and uses `setProps()` on the same named controller as the menu and provider.
+
+<Examples.SidebarMenuPropsController />
+
+### Toggle outside the provider
+
+Give `SidebarMenu.Toggle` and `ResponsiveProvider` the same unique `scopeId` to place the toggle elsewhere in your application, such as a header outside the navigation provider. The toggle controls inline dismissal and the Drawer.
+
+<Examples.SidebarMenuExternalToggle />

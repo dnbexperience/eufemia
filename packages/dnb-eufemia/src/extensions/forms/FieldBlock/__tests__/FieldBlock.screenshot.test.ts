@@ -4,7 +4,7 @@ import {
   setupPageScreenshot,
 } from '../../../../core/vitest-screenshots/setupVitestScreenshots'
 
-const url = '/web/forms/create-component/FieldBlock/demos/'
+const url = '/web/forms/create-component/FieldBlock/'
 
 describe.each(['ui', 'sbanken', 'coconut'])(
   `FieldBlock for %s`,

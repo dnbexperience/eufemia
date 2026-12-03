@@ -2310,6 +2310,9 @@ label + .dnb-dropdown[class*=__form-status] .dnb-dropdown__shell {
 .dnb-progress-indicator__circular__line.paused {
   animation-play-state: paused;
 }
+.dnb-progress-indicator__circular--has-progress-value .dnb-progress-indicator__circular__line {
+  animation-name: none;
+}
 .dnb-progress-indicator__circular--has-progress-value .dnb-progress-indicator__circular__line.dark {
   transition: stroke-dashoffset 600ms var(--progress-indicator-timing);
 }
@@ -2731,9 +2734,6 @@ label + .dnb-autocomplete[class*=__form-status] .dnb-autocomplete__shell {
 }
 .dnb-autocomplete__root .dnb-drawer-list__option__item--highlight {
   font-weight: var(--font-weight-bold);
-}
-.dnb-autocomplete__root .dnb-drawer-list__option--selected .dnb-anchor {
-  --anchor-color--default: var(--token-color-text-neutral-inverse);
 }"
 `;
 
@@ -2982,8 +2982,5 @@ label + .dnb-autocomplete[class*=__form-status] .dnb-autocomplete__shell {
 }
 .dnb-autocomplete__root .dnb-drawer-list__option__item--highlight {
   font-weight: var(--font-weight-bold);
-}
-.dnb-autocomplete__root .dnb-drawer-list__option--selected .dnb-anchor {
-  --anchor-color--default: var(--token-color-text-neutral-inverse);
 }"
 `;

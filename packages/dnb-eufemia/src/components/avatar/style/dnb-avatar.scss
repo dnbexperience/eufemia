@@ -44,6 +44,26 @@
   background-color: var(--avatar-background-color);
   color: var(--avatar-text-color);
 
+  // Forced colors mode removes the background color and the shadow that
+  // separates avatars in a group, so only the letter would be left.
+  // The edge is drawn above the content, so an image does not cover it.
+  @media (forced-colors: active) {
+    // Keep the edge inside the avatar, so it does not paint over a Badge or page content
+    isolation: isolate;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 3; // above the image, which has z-index 2
+
+      pointer-events: none;
+
+      border: 1px solid CanvasText;
+      border-radius: inherit;
+    }
+  }
+
   &--primary {
     --avatar-background-color: var(--token-color-decorative-first-bold);
   }
