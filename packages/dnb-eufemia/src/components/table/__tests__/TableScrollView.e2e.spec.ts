@@ -122,7 +122,7 @@ test.describe('Table.ScrollView overflow', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 1024 })
-    await page.goto('/web/components/table/demos/')
+    await page.goto('/web/components/table/')
     await expect(page.locator('html')).toHaveAttribute(
       'data-portal-ready',
       'true'
