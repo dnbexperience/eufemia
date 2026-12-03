@@ -66,7 +66,7 @@ for (const width of [1440, 390]) {
       }
       await menu
         .getByRole('link', {
-          name: 'Masked input (InputMasked)',
+          name: 'Masked input',
           exact: true,
         })
         .click()
@@ -82,7 +82,7 @@ for (const width of [1440, 390]) {
       }
       await expect(
         menu.getByRole('link', {
-          name: 'Masked input (InputMasked)',
+          name: 'Masked input',
           exact: true,
         })
       ).toHaveAttribute('aria-current', 'page')

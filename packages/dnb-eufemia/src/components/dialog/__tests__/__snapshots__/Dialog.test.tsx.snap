@@ -457,6 +457,7 @@ button .dnb-form-status__text {
   text-decoration: underline;
   text-decoration-color: transparent;
   text-decoration-thickness: 0.095rem;
+  text-decoration-thickness: round(nearest, 0.095rem, 1px);
   text-underline-offset: 0.375em;
   transition: text-decoration-color 250ms ease-in-out;
 }

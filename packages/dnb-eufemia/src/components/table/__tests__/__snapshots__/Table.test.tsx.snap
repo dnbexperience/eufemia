@@ -407,6 +407,30 @@ html:where([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-table > the
 .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody::after {
   right: 0;
 }
+@supports (selector(:has(*))) {
+  .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody > :where(tr:not([hidden], .dnb-table__tr__accordion-content):last-child,
+  tr:not([hidden], .dnb-table__tr__accordion-content):is(.dnb-table__tr--last,
+  .dnb-table--accordion > :not(:last-child) > *):has(+ tr[hidden]:last-child)) > :where(td, th):where(:not(.dnb-document *))::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    right: -0.0625rem;
+    z-index: 1;
+    pointer-events: none;
+    border-bottom: var(--table-border);
+  }
+  .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody > :where(tr:not([hidden], .dnb-table__tr__accordion-content):last-child,
+  tr:not([hidden], .dnb-table__tr__accordion-content):is(.dnb-table__tr--last,
+  .dnb-table--accordion > :not(:last-child) > *):has(+ tr[hidden]:last-child)) > :where(td, th):where(:not(.dnb-document *)):last-child::after {
+    right: 0;
+  }
+  .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody::after {
+    border-bottom: none;
+  }
+  .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody:has(> tr > [rowspan]:not([rowspan="1"]))::after, .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody:has(> :is([hidden], .dnb-table__tr__accordion-content) + tr[hidden]:last-child)::after, .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody:is(:not(.dnb-table--accordion > *), :last-child):has(> tr:not(.dnb-table__tr--last) + tr[hidden]:last-child)::after {
+    border-bottom: var(--table-border);
+  }
+}
 
 /*
 * Table component
@@ -819,6 +843,10 @@ html:where([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-table__td--
   outline: none;
 }
 
+:where(.dnb-table tbody th) {
+  position: relative;
+}
+
 .dnb-table .dnb-table__tr--vertical-align-top > :is(th, td, .dnb-table__th, .dnb-table__td) {
   vertical-align: top;
 }
@@ -1002,6 +1030,11 @@ caption:first-child + tbody) :is(tr, .dnb-table__tr):first-of-type > .dnb-table_
 
 [data-table-sticky-column=last] {
   scroll-padding-right: calc(var(--table-sticky-column-width) + 0.5rem);
+}
+
+.dnb-scroll-view[data-table-sticky-column],
+[data-table-sticky-column] {
+  scroll-behavior: auto;
 }
 
 [data-table-sticky-column=first]:has(.dnb-table--sticky-column-first:not([data-sticky-column-disabled]) > * > tr > :first-child:not([colspan]:not([colspan="1"])):focus-within) {

@@ -225,10 +225,10 @@ function useHandleTrVariant({ variant }) {
   if (!currentVariant) {
     currentVariant = count % 2 ? 'odd' : 'even'
   }
+  // Until the rows are counted, no row is marked, since each row would count as the last one when it renders.
+  // With every row marked, the CSS of the line under each tbody would make every change of a row slow in Chromium.
   const isLast =
-    tableContext?.totalCount > 0
-      ? tableContext.totalCount === count
-      : typeof countRef !== 'undefined' && countRef.count === count
+    tableContext?.totalCount > 0 && tableContext.totalCount === count
   return {
     currentVariant,
     isLast,
@@ -246,7 +246,10 @@ export function useHandleOddEven({ children }) {
   // Stable total count, updated after all Tr effects have settled.
   // Reading countRef.count during render is unreliable because each Tr
   // mutates it via increment(), so intermediate renders see partial values.
-  const [totalCount, setTotalCount] = useState(0)
+  // When the rows can be seen in the children, the last row is known from the first render.
+  const [totalCount, setTotalCount] = useState(
+    () => getRows(children)?.count ?? 0
+  )
 
   // When the alias changes, all tr's will rerender and get a new even/odd color
   // This is useful, when one tr gets removed
@@ -263,7 +266,7 @@ export function useHandleOddEven({ children }) {
   const isRecountingRef = useRef(false)
   const isMounted = useRef(false)
   useEffect(() => {
-    const rowsKey = getRowsKey(children)
+    const rowsKey = getRows(children)?.key ?? null
     if (
       isMounted.current &&
       (rowsKey === null || rowsKey !== rowsKeyRef.current)
@@ -288,18 +291,26 @@ export function useHandleOddEven({ children }) {
       return // stop here
     }
 
-    setTotalCount(trCountRef.current.count)
+    // The total is often known from the first render, and setting the same total would render once more
+    if (trCountRef.current.count !== totalCount) {
+      setTotalCount(trCountRef.current.count)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- With totalCount, its own update would run it again (see above)
   }, [children, rerenderAlias])
 
   return { trCountRef, rerenderAlias, totalCount, setRerenderAlias }
 }
 
 /**
- * Returns a key that changes when Tr rows are added, removed or moved.
+ * Returns a key that changes when Tr rows are added, removed or moved,
+ * and the count the Tr rows will reach, like "increment" in useHandleTrVariant.
  * Returns null when another component may render rows, because they can't be seen here.
  */
-function getRowsKey(children: ReactNode): string | null {
+function getRows(
+  children: ReactNode
+): { key: string; count: number } | null {
   let rowsKey = ''
+  let count = 0
   let hasHiddenRows = false
 
   const collect = (nodes: ReactNode) => {
@@ -316,6 +327,14 @@ function getRowsKey(children: ReactNode): string | null {
 
       if (node.type === Tr) {
         rowsKey += `${node.key}:${variant}|`
+
+        if (
+          !variant ||
+          (variant === 'even' && count % 2 === 1) ||
+          (variant === 'odd' && count % 2 === 0)
+        ) {
+          count++
+        }
       } else if (
         node.type === Fragment ||
         node.type === 'thead' ||
@@ -333,7 +352,7 @@ function getRowsKey(children: ReactNode): string | null {
 
   collect(children)
 
-  return hasHiddenRows ? null : rowsKey
+  return hasHiddenRows ? null : { key: rowsKey, count }
 }
 
 Tr.AccordionContent = TableAccordionContentRow
