@@ -17,6 +17,7 @@ import Context from '../../shared/Context'
 import {
   closestIndex,
   getFormattedNumber,
+  getNumberFormatWithLocale,
   getUpdatedValues,
   roundValue,
 } from './SliderHelpers'
@@ -71,7 +72,7 @@ export function SliderProvider(localProps: SliderAllProps) {
     addTitle,
     hideButtons,
     multiThumbBehavior,
-    numberFormat,
+    numberFormat: _numberFormat,
     tooltip,
     alwaysShowTooltip,
     skeleton,
@@ -91,6 +92,12 @@ export function SliderProvider(localProps: SliderAllProps) {
 
     ...attributes // Find a DOM element to forwards props too when multi buttons are supported
   } = allProps
+
+  const numberFormat = getNumberFormatWithLocale(
+    _numberFormat,
+    context?.locale
+  )
+  allProps.numberFormat = numberFormat
 
   const [value, setValue] = useState<SliderValue>(_value)
   const [externValue, updateExternValue] = useState<SliderValue>(_value)
@@ -205,14 +212,16 @@ export function SliderProvider(localProps: SliderAllProps) {
         updateValue(_value)
         updateExternValue(_value)
       } else {
-        const isMovedAboveMax = (val: number, i: number) =>
-          val > max && val !== (_value as Array<number>)[i]
+        const isMovedOutOfRange = (val: number, i: number) =>
+          (val > max || val < min) && val !== (_value as Array<number>)[i]
 
-        // Thumbs moved away from the given value should stay within a new max.
-        if ((value as Array<number>).some(isMovedAboveMax)) {
+        // Thumbs moved away from the given value should stay within a new min or max.
+        if ((value as Array<number>).some(isMovedOutOfRange)) {
           updateValue(
             (value as Array<number>).map((val, i) =>
-              isMovedAboveMax(val, i) ? max : val
+              isMovedOutOfRange(val, i)
+                ? Math.min(max, Math.max(min, val))
+                : val
             )
           )
         }
@@ -220,7 +229,7 @@ export function SliderProvider(localProps: SliderAllProps) {
     } else if (
       _value !== externValue ||
       (typeof value === 'number' &&
-        value > max &&
+        (value > max || value < min) &&
         (allProps.value === undefined || value !== _value))
     ) {
       // A new min or max should not discard a selection the app does not own that still fits.
@@ -239,7 +248,7 @@ export function SliderProvider(localProps: SliderAllProps) {
     }
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [_value, isMulti, max])
+  }, [_value, isMulti, min, max])
 
   const trackRef = useRef<HTMLElement>(undefined)
 

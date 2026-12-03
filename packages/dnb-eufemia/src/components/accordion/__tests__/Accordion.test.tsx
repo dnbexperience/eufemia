@@ -159,12 +159,18 @@ describe('Accordion component', () => {
     expect(document.querySelector('.dnb-accordion__content')).toHaveClass(
       'dnb-height-animation--hidden'
     )
+    expect(
+      document.querySelector('.dnb-accordion__content')
+    ).toHaveAttribute('aria-hidden', 'true')
 
     fireEvent.click(document.querySelector('.dnb-accordion__header'))
 
     expect(document.querySelector('.dnb-accordion__content')).toHaveClass(
       'dnb-height-animation--is-in-dom'
     )
+    expect(
+      document.querySelector('.dnb-accordion__content')
+    ).toHaveAttribute('aria-hidden', 'false')
   })
 
   it('should validate with ARIA rules', async () => {

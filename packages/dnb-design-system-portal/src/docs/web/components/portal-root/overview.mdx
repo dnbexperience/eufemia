@@ -2,9 +2,15 @@
 showTabs: true
 redirect_from:
   - /uilib/components/portal-root/info
+  - /web/components/portal-root/demos
+  - /uilib/components/portal-root/demos
 legacyFragments:
   portalroot: /web/components/portal-root/#portal-root
+legacyDemosFragments:
+  portalroot: /web/components/portal-root/#portal-root
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -172,3 +178,19 @@ render(
 When `off` is set, every form component inside the scope will have `translate="no"` on both its trigger element and its portal content. Without `off`, the component renders children as-is.
 
 <RelatedComponents />
+
+## Demos
+
+### PortalRoot \{#portalroot-demo\}
+
+<Examples.PortalRootExample />
+
+### BrowserTranslate (Google Translate)
+
+The `BrowserTranslate` helper prevents browser translation tools (e.g. Google Translate) from modifying form component content. It sets `translate="no"` on both the component itself and any portal-rendered content like dropdown lists.
+
+```tsx
+import { BrowserTranslate } from '@dnb/eufemia/shared'
+```
+
+<Examples.BrowserTranslateExample />

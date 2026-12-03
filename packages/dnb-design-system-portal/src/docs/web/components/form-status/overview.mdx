@@ -2,11 +2,29 @@
 showTabs: true
 redirect_from:
   - /uilib/components/form-status/info
+  - /web/components/form-status/demos
+  - /uilib/components/form-status/demos
 legacyFragments:
+  formstatus-messageboxes: /web/components/form-status/#form-status
+legacyDemosFragments:
   formstatus-messageboxes: /web/components/form-status/#form-status
 ---
 
 import FormStatusIcons from 'Docs/web/components/icon/_form-status.mdx'
+import {
+  FormStatusDefault,
+  FormStatusWithRefresh,
+  FormStatusWithInformation,
+  FormStatusWithStretch,
+  FormStatusWithWarning,
+  FormStatusWithButton,
+  FormStatusWithMarketing,
+  FormStatusInput,
+  FormStatusCustom,
+  FormStatusLarge,
+  FormStatusWithIcons,
+  FormStatusAllVariants,
+} from 'Docs/web/components/form-status/Examples'
 
 ## Overview
 
@@ -37,18 +55,60 @@ Start with the documented patterns and the default icon for the selected `state`
 
 The content and icon properties also provide flexibility for specific integrations. Custom content, actions, or icon changes beyond the documented patterns need a use case approved by DNB UX. The same guidance applies when FormStatus is configured through another component's `statusProps`.
 
-### Accessibility
-
-The `FormStatus` component is designed to be accessible. It is important to provide a meaningful message to the user. The `FormStatus` component should be used to provide feedback to the user about the status of the form or form input.
-
-When you use `FormStatus` directly, place it before the related form element in the DOM and link it with `aria-describedby`. This lets screen readers find and announce the status message.
-
-Eufemia components set this link automatically when the `status` property is used. Fields that use [useFieldProps](/web/forms/create-component/useFieldProps/) do the same. Their [FieldBlock](/web/forms/create-component/FieldBlock) renders status messages after the field contents in the DOM so grouped messages can include nested fields in server-rendered HTML. `FieldBlock` also supports showing error, warning, and info messages at the same time.
-
-#### Width alignment
-
-In order to enhance accessibility (readability), the FormStatus will align its width to a linked component. This means that if the FormStatus is built into the Input component, it will inherit the width of the input.
-
-The `min-width` is set to be **12rem**. Use CSS `min-width` or `max-width` to set a custom (manual) width.
-
 <RelatedComponents />
+
+## Demos
+
+Start with these patterns and the default state icons. For customization beyond these patterns, follow the [usage guidance](/web/components/form-status/#usage).
+
+### Displaying error status
+
+<FormStatusDefault />
+
+### With a refresh action
+
+<FormStatusWithRefresh />
+
+### Displaying information status
+
+<FormStatusWithInformation />
+
+### Displaying warning status
+
+<FormStatusWithWarning />
+
+### With a button as content
+
+Use an action that helps the user resolve the status. Other actions or custom layouts need a use case approved by DNB UX.
+
+<FormStatusWithButton />
+
+### Displaying marketing status
+
+<FormStatusWithMarketing />
+
+### Stretching the status message
+
+**NB:** The inner text has a max-width of `var(--prose-max-width)` (defaults to `60ch`) to ensure we do not exceed characters limit per line for accessibility reasons.
+
+<FormStatusWithStretch />
+
+### Used by the Input Component
+
+<FormStatusInput />
+
+### With an inline link in an input status
+
+<FormStatusCustom />
+
+### Large variant
+
+<FormStatusLarge />
+
+### In combination with the Icon component
+
+<FormStatusWithIcons />
+
+<VisibleWhenVisualTest>
+  <FormStatusAllVariants />
+</VisibleWhenVisualTest>

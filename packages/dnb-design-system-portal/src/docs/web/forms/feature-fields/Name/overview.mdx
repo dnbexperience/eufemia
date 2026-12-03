@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/feature-fields/Name/info
   - /web/extensions/forms/feature-fields/Name/info
+  - /web/forms/feature-fields/Name/demos
+  - /uilib/forms/feature-fields/Name/demos
+  - /uilib/extensions/forms/feature-fields/Name/demos
+  - /web/extensions/forms/feature-fields/Name/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -125,3 +131,49 @@ This preserves the old pattern's distinction between a final precomposed letter 
 - Type or paste both apostrophe spellings and both representations of `José`. Submit the form and compare the saved value with the exact input, not just its appearance.
 - Leave a required name empty, submit, then correct it using only the keyboard. With a screen reader, check that you can identify the field, understand its error and submit the correction.
 - Test a name that your service accepts but the default pattern does not. Also test a name your service rejects. Check the full journey, including storage and retrieval.
+
+## Demos
+
+### Name
+
+<Examples.Name />
+
+### First name
+
+<Examples.FirstName />
+
+### Last name
+
+<Examples.LastName />
+
+### Company name
+
+<Examples.CompanyName />
+
+### Placeholder
+
+<Examples.Placeholder />
+
+### Field composition
+
+<Examples.Composition />
+
+### Data Context
+
+<Examples.FormHandler />
+
+### With help
+
+<Examples.WithHelp />
+
+### Invalid syntax
+
+<Examples.InvalidSyntax />
+
+### Error message
+
+<Examples.WithError />
+
+### Validation - Required
+
+<Examples.ValidationRequired />

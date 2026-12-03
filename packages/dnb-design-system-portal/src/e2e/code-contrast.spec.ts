@@ -7,9 +7,7 @@ for (const brand of ['ui', 'sbanken', 'coconut', 'birdhouse']) {
       page,
     }) => {
       await page.emulateMedia({ colorScheme })
-      await page.goto(
-        `/web/components/button/demos/?eufemia-theme=${brand}`
-      )
+      await page.goto(`/web/components/button/?eufemia-theme=${brand}`)
       await page
         .getByRole('button', { name: 'Code', exact: true })
         .first()

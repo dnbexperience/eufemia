@@ -4,9 +4,15 @@ hideInMenu: true
 redirect_from:
   - /uilib/extensions/forms/Wizard/info
   - /web/extensions/forms/Wizard/info
+  - /web/forms/Wizard/demos
+  - /uilib/forms/Wizard/demos
+  - /uilib/extensions/forms/Wizard/demos
+  - /web/extensions/forms/Wizard/demos
 ---
 
 import * as Examples from './Examples'
+import * as ContainerExamples from './Container/Examples'
+import Components from 'Docs/web/forms/Wizard/components.mdx'
 
 ## Overview
 
@@ -67,3 +73,15 @@ const MyForm = () => {
   )
 }
 ```
+
+<Components />
+
+## Demos
+
+### Basic usage
+
+<ContainerExamples.Default />
+
+### Async wizard
+
+<ContainerExamples.AsyncWizardContainer />

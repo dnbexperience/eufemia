@@ -16,6 +16,8 @@ import DatePicker from '../../components/date-picker/DatePicker'
 import Slider from '../../components/slider/Slider'
 import ToggleButton from '../../components/toggle-button/ToggleButton'
 import Radio from '../../components/radio/Radio'
+import Checkbox from '../../components/checkbox/Checkbox'
+import Switch from '../../components/switch/Switch'
 
 import type {
   ContextProps,
@@ -1329,5 +1331,31 @@ describe('Provider', () => {
         expect(document.querySelector(selector)).toHaveClass(className)
       }
     )
+  })
+})
+
+describe('formElement.vertical', () => {
+  it('should not pass vertical to the DOM elements of form components', () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(vi.fn())
+
+    render(
+      <Provider formElement={{ vertical: true }}>
+        <Input label="Input" />
+        <Textarea label="Textarea" />
+        <Checkbox label="Checkbox" />
+        <Switch label="Switch" />
+        <Dropdown label="Dropdown" data={['A']} />
+        <Chip.Group label="Chips">
+          <Chip>A</Chip>
+        </Chip.Group>
+      </Provider>
+    )
+
+    const messages = log.mock.calls.map((args) => args.join(' '))
+    log.mockRestore()
+
+    expect(
+      messages.filter((message) => message.includes('vertical'))
+    ).toEqual([])
   })
 })

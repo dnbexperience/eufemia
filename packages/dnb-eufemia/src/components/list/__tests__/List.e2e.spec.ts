@@ -552,7 +552,7 @@ for (const width of [400, 1024]) {
     test('pads plain text and title-only rows on both sides', async ({
       page,
     }) => {
-      await page.goto('/web/components/list/demos/?data-visual-test')
+      await page.goto('/web/components/list/?data-visual-test')
 
       const list = page.locator(
         '[data-visual-test="list-plain-text"] .dnb-list'
@@ -593,7 +593,7 @@ for (const width of [400, 1024]) {
     test('preserves leading cells and custom title padding', async ({
       page,
     }) => {
-      await page.goto('/uilib/components/list/demos/?data-visual-test')
+      await page.goto('/uilib/components/list/?data-visual-test')
 
       const titles = page.locator(
         '[data-visual-test="list-title-spacing"] .dnb-list__item__title'
@@ -609,7 +609,7 @@ for (const width of [400, 1024]) {
     test('keeps spacing between existing cells and chevrons', async ({
       page,
     }) => {
-      await page.goto('/uilib/components/list/demos/?data-visual-test')
+      await page.goto('/uilib/components/list/?data-visual-test')
 
       const cells = page.locator('[data-visual-test="list-slots"]')
       const actions = page.locator('[data-visual-test="list-action"]')

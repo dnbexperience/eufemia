@@ -298,6 +298,12 @@ html:not([data-whatinput=touch]) .dnb-accordion__header:focus-visible:not([disab
     --accordion-color-description--disabled
   );
 }
+@media (forced-colors: active) {
+  .dnb-accordion__header[disabled] {
+    --accordion-color-text: GrayText;
+    --accordion-color-description: GrayText;
+  }
+}
 .dnb-accordion__header * {
   pointer-events: none;
 }

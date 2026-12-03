@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/create-component/ValueBlock/info
   - /web/extensions/forms/create-component/ValueBlock/info
+  - /web/forms/create-component/ValueBlock/demos
+  - /uilib/forms/create-component/ValueBlock/demos
+  - /uilib/extensions/forms/create-component/ValueBlock/demos
+  - /web/extensions/forms/create-component/ValueBlock/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -32,3 +38,27 @@ render(<ValueBlock />)
 
 - [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/ValueBlock)
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/create-component/ValueBlock)
+
+## Demos
+
+<Examples.Default />
+
+### Inline
+
+<Examples.Inline />
+
+### Help button
+
+<Examples.Help />
+
+### Help button with HTML
+
+<Examples.HelpHtml />
+
+### Widths
+
+<Examples.Widths />
+
+<VisibleWhenVisualTest>
+  <Examples.Wrapping />
+</VisibleWhenVisualTest>

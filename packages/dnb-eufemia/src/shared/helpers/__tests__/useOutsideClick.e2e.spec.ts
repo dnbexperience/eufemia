@@ -5,13 +5,13 @@ import type { Locator, Page } from '@playwright/test'
 const components = [
   {
     name: 'Popover',
-    path: '/web/components/popover/demos/',
+    path: '/web/components/popover/',
     trigger: (page: Page) =>
       page.getByRole('button', { name: 'More info' }),
   },
   {
     name: 'Dropdown',
-    path: '/web/components/dropdown/demos/',
+    path: '/web/components/dropdown/',
     trigger: (page: Page) =>
       page.locator(
         '[data-visual-test="dropdown-closed"] .dnb-dropdown__trigger'

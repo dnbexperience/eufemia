@@ -129,7 +129,7 @@ test.describe('Document and print styles', () => {
   }
 
   test('preserves Chip selection when printing without backgrounds', async () => {
-    await page.goto('/web/components/chip/demos/?fullscreen')
+    await page.goto('/web/components/chip/?fullscreen')
     const fixture = page.locator(
       '[data-visual-test="chip-group-appearances"]'
     )

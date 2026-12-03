@@ -12,6 +12,13 @@ import type { ComponentMarkers } from '../../../../../shared/helpers/withCompone
 const nb = nbNO['nb-NO']
 
 describe('Field.DateOfBirth', () => {
+  it('should keep the given className on the root', () => {
+    render(<Field.DateOfBirth className="custom-class" />)
+
+    const root = document.querySelector('.dnb-forms-field-date-of-birth')
+    expect(root).toHaveClass('custom-class')
+  })
+
   it('should have correct label', () => {
     render(<Field.DateOfBirth />)
     expect(screen.queryByText(nb.DateOfBirth.label)).toBeInTheDocument()

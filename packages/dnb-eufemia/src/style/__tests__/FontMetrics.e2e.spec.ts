@@ -68,6 +68,9 @@ async function buttonInkCenter(button: Locator) {
 test('preserves legacy DNB button alignment across sizes, root scaling and native text size', async ({
   page,
 }) => {
+  // Captures two screenshots for each of the 24 size and scaling combinations.
+  test.setTimeout(60_000)
+
   await page.route('https://font-metrics.test/**', async (route) => {
     const name = new URL(route.request().url()).pathname.split('/').pop()
     await route.fulfill({

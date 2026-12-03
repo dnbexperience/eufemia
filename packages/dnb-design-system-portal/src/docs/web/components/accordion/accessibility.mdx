@@ -1,0 +1,27 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+The Accordion follows the [WAI-ARIA Accordion Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/).
+
+### Do and don't
+
+**Do**
+
+- Enable `openOnFind` when people should find collapsed content with the browser's find-in-page feature.
+- Give a standalone tertiary content region a `title`, so it gets an `aria-label`.
+
+**Don't**
+
+- Use `Accordion.Group` when you can avoid it, since opening one accordion closes others outside the current context.
+- Rely on the visual layout for the tab order, since it follows the order of the markup.
+
+### Screen readers
+
+The header uses a semantic button with `aria-expanded` to communicate the expanded/collapsed state. The content panel is associated with its header using `aria-controls` and `aria-labelledby`.
+
+### Find in page
+
+When `openOnFind` is enabled, find-in-page support is powered by [HeightAnimation](/web/components/height-animation/accessibility/); see its accessibility notes for behavior details and browser support.

@@ -60,12 +60,13 @@ jobs:
         run: yarn workspace @dnb/eufemia build:ci
 
       # Pack the built library ONCE so both consumers install and test the exact
-      # same tarball (build once, pack once, test that artifact).
+      # same tarball (build once, pack once, test that artifact). It uses the npm
+      # from yarn.lock, which semantic-release publishes with, not the runner's.
       - name: Pack @dnb/eufemia tarball
         id: pack
         if: steps.changes.outputs.packages-unaffected != 'true'
         run: |
-          tarball=$(cd packages/dnb-eufemia/build && npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP" 2>/dev/null | tail -1)
+          tarball=$(cd packages/dnb-eufemia/build && "$GITHUB_WORKSPACE/node_modules/.bin/npm" pack --ignore-scripts --pack-destination "$RUNNER_TEMP" 2>/dev/null | tail -1)
           echo "tarball=$RUNNER_TEMP/$tarball" >> "$GITHUB_OUTPUT"
 
       # Both consumers in one step: run-smoke.mjs builds them in parallel. That

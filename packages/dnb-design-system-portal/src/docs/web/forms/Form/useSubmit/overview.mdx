@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/Form/useSubmit/info
   - /web/extensions/forms/Form/useSubmit/info
+  - /web/forms/Form/useSubmit/demos
+  - /uilib/forms/Form/useSubmit/demos
+  - /uilib/extensions/forms/Form/useSubmit/demos
+  - /web/extensions/forms/Form/useSubmit/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -51,3 +57,17 @@ import { Form } from '@dnb/eufemia/extensions/forms'
 ### API
 
 - `submit(): Promise<EventStateObject | undefined>` – Triggers form submit (validation + `onSubmit`). Returns a Promise that resolves with the `onSubmit` result, or `undefined` if validation fails or `onSubmit` returns nothing.
+
+## Demos
+
+### Submit button outside the form
+
+The submit button is rendered outside `Form.Handler` and uses `Form.useSubmit()` to trigger submit. Validation and `onSubmit` run as when using [Form.SubmitButton](/web/forms/Form/SubmitButton/) inside the form.
+
+<Examples.SubmitOutsideForm />
+
+### Async submit
+
+The `submit()` function returns a Promise. You can await it to show loading state or react to the result or errors:
+
+<Examples.AsyncSubmit />

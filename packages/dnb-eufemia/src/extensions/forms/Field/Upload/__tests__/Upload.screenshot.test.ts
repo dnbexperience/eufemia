@@ -6,7 +6,7 @@ import {
 
 describe('Upload', () => {
   setupPageScreenshot({
-    url: '/web/forms/base-fields/Upload/demos/',
+    url: '/web/forms/base-fields/Upload/',
   })
 
   it('have to match upload-field-customized', async () => {

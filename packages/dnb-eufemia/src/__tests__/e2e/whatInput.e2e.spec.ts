@@ -4,7 +4,7 @@ test.describe('whatInput keyboard detection', () => {
   test('should set data-whatinput to keyboard when pressing arrow keys after mouse click', async ({
     page,
   }) => {
-    await page.goto('/uilib/components/autocomplete/demos')
+    await page.goto('/uilib/components/autocomplete/')
 
     await expect(page.locator('html')).toHaveAttribute('data-whatinput')
 

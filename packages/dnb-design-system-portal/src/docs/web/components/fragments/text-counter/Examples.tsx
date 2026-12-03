@@ -33,6 +33,18 @@ export function CountCharactersExceeded() {
   )
 }
 
+export function CountCharactersExceededWrapped() {
+  return (
+    <ComponentBox data-visual-test="text-counter-exceeded-wrapped">
+      <TextCounter
+        text="A message that is longer than the limit"
+        max={2}
+        style={{ maxWidth: '10rem' }}
+      />
+    </ComponentBox>
+  )
+}
+
 export function CountCharactersInteractive() {
   return (
     <ComponentBox>
