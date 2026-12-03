@@ -27,15 +27,15 @@ import {
   DrawerListNoDivider,
 } from 'Docs/web/components/fragments/drawer-list/Examples'
 
+import Preview from './Preview'
+
 ## Overview
 
-The DrawerList component is a fragment inside other components.
+DrawerList is the options list used in components such as [Dropdown](/web/components/dropdown).
 
-It is used e.g. in the [Dropdown](/web/components/dropdown).
+### Preview
 
-When you use the DrawerList on its own, give the list an accessible name with `aria-label` or `aria-labelledby`.
-
-Links, buttons and other interactive elements inside options are not supported. Use the arrow keys to navigate options and Tab to leave the list. Handle selection in `onChange`. For navigation, use a [Menu](/web/components/menu/) or a results list with real links.
+<Preview />
 
 ### Import
 
@@ -47,6 +47,12 @@ import { DrawerList } from '@dnb/eufemia/fragments'
 
 - [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/fragments/drawer-list)
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/fragments/drawer-list)
+
+### Standalone usage
+
+When you use the DrawerList on its own, give the list an accessible name with `aria-label` or `aria-labelledby`.
+
+Links, buttons and other interactive elements inside options are not supported. Use the arrow keys to navigate options and Tab to leave the list. Handle selection in `onChange`. For navigation, use a [Menu](/web/components/menu/) or a results list with real links.
 
 ### Data structure
 

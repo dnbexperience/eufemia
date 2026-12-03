@@ -17,17 +17,15 @@ import {
   HeightAnimationOpenOnFind,
 } from 'Docs/web/components/height-animation/Examples'
 
+import Preview from './Preview'
+
 ## Overview
 
-The HeightAnimation component calculates the height, and animates from `auto` to `auto` – or from `0` to `auto` in height – powered by CSS transition. It calculates the height on the fly.
+HeightAnimation animates changes to an element's height when it opens, closes, or its content changes.
 
-When the animation is done, it sets the element's height to `auto`.
+### Preview
 
-The component can be used as an opt-in replacement instead of vanilla HTML Elements.
-
-The element animation is done with a CSS transition with `400ms` in duration.
-
-It also re-calculates and changes the height, when the given content changes.
+<Preview />
 
 ### Import
 
@@ -39,6 +37,18 @@ import { HeightAnimation } from '@dnb/eufemia'
 
 - [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/height-animation)
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/height-animation)
+
+### How it works
+
+The HeightAnimation component calculates the height, and animates from `auto` to `auto` – or from `0` to `auto` in height – powered by CSS transition. It calculates the height on the fly.
+
+When the animation is done, it sets the element's height to `auto`.
+
+The component can be used as an opt-in replacement instead of vanilla HTML Elements.
+
+The element animation is done with a CSS transition with `400ms` in duration.
+
+It also re-calculates and changes the height, when the given content changes.
 
 ### Server-side rendering (SSR)
 
