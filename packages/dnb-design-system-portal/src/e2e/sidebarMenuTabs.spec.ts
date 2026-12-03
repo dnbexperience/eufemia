@@ -13,7 +13,7 @@ test.describe('SidebarMenu documentation tabs', () => {
     await waitForApp(page)
   })
 
-  test('navigates to properties and events', async ({ page }) => {
+  test('navigates to properties and their events', async ({ page }) => {
     const properties = page.getByRole('tab', {
       name: 'Properties',
       exact: true,
@@ -31,25 +31,20 @@ test.describe('SidebarMenu documentation tabs', () => {
       })
     ).toBeVisible()
 
-    const events = page.getByRole('tab', {
-      name: 'Events',
-      exact: true,
-    })
-    await events.click()
-
-    await expect(page).toHaveURL(
-      '/web/patterns-and-extensions/sidebar-menu/events/'
-    )
-    await expect(events).toHaveAttribute('aria-selected', 'true')
     await expect(
       page.getByRole('heading', {
         name: 'SidebarMenu.Root Events',
         exact: true,
       })
     ).toBeVisible()
+    await expect(
+      page.getByRole('tab', { name: 'Events', exact: true })
+    ).toHaveCount(0)
   })
 
-  test('loads properties and events directly', async ({ page }) => {
+  test('loads properties directly and opens old events links in properties', async ({
+    page,
+  }) => {
     await page.goto('/web/patterns-and-extensions/sidebar-menu/properties')
     await waitForApp(page)
     await expect(
@@ -60,6 +55,9 @@ test.describe('SidebarMenu documentation tabs', () => {
     ).toBeVisible()
 
     await page.goto('/web/patterns-and-extensions/sidebar-menu/events')
+    await expect(page).toHaveURL(
+      '/web/patterns-and-extensions/sidebar-menu/properties/#events'
+    )
     await waitForApp(page)
     await expect(
       page.getByRole('heading', {
@@ -438,6 +436,8 @@ test.describe('Portal SidebarMenu', () => {
   test('keeps the moved pages accessible and versions out of the sidebar', async ({
     page,
   }) => {
+    // An opened group scrolls the menu, so a smooth scroll would move the next button away from the click
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/whats-new/upgrade')
     await waitForApp(page)
     const menu = page.getByRole('navigation', {
@@ -722,7 +722,7 @@ test.describe('Portal SidebarMenu', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto('/web/patterns-and-extensions/sidebar-menu/demos/')
+    await page.goto('/web/patterns-and-extensions/sidebar-menu/')
     await waitForApp(page)
 
     const trigger = page.locator('#toggle-sidebar-menu')

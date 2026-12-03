@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import type { ElementType, HTMLProps, ReactNode } from 'react'
 import { clsx } from 'clsx'
 import { useSpacing } from '../space/SpacingUtils'
@@ -15,6 +16,7 @@ import type { SkeletonShow } from '../skeleton/Skeleton'
 import useStatSkeleton from './useStatSkeleton'
 import type { SkeletonMethods } from '../skeleton/SkeletonHelper'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
+import Context from '../../shared/Context'
 
 type TextOwnProps = {
   /** @internal Not documented – used by internal sub-components only. */
@@ -55,9 +57,13 @@ function TextInternal(props: TextInternalProps) {
     ...rest
   } = props
 
-  const { skeletonClass, applySkeletonAttributes } = useStatSkeleton(
-    skeleton,
-    skeletonMethod
+  const { hasSkeleton, context, skeletonClass, applySkeletonAttributes } =
+    useStatSkeleton(skeleton, skeletonMethod)
+
+  // Pass the skeleton state on to the controls inside
+  const skeletonContext = useMemo(
+    () => ({ ...context, skeleton: hasSkeleton }),
+    [context, hasSkeleton]
   )
 
   const resolvedSignTone = resolveSignTone(colorizeBySign, children)
@@ -93,17 +99,19 @@ function TextInternal(props: TextInternalProps) {
   applySkeletonAttributes(attributes)
 
   return (
-    <Element {...attributes}>
-      {srLabel ? (
-        <>
-          <span aria-hidden>{children}</span>
-          {/* Used for VoiceOver and NVDA when navigating with arrow keys */}
-          <span className="dnb-sr-only" data-text={srText} />
-        </>
-      ) : (
-        children
-      )}
-    </Element>
+    <Context value={skeletonContext}>
+      <Element {...attributes}>
+        {srLabel ? (
+          <>
+            <span aria-hidden>{children}</span>
+            {/* Used for VoiceOver and NVDA when navigating with arrow keys */}
+            <span className="dnb-sr-only" data-text={srText} />
+          </>
+        ) : (
+          children
+        )}
+      </Element>
+    </Context>
   )
 }
 

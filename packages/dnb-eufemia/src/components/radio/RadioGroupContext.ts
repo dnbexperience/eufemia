@@ -7,6 +7,7 @@ import { createContext } from 'react'
 import type { SyntheticEvent } from 'react'
 
 import type { RadioGroupLabelPosition, RadioGroupSize } from './RadioGroup'
+import type { SkeletonShow } from '../skeleton/Skeleton'
 
 export type RadioGroupContextValue = {
   name?: string
@@ -15,6 +16,7 @@ export type RadioGroupContextValue = {
   disabled?: boolean
   readOnly?: boolean
   labelPosition?: RadioGroupLabelPosition
+  skeleton?: SkeletonShow
   onChange?: (args: { value: string; event: SyntheticEvent }) => void
 }
 

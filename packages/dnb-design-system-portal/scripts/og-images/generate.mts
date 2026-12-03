@@ -255,18 +255,7 @@ if (command === 'plan') {
             response.text === null
               ? catalogue.sources[route].card
               : extractCard(response.text, route)
-          const captureRoute =
-            card.captureRoute === route ? route : route + 'demos/'
-          card.captureRoute = captureRoute
-          if (captureRoute !== route) {
-            const demo = await get(captureRoute)
-            const specimen = extractCard(
-              demo.text || '',
-              card.captureRoute
-            )
-            card.assets = specimen.assets
-            card.captureSelector = specimen.captureSelector
-          }
+          card.captureRoute = route
           catalogue.sources[route] = {
             ...response.source,
             extraction,

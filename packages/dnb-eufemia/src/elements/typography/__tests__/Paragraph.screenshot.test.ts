@@ -6,7 +6,7 @@ import {
 
 describe('Paragraph', () => {
   setupPageScreenshot({
-    url: '/web/layout-and-typography/elements/paragraph/demos/',
+    url: '/web/layout-and-typography/elements/paragraph/',
   })
 
   it('matches prose max width', async () => {
@@ -21,7 +21,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/layout-and-typography/elements/paragraph/demos/',
+      url: '/web/layout-and-typography/elements/paragraph/',
     })
 
     it('have to match the paragraph with weight modifiers', async () => {
@@ -86,7 +86,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/layout-and-typography/elements/paragraph/demos/',
+      url: '/web/layout-and-typography/elements/paragraph/',
     })
 
     it('matches all sizes and weights', async () => {

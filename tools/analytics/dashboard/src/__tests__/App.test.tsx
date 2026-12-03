@@ -268,6 +268,7 @@ describe('App (smoke)', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Local MCP' }))
 
     expect(container.textContent).toContain('No Local MCP usage yet.')
+    expect(container.textContent).toContain('No skill starts yet.')
   })
 
   it('renders the Eufemia versions section in the Local MCP tab when perVersion has data', async () => {
@@ -415,6 +416,99 @@ describe('App (smoke)', () => {
 
     expect(container.textContent).toContain('4 requests to the hosted')
     expect(container.textContent).not.toContain('Missed component lookups')
+  })
+
+  it('lists agent skill starts in the Web MCP tab and shows the empty message in the Local MCP tab', async () => {
+    vi.mocked(loadDashboardData).mockResolvedValue({
+      kind: 'data',
+      payload: {
+        ...populated,
+        mcpUsage: {
+          ...populated.mcpUsage,
+          web: {
+            ...populated.mcpUsage?.web,
+            perSkill: [{ name: 'eufemia-review', count: 3 }],
+          },
+        },
+      },
+    })
+
+    const { container } = render(<App />)
+
+    await waitFor(() =>
+      expect(container.textContent).toContain('Top URLs')
+    )
+    fireEvent.click(screen.getByRole('tab', { name: 'Web MCP' }))
+
+    const table = screen.getByRole('table', {
+      name: 'Web MCP agent skills',
+    })
+    expect(table.textContent).toContain('eufemia-review')
+    expect(table.textContent).toContain('3')
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Local MCP' }))
+
+    expect(container.textContent).toContain('No skill starts yet.')
+    expect(
+      screen.queryByRole('table', { name: 'Local MCP agent skills' })
+    ).toBeNull()
+  })
+
+  it('shows skill installs per folder in the Local MCP tab', async () => {
+    vi.mocked(loadDashboardData).mockResolvedValue({
+      kind: 'data',
+      payload: {
+        ...populated,
+        skillInstalls: {
+          total: { install: 3, update: 1, uninstall: 0 },
+          perTarget: [
+            {
+              target: '.claude/skills',
+              install: 2,
+              update: 1,
+              uninstall: 0,
+            },
+          ],
+        },
+      },
+    })
+
+    const { container } = render(<App />)
+
+    await waitFor(() =>
+      expect(container.textContent).toContain('Top URLs')
+    )
+    fireEvent.click(screen.getByRole('tab', { name: 'Local MCP' }))
+
+    expect(container.textContent).toContain(
+      'Installs: 3, updates: 1, uninstalls: 0.'
+    )
+    const table = screen.getByRole('table', {
+      name: 'Skill installs per folder',
+    })
+    expect(table.textContent).toContain('.claude/skills')
+    expect(table.textContent).toContain('3')
+  })
+
+  it('shows an empty message in the skill installs card when there are none', async () => {
+    vi.mocked(loadDashboardData).mockResolvedValue({
+      kind: 'data',
+      payload: populated,
+    })
+
+    const { container } = render(<App />)
+
+    await waitFor(() =>
+      expect(container.textContent).toContain('Top URLs')
+    )
+    fireEvent.click(screen.getByRole('tab', { name: 'Local MCP' }))
+
+    expect(container.textContent).toContain(
+      'No installs from the eufemia skills command yet.'
+    )
+    expect(
+      screen.queryByRole('table', { name: 'Skill installs per folder' })
+    ).toBeNull()
   })
 
   it('shows an empty message in the Component usage tab when there is no component data', async () => {

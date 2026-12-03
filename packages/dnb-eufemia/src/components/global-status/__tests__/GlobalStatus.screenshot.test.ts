@@ -11,7 +11,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/global-status/demos/',
+      url: '/web/components/global-status/',
     })
 
     it('have to match the default state with custom content', async () => {

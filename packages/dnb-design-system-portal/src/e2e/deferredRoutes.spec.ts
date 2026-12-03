@@ -240,7 +240,7 @@ test('does not fetch routes for hash, external, download or new-tab links', asyn
 }) => {
   const requests: string[] = []
   page.on('request', (request) => requests.push(request.url()))
-  await page.goto('/web/components/button/demos/')
+  await page.goto('/web/components/button/')
   await waitForApp(page)
   test.skip(await isDev(page), 'Production route splitting')
   await page.evaluate(() => {

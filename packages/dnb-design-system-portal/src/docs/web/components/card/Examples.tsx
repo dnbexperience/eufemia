@@ -274,6 +274,28 @@ export const ActionWithNestedCard = () => (
   </ComponentBox>
 )
 
+export const ListWithShortCards = () => (
+  <ComponentBox data-visual-test="card-list-short-cards" hideCode>
+    <Card.List>
+      <Card.ListItem>
+        <Card.Action onClick={() => null}>
+          <P>One</P>
+        </Card.Action>
+      </Card.ListItem>
+      <Card.ListItem>
+        <Card.Action onClick={() => null}>
+          <P>Two</P>
+        </Card.Action>
+      </Card.ListItem>
+      <Card.ListItem>
+        <Card.Action onClick={() => null}>
+          <P>Three</P>
+        </Card.Action>
+      </Card.ListItem>
+    </Card.List>
+  </ComponentBox>
+)
+
 export const Default = () => {
   return (
     <ComponentBox hideCode data-visual-test="layout-card-border">

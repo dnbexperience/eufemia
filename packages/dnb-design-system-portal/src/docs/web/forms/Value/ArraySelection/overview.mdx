@@ -1,0 +1,77 @@
+---
+showTabs: true
+redirect_from:
+  - /uilib/extensions/forms/Value/ArraySelection/info
+  - /web/extensions/forms/Value/ArraySelection/info
+  - /web/forms/Value/ArraySelection/demos
+  - /uilib/forms/Value/ArraySelection/demos
+  - /uilib/extensions/forms/Value/ArraySelection/demos
+  - /web/extensions/forms/Value/ArraySelection/demos
+---
+
+import * as Examples from './Examples'
+
+## Overview
+
+`Value.ArraySelection` is a wrapper component for displaying string values, with user experience tailored for an array of selected values.
+
+Before using this component, ensure there is not a more specific [value component](/web/forms/Value/components/) available that better suits your needs.
+
+There is a corresponding [Field.ArraySelection](/web/forms/base-fields/ArraySelection) component.
+
+```jsx
+import { Value } from '@dnb/eufemia/extensions/forms'
+render(<Value.ArraySelection />)
+```
+
+### Import
+
+```tsx
+import { Value } from '@dnb/eufemia/extensions/forms'
+render(<Value.ArraySelection />)
+```
+
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Value/ArraySelection)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Value/ArraySelection)
+
+## Demos
+
+### Placeholder
+
+<Examples.Placeholder />
+
+### Value
+
+<Examples.WithValue />
+
+### Custom format
+
+<Examples.WithCustomFormat />
+
+### Label
+
+<Examples.Label />
+
+### Label and value
+
+<Examples.LabelAndValue />
+
+### Inline
+
+<Examples.Inline />
+
+### List variants
+
+<Examples.ListVariants />
+
+### List types
+
+<Examples.ListTypes />
+
+### Field.Option and Field.ArraySelection
+
+When using the same `path` as on a `Field.ArraySelection`, the `Field.Option` title will be used as the displayed value.
+
+<Examples.FieldArraySelectionAndOption />

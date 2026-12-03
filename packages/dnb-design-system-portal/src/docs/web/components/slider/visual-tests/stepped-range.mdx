@@ -1,0 +1,19 @@
+---
+fullscreen: true
+hideInMenu: true
+search: false
+---
+
+import { Slider, VisuallyHidden } from '@dnb/eufemia/src'
+
+<VisuallyHidden element="h1">Slider: Stepped range</VisuallyHidden>
+
+<Slider
+  label="Amount"
+  min={5}
+  max={31}
+  step={10}
+  stretch
+  tooltip
+  alwaysShowTooltip
+/>

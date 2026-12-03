@@ -1,0 +1,37 @@
+.doAndDontStyle {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+
+  margin-bottom: 2rem;
+}
+
+.doAndDontItemStyle {
+  --do-and-dont-label: var(--token-color-text-positive);
+
+  padding: 1.25rem 1.5rem;
+
+  background-color: var(--token-color-background-neutral);
+  border: var(--card-outline-width) solid
+    var(--token-color-stroke-neutral-subtle);
+  border-radius: var(--token-radius-lg);
+
+  // The label of the list, such as "Do", with the document spacing replaced
+  > :global(.dnb-p):first-child:not([class*='space__']) {
+    margin: 0 0 0.75rem;
+
+    color: var(--do-and-dont-label);
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-small);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  > :global(.dnb-ul):last-child:not([class*='space__bottom']) {
+    margin-bottom: 0;
+  }
+}
+
+.dontItemStyle {
+  --do-and-dont-label: var(--token-color-text-error);
+}

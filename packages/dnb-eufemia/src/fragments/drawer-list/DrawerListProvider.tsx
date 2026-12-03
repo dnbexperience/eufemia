@@ -34,6 +34,7 @@ import {
 import {
   getOffsetTop,
   getOffsetLeft,
+  getFixedPositionOrigin,
   hasSelectedText,
   getSelectedElement as getSelectedTextElement,
 } from '../../shared/helpers'
@@ -55,6 +56,9 @@ import {
   enableBodyScroll,
 } from '../../components/modal/bodyScrollLock'
 import useId from '../../shared/helpers/useId'
+import getAvailableSpace, {
+  getViewportBounds,
+} from '../../shared/helpers/getAvailableSpace'
 
 import type { SkeletonShow } from '../../components/skeleton/Skeleton'
 import type { SpacingProps } from '../../shared/types'
@@ -101,7 +105,6 @@ export type DrawerListProviderProps = Omit<DrawerListProps, 'children'> &
   > &
   SpacingProps & {
     skeleton?: SkeletonShow
-    _hasFocusOnElementRef?: React.RefObject<boolean>
     setData?: (
       data: DrawerListData,
       cb?: (data: DrawerListInternalData) => void,
@@ -163,6 +166,7 @@ export type DrawerListProviderProps = Omit<DrawerListProps, 'children'> &
         event?: SyntheticEvent | Event
       }
     ) => void
+    _refResults?: RefObject<HTMLSpanElement>
     _refShell?: RefObject<HTMLSpanElement>
     _refUl?: RefObject<HTMLUListElement>
     _refRoot?: RefObject<HTMLSpanElement>
@@ -249,7 +253,6 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
   const _refUl = useRef<HTMLUListElement>(null)
 
   // Instance variables
-  const _hasFocusOnElementRef = useRef<boolean>(false)
   const attributesRef = useRef<Record<string, any>>({})
   const showTimeoutRef = useRef<NodeJS.Timeout>(null)
   const hideTimeoutRef = useRef<NodeJS.Timeout>(null)
@@ -264,6 +267,7 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
   const setDirectionFnRef = useRef<(() => void) | null>(null)
   const rootElemRef = useRef<Window | Element>(null)
   const changedOrderForRef = useRef<string | null>(null)
+  const typeaheadRef = useRef({ query: '', time: 0 })
   const searchCacheRef = useRef<Record<string, { i: number }[]> | null>(
     null
   )
@@ -388,10 +392,14 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
     const spaceToBottomOffset = 2 * 16
     const elem = stateRef.current.wrapperElement || _refRoot.current
     const getSpaceToBottom = ({ rootElem, pageYOffset }) => {
-      const spaceToBottom =
-        rootElem.clientHeight -
-        (getOffsetTop(elem) + elem.offsetHeight) +
-        pageYOffset
+      const top = getOffsetTop(elem) - pageYOffset
+      const { below: spaceToBottom } = getAvailableSpace(
+        {
+          top,
+          bottom: top + elem.offsetHeight,
+        },
+        { viewport: { top: 0, bottom: rootElem.clientHeight } }
+      )
 
       const html = document.documentElement
       if (spaceToBottom < customMinHeight && rootElem !== html) {
@@ -404,6 +412,20 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
       return spaceToBottom
     }
 
+    // The on-screen keyboard in iOS Safari covers the bottom of the page.
+    // Only the visual viewport is reduced by it.
+    const getVisibleSpaceToBottom = (elem: HTMLElement) => {
+      const viewport = window.visualViewport
+      if (!viewport) {
+        return Infinity
+      }
+
+      const visibleBottom =
+        getFixedPositionOrigin().top + viewport.offsetTop + viewport.height
+
+      return visibleBottom - elem.getBoundingClientRect().bottom
+    }
+
     const calculateMaxHeight = () => {
       const rootElem = customElem || document.documentElement
 
@@ -412,10 +434,13 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
         : rootElem.scrollTop
       const spaceToTop =
         getOffsetTop(elem) + elem.offsetHeight - pageYOffset
-      const spaceToBottom = getSpaceToBottom({
-        rootElem,
-        pageYOffset,
-      })
+      const spaceToBottom = Math.min(
+        getSpaceToBottom({
+          rootElem,
+          pageYOffset,
+        }),
+        getVisibleSpaceToBottom(elem)
+      )
 
       let direction = directionProp
       if (!direction || direction === 'auto') {
@@ -440,17 +465,7 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
           maxH = spaceToBottom - spaceToBottomOffset
         }
 
-        let vh: number
-        if (typeof window.visualViewport !== 'undefined') {
-          vh = window.visualViewport.height
-        } else {
-          vh = Math.max(
-            document.documentElement.clientHeight,
-            window.innerHeight || 0
-          )
-        }
-
-        vh = vh * (isScrollable ? 0.7 : 0.9)
+        const vh = getViewportBounds().height * (isScrollable ? 0.7 : 0.9)
 
         if (maxH > vh) {
           maxH = vh
@@ -522,7 +537,7 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
     enableBodyLock,
   ])
 
-  const findItemByValue = useCallback((value) => {
+  const findItemByValue = useCallback((value, time = Date.now()) => {
     if (propsRef.current.skipKeysearch) {
       return undefined
     }
@@ -531,6 +546,32 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
 
     try {
       value = String(value).toLowerCase()
+
+      // Characters typed in quick succession search together, so "21" finds "21"
+      if (value.length === 1) {
+        const typeahead = typeaheadRef.current
+        typeahead.query =
+          time - typeahead.time > 1000 ? value : typeahead.query + value
+        typeahead.time = time
+
+        // A repeated character keeps cycling through the items that start with it
+        const query = typeahead.query
+        if (query.length > 1 && query !== value.repeat(query.length)) {
+          searchCacheRef.current = null
+          changedOrderForRef.current = null
+
+          return stateRef.current.data.findIndex((itemData) =>
+            String(
+              parseContentTitle(itemData, {
+                separator: ' ',
+                removeNumericOnlyValues: true,
+              })
+            )
+              .toLowerCase()
+              .startsWith(query)
+          )
+        }
+      }
 
       if (changedOrderForRef.current !== value) {
         searchCacheRef.current = null
@@ -695,20 +736,6 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
     []
   )
 
-  /**
-   * Returns the first anchor element within the given element, or null if none found.
-   *
-   * @param  {Element} element The element to begin with
-   * @return {Element} Found element or `null`
-   */
-  const getAnchorElem = useCallback((element) => {
-    try {
-      return element?.querySelector('a:first-of-type')
-    } catch (e) {
-      return null
-    }
-  }, [])
-
   const setActiveState = useCallback((active: boolean) => {
     if (typeof document !== 'undefined') {
       try {
@@ -757,7 +784,30 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
                     (window as Window & { IS_TEST?: boolean })['IS_TEST']
                   )
 
-                if (instantScroll) {
+                if (propsRef.current.inline) {
+                  const listRect = ulElement.getBoundingClientRect()
+                  const itemRect = liElement.getBoundingClientRect()
+                  const { scrollMarginTop, scrollMarginBottom } =
+                    getComputedStyle(liElement)
+                  const top =
+                    itemRect.top -
+                    listRect.top -
+                    parseFloat(scrollMarginTop)
+                  const bottom =
+                    itemRect.bottom -
+                    listRect.top -
+                    ulElement.clientHeight +
+                    parseFloat(scrollMarginBottom)
+                  const offset = top < 0 ? top : bottom > 0 ? bottom : 0
+
+                  // Reveal only the hidden edge, without scrolling the page.
+                  if (offset) {
+                    ulElement.scrollTo({
+                      top: ulElement.scrollTop + offset,
+                      behavior: instantScroll ? 'instant' : 'auto',
+                    })
+                  }
+                } else if (instantScroll) {
                   // must have both css and js use "auto" to get instant scroll.
                   ulElement.style.scrollBehavior = 'auto'
 
@@ -871,7 +921,7 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
             }
           }
 
-          if (propsRef.current.noAnimation) {
+          if (propsRef.current.noAnimation && !propsRef.current.inline) {
             scrollTo = false
           }
 
@@ -941,10 +991,16 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
     removeOutsideClickObserver()
 
     outsideClickRef.current = detectOutsideClick(
-      [stateRef.current.wrapperElement, _refRoot.current, _refUl.current],
+      [
+        { current: stateRef.current.wrapperElement },
+        _refRoot,
+        _refUl,
+        propsRef.current._refResults,
+      ],
       ({ event }) => {
         setHiddenFnRef.current({
           preventHideFocus:
+            propsRef.current.inline ||
             event.type !== 'keydown' ||
             (event as KeyboardEvent).key !== 'Tab',
         })
@@ -1011,6 +1067,7 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
     clearTimeout(hideTimeoutRef.current)
 
     searchCacheRef.current = null
+    typeaheadRef.current.query = ''
 
     const handleSingleComponentCheck = () => {
       mergeState({
@@ -1281,7 +1338,7 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
       key,
     })
 
-    if (propsRef.current.preventClose) {
+    if (propsRef.current.preventClose || propsRef.current.inline) {
       let isSameDrawer = false
       try {
         const activeElement = document.activeElement
@@ -1332,6 +1389,20 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
 
     const total = stateRef.current.data && stateRef.current.data.length - 1
 
+    // Moving with the keyboard ends the search, so a following space selects
+    if (
+      [
+        'ArrowUp',
+        'ArrowDown',
+        'PageUp',
+        'PageDown',
+        'Home',
+        'End',
+      ].includes(key)
+    ) {
+      typeaheadRef.current.query = ''
+    }
+
     switch (key) {
       case 'ArrowUp':
         {
@@ -1366,13 +1437,23 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
       case 'Enter':
       case ' ':
         {
-          if ((e.target as HTMLElement).tagName === 'A') {
-            ;(e.target as HTMLElement).dispatchEvent(
-              new MouseEvent('click')
-            )
-            setHidden()
-            return // stop here
+          // A space typed during a search is part of it, like in a native select
+          if (
+            key === ' ' &&
+            !propsRef.current.skipKeysearch &&
+            typeaheadRef.current.query &&
+            e.timeStamp - typeaheadRef.current.time <= 1000
+          ) {
+            e.preventDefault()
+            const searchIndex = findItemByValue(key, e.timeStamp)
+            if (searchIndex > -1) {
+              activeItem = searchIndex
+            }
+            break
           }
+
+          // A selection ends the search, so the next character starts a new one
+          typeaheadRef.current.query = ''
 
           activeItem = Number(
             getCurrentActiveItem() ?? getCurrentSelectedItem()
@@ -1405,78 +1486,8 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
 
       case 'Tab':
         {
-          if (activeItem > -1) {
-            const activeElement = getActiveElement()
-            const activeElementHasAnchor = Boolean(
-              getAnchorElem(activeElement)
-            )
-
-            _hasFocusOnElementRef.current = activeElementHasAnchor
-
-            if (activeElementHasAnchor) {
-              e.stopPropagation()
-
-              const currentActiveElement = getClosestParent(
-                'dnb-drawer-list__option',
-                document.activeElement,
-                true
-              )
-
-              if (currentActiveElement !== activeElement) {
-                const createTabElem = () => {
-                  try {
-                    const elem = document.createElement('BUTTON')
-                    elem.setAttribute(
-                      'style',
-                      'opacity:0;position:absolute;'
-                    )
-                    const focus = () => {
-                      prevActiveElement.focus()
-                      elem.removeEventListener('focus', focus)
-                      activeElement.removeChild(after)
-                      activeElement.removeChild(before)
-                      _hasFocusOnElementRef.current = false
-                    }
-                    elem.addEventListener('focus', focus)
-                    return elem
-                  } catch (err) {
-                    //
-                  }
-
-                  return undefined
-                }
-
-                const prevActiveElement =
-                  document.activeElement as HTMLElement
-                const after = createTabElem()
-                const before = createTabElem()
-
-                // focus active element before Tab focus is handled by browser
-                activeElement.focus()
-
-                const insertElem = () => {
-                  try {
-                    activeElement.appendChild(after)
-                    activeElement.insertBefore(
-                      before,
-                      activeElement.firstChild
-                    )
-                  } catch (err) {
-                    //
-                  }
-                }
-
-                if (typeof window.requestAnimationFrame === 'function') {
-                  window.requestAnimationFrame(insertElem)
-                } else {
-                  insertElem()
-                }
-              }
-
-              return // stop here
-            } else if (propsRef.current.preventClose) {
-              activeItem = -1
-            }
+          if (activeItem > -1 && propsRef.current.preventClose) {
+            activeItem = -1
           }
 
           setHidden({ event: e })
@@ -1485,7 +1496,13 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
 
       default:
         {
-          const searchIndex = findItemByValue(e.key)
+          // Shortcuts such as Ctrl+C do not search; AltGr (Ctrl+Alt) types a character
+          if (e.metaKey || (e.ctrlKey && !e.altKey)) {
+            break
+          }
+
+          // The time the key was typed, also when a slow render delays it
+          const searchIndex = findItemByValue(e.key, e.timeStamp)
           if (searchIndex > -1) {
             activeItem = searchIndex
           }
@@ -1555,7 +1572,6 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
   const prevDataRef = useRef(props.data)
   const prevDirectionRef = useRef(stateRef.current.direction)
   useEffect(() => {
-    _hasFocusOnElementRef.current = false
     if (stateRef.current.open) {
       if (
         !propsRef.current.inline &&
@@ -1596,7 +1612,6 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
         ...context,
         drawerList: {
           attributes: attributesRef.current,
-          _hasFocusOnElementRef,
           _refRoot,
           _refShell,
           _refUl,

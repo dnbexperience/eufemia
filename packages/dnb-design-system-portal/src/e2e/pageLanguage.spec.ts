@@ -23,9 +23,7 @@ test.describe('Page language before hydration', () => {
   test('declares the default component language on prerendered examples', async ({
     page,
   }) => {
-    await page.goto(
-      '/web/components/autocomplete/demos/#default-autocomplete'
-    )
+    await page.goto('/web/components/autocomplete/#default-autocomplete')
 
     await expect(
       page.locator('#AutocompleteDefaultExample .dnb-live-preview')
@@ -44,9 +42,7 @@ test('keeps documentation in English and follows Settings for previews and popup
       hydrationErrors.push(message.text())
     }
   })
-  await page.goto(
-    '/web/components/autocomplete/demos/#default-autocomplete'
-  )
+  await page.goto('/web/components/autocomplete/#default-autocomplete')
   await waitForApp(page)
 
   const preview = page.locator(

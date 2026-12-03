@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/dropdown/demos/',
+      url: '/web/components/dropdown/',
     })
 
     it('have to match the closed dropdown', async () => {
@@ -150,7 +150,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/dropdown/demos/',
+      url: '/web/components/dropdown/',
       pageViewport: {
         width: 480,
         height: 480 * 2,
@@ -203,7 +203,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/dropdown/demos/',
+      url: '/web/components/dropdown/',
     })
 
     it('have to match the tertiary variant opened on left side', async () => {
@@ -242,7 +242,7 @@ describe.each(['ui', 'sbanken', 'coconut', 'eiendom'])(
     setupPageScreenshot({
       themeName,
       colorScheme: 'dark',
-      url: '/uilib/components/dropdown/demos/',
+      url: '/uilib/components/dropdown/',
     })
 
     it('matches the error text, arrow and border', async () => {
