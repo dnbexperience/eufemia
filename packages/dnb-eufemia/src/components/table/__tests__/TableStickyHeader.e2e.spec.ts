@@ -264,6 +264,63 @@ test.describe('Table sticky header with minified CSS', () => {
       .toBeGreaterThan(0)
   })
 
+  // In Firefox, the text next to a logo can extend below the table, e.g. in cells without spacing
+  test('keeps the text of the last row readable when it extends below the table', async ({
+    page,
+  }) => {
+    const scrollView = page.locator('.dnb-table__scroll-view')
+
+    await page
+      .locator('tbody tr')
+      .last()
+      .evaluate((tr: HTMLTableRowElement) => {
+        const logo = document.createElement('span')
+        logo.style.cssText = 'width: 3rem; height: 3rem; flex-shrink: 0'
+        const name = document.createElement('span')
+        name.style.cssText =
+          'display: flex; align-items: center; white-space: nowrap'
+        name.append(logo, 'DNB Bank ASA')
+        tr.cells[0].replaceChildren(name)
+        tr.cells[1].innerHTML = '326,10<br><span id="last-line">NOK</span>'
+        tr.cells[0].classList.add('dnb-table__td--no-spacing')
+        tr.cells[1].classList.add('dnb-table__td--no-spacing')
+      })
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve))
+        )
+    )
+
+    // The mouse wheel scrolls the line into view, when it extends below the scroll view
+    await page
+      .locator('tbody tr')
+      .last()
+      .evaluate((tr) => {
+        window.scrollTo({
+          top: window.scrollY + tr.getBoundingClientRect().top - 300,
+          behavior: 'instant',
+        })
+      })
+    const box = await page.locator('tbody tr').last().boundingBox()
+    await page.mouse.move(box.x + 20, box.y + 10)
+    await page.mouse.wheel(0, 100)
+    await expect
+      .poll(() =>
+        scrollView.evaluate((element) => {
+          const line = document
+            .getElementById('last-line')
+            .getBoundingClientRect()
+          const bottom =
+            element.getBoundingClientRect().top +
+            element.clientTop +
+            element.clientHeight
+          return line.bottom - bottom
+        })
+      )
+      .toBeLessThanOrEqual(0.5)
+  })
+
   // The outline of the header row must not add a column in the fixed table layout
   test('keeps the columns across the whole width of a fixed table with an outline', async ({
     page,
