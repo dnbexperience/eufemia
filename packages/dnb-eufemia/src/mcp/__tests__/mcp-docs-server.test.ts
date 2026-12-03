@@ -409,6 +409,19 @@ describe('docs_read', () => {
     expect(payload.error).toBe('ENOENT')
     expect(payload.suggestions).toEqual(['/uilib/components/button.md'])
   })
+
+  it('does not suggest the parent document for a missing page that is not a tab', async () => {
+    const tools = createDocsTools({ docsRoot })
+    const result = await tools.docsRead({
+      path: '/uilib/components/button/variants.md',
+    })
+    const payload = JSON.parse(getText(result)) as {
+      error?: string
+      suggestions?: string[]
+    }
+    expect(payload.error).toBe('ENOENT')
+    expect(payload.suggestions).toEqual([])
+  })
 })
 
 describe('docs content cache', () => {

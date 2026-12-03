@@ -59,6 +59,17 @@ export const MAX_SEARCH_QUERY_LENGTH = 10_000
 // Words after this many are ignored, not required to match
 const MAX_SEARCH_WORDS = 16
 
+// Tab names of a page, including the former Info, Demos and Events tabs.
+// Their content is part of the page document.
+const TAB_NAMES = new Set([
+  'overview',
+  'demos',
+  'properties',
+  'accessibility',
+  'info',
+  'events',
+])
+
 /**
  * Computes the default Node.js docs root (used when neither `{ docsRoot }`
  * nor `{ source }` is passed to {@link createDocsTools}). Imports `node:*`
@@ -904,12 +915,15 @@ export function createDocsTools(
 
     if (st.kind === 'missing') {
       const base = relWithLeadingSlash.replace(/\/+$/, '')
+      const segments = base.replace(/\.md$/, '').split('/')
+      const lastSegment = segments.pop() ?? ''
       // The document of a page includes all of its tabs, so a tab path, such
       // as `/uilib/components/button/demos.md`, points to the page document.
-      const pageDoc = `${base.replace(/\.md$/, '').replace(/\/[^/]+$/, '')}.md`
-      const candidates = [`${base}.md`, pageDoc].filter(
-        (candidate) => candidate !== '.md'
-      )
+      const pageDoc =
+        TAB_NAMES.has(lastSegment) && segments.length > 1
+          ? `${segments.join('/')}.md`
+          : null
+      const candidates = pageDoc ? [`${base}.md`, pageDoc] : [`${base}.md`]
 
       let suggestion: string | undefined
       for (const candidate of candidates) {
