@@ -74,6 +74,11 @@ type UseFieldPropsOptions = {
   forceUpdateWhenContextDataIsSet?: boolean
   omitSectionPath?: boolean
   getExternalValueSnapshot?: (value: unknown) => unknown
+  /**
+   * Treat Provider schema errors for item paths (e.g. "/path/0") as errors of this field.
+   * For fields that own all items of their array value.
+   */
+  includeItemErrors?: boolean
 }
 
 type ChangeOptions = {
@@ -201,6 +206,7 @@ export default function useFieldProps<Value, EmptyValue, Props>(
     forceUpdateWhenContextDataIsSet = false,
     omitSectionPath = false,
     getExternalValueSnapshot = undefined,
+    includeItemErrors = false,
   }: UseFieldPropsOptions = {}
 ): typeof localProps & ReturnAdditional<Value> {
   const { extend, forceDisabled } = useContext(FieldProviderContext)
@@ -582,6 +588,7 @@ export default function useFieldProps<Value, EmptyValue, Props>(
     prerenderFieldProps,
     updateContextDataInSync,
     hasZodSchema,
+    includeItemErrors,
     setFieldStateDataContext,
     setFieldStateFieldBlock,
     setFieldErrorDataContext,
@@ -1174,7 +1181,11 @@ export default function useFieldProps<Value, EmptyValue, Props>(
     if (typeof isVisible === 'boolean') {
       setMountedFieldState(identifier, { isVisible })
     }
-  }, [setMountedFieldState, identifier, isVisible])
+
+    if (includeItemErrors) {
+      setMountedFieldState(identifier, { includeItemErrors })
+    }
+  }, [setMountedFieldState, identifier, isVisible, includeItemErrors])
 
   useEffect(() => {
     if (prerenderFieldProps) {
