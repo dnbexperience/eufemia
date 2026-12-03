@@ -34,7 +34,7 @@ export type * from './group-types'
 
 const toggleButtonGroupDefaultProps: Partial<ToggleButtonGroupProps> = {
   label: null,
-  labelDirection: 'vertical',
+  labelDirection: undefined,
   labelSrOnly: null,
   title: null,
   multiselect: null,
@@ -171,7 +171,7 @@ function ToggleButtonGroup(ownProps: ToggleButtonGroupProps) {
     statusNoAnimation,
     globalStatus,
     suffix,
-    labelDirection,
+    labelDirection = 'vertical',
     labelSrOnly,
     vertical,
     layoutDirection,
@@ -263,7 +263,8 @@ function ToggleButtonGroup(ownProps: ToggleButtonGroupProps) {
     variant,
     leftComponent,
     disabled,
-    skeleton,
+    skeleton:
+      resolvedProps.skeleton ?? context.ToggleButtonGroup?.skeleton,
     setContext,
     onChange: onChangeHandler,
   }
@@ -299,6 +300,7 @@ function ToggleButtonGroup(ownProps: ToggleButtonGroupProps) {
                 id={id + '-label'}
                 srOnly={labelSrOnly}
                 vertical={false}
+                skeleton={skeleton}
               >
                 {label}
               </FormLabel>

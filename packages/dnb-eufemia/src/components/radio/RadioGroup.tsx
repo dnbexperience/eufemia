@@ -31,7 +31,7 @@ export type * from './group-types'
 
 const radioGroupDefaultProps: Partial<RadioGroupProps> = {
   label: null,
-  labelDirection: 'vertical',
+  labelDirection: undefined,
   labelSrOnly: null,
   labelPosition: null,
   title: null,
@@ -128,7 +128,7 @@ function RadioGroup(ownProps: RadioGroupProps) {
     globalStatus,
     suffix,
     label,
-    labelDirection,
+    labelDirection = 'vertical',
     labelSrOnly,
     labelPosition,
     vertical,
@@ -195,6 +195,7 @@ function RadioGroup(ownProps: RadioGroupProps) {
     disabled,
     readOnly,
     labelPosition,
+    skeleton: resolvedProps.skeleton ?? context.RadioGroup?.skeleton,
     onChange: onChangeHandler,
   }
 
@@ -231,6 +232,7 @@ function RadioGroup(ownProps: RadioGroupProps) {
                 id={legendId}
                 srOnly={labelSrOnly}
                 vertical={false}
+                skeleton={skeleton}
               >
                 {label}
               </FormLabel>

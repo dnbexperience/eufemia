@@ -132,11 +132,11 @@ describe('prerender-utils', () => {
         },
       },
       {
-        fields: { slug: 'uilib/components/button/info' },
+        fields: { slug: 'uilib/components/button/overview' },
         frontmatter: { title: '', description: '', showTabs: true },
       },
       {
-        fields: { slug: 'uilib/components/button/demos' },
+        fields: { slug: 'uilib/components/button/properties' },
         frontmatter: { title: '', description: '', showTabs: true },
       },
       {
@@ -161,14 +161,17 @@ describe('prerender-utils', () => {
     })
 
     it('constructs tab title for tab sub-pages with showTabs', () => {
-      const meta = getPageMeta('/uilib/components/button/info/', nodes)
-      expect(meta.title).toBe('Button → Info')
+      const meta = getPageMeta('/uilib/components/button/overview/', nodes)
+      expect(meta.title).toBe('Button → Overview')
       expect(meta.description).toBe('A button component')
     })
 
-    it('constructs tab title for demos tab', () => {
-      const meta = getPageMeta('/uilib/components/button/demos/', nodes)
-      expect(meta.title).toBe('Button → Demos')
+    it('constructs tab title for properties tab', () => {
+      const meta = getPageMeta(
+        '/uilib/components/button/properties/',
+        nodes
+      )
+      expect(meta.title).toBe('Button → Properties')
     })
 
     it('constructs tab title when the tab keys are full paths', () => {
@@ -180,8 +183,8 @@ describe('prerender-utils', () => {
             description: '',
             tabs: [
               {
-                title: 'Info',
-                key: '/uilib/components/country-flag/info',
+                title: 'Overview',
+                key: '/uilib/components/country-flag/overview',
               },
               {
                 title: 'Demos',
@@ -209,12 +212,12 @@ describe('prerender-utils', () => {
           frontmatter: { title: 'Button', description: '' },
         },
         {
-          fields: { slug: 'uilib/components/button/info' },
+          fields: { slug: 'uilib/components/button/overview' },
           frontmatter: { title: '', description: '' },
         },
       ]
       const meta = getPageMeta(
-        '/uilib/components/button/info/',
+        '/uilib/components/button/overview/',
         noTabNodes
       )
       expect(meta.title).toBe('Button')
@@ -1088,6 +1091,21 @@ describe('prerender-utils', () => {
       })
       expect(replace).toHaveBeenCalledWith(
         'https://eufemia.dnb.no/web/ai-tools-and-resources/ai/ai-skills?from=bookmark#agent-skills'
+      )
+    })
+
+    it('opens the default section without scripts', () => {
+      const html = buildRedirectHtml(
+        '/web/components/button/properties/',
+        {
+          '': '/web/components/button/properties/#events',
+        }
+      )
+      expect(html).toContain(
+        '<meta http-equiv="refresh" content="0;url=/web/components/button/properties/#events">'
+      )
+      expect(html).toContain(
+        '<link rel="canonical" href="/web/components/button/properties/">'
       )
     })
 

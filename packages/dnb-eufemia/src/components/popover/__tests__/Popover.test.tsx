@@ -1,4 +1,4 @@
-import { act } from 'react'
+import { act, createRef } from 'react'
 import type { ReactNode, RefObject } from 'react'
 import { fireEvent, render, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -7,6 +7,7 @@ import { Dialog } from '../../'
 import Button from '../../button/Button'
 import Dropdown from '../../dropdown/Dropdown'
 import Popover from '../Popover'
+import type { PopoverProps } from '../Popover'
 import * as PopoverContainerModule from '../PopoverContainer'
 import Provider from '../../../shared/Provider'
 import defaultLocales from '../../../shared/locales'
@@ -384,6 +385,95 @@ describe('Popover', () => {
     )
   })
 
+  it('lets text and inline elements flow together in the body', async () => {
+    renderWithTrigger({
+      open: true,
+      content: (
+        <>
+          Text with <strong>bold</strong> and a <a href="#link">link</a>.
+        </>
+      ),
+    })
+
+    const body = await waitFor(() =>
+      document.querySelector('.dnb-popover__body')
+    )
+
+    expect(body).toHaveAttribute('data-inline-content')
+  })
+
+  it('lets text and inline elements rendered by a component flow together in the body', async () => {
+    const InlineText = () => (
+      <>
+        Text with <strong>bold</strong> and a <a href="#link">link</a>.
+      </>
+    )
+    renderWithTrigger({ open: true, content: <InlineText /> })
+
+    const body = await waitFor(() =>
+      document.querySelector('.dnb-popover__body')
+    )
+
+    expect(body).toHaveAttribute('data-inline-content')
+  })
+
+  it('updates the body layout when the content changes while open', async () => {
+    const popover = (content: ReactNode) => (
+      <Popover
+        open
+        trigger={({ ref, ...rest }) => (
+          <button type="button" ref={ref} {...rest}>
+            Toggle popover
+          </button>
+        )}
+      >
+        {content}
+      </Popover>
+    )
+    const { rerender } = render(popover(<p>Paragraph</p>))
+
+    const body = await waitFor(() =>
+      document.querySelector('.dnb-popover__body')
+    )
+    expect(body).not.toHaveAttribute('data-inline-content')
+
+    rerender(
+      popover(
+        <>
+          Text with <strong>bold</strong>.
+        </>
+      )
+    )
+    await waitFor(() =>
+      expect(body).toHaveAttribute('data-inline-content')
+    )
+
+    rerender(popover(<p>Paragraph</p>))
+    await waitFor(() =>
+      expect(body).not.toHaveAttribute('data-inline-content')
+    )
+  })
+
+  it('keeps element-only content as separate items in the body', async () => {
+    renderWithTrigger({
+      open: true,
+      content: (
+        <>
+          <p>First</p> <p>Second</p>
+        </>
+      ),
+    })
+
+    const body = await waitFor(() =>
+      document.querySelector('.dnb-popover__body')
+    )
+
+    expect(body).not.toHaveAttribute('data-inline-content')
+    expect(
+      Array.from(body.children).map((child) => child.tagName)
+    ).toEqual(['P', 'P'])
+  })
+
   it('does not mark direct Button triggers as selected automatically', async () => {
     render(
       <Popover
@@ -518,6 +608,31 @@ describe('Popover', () => {
     await waitFor(() =>
       expect(document.activeElement).toBe(focusRef.current)
     )
+  })
+
+  it('retries when the content cannot receive focus yet', async () => {
+    const originalFocus = HTMLElement.prototype.focus
+    let attempts = 0
+    const focusSpy = vi
+      .spyOn(HTMLElement.prototype, 'focus')
+      .mockImplementation(function (this: HTMLElement) {
+        attempts += 1
+        if (attempts > 2) {
+          originalFocus.call(this)
+        }
+      })
+
+    try {
+      renderWithTrigger({ open: true, noAnimation: true })
+
+      await waitFor(() =>
+        expect(
+          document.querySelector('.dnb-popover__content')
+        ).toHaveFocus()
+      )
+    } finally {
+      focusSpy.mockRestore()
+    }
   })
 
   it('calls onFocusComplete after focus sequence finishes', async () => {
@@ -772,6 +887,107 @@ describe('Popover', () => {
 
     expect(closeButton).toBeInTheDocument()
     expect(closeButton?.previousElementSibling).toBe(contentWrapper)
+  })
+
+  it('reserves space for the close button beside the body when there is no title', async () => {
+    renderWithTrigger({ open: true })
+
+    const body = await waitFor(() =>
+      document.querySelector('.dnb-popover__body')
+    )
+
+    expect(body).toHaveClass('dnb-popover__body--beside-close-button')
+  })
+
+  it('does not reserve close button space on the body when a title, no close button or no inner space is used', async () => {
+    for (const props of [
+      { title: 'Title' },
+      { hideCloseButton: true },
+      { noInnerSpace: true },
+    ]) {
+      const { unmount } = renderWithTrigger({ open: true, ...props })
+
+      const body = await waitFor(() =>
+        document.querySelector('.dnb-popover__body')
+      )
+
+      expect(body).not.toHaveClass(
+        'dnb-popover__body--beside-close-button'
+      )
+
+      unmount()
+    }
+  })
+
+  it('reserves the measured width of the close button, also when it has text', async () => {
+    const originalResizeObserver = global.ResizeObserver
+    global.ResizeObserver = class ResizeObserver {
+      constructor(private callback: ResizeObserverCallback) {}
+      observe(target: Element) {
+        if (target.classList.contains('dnb-popover__close')) {
+          this.callback([], this)
+        }
+      }
+      unobserve() {
+        return null
+      }
+      disconnect() {
+        return null
+      }
+    }
+    const offsetWidth = vi
+      .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        return this.classList.contains('dnb-popover__close') ? 84 : 0
+      })
+
+    try {
+      const popover = (props: PopoverProps) => (
+        <Popover
+          open
+          closeButtonProps={{ text: 'Lukk' }}
+          trigger={({ ref, ...rest }) => (
+            <button type="button" ref={ref} {...rest}>
+              Toggle popover
+            </button>
+          )}
+          {...props}
+        >
+          {contentText}
+        </Popover>
+      )
+      const { rerender } = render(popover({}))
+
+      const content = await waitFor(() =>
+        document.querySelector<HTMLElement>('.dnb-popover__content')
+      )
+
+      await waitFor(() =>
+        expect(
+          content.style.getPropertyValue('--popover-close-button-width')
+        ).toBe('84px')
+      )
+
+      rerender(popover({ hideCloseButton: true }))
+
+      expect(
+        content.style.getPropertyValue('--popover-close-button-width')
+      ).toBe('')
+    } finally {
+      offsetWidth.mockRestore()
+      global.ResizeObserver = originalResizeObserver
+    }
+  })
+
+  it('forwards closeButtonProps.ref to the close button', async () => {
+    const ref = createRef<HTMLElement>()
+    renderWithTrigger({ open: true, closeButtonProps: { ref } })
+
+    await waitFor(() =>
+      expect(ref.current).toBe(
+        document.querySelector('.dnb-popover__close')
+      )
+    )
   })
 
   it('closes when the focus-trap button receives focus and returns focus to the trigger', async () => {
@@ -2026,6 +2242,57 @@ describe('Popover', () => {
       document.querySelector('.dnb-popover')
     )
     expect(popover).toHaveClass('custom-popover')
+  })
+
+  it('places a fixed popover at its target when the visual viewport is moved, like in iOS Safari with the keyboard open', async () => {
+    const { element } = createTargetElement({
+      left: 16,
+      top: 175,
+      width: 370,
+      height: 34,
+    })
+    vi.stubGlobal('visualViewport', {
+      height: 385,
+      offsetTop: 73,
+      offsetLeft: 0,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })
+    const getBoundingClientRect =
+      HTMLElement.prototype.getBoundingClientRect
+    const rect = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        // Fixed positions start 73px above the coordinates of getBoundingClientRect
+        if (this.style.position === 'fixed') {
+          return { top: -73, left: 0 } as DOMRect
+        }
+        return getBoundingClientRect.call(this)
+      })
+
+    try {
+      render(
+        <Popover
+          open
+          noAnimation
+          fixedPosition
+          placement="bottom"
+          autoAlignMode="never"
+          targetElement={element}
+        >
+          Below the field
+        </Popover>
+      )
+
+      await waitFor(() => {
+        const popover = document.querySelector<HTMLElement>('.dnb-popover')
+        expect(popover?.style.top).toBe('282px')
+      })
+    } finally {
+      vi.unstubAllGlobals()
+      rect.mockRestore()
+      element.remove()
+    }
   })
 
   it('adds the fixed class when fixedPosition is true', async () => {
@@ -4516,11 +4783,90 @@ describe('Popover', () => {
       const popover = document.querySelector('.dnb-popover') as HTMLElement
       expect(popover).toBeInTheDocument()
 
-      const top = parseFloat(popover.style.top || '0')
-      expect(top).toBeLessThan(80)
+      expect(popover.style.top).toBe('130px')
+      expect(popover.style.translate).toBe('0 -100%')
     })
 
     cleanup()
+  })
+
+  it('opts into a viewport-constrained minimum height and preserves custom styles', () => {
+    const renderPopover = (minHeight?: number | string) => (
+      <Popover
+        open
+        noAnimation
+        targetElement={document.body}
+        minHeight={minHeight}
+        style={{ color: 'red' }}
+      >
+        {contentText}
+      </Popover>
+    )
+    const { rerender } = render(renderPopover())
+    const popover = () =>
+      document.querySelector<HTMLElement>('.dnb-popover')
+    expect(popover().style.minHeight).toBe('')
+
+    for (const [value, expected] of [
+      [16, '16rem'],
+      ['12', '12rem'],
+      [0, '0rem'],
+    ] as const) {
+      rerender(renderPopover(value))
+      expect(popover().style.minHeight).toBe(
+        `min(${expected}, var(--popover-available-height, 100vh))`
+      )
+      expect(popover().style.color).toBe('red')
+      expect(popover()).not.toHaveAttribute('minHeight')
+    }
+
+    rerender(renderPopover())
+    expect(popover().style.minHeight).toBe('')
+  })
+
+  it('exposes available height for the resolved placement and updates on viewport changes', async () => {
+    const viewport = new EventTarget()
+    Object.assign(viewport, { offsetTop: 0, height: 800 })
+    vi.stubGlobal('visualViewport', viewport)
+    const targetElement = document.createElement('div')
+    document.body.appendChild(targetElement)
+    targetElement.getBoundingClientRect = () =>
+      createRect({
+        top: 100,
+        left: 100,
+        width: 100,
+        height: 40,
+      })
+    render(
+      <Popover
+        open
+        noAnimation
+        targetElement={targetElement}
+        triggerOffset={8}
+        autoAlignMode="never"
+      >
+        {contentText}
+      </Popover>
+    )
+    const popover = () =>
+      document.querySelector<HTMLElement>('.dnb-popover')
+    await waitFor(() =>
+      expect(
+        popover().style.getPropertyValue('--popover-available-height')
+      ).toBe('636px')
+    )
+
+    Object.assign(viewport, { offsetTop: 80, height: 400 })
+    act(() => {
+      viewport.dispatchEvent(new Event('resize'))
+    })
+    await waitFor(() =>
+      expect(
+        popover().style.getPropertyValue('--popover-available-height')
+      ).toBe('316px')
+    )
+    vi.unstubAllGlobals()
+    targetElement.remove()
   })
 
   describe('Popover accessibility', () => {

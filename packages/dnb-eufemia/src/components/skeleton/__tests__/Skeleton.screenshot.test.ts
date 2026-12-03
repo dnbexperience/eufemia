@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/skeleton/demos/',
+      url: '/web/components/skeleton/',
     })
 
     it('have to match skeleton article figure', async () => {

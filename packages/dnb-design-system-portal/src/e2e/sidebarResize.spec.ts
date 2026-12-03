@@ -3,7 +3,7 @@ import waitForApp from './shared/waitForApp'
 
 test.describe('Sidebar resize', () => {
   async function gotoAndWait(page: Page) {
-    await page.goto('/web/components/button/demos/')
+    await page.goto('/web/components/button/')
     await waitForApp(page)
   }
 
@@ -149,7 +149,7 @@ test.describe('Sidebar resize', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto('/web/patterns-and-extensions/sidebar-menu/demos/')
+    await page.goto('/web/patterns-and-extensions/sidebar-menu/')
     await waitForApp(page)
 
     const menu = page.locator(
@@ -189,7 +189,7 @@ test.describe('Sidebar resize', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 844 })
-    await page.goto('/web/components/button/demos/')
+    await page.goto('/web/components/button/')
     await waitForApp(page)
 
     const trigger = page.getByRole('button', {
@@ -262,10 +262,10 @@ test.describe('Sidebar resize', () => {
       })
     ).toEqual({
       backgroundColor: 'rgb(255, 255, 255)',
-      bottom: '-6px',
+      bottom: '-4px',
       borderRadius: '32px',
       opacity: '1',
-      top: '-2px',
+      top: '-4px',
     })
 
     await trigger.click()

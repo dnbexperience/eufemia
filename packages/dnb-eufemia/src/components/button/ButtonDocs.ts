@@ -82,7 +82,7 @@ export const ButtonProperties: PropertiesTableProps = {
     status: 'optional',
   },
   bounding: {
-    doc: 'Set to `true` to extend the click and touch area without changing the visible size or layout spacing. See [click and touch area](/web/components/button/info/#click-and-touch-area) for spacing and customization.',
+    doc: 'Set to `true` to extend the click and touch area without changing the visible size or layout spacing. See [click and touch area](/web/components/button/accessibility/#click-and-touch-area) for spacing and customization.',
     type: 'boolean',
     status: 'optional',
   },

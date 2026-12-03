@@ -18,6 +18,7 @@ import {
   findMissingEntryPoints,
   findPackageContentViolations,
   findSizeViolations,
+  getNpmCli,
   getPackedFiles,
   MIN_FILE_COUNT,
 } from '../validatePackageContents.mjs'
@@ -308,13 +309,36 @@ describe('getPackedFiles', () => {
   it('would run that script without the ignore-scripts flag', () => {
     writePackageWithPrepack()
 
-    execFileSync('npm', ['pack', '--dry-run', '--json'], {
-      cwd: dir,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
-    })
+    execFileSync(
+      process.execPath,
+      [getNpmCli(), 'pack', '--dry-run', '--json'],
+      {
+        cwd: dir,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      }
+    )
 
     expect(existsSync(path.join(dir, MARKER))).toBe(true)
+  })
+
+  // semantic-release publishes with the npm from yarn.lock, so the file list
+  // has to come from that npm rather than the one the runner puts on PATH.
+  it('packs with the npm from yarn.lock, not the npm on PATH', () => {
+    writePackageWithPrepack()
+
+    const bin = path.join(dir, 'bin')
+    mkdirSync(bin)
+    writeFileSync(path.join(bin, 'npm'), '#!/bin/sh\nexit 1\n', {
+      mode: 0o755,
+    })
+    vi.stubEnv('PATH', `${bin}${path.delimiter}${process.env.PATH}`)
+
+    try {
+      expect(getPackedFiles(dir).files).toContain('index.js')
+    } finally {
+      vi.unstubAllEnvs()
+    }
   })
 })
 

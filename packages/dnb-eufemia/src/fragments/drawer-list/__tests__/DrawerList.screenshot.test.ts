@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/fragments/drawer-list/demos/',
+      url: '/web/components/fragments/drawer-list/',
     })
 
     it('have to match the default drawer-list', async () => {
@@ -26,6 +26,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
       await makeScreenshot({
         style: {
           width: '14rem',
+          'padding-top': '3rem',
         },
         selector: '[data-visual-test="drawer-list-disabled"]',
       })
