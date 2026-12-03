@@ -1,4 +1,5 @@
 import { Profiler, StrictMode, useContext, useRef, useState } from 'react'
+import { renderToString } from 'react-dom/server'
 import { fireEvent, render, screen } from '@testing-library/react'
 import Table from '../Table'
 import { TableContext } from '../TableContext'
@@ -818,6 +819,54 @@ describe('TableTr', () => {
       expect(rows[0].classList.contains('dnb-table__tr--last')).toBe(false)
       expect(rows[1].classList.contains('dnb-table__tr--last')).toBe(false)
       expect(rows[2].classList.contains('dnb-table__tr--last')).toBe(true)
+    })
+
+    // Before the rows are counted, as in the server markup, each row would count as the last one
+    it('should only set --last on the last Tr in the server markup', () => {
+      document.body.innerHTML = renderToString(
+        <Table>
+          <tbody>
+            <TableTr>
+              <td>row 1</td>
+            </TableTr>
+            <TableTr>
+              <td>row 2</td>
+            </TableTr>
+            <TableTr>
+              <td>row 3</td>
+            </TableTr>
+          </tbody>
+        </Table>
+      )
+
+      const rows = document.querySelectorAll('tbody tr')
+      expect(rows[0].classList.contains('dnb-table__tr--last')).toBe(false)
+      expect(rows[1].classList.contains('dnb-table__tr--last')).toBe(false)
+      expect(rows[2].classList.contains('dnb-table__tr--last')).toBe(true)
+    })
+
+    it('should not set --last on other rows in the server markup when a component renders the rows', () => {
+      const Row = ({ children }) => <TableTr>{children}</TableTr>
+
+      document.body.innerHTML = renderToString(
+        <Table>
+          <tbody>
+            <Row>
+              <td>row 1</td>
+            </Row>
+            <Row>
+              <td>row 2</td>
+            </Row>
+            <Row>
+              <td>row 3</td>
+            </Row>
+          </tbody>
+        </Table>
+      )
+
+      const rows = document.querySelectorAll('tbody tr')
+      expect(rows[0].classList.contains('dnb-table__tr--last')).toBe(false)
+      expect(rows[1].classList.contains('dnb-table__tr--last')).toBe(false)
     })
   })
 
