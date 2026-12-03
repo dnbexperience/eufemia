@@ -1393,7 +1393,9 @@ export const StickyColumn = () => {
           <caption className="dnb-sr-only">Funds (sample data)</caption>
           <thead>
             <Tr>
-              <Th scope="col">Fund</Th>
+              <Th scope="col" style={{ width: '1%' }}>
+                Fund
+              </Th>
               <Th scope="col" align="right">
                 Units
               </Th>
