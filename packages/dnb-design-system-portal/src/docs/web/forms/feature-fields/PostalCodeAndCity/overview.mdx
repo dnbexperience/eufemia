@@ -1,0 +1,127 @@
+---
+showTabs: true
+redirect_from:
+  - /uilib/extensions/forms/feature-fields/PostalCodeAndCity/info
+  - /web/extensions/forms/feature-fields/PostalCodeAndCity/info
+  - /web/forms/feature-fields/PostalCodeAndCity/demos
+  - /uilib/forms/feature-fields/PostalCodeAndCity/demos
+  - /uilib/extensions/forms/feature-fields/PostalCodeAndCity/demos
+  - /web/extensions/forms/feature-fields/PostalCodeAndCity/demos
+---
+
+import * as Examples from './Examples'
+
+## Overview
+
+`Field.PostalCodeAndCity` is a wrapper component for two separate [string inputs](/web/forms/base-fields/String) with user experience tailored for postal code and city values.
+
+These fields are meant for Norwegian postal codes and cities. The postal code input takes a 4-digit string as values, since it's meant for Norwegian postal codes. A Norwegian postal code can have a leading zero, which is why the value is a string and not a number.
+More info about postal codes can be found at [Posten](https://www.bring.no/tjenester/adressetjenester/postnummer).
+
+It supports the HTML [autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete) attribute, and by default set it to `postal-code` for the postal code field, and to `address-level2` for the city field.
+
+There is a corresponding [Value.PostalCodeAndCity](/web/forms/Value/PostalCodeAndCity) component.
+
+### Import
+
+```tsx
+import { Field } from '@dnb/eufemia/extensions/forms'
+render(<Field.PostalCodeAndCity />)
+```
+
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Field/PostalCodeAndCity)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/feature-fields/PostalCodeAndCity)
+
+### Validation and autofill
+
+Read more about how to use the [Bring API](/web/forms/Connectors/Bring/) to validate and autofill a postal code and city name.
+
+For countries that use a four-digit postal code (`NO`, `DK` and `CH`), the placeholder code `0000` is rejected as invalid. This built-in check runs on blur and is applied automatically through the postal code field's `onBlurValidator`.
+
+To disable it, set `postalCode.onBlurValidator` to `false`.
+
+If you provide your own `postalCode.onBlurValidator`, it replaces the built-in check. You can still keep it by composing the exported `postalCodeValidator`, which is made available through the second argument of your validator. Import `PostalCodeAndCityValidator` to type your `onBlurValidator` and get the typed `validators` object:
+
+```tsx
+import { Field } from '@dnb/eufemia/extensions/forms'
+import type { PostalCodeAndCityValidator } from '@dnb/eufemia/extensions/forms/Field/PostalCodeAndCity'
+
+const myValidator: PostalCodeAndCityValidator = (
+  value,
+  { validators }
+) => {
+  const { postalCodeValidator } = validators ?? {}
+  const customRule = (value: string) => {
+    if (value === '1111') {
+      return new Error('This postal code is not allowed.')
+    }
+  }
+
+  // Keep the built-in validator and add a custom rule.
+  return [postalCodeValidator, customRule]
+}
+
+render(
+  <Field.PostalCodeAndCity postalCode={{ onBlurValidator: myValidator }} />
+)
+```
+
+## Demos
+
+### Empty
+
+<Examples.Empty />
+
+### Placeholder
+
+<Examples.Placeholder />
+
+### Label
+
+<Examples.Label />
+
+### Label and value
+
+<Examples.LabelAndValue />
+
+### Iterate over array
+
+By using the `itemPath` property, you can iterate over an array and use the `postalCode` and `city` properties to render the fields.
+
+<Examples.IterateArray />
+
+### Disabled
+
+<Examples.Disabled />
+
+### With help
+
+<Examples.WithHelp />
+
+### Error
+
+<Examples.WithError />
+
+### Validation - Required
+
+<Examples.ValidationRequired />
+
+### Path Based Country
+
+The `countryCode` property supports a field path as value. This allows you to set the `countryCode` based on the value of another field.
+
+<Examples.SettingCountryBasedOnPath />
+
+### Non-Norwegian Postal Codes
+
+If you want to allow for a postal code that is not Norwegian, just set the `countryCode` property to the desired country, and add your own custom validation.
+
+NB: As of today, `NO`, `DK` and `CH` get a four-digit postal code mask and validation, and only `NO` limits the city to Norwegian letters, spaces and hyphens. Any other `countryCode` removes these rules, but does not set rules for the given country. This functionality will hopefully be implemented in the future.
+
+<Examples.NonNorwegianPostalCode />
+
+<VisibleWhenVisualTest>
+  <Examples.LongLabel />
+</VisibleWhenVisualTest>

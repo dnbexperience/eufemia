@@ -1,6 +1,4 @@
 export const defaultTabsValue = [
-  { title: 'Info', key: '/info' },
-  { title: 'Demos', key: '/demos' },
+  { title: 'Overview', key: '/overview' },
   { title: 'Properties', key: '/properties' },
-  { title: 'Events', key: '/events' },
 ]

@@ -29,6 +29,7 @@ import ItemTitle from './ItemTitle'
 import { createSkeletonClass } from '../skeleton/SkeletonHelper'
 import { warn } from '../../shared/component-helper'
 import Context from '../../shared/Context'
+import useSkeletonContext from './useSkeletonContext'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 export type ItemAccordionIconPosition = 'left' | 'right'
@@ -186,8 +187,8 @@ export type AccordionHeaderProps = {
 function AccordionHeader(props: AccordionHeaderProps) {
   const { className, children, onClick, onKeyDown, ...rest } = props
   const accordionContext = useContext(ItemAccordionContext)
-  const context = useContext(Context)
   const inheritedSkeleton = useContext(ListContext)?.skeleton
+  const skeletonContext = useSkeletonContext(inheritedSkeleton)
 
   const isSkeleton = accordionContext?.skeleton
   const isInactive =
@@ -254,15 +255,7 @@ function AccordionHeader(props: AccordionHeaderProps) {
     </FlexItem>
   )
 
-  if (inheritedSkeleton) {
-    return (
-      <Context value={{ ...context, skeleton: inheritedSkeleton }}>
-        {content}
-      </Context>
-    )
-  }
-
-  return content
+  return <Context value={skeletonContext}>{content}</Context>
 }
 ItemAccordion.Header = AccordionHeader
 withComponentMarkers(AccordionHeader, {
@@ -271,9 +264,9 @@ withComponentMarkers(AccordionHeader, {
 
 function AccordionContent(props: ItemContentProps) {
   const { className, children, ...rest } = props
-  const context = useContext(Context)
   const accordionContext = useContext(ItemAccordionContext)
   const inheritedSkeleton = useContext(ListContext)?.skeleton
+  const skeletonContext = useSkeletonContext(inheritedSkeleton)
 
   if (!accordionContext) {
     warn(
@@ -325,15 +318,7 @@ function AccordionContent(props: ItemContentProps) {
     </FlexItem>
   )
 
-  if (inheritedSkeleton) {
-    return (
-      <Context value={{ ...context, skeleton: inheritedSkeleton }}>
-        {content}
-      </Context>
-    )
-  }
-
-  return content
+  return <Context value={skeletonContext}>{content}</Context>
 }
 ItemAccordion.Content = AccordionContent
 withComponentMarkers(AccordionContent, {

@@ -1,0 +1,28 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+The Slider uses a semantic `<input type="range">` element for the thumb control, ensuring keyboard accessibility.
+
+### Do and don't
+
+**Do**
+
+- Give the thumbs an accessible name with `label`, `aria-label`, `aria-labelledby`, or `thumbTitle`.
+- Define `min` and `max`, since screen readers announce them with the current value.
+- Set `numberFormat` when the value needs formatting, so `aria-valuetext` announces the formatted value.
+
+**Don't**
+
+- Rely on the `tooltip` to give screen reader users the value, since it is hidden from them.
+- Assume users know they can also adjust the value in the value input field, when one exists.
+
+### Keyboard support
+
+Arrow keys adjust the value, and Home/End keys jump to min/max values.
+
+### Screen readers
+
+The current value, minimum, and maximum are announced to screen readers via `aria-valuemin`, `aria-valuemax`, and `aria-valuenow`. The `tooltip` shows the same value visually, so it is hidden from screen readers.

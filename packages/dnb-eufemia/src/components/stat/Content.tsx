@@ -1,4 +1,4 @@
-import { useContext } from 'react'
+import { useContext, useMemo } from 'react'
 import type { ElementType, HTMLProps } from 'react'
 import { clsx } from 'clsx'
 import { useSpacing } from '../space/SpacingUtils'
@@ -7,7 +7,8 @@ import { validateDOMAttributes, warn } from '../../shared/component-helper'
 import type { SkeletonShow } from '../skeleton/Skeleton'
 import StatRootContext from './StatRootContext'
 import useStatSkeleton from './useStatSkeleton'
-import Provider from '../../shared/Provider'
+import Context from '../../shared/Context'
+import SharedStateScope from '../../shared/helpers/SharedStateScope'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 type ContentOwnProps = {
@@ -38,8 +39,14 @@ function Content(props: ContentProps) {
 
   const Element = elementProp ?? (inRoot ? 'dd' : 'span')
 
-  const { hasSkeleton, skeletonClass, applySkeletonAttributes } =
+  const { hasSkeleton, context, skeletonClass, applySkeletonAttributes } =
     useStatSkeleton(skeleton)
+
+  // Pass the skeleton state on to the content inside
+  const skeletonContext = useMemo(
+    () => ({ ...context, skeleton: hasSkeleton }),
+    [context, hasSkeleton]
+  )
 
   if (!inRoot) {
     warn('Stat.Content should be used inside Stat.Root')
@@ -64,9 +71,11 @@ function Content(props: ContentProps) {
 
   return (
     <StatRootContext value={{ inRoot, skeleton: hasSkeleton }}>
-      <Provider skeleton={hasSkeleton}>
-        <Element {...attributes}>{children}</Element>
-      </Provider>
+      <Context value={skeletonContext}>
+        <SharedStateScope>
+          <Element {...attributes}>{children}</Element>
+        </SharedStateScope>
+      </Context>
     </StatRootContext>
   )
 }

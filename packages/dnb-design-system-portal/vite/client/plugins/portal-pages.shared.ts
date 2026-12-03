@@ -45,6 +45,10 @@ export type KnownFrontmatter = {
   }
   /** Old URL fragments that now belong to other pages. */
   legacyFragments?: Record<string, string>
+  /** Old fragments of the removed Events tab, used by its redirects only. */
+  legacyEventsFragments?: Record<string, string>
+  /** Old fragments of the removed Demos tab, used by its redirects only. */
+  legacyDemosFragments?: Record<string, string>
   /** Former URL prefixes for all descendant pages, including TSX routes. */
   legacyPrefixes?: string[]
   /**
@@ -116,8 +120,8 @@ export type KnownFrontmatter = {
   /**
    * Render the page heading inside a tab bar.
    *
-   * Special case: If the page is named `info.mdx`, has no `title`, and is the
-   * first tab, it redirects to its parent.
+   * Special case: If the page is named `overview.mdx`, has no `title`, and is
+   * the first tab, it redirects to its parent.
    */
   showTabs?: boolean
   hideTabs?: Array<{ title: string }>
@@ -136,7 +140,7 @@ export type KnownFrontmatter = {
   status?: string
   icon?: string
   accordion?: boolean
-  search?: string
+  search?: string | false
   redirect_from?: string[]
   /** Hides the table of contents for the page. */
   hideToc?: boolean
@@ -174,16 +178,17 @@ export type PageFileInfo = {
 /**
  * Is this the first tab of a tabbed page?
  *
- * Such a page (e.g. `components/table/info.mdx`) has no route of its own. The
- * parent page already imports and renders it, so the router redirects there
- * instead. Every other tab (`demos`, `properties`, ...) is a real route.
+ * Such a page (e.g. `components/table/overview.mdx`) has no route of its
+ * own. The parent page already imports and renders it, so the router
+ * redirects there instead. Every other tab (`properties`, ...) is a real
+ * route.
  */
 export function isFirstTabPage(file: PageFileInfo): boolean {
   return Boolean(
     file.type === 'mdx' &&
     file.frontmatter.showTabs &&
     !file.frontmatter.title &&
-    file.slug.endsWith('/info')
+    file.slug.endsWith('/overview')
   )
 }
 
@@ -221,10 +226,18 @@ export function getPageRedirects(files: PageFileInfo[]) {
       }
     }
     const targetSlug = isFirstTabPage(file)
-      ? file.slug.replace(/\/info$/, '')
+      ? file.slug.replace(/\/overview$/, '')
       : file.slug
     if (isFirstTabPage(file)) {
       aliases.push('/' + file.slug)
+
+      // The first tab used to be written in info.mdx, so its old /info
+      // URLs keep redirecting to the parent page.
+      for (const alias of [...aliases]) {
+        if (/\/overview\/?$/.test(alias)) {
+          aliases.push(alias.replace(/\/overview(\/?)$/, '/info$1'))
+        }
+      }
     }
     for (const alias of aliases) {
       const from = '/' + alias.replace(/^\/+|\/+$/g, '')
@@ -239,11 +252,41 @@ export function getPageRedirects(files: PageFileInfo[]) {
       redirects.set(from, {
         from,
         to,
-        fragments: file.frontmatter.legacyFragments ?? {},
+        fragments: getRedirectFragments(file, from, to),
       })
     }
   }
   return Array.from(redirects.values())
+}
+
+function getRedirectFragments(
+  file: PageFileInfo,
+  from: string,
+  to: string
+) {
+  const fragments = file.frontmatter.legacyFragments ?? {}
+
+  // Events used to be a tab of their own. A link to the old tab
+  // without a fragment opens the Events section of the Properties tab.
+  if (file.slug.endsWith('/properties') && from.endsWith('/events')) {
+    return {
+      '': to + '#events',
+      ...fragments,
+      ...file.frontmatter.legacyEventsFragments,
+    }
+  }
+
+  // Demos used to be a tab of their own. They are now the Demos section
+  // of the first tab, which the parent page renders.
+  if (isFirstTabPage(file) && from.endsWith('/demos')) {
+    return {
+      '': to + '#demos',
+      ...fragments,
+      ...file.frontmatter.legacyDemosFragments,
+    }
+  }
+
+  return fragments
 }
 
 /**

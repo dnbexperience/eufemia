@@ -78,10 +78,13 @@ export function prepareFormatOptions({
   options: string | InternalNumberFormatOptions | null
   signDisplay: NumberFormatOptionParams['signDisplay'] | null
 }): InternalNumberFormatOptions {
+  // Copy the given object, because the formatters write to it.
   const opts: InternalNumberFormatOptions =
-    (typeof options === 'string' && options[0] === '{'
+    typeof options === 'string' && options[0] === '{'
       ? JSON.parse(options)
-      : options) || {}
+      : typeof options === 'object' && options !== null
+        ? { ...options }
+        : options || {}
 
   if (signDisplay) {
     opts.signDisplay = signDisplay

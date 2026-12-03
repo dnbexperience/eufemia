@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/accordion/demos/',
+      url: '/web/components/accordion/',
     })
 
     it('have to match in closed state', async () => {

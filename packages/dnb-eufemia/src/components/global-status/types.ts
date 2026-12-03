@@ -118,7 +118,7 @@ export type GlobalStatusProps = {
    */
   statusAnchorText?: ReactNode
   /**
-   * If set to `true`, an overlaying skeleton with animation will be shown.
+   * If set to `true`, an overlaying skeleton with animation will be shown. Your own content inside the GlobalStatus is shown as a skeleton too.
    */
   skeleton?: SkeletonShow
   className?: string

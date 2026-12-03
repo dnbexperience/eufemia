@@ -7,6 +7,18 @@ import { Provider } from '../../../shared'
 import { axeComponent } from '../../../core/test-utils/testSetup'
 
 describe('Chip.Group', () => {
+  it('passes the row gap to the layout for the chips', () => {
+    render(
+      <Chip.Group rowGap="x-small">
+        <Chip value="savings">Savings</Chip>
+        <Chip value="funds">Funds</Chip>
+      </Chip.Group>
+    )
+
+    const layout = document.querySelector('.dnb-chip').parentElement
+    expect(layout).toHaveClass('dnb-flex-container--row-gap-x-small')
+  })
+
   it('inherits sizes while allowing per-chip and nested-group overrides', () => {
     render(
       <Chip.Group label="Account" size="large">

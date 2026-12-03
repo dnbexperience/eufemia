@@ -224,6 +224,19 @@
         var(--token-color-icon-action-disabled)
           var(--dnb-stat-rating-step-fill, 0%)
       );
+
+      // Else forced colors mode removes the step colors and the steps
+      // disappear. Filled steps are solid and empty steps are outlined.
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        background: linear-gradient(
+          to right,
+          CanvasText var(--dnb-stat-rating-step-fill, 0%),
+          Canvas var(--dnb-stat-rating-step-fill, 0%)
+        );
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+      }
     }
   }
 }

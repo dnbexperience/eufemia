@@ -187,14 +187,13 @@
       outline: none;
 
       @include utilities.whatInput('keyboard') {
+        // Keep the outline under the mouse, so keyboard focus stays visible.
         &:focus:not([disabled], [aria-disabled='true']) {
-          &:not(:hover) {
-            @include utilities.focusOutline(
-              $offset: calc(-1 * var(--focus-outline-width))
-            );
+          @include utilities.focusOutline(
+            $offset: calc(-1 * var(--focus-outline-width))
+          );
 
-            box-shadow: none;
-          }
+          box-shadow: none;
 
           @media (forced-colors: active) {
             @include utilities.focusOutline(
@@ -212,13 +211,18 @@
 
       // Safari can keep the touched link :active beneath the drag shield.
       &:not(:where(.dnb-drawer__reveal-dragging *)) {
-        &:hover:not(:where(html[data-whatintent='touch'] *)):not(
-            [disabled],
-            [aria-disabled='true']
-          ) {
-          background-color: var(
-            --sidebar-menu-action-background-color--hover
-          );
+        // Touch browsers keep :hover on the last tapped element.
+        @media (any-hover: hover) {
+          &:hover:not(
+              :where(
+                html[data-whatintent='touch'] *,
+                html[data-whatintent='keyboard'] *
+              )
+            ):not([disabled], [aria-disabled='true']) {
+            background-color: var(
+              --sidebar-menu-action-background-color--hover
+            );
+          }
         }
 
         &:active:not([disabled], [aria-disabled='true']) {
@@ -582,9 +586,11 @@
 
     background-color: var(--token-color-background-neutral-bold);
 
-    // Show the selected background of the DrawerList in forced colors mode
+    // In forced colors mode, the DrawerList marks the selected option with
+    // a bar at its start edge. Reduce the padding by the bar width, so the
+    // text does not move.
     @media (forced-colors: active) {
-      background-color: Highlight;
+      padding-inline-start: 0.25rem;
     }
   }
 
@@ -621,11 +627,11 @@ html[data-whatinput='keyboard']
   box-shadow: none;
 
   &,
-  &:not(:hover):not(:active) {
+  &:not(:active) {
     outline: none;
   }
 
-  &:not(:hover) .dnb-drawer-list__option__inner {
+  .dnb-drawer-list__option__inner {
     @include utilities.focusOutline();
 
     box-shadow: none;
@@ -635,10 +641,20 @@ html[data-whatinput='keyboard']
     .dnb-drawer-list__option__inner {
       @include utilities.focusOutline($color: CanvasText);
     }
+  }
+}
 
-    &.dnb-drawer-list__option--selected .dnb-drawer-list__option__inner {
-      outline-color: HighlightText;
-    }
+// The section option under the mouse shows its hover style instead of the
+// focus outline, also when arrow keys move focus to it.
+html[data-whatinput='keyboard']
+  .dnb-sidebar-menu__sections-portal
+  .dnb-drawer-list__option.dnb-drawer-list__option--focus:hover:not(
+    :active
+  ) {
+  outline: none;
+
+  .dnb-drawer-list__option__inner::before {
+    background-color: var(--token-color-stroke-neutral-subtle);
   }
 }
 
@@ -680,14 +696,22 @@ html[data-whatinput='keyboard']
       opacity 100ms linear;
   }
 
-  &:hover {
-    color: var(--token-color-stroke-action);
-    transition-delay: 200ms;
-
-    &::before {
-      width: 0.125rem;
-      opacity: 1;
+  // Touch browsers keep :hover on the last touched element.
+  @media (any-hover: hover) {
+    &:hover:not(
+        :where(
+          html[data-whatintent='touch'] *,
+          html[data-whatintent='keyboard'] *
+        )
+      ) {
+      color: var(--token-color-stroke-action);
       transition-delay: 200ms;
+
+      &::before {
+        width: 0.125rem;
+        opacity: 1;
+        transition-delay: 200ms;
+      }
     }
   }
 
@@ -724,7 +748,6 @@ html.dnb-sidebar-menu-resize-handle--resizing
 
 .dnb-sidebar-menu-responsive-trigger.dnb-button {
   display: none;
-  transform: translateY(2px);
 
   @include utilities.whatInput('touch') {
     outline: none;
