@@ -1004,6 +1004,11 @@ caption:first-child + tbody) :is(tr, .dnb-table__tr):first-of-type > .dnb-table_
   scroll-padding-right: calc(var(--table-sticky-column-width) + 0.5rem);
 }
 
+.dnb-scroll-view[data-table-sticky-column],
+[data-table-sticky-column] {
+  scroll-behavior: auto;
+}
+
 [data-table-sticky-column=first]:has(.dnb-table--sticky-column-first:not([data-sticky-column-disabled]) > * > tr > :first-child:not([colspan]:not([colspan="1"])):focus-within) {
   scroll-padding-left: 0;
 }

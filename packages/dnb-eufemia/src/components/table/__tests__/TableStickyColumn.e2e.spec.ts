@@ -1,6 +1,28 @@
 import { test, expect } from '@playwright/test'
 import type { Locator } from '@playwright/test'
 
+// Resolves once the scroll position has not changed for a while, so also after a correction that follows the scrolling
+const waitForScrollEnd = (scrollView: Locator) =>
+  scrollView.evaluate(
+    (element) =>
+      new Promise<void>((resolve) => {
+        let scrollLeft: number
+        let stillFrames = 0
+        const check = () => {
+          stillFrames =
+            element.scrollLeft === scrollLeft ? stillFrames + 1 : 0
+          scrollLeft = element.scrollLeft
+
+          if (stillFrames > 20) {
+            resolve()
+          } else {
+            window.requestAnimationFrame(check)
+          }
+        }
+        check()
+      })
+  )
+
 test.describe('Table sticky column', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 600, height: 720 })
@@ -199,6 +221,100 @@ test.describe('Table sticky column', () => {
       await expect
         .poll(() => hiddenWidth('Account details 7', 'last'))
         .toBeLessThanOrEqual(0)
+    })
+  })
+
+  // Browsers center elements that are wider than the room next to the sticky column when they scroll them into view
+  test('keeps wide focused elements clear of the sticky column', async ({
+    page,
+    browserName,
+  }) => {
+    const scrollView = page.locator('.dnb-table__scroll-view')
+    const row = page.locator('.dnb-table tbody tr').nth(2)
+    const wideButton = row.getByRole('button', { name: 'Wide' })
+    const addButtons = (side: 'first' | 'last') =>
+      row.evaluate((tr: HTMLTableRowElement, side) => {
+        const scrollView = tr.closest('.dnb-table__scroll-view')
+        const sticky =
+          side === 'first' ? tr.cells[0] : tr.cells[tr.cells.length - 1]
+        const addButton = (index: number, text: string) => {
+          const button = document.createElement('button')
+          button.type = 'button'
+          button.textContent = text
+          tr.cells[index].replaceChildren(button)
+          return button
+        }
+
+        Array.from(tr.querySelectorAll('button')).forEach((button) => {
+          button.remove()
+        })
+        addButton(side === 'first' ? 1 : 9, 'Narrow')
+        addButton(side === 'first' ? 8 : 2, 'Wide').style.width = `${
+          scrollView.clientWidth - sticky.offsetWidth + 64
+        }px`
+
+        // Fully hides the wide button on the other side
+        scrollView.scrollTo({
+          left: side === 'first' ? 0 : scrollView.scrollWidth,
+          behavior: 'instant',
+        })
+      }, side)
+    const position = (side: 'first' | 'last') =>
+      row.evaluate((tr: HTMLTableRowElement, side) => {
+        const view = tr
+          .closest('.dnb-table__scroll-view')
+          .getBoundingClientRect()
+        const sticky = (
+          side === 'first' ? tr.cells[0] : tr.cells[tr.cells.length - 1]
+        ).getBoundingClientRect()
+        const rect = Array.from(tr.querySelectorAll('button'))
+          .find((button) => button.textContent === 'Wide')
+          .getBoundingClientRect()
+
+        return {
+          isInView: rect.left < view.right && rect.right > view.left,
+          hiddenWidth:
+            side === 'first'
+              ? sticky.right - rect.left
+              : rect.right - sticky.left,
+        }
+      }, side)
+    const expectClearOfStickyColumn = async (side: 'first' | 'last') => {
+      await expect(wideButton).toBeFocused()
+
+      // The browser scrolls the button into view first
+      await expect
+        .poll(async () => (await position(side)).isInView)
+        .toBe(true)
+      await waitForScrollEnd(scrollView)
+
+      expect((await position(side)).hiddenWidth).toBeLessThanOrEqual(0)
+    }
+
+    await test.step('with the first column, when tabbing forwards', async () => {
+      await addButtons('first')
+      await row.getByRole('button', { name: 'Narrow' }).focus()
+      await page.keyboard.press(
+        browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+      )
+
+      await expectClearOfStickyColumn('first')
+    })
+
+    await test.step('with the last column, when tabbing backwards', async () => {
+      await page
+        .getByRole('button', { name: 'Sticky column: first' })
+        .click()
+      await expect(page.locator('table')).toHaveClass(
+        /dnb-table--sticky-column-last/
+      )
+      await addButtons('last')
+      await row.getByRole('button', { name: 'Narrow' }).focus()
+      await page.keyboard.press(
+        browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab'
+      )
+
+      await expectClearOfStickyColumn('last')
     })
   })
 

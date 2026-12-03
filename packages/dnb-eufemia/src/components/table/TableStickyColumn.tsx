@@ -70,7 +70,8 @@ export const useStickyColumn = (
           : rect.left < sticky.left
 
         if (offset && isPartlyVisible) {
-          scrollElem.scrollBy({ left: offset })
+          // iOS Safari moves twice as far with an instant scrollBy
+          scrollElem.scrollTo({ left: scrollElem.scrollLeft + offset })
         }
       })
     }
