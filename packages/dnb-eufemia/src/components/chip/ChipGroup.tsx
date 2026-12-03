@@ -159,6 +159,7 @@ function ChipGroup(localProps: ChipGroupProps) {
                   id={`${id}-label`}
                   srOnly={labelSrOnly}
                   vertical={false}
+                  skeleton={skeleton}
                 >
                   {label}
                 </FormLabel>
