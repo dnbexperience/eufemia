@@ -111,6 +111,13 @@ to enable it. HTML templates can use the CSS and fonts directly, without
 React or Eufemia's JavaScript components. Native headings, paragraphs,
 lists and tables are supported.
 
+The CSS examples below use package paths and require a build tool that
+resolves CSS imports. For plain HTML, load the installed stylesheets with
+`<link rel="stylesheet">` elements in the order shown, using your hosted
+asset URLs. If you load a brand stylesheet, keep the package's folder layout
+by serving `style/` and `assets/fonts/` together so its relative font URLs work.
+You can also import the CSS from JavaScript.
+
 For an app, start with the [printable apps guide](/web/styling-and-themes/css/printable-apps/).
 Use the [document implementation](#document-implementation) for the smaller
 typography shown above. App navigation, content selection and page layout
@@ -266,12 +273,6 @@ the document stylesheet. This example uses DNB:
 @import url('@dnb/eufemia/style/themes/ui/ui-theme-basis.min.css');
 @import url('@dnb/eufemia/style/dnb-ui-document.min.css');
 ```
-
-These package paths require a build tool that resolves CSS imports. Without
-one, serve the CSS files from the installed package and load them with
-HTML `<link rel="stylesheet">` elements in the same order, using your own
-asset URLs. Ensure font URLs are reachable by the document renderer.
-JavaScript projects can import the same CSS files from JavaScript.
 
 The brand stylesheet supplies fonts and theme variables, along with shared
 element styles. Loading font files alone does not replace it. Core supplies
