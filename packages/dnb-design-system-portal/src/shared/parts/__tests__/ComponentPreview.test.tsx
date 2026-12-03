@@ -610,7 +610,13 @@ it('renders the Modal title and close button in its content', async () => {
   const canvas = within(
     document.querySelector('[aria-label="Live preview"]')
   )
-  await user.click(canvas.getByRole('button', { name: 'Open modal' }))
+  const trigger = canvas.getByRole('button', { name: 'Open modal' })
+  expect(trigger.id).toBeTruthy()
+  expect(
+    document.querySelectorAll('[id="' + trigger.id + '"]')
+  ).toHaveLength(1)
+
+  await user.click(trigger)
   const dialog = within(
     await within(document.body).findByRole('dialog', {
       name: 'Account details',

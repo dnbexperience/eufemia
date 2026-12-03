@@ -46,7 +46,7 @@ export default function Preview() {
                 ? fullscreen
                 : fullscreen === 'always'
           }
-          id="preview-modal"
+          id="preview-modal-example"
           triggerProps={{ text: 'Open modal' }}
         >
           <div
@@ -58,7 +58,7 @@ export default function Preview() {
             <Modal.Bar>
               <Modal.Header />
             </Modal.Bar>
-            <P id="dnb-modal-preview-modal-content">
+            <P id="dnb-modal-preview-modal-example-content">
               Use a modal to display focused content.
             </P>
           </div>
