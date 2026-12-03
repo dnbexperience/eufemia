@@ -303,6 +303,52 @@ describe('Pagination bar', () => {
     ).toHaveTextContent('Page 4')
   })
 
+  it('ignores an older reply for a page that was requested again', () => {
+    const requests: Array<() => void> = []
+    const { getByRole } = render(
+      <Pagination
+        pageCount={5}
+        onChange={({ pageNumber, setContent }) => {
+          const request = requests.length + 1
+          requests.push(() =>
+            setContent(
+              pageNumber,
+              <p>
+                Page {pageNumber} request {request}
+              </p>
+            )
+          )
+        }}
+      />
+    )
+    const pageButton = (page: number) =>
+      getByRole('button', {
+        name: nb.buttonTitle.replace('%s', String(page)),
+      })
+
+    fireEvent.click(pageButton(3))
+    fireEvent.click(pageButton(4))
+    fireEvent.click(pageButton(3))
+    expect(requests).toHaveLength(3)
+
+    act(requests[2])
+    act(requests[0])
+
+    expect(
+      document.querySelector('.dnb-pagination__content')
+    ).toHaveTextContent('Page 3 request 3')
+    expect(
+      document.querySelector('[aria-current="page"]')
+    ).toHaveTextContent('3')
+
+    act(requests[1])
+    fireEvent.click(pageButton(4))
+
+    expect(
+      document.querySelector('.dnb-pagination__content')
+    ).toHaveTextContent('Page 4 request 2')
+  })
+
   it('keeps the selected page content when a late page arrives in the same update', () => {
     const requests: Record<number, () => void> = {}
     const { getByRole } = render(
