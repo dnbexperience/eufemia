@@ -422,6 +422,39 @@ describe('docs_read', () => {
     expect(payload.error).toBe('ENOENT')
     expect(payload.suggestions).toEqual([])
   })
+
+  it('suggests a page that differs from a tab path only in case on a case-sensitive source', async () => {
+    const files = ['web/chat.md', 'web/chat/Info.md']
+    const source: DocsSource = {
+      label: 'case-sensitive-source',
+      async listMarkdown() {
+        return files
+      },
+      async read() {
+        return null
+      },
+      async stat(relPath) {
+        return {
+          kind: files.includes(relPath.replace(/^\/+/, ''))
+            ? 'file'
+            : 'missing',
+        }
+      },
+      async listDir(relPath) {
+        return relPath.replace(/^\/+/, '') === 'web/chat'
+          ? ['Info.md']
+          : []
+      },
+    }
+    const tools = createDocsTools({ source })
+    const result = await tools.docsRead({ path: '/web/chat/info.md' })
+    const payload = JSON.parse(getText(result)) as {
+      error?: string
+      suggestions?: string[]
+    }
+    expect(payload.error).toBe('ENOENT')
+    expect(payload.suggestions).toEqual(['/web/chat/Info.md'])
+  })
 })
 
 describe('docs content cache', () => {

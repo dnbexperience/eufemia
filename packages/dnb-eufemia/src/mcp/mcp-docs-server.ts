@@ -917,13 +917,22 @@ export function createDocsTools(
       const base = relWithLeadingSlash.replace(/\/+$/, '')
       const segments = base.replace(/\.md$/, '').split('/')
       const lastSegment = segments.pop() ?? ''
+      const candidates = [`${base}.md`]
+
       // The document of a page includes all of its tabs, so a tab path, such
       // as `/uilib/components/button/demos.md`, points to the page document.
-      const pageDoc =
-        TAB_NAMES.has(lastSegment) && segments.length > 1
-          ? `${segments.join('/')}.md`
-          : null
-      const candidates = pageDoc ? [`${base}.md`, pageDoc] : [`${base}.md`]
+      // A page whose name differs only in case, such as `Chat.Info` at
+      // `/web/patterns-and-extensions/chat/Info.md`, comes first.
+      if (TAB_NAMES.has(lastSegment) && segments.length > 1) {
+        const dir = segments.join('/')
+        const ownDoc = (await context.source.listDir(dir, Infinity)).find(
+          (name) => name.toLowerCase() === `${lastSegment}.md`
+        )
+        if (ownDoc) {
+          candidates.push(`${dir}/${ownDoc}`)
+        }
+        candidates.push(`${dir}.md`)
+      }
 
       let suggestion: string | undefined
       for (const candidate of candidates) {
