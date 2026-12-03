@@ -6,7 +6,7 @@ import {
 
 describe('Form.SubHeading', () => {
   setupPageScreenshot({
-    url: '/web/forms/Form/SubHeading/demos/',
+    url: '/web/forms/Form/SubHeading/',
   })
 
   it('have to match above card', async () => {

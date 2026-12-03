@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/avatar/demos/',
+      url: '/web/components/avatar/',
     })
 
     describe('children', () => {

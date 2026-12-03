@@ -28,7 +28,12 @@ describe('getMdPath', () => {
   })
 
   it('resolves tab pages to their entry copy', () => {
-    for (const tab of ['info', 'demos', 'properties', 'events']) {
+    for (const tab of [
+      'overview',
+      'demos',
+      'properties',
+      'accessibility',
+    ]) {
       expect(getMdPath(`/uilib/components/button/${tab}/`, mdPaths)).toBe(
         '/uilib/components/button.md'
       )

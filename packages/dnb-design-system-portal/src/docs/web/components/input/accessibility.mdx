@@ -1,0 +1,28 @@
+---
+showTabs: true
+---
+
+import { MultipleOneRow } from '../../forms/base-fields/String/Examples'
+
+## Accessibility
+
+Labels, status messages, and length limits all affect how accessible an Input is.
+
+### Do and don't
+
+**Do**
+
+- Use the [TextCounter](/web/components/fragments/text-counter/) component when the text has a length limit.
+- Consider a multiline input with a `characterCounter`.
+- Set `labelSrOnly` when the label should only be readable by screen readers.
+
+**Don't**
+
+- Use the `maxlength` attribute when you can avoid it, because it may reduce accessibility.
+- Set `status` to `true` without showing the message yourself, for example in a FormStatus or a GlobalStatus.
+
+### Character counter
+
+This example shows a multiline input with a `characterCounter`:
+
+<MultipleOneRow />

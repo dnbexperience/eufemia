@@ -123,6 +123,9 @@
       .dnb-table__sort-button.dnb-button {
         flex-direction: row-reverse;
 
+        // Keep the focus area inside the cell, which has less padding on this side
+        --button-tertiary-focus-right: -0.5rem;
+
         &--tertiary.dnb-button--icon-position-right {
           padding-right: 0.5rem;
 
@@ -156,6 +159,22 @@
       // hide underline
       &:not(:hover) .dnb-button__text {
         text-decoration-color: transparent;
+      }
+
+      // Touch browsers keep :hover on the last tapped element
+      html:where([data-whatintent='touch'], [data-whatintent='keyboard'])
+        &:not(:active)
+        .dnb-button__text {
+        text-decoration-color: transparent;
+      }
+
+      // Devices that cannot hover show no hover styles at all
+      @media (any-hover: none) {
+        html:where(:not([data-whatintent='mouse']))
+          &:not(:active)
+          .dnb-button__text {
+          text-decoration-color: transparent;
+        }
       }
 
       .dnb-icon {

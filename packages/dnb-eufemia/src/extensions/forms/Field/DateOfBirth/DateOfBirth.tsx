@@ -6,6 +6,7 @@ import {
   useReducer,
   useRef,
 } from 'react'
+import { clsx } from 'clsx'
 import StringField from '../String'
 import type { FieldCompositionProps as CompositionFieldProps } from '../Composition'
 import CompositionField from '../Composition'
@@ -25,7 +26,6 @@ import type {
 } from '../../types'
 import { formatDate } from '../../../../components/date-format/DateFormatUtils'
 import { useFieldProps } from '../../hooks'
-import { useIterateItemNo } from '../../Iterate/ItemNo/useIterateItemNo'
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
 
 export type AdditionalArgs = {
@@ -77,7 +77,7 @@ function DateOfBirth(props: FieldDateOfBirthProps) {
   } = useTranslation().DateOfBirth
   const { locale } = useContext(SharedContext)
 
-  const { dateFormat = DEFAULT_DATE_FORMAT, labelSuffix, required } = props
+  const { dateFormat = DEFAULT_DATE_FORMAT } = props
 
   const dayRef = useRef<FieldDateOfBirthProps['value']>(props?.emptyValue)
   const monthRef = useRef<FieldDateOfBirthProps['value']>(
@@ -169,6 +169,9 @@ function DateOfBirth(props: FieldDateOfBirthProps) {
   )
 
   const {
+    id,
+    className,
+    fieldBlockProps: sharedFieldBlockProps,
     emptyValue,
     label: labelProp,
     width = 'large',
@@ -187,12 +190,6 @@ function DateOfBirth(props: FieldDateOfBirthProps) {
     setHasFocus,
     value: fieldValue,
   } = useFieldProps(preparedProps)
-
-  const labelWithItemNo = useIterateItemNo({
-    label: labelProp ?? label,
-    labelSuffix,
-    required,
-  })
 
   const prepareEventValues = useCallback(
     ({
@@ -370,9 +367,13 @@ function DateOfBirth(props: FieldDateOfBirthProps) {
   }, [callOnBlurOrFocus])
 
   const compositionFieldProps: CompositionFieldProps = {
-    className: 'dnb-forms-field-date-of-birth',
+    ...sharedFieldBlockProps,
+    // The inputs point to the status messages by this id
+    id,
+    className: clsx('dnb-forms-field-date-of-birth', className),
     error,
-    label: labelWithItemNo,
+    // FieldBlock replaces {itemNo} and adds the labelSuffix
+    label: labelProp ?? label,
     labelSrOnly,
     labelSize,
     labelDescription,

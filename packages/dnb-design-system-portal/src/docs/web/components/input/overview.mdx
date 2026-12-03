@@ -1,0 +1,130 @@
+---
+showTabs: true
+redirect_from:
+  - /uilib/components/input/info
+  - /web/components/input/demos
+  - /uilib/components/input/demos
+---
+
+import * as Examples from './Examples'
+import WhenToUseForms from 'Docs/web/forms/when-to-use-forms.mdx'
+import {
+  InputScreenshotTests,
+  InputExampleDefault,
+  InputExampleSearch,
+  InputExampleMedium,
+  InputExampleWithIcon,
+  InputExampleDisabled,
+  InputExampleFormStatus,
+  InputExampleSuffix,
+  InputExampleStretched,
+  InputExampleNumbers,
+  InputExampleSubmit,
+  InputExampleClear,
+} from 'Docs/web/components/input/Examples'
+
+## Overview
+
+The Input component is an umbrella component for all inputs that share the same style as the classic `text` input field.
+
+### Import
+
+```tsx
+import { Input } from '@dnb/eufemia'
+```
+
+For search fields, use [Search](/web/components/search/). `Search.Input` builds on Input and adds search defaults, optional keyboard shortcuts, and expansion on focus.
+
+### Relevant links
+
+- [Figma](https://www.figma.com/design/cdtwQD8IJ7pTeE45U148r1/%F0%9F%92%BB-Eufemia---Web?node-id=4243-1495)
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/input)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/input)
+
+### When to use Input vs Eufemia Forms
+
+<WhenToUseForms />
+
+The Eufemia Forms equivalent of `Input` is [Field.String](/web/forms/base-fields/String/) for text values, while [Field.Number](/web/forms/base-fields/Number/) and [Field.Currency](/web/forms/feature-fields/Currency/) handle numbers and amounts.
+
+### Formatted input fields (masked values)
+
+You may consider using [InputMasked](/web/components/input-masked/) for formatted strings and [Eufemia Forms](/web/forms/) fields like [Field.Number](/web/forms/base-fields/Number/) and [Field.Currency](/web/forms/feature-fields/Currency/) for formatted numbers:
+
+<Examples.CurrencyField />
+
+### Step controls (increment and decrement)
+
+For a number input with stepper buttons to increment and decrement the value (plus/minus, number spinner), use [Field.Number](/web/forms/base-fields/Number/#step-controls) (or [Field.Currency](/web/forms/feature-fields/Currency/)) with the `showStepControls` property.
+
+### Browser autofill styling
+
+When users insert values using autofill in their browser, the browser applies its own background and text colors that override Eufemia's styling.
+
+Different browsers use different color schemes. However, Eufemia does not currently overwrite the `:autofill` background color. We only ensure the border (outline) is styled correctly in all states.
+
+<RelatedComponents />
+
+## Demos
+
+### Placeholder text
+
+<InputExampleDefault />
+
+For search fields, use [Search](/web/components/search/). It provides plain search inputs, suggestions, and flexible result panels. `Input` continues to support the native `type="search"`.
+
+### Input with icon
+
+With left / right aligned text
+
+<InputExampleWithIcon />
+
+### Disabled input
+
+<InputExampleDisabled />
+
+### With FormStatus
+
+<InputExampleFormStatus />
+
+### Input with suffix and custom label component
+
+<InputExampleSuffix />
+
+### Stretched `Input` in horizontal flex and a long label
+
+<InputExampleStretched />
+
+### Numbers are using DNB Mono (monospace)
+
+Also, this example manipulates the value during typing.
+
+<InputExampleNumbers />
+
+### Submit Form with Input
+
+Pressing the enter key will trigger a submit.
+
+<InputExampleSubmit />
+
+### Input with clear button
+
+Pushing the clear button will clear the input. The last example combines the clear button with an explicit search submit button.
+
+<InputExampleClear />
+
+### Prevent typing of invalid characters
+
+You can check out the [Field.String](/web/forms/base-fields/String/#prevent-typing-of-invalid-characters) example for more information using `onInput` event handler property.
+
+### Input password type
+
+The password component has to ensure that there is still room for password managers to inject the input with their UX functionality.
+
+Read more about it in [Field.Password](/web/forms/feature-fields/Password/).
+
+<VisibleWhenVisualTest>
+  <InputExampleSearch />
+  <InputExampleMedium />
+  <InputScreenshotTests />
+</VisibleWhenVisualTest>

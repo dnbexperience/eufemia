@@ -2,7 +2,7 @@ import { it, describe } from 'vitest'
 import { makeScreenshot } from '../../../../../core/vitest-screenshots/setupVitestScreenshots'
 
 describe('Form.Handler', () => {
-  const url = '/web/forms/Form/Handler/demos/'
+  const url = '/web/forms/Form/Handler/'
 
   it('have to match required and optional fields', async () => {
     await makeScreenshot({

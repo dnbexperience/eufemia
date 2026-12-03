@@ -11,16 +11,15 @@ vi.mock('prettier', () => ({
 import { createMarkdownCopies } from '../../src/convertHelpers.ts'
 
 describe('createMarkdownCopies', () => {
-  it('marks every generated Chat page once, including appended properties and events', async () => {
+  it('marks every generated Chat page once, including appended properties', async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'llm-ai-notice-'))
     const docsRoot = path.join(root, 'docs')
     const outputRoot = path.join(root, 'out')
     const routes = [
       'web/patterns-and-extensions/chat.mdx',
       'web/patterns-and-extensions/chat/Message.mdx',
-      'web/patterns-and-extensions/chat/Message/info.mdx',
+      'web/patterns-and-extensions/chat/Message/overview.mdx',
       'web/patterns-and-extensions/chat/Message/properties.mdx',
-      'web/patterns-and-extensions/chat/Message/events.mdx',
       'web/patterns-and-extensions/chat/Message/demos.mdx',
       'web/patterns-and-extensions/chat/integrations.mdx',
       'uilib/components/button.mdx',
@@ -112,7 +111,7 @@ describe('createMarkdownCopies', () => {
     }
   })
 
-  it('appends properties and events markdown to output', async () => {
+  it('places the accessibility tab before the demos, and appends the properties markdown, including its events', async () => {
     const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'llm-md-'))
     const docsRoot = path.join(tmpRoot, 'docs')
     const outputRoot = path.join(tmpRoot, 'out')
@@ -144,6 +143,14 @@ describe('createMarkdownCopies', () => {
         '# Button',
         '',
         'Main content.',
+        '',
+        '```md',
+        '## Demos',
+        '```',
+        '',
+        '## Demos',
+        '',
+        'Demo content.',
       ].join('\n')
     )
 
@@ -154,7 +161,7 @@ describe('createMarkdownCopies', () => {
         'showTabs: true',
         '---',
         '',
-        "import { ButtonProperties } from '../ButtonDocs'",
+        "import { ButtonProperties, ButtonEvents } from '../ButtonDocs'",
         '',
         '## Properties',
         '',
@@ -163,17 +170,22 @@ describe('createMarkdownCopies', () => {
         '### Additional properties',
         '',
         '<PropertiesTable props={ButtonProperties} />',
-      ].join('\n')
-    )
-
-    fs.writeFileSync(
-      path.join(extrasDir, 'events.mdx'),
-      [
-        "import { ButtonEvents } from '../ButtonDocs'",
         '',
         '## Events',
         '',
         '<PropertiesTable props={ButtonEvents} />',
+      ].join('\n')
+    )
+    fs.writeFileSync(
+      path.join(extrasDir, 'accessibility.mdx'),
+      [
+        '---',
+        'showTabs: true',
+        '---',
+        '',
+        '## Accessibility',
+        '',
+        'Keep the focus indicator visible.',
       ].join('\n')
     )
 
@@ -230,11 +242,16 @@ describe('createMarkdownCopies', () => {
     expect(output).not.toContain('ButtonEvents')
 
     const mainIndex = output.indexOf('Main content.')
+    const accessibilityIndex = output.indexOf('## Accessibility')
+    const demosIndex = output.indexOf('Demo content.')
     const propsIndex = output.indexOf('## Properties')
     const eventsIndex = output.indexOf('## Events')
     expect(mainIndex).toBeGreaterThan(-1)
-    expect(propsIndex).toBeGreaterThan(mainIndex)
+    expect(accessibilityIndex).toBeGreaterThan(mainIndex)
+    expect(demosIndex).toBeGreaterThan(accessibilityIndex)
+    expect(propsIndex).toBeGreaterThan(demosIndex)
     expect(eventsIndex).toBeGreaterThan(propsIndex)
+    expect(output).toContain('Keep the focus indicator visible.')
 
     const propsPath = path.join(
       outputRoot,
@@ -252,6 +269,17 @@ describe('createMarkdownCopies', () => {
     )
     expect(fs.existsSync(propsPath)).toBe(false)
     expect(fs.existsSync(eventsPath)).toBe(false)
+    expect(
+      fs.existsSync(
+        path.join(
+          outputRoot,
+          'uilib',
+          'components',
+          'button',
+          'accessibility.md'
+        )
+      )
+    ).toBe(false)
   })
 
   it('writes markdown copies for non-uilib routes when no slug base is used', async () => {

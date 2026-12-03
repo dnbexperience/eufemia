@@ -239,7 +239,23 @@ export async function selectPreview(page: Page, width?: number) {
   if (markedCount > 1) {
     throw new Error('Only one socialPreview demo is allowed per page')
   }
-  const preview = markedCount ? marked.first() : previews.first()
+  const preview = markedCount
+    ? marked.first()
+    : previews.nth(
+        // Prefer the first example of the Demos section over examples in the overview
+        await page.evaluate(() => {
+          const demos = document.getElementById('demos')
+          const index = [
+            ...document.querySelectorAll('.dnb-live-preview'),
+          ].findIndex(
+            (element) =>
+              demos &&
+              demos.compareDocumentPosition(element) &
+                Node.DOCUMENT_POSITION_FOLLOWING
+          )
+          return Math.max(index, 0)
+        })
+      )
   if (
     !(await preview.count()) ||
     (await preview.getAttribute('data-social-preview')) === 'false'

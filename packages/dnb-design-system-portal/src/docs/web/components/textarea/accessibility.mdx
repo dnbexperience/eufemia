@@ -1,0 +1,27 @@
+---
+showTabs: true
+---
+
+import * as Examples from './Examples'
+
+## Accessibility
+
+When the text is longer than the `characterCounter` limit, the Textarea shows the error state while the user types, and the counter message describes the error to screen readers.
+
+### Do and don't
+
+**Do**
+
+- Use `characterCounter` to show how many characters are entered and allowed.
+- Set `maxLength` in [Eufemia Forms](/web/forms/base-fields/String/) when the maximum number of characters is a requirement.
+
+**Don't**
+
+- Use the `maxlength` attribute when you can avoid it, because it is not accessible.
+- Stop users from typing when they reach the limit.
+
+### Validation in Eufemia Forms
+
+The `maxLength` error message is shown like with other validation, when the user leaves the field or submits the form.
+
+<Examples.MaxLength />
