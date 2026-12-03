@@ -11,9 +11,10 @@ import type { TableAllProps } from './Table'
 type TableContextProps = {
   trCountRef: RefObject<{
     count: number
+    last: number
   }>
   rerenderAlias: Record<string, never>
-  totalCount: number
+  lastCounts: number[]
   collapseTrCallbacks: RefObject<(() => void)[]>
   allProps: TableAllProps & Translation['Table']
   hasAccordionRows?: boolean

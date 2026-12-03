@@ -409,8 +409,11 @@ html:where([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-table > the
 }
 @supports (selector(:has(*))) {
   .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody > :where(tr:not([hidden], .dnb-table__tr__accordion-content):last-child,
-  tr:not([hidden], .dnb-table__tr__accordion-content):is(.dnb-table__tr--last,
-  .dnb-table--accordion > :not(:last-child) > *):has(+ tr[hidden]:last-child)) > :where(td, th):where(:not(.dnb-document *))::after {
+  tr.dnb-table__tr--last:not([hidden],
+  .dnb-table__tr__accordion-content,
+  .dnb-table--accordion > * > *),
+  tr.dnb-table__tr--last:not([hidden]):has(+ tr[hidden]),
+  tr:not([hidden], .dnb-table__tr__accordion-content):is(.dnb-table--accordion > :not(:last-child) > *):has(+ tr[hidden]:last-child)) > :where(td, th):where(:not(.dnb-document *))::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -420,14 +423,17 @@ html:where([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-table > the
     border-bottom: var(--table-border);
   }
   .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody > :where(tr:not([hidden], .dnb-table__tr__accordion-content):last-child,
-  tr:not([hidden], .dnb-table__tr__accordion-content):is(.dnb-table__tr--last,
-  .dnb-table--accordion > :not(:last-child) > *):has(+ tr[hidden]:last-child)) > :where(td, th):where(:not(.dnb-document *)):last-child::after {
+  tr.dnb-table__tr--last:not([hidden],
+  .dnb-table__tr__accordion-content,
+  .dnb-table--accordion > * > *),
+  tr.dnb-table__tr--last:not([hidden]):has(+ tr[hidden]),
+  tr:not([hidden], .dnb-table__tr__accordion-content):is(.dnb-table--accordion > :not(:last-child) > *):has(+ tr[hidden]:last-child)) > :where(td, th):where(:not(.dnb-document *)):last-child::after {
     right: 0;
   }
   .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody::after {
     border-bottom: none;
   }
-  .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody:has(> tr > [rowspan]:not([rowspan="1"]))::after, .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody:has(> :is([hidden], .dnb-table__tr__accordion-content) + tr[hidden]:last-child)::after, .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody:is(:not(.dnb-table--accordion > *), :last-child):has(> tr:not(.dnb-table__tr--last) + tr[hidden]:last-child)::after {
+  .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody:has(> tr > [rowspan]:not([rowspan="1"]))::after {
     border-bottom: var(--table-border);
   }
 }

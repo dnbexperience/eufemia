@@ -868,6 +868,116 @@ describe('TableTr', () => {
       expect(rows[0].classList.contains('dnb-table__tr--last')).toBe(false)
       expect(rows[1].classList.contains('dnb-table__tr--last')).toBe(false)
     })
+
+    // The last row that is not hidden draws the line under the table
+    it('should set --last on the last Tr that is not hidden', () => {
+      const MockTable = ({ hiddenRows }: { hiddenRows: number[] }) => (
+        <Table>
+          <tbody>
+            {[1, 2, 3, 4].map((row) => (
+              <TableTr key={row} hidden={hiddenRows.includes(row)}>
+                <td>row {row}</td>
+              </TableTr>
+            ))}
+          </tbody>
+        </Table>
+      )
+      const getLast = () =>
+        Array.from(document.querySelectorAll('tbody tr')).map((row) =>
+          row.classList.contains('dnb-table__tr--last')
+        )
+
+      const { rerender } = render(<MockTable hiddenRows={[3, 4]} />)
+      expect(getLast()).toEqual([false, true, false, false])
+
+      rerender(<MockTable hiddenRows={[4]} />)
+      expect(getLast()).toEqual([false, false, true, false])
+
+      rerender(<MockTable hiddenRows={[]} />)
+      expect(getLast()).toEqual([false, false, false, true])
+
+      rerender(<MockTable hiddenRows={[1, 2, 3, 4]} />)
+      expect(getLast()).toEqual([false, false, false, false])
+    })
+
+    it('should set --last on the last Tr that is not hidden in each tbody', () => {
+      render(
+        <Table>
+          <tbody>
+            <TableTr>
+              <td>row 1</td>
+            </TableTr>
+            <TableTr hidden>
+              <td>row 2</td>
+            </TableTr>
+          </tbody>
+          <tbody>
+            <TableTr>
+              <td>row 3</td>
+            </TableTr>
+            <TableTr>
+              <td>row 4</td>
+            </TableTr>
+          </tbody>
+        </Table>
+      )
+
+      expect(
+        Array.from(document.querySelectorAll('tbody tr')).map((row) =>
+          row.classList.contains('dnb-table__tr--last')
+        )
+      ).toEqual([true, false, false, true])
+    })
+
+    it('should set --last on the last Tr that is not hidden in the server markup', () => {
+      document.body.innerHTML = renderToString(
+        <Table>
+          <tbody>
+            <TableTr>
+              <td>row 1</td>
+            </TableTr>
+            <TableTr>
+              <td>row 2</td>
+            </TableTr>
+            <TableTr hidden>
+              <td>row 3</td>
+            </TableTr>
+          </tbody>
+        </Table>
+      )
+
+      const rows = document.querySelectorAll('tbody tr')
+      expect(rows[0].classList.contains('dnb-table__tr--last')).toBe(false)
+      expect(rows[1].classList.contains('dnb-table__tr--last')).toBe(true)
+      expect(rows[2].classList.contains('dnb-table__tr--last')).toBe(false)
+    })
+
+    it('should set --last on the last Tr that is not hidden when a component renders the rows', () => {
+      const Row = ({ children, hidden = false }) => (
+        <TableTr hidden={hidden}>{children}</TableTr>
+      )
+      const MockTable = ({ hiddenRows }: { hiddenRows: number[] }) => (
+        <Table>
+          <tbody>
+            {[1, 2, 3].map((row) => (
+              <Row key={row} hidden={hiddenRows.includes(row)}>
+                <td>row {row}</td>
+              </Row>
+            ))}
+          </tbody>
+        </Table>
+      )
+      const getLast = () =>
+        Array.from(document.querySelectorAll('tbody tr')).map((row) =>
+          row.classList.contains('dnb-table__tr--last')
+        )
+
+      const { rerender } = render(<MockTable hiddenRows={[3]} />)
+      expect(getLast()).toEqual([false, true, false])
+
+      rerender(<MockTable hiddenRows={[]} />)
+      expect(getLast()).toEqual([false, false, true])
+    })
   })
 
   describe('re-render loop', () => {
@@ -880,7 +990,7 @@ describe('TableTr', () => {
           .mockImplementation(() => undefined)
 
         // Reproduces the infinity-scroll scenario: the content consumes the
-        // TableContext, so it re-renders whenever the internal totalCount state
+        // TableContext, so it re-renders whenever the internal row count state
         // changes, and it remounts its Tr on every render (fresh key). This
         // mirrors an observer-driven Pagination that mounts/unmounts marker
         // rows and mutates the shared row count on each render.

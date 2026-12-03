@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react'
@@ -108,6 +109,7 @@ export default function Tr(
 
   const { currentVariant, isLast, count } = useHandleTrVariant({
     variant,
+    hidden: restProps.hidden,
   })
 
   const className = clsx(
@@ -160,7 +162,7 @@ export default function Tr(
   )
 }
 
-function useHandleTrVariant({ variant }) {
+function useHandleTrVariant({ variant, hidden }) {
   const tableContext = useContext(TableContext)
 
   /**
@@ -181,9 +183,12 @@ function useHandleTrVariant({ variant }) {
     ) {
       countRef.count++
     }
+    if (!hidden) {
+      countRef.last = countRef.count
+    }
 
     return countRef.count
-  }, [countRef, variant])
+  }, [countRef, variant, hidden])
 
   const [count, setCount] = useState(() => {
     // Guard against StrictMode double-invocation of useState initializer.
@@ -225,10 +230,11 @@ function useHandleTrVariant({ variant }) {
   if (!currentVariant) {
     currentVariant = count % 2 ? 'odd' : 'even'
   }
+  // The last row that is not hidden in each tbody draws the line under it.
   // Until the rows are counted, no row is marked, since each row would count as the last one when it renders.
   // With every row marked, the CSS of the line under each tbody would make every change of a row slow in Chromium.
   const isLast =
-    tableContext?.totalCount > 0 && tableContext.totalCount === count
+    count > 0 && Boolean(tableContext?.lastCounts.includes(count))
   return {
     currentVariant,
     isLast,
@@ -241,15 +247,19 @@ function useHandleTrVariant({ variant }) {
  */
 export function useHandleOddEven({ children }) {
   // Create this ref in order to "auto" set even/odd class in tr elements
-  const trCountRef = useRef({ count: 0 })
+  const trCountRef = useRef({ count: 0, last: 0 })
 
-  // Stable total count, updated after all Tr effects have settled.
-  // Reading countRef.count during render is unreliable because each Tr
+  // When the rows can be seen in the children, the last row that is not hidden in each tbody is known from the first render,
+  // also when a row is hidden or shown, which does not count the rows again.
+  const rows = useMemo(() => getRows(children), [children])
+
+  // Otherwise only the last row of the table that is not hidden, updated after all Tr effects have settled.
+  // Reading countRef during render is unreliable because each Tr
   // mutates it via increment(), so intermediate renders see partial values.
-  // When the rows can be seen in the children, the last row is known from the first render.
-  const [totalCount, setTotalCount] = useState(
-    () => getRows(children)?.count ?? 0
-  )
+  const [settled, setSettled] = useState(() => ({
+    key: rows?.key ?? null,
+    lasts: rows?.lasts ?? [],
+  }))
 
   // When the alias changes, all tr's will rerender and get a new even/odd color
   // This is useful, when one tr gets removed
@@ -257,6 +267,7 @@ export function useHandleOddEven({ children }) {
 
   const forceRerender = useCallback(() => {
     trCountRef.current.count = 0
+    trCountRef.current.last = 0
     setRerenderAlias({})
   }, [])
 
@@ -266,7 +277,7 @@ export function useHandleOddEven({ children }) {
   const isRecountingRef = useRef(false)
   const isMounted = useRef(false)
   useEffect(() => {
-    const rowsKey = getRows(children)?.key ?? null
+    const rowsKey = rows?.key ?? null
     if (
       isMounted.current &&
       (rowsKey === null || rowsKey !== rowsKeyRef.current)
@@ -276,13 +287,13 @@ export function useHandleOddEven({ children }) {
     }
     rowsKeyRef.current = rowsKey
     isMounted.current = true
-  }, [children, forceRerender])
+  }, [children, rows, forceRerender])
 
-  // Runs after all child (Tr) effects, so trCountRef.current.count is final.
+  // Runs after all child (Tr) effects, so trCountRef.current is final.
   // The dependency array is required: without it the effect runs after every
   // commit and would loop indefinitely when the Table lives inside content
   // that re-renders on its own (e.g. an infinity-scrolled Pagination), since
-  // each re-render mutates trCountRef.current.count and setTotalCount would
+  // each re-render mutates trCountRef.current and setSettled would
   // trigger yet another render.
   useEffect(() => {
     // The count was just reset, so keep the total until the rows have counted again
@@ -291,26 +302,39 @@ export function useHandleOddEven({ children }) {
       return // stop here
     }
 
-    // The total is often known from the first render, and setting the same total would render once more
-    if (trCountRef.current.count !== totalCount) {
-      setTotalCount(trCountRef.current.count)
+    // The rows have counted themselves after a recount, or when a component renders them.
+    // Setting the same count would render once more.
+    const key = rows?.key ?? null
+    const lasts = rows?.lasts ?? [trCountRef.current.last]
+    if (
+      (!rows || key !== settled.key) &&
+      (key !== settled.key || String(lasts) !== String(settled.lasts))
+    ) {
+      setSettled({ key, lasts })
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- With totalCount, its own update would run it again (see above)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- With settled, its own update would run it again (see above)
   }, [children, rerenderAlias])
 
-  return { trCountRef, rerenderAlias, totalCount, setRerenderAlias }
+  // Until the rows have counted again after they were added, removed or moved, keep the settled count
+  const lastCounts =
+    rows && rows.key === settled.key ? rows.lasts : settled.lasts
+
+  return { trCountRef, rerenderAlias, lastCounts, setRerenderAlias }
 }
 
 /**
  * Returns a key that changes when Tr rows are added, removed or moved,
- * and the count the Tr rows will reach, like "increment" in useHandleTrVariant.
+ * and the counts of the last Tr rows that are not hidden, in each tbody and in the table, like "increment" in useHandleTrVariant.
  * Returns null when another component may render rows, because they can't be seen here.
  */
 function getRows(
   children: ReactNode
-): { key: string; count: number } | null {
+): { key: string; lasts: number[] } | null {
   let rowsKey = ''
   let count = 0
+  let last = 0
+  let lastInTbody = 0
+  const lasts: number[] = []
   let hasHiddenRows = false
 
   const collect = (nodes: ReactNode) => {
@@ -320,8 +344,13 @@ function getRows(
         return
       }
 
-      const { variant, children: nodeChildren } = node.props as {
+      const {
+        variant,
+        hidden,
+        children: nodeChildren,
+      } = node.props as {
         variant?: TableTrProps['variant']
+        hidden?: boolean
         children?: ReactNode
       }
 
@@ -335,6 +364,10 @@ function getRows(
         ) {
           count++
         }
+        if (!hidden) {
+          last = count
+          lastInTbody = count
+        }
       } else if (
         node.type === Fragment ||
         node.type === 'thead' ||
@@ -342,7 +375,15 @@ function getRows(
         node.type === 'tfoot'
       ) {
         rowsKey += `${String(node.type)}:${node.key}(`
-        collect(nodeChildren)
+        if (node.type === 'tbody') {
+          lastInTbody = 0
+          collect(nodeChildren)
+          if (lastInTbody > 0) {
+            lasts.push(lastInTbody)
+          }
+        } else {
+          collect(nodeChildren)
+        }
         rowsKey += ')'
       } else if (typeof node.type !== 'string') {
         hasHiddenRows = true
@@ -352,7 +393,11 @@ function getRows(
 
   collect(children)
 
-  return hasHiddenRows ? null : { key: rowsKey, count }
+  if (last > 0 && !lasts.includes(last)) {
+    lasts.push(last)
+  }
+
+  return hasHiddenRows ? null : { key: rowsKey, lasts }
 }
 
 Tr.AccordionContent = TableAccordionContentRow
