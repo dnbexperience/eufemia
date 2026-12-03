@@ -1118,4 +1118,74 @@ describe('useTableKeyboardNavigation', () => {
       expect(document.activeElement).toBe(cells[0])
     })
   })
+
+  describe('scrolling into view', () => {
+    let scrollIntoView: ReturnType<typeof vi.fn<Element['scrollIntoView']>>
+
+    beforeEach(() => {
+      scrollIntoView = vi.fn<Element['scrollIntoView']>()
+      Element.prototype.scrollIntoView = scrollIntoView
+      vi.spyOn(window, 'requestAnimationFrame').mockImplementation(
+        (callback) => {
+          callback(0)
+          return 0
+        }
+      )
+    })
+
+    afterEach(() => {
+      delete Element.prototype.scrollIntoView
+      vi.restoreAllMocks()
+    })
+
+    it('should scroll a partly visible element into view after it gets focus', () => {
+      render(<TableWithInputs />)
+
+      const input00 = document.querySelector(
+        '[data-testid="input-0-0"]'
+      ) as HTMLElement
+      const button = document.querySelector('[data-testid="button-1-0"]')
+
+      input00.focus()
+      fireEvent.keyDown(input00, { key: 'ArrowDown' })
+
+      expect(document.activeElement).toBe(button)
+      expect(scrollIntoView).toHaveBeenCalledTimes(1)
+      expect(scrollIntoView.mock.contexts[0]).toBe(button)
+      expect(scrollIntoView).toHaveBeenCalledWith({
+        block: 'nearest',
+        inline: 'nearest',
+      })
+    })
+
+    it('should scroll a cell without focusable elements into view', () => {
+      render(<BasicTable />)
+
+      const cells = document.querySelectorAll('td')
+      cells[0].focus()
+      fireEvent.keyDown(cells[0], { key: 'ArrowRight' })
+
+      expect(scrollIntoView).toHaveBeenCalledTimes(1)
+      expect(scrollIntoView.mock.contexts[0]).toBe(cells[1])
+    })
+
+    it('should not scroll when focus has moved on before the next frame', () => {
+      const frames: Array<FrameRequestCallback> = []
+      vi.mocked(window.requestAnimationFrame).mockImplementation(
+        (callback) => {
+          frames.push(callback)
+          return 0
+        }
+      )
+      render(<BasicTable />)
+
+      const cells = document.querySelectorAll('td')
+      cells[0].focus()
+      fireEvent.keyDown(cells[0], { key: 'ArrowRight' })
+      cells[0].focus()
+      frames.forEach((callback) => callback(0))
+
+      expect(scrollIntoView).not.toHaveBeenCalled()
+    })
+  })
 })
