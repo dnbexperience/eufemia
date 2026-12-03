@@ -2,6 +2,8 @@
 showTabs: true
 ---
 
+import * as Examples from './Examples'
+
 ## Overview
 
 `Field.InstallmentDay` is a dropdown-based field for selecting which day of the month a recurring monthly payment is made, such as a loan installment or standing order.
@@ -27,3 +29,51 @@ render(<Field.InstallmentDay />)
 ### Available days
 
 By default, `Field.InstallmentDay` shows days 1–28 plus a "Last day of the month" option. Days 29–31 are excluded because they do not exist in every month. The "Last day of the month" option serves customers paid at month end. Use the `days` prop to override the available days, and `showLastDay={false}` to remove the last day option.
+
+## Demos
+
+### Default
+
+Days 1–28 with "Last day of the month".
+
+<Examples.Default />
+
+### With a value
+
+<Examples.WithValue />
+
+### Constrained days
+
+Use the `days` prop to limit available options to specific days.
+
+<Examples.ConstrainedDays />
+
+### Without last day of the month
+
+Use `showLastDay={false}` to hide the "Last day of the month" option.
+
+<Examples.WithoutLastDay />
+
+### Constrained days without last day
+
+Combine `days` and `showLastDay={false}` for a compact selection without the "Last day of the month" option.
+
+<Examples.ConstrainedWithoutLastDay />
+
+### Required
+
+<Examples.Required />
+
+### Disabled
+
+<Examples.Disabled />
+
+### With help
+
+<Examples.WithHelp />
+
+### Transform to a backend format
+
+Internally the field works with clean values – a number (`1`–`28`) or `'last'`. When the backend expects a different wire format, such as a fixed two-digit day (`'01'`–`'28'`) with a sentinel for the last day of the month, use `transformOut` to convert the value at the API boundary. The converted value is what gets stored in the form data and passed to `onChange` and `onSubmit`. Use `transformIn` to convert incoming data (for example initial values) back to the field's internal value so it displays correctly.
+
+<Examples.TransformToBackendFormat />
