@@ -3,7 +3,7 @@
  *
  */
 
-import { useEffect, useReducer, useState } from 'react'
+import { StrictMode, useEffect, useReducer, useState } from 'react'
 import { vi } from 'vitest'
 import {
   axeComponent,
@@ -347,6 +347,101 @@ describe('Pagination bar', () => {
     expect(
       document.querySelector('.dnb-pagination__content')
     ).toHaveTextContent('Page 4 request 2')
+  })
+
+  it('shows an older reply when the newer request for its page gets no reply', () => {
+    const loading: Record<number, () => void> = {}
+    const { getByRole } = render(
+      <Pagination
+        pageCount={5}
+        onChange={({ pageNumber, setContent }) => {
+          if (loading[pageNumber]) {
+            return // stop here
+          }
+          loading[pageNumber] = () =>
+            setContent(pageNumber, <p>Page {pageNumber} loaded</p>)
+        }}
+      />
+    )
+    const pageButton = (page: number) =>
+      getByRole('button', {
+        name: nb.buttonTitle.replace('%s', String(page)),
+      })
+
+    fireEvent.click(pageButton(3))
+    fireEvent.click(pageButton(4))
+    fireEvent.click(pageButton(3))
+
+    act(loading[4])
+    act(loading[3])
+
+    expect(
+      document.querySelector('.dnb-pagination__content')
+    ).toHaveTextContent('Page 3 loaded')
+    expect(
+      document.querySelector('.dnb-pagination__indicator')
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows the reply of a loading page when a re-render requests it again', () => {
+    const loading: Record<number, () => void> = {}
+    let rerender: () => void
+    const App = () => {
+      const [, setCount] = useState(0)
+      rerender = () => setCount((count) => count + 1)
+
+      return (
+        <Pagination pageCount={5}>
+          {({ pageNumber, setContent }) => {
+            if (loading[pageNumber]) {
+              return // stop here
+            }
+            loading[pageNumber] = () =>
+              setContent(pageNumber, <p>Page {pageNumber} loaded</p>)
+          }}
+        </Pagination>
+      )
+    }
+    const { getByRole } = render(<App />)
+
+    act(loading[1])
+    fireEvent.click(
+      getByRole('button', {
+        name: nb.buttonTitle.replace('%s', '3'),
+      })
+    )
+    act(() => rerender())
+    act(loading[3])
+
+    expect(
+      document.querySelector('.dnb-pagination__content')
+    ).toHaveTextContent('Page 3 loaded')
+    expect(
+      document.querySelector('.dnb-pagination__indicator')
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows the startup page in StrictMode when its second request is skipped', () => {
+    const loading: Record<number, () => void> = {}
+    render(
+      <StrictMode>
+        <Pagination pageCount={5}>
+          {({ pageNumber, setContent }) => {
+            if (loading[pageNumber]) {
+              return // stop here
+            }
+            loading[pageNumber] = () =>
+              setContent(pageNumber, <p>Page {pageNumber} loaded</p>)
+          }}
+        </Pagination>
+      </StrictMode>
+    )
+
+    act(loading[1])
+
+    expect(
+      document.querySelector('.dnb-pagination__content')
+    ).toHaveTextContent('Page 1 loaded')
   })
 
   it('keeps the selected page content when a late page arrives in the same update', () => {

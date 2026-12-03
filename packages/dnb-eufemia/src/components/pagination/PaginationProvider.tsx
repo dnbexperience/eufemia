@@ -202,7 +202,7 @@ const PaginationProviderComponent = (props: any) => {
   )
 
   const latestRequestRef = useRef(0)
-  const latestRequestByPageRef = useRef<Record<number, number>>({})
+  const appliedRequestByPageRef = useRef<Record<number, number>>({})
 
   const applyContent = useCallback(
     (
@@ -223,12 +223,13 @@ const PaginationProviderComponent = (props: any) => {
       }
 
       // In the bar, an older reply must not replace the content of a newer
-      // request for the same page, and only the latest request selects its page.
+      // reply for the same page, and only the latest request selects its page.
       let selectPage = true
       if (request !== undefined && isPaginatedRef.current) {
-        if (request < latestRequestByPageRef.current[pageNumber]) {
+        if (request < appliedRequestByPageRef.current[pageNumber]) {
           return
         }
+        appliedRequestByPageRef.current[pageNumber] = request
         selectPage = request === latestRequestRef.current
       }
 
@@ -383,7 +384,6 @@ const PaginationProviderComponent = (props: any) => {
 
       let potentialElement = propsRef.current.internalContent
       const request = ++latestRequestRef.current
-      latestRequestByPageRef.current[pn] = request
 
       const setRequestContent = (
         newContent: unknown,
