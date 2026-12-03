@@ -74,7 +74,7 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
   const overlayDelayTimeout = useRef<NodeJS.Timeout>(undefined)
   const linkClickTimeout = useRef<NodeJS.Timeout>(undefined)
   const isHideAnimationRunning = useRef(false)
-  const dismissedByTargetClick = useRef(false)
+  const dismissedByTargetClick = useRef<'hover' | 'hover-and-focus'>(null)
   const cloneRef = useRef<HTMLElement>(undefined)
   const previousDescribedByIdRef = useRef<string | null>(null)
 
@@ -109,7 +109,10 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
       if (dismissedByTargetClick.current) {
         // Returning to a tab can restore focus and hover on the clicked link.
         if ('relatedTarget' in e && !e.relatedTarget) {
-          if (e.type === 'focus') {
+          if (
+            e.type === 'focus' &&
+            dismissedByTargetClick.current === 'hover-and-focus'
+          ) {
             return
           }
           if (e.type === 'mouseenter') {
@@ -120,7 +123,7 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
         }
 
         elem.removeEventListener('mousemove', showTooltip)
-        dismissedByTargetClick.current = false
+        dismissedByTargetClick.current = null
       }
 
       try {
@@ -179,7 +182,7 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
           document.hasFocus() &&
           document.activeElement !== e.currentTarget
         ) {
-          dismissedByTargetClick.current = false
+          dismissedByTargetClick.current = null
         }
       }
 
@@ -239,6 +242,8 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
         !link.hasAttribute('disabled') &&
         link.getAttribute('aria-disabled') !== 'true'
       ) {
+        const wasFocused = link.ownerDocument.activeElement === link
+
         clearTimeout(linkClickTimeout.current)
         // React and other delegated click handlers can still cancel navigation.
         linkClickTimeout.current = setTimeout(() => {
@@ -246,7 +251,9 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
             !event.defaultPrevented &&
             getRefElement(cloneRef) === link
           ) {
-            dismissedByTargetClick.current = true
+            dismissedByTargetClick.current = wasFocused
+              ? 'hover-and-focus'
+              : 'hover'
             dismiss()
           }
         })

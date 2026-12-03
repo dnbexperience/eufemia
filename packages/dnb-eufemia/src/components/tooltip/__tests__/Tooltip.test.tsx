@@ -120,7 +120,7 @@ describe('Tooltip', () => {
           (tooltip) => tooltip.textContent === 'Custom tooltip'
         )
 
-      fireEvent.focus(link)
+      act(() => link.focus())
       await waitFor(() => expect(customTooltip()).toBeVisible())
       const describedBy = link.getAttribute('aria-describedby')
       expect(describedBy).toBeTruthy()
@@ -133,6 +133,32 @@ describe('Tooltip', () => {
       expect(link).toHaveAttribute('aria-describedby', describedBy)
     }
   )
+
+  it('shows the tooltip on fresh focus after clicking an unfocused new-tab link', async () => {
+    render(
+      <Tooltip
+        targetElement={
+          <a href="/destination" target="_blank">
+            Visit destination
+          </a>
+        }
+      >
+        Opens in new tab
+      </Tooltip>
+    )
+
+    const link = document.querySelector('a')
+    fireEvent.mouseEnter(link)
+    expect(getMainElem()).toBeVisible()
+
+    fireEvent.click(link)
+    await act(() => wait(0))
+    expect(getMainElem()).toBeNull()
+    expect(document.body).toHaveFocus()
+
+    act(() => link.focus())
+    expect(getMainElem()).toBeVisible()
+  })
 
   it('keeps a custom tooltip open when a React handler cancels navigation', async () => {
     const onClick = vi.fn((event) => event.preventDefault())
