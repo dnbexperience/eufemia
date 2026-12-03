@@ -531,6 +531,27 @@ describe('Chip.Group', () => {
   )
 
   it.each([
+    ['skeleton', { skeleton: true }],
+    ['formElement skeleton', { formElement: { skeleton: true } }],
+  ] as const)(
+    'keeps a Chip Provider value under a Provider %s without a group value',
+    (_, providerProps) => {
+      render(
+        <Provider {...providerProps} Chip={{ skeleton: false }}>
+          <Chip.Group label="Filters" selectionMode="multiple">
+            <Chip value="savings">Savings</Chip>
+          </Chip.Group>
+        </Provider>
+      )
+
+      const chip = document.querySelector('.dnb-chip')
+      expect(chip).not.toHaveClass('dnb-skeleton')
+      expect(chip.querySelectorAll('.dnb-skeleton')).toHaveLength(0)
+      expect(chip.querySelector('input')).not.toBeDisabled()
+    }
+  )
+
+  it.each([
     ['single', 'default'],
     ['multiple', 'default'],
     ['multiple', 'addable'],
