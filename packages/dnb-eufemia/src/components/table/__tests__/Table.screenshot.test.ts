@@ -11,7 +11,7 @@ describe.each(['light', 'dark'] as const)(
   'Table in Card in %s mode',
   (colorScheme) => {
     setupPageScreenshot({
-      url: '/web/components/table/demos/',
+      url: '/web/components/table/',
       colorScheme,
     })
 
@@ -36,7 +36,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/table/demos/',
+      url: '/web/components/table/',
     })
 
     it('have to match the default choice of table styles', async () => {
@@ -292,7 +292,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
       describe('have to match', () => {
         setupPageScreenshot({
           themeName,
-          url: '/web/components/table/demos/',
+          url: '/web/components/table/',
         })
 
         it('sticky header', async () => {
@@ -346,7 +346,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/table/demos/?skeleton',
+      url: '/web/components/table/?skeleton',
     })
 
     it('have to match default table', async () => {
@@ -366,7 +366,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/table/demos/',
+      url: '/web/components/table/',
     })
 
     it('have to match default state', async () => {
@@ -464,7 +464,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/table/demos/',
+      url: '/web/components/table/',
     })
 
     it('have to match default state', async () => {
@@ -572,7 +572,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/table/demos/',
+      url: '/web/components/table/',
     })
 
     it('have to match default state', async () => {
@@ -659,7 +659,7 @@ describe('Table', () => {
       pageViewport: {
         width: 300,
       },
-      url: '/web/components/table/demos/',
+      url: '/web/components/table/',
       selector: '[data-visual-test="table-one-td"]',
     })
   })
@@ -673,7 +673,7 @@ describe('Table', () => {
       style: {
         width: '30rem',
       },
-      url: '/web/components/table/demos/',
+      url: '/web/components/table/',
       selector: '[data-visual-test="table-one-td"]',
     })
   })
@@ -684,7 +684,7 @@ describe('Table', () => {
       style: {
         width: '40rem',
       },
-      url: '/web/components/table/demos/',
+      url: '/web/components/table/',
       selector: '[data-visual-test="table-in-card"]',
     })
   })
@@ -697,7 +697,7 @@ describe('Table', () => {
       style: {
         width: '20rem',
       },
-      url: '/uilib/components/table/demos/',
+      url: '/uilib/components/table/',
       selector: '[data-visual-test="table-in-card"]',
     })
   })
@@ -705,7 +705,7 @@ describe('Table', () => {
   it('have to match column highlight', async () => {
     await makeScreenshot({
       ...defaults,
-      url: '/web/components/table/demos/',
+      url: '/web/components/table/',
       style: {
         width: '40rem',
       },

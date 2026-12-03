@@ -3,8 +3,6 @@
  */
 
 import {
-  Children,
-  Fragment,
   createElement,
   isValidElement,
   useCallback,
@@ -632,14 +630,36 @@ export default function Popover(props: PopoverProps) {
 
   const userContent = useMemo(() => {
     const source = typeof content !== 'undefined' ? content : children
-    const resolved = isRenderer(source) ? source(contentContext) : source
-
-    return hasTextNextToElements(resolved) ? (
-      <span>{resolved}</span>
-    ) : (
-      resolved
-    )
+    if (isRenderer(source)) {
+      return source(contentContext)
+    }
+    return source
   }, [children, content, contentContext])
+
+  // Check the rendered content, so text that a component renders next to
+  // other nodes, such as a Translation with **bold**, is found too
+  const bodyObserverRef = useRef<MutationObserver | null>(null)
+  const observeBodyContent = useCallback((body: HTMLElement | null) => {
+    bodyObserverRef.current?.disconnect()
+    bodyObserverRef.current = null
+
+    if (!body) {
+      return
+    }
+
+    const update = () => {
+      body.toggleAttribute(
+        'data-inline-content',
+        hasTextNextToOtherNodes(body)
+      )
+    }
+    update()
+
+    if (typeof MutationObserver !== 'undefined') {
+      bodyObserverRef.current = new MutationObserver(update)
+      bodyObserverRef.current.observe(body, { childList: true })
+    }
+  }, [])
 
   // A close button with text or a larger size is wider than the space the
   // styles reserve by default
@@ -744,6 +764,7 @@ export default function Popover(props: PopoverProps) {
           </span>
         )}
         <span
+          ref={observeBodyContent}
           className={clsx(
             'dnb-popover__body',
             !title &&
@@ -863,22 +884,16 @@ function mergeDescribedBy(
   return combineDescribedBy({ 'aria-describedby': existing }, next)
 }
 
-// The body lays out its children in a column, so text next to elements
-// has to be wrapped to stay on the same line
-function hasTextNextToElements(content: ReactNode) {
-  const nodes = Children.toArray(
-    isValidElement<{ children?: ReactNode }>(content) &&
-      content.type === Fragment
-      ? content.props.children
-      : content
-  )
+// The body lays out its children in a column, so text next to other nodes
+// has to flow as one paragraph instead
+function hasTextNextToOtherNodes(body: Node) {
+  const nodes = Array.from(body.childNodes)
 
   return (
     nodes.length > 1 &&
     nodes.some(
       (node) =>
-        typeof node === 'number' ||
-        (typeof node === 'string' && node.trim() !== '')
+        node.nodeType === Node.TEXT_NODE && node.textContent.trim() !== ''
     )
   )
 }

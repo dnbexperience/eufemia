@@ -62,7 +62,7 @@ test('ARIA disabled buttons keep their appearance on hover and press', async ({
   page,
 }) => {
   await page.goto(
-    '/web/components/button/demos/?data-visual-test&eufemia-theme=ui'
+    '/web/components/button/?data-visual-test&eufemia-theme=ui'
   )
   await page.addStyleTag({
     content: '.dnb-button, .dnb-button * { transition: none !important; }',
@@ -129,7 +129,7 @@ for (const theme of ['ui', 'sbanken', 'eiendom', 'carnegie']) {
       page,
     }) => {
       await page.goto(
-        `/uilib/components/button/demos/?data-visual-test&eufemia-theme=${theme}`
+        `/uilib/components/button/?data-visual-test&eufemia-theme=${theme}`
       )
       const button = page.locator(
         `button[data-visual-test="button-${variant}"]`

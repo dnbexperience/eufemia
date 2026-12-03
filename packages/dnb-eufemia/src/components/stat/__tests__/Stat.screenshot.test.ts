@@ -7,7 +7,7 @@ import {
 describe.each(['ui', 'sbanken', 'coconut'])(`Stat for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/stat/demos/',
+    url: '/web/components/stat/',
   })
 
   it('has to match basic usage', async () => {

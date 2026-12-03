@@ -33,15 +33,6 @@ test('falls back to the document title and keeps entity text', () => {
   assert.ok(long.endsWith('…'))
 })
 
-test('discovers a Demos tab even when the parent page has no live example', () => {
-  const card = extractCard(
-    '<main><h1>Button</h1><a href="/uilib/components/button/demos">Demos</a></main>',
-    '/uilib/components/button/'
-  )
-  assert.equal(card.captureRoute, '/uilib/components/button/demos/')
-  assert.equal(card.captureSelector, '.dnb-live-preview')
-})
-
 test('does not select screenshots for guides or pages without demos', () => {
   assert.equal(
     extractCard(

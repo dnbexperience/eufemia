@@ -10,7 +10,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
     describe('unchecked', () => {
       setupPageScreenshot({
         themeName,
-        url: '/web/components/radio/demos/',
+        url: '/web/components/radio/',
       })
 
       it('have to match radio in unchecked state', async () => {
@@ -69,7 +69,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
     describe('checked', () => {
       setupPageScreenshot({
         themeName,
-        url: '/web/components/radio/demos/',
+        url: '/web/components/radio/',
       })
 
       it('have to match radio in checked state', async () => {

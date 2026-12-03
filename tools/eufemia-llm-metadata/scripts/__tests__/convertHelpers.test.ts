@@ -660,7 +660,7 @@ describe('convertMdxToMd', () => {
       'forms',
       'Iterate',
       'Array',
-      'demos.mdx'
+      'overview.mdx'
     )
 
     const output = await convertMdxToMd({
@@ -701,7 +701,7 @@ describe('convertMdxToMd', () => {
       'layout',
       'flex',
       'item',
-      'demos.mdx'
+      'overview.mdx'
     )
 
     const output = await convertMdxToMd({
@@ -740,7 +740,7 @@ describe('convertMdxToMd', () => {
       'forms',
       'Value',
       'Name',
-      'demos.mdx'
+      'overview.mdx'
     )
 
     const output = await convertMdxToMd({
@@ -781,7 +781,7 @@ describe('convertMdxToMd', () => {
       'forms',
       'blocks',
       'ChildrenWithAge',
-      'demos.mdx'
+      'overview.mdx'
     )
 
     const output = await convertMdxToMd({
@@ -1573,7 +1573,9 @@ describe('findEntryMdxFiles', () => {
       write('components/button.mdx', 'title: Button\nshowTabs: true')
       write('components/button/overview.mdx', 'showTabs: true')
       write('components/button/demos.mdx', 'showTabs: true')
+      write('components/button/accessibility.mdx', 'showTabs: true')
       write('components/overview.mdx', 'title: Components by category')
+      write('components/accessibility.mdx', 'title: Accessibility')
       write('chat/Info.mdx', 'title: Chat.Info\nshowTabs: true')
 
       const entries = (await findEntryMdxFiles(docsRoot))
@@ -1582,6 +1584,7 @@ describe('findEntryMdxFiles', () => {
 
       expect(entries).toEqual([
         path.join('chat', 'Info.mdx'),
+        path.join('components', 'accessibility.mdx'),
         path.join('components', 'button.mdx'),
         path.join('components', 'overview.mdx'),
       ])

@@ -3,7 +3,17 @@ showTabs: true
 redirect_from:
   - /uilib/usage/customisation/theming/theme/info
   - /web/usage/customisation/theming/theme/info
+  - /web/styling-and-themes/brands-and-dark-mode/theme/demos
+  - /uilib/styling-and-themes/brands-and-dark-mode/theme/demos
+  - /uilib/usage/customisation/theming/theme/demos
+  - /web/usage/customisation/theming/theme/demos
 ---
+
+import {
+  ThemeBasis,
+  ThemeSurfaceDark,
+  ThemeSurfaceInitial,
+} from 'Docs/web/styling-and-themes/brands-and-dark-mode/theme/Examples'
 
 ## Overview
 
@@ -325,3 +335,21 @@ render(
 #### Integrations
 
 When integrating runtime theme switching, your app can be wrapped with this theme component.
+
+## Demos
+
+### Basis example
+
+<ThemeBasis />
+
+### Surface dark
+
+Use `surface="dark"` to adjust component styles for dark backgrounds.
+
+<ThemeSurfaceDark />
+
+### Surface initial
+
+Use `surface="initial"` to reset components back to their default surface behavior inside a dark surface context.
+
+<ThemeSurfaceInitial />

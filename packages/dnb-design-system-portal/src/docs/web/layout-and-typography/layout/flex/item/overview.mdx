@@ -3,6 +3,10 @@ showTabs: true
 redirect_from:
   - /uilib/layout/flex/item/info
   - /web/layout/flex/item/info
+  - /web/layout-and-typography/layout/flex/item/demos
+  - /uilib/layout-and-typography/layout/flex/item/demos
+  - /uilib/layout/flex/item/demos
+  - /web/layout/flex/item/demos
 ---
 
 import * as Examples from './Examples'
@@ -62,3 +66,19 @@ For doing so, provide a `span` property with an object containing [Media Query](
 <Examples.ResponsiveSize />
 
 You need to ensure that `flex-wrap: wrap` is set, so the remaining items wrap to a new row when needed. This is enabled by default in the [Flex.Container](/web/layout-and-typography/layout/flex/container/).
+
+## Demos
+
+<Examples.Default />
+
+### Basic `span` usage
+
+With the default `sizeCount` of 12 parts.
+
+<Examples.BasicSizeExample />
+
+### Advanced `span` usage
+
+The following example has a customized amount of 4 parts (`sizeCount`) as well as custom breakpoints and media queries.
+
+<Examples.AdvancedSizeExample />

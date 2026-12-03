@@ -99,7 +99,7 @@ export async function generateDocs() {
 
     allowedEntryFiles.push(file)
 
-    const { propsFile, demosFile } = await findDocExtras(file)
+    const { propsFile } = await findDocExtras(file)
 
     let props: DocEntryMap = {}
     let events: DocEntryMap = {}
@@ -135,7 +135,6 @@ export async function generateDocs() {
       sourceInfo,
       overviewFile,
       propsFile,
-      demosFile,
       version,
       publicUrlBase: PUBLIC_URL_BASE,
     })

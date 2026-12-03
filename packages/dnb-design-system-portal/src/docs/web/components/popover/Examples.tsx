@@ -126,6 +126,52 @@ export function PopoverExampleCloseButtonText() {
   )
 }
 
+function InlineContent() {
+  return (
+    <>
+      Text with <strong>bold</strong> words, rendered by a component, flows
+      as one paragraph.
+    </>
+  )
+}
+
+export function PopoverExampleInlineContent() {
+  return (
+    <Box>
+      <section data-visual-test="popover-inline-content">
+        <Popover
+          title="Inline content"
+          autoAlignMode="never"
+          trigger={(triggerProps) => (
+            <Button text="Inline content" {...triggerProps} />
+          )}
+        >
+          <InlineContent />
+        </Popover>
+      </section>
+    </Box>
+  )
+}
+
+const sizedImage = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="280" height="100"><rect width="280" height="100" fill="#14555a"/><circle cx="50" cy="50" r="40" fill="#a5e1d2"/></svg>'
+)}`
+
+export function PopoverExampleSizedImage() {
+  return (
+    <section data-visual-test="popover-sized-image">
+      <Popover
+        closeButtonProps={{ text: 'Close' }}
+        trigger={(triggerProps) => (
+          <Button text="Sized image" {...triggerProps} />
+        )}
+      >
+        <img alt="" width={280} height={100} src={sizedImage} />
+      </Popover>
+    </section>
+  )
+}
+
 export function PopoverExampleBasic() {
   return (
     <Box>

@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/Form/setData/info
   - /web/extensions/forms/Form/setData/info
+  - /web/forms/Form/setData/demos
+  - /uilib/forms/Form/setData/demos
+  - /uilib/extensions/forms/Form/setData/demos
+  - /web/extensions/forms/Form/setData/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -74,3 +80,17 @@ update('/foo', (value) => {
 ### Server-side rendering (SSR)
 
 `Form.setData` has no effect during server rendering. Give the initial data to `Form.Handler` with `data` or `defaultData`. In development, Eufemia logs a warning when `Form.setData` runs on the server.
+
+## Demos
+
+### Set data outside of the form
+
+<Examples.Default />
+
+### Set data after first render
+
+<Examples.AfterFirstRender />
+
+### Using the update function
+
+<Examples.UpdateValue />

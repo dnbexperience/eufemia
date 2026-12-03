@@ -1,0 +1,17 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+The `Iterate.AnimatedContainer` component uses a section element to wrap the content, which helps users with screen readers to get the needed announcement.
+
+### Do and don't
+
+**Do**
+
+- Use the `{itemNo}` variable in `title` or `titleWhenNew` to include the current item number.
+
+**Don't**
+
+- Leave out the `title`, since it becomes the `aria-label` that screen readers announce for the section.

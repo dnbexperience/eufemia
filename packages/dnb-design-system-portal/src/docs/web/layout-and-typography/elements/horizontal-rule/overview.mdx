@@ -3,9 +3,21 @@ showTabs: true
 redirect_from:
   - /uilib/elements/horizontal-rule/info
   - /web/elements/horizontal-rule/info
+  - /web/layout-and-typography/elements/horizontal-rule/demos
+  - /uilib/layout-and-typography/elements/horizontal-rule/demos
+  - /uilib/elements/horizontal-rule/demos
+  - /web/elements/horizontal-rule/demos
 legacyFragments:
   horizontalrule: /web/layout-and-typography/elements/horizontal-rule/#horizontal-rule
+legacyDemosFragments:
+  horizontalrule: /web/layout-and-typography/elements/horizontal-rule/#horizontal-rule
 ---
+
+import {
+  HorizontalRuleDefaultExample,
+  HorizontalRuleBreakoutExample,
+  HorizontalRuleDashedExample,
+} from 'Docs/web/layout-and-typography/elements/horizontal-rule/Examples'
 
 ## Overview
 
@@ -37,3 +49,17 @@ import { Hr } from '@dnb/eufemia/elements'
 Browsers render borders differently. They also handle sizing differently. For example, `1.5px` will be rounded up to `2px` in Chromium-based browsers (on size-related CSS properties).
 
 In order to address different solutions, [here is a test case](https://r8ljo.csb.app/) finding the right balance of creating `0.5px` / `1.5px` lines, browser compatibility, and correct look. As of 2020, Firefox does the best job of showing the line thickness correctly.
+
+## Demos
+
+### Horizontal Rule default
+
+<HorizontalRuleDefaultExample />
+
+### Horizontal Rule dashed
+
+<HorizontalRuleDashedExample />
+
+### Horizontal Rule in fullscreen
+
+<HorizontalRuleBreakoutExample />

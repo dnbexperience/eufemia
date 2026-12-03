@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/popover/demos/',
+      url: '/web/components/popover/',
     })
 
     it('matches the basic style', async () => {
@@ -30,7 +30,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
 describe.each(['ui'])(`Popover without title for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/popover/demos/',
+    url: '/web/components/popover/',
   })
 
   it('have to match the close button beside the content', async () => {
@@ -39,6 +39,12 @@ describe.each(['ui'])(`Popover without title for %s`, (themeName) => {
         'margin-left': '10rem',
         'padding-right': '10rem',
         'padding-bottom': '18rem',
+      },
+      // Leave room below the trigger, so the popover opens below it
+      executeBeforeSimulate: () => {
+        document
+          .querySelector('[data-visual-test="popover-minimum-height"]')
+          .scrollIntoView({ block: 'start', behavior: 'instant' })
       },
       simulate: 'click',
       simulateSelector:
@@ -60,12 +66,43 @@ describe.each(['ui'])(`Popover without title for %s`, (themeName) => {
       selector: '[data-visual-test="popover-close-button-text"]',
     })
   })
+
+  it('have to match a sized image on a small screen', async () => {
+    await makeScreenshot({
+      pageViewport: { width: 320 },
+      simulate: 'click',
+      simulateSelector: '[data-visual-test="popover-sized-image"] button',
+      selector: '[data-visual-test="popover-sized-image"]',
+      screenshotSelector: '.dnb-popover--active',
+    })
+  })
+})
+
+describe.each(['ui'])(`Popover content for %s`, (themeName) => {
+  setupPageScreenshot({
+    themeName,
+    url: '/web/components/popover/',
+  })
+
+  it('have to match inline content rendered by a component', async () => {
+    await makeScreenshot({
+      style: {
+        'padding-right': '12rem',
+        'padding-bottom': '8rem',
+        'padding-left': '12rem',
+      },
+      simulate: 'click',
+      simulateSelector:
+        '[data-visual-test="popover-inline-content"] button',
+      selector: '[data-visual-test="popover-inline-content"]',
+    })
+  })
 })
 
 describe.each(['ui'])(`Popover alignment for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/popover/demos/',
+    url: '/web/components/popover/',
   })
 
   it('have to match align center and arrow center', async () => {

@@ -136,6 +136,20 @@ export const ChipGroupProperties: PropertiesTableProps = {
     type: ['"column"', '"row"'],
     status: 'optional',
   },
+  rowGap: {
+    doc: 'Spacing between rows of chips. Use `false` for no row spacing. Defaults to `small` in a row layout and `x-small` in a column layout.',
+    type: [
+      '"xx-small"',
+      '"x-small"',
+      '"small"',
+      '"medium"',
+      '"large"',
+      '"x-large"',
+      '"xx-large"',
+      'false',
+    ],
+    status: 'optional',
+  },
   labelDirection: RadioGroupProperties.labelDirection,
   labelSrOnly: RadioGroupProperties.labelSrOnly,
   vertical: {

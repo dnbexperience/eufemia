@@ -195,7 +195,7 @@ test('should apply the brand from the URL after hydration', async ({
     }
   })
 
-  await page.goto('/web/components/logo/demos/?eufemia-theme=sbanken')
+  await page.goto('/web/components/logo/?eufemia-theme=sbanken')
   await waitForApp(page)
 
   const sbanken = page.getByRole('radio', { name: 'Sbanken', exact: true })
