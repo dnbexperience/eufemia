@@ -22,9 +22,7 @@ for (const [key, { moveAway, showTooltip, activate }] of Object.entries(
     page,
   }) => {
     await page.clock.install()
-    await page.goto(
-      '/web/components/button/demos/?fullscreen#anchor-button'
-    )
+    await page.goto('/web/components/button/?fullscreen#anchor-button')
     await page.waitForFunction(() =>
       document.documentElement.hasAttribute('data-portal-ready')
     )
