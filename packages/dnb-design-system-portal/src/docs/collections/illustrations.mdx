@@ -7,19 +7,45 @@ navigation:
   order: 3
 ---
 
+import Flex from '@dnb/eufemia/src/components/flex'
+
 Eufemia maintains a shared library of brand illustrations as SVG files, with optional Lottie animations and a matching SVG still for each animation.
 
 [Browse the Eufemia Illustrations gallery](https://eufemia-illustrations.pages.dnb.ghe.com/) (DNB sign-in required) to search in English or Norwegian, filter by brand and category, preview animations, and copy import paths or download files.
 
-Sbanken is the default collection. Choose artwork for the brand you are working with; other brands become available as their artwork is added.
+Sbanken is the default collection. Choose illustrations for the brand you're working with. Other brands become available when their illustrations are added.
 
-## Artwork and colors
+<Flex.Horizontal layoutEngine="css" gap="small" bottom="small">
+  <img
+    src="https://assets.eufemia.dnb.no/illustrations/v1.1.1/assets/sbanken/speech-bubble.svg"
+    alt="Speech bubble illustration"
+    width="144"
+    height="144"
+    decoding="async"
+  />
+  <img
+    src="https://assets.eufemia.dnb.no/illustrations/v1.1.1/assets/sbanken/birdhouse.svg"
+    alt="Birdhouse illustration"
+    width="144"
+    height="144"
+    decoding="async"
+  />
+  <img
+    src="https://assets.eufemia.dnb.no/illustrations/v1.1.1/assets/sbanken/car.svg"
+    alt="Car illustration"
+    width="144"
+    height="144"
+    decoding="async"
+  />
+</Flex.Horizontal>
 
-The library uses approved artwork from [DNB Brand Centre](https://bc.dnb.no/). Each collection's source is linked in the gallery. Original colors, proportions and drawing paths are preserved. Choosing a brand selects that brand's artwork; it does not recolor illustrations with the application's theme. Categories and search tags help you find artwork and do not define color roles.
+## Sources and colors
+
+The library uses approved illustrations from [DNB Brand Centre](https://bc.dnb.no/). Each collection's source is linked in the gallery. The illustrations retain their original colors and proportions across application themes. Use categories and search tags to find illustrations.
 
 ## Developers
 
-Use the `@eufemia/illustrations` package or public, versioned CDN URLs. The package is published to DNB Nexus. Follow the [installation guidance](https://dnb.ghe.com/eufemia/illustrations#install) to configure your registry and authentication, then install it:
+Use the `@eufemia/illustrations` package or public, versioned CDN URLs. Configure the DNB Nexus registry and authentication for the `@eufemia` scope first. The public npm registry serves a placeholder package. See the [installation guidance](https://dnb.ghe.com/eufemia/illustrations#install) (DNB sign-in required). Then install the package.
 
 ```bash
 yarn add --exact @eufemia/illustrations
@@ -37,11 +63,11 @@ export function BankAccountIllustration() {
 }
 ```
 
-Use `alt=""` for decorative artwork. If the illustration conveys information, describe its meaning in context.
+Use `alt=""` for decorative illustrations. If the illustration conveys information, describe its meaning in context.
 
 Paths follow `assets/<brand>/<slug>.svg`. Copy the path from the gallery. Installing the package downloads the collection, but application builds include only the assets you import. The package has no runtime dependencies and includes no gallery or animation player code in your application.
 
-For public URLs without package installation or authentication, use the [Asset CDN](/web/ai-tools-and-resources/asset-cdn/#illustrations). Pin a release version so updates cannot change your artwork unexpectedly.
+For public URLs without package installation or authentication, use the [Asset CDN](/web/ai-tools-and-resources/asset-cdn/#illustrations). Pin a release version so updates cannot change your illustrations unexpectedly.
 
 ### Animations
 
@@ -62,8 +88,8 @@ This configures the player without starting playback. Connect accessible Play an
 
 Hide decorative motion from assistive technology. If the motion conveys information, provide an accessible name that explains its meaning.
 
-A direct JSON import includes the animation data in that module's bundle. Load the player and data on demand when motion should only load after Play. See the [animation integration guide](https://dnb.ghe.com/eufemia/illustrations#use-an-animation) for loading, controls and cleanup.
+A direct JSON import includes the animation data in that module's bundle. Load the player and data on demand when motion should only load after Play. See the [animation integration guide](https://dnb.ghe.com/eufemia/illustrations#use-an-animation) (DNB sign-in required) for loading, controls and cleanup.
 
 ### Metadata
 
-The optional `@eufemia/illustrations/manifest` export contains brands, names, categories, Norwegian aliases, search tags and asset paths. Reading metadata does not load the artwork. See the [metadata guide](https://dnb.ghe.com/eufemia/illustrations#read-illustration-metadata) for usage and TypeScript types.
+The optional `@eufemia/illustrations/manifest` export contains brands, names, categories, Norwegian aliases, search tags and asset paths. You can read metadata separately from the illustration files. See the [metadata guide](https://dnb.ghe.com/eufemia/illustrations#read-illustration-metadata) (DNB sign-in required) for usage and TypeScript types.

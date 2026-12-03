@@ -67,6 +67,8 @@ The CDN supports cross-origin asset loading. It does not provide directory
 listings, so use the package contents or repository source to discover Eufemia
 asset names.
 
+For the logo and illustration discovery manifests, resolve the `manifest` field against the CDN origin, `https://assets.eufemia.dnb.no/`.
+
 ## Company logos
 
 The standalone `@eufemia/logos` catalog publishes native PNGs in its own
@@ -108,10 +110,10 @@ which points to the latest release manifest. Pin the versioned URLs in
 applications, for example:
 
 ```text
-https://assets.eufemia.dnb.no/illustrations/v1.0.1/manifest.json
-https://assets.eufemia.dnb.no/illustrations/v1.0.1/assets/sbanken/bank-account.svg
-https://assets.eufemia.dnb.no/illustrations/v1.0.1/assets/sbanken/confetti.svg
-https://assets.eufemia.dnb.no/illustrations/v1.0.1/animations/sbanken/confetti.json
+https://assets.eufemia.dnb.no/illustrations/v1.1.1/manifest.json
+https://assets.eufemia.dnb.no/illustrations/v1.1.1/assets/sbanken/bank-account.svg
+https://assets.eufemia.dnb.no/illustrations/v1.1.1/assets/sbanken/confetti.svg
+https://assets.eufemia.dnb.no/illustrations/v1.1.1/animations/sbanken/confetti.json
 ```
 
 Asset and poster paths in the versioned manifest are relative to that manifest's
