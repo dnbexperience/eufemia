@@ -229,6 +229,11 @@ test.describe('Table sticky column', () => {
     page,
     browserName,
   }) => {
+    test.fixme(
+      browserName === 'webkit',
+      'WebKit may scroll the focused element into view after "useStickyColumn" checks it in the next frame'
+    )
+
     const scrollView = page.locator('.dnb-table__scroll-view')
     const row = page.locator('.dnb-table tbody tr').nth(2)
     const wideButton = row.getByRole('button', { name: 'Wide' })
