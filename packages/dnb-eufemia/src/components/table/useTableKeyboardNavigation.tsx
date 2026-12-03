@@ -38,25 +38,16 @@ function findCellPosition(
 
 function focusCell(cell: HTMLTableCellElement) {
   const focusable = cell.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)
-  const element = focusable || cell
 
-  if (!focusable) {
+  if (focusable) {
+    focusable.focus()
+  } else {
     if (!cell.hasAttribute('tabindex')) {
       cell.setAttribute('tabindex', '-1')
     }
     cell.classList.add('dnb-no-focus', 'dnb-table__cell--focus')
+    cell.focus()
   }
-
-  element.focus()
-
-  // Browsers scroll only fully hidden elements into view.
-  // The scroll padding keeps it clear of a sticky column, and the scroll behavior follows the styles, e.g. for reduced motion.
-  // WebKit would stop a smooth scrolling that starts in the same frame as the focus.
-  window.requestAnimationFrame(() => {
-    if (document.activeElement === element) {
-      element.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
-    }
-  })
 }
 
 function setupTabindex(table: HTMLTableElement) {

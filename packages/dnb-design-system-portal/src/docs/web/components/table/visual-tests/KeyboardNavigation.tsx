@@ -5,6 +5,7 @@ import Table, {
   useTableKeyboardNavigation,
 } from '@dnb/eufemia/src/components/Table'
 import Button from '@dnb/eufemia/src/components/Button'
+import Input from '@dnb/eufemia/src/components/Input'
 
 const columns = [0, 1, 2, 3, 4, 5]
 
@@ -24,18 +25,24 @@ export default function KeyboardNavigation() {
             </Tr>
           </thead>
           <tbody>
-            {[0, 1].map((row) => (
-              <Tr key={row}>
-                {columns.map((column) => (
-                  <Td key={column}>
-                    <Button
-                      variant="tertiary"
-                      text={`Button ${row}-${column}`}
-                    />
-                  </Td>
-                ))}
-              </Tr>
-            ))}
+            <Tr>
+              {columns.map((column) => (
+                <Td key={column}>
+                  <Button variant="tertiary" text={`Button 0-${column}`} />
+                </Td>
+              ))}
+            </Tr>
+            <Tr>
+              {columns.map((column) => (
+                <Td key={column}>
+                  <Input
+                    label={`Input 1-${column}`}
+                    labelSrOnly
+                    size="small"
+                  />
+                </Td>
+              ))}
+            </Tr>
           </tbody>
         </Table>
       </Table.ScrollView>

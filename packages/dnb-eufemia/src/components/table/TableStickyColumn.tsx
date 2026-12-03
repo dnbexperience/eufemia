@@ -161,7 +161,7 @@ export const useStickyColumn = (
 }
 
 // The same element the sticky cells stick to
-const getScrollContainer = (element: HTMLElement): HTMLElement => {
+export const getScrollContainer = (element: HTMLElement): HTMLElement => {
   for (
     let parent = element?.parentElement;
     parent;
