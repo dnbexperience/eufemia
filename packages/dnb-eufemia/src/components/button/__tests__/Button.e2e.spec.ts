@@ -3,12 +3,13 @@ import type { Locator } from '@playwright/test'
 
 const activationMethods = {
   click: {
-    moveAway: (otherLink: Locator) => otherLink.page().mouse.move(-1, -1),
+    moveAway: (link: Locator) => link.page().mouse.move(-1, -1),
     showTooltip: (link: Locator) => link.hover(),
     activate: (link: Locator) => link.click(),
   },
   Enter: {
-    moveAway: (otherLink: Locator) => otherLink.focus(),
+    moveAway: (link: Locator) =>
+      link.evaluate((element) => element.blur()),
     showTooltip: (link: Locator) => link.focus(),
     activate: (link: Locator) => link.press('Enter'),
   },
@@ -32,7 +33,7 @@ for (const [key, { moveAway, showTooltip, activate }] of Object.entries(
     const otherLink = page.getByRole('link', { name: 'View accounts' })
     const tooltip = page.getByRole('tooltip')
 
-    await moveAway(otherLink)
+    await moveAway(link)
     await showTooltip(link)
     await expect(tooltip).toBeVisible()
     await expect(link).toHaveAttribute('aria-describedby', /.+/)
@@ -47,10 +48,11 @@ for (const [key, { moveAway, showTooltip, activate }] of Object.entries(
 
     await expect(tooltip).toHaveCount(0)
     await expect(link).toHaveAttribute('aria-describedby', /.+/)
+
     await otherLink.hover()
     await expect(tooltip).toHaveCount(0)
 
-    await moveAway(otherLink)
+    await moveAway(link)
     await showTooltip(link)
     await expect(tooltip).toBeVisible()
   })

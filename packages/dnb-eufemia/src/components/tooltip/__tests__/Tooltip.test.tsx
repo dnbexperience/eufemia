@@ -126,12 +126,40 @@ describe('Tooltip', () => {
       expect(describedBy).toBeTruthy()
 
       fireEvent.click(link)
+      await act(() => wait(0))
       fireEvent.blur(link)
       fireEvent.focus(link)
       expect(customTooltip()).toBeUndefined()
       expect(link).toHaveAttribute('aria-describedby', describedBy)
     }
   )
+
+  it('keeps a custom tooltip open when a React handler cancels navigation', async () => {
+    const onClick = vi.fn((event) => event.preventDefault())
+
+    render(
+      <Anchor
+        href="/destination"
+        target="_blank"
+        tooltip={
+          <OriginalTooltip noAnimation>Custom tooltip</OriginalTooltip>
+        }
+        onClick={onClick}
+      >
+        Visit destination
+      </Anchor>
+    )
+
+    const link = document.querySelector('a')
+    fireEvent.focus(link)
+    await waitFor(() => expect(getMainElem()).toBeVisible())
+
+    fireEvent.click(link)
+    await act(() => wait(0))
+
+    expect(onClick).toHaveBeenCalledOnce()
+    expect(getMainElem()).toBeVisible()
+  })
 
   it('keeps the Popover max width', async () => {
     render(<Tooltip open>Tooltip content</Tooltip>)

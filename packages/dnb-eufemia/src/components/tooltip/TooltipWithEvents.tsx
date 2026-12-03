@@ -72,6 +72,7 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
 
   const delayTimeout = useRef<NodeJS.Timeout>(undefined)
   const overlayDelayTimeout = useRef<NodeJS.Timeout>(undefined)
+  const linkClickTimeout = useRef<NodeJS.Timeout>(undefined)
   const isHideAnimationRunning = useRef(false)
   const dismissedByTargetClick = useRef(false)
   const cloneRef = useRef<HTMLElement>(undefined)
@@ -169,8 +170,17 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
 
   const onMouseLeave = useCallback(
     (e: Event) => {
-      if (e.type === 'mouseleave' && dismissedByTargetClick.current) {
-        e.currentTarget?.removeEventListener('mousemove', onMouseEnter)
+      if (dismissedByTargetClick.current) {
+        if (e.type === 'mouseleave') {
+          e.currentTarget?.removeEventListener('mousemove', onMouseEnter)
+        }
+        if (
+          e.type === 'blur' &&
+          document.hasFocus() &&
+          document.activeElement !== e.currentTarget
+        ) {
+          dismissedByTargetClick.current = false
+        }
       }
 
       if (open) {
@@ -223,15 +233,23 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
       const link = event.currentTarget as HTMLAnchorElement
 
       if (
-        !event.defaultPrevented &&
         link.hasAttribute('href') &&
         opensNewTab(link.target, link.href) &&
         !link.hasAttribute('download') &&
         !link.hasAttribute('disabled') &&
         link.getAttribute('aria-disabled') !== 'true'
       ) {
-        dismissedByTargetClick.current = true
-        dismiss()
+        clearTimeout(linkClickTimeout.current)
+        // React and other delegated click handlers can still cancel navigation.
+        linkClickTimeout.current = setTimeout(() => {
+          if (
+            !event.defaultPrevented &&
+            getRefElement(cloneRef) === link
+          ) {
+            dismissedByTargetClick.current = true
+            dismiss()
+          }
+        })
       }
     },
     [dismiss]
@@ -406,7 +424,12 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
     }
   })
 
-  useEffect(() => clearOverlayTimers, [])
+  useEffect(() => {
+    return () => {
+      clearOverlayTimers()
+      clearTimeout(linkClickTimeout.current)
+    }
+  }, [])
 
   const {
     className: attributeClassName,
