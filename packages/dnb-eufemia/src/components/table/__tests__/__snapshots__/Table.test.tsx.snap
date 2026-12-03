@@ -412,8 +412,9 @@ html:where([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-table > the
   tr.dnb-table__tr--last:not([hidden],
   .dnb-table__tr__accordion-content,
   .dnb-table--accordion > * > *),
-  tr.dnb-table__tr--last:not([hidden]):has(+ tr[hidden]),
-  tr:not([hidden], .dnb-table__tr__accordion-content):is(.dnb-table--accordion > :not(:last-child) > *):has(+ tr[hidden]:last-child)) > :where(td, th):where(:not(.dnb-document *))::after {
+  .dnb-table--accordion > tbody > .dnb-table__tr--last:not([hidden], .dnb-table__tr--expanded),
+  .dnb-table--accordion > tbody:not(:last-child) > .dnb-table__tr--clickable:nth-last-child(2):not([hidden],
+  .dnb-table__tr--expanded)) > :where(td, th):where(:not(.dnb-document *))::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -426,8 +427,9 @@ html:where([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-table > the
   tr.dnb-table__tr--last:not([hidden],
   .dnb-table__tr__accordion-content,
   .dnb-table--accordion > * > *),
-  tr.dnb-table__tr--last:not([hidden]):has(+ tr[hidden]),
-  tr:not([hidden], .dnb-table__tr__accordion-content):is(.dnb-table--accordion > :not(:last-child) > *):has(+ tr[hidden]:last-child)) > :where(td, th):where(:not(.dnb-document *)):last-child::after {
+  .dnb-table--accordion > tbody > .dnb-table__tr--last:not([hidden], .dnb-table__tr--expanded),
+  .dnb-table--accordion > tbody:not(:last-child) > .dnb-table__tr--clickable:nth-last-child(2):not([hidden],
+  .dnb-table__tr--expanded)) > :where(td, th):where(:not(.dnb-document *)):last-child::after {
     right: 0;
   }
   .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody::after {
