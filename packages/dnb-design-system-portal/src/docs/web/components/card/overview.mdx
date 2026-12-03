@@ -193,6 +193,14 @@ For Lottie, call the animation instance's `play()` or `pause()` in your handler.
 
 Place the control inside a noninteractive Card or another positioned container. Do not nest it inside a whole-card link or action.
 
+To import just the media control, use the direct import. It accepts the same props as `Card.Info.MediaButton`.
+
+```tsx
+import CardMediaButton from '@dnb/eufemia/components/card/CardMediaButton.js'
+```
+
+If you load [component styles individually](/web/styling-and-themes/css/#single-component-only), include the Card styles.
+
 ### Media content overlay
 
 Use `Card.Info.Overlay` for content over an image or decorative video. It provides responsive padding, a transparent-to-dark gradient, progressive backdrop blur, and dark-surface context for controls. Headings and paragraphs receive text shadows automatically, including inside nested layout components. Headings use a broader shadow than body text. Override `textShadow` on individual text elements when needed. The effects are decorative and do not hide the content from assistive technology or intercept pointer events.
