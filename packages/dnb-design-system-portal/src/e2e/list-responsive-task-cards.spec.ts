@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 test('List task cards keep equal widths and readable content across breakpoints', async ({
   page,
 }) => {
-  await page.goto('/web/components/list/demos/#responsive-task-cards')
+  await page.goto('/web/components/list/#responsive-task-cards')
 
   const payments = page.getByRole('list', {
     name: 'Payments',
