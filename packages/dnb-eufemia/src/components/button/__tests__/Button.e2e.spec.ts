@@ -36,10 +36,19 @@ for (const [key, { moveAway, showTooltip, activate }] of Object.entries(
     await expect(tooltip).toBeVisible()
     await expect(link).toHaveAttribute('aria-describedby', /.+/)
 
+    // The destination is only used to switch tabs. Its page scripts can steal focus.
+    await page.context().route('/web/components/button/', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: '<title>Link destination</title>',
+      })
+    )
+
     const [newTab] = await Promise.all([
       page.waitForEvent('popup'),
       activate(link),
     ])
+    await newTab.waitForLoadState()
     await newTab.bringToFront()
     await page.bringToFront()
     await page.clock.runFor(250)
