@@ -2,7 +2,6 @@
 
 .dnb-search {
   --search-width: 17.5rem;
-  --search-compact-width: 11rem;
   --search-shortcut-inset: 0.5rem;
 
   width: var(--search-width);
@@ -79,12 +78,12 @@
   }
 
   &--pill {
-    --autocomplete-border-radius: var(--token-radius-full);
-    --search-shortcut-inset: 1rem;
+    --autocomplete-border-radius: var(--token-radius-xl);
+    --search-shortcut-inset: 1.5rem;
 
     &.dnb-input,
     .dnb-input.dnb-autocomplete__input {
-      --input-border-radius--default: var(--token-radius-full);
+      --input-border-radius--default: var(--token-radius-xl);
     }
 
     .dnb-search__shortcut {
@@ -98,7 +97,10 @@
   &--hero {
     --autocomplete-height--medium: 3.5rem;
     --input-height--medium: 3.5rem;
-    --search-shortcut-inset: 1rem;
+
+    &:not(.dnb-search--pill) {
+      --search-shortcut-inset: 1rem;
+    }
 
     width: 100%;
 
@@ -127,10 +129,18 @@
   }
 
   &--compact {
+    --search-compact-width-default: 11rem;
+    --search-compact-width: var(--search-compact-width-default);
     --search-current-width: var(--search-compact-width);
 
     width: var(--search-current-width);
     transition: width 250ms var(--easing-default);
+
+    @include utilities.allAbove(small) {
+      &.dnb-search--pill.dnb-search--shortcut {
+        --search-compact-width-default: 11.5rem;
+      }
+    }
 
     &:focus-within,
     &:has(input[aria-expanded='true']),
@@ -218,8 +228,8 @@
     );
 
     width: var(--search-panel-input-width, 17.5rem);
-    min-width: 0;
-    max-width: calc(100vw - 32px);
+    min-width: min(21.25rem, calc(100vw - 32px));
+    max-width: min(35rem, calc(100vw - 32px));
 
     @media (prefers-reduced-motion: reduce) {
       // Avoid delayed inherited visibility when reopening the panel.

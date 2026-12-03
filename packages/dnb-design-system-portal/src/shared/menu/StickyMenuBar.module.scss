@@ -212,10 +212,11 @@
   min-width: 0;
 
   :global(.portal-search) {
-    --search-compact-width: min(30vw, 11rem);
+    --search-compact-width: min(30vw, 11.5rem);
     --search-width: min(40vw, 17.5rem);
 
     @include utilities.allBelow(small) {
+      --search-compact-width: min(30vw, 11rem);
       --search-width: min(38vw, 17.5rem);
     }
   }

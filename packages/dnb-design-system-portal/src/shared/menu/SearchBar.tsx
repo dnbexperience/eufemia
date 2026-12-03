@@ -248,6 +248,7 @@ export const SearchBarInput = ({
           <div className={toolbarClassStyle}>
             <Chip.Group
               aria-label="Search platform"
+              rowGap="x-small"
               value={platform}
               onChange={({ value }) => {
                 const nextPlatform = value as PortalPlatform

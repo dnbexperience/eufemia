@@ -141,7 +141,7 @@ for (const fixture of [
       return field.x + field.width - badge.x - badge.width
     }
     await expect(shortcut).toBeVisible()
-    expect(await getShortcutInset()).toBeCloseTo(16)
+    expect(await getShortcutInset()).toBeCloseTo(24)
 
     await page
       .locator('.dnb-search--shortcut')
@@ -164,7 +164,7 @@ for (const fixture of [
       .poll(async () => (await search.boundingBox()).width)
       .toBeGreaterThan(collapsed)
 
-    expect(await getShortcutInset()).toBeCloseTo(16)
+    expect(await getShortcutInset()).toBeCloseTo(24)
     expect((await shortcut.boundingBox()).height).toBe(26)
 
     await input.fill('Button')
@@ -1546,7 +1546,9 @@ test('keeps the panel within the viewport near either edge', async ({
   }
 })
 
-test('aligns the portaled surface with the input', async ({ page }) => {
+test('aligns the portaled surface with the input within the panel width limits', async ({
+  page,
+}) => {
   const fixture = page.locator('[data-testid="search-panel"]')
   const input = fixture.getByRole('combobox', {
     name: 'Search with filters',
@@ -1555,25 +1557,35 @@ test('aligns the portaled surface with the input', async ({ page }) => {
   await fixture.evaluate((element) => {
     element.style.cssText =
       'position: fixed; top: 100px; left: 400px; width: 400px;'
+    element
+      .querySelector<HTMLElement>('.dnb-search')
+      .style.setProperty('--search-width', '700px')
   })
   await input.focus()
   await expect(popover).toBeVisible()
-  for (const width of [400, 280]) {
-    await test.step('matches the input at ' + width + 'px', async () => {
-      await fixture.evaluate((element, width) => {
-        element.style.width = width + 'px'
-      }, width)
-      await expect
-        .poll(async () => {
-          const target = await input.boundingBox()
-          const surface = await popover.boundingBox()
-          return Math.max(
-            Math.abs(surface.x - target.x),
-            Math.abs(surface.x + surface.width - target.x - target.width)
-          )
-        })
-        .toBeLessThan(1)
-    })
+  for (const [width, panelWidth] of [
+    [400, 400],
+    [280, 340],
+    [650, 560],
+  ]) {
+    await test.step(
+      'sets the panel to ' + panelWidth + 'px for a ' + width + 'px input',
+      async () => {
+        await fixture.evaluate((element, width) => {
+          element.style.width = width + 'px'
+        }, width)
+        await expect
+          .poll(async () => {
+            const target = await input.boundingBox()
+            const surface = await popover.boundingBox()
+            return Math.max(
+              Math.abs(surface.x - target.x),
+              Math.abs(surface.width - panelWidth)
+            )
+          })
+          .toBeLessThan(1)
+      }
+    )
   }
   await expect
     .poll(async () => {

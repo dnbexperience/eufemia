@@ -98,7 +98,7 @@ test('keeps header and hero results aligned across screen sizes', async ({
       '/web/components/overview/',
       [320, 375, 640, 641, 1440],
     ],
-    ['portal-home-search', '/', [375, 639, 641, 1440]],
+    ['portal-home-search', '/', [375, 639, 641, 1100, 1440]],
   ] as const) {
     await page.goto(url)
     await waitForApp(page)
@@ -120,10 +120,9 @@ test('keeps header and hero results aligned across screen sizes', async ({
           .poll(async () => {
             const panelBox = await panel.boundingBox()
             const inputBox = await search.boundingBox()
-            const minWidth =
-              id === 'portal-search' && width <= 640 ? 340 : 0
             const expectedWidth = Math.min(
-              Math.max(inputBox.width, minWidth),
+              Math.max(inputBox.width, 340),
+              560,
               width - 32
             )
             return panelBox.width - expectedWidth

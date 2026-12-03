@@ -88,11 +88,11 @@ CopyOnClick, CopyOnClick.Button and NumberFormat handle their own copy announcem
 
 ## Search in v11.x
 
-[Search](/web/components/search/) now uses a pill-shaped input by default. Set `shape="rounded"` to keep the theme's standard input corners.
+[Search](/web/components/search/) now uses the theme's XL corner radius by default. Set `shape="rounded"` to keep the theme's standard input corners.
 
-Search.Panel follows the width of the input and hides the close button by default. Escape still closes the panel and returns focus to the input. Set `popoverProps={{ hideCloseButton: false }}` to restore the close button and the previous content padding.
+Search.Panel follows the width of the input between 21.25rem and 35rem, shrinking further to fit on narrow screens. The close button is hidden by default. Escape still closes the panel and returns focus to the input. Set `popoverProps={{ hideCloseButton: false }}` to restore the close button and the previous content padding.
 
-With the close button hidden, the panel no longer adds outer padding around custom content. Give custom controls their own padding, for example `1rem` around a toolbar with regular Chips. Keep the results outside that wrapper so the results span the panel width.
+With the close button hidden, the panel no longer adds outer padding around custom content. Give custom controls their own padding, for example `1rem` around a toolbar with regular Chips and `rowGap="x-small"` on Chip.Group. Keep the results outside that wrapper so the results span the panel width.
 
 ## DNB font update
 

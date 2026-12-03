@@ -246,10 +246,6 @@ const FilteredSearchPanel = styled(Search.Panel)`
 `
 
 const SearchPanelChips = styled(Chip.Group)`
-  .dnb-flex-container:has(> .dnb-chip) {
-    --gap: 0.5rem;
-  }
-
   .dnb-chip__text {
     white-space: nowrap;
   }
@@ -334,6 +330,7 @@ export const SearchPanel = () => (
                   >
                     <SearchPanelChips
                       aria-label="Show results from"
+                      rowGap="x-small"
                       value={category}
                       onChange={({ value }) => setCategory(String(value))}
                     >

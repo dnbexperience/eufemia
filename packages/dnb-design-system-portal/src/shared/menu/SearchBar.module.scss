@@ -1,23 +1,11 @@
-@use '@dnb/eufemia/src/style/core/utilities.scss' as utilities;
-
 .panelClassStyle {
   z-index: 6000;
-
-  &:global(.dnb-popover--fixed) {
-    @include utilities.allBelow(small) {
-      min-width: min(21.25rem, calc(100vw - 32px));
-    }
-  }
 }
 
 .toolbarClassStyle {
   padding: 1rem;
   background-color: var(--token-color-background-neutral-subtle);
   border-bottom: 1px solid var(--token-color-stroke-neutral-subtle);
-
-  :global(.dnb-flex-container:has(> .dnb-chip)) {
-    --gap: 0.5rem;
-  }
 }
 
 .drawerClassStyle {
