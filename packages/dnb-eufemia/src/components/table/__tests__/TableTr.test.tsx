@@ -929,6 +929,31 @@ describe('TableTr', () => {
       ).toEqual([true, false, false, true])
     })
 
+    // Rows with an explicit variant can share the odd/even count, like in the Upload file type table
+    it('should only set --last on the last Tr when the rows have the same variant', () => {
+      render(
+        <Table>
+          <tbody>
+            <TableTr variant="odd">
+              <td>row 1</td>
+            </TableTr>
+            <TableTr variant="odd">
+              <td>row 2</td>
+            </TableTr>
+            <TableTr variant="odd">
+              <td>row 3</td>
+            </TableTr>
+          </tbody>
+        </Table>
+      )
+
+      expect(
+        Array.from(document.querySelectorAll('tbody tr')).map((row) =>
+          row.classList.contains('dnb-table__tr--last')
+        )
+      ).toEqual([false, false, true])
+    })
+
     it('should set --last on the last Tr that is not hidden in the server markup', () => {
       document.body.innerHTML = renderToString(
         <Table>

@@ -172,9 +172,11 @@ function useHandleTrVariant({ variant, hidden }) {
   const lastRenderAliasRef = useRef(null)
   const hasIncrementedRef = useRef(false)
 
+  // The count gives odd/even, and rows with an explicit variant can share it.
+  // The row number is unique, so it finds the last row.
   const increment = useCallback(() => {
     if (typeof countRef === 'undefined') {
-      return 0
+      return { count: 0, row: 0 }
     }
     if (
       !variant ||
@@ -183,19 +185,20 @@ function useHandleTrVariant({ variant, hidden }) {
     ) {
       countRef.count++
     }
+    countRef.rows++
     if (!hidden) {
-      countRef.last = countRef.count
+      countRef.last = countRef.rows
     }
 
-    return countRef.count
+    return { count: countRef.count, row: countRef.rows }
   }, [countRef, variant, hidden])
 
-  const [count, setCount] = useState(() => {
+  const [{ count, row }, setCount] = useState(() => {
     // Guard against StrictMode double-invocation of useState initializer.
     // Refs persist across StrictMode's double-calls, so the second call
     // returns the current count without re-incrementing.
     if (hasIncrementedRef.current) {
-      return countRef?.count ?? 0
+      return { count: countRef?.count ?? 0, row: countRef?.rows ?? 0 }
     }
 
     hasIncrementedRef.current = true
@@ -233,8 +236,7 @@ function useHandleTrVariant({ variant, hidden }) {
   // The last row that is not hidden in each tbody draws the line under it.
   // Until the rows are counted, no row is marked, since each row would count as the last one when it renders.
   // With every row marked, the CSS of the line under each tbody would make every change of a row slow in Chromium.
-  const isLast =
-    count > 0 && Boolean(tableContext?.lastCounts.includes(count))
+  const isLast = row > 0 && Boolean(tableContext?.lastRows.includes(row))
   return {
     currentVariant,
     isLast,
@@ -247,7 +249,7 @@ function useHandleTrVariant({ variant, hidden }) {
  */
 export function useHandleOddEven({ children }) {
   // Create this ref in order to "auto" set even/odd class in tr elements
-  const trCountRef = useRef({ count: 0, last: 0 })
+  const trCountRef = useRef({ count: 0, rows: 0, last: 0 })
 
   // When the rows can be seen in the children, the last row that is not hidden in each tbody is known from the first render,
   // also when a row is hidden or shown, which does not count the rows again.
@@ -267,6 +269,7 @@ export function useHandleOddEven({ children }) {
 
   const forceRerender = useCallback(() => {
     trCountRef.current.count = 0
+    trCountRef.current.rows = 0
     trCountRef.current.last = 0
     setRerenderAlias({})
   }, [])
@@ -316,22 +319,22 @@ export function useHandleOddEven({ children }) {
   }, [children, rerenderAlias])
 
   // Until the rows have counted again after they were added, removed or moved, keep the settled count
-  const lastCounts =
+  const lastRows =
     rows && rows.key === settled.key ? rows.lasts : settled.lasts
 
-  return { trCountRef, rerenderAlias, lastCounts, setRerenderAlias }
+  return { trCountRef, rerenderAlias, lastRows, setRerenderAlias }
 }
 
 /**
  * Returns a key that changes when Tr rows are added, removed or moved,
- * and the counts of the last Tr rows that are not hidden, in each tbody and in the table, like "increment" in useHandleTrVariant.
+ * and the numbers of the last Tr rows that are not hidden, in each tbody and in the table, like "increment" in useHandleTrVariant.
  * Returns null when another component may render rows, because they can't be seen here.
  */
 function getRows(
   children: ReactNode
 ): { key: string; lasts: number[] } | null {
   let rowsKey = ''
-  let count = 0
+  let row = 0
   let last = 0
   let lastInTbody = 0
   const lasts: number[] = []
@@ -357,16 +360,10 @@ function getRows(
       if (node.type === Tr) {
         rowsKey += `${node.key}:${variant}|`
 
-        if (
-          !variant ||
-          (variant === 'even' && count % 2 === 1) ||
-          (variant === 'odd' && count % 2 === 0)
-        ) {
-          count++
-        }
+        row++
         if (!hidden) {
-          last = count
-          lastInTbody = count
+          last = row
+          lastInTbody = row
         }
       } else if (
         node.type === Fragment ||
