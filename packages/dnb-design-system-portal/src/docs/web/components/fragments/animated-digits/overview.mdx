@@ -2,6 +2,8 @@
 showTabs: true
 ---
 
+import { AnimatedUpdates } from './Examples'
+
 ## Overview
 
 AnimatedDigits is a low-level fragment for building components. When the digits change, existing digits slide out and in from left to right, 25 ms apart. New leading digits enter immediately so growing values do not leave a blank gap. Each slide takes 160 ms using CSS, and follows the supplied direction. It does not count through intermediate values. Separators and units stay still, while width changes move surrounding content smoothly.
@@ -32,3 +34,11 @@ import '@dnb/eufemia/fragments/animated-digits/style/dnb-animated-digits.min.css
 
 - [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/fragments/animated-digits)
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/fragments/animated-digits)
+
+## Demos
+
+### Animated updates
+
+The component using the fragment tracks the previous value and chooses the animation direction.
+
+<AnimatedUpdates />
