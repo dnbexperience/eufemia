@@ -158,7 +158,7 @@ test.describe('Portal table of contents', () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 650 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto('/web/components/date-format/demos/')
+    await page.goto('/web/components/date-format/')
     const toc = page.locator('#portal-page-toc')
     const scroll = toc.locator('.dnb-table-of-content__scroll')
     const links = toc.getByRole('link')

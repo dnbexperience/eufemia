@@ -1438,9 +1438,7 @@ test('panel sorting menu stays above results and supports pointer selection', as
 test('panel closes from controls and preserves outside interaction focus', async ({
   page,
 }) => {
-  await page.goto(
-    '/web/components/search/demos/?fullscreen&data-visual-test'
-  )
+  await page.goto('/web/components/search/?fullscreen&data-visual-test')
   const fixture = page.locator('[data-testid="search-panel-fixed"]')
   const input = fixture.getByRole('combobox', {
     name: 'Search components in a fixed panel',
