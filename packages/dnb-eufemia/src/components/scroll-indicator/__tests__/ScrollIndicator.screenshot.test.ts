@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/scroll-indicator/demos/',
+      url: '/web/components/scroll-indicator/',
     })
 
     it('matches visible and hidden items', async () => {
@@ -23,7 +23,8 @@ describe.each(['ui', 'sbanken', 'coconut'])(
       await makeScreenshot({
         selector:
           '[data-visual-test="scroll-indicator-multiple"] .dnb-scroll-indicator',
-        simulateSelector: '.dnb-scroll-indicator__item',
+        simulateSelector:
+          '[data-visual-test="scroll-indicator-multiple"] .dnb-scroll-indicator__item',
         simulate: 'focus',
       })
     })
@@ -44,7 +45,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
 describe('ScrollIndicator in forced colors', () => {
   setupPageScreenshot({
     themeName: 'ui',
-    url: '/web/components/scroll-indicator/demos/',
+    url: '/web/components/scroll-indicator/',
   })
 
   it('distinguishes visible and hidden items', async () => {
