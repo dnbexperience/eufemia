@@ -1,9 +1,11 @@
+import { useContext } from 'react'
 import { fireEvent, render } from '@testing-library/react'
 import {
   axeComponent,
   spyOnEufemiaWarn,
 } from '../../../core/test-utils/testSetup'
 import Provider from '../../../shared/Provider'
+import Context from '../../../shared/Context'
 import Stat from '../Stat'
 
 describe('Stat integration', () => {
@@ -559,4 +561,38 @@ describe('Stat integration', () => {
 
     expect(icon.classList).toContain('dnb-skeleton')
   })
+
+  it.each(['Label', 'Content', 'Inline'] as const)(
+    'lets content inside Stat.%s change the locale of the surrounding Provider',
+    (part) => {
+      const Part = Stat[part]
+      const ChangeLocale = () => {
+        const { setCurrentLocale } = useContext(Context)
+        return (
+          <button onClick={() => setCurrentLocale('en-GB')}>
+            Change locale
+          </button>
+        )
+      }
+      const ShowLocale = () => {
+        const { locale } = useContext(Context)
+        return <output>{locale}</output>
+      }
+
+      render(
+        <Provider locale="nb-NO">
+          <Stat.Root>
+            <Part>
+              <ChangeLocale />
+            </Part>
+          </Stat.Root>
+          <ShowLocale />
+        </Provider>
+      )
+
+      fireEvent.click(document.querySelector('button'))
+
+      expect(document.querySelector('output').textContent).toBe('en-GB')
+    }
+  )
 })

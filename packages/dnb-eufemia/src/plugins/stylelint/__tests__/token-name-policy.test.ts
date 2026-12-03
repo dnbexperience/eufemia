@@ -66,18 +66,35 @@ const makeTempTokenFiles = () => {
 
 describe('token-name-policy stylelint rule', () => {
   it.each(['foundation.scss', 'tokens.scss', 'tokens-dark.scss'])(
-    'requires Coconut foundation prefixes in %s',
+    'requires a theme prefix in Coconut %s',
     async (fileName) => {
       const errors = await lintWithRule({
         code:
           fileName === 'foundation.scss'
-            ? ':root { --sbanken-greyscale-1000: #111; }'
-            : ':root { --token-color-text-neutral: var(--sbanken-greyscale-1000); }',
+            ? ':root { --color-black: #111; }'
+            : ':root { --token-color-text-neutral: var(--color-black); }',
         codeFilename: `/repo/src/style/themes/coconut/${fileName}`,
       })
 
       expect(errors).toHaveLength(1)
-      expect(errors[0].text).toContain('Expected prefix "--coconut-"')
+      expect(errors[0].text).toContain(
+        'Expected one of the theme prefixes'
+      )
+    }
+  )
+
+  it.each(['foundation.scss', 'tokens.scss', 'tokens-dark.scss'])(
+    'allows foundation colors from other themes in Coconut %s',
+    async (fileName) => {
+      const errors = await lintWithRule({
+        code:
+          fileName === 'foundation.scss'
+            ? ':root { --dnb-blue-600: #111; --sbanken-greyscale-1000: #111; }'
+            : ':root { --token-color-text-neutral: var(--dnb-blue-600); }',
+        codeFilename: `/repo/src/style/themes/coconut/${fileName}`,
+      })
+
+      expect(errors).toHaveLength(0)
     }
   )
 
@@ -91,19 +108,34 @@ describe('token-name-policy stylelint rule', () => {
     expect(errors[0].text).toContain('outside tokens.scss')
   })
 
-  it.each(['ui', 'coconut'])(
-    'allows Coconut tokens to evolve independently of %s token parity',
-    async (theme) => {
+  it('flags Birdhouse foundation references outside tokens.scss', async () => {
+    const errors = await lintWithRule({
+      code: '.dnb-button { color: var(--birdhouse-beige-50); }',
+      codeFilename: '/repo/src/components/button/style/dnb-button.scss',
+    })
+
+    expect(errors).toHaveLength(1)
+    expect(errors[0].text).toContain('outside tokens.scss')
+  })
+
+  it.each([
+    ['coconut', 'ui'],
+    ['coconut', 'coconut'],
+    ['birdhouse', 'ui'],
+    ['birdhouse', 'birdhouse'],
+  ])(
+    'allows %s tokens to evolve independently of %s token parity',
+    async (preview, theme) => {
       const temp = makeTempTokenFiles()
 
       try {
-        const coconutFile = path.join(
+        const previewFile = path.join(
           temp.rootDir,
-          'src/style/themes/coconut/tokens.scss'
+          `src/style/themes/${preview}/tokens.scss`
         )
-        fs.mkdirSync(path.dirname(coconutFile), { recursive: true })
+        fs.mkdirSync(path.dirname(previewFile), { recursive: true })
         fs.writeFileSync(
-          coconutFile,
+          previewFile,
           ':root { --token-color-text-action: #111; }'
         )
         for (const relativePath of Object.values(temp.files)) {
@@ -113,8 +145,8 @@ describe('token-name-policy stylelint rule', () => {
           )
         }
         const codeFilename =
-          theme === 'coconut'
-            ? coconutFile
+          theme === preview
+            ? previewFile
             : path.join(temp.rootDir, temp.files.ui)
         const errors = await lintWithRule({
           code: fs.readFileSync(codeFilename, 'utf-8'),
@@ -141,17 +173,19 @@ describe('token-name-policy stylelint rule', () => {
 
   it('flags wrong prefix in carnegie foundation variables', async () => {
     const errors = await lintWithRule({
-      code: ':root { --dnb-blue-500: #123; }',
+      code: ':root { --eiendom-blue-500: #123; }',
       codeFilename: '/repo/src/style/themes/carnegie/foundation.scss',
     })
 
     expect(errors).toHaveLength(1)
-    expect(errors[0].text).toContain('Expected prefix "--carnegie-"')
+    expect(errors[0].text).toContain(
+      'Expected one of the theme prefixes: --dnb-, --sbanken-, --carnegie-'
+    )
   })
 
-  it('allows correct prefix in carnegie foundation variables', async () => {
+  it('allows theme prefixes in carnegie foundation variables', async () => {
     const errors = await lintWithRule({
-      code: ':root { --carnegie-blue-500: #123; }',
+      code: ':root { --carnegie-blue-500: #123; --dnb-blue-600: #123; }',
       codeFilename: '/repo/src/style/themes/carnegie/foundation.scss',
     })
 
@@ -170,22 +204,23 @@ describe('token-name-policy stylelint rule', () => {
   it('flags wrong token reference prefix in carnegie tokens', async () => {
     const errors = await lintWithRule({
       code: `:root {
-        --token-color-background-neutral-subtle: var(--dnb-greyscale-50);
+        --token-color-background-neutral-subtle: var(--color-black);
       }`,
       codeFilename: '/repo/src/style/themes/carnegie/tokens.scss',
     })
 
     expect(errors).toHaveLength(1)
     expect(errors[0].text).toContain(
-      'Unexpected token reference "--dnb-greyscale-50"'
+      'Unexpected token reference "--color-black"'
     )
-    expect(errors[0].text).toContain('Expected prefix "--carnegie-"')
+    expect(errors[0].text).toContain('Expected one of the theme prefixes')
   })
 
-  it('allows carnegie-prefixed token references in carnegie tokens', async () => {
+  it('allows theme-prefixed token references in carnegie tokens', async () => {
     const errors = await lintWithRule({
       code: `:root {
         --token-color-background-neutral-subtle: var(--carnegie-greyscale-50);
+        --token-color-background-action-focus: var(--dnb-blue-600);
       }`,
       codeFilename: '/repo/src/style/themes/carnegie/tokens.scss',
     })

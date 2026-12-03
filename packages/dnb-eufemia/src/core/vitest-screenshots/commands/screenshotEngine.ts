@@ -521,7 +521,7 @@ const clearBrowserStorage = async (page: Page) => {
 const waitForFocusState = async (
   page: Page,
   selector: string,
-  timeoutMs = 250
+  timeoutMs = 2000
 ): Promise<void> => {
   await page
     .waitForFunction(
@@ -537,7 +537,9 @@ const waitForFocusState = async (
       { timeout: timeoutMs }
     )
     .catch(() => {
-      // stop here
+      throw new Error(
+        `Focus did not reach the element to simulate within ${timeoutMs} ms. Point the simulateSelector at a focusable element: ${selector}`
+      )
     })
 }
 

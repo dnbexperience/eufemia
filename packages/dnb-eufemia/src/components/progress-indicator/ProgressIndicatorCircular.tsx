@@ -8,6 +8,7 @@ import type { HTMLProps, RefObject } from 'react'
 import type * as CSS from 'csstype'
 import { clsx } from 'clsx'
 import { validateDOMAttributes } from '../../shared/component-helper'
+import useIsomorphicLayoutEffect from '../../shared/helpers/useIsomorphicLayoutEffect'
 import type { ProgressIndicatorCircularAllProps } from './types'
 
 function ProgressIndicatorCircular(
@@ -28,6 +29,7 @@ function ProgressIndicatorCircular(
   } = props
   const keepAnimatingRef = useRef(true)
   const showRef = useRef(false)
+  const progressIsControlledRef = useRef(false)
   const useAnimationFrame = typeof onComplete === 'function'
   const _refDark = useRef<SVGSVGElement>(null)
   const _refLight = useRef<SVGSVGElement>(null)
@@ -57,6 +59,13 @@ function ProgressIndicatorCircular(
     showRef.current = show
   }, [show])
 
+  const progressIsControlled = progress > -1
+
+  // A layout effect, so no animation frame can overwrite the new value first
+  useIsomorphicLayoutEffect(() => {
+    progressIsControlledRef.current = progressIsControlled
+  }, [progressIsControlled])
+
   const doAnimation = (
     element: SVGSVGElement,
     animateOnStart = true,
@@ -84,10 +93,14 @@ function ProgressIndicatorCircular(
         if (!showRef.current && prog < 20) {
           prog = min
         }
-        if (setProg) {
-          element.style['stroke-dashoffset'] = `${prog}%`
-        } else if (!animateOnStart) {
-          element.style['stroke-dashoffset'] = `${max}%`
+
+        // With a value, React sets the offset
+        if (!progressIsControlledRef.current) {
+          if (setProg) {
+            element.style['stroke-dashoffset'] = `${prog}%`
+          } else if (!animateOnStart) {
+            element.style['stroke-dashoffset'] = `${max}%`
+          }
         }
       }
 
@@ -126,8 +139,6 @@ function ProgressIndicatorCircular(
       window.requestAnimationFrame(step)
     }
   }
-
-  const progressIsControlled = progress > -1
 
   if (progressIsControlled) {
     rest.role = 'progressbar'

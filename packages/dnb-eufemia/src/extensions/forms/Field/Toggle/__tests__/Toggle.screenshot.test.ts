@@ -2,7 +2,7 @@ import { it, describe } from 'vitest'
 import { makeScreenshot } from '../../../../../core/vitest-screenshots/setupVitestScreenshots'
 
 describe('Field.Toggle', () => {
-  const url = '/web/forms/base-fields/Toggle/demos/'
+  const url = '/web/forms/base-fields/Toggle/'
 
   it('have to match buttons variant with help', async () => {
     await makeScreenshot({

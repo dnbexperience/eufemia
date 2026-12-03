@@ -56,6 +56,7 @@ import ProgressIndicator from './progress-indicator/ProgressIndicator'
 import Radio from './radio/Radio'
 import ScrollIndicator from './scroll-indicator/ScrollIndicator'
 import ScrollView from './scroll-view/ScrollView'
+import Search from './search/Search'
 import Section from './section/Section'
 import Skeleton from './skeleton/Skeleton'
 import SkipContent from './skip-content/SkipContent'
@@ -123,6 +124,7 @@ export {
   Radio,
   ScrollIndicator,
   ScrollView,
+  Search,
   Section,
   Skeleton,
   SkipContent,

@@ -1,0 +1,20 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+Unlike the `maxlength` attribute, [TextCounter](/web/components/fragments/text-counter/) gives users visual feedback on the length of their text without limiting them in their workflow.
+
+### Do and don't
+
+**Do**
+
+- Use [`TextCounter` together with `Field.String`](/web/forms/base-fields/String/#validation---maximum-length-with-textcounter) to show the number of characters entered and the maximum allowed.
+- Set the maximum number of characters with the `maxLength` property.
+- Set `autoComplete`, so browsers can autofill the field.
+
+**Don't**
+
+- Use the `maxlength` attribute when you can avoid it, since it is not accessible.
+- Rely on `characterCounter` alone to validate the length, since `maxLength` shows an error message on blur or submit.

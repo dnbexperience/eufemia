@@ -14,7 +14,7 @@ function getBorderWidths(item: Locator) {
 
 test.describe('List.Card', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/web/components/list/demos/')
+    await page.goto('/web/components/list/')
     await expect(page.locator('html')).toHaveAttribute(
       'data-portal-ready',
       'true'

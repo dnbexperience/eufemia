@@ -284,10 +284,19 @@
     color: inherit;
   }
 
-  &:hover > .dnb-card {
-    --card-outline-color: var(--token-color-stroke-action-hover);
-    --outline-color: var(--token-color-stroke-action-hover);
-    --outline-width: 0.125rem;
+  // Touch browsers keep :hover on the last tapped element
+  @media (any-hover: hover) {
+    &:hover:not(
+        :where(
+          html[data-whatintent='touch'] *,
+          html[data-whatintent='keyboard'] *
+        )
+      )
+      > .dnb-card {
+      --card-outline-color: var(--token-color-stroke-action-hover);
+      --outline-color: var(--token-color-stroke-action-hover);
+      --outline-width: 0.125rem;
+    }
   }
 
   &:active > .dnb-card {
@@ -296,7 +305,8 @@
     --outline-width: 0.0625rem;
   }
 
-  &:focus-visible:not(:hover):not(:active) > .dnb-card {
+  // Keep the outline under the mouse, so keyboard focus stays visible.
+  &:focus-visible:not(:active) > .dnb-card {
     --card-outline-color: var(--token-color-stroke-action-focus);
     --outline-color: var(--token-color-stroke-action-focus);
     --outline-width: var(--focus-outline-width);
@@ -324,6 +334,17 @@
   &__item {
     @include utilities.allAbove(small) {
       flex: 1;
+    }
+
+    // A responsive card stretches across small screens,
+    // so it would cover the cards beside it.
+    &:has(
+      > .dnb-card--responsive,
+      > .dnb-card-action > .dnb-card--responsive
+    ) {
+      @include utilities.allBelow(small) {
+        width: 100%;
+      }
     }
 
     /* stylelint-disable-next-line no-descending-specificity */

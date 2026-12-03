@@ -91,6 +91,35 @@ describe('SocialPreviewImages', () => {
     expect(document.querySelector('a a')).toBeNull()
   })
 
+  it('does not make each card a landmark, so cards with the same title stay valid', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          version: 1,
+          entries: {
+            '/uilib/components/button/': {
+              file: 'images/' + 'a'.repeat(64) + '.png',
+              kind: 'screenshot',
+              alt: 'Button. Component example.',
+            },
+            '/web/components/button/': {
+              file: 'images/' + 'b'.repeat(64) + '.png',
+              kind: 'screenshot',
+              alt: 'Button. Component example.',
+            },
+          },
+        }),
+      })
+    )
+    const { queryAllByRole } = render(<SocialPreviewImages />)
+    await waitFor(() =>
+      expect(document.querySelectorAll('h2')).toHaveLength(3)
+    )
+    expect(queryAllByRole('region')).toHaveLength(0)
+  })
+
   it.each([
     { ok: false },
     {

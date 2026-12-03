@@ -72,7 +72,7 @@ async function main() {
 
     allowedEntryFiles.push(file)
 
-    const { propsFile, eventsFile, demosFile } = await findDocExtras(file)
+    const { propsFile } = await findDocExtras(file)
 
     let props: Record<string, any> = {}
     let events: Record<string, any> = {}
@@ -84,11 +84,8 @@ async function main() {
     if (propsFile) {
       props = mergeDocs(props, await extractTableDocs(propsFile))
     }
-    if (eventsFile) {
-      events = mergeDocs(events, await extractTableDocs(eventsFile))
-    }
 
-    const { name, description, infoFile } = await resolveMetaText(file)
+    const { name, description, overviewFile } = await resolveMetaText(file)
     const group = rel.split(path.sep)[0] || ''
 
     const sourceInfo = tsDocs.tsDocsDir
@@ -110,10 +107,8 @@ async function main() {
       events,
       related: tsDocs.related,
       sourceInfo,
-      infoFile,
+      overviewFile,
       propsFile,
-      eventsFile,
-      demosFile,
       version,
     })
 

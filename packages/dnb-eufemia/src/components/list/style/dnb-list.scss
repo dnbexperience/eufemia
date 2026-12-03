@@ -21,13 +21,20 @@
 // Firefox 115–120 support :focus-visible, so a mouse click shows no
 // outline there. Safari before 15.4 does not, so it uses :focus.
 @mixin focusFallback() {
+  // Keep the outline under the mouse, so keyboard focus stays visible.
   @supports (not (selector(:has(*)))) and (selector(:focus-visible)) {
-    &:focus-visible:where(:not(:hover):not(:active))::before {
+    &:focus-visible:where(:not(:active))::before {
       @include focusFallbackOutline();
     }
   }
   @supports (not (selector(:has(*)))) and (not (selector(:focus-visible))) {
     &:focus:not(:hover):not(:active)::before {
+      @include focusFallbackOutline();
+    }
+
+    // :focus also matches after a click, so check the last input here.
+    html:not([data-whatintent='mouse']) &:focus:not(:active)::before,
+    html[data-whatinput='keyboard'] &:focus:not(:active)::before {
       @include focusFallbackOutline();
     }
   }
@@ -574,12 +581,19 @@
       // Handle action states. Keep :hover in its own rule, because a
       // browser without support for :has() or :focus-visible drops the
       // whole rule.
-      &:not(.dnb-list__item--disabled):hover {
-        @include navigationOutline();
+      // Touch browsers keep :hover on the last tapped element.
+      @media (any-hover: hover) {
+        &:not(.dnb-list__item--disabled):hover:not(
+            :where(
+              html[data-whatintent='touch'] *,
+              html[data-whatintent='keyboard'] *
+            )
+          ) {
+          @include navigationOutline();
+        }
       }
-      &:not(.dnb-list__item--disabled):where(
-          :not(:hover):not(:active)
-        ):has(
+      // Keep the outline under the mouse, so keyboard focus stays visible.
+      &:not(.dnb-list__item--disabled):where(:not(:active)):has(
           > a:focus-visible,
           > .dnb-list__item__action__button:focus-visible
         ) {
@@ -639,13 +653,21 @@
     }
 
     // Handle accordion states (own header only, not nested accordions)
-    &:not(.dnb-list__item--disabled):has(> #{&}__accordion__header:hover) {
-      @include navigationOutline();
-    }
-    &:not(.dnb-list__item--disabled):has(
-        > #{&}__accordion__header:focus-visible:where(
-            :not(:hover):not(:active)
+    @media (any-hover: hover) {
+      &:not(.dnb-list__item--disabled):has(
+          > #{&}__accordion__header:hover
+        ):not(
+          :where(
+            html[data-whatintent='touch'] *,
+            html[data-whatintent='keyboard'] *
           )
+        ) {
+        @include navigationOutline();
+      }
+    }
+    // Keep the outline under the mouse, so keyboard focus stays visible.
+    &:not(.dnb-list__item--disabled):has(
+        > #{&}__accordion__header:focus-visible:where(:not(:active))
       ) {
       @include navigationFocusOutline();
     }
@@ -713,6 +735,25 @@
         .dnb-list__item:is(:hover, :has(> :focus-visible)) {
         z-index: 11;
       }
+
+      // Touch devices show no hover outline, so a tapped header does not
+      // need to stay above a focused nested row
+      html:is([data-whatintent='touch'], [data-whatintent='keyboard'])
+        &
+        > #{&}__content
+        .dnb-list__item:has(> :focus-visible) {
+        z-index: 11;
+      }
+
+      // Devices that cannot hover show no hover styles at all
+      @media (any-hover: none) {
+        html:not([data-whatintent='mouse'])
+          &
+          > #{&}__content
+          .dnb-list__item:has(> :focus-visible) {
+          z-index: 11;
+        }
+      }
     }
 
     &.dnb-skeleton .dnb-icon {
@@ -741,11 +782,24 @@
       );
       --list-item-icon-color: var(--token-color-icon-action-disabled);
 
+      // Forced colors mode shows the disabled text in the normal text color
+      @media (forced-colors: active) {
+        color: GrayText;
+
+        --list-item-navigation-color: GrayText;
+        --list-item-icon-color: GrayText;
+
+        // A description line sets its own color, so it does not inherit
+        .dnb-list__item__subline--description {
+          color: GrayText;
+        }
+      }
+
       .dnb-list__item__accordion__header {
         cursor: not-allowed;
       }
 
-      a {
+      a[aria-disabled='true'] {
         cursor: not-allowed;
       }
     }
@@ -816,17 +870,33 @@
         // shows them only when its header is hovered.
         // Keep these rules separate, because a browser without support
         // for :has() or :focus-visible drops the whole rule.
-        &.dnb-list__item__action:not(
-            .dnb-list__item--disabled
-          ):hover::after {
-          border: var(--list-item-outline-width) solid
-            var(--list-item-outline-color);
+        // Touch browsers keep :hover on the last tapped element.
+        @media (any-hover: hover) {
+          &.dnb-list__item__action:not(
+              .dnb-list__item--disabled
+            ):hover:not(
+              :where(
+                html[data-whatintent='touch'] *,
+                html[data-whatintent='keyboard'] *
+              )
+            )::after {
+            border: var(--list-item-outline-width) solid
+              var(--list-item-outline-color);
+          }
         }
-        &.dnb-list__item__accordion:not(.dnb-list__item--disabled):has(
-            > .dnb-list__item__accordion__header:hover
-          )::after {
-          border: var(--list-item-outline-width) solid
-            var(--list-item-outline-color);
+
+        @media (any-hover: hover) {
+          &.dnb-list__item__accordion:not(.dnb-list__item--disabled):has(
+              > .dnb-list__item__accordion__header:hover
+            ):not(
+              :where(
+                html[data-whatintent='touch'] *,
+                html[data-whatintent='keyboard'] *
+              )
+            )::after {
+            border: var(--list-item-outline-width) solid
+              var(--list-item-outline-color);
+          }
         }
         &.dnb-list__item__action:not(.dnb-list__item--disabled):has(
             > a:focus-visible,
@@ -864,5 +934,18 @@
         border-bottom-right-radius: var(--rounded-corner, 0);
       }
     }
+  }
+}
+
+// Forced colors mode removes the background color that shows a selected
+// item, so outline it in the selection color. The outline sits inside the
+// row border, so neighbor rows and a Card do not cover it. Keyboard focus
+// still shows its own outline.
+@media (forced-colors: active) {
+  .dnb-list__item.dnb-list__item--selected:not(
+      .dnb-list__item__accordion
+    ) {
+    outline: 0.125rem solid Highlight;
+    outline-offset: -0.1875rem;
   }
 }

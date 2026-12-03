@@ -1,0 +1,69 @@
+---
+showTabs: true
+redirect_from:
+  - /uilib/extensions/forms/Value/MultiSelection/info
+  - /web/extensions/forms/Value/MultiSelection/info
+  - /web/forms/Value/MultiSelection/demos
+  - /uilib/forms/Value/MultiSelection/demos
+  - /uilib/extensions/forms/Value/MultiSelection/demos
+  - /web/extensions/forms/Value/MultiSelection/demos
+---
+
+import * as Examples from './Examples'
+
+## Overview
+
+`Value.MultiSelection` displays the selected values from a `Field.MultiSelection` as a formatted list of titles.
+
+There is a corresponding [Field.MultiSelection](/web/forms/base-fields/MultiSelection) component.
+
+When used with a `path`, it automatically resolves values to their display titles via the co-rendered `Field.MultiSelection`. You can also provide title mappings directly via the `data` or `dataPath` props for standalone usage.
+
+```jsx
+import { Value } from '@dnb/eufemia/extensions/forms'
+render(<Value.MultiSelection />)
+```
+
+### Import
+
+```tsx
+import { Value } from '@dnb/eufemia/extensions/forms'
+render(<Value.MultiSelection />)
+```
+
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Value/MultiSelection)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Value/MultiSelection)
+
+## Demos
+
+### Value
+
+<Examples.WithValue />
+
+### Field.MultiSelection with path
+
+When using the same `path` as on a `Field.MultiSelection`, titles are resolved automatically via field internals.
+
+<Examples.FieldMultiSelectionPath />
+
+### With data prop
+
+Resolve values to titles using the `data` prop.
+
+<Examples.WithDataProp />
+
+### With dataPath
+
+Use `dataPath` to resolve titles from the data context without rendering a `Field.MultiSelection`.
+
+<Examples.WithDataPath />
+
+### Inline
+
+<Examples.Inline />
+
+### List variants
+
+<Examples.ListVariants />
