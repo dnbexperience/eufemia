@@ -316,25 +316,6 @@ test.describe('Table sticky column', () => {
 
       await expectClearOfStickyColumn('last')
     })
-
-    await test.step('without the scrollend event, like Safari before 26.2', async () => {
-      await page.evaluate(() => {
-        delete window.onscrollend
-        delete HTMLElement.prototype.onscrollend
-        window.addEventListener(
-          'scrollend',
-          (event) => event.stopImmediatePropagation(),
-          true
-        )
-      })
-      await addButtons('last')
-      await row.getByRole('button', { name: 'Narrow' }).focus()
-      await page.keyboard.press(
-        browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab'
-      )
-
-      await expectClearOfStickyColumn('last')
-    })
   })
 
   test('keeps the scroll position when the table is scrolled after an element next to the sticky column gets focus', async ({

@@ -35,7 +35,6 @@ export const useStickyColumn = (
     // Browsers scroll only fully hidden elements into view, so the sticky column may still cover a part of them.
     // The scroll padding includes a gap for the focus ring.
     let frame: number
-    let scrollEnd: AbortController
     const onFocusIn = ({ target }: FocusEvent) => {
       const element = target as HTMLElement
       const cell = element.closest?.('td, th')
@@ -53,7 +52,9 @@ export const useStickyColumn = (
         return // stop here
       }
 
-      const scrollIntoView = () => {
+      // WebKit would stop the scrolling when it scrolls the focused element into view itself
+      window.cancelAnimationFrame(frame)
+      frame = window.requestAnimationFrame(() => {
         const style = window.getComputedStyle(scrollElem)
         const padding =
           parseFloat(
@@ -72,58 +73,7 @@ export const useStickyColumn = (
           // iOS Safari moves twice as far with an instant scrollBy
           scrollElem.scrollTo({ left: scrollElem.scrollLeft + offset })
         }
-      }
-
-      // WebKit would stop the scrolling when it scrolls the focused element into view itself
-      window.cancelAnimationFrame(frame)
-      frame = window.requestAnimationFrame(scrollIntoView)
-
-      // Browsers center hidden elements that are wider than the room next to the sticky column, so check again once they have scrolled them into view
-      scrollEnd?.abort()
-      const isHidden = () => {
-        const sticky = observedCell.getBoundingClientRect()
-        const rect = element.getBoundingClientRect()
-        const left =
-          scrollElem.getBoundingClientRect().left + scrollElem.clientLeft
-        return isFirst
-          ? rect.right <= sticky.right ||
-              rect.left >= left + scrollElem.clientWidth
-          : rect.left >= sticky.left || rect.right <= left
-      }
-
-      if (isHidden()) {
-        const controller = new AbortController()
-        const { signal } = controller
-        const { scrollLeft } = scrollElem
-        scrollEnd = controller
-
-        const onScrollEnd = () => {
-          // WebKit may still report an earlier scroll, and it starts scrolling the element into view about 150ms after focus
-          if (scrollElem.scrollLeft !== scrollLeft && !isHidden()) {
-            controller.abort()
-
-            if (document.activeElement === element) {
-              scrollIntoView()
-            }
-          }
-        }
-
-        if (scrollElem.onscrollend !== undefined) {
-          scrollElem.addEventListener('scrollend', onScrollEnd, { signal })
-        } else {
-          // Safari before 26.2: a pause in the scroll events ends the scrolling
-          let timeout: ReturnType<typeof setTimeout>
-          signal.addEventListener('abort', () => clearTimeout(timeout))
-          scrollElem.addEventListener(
-            'scroll',
-            () => {
-              clearTimeout(timeout)
-              timeout = setTimeout(onScrollEnd, 100)
-            },
-            { signal }
-          )
-        }
-      }
+      })
     }
 
     const onResize = () => {
@@ -189,7 +139,6 @@ export const useStickyColumn = (
 
     return () => {
       window.cancelAnimationFrame(frame)
-      scrollEnd?.abort()
       observer?.disconnect()
       window.removeEventListener('resize', onResize)
       scrollElem.removeEventListener('scroll', onScroll)
