@@ -4,7 +4,7 @@ import {
   setupPageScreenshot,
 } from '../../../../core/vitest-screenshots/setupVitestScreenshots'
 
-const url = '/web/forms/create-component/ValueBlock/demos/'
+const url = '/web/forms/create-component/ValueBlock/'
 
 describe.each(['ui', 'sbanken', 'coconut'])(
   `ValueBlock for %s`,

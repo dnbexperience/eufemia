@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/autocomplete/demos/',
+      url: '/web/components/autocomplete/',
       pageViewport: {
         height: 1024, // The height influences this test: data-visual-test="autocomplete-drawer-search"
       },
@@ -36,7 +36,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/autocomplete/demos/',
+      url: '/web/components/autocomplete/',
     })
 
     it('have to match different sizes', async () => {
@@ -127,7 +127,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/autocomplete/demos/',
+      url: '/web/components/autocomplete/',
       pageViewport: {
         width: 700,
       },

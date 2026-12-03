@@ -71,7 +71,7 @@ for (const width of [320, 390, 640]) {
     'keeps hash headings clear of the phone toolbar at ' + width,
     async ({ page }) => {
       await page.setViewportSize({ width, height: 844 })
-      await page.goto('/web/components/button/demos/#demos')
+      await page.goto('/web/components/button/#demos')
       await waitForApp(page)
       const header = page.locator('header.sticky-menu')
       const target = page.locator('#demos')
@@ -491,7 +491,7 @@ test('lets clicks pass through the transparent header area', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1400, height: 800 })
-  await page.goto('/web/components/button/demos/')
+  await page.goto('/web/components/button/')
   await waitForApp(page)
   const header = page.locator('header.sticky-menu')
   const search = await header.locator('.portal-search').boundingBox()

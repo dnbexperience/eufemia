@@ -62,9 +62,7 @@ test.describe('Reveal page boundaries with iOS scroll locking', () => {
   test('preserves the scrolled page and breakout rules without horizontal overflow', async ({
     page,
   }) => {
-    await page.goto(
-      '/web/layout-and-typography/elements/horizontal-rule/demos/'
-    )
+    await page.goto('/web/layout-and-typography/elements/horizontal-rule/')
     await waitForApp(page)
     await page.evaluate(() => document.fonts.ready)
     await page.locator('.dnb-hr--breakout').scrollIntoViewIfNeeded()
@@ -150,13 +148,13 @@ test.describe('Reveal page boundaries with iOS scroll locking', () => {
 test.describe('Reveal documentation demos', () => {
   for (const example of [
     {
-      path: '/web/components/drawer/demos/',
+      path: '/web/components/drawer/',
       title: 'Drawer reveal demo',
       trigger: 'Open reveal menu',
       target: '#drawer-reveal-page',
     },
     {
-      path: '/web/patterns-and-extensions/sidebar-menu/demos/',
+      path: '/web/patterns-and-extensions/sidebar-menu/',
       title: 'Sidebar reveal demo',
       trigger: 'Open navigation',
       target: '#sidebar-reveal-page',
@@ -895,7 +893,7 @@ for (const width of [1440, 1120]) {
     'keeps the fixed sidebar unclipped during overscroll at ' + width,
     async ({ page }) => {
       await page.setViewportSize({ width, height: 800 })
-      await page.goto('/web/components/button/demos/')
+      await page.goto('/web/components/button/')
       await waitForApp(page)
       const aside = page.locator('aside#portal-sidebar-menu')
       await expect(aside).toHaveCSS('position', 'fixed')
@@ -932,7 +930,7 @@ test.describe('SidebarMenu toggle', () => {
   }) => {
     await page.setViewportSize({ width: 1600, height: 1000 })
     await page.goto(
-      '/web/patterns-and-extensions/sidebar-menu/demos/#toggle-outside-the-provider'
+      '/web/patterns-and-extensions/sidebar-menu/#toggle-outside-the-provider'
     )
     await waitForApp(page)
     const example = page.locator(
@@ -984,7 +982,7 @@ test.describe('SidebarMenu toggle', () => {
   }) => {
     await page.setViewportSize({ width: 1600, height: 1000 })
     await page.goto(
-      '/web/patterns-and-extensions/sidebar-menu/demos/#toggle-navigation'
+      '/web/patterns-and-extensions/sidebar-menu/#toggle-navigation'
     )
     await waitForApp(page)
     const example = page.locator('[data-sidebar-menu-toggle-example]')
@@ -1017,7 +1015,7 @@ test.describe('SidebarMenu toggle', () => {
     page,
   }) => {
     const response = await page.request.get(
-      '/web/patterns-and-extensions/sidebar-menu/demos/'
+      '/web/patterns-and-extensions/sidebar-menu/'
     )
     const html = await response.text()
     test.skip(
@@ -1031,7 +1029,7 @@ test.describe('SidebarMenu toggle', () => {
     )
     await page.route('**/*.js', (route) => route.abort())
     await page.goto(
-      '/web/patterns-and-extensions/sidebar-menu/demos/#toggle-navigation',
+      '/web/patterns-and-extensions/sidebar-menu/#toggle-navigation',
       { waitUntil: 'domcontentloaded' }
     )
     const inline = page.locator(
@@ -1054,9 +1052,7 @@ test.describe('SidebarMenu toggle', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1600, height: 1000 })
-    await page.goto(
-      '/uilib/extensions/sidebar-menu/demos/#toggle-navigation'
-    )
+    await page.goto('/uilib/extensions/sidebar-menu/#toggle-navigation')
     await waitForApp(page)
     const example = page.locator('[data-sidebar-menu-toggle-example]')
     const inline = example.locator('.dnb-sidebar-menu-responsive-inline')
@@ -1103,9 +1099,7 @@ test.describe('SidebarMenu toggle', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1600, height: 1000 })
-    await page.goto(
-      '/uilib/extensions/sidebar-menu/demos/#toggle-navigation'
-    )
+    await page.goto('/uilib/extensions/sidebar-menu/#toggle-navigation')
     await waitForApp(page)
     const example = page.locator('[data-sidebar-menu-toggle-example]')
     const inline = example.locator('.dnb-sidebar-menu-responsive-inline')
@@ -1186,9 +1180,7 @@ test.describe('SidebarMenu toggle', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1600, height: 1000 })
-    await page.goto(
-      '/uilib/extensions/sidebar-menu/demos/#toggle-navigation'
-    )
+    await page.goto('/uilib/extensions/sidebar-menu/#toggle-navigation')
     await waitForApp(page)
     const example = page.locator('[data-sidebar-menu-toggle-example]')
     const inline = example.locator('.dnb-sidebar-menu-responsive-inline')
@@ -1219,9 +1211,7 @@ test.describe('SidebarMenu toggle', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 900, height: 1000 })
-    await page.goto(
-      '/uilib/extensions/sidebar-menu/demos/#toggle-navigation'
-    )
+    await page.goto('/uilib/extensions/sidebar-menu/#toggle-navigation')
     await waitForApp(page)
     const example = page.locator('[data-sidebar-menu-toggle-example]')
     const inline = example.locator('.dnb-sidebar-menu-responsive-inline')
@@ -1245,9 +1235,7 @@ test.describe('SidebarMenu toggle', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 500, height: 900 })
-    await page.goto(
-      '/uilib/extensions/sidebar-menu/demos/#toggle-navigation'
-    )
+    await page.goto('/uilib/extensions/sidebar-menu/#toggle-navigation')
     await waitForApp(page)
     const example = page.locator('[data-sidebar-menu-toggle-example]')
     const toggle = example.locator('.dnb-sidebar-menu-toggle')
@@ -1265,9 +1253,7 @@ test.describe('SidebarMenu toggle', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1600, height: 1000 })
-    await page.goto(
-      '/uilib/extensions/sidebar-menu/demos/#toggle-navigation'
-    )
+    await page.goto('/uilib/extensions/sidebar-menu/#toggle-navigation')
     await waitForApp(page)
 
     const example = page.locator('[data-sidebar-menu-toggle-example]')

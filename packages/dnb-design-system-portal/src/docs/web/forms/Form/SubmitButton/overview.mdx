@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/Form/SubmitButton/info
   - /web/extensions/forms/Form/SubmitButton/info
+  - /web/forms/Form/SubmitButton/demos
+  - /uilib/forms/Form/SubmitButton/demos
+  - /uilib/extensions/forms/Form/SubmitButton/demos
+  - /web/extensions/forms/Form/SubmitButton/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -28,3 +34,21 @@ render(
 import { Form } from '@dnb/eufemia/extensions/forms'
 render(<Form.SubmitButton />)
 ```
+
+## Demos
+
+### Standard text
+
+<Examples.Default />
+
+### Send variant
+
+<Examples.SendVariant />
+
+### With SubmitIndicator
+
+Example of showing the [Form.SubmitIndicator](/web/forms/Form/SubmitIndicator/) with the property `showSubmitIndicator` set to `true`.
+
+When using the submit button inside [Form.Handler](/web/forms/Form/Handler/) you can use an async `onSubmit` event handler to show a loading indicator when the form is submitting.
+
+<Examples.WithSubmitIndicator />

@@ -12,7 +12,10 @@
   flex-direction: column;
 
   // Grid and flex items do not collapse the title margin with the content margin
-  .content-grid__header:has(> h1:last-child)
+  .content-grid__header:is(
+      :has(> h1:last-child),
+      :has(> [data-portal-page-title-row]:last-child)
+    )
     ~ .content-grid__content
     [data-portal-page-content]
     > :first-child {

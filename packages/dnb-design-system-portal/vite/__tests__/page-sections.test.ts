@@ -8,12 +8,13 @@ import { defaultTabsValue } from '../../src/shared/tags/defaultValues'
 /**
  * Guards the section structure of portal documentation pages.
  *
- * - A tab page for Overview, Demos, Properties or Accessibility starts with
- *   a heading named after its tab, such as `## Overview`. Overview and Demos have no
- *   other `##` sections, since a component page shows them together. In
- *   Overview, `### Import` is the first subsection, followed by
- *   `### Relevant links`. Headings of the MDX partials a tab renders count as
- *   part of the tab.
+ * - A tab page for Overview, Properties or Accessibility starts with a
+ *   heading named after its tab, such as `## Overview`. Overview ends with
+ *   an optional `## Demos` section and has no other `##` sections, except
+ *   for the `## Components` list of a landing page, which comes before the
+ *   demos. There is no Demos tab of its own. In Overview, `### Import` is
+ *   the first subsection, followed by `### Relevant links`. Headings of the
+ *   MDX partials a tab renders count as part of the tab.
  * - The Properties tab documents events in an `## Events` section, before
  *   `## Translations`. There is no Events tab of its own. The Translations
  *   section holds only the translations table.
@@ -22,8 +23,8 @@ import { defaultTabsValue } from '../../src/shared/tags/defaultValues'
  *   is followed by `### Do and don't`, its first subsection, with a
  *   `**Do**` and a `**Don't**` list. Other text goes in sections after it.
  * - The table of contents lists two levels by default, so a page whose
- *   Overview, Properties or Accessibility tab has `####` headings sets
- *   `tocDepth: 3` to list them as well.
+ *   Overview, before its Demos section, Properties or Accessibility tab has
+ *   `####` headings sets `tocDepth: 3` to list them as well.
  * - "Relevant links" only lists links. Other content placed after the list
  *   would be announced as part of the links section, so it belongs in the
  *   description or in a section of its own. `<RelatedComponents />` and MDX
@@ -113,6 +114,17 @@ function getRenderedHeadings(
 
 const LINK_ITEM = /^\s*(?:[-*]|\d+\.)\s+\[/
 
+/**
+ * A tab key is either relative to the page, such as "/overview", or a full
+ * path, such as "/web/components/number-format/overview".
+ */
+function getTabFile(file: string, key: string) {
+  const tabPath = key.replace(/^\//, '')
+  return tabPath.includes('/')
+    ? path.normalize(`${tabPath}.mdx`)
+    : path.join(file.replace(/\.mdx$/, ''), `${tabPath}.mdx`)
+}
+
 describe('portal page sections', () => {
   const pages = walk(docsDir)
     .filter((file) => file.endsWith('.mdx'))
@@ -121,7 +133,7 @@ describe('portal page sections', () => {
       return { file: path.relative(docsDir, file), data, body: content }
     })
   const pagesByFile = new Map(pages.map((page) => [page.file, page]))
-  const tabTitles = ['Overview', 'Demos', 'Properties', 'Accessibility']
+  const tabTitles = ['Overview', 'Properties', 'Accessibility']
   const missingTabFiles: string[] = []
 
   const tabPages = pages.flatMap(({ file, data }) => {
@@ -133,12 +145,7 @@ describe('portal page sections', () => {
       data.tabs || defaultTabsValue
 
     return tabs.flatMap(({ title, key }) => {
-      // A key is either relative to the page, such as "/overview", or a full
-      // path, such as "/web/components/number-format/overview".
-      const tabPath = key.replace(/^\//, '')
-      const tabFile = tabPath.includes('/')
-        ? path.normalize(`${tabPath}.mdx`)
-        : path.join(file.replace(/\.mdx$/, ''), `${tabPath}.mdx`)
+      const tabFile = getTabFile(file, key)
       const tabPage = pagesByFile.get(tabFile)
 
       if (title === 'Accessibility' && !tabPage) {
@@ -200,6 +207,58 @@ describe('portal page sections', () => {
         offenders.join('\n') +
         `\n\nMove their content into the "## Events" section of the ` +
         `properties.mdx next to them.`
+    ).toEqual([])
+  })
+
+  it('writes demos in the Overview tab, not demos.mdx', () => {
+    // A landing page can still have an Examples tab written in demos.mdx.
+    const examplesTabs = new Set(
+      pages.flatMap(({ file, data }) =>
+        (data.tabs || [])
+          .filter(({ title }) => title === 'Examples')
+          .map(({ key }) => getTabFile(file, key))
+      )
+    )
+    const offenders = pages
+      .filter(
+        ({ file, data }) =>
+          (path.basename(file) === 'demos.mdx' &&
+            !examplesTabs.has(file)) ||
+          data.tabs?.some(({ title }) => title === 'Demos')
+      )
+      .map(({ file }) => file)
+
+    expect(
+      offenders,
+      `These files use the removed Demos tab:\n` +
+        offenders.join('\n') +
+        `\n\nMove their content into a "## Demos" section at the end of the ` +
+        `overview.mdx next to them, and remove the Demos tab from the ` +
+        `"tabs" of the page.`
+    ).toEqual([])
+  })
+
+  it('shows the Components list of a landing page before its demos', () => {
+    const offenders = pages
+      .filter(({ data }) =>
+        data.tabs?.some(({ title }) => title === 'Components')
+      )
+      .filter(({ file, body }) => {
+        const headings = getRenderedHeadings(
+          path.join(docsDir, file),
+          body
+        )
+        const components = headings.indexOf('## Components')
+        const demos = headings.indexOf('## Demos')
+        return demos > -1 && components > demos
+      })
+      .map(({ file }) => file)
+
+    expect(
+      offenders,
+      `These landing pages show their demos before the Components list:\n` +
+        offenders.join('\n') +
+        `\n\nRender the Components list in overview.mdx, before "## Demos".`
     ).toEqual([])
   })
 
@@ -272,11 +331,13 @@ describe('portal page sections', () => {
   it('keeps the accessibility text of a page in its Accessibility tab', () => {
     const offenders = tabPages
       .filter(({ title }) => title === 'Overview')
-      .flatMap(({ tabFile, headings }) =>
-        headings
+      .flatMap(({ tabFile, headings }) => {
+        // Demos may be named after what they show, such as accessible overflow.
+        const demos = headings.indexOf('## Demos')
+        return (demos > -1 ? headings.slice(0, demos) : headings)
           .filter((heading) => /accessib/i.test(heading))
           .map((heading) => `${tabFile}: ${heading}`)
-      )
+      })
 
     expect(
       offenders,
@@ -418,14 +479,18 @@ describe('portal page sections', () => {
   it('structures each tab around its tab heading', () => {
     const offenders: string[] = []
 
-    // A component page shows these tabs together, so each of them is one
-    // section of the page.
-    const sectionTabs = ['Overview', 'Demos']
-
     for (const { title, tabFile, headings } of tabPages) {
       const otherSections = headings.filter(
         (heading, index) => index > 0 && /^## /.test(heading)
       )
+      // Overview can end with the Components list of a landing page, then
+      // the demos.
+      let unexpectedSections = otherSections
+      for (const section of ['## Demos', '## Components']) {
+        if (unexpectedSections.at(-1) === section) {
+          unexpectedSections = unexpectedSections.slice(0, -1)
+        }
+      }
 
       const subsections = headings.filter((heading) =>
         /^### /.test(heading)
@@ -435,8 +500,8 @@ describe('portal page sections', () => {
 
       if (headings[0] !== `## ${title}`) {
         offenders.push(`${tabFile}: ${headings[0] ?? 'no heading'}`)
-      } else if (sectionTabs.includes(title) && otherSections.length) {
-        offenders.push(`${tabFile}: ${otherSections[0]}`)
+      } else if (title === 'Overview' && unexpectedSections.length) {
+        offenders.push(`${tabFile}: ${unexpectedSections[0]}`)
       } else if (imports > 0) {
         offenders.push(`${tabFile}: ${subsections[0]} before ### Import`)
       } else if (imports === 0 && links !== -1 && links !== 1) {
@@ -451,22 +516,25 @@ describe('portal page sections', () => {
       `These tab pages don't start with a heading named after their tab, ` +
         `or have other "##" sections:\n` +
         offenders.join('\n') +
-        `\n\nStart the page with "## Overview", "## Demos", ` +
-        `"## Properties" or "## Accessibility", matching its tab. In ` +
-        `Overview and Demos, use "###" ` +
-        `for the sections below it, also in the MDX partials they render. ` +
-        `In Overview, start with "### Import" and "### Relevant links".`
+        `\n\nStart the page with "## Overview", "## Properties" or ` +
+        `"## Accessibility", matching its tab. In Overview, use "###" for ` +
+        `the sections below it, also in the MDX partials it renders, and end ` +
+        `with an optional "## Components" list and "## Demos" section. Start ` +
+        `with "### Import" and "### Relevant links".`
     ).toEqual([])
   })
 
-  it('lists the "####" headings of the tabs, except Demos, in the table of contents', () => {
+  it('lists the "####" headings of the tabs, before the Demos section, in the table of contents', () => {
     const offenders = new Set<string>()
 
     for (const { file, title, headings, tocDepth } of tabPages) {
+      const demos = headings.indexOf('## Demos')
       if (
-        title !== 'Demos' &&
         !(tocDepth >= 3) &&
-        headings.some((heading) => /^#### /.test(heading))
+        (title === 'Overview' && demos > -1
+          ? headings.slice(0, demos)
+          : headings
+        ).some((heading) => /^#### /.test(heading))
       ) {
         offenders.add(file)
       }
@@ -474,8 +542,9 @@ describe('portal page sections', () => {
 
     expect(
       [...offenders],
-      `These pages have "####" headings in their Overview, Properties or ` +
-        `Accessibility tab, which the table of contents doesn't list:\n` +
+      `These pages have "####" headings in their Overview, before the ` +
+        `Demos section, Properties or Accessibility tab, which the table of ` +
+        `contents doesn't list:\n` +
         [...offenders].join('\n') +
         `\n\nAdd "tocDepth: 3" to the frontmatter of the page.`
     ).toEqual([])

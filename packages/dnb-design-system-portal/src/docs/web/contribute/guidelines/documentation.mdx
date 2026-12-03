@@ -88,8 +88,8 @@ Text
 You can add a parameter called `eufemia-theme` to a url:
 
 ```md
-[Relative](/web/components/badge/demos/?eufemia-theme=sbanken)
-Absolute: https://eufemia.dnb.no/web/components/badge/demos/?eufemia-theme=sbanken
+[Relative](/web/components/badge/?eufemia-theme=sbanken)
+Absolute: https://eufemia.dnb.no/web/components/badge/?eufemia-theme=sbanken
 ```
 
 It will change and set the currently used theme once the user visits the related page.
@@ -107,9 +107,11 @@ independently of the `fullscreen` setting.
 
 ## Tab page structure
 
-Start each Overview, Demos, Properties and Accessibility tab with a heading named after its tab, such as `## Overview` or `## Demos`. A component page shows its Overview and Demos tabs together, so their headings form the page outline. Use `###` for the sections and demos below the tab heading, and don't skip heading levels.
+Start each Overview, Properties and Accessibility tab with a heading named after its tab, such as `## Overview` or `## Properties`. Use `###` for the sections and demos below the tab heading, and don't skip heading levels.
 
 The Overview tab is written in `overview.mdx`. In the Overview tab, write a short description directly below `## Overview`, followed by `### Import` and `### Relevant links`. Give longer topics a section of their own after these. `### Relevant links` only lists links. Keep each subsection under the section it belongs to, so the heading outline matches the content.
+
+The demos are part of the Overview tab. Add them in a `## Demos` section at the end of `overview.mdx`, with a `###` heading for each demo. There is no Demos tab or `demos.mdx` of its own. On a landing page with a Components tab, such as Iterate, render the `components.mdx` partial in `overview.mdx` right before `## Demos`, so the list of components comes before the demos. A page with only one tab shows no tab bar, only the Fullscreen button next to its title.
 
 The Properties tab also documents events. Add them in an `## Events` section after the properties, and before `## Translations` when the tab has one.
 
@@ -119,8 +121,6 @@ Write the accessibility text of a page, such as keyboard support, screen reader 
 tabs:
   - title: Overview
     key: /overview
-  - title: Demos
-    key: /demos
   - title: Properties
     key: /properties
   - title: Accessibility
@@ -149,7 +149,7 @@ Buttons support keyboard interaction: Tab moves focus, and Enter or Space activa
 Use `bounding` to make a button easier to click or tap.
 ```
 
-The table of contents lists two heading levels by default, such as `## Overview` and its `###` sections. When the Overview, Properties or Accessibility tab has `####` headings, add `tocDepth: 3` to the page frontmatter so they're listed as well. This also applies to headings from MDX partials.
+The table of contents lists two heading levels by default, such as `## Overview` and its `###` sections. When the Overview tab, before its Demos section, or the Properties or Accessibility tab has `####` headings, add `tocDepth: 3` to the page frontmatter so they're listed as well. This also applies to headings from MDX partials.
 
 ## Page table of contents
 

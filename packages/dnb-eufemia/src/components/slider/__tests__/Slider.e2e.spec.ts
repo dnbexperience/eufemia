@@ -34,7 +34,7 @@ test('keeps native keyboard steps and the pointer endpoint in sync with the tool
 
 test.describe('Slider', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/uilib/components/slider/demos/?data-visual-test')
+    await page.goto('/uilib/components/slider/?data-visual-test')
 
     // Check if app is mounted
     await page.waitForSelector('#eufemia-portal-root', {

@@ -14,7 +14,7 @@ test('constrains the optional minimum height to available space above and below'
   page,
 }) => {
   await page.setViewportSize({ width: 900, height: 800 })
-  await page.goto('/web/components/popover/demos/#minimum-height')
+  await page.goto('/web/components/popover/#minimum-height')
   await expect(page.locator('html')).toHaveAttribute(
     'data-portal-ready',
     'true'
@@ -66,7 +66,7 @@ test('fits on a 320px wide screen without horizontal scrolling', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 800 })
-  await page.goto('/web/components/popover/demos/#minimum-height')
+  await page.goto('/web/components/popover/#minimum-height')
   await expect(page.locator('html')).toHaveAttribute(
     'data-portal-ready',
     'true'
@@ -91,7 +91,7 @@ test('fits on a 320px wide screen without horizontal scrolling', async ({
 test('keeps a labeled close button within reach beside a sized child', async ({
   page,
 }) => {
-  await page.goto('/web/components/popover/demos/', {
+  await page.goto('/web/components/popover/', {
     waitUntil: 'domcontentloaded',
   })
   await expect(page.locator('html')).toHaveAttribute(
@@ -125,7 +125,7 @@ test('keeps a labeled close button within reach beside a sized child', async ({
 test.describe('Popover focus restoration', () => {
   test.beforeEach(async ({ page }) => {
     // A stalled subresource can hold back the load event after the portal is ready
-    await page.goto('/web/components/popover/demos/#controlled-state', {
+    await page.goto('/web/components/popover/#controlled-state', {
       waitUntil: 'domcontentloaded',
     })
     await expect(page.locator('html')).toHaveAttribute(

@@ -6,7 +6,7 @@ import {
 
 describe('PaymentCard', () => {
   setupPageScreenshot({
-    url: '/web/patterns-and-extensions/payment-card/demos/',
+    url: '/web/patterns-and-extensions/payment-card/',
   })
 
   it('have to match a basic card', async () => {

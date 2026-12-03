@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/forms/blocks/ChildrenWithAge/demos/',
+      url: '/web/forms/blocks/ChildrenWithAge/',
     })
 
     it('have to match when answering yes to all options', async () => {
@@ -50,7 +50,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
 
 describe('ChildrenWithAge', () => {
   setupPageScreenshot({
-    url: '/web/forms/blocks/ChildrenWithAge/demos/',
+    url: '/web/forms/blocks/ChildrenWithAge/',
     pageViewport: {
       width: 480, // 30rem
     },

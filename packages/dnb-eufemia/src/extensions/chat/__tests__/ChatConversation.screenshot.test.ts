@@ -6,7 +6,7 @@ import {
 
 describe('Chat conversation', () => {
   setupPageScreenshot({
-    url: '/web/patterns-and-extensions/chat/Conversation/demos/',
+    url: '/web/patterns-and-extensions/chat/Conversation/',
   })
 
   it('shows the focus ring on the latest message when it gets focus', async () => {

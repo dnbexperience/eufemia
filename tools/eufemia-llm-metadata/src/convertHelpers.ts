@@ -223,16 +223,12 @@ export async function findDocExtras(file: string) {
     path.join(extrasDir, 'properties.mdx'),
     path.join(path.dirname(file), 'properties.mdx'),
   ])
-  const demosFile = await findExisting([
-    path.join(extrasDir, 'demos.mdx'),
-    path.join(path.dirname(file), 'demos.mdx'),
-  ])
   const accessibilityPath = path.join(extrasDir, 'accessibility.mdx')
   const accessibilityFile = (await isTabMdx(accessibilityPath))
     ? accessibilityPath
     : null
 
-  return { propsFile, demosFile, accessibilityFile }
+  return { propsFile, accessibilityFile }
 }
 
 export async function loadTsDocs(rel: string) {
@@ -384,7 +380,6 @@ export function buildMetadata({
   sourceInfo,
   overviewFile,
   propsFile,
-  demosFile,
   version,
   publicUrlBase = DEFAULT_PUBLIC_URL,
 }: {
@@ -400,7 +395,6 @@ export function buildMetadata({
   sourceInfo: SourceInfo
   overviewFile: string | null
   propsFile: string | null
-  demosFile: string | null
   version: string
   publicUrlBase?: string
 }) {
@@ -439,12 +433,6 @@ export function buildMetadata({
               joinSlug(slug, 'overview/'),
               publicUrlBase
             ),
-          }
-        : null,
-      demos: demosFile
-        ? {
-            local: toWorkspacePath(demosFile, siteDir),
-            public: toPublicUrl(joinSlug(slug, 'demos/'), publicUrlBase),
           }
         : null,
       props: propsFile

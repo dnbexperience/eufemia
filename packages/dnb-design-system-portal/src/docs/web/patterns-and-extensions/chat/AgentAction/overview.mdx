@@ -4,7 +4,14 @@ redirect_from:
   - /web/patterns-and-extensions/ai/AgentAction/info
   - /web/extensions/ai/AgentAction/info
   - /uilib/extensions/ai/AgentAction/info
+  - /web/patterns-and-extensions/chat/AgentAction/demos
+  - /uilib/patterns-and-extensions/chat/AgentAction/demos
+  - /web/patterns-and-extensions/ai/AgentAction/demos
+  - /web/extensions/ai/AgentAction/demos
+  - /uilib/extensions/ai/AgentAction/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -34,3 +41,33 @@ Pass `progress` from 0 to 100 when the application knows the actual progress. Om
 Provide `onUndo` only when the application can reverse a completed action. It is shown only for `status="done"`. The callback receives the Eufemia Button click event; the application performs the reversal and updates the text and state once the outcome is known. Set `undoDisabled` while a reversal is pending, and present any failure in your application.
 
 For a time-limited reversal, pass `undoUntil` as an absolute Unix timestamp in milliseconds, preferably from the action result. The countdown uses the clock, so re-rendering or mounting an existing action does not restart the time window. Undo disappears at the deadline, and a late click is ignored. The application must still enforce the deadline when handling the request. Without `undoUntil`, Undo stays available until the application removes `onUndo` or changes the state.
+
+## Demos
+
+### Agent action states
+
+<Examples.States />
+
+### Known progress and timed Undo
+
+This example simulates a confirmed payment and a reversible result. Its timers belong to the demo application. Production progress and completion must come from the actual action.
+
+<Examples.KnownProgress />
+
+### Unknown progress and cancellation
+
+Use indeterminate progress until the application receives a result. The controls here simulate completion and cancellation.
+
+<Examples.UnknownProgress />
+
+### Pending Undo
+
+Disable Undo while the application handles a reversal. Confirm the outcome before updating the result. This demo lets you simulate that response or add a deadline to an existing Undo control.
+
+<Examples.PendingUndo />
+
+### Historical actions
+
+Use `announce={false}` when rendering saved conversation history. The content stays available to screen-reader navigation without announcing each past action on mount.
+
+<Examples.HistoricalActions />

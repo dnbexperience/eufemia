@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/base-fields/Slider/info
   - /web/extensions/forms/base-fields/Slider/info
+  - /web/forms/base-fields/Slider/demos
+  - /uilib/forms/base-fields/Slider/demos
+  - /uilib/extensions/forms/base-fields/Slider/demos
+  - /web/extensions/forms/base-fields/Slider/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -47,3 +53,29 @@ You can provider a JSON Pointer path as well:
 import { Field } from '@dnb/eufemia/extensions/forms'
 render(<Field.Slider min="/minValue" max="/maxValue" step="/stepValue" />)
 ```
+
+## Demos
+
+### Basic usage
+
+<Examples.BasicUsage />
+
+### Multi thumb
+
+<Examples.MultiThumb />
+
+### Sync with input
+
+<Examples.SyncWithInput />
+
+### With stepper
+
+<Examples.WithStepper />
+
+### Path usage for min, max and step
+
+<Examples.PathValues />
+
+### With help
+
+<Examples.WithHelp />

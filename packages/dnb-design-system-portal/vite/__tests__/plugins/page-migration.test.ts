@@ -300,6 +300,32 @@ legacyFragments:
       expect(route.Component()).toMatchObject({ replace: true, to })
     }
 
+    // The removed Demos tab opens the Demos section of the parent page
+    for (const [from, to] of [
+      ['/web/components/button/demos', '/web/components/button/#demos'],
+      ['/uilib/components/chip/demos', '/web/components/chip/#demos'],
+      [
+        '/web/components/button/demos#text-buttons',
+        '/web/components/button/#text-buttons',
+      ],
+      [
+        '/web/forms/base-fields/Selection/demos#toggle-buttons',
+        '/web/forms/base-fields/Selection/#chips',
+      ],
+    ]) {
+      const url = new URL(from, 'https://eufemia.dnb.no')
+      const routes = generated(
+        React,
+        'Navigate',
+        null,
+        () => ({ pathname: url.pathname, search: '', hash: url.hash }),
+        resolvePageRedirect,
+        {}
+      )
+      const route = routes.find(({ path }) => path === url.pathname)
+      expect(route.Component()).toMatchObject({ replace: true, to })
+    }
+
     // The same fragments still open the Properties headings
     const pages = toMdxNodes(
       scanPageFiles(path.resolve(__dirname, '../../../src/docs'))

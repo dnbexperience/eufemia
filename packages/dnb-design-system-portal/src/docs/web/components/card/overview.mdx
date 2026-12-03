@@ -2,7 +2,12 @@
 showTabs: true
 redirect_from:
   - /uilib/components/card/info
+  - /web/components/card/demos
+  - /uilib/components/card/demos
 ---
+
+import * as Examples from './Examples'
+import * as MediaExamples from './MediaExamples'
 
 ## Overview
 
@@ -86,11 +91,11 @@ Give meaningful images descriptive alternative text. Use `alt=""` for decorative
 
 For decorative video, keep all information in the text, mute the video, and hide it from assistive technology. Provide a keyboard-accessible play/pause control and a poster matching the first video frame. Respect `prefers-reduced-motion`: disable autoplay and pause playback when the preference is enabled, while allowing playback on request. Keep text readable against every frame with a sufficiently dark overlay. For video that conveys information, use native `controls`, captions, and an accessible transcript instead of hiding it or using it as a background.
 
-See the [image](/web/components/card/demos/#image-beside-content), [centered image](/web/components/card/demos/#centered-image-card), and [video compositions](/web/components/card/demos/#full-media-with-video).
+See the [image](/web/components/card/#image-beside-content), [centered image](/web/components/card/#centered-image-card), and [video compositions](/web/components/card/#full-media-with-video).
 
 #### Interactive information cards
 
-Set `href` or `to` for a whole-card link, or `onClick` for a whole-card action. Card.Info uses [Card.Action](/web/components/card/demos/#interactive-cards) for hover, focus, and keyboard behavior. Pass a router Link through `element` when using `to`.
+Set `href` or `to` for a whole-card link, or `onClick` for a whole-card action. Card.Info uses [Card.Action](/web/components/card/#interactive-cards) for hover, focus, and keyboard behavior. Pass a router Link through `element` when using `to`.
 
 ```tsx
 <Card.Info href="/savings">
@@ -124,7 +129,7 @@ Do not nest this control inside a whole-card link or action. See [Card.Info.Clos
 
 The close control uses a 24px circular button, and the media control uses a 32px circle. Both have a 16px icon and an extended click/tap area of at least 44px. Use the Button `size` and `bounding` properties to customize these defaults.
 
-See the [information card demos](/web/components/card/demos/#info-card-layout).
+See the [information card demos](/web/components/card/#info-card-layout).
 
 ### Optional media control
 
@@ -157,7 +162,7 @@ function DecorativeVideo() {
 
 The control defaults to autoplay for muted video when the user does not prefer reduced motion. Enabling reduced motion pauses playback; manual playback is still available. Set `autoPlay={false}` to require a request before playback starts. If the browser blocks autoplay, the play button remains available. Keep the video's native `autoPlay` attribute off so it does not bypass this preference handling.
 
-You own the video sources, poster, loading strategy, and error fallback. Use native controls and captions for informative video. See the [video example](/web/components/card/demos/#full-media-with-video) and [Card.Info.MediaButton properties](/web/components/card/properties/#cardinfomediabutton-properties).
+You own the video sources, poster, loading strategy, and error fallback. Use native controls and captions for informative video. See the [video example](/web/components/card/#full-media-with-video) and [Card.Info.MediaButton properties](/web/components/card/properties/#cardinfomediabutton-properties).
 
 #### Custom playback
 
@@ -200,10 +205,138 @@ Use `Card.Info.Overlay` for content over an image or decorative video. It provid
 </Card.Info.Overlay>
 ```
 
-Place the overlay inside the media container after the image or video. Control its vertical placement through spacing or inline styles, as in the [video demo](/web/components/card/demos/#full-media-with-video). Set `blur={false}` to keep only the gradient, or `gradient={false}` to keep only the blur. Check text contrast against every media frame, especially when disabling either effect. See [Overlay properties](/web/components/card/properties/#cardinfooverlay-properties).
+Place the overlay inside the media container after the image or video. Control its vertical placement through spacing or inline styles, as in the [video demo](/web/components/card/#full-media-with-video). Set `blur={false}` to keep only the gradient, or `gradient={false}` to keep only the blur. Check text contrast against every media frame, especially when disabling either effect. See [Overlay properties](/web/components/card/properties/#cardinfooverlay-properties).
 
 #### Bundles
 
 Card.Info includes CloseButton, MediaButton, and Overlay as compound components. Importing Card retains these helpers and their playback and icon dependencies in a typical production bundle. Applications that do not import Card can still omit the entire component through ESM tree shaking.
 
 <RelatedComponents />
+
+## Demos
+
+### Default border
+
+<Examples.Default />
+
+### Stack
+
+When `stack` is set to `true`, the Card will add a gap between its children and stretch them to the full.
+
+For [form components](/web/forms/), you should use [Form.Card](/web/forms/Form/Card/) instead of the original Card component.
+
+When `stack` is set to `true`, the Card will add a gap between its children and stretch them to the full.
+
+<Examples.Stack />
+
+### With form fields
+
+When using Eufemia Forms, you may want to use [Form.Card](/web/forms/Form/Card/) instead of the original Card component.
+
+<Examples.WithFormFields />
+
+### Nested Cards
+
+Nested cards have `responsive={false}` by default and will not behave responsive.
+
+<Examples.NestedCards />
+
+### With drop shadow
+
+<Examples.WithDropShadow />
+
+### With `outset`
+
+When using `outset`, the Card will break out of the layout container.
+On small screens (mobile) the outset is removed.
+
+<Examples.WithOutset />
+
+### Without padding
+
+<Examples.WithoutPadding />
+
+### With nested Section
+
+Card components need to have `stack={true}` or `align="stretch"` in order to stretch its children components.
+
+<Examples.WithNestedSection />
+
+### With Table
+
+<Examples.WithTable />
+
+### With Grid
+
+Grid wraps the Cards nicely on smaller screens.
+
+<Examples.WithGrid />
+
+### With Flex
+
+While Flex has the horizontal direction, it uses rowGap when wrapping. So it's the container spacing the Cards then. This is not ideal, because the Cards should ideally have no gap, like in the Grid example above.
+
+<Examples.WithFlex />
+
+<VisibleWhenVisualTest>
+  <Examples.WithTableOutline />
+  <Examples.InColoredSection />
+</VisibleWhenVisualTest>
+
+### With `backgroundColor` and `outline`
+
+<Examples.CustomBackgroundColorAndOutline />
+
+### Interactive Cards
+
+Use `Card.Action` to make a Card clickable or a link. Pass `onClick` for a button-like card, or `href`/`to` for a link card. Both variants get hover, focus, and keyboard styles automatically.
+
+For custom routing (e.g. react-router), pass a router `Link` via the `element` prop on `Card.Action`.
+
+<Examples.InteractiveCards />
+
+### Info card layout
+
+Use `Card.Info` directly for information and tips. Compose its content using existing components.
+
+<Examples.InfoLayout />
+
+### Info card actions
+
+Set `onClick`, `href`, or `to` on Card.Info when the whole card performs one action or navigates to a URL. Keep the content free of nested links, buttons, and other interactive elements.
+
+<Examples.InfoCardActions />
+
+### Closable info card
+
+Compose Card.Info.CloseButton inside Card.Info and wrap the card in [HeightAnimation](/web/components/height-animation/) to animate dismissal. HeightAnimation removes the card after the closing animation completes. In your application, move focus to a suitable remaining control when dismissing focused content.
+
+<Examples.ClosableInfoCard />
+
+### Graphic and centered layouts
+
+<Examples.InfoCardGraphic />
+
+### Image beside content
+
+Set `innerSpace={0}` on Card.Info for edge-to-edge media and add padding around the content. Flex wraps the image above the text when the card becomes narrow, including inside a grid. Use descriptive `alt` text for meaningful images and `alt=""` for decorative images.
+
+<MediaExamples.ImageCard />
+
+### Centered image card
+
+Set `maxWidth` directly on Card.Info and use Flex to center the content. Round the image's top corners without clipping the card, so keyboard focus outlines remain visible.
+
+<MediaExamples.CenteredImageCard />
+
+### Full media with video
+
+Use a muted background video for decoration and keep all information in the card's text. The video plays automatically unless the user prefers reduced motion. Enabling reduced motion pauses playback; the user can still choose to play it. The keyboard-accessible control toggles play and pause without resetting playback. Use the first video frame as the poster to avoid a visual jump when playback starts. A poster image and the call to action remain available if playback fails.
+
+Replace the video and poster URLs with your own media. `Card.Info.Overlay` supplies the gradient, progressive blur, text shadows for headings and paragraphs, padding, and dark-surface context for its controls. Check text contrast across the full video. For video that conveys information, provide native controls, captions, and a transcript; see [images and video](/web/components/card/#images-and-video).
+
+Use `Card.Info.MediaButton` and pass the video ref. It handles playback state, reduced motion, translated labels, and the play/pause icon transition. Keep source, poster, and error fallback handling with the video.
+
+The close control pauses playback, dismisses the card, and moves focus to this section's heading.
+
+<MediaExamples.VideoCard />

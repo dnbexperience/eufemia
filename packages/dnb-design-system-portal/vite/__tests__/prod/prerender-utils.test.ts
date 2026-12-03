@@ -136,7 +136,7 @@ describe('prerender-utils', () => {
         frontmatter: { title: '', description: '', showTabs: true },
       },
       {
-        fields: { slug: 'uilib/components/button/demos' },
+        fields: { slug: 'uilib/components/button/properties' },
         frontmatter: { title: '', description: '', showTabs: true },
       },
       {
@@ -166,9 +166,12 @@ describe('prerender-utils', () => {
       expect(meta.description).toBe('A button component')
     })
 
-    it('constructs tab title for demos tab', () => {
-      const meta = getPageMeta('/uilib/components/button/demos/', nodes)
-      expect(meta.title).toBe('Button → Demos')
+    it('constructs tab title for properties tab', () => {
+      const meta = getPageMeta(
+        '/uilib/components/button/properties/',
+        nodes
+      )
+      expect(meta.title).toBe('Button → Properties')
     })
 
     it('constructs tab title when the tab keys are full paths', () => {

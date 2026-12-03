@@ -14,7 +14,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/tooltip/demos/',
+      url: '/web/components/tooltip/',
     })
 
     it('have to match tooltip on button hover state', async () => {
@@ -291,7 +291,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/tooltip/demos/',
+      url: '/web/components/tooltip/',
     })
 
     it('have to match tooltip on button hover state when align right with long text', async () => {

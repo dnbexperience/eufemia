@@ -4,7 +4,7 @@ import {
   setupPageScreenshot,
 } from '../../../../../core/vitest-screenshots/setupVitestScreenshots'
 
-const url = '/web/forms/feature-fields/PostalCodeAndCity/demos/'
+const url = '/web/forms/feature-fields/PostalCodeAndCity/'
 
 describe.each(['ui'])(`PostalCodeAndCity for %s`, (themeName) => {
   setupPageScreenshot({

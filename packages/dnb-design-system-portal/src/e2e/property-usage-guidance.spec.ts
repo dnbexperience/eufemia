@@ -65,8 +65,8 @@ test('links to the shared guidance and stays off other tabs', async ({
   await expect(page.getByRole('link', { name: guidanceName })).toHaveCount(
     1
   )
-  await page.getByRole('tab', { name: 'Demos', exact: true }).click()
-  await expect(page).toHaveURL(new RegExp('breadcrumb/demos/?$'))
+  await page.getByRole('tab', { name: 'Overview', exact: true }).click()
+  await expect(page).toHaveURL(new RegExp('breadcrumb/?$'))
   await expect(page.getByRole('link', { name: guidanceName })).toHaveCount(
     0
   )

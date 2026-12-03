@@ -12,7 +12,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
         width: 800,
       },
       themeName,
-      url: '/web/forms/base-fields/ArraySelection/demos/',
+      url: '/web/forms/base-fields/ArraySelection/',
     })
 
     describe('checkbox', () => {
