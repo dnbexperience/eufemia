@@ -152,10 +152,9 @@ export default function SidebarMenuResponsiveAside({
           <ScrollView
             {...restScrollViewProps}
             ref={scrollViewRef}
-            style={{
-              overscrollBehaviorY: hasOverflow ? 'contain' : 'auto',
-              ...scrollViewProps?.style,
-            }}
+            data-scroll-view-contain-overscroll-y={
+              hasOverflow || undefined
+            }
             className={clsx(
               'dnb-sidebar-menu-responsive-aside__scroll-view',
               scrollViewClassName

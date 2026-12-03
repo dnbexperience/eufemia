@@ -73,6 +73,15 @@ test('contains sidebar wheel scrolling only while its content overflows', async 
     }
   })
 
+  await test.step('lets a stylesheet override scroll containment', async () => {
+    const style = await page.addStyleTag({
+      content:
+        '.eufemia-scope--portal .portal-sidebar-scroll-view { overscroll-behavior-y: none; }',
+    })
+    await expect(scroll).toHaveCSS('overscroll-behavior-y', 'none')
+    await style.evaluate((element) => element.remove())
+  })
+
   await test.step('restores page scrolling when the viewport fits the list', async () => {
     await page.setViewportSize({ width: 1920, height: 1300 })
     await expect.poll(overflow).toBe(0)

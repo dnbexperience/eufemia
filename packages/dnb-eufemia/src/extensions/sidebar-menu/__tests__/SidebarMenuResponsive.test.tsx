@@ -1175,7 +1175,9 @@ describe('SidebarMenu responsive parts', () => {
         value: 300,
       })
       update()
-      expect(scroll.style.overscrollBehaviorY).toBe('contain')
+      expect(scroll).toHaveAttribute(
+        'data-scroll-view-contain-overscroll-y'
+      )
       const observer = observers.find(
         ({ observe }) =>
           observe.mock.calls.some(([element]) => element === scroll) &&
@@ -1187,7 +1189,9 @@ describe('SidebarMenu responsive parts', () => {
 
       Object.defineProperty(scroll, 'scrollHeight', { value: 100 })
       update()
-      expect(scroll.style.overscrollBehaviorY).toBe('auto')
+      expect(scroll).not.toHaveAttribute(
+        'data-scroll-view-contain-overscroll-y'
+      )
 
       act(() => setMedia({ width: '30em' }))
       expect(getScroll()).toBeNull()
@@ -1202,7 +1206,9 @@ describe('SidebarMenu responsive parts', () => {
         value: 300,
       })
       update()
-      expect(remountedScroll.style.overscrollBehaviorY).toBe('contain')
+      expect(remountedScroll).toHaveAttribute(
+        'data-scroll-view-contain-overscroll-y'
+      )
 
       rerender(
         <SidebarMenu.ResponsiveProvider drawerAt="medium">
