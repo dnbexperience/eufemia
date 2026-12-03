@@ -1,0 +1,65 @@
+---
+showTabs: true
+redirect_from:
+  - /web/patterns-and-extensions/ai/Confirmation/info
+  - /web/extensions/ai/Confirmation/info
+  - /uilib/extensions/ai/Confirmation/info
+  - /web/patterns-and-extensions/chat/Confirmation/demos
+  - /uilib/patterns-and-extensions/chat/Confirmation/demos
+  - /web/patterns-and-extensions/ai/Confirmation/demos
+  - /web/extensions/ai/Confirmation/demos
+  - /uilib/extensions/ai/Confirmation/demos
+---
+
+import * as Examples from '../Examples'
+
+## Overview
+
+`Chat.Confirmation` presents a question, details and two decision buttons in a [Card](/web/components/card/). Use it before proceeding with a proposed action, inside a conversation or on its own. For progress and optional Undo after an action starts, use [Chat.AgentAction](/web/patterns-and-extensions/chat/AgentAction/).
+
+Your application controls `status` and supplies the decision callbacks. `pending` offers a choice, `required` highlights that a decision is needed, and `confirmed`, `declined` and `expired` keep the content visible with both buttons disabled. Only set `confirmed` or `declined` after your application has accepted that decision. Confirmation does not mean that the resulting action has completed. Missing handlers disable the corresponding button.
+
+Set `disabled` while saving. Handle request failures in your application and show a useful message, for example with [FormStatus](/web/components/form-status/), while keeping the decision available for retry when appropriate. The component does not run requests, expire automatically, or execute the action. Your application owns expiry, authorization and protection against repeated execution.
+
+### Import
+
+```tsx
+import { Confirmation } from '@dnb/eufemia/extensions/chat'
+import '@dnb/eufemia/extensions/chat/style'
+
+render(
+  <Confirmation
+    title="Continue with this action?"
+    onConfirm={() => console.log('Confirmed')}
+    onDecline={() => console.log('Declined')}
+  >
+    Review the details before deciding.
+  </Confirmation>
+)
+```
+
+### Labels and translations
+
+Time limits belong to the application. Let users turn off, adjust or extend a limit before it expires. Give an accessible warning and at least 20 seconds to extend it, unless a WCAG timing exception applies.
+
+`confirmLabel` and `declineLabel` override the translated Yes and No labels. Choose specific labels when they make the decision clearer, such as “Add to watchlist” and “Keep current list”. Your application translates the question and details. Override the extension's state labels through Provider translations. See [Chat translations](/web/patterns-and-extensions/chat/translations/) and [properties](/web/patterns-and-extensions/chat/Confirmation/properties/#translations).
+
+## Demos
+
+### Confirmation states
+
+The four design states: pending, required, confirmed and expired. The application owns their state.
+
+<Examples.ChatConfirmationStates />
+
+### Choose and reset
+
+Confirm or decline the request, then reset it to try again. A declined decision stays visible, with a text label rather than color alone.
+
+<Examples.ChatConfirmationInteractive />
+
+### Application-owned expiry
+
+Start a one-minute request, extend it or turn off the limit. The application warns before expiry and keeps completed decisions visible.
+
+<Examples.ChatConfirmationExpiry />

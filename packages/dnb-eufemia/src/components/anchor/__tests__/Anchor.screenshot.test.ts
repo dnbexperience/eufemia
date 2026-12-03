@@ -4,12 +4,32 @@ import {
   setupPageScreenshot,
 } from '../../../core/vitest-screenshots/setupVitestScreenshots'
 
-describe.each(['ui', 'sbanken', 'carnegie', 'eiendom'])(
+describe.each(['light', 'dark'] as const)(
+  'Anchor for birdhouse %s',
+  (colorScheme) => {
+    setupPageScreenshot({
+      themeName: 'birdhouse',
+      colorScheme,
+      url: '/web/components/anchor/',
+    })
+
+    it('matches default, hover, active and focus states', async () => {
+      await makeScreenshot({
+        selector: '[data-visual-test="anchor-states"]',
+        wrapperStyle: {
+          background: 'var(--token-color-background-neutral)',
+        },
+      })
+    })
+  }
+)
+
+describe.each(['ui', 'sbanken', 'coconut', 'carnegie', 'eiendom'])(
   `Anchor for %s`,
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/anchor/demos/',
+      url: '/web/components/anchor/',
     })
 
     it('have to match the preview states', async () => {
@@ -242,7 +262,7 @@ describe.each(['ui', 'sbanken', 'carnegie', 'eiendom'])(
       })
     })
 
-    if (themeName === 'sbanken') {
+    if (themeName === 'sbanken' || themeName === 'coconut') {
       it('have to match the dnb-anchor--inline hover', async () => {
         await makeScreenshot({
           selector: '[data-visual-test="anchor-paragraph"]',
@@ -299,7 +319,7 @@ describe.each(['ui', 'sbanken', 'carnegie', 'eiendom'])(
     }
 
     it('have to break word with icon', async () => {
-      const widths = { sbanken: '16rem', ui: '17.5rem' }
+      const widths = { sbanken: '16rem', coconut: '16rem', ui: '17.5rem' }
       await makeScreenshot({
         selector: '[data-visual-test="anchor-icon-break"]',
         style: { width: widths[themeName] },
@@ -308,12 +328,12 @@ describe.each(['ui', 'sbanken', 'carnegie', 'eiendom'])(
   }
 )
 
-describe.each(['ui', 'sbanken'])(
+describe.each(['ui', 'sbanken', 'coconut'])(
   `Anchor target blank for %s`,
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/anchor/demos/',
+      url: '/web/components/anchor/',
     })
 
     it('have to match blank target anchor in heading', async () => {

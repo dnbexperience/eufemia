@@ -18,7 +18,7 @@ test('keeps Chat.Info and the AI overview on separate routes', async ({
   await page.goto('/web/patterns-and-extensions/chat/Info/info/')
   await waitForApp(page)
   await expect(page.locator('h1')).toContainText('Chat.Info')
-  await page.goto('/web/patterns-and-extensions/chat/Info/demos/')
+  await page.goto('/web/patterns-and-extensions/chat/Info/')
   await waitForApp(page)
   await expect(page.locator('.dnb-ai-info')).toBeVisible()
   await page.goto('/web/patterns-and-extensions/chat/Info/properties/')
@@ -32,7 +32,7 @@ test('keeps Chat.Info and the AI overview on separate routes', async ({
 
   await page.goto('/web/patterns-and-extensions/chat/about/')
   await waitForApp(page)
-  await expect(page.locator('h1')).toContainText('Chat components')
+  await expect(page.locator('h1')).toHaveAccessibleName('Using Chat')
   await page
     .getByRole('heading', { name: 'Chat.Info', exact: true })
     .getByRole('link', { name: 'Chat.Info', exact: true })

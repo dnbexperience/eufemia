@@ -4,7 +4,7 @@ import {
   setupPageScreenshot,
 } from '../../../core/vitest-screenshots/setupVitestScreenshots'
 
-describe.each(['ui', 'sbanken', 'carnegie'])(
+describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
   `Textarea for %s`,
   (themeName) => {
     const style = {
@@ -12,7 +12,7 @@ describe.each(['ui', 'sbanken', 'carnegie'])(
     }
     setupPageScreenshot({
       themeName,
-      url: '/web/components/textarea/demos/',
+      url: '/web/components/textarea/',
     })
 
     it('have to match the "default" textarea style', async () => {
@@ -31,6 +31,17 @@ describe.each(['ui', 'sbanken', 'carnegie'])(
         // Only for screenshot testing - make textarea having same width on linux chromium
         styleSelector:
           '[data-visual-test="textarea-character-counter"] textarea',
+      })
+    })
+
+    it('have to match exceeded character counter', async () => {
+      await makeScreenshot({
+        style,
+        selector:
+          '[data-visual-test="textarea-character-counter-exceeded"]',
+        // Only for screenshot testing - make textarea having same width on linux chromium
+        styleSelector:
+          '[data-visual-test="textarea-character-counter-exceeded"] textarea',
       })
     })
 

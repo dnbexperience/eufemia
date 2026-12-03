@@ -7,16 +7,20 @@ import makePropertiesFile, {
   generateCSSVariablesFromTokenList,
   convertToTokenList,
   syncTypographyProperties,
+  getTypographyFontProperties,
+  makeTypographyPropertiesSCSS,
   generateColorMixFallback,
-  overrideFoundationReferencePrefix,
 } from '../makePropertiesFile'
+import { log } from '../../../lib'
 
 const colorsVariableSetId =
-  'VariableCollectionId:e5cc40ef8bbcdb0b7df7793463523846b0a81d09/5552:1080'
+  'VariableCollectionId:e5cc40ef8bbcdb0b7df7793463523846b0a81d09/6948:19'
 const sizesVariableSetId =
   'VariableCollectionId:fdb352a465b863aaf7567ea04748cb7e057d7b63/5552:1025'
 const typographyVariableSetId =
   'VariableCollectionId:d00e91884fb9b3877858490e6b8fd6fcb0c60111/5552:1045'
+const brandVariableSetId =
+  'VariableCollectionId:ce0e9fe2c86d01fffb6dda76c528754bcd1454ca/-1:-1'
 
 describe('makePropertiesFile', () => {
   const global = {
@@ -27,14 +31,27 @@ describe('makePropertiesFile', () => {
     uiTokensDark: null,
     sbankenTokens: null,
     sbankenTokensDark: null,
+    // @deprecated Transitional "coconut" brand, removed later
+    coconutTokens: null,
+    // @deprecated Transitional "coconut" brand, removed later
+    coconutTokensDark: null,
     carnegieTokens: null,
+    birdhouseTokens: null,
+    birdhouseTokensDark: null,
+    birdhouseFoundation: null,
     uiFoundation: null,
     sbankenFoundation: null,
+    // @deprecated Transitional "coconut" brand, removed later
+    coconutFoundation: null,
     carnegieFoundation: null,
     uiTokensTailwind: null,
     uiTokensDarkTailwind: null,
     sbankenTokensTailwind: null,
     sbankenTokensDarkTailwind: null,
+    // @deprecated Transitional "coconut" brand, removed later
+    coconutTokensTailwind: null,
+    // @deprecated Transitional "coconut" brand, removed later
+    coconutTokensDarkTailwind: null,
     carnegieTokensTailwind: null,
   }
 
@@ -81,6 +98,30 @@ describe('makePropertiesFile', () => {
       path.resolve('src/style/themes/sbanken/foundation.scss'),
       'utf-8'
     )
+    global.coconutTokens = fs.readFileSync(
+      path.resolve('src/style/themes/coconut/tokens.scss'),
+      'utf-8'
+    )
+    global.coconutTokensDark = fs.readFileSync(
+      path.resolve('src/style/themes/coconut/tokens-dark.scss'),
+      'utf-8'
+    )
+    global.coconutFoundation = fs.readFileSync(
+      path.resolve('src/style/themes/coconut/foundation.scss'),
+      'utf-8'
+    )
+    global.birdhouseTokens = fs.readFileSync(
+      path.resolve('src/style/themes/birdhouse/tokens.scss'),
+      'utf-8'
+    )
+    global.birdhouseTokensDark = fs.readFileSync(
+      path.resolve('src/style/themes/birdhouse/tokens-dark.scss'),
+      'utf-8'
+    )
+    global.birdhouseFoundation = fs.readFileSync(
+      path.resolve('src/style/themes/birdhouse/foundation.scss'),
+      'utf-8'
+    )
     global.carnegieTokens = fs.readFileSync(
       path.resolve('src/style/themes/carnegie/tokens.scss'),
       'utf-8'
@@ -106,29 +147,111 @@ describe('makePropertiesFile', () => {
       path.resolve('src/style/themes/sbanken/tokens-dark-tailwind.css'),
       'utf-8'
     )
+    global.coconutTokensTailwind = fs.readFileSync(
+      path.resolve('src/style/themes/coconut/tokens-tailwind.css'),
+      'utf-8'
+    )
+    global.coconutTokensDarkTailwind = fs.readFileSync(
+      path.resolve('src/style/themes/coconut/tokens-dark-tailwind.css'),
+      'utf-8'
+    )
     global.carnegieTokensTailwind = fs.readFileSync(
       path.resolve('src/style/themes/carnegie/tokens-tailwind.css'),
       'utf-8'
     )
   })
 
-  it('keeps dark error text, icons and strokes on the approved foundation colors', () => {
-    for (const [tokens, foundation, prefix, shade, color] of [
-      [global.uiTokensDark, global.uiFoundation, 'dnb', '500', '#ff5959'],
-      [
-        global.sbankenTokensDark,
-        global.sbankenFoundation,
-        'sbanken',
-        '600',
-        '#ff8099',
-      ],
-    ]) {
-      const variable = '--' + prefix + '-red-' + shade
-      expect(foundation).toContain(variable + ': ' + color + ';')
-      for (const role of ['text', 'icon', 'stroke']) {
-        expect(tokens).toContain(
-          '--token-color-' + role + '-error: var(' + variable + ');'
+  it('loads every shipped palette and resolves the colors used by the contrast checks', async () => {
+    const path = await import('path')
+    const { loadTokenModes, contrastRatio } =
+      await import('../../../figma/tokenReview')
+    const modes = loadTokenModes(
+      path.resolve(__dirname, '../../../../../..')
+    )
+    expect(modes.map(({ name }) => name)).toEqual([
+      'DNB light',
+      'DNB dark',
+      'Sbanken light',
+      'Sbanken dark',
+      // @deprecated Transitional "coconut" brand
+      'Coconut light',
+      // @deprecated Transitional "coconut" brand
+      'Coconut dark',
+      'Carnegie light',
+      'Eiendom light',
+      'Eiendom dark',
+      'Birdhouse light',
+      'Birdhouse dark',
+    ])
+    for (const { tokens } of modes) {
+      const ratio = contrastRatio(
+        tokens['--token-color-text-error'],
+        tokens['--token-color-background-neutral-subtle'],
+        tokens['--token-color-background-page-background']
+      )
+      expect(ratio).toBeGreaterThan(1)
+      expect(ratio).toBeLessThanOrEqual(21)
+    }
+  })
+
+  it.each(['action-focus', 'action'])(
+    'keeps Birdhouse dark %s visible on neutral surfaces',
+    async (stroke) => {
+      const path = await import('path')
+      const { loadTokenModes, contrastRatio } =
+        await import('../../../figma/tokenReview')
+      const { tokens } = loadTokenModes(
+        path.resolve(__dirname, '../../../../../..')
+      ).find(({ name }) => name === 'Birdhouse dark')
+
+      for (const background of [
+        'neutral',
+        'neutral-subtle',
+        'neutral-base',
+      ]) {
+        expect(
+          contrastRatio(
+            tokens['--token-color-stroke-' + stroke],
+            tokens['--token-color-background-' + background],
+            tokens['--token-color-background-page-background']
+          )
+        ).toBeGreaterThanOrEqual(3)
+      }
+    }
+  )
+
+  it('keeps dark error text readable on the surfaces it is used on', async () => {
+    const path = await import('path')
+    const { loadTokenModes, contrastRatio } =
+      await import('../../../figma/tokenReview')
+
+    // Normal text needs 4.5:1. Only the surfaces an error message is
+    // placed on are checked, so the palette can change freely as long as
+    // the text stays readable.
+    const backgrounds = [
+      '--token-color-background-neutral',
+      '--token-color-background-neutral-subtle',
+    ]
+
+    const modes = loadTokenModes(
+      path.resolve(__dirname, '../../../../../..')
+    ).filter(({ name }) => name.endsWith(' dark'))
+
+    expect(modes.length).toBeGreaterThan(0)
+
+    for (const { name, tokens } of modes) {
+      for (const background of backgrounds) {
+        const ratio = contrastRatio(
+          tokens['--token-color-text-error'],
+          tokens[background],
+          tokens['--token-color-background-page-background']
         )
+
+        expect({
+          mode: name,
+          background,
+          ratio: ratio >= 4.5,
+        }).toEqual({ mode: name, background, ratio: true })
       }
     }
   })
@@ -144,6 +267,18 @@ describe('makePropertiesFile', () => {
       expect(global.sbankenTokens).toMatchSnapshot()
       expect(global.sbankenTokensDark).toMatchSnapshot()
       expect(global.sbankenFoundation).toMatchSnapshot()
+    })
+
+    it('coconut', () => {
+      expect(global.coconutTokens).toMatchSnapshot()
+      expect(global.coconutTokensDark).toMatchSnapshot()
+      expect(global.coconutFoundation).toMatchSnapshot()
+    })
+
+    it('birdhouse', () => {
+      expect(global.birdhouseTokens).toMatchSnapshot()
+      expect(global.birdhouseTokensDark).toMatchSnapshot()
+      expect(global.birdhouseFoundation).toMatchSnapshot()
     })
 
     it('carnegie', () => {
@@ -190,6 +325,8 @@ describe('makePropertiesFile', () => {
         'sbanken-light',
         'sbanken-dark',
         'dnbcarnegie-light',
+        'birdhouse-light',
+        'birdhouse-dark',
       ]
 
       for (const mode of modes) {
@@ -237,10 +374,10 @@ describe('makePropertiesFile', () => {
           )
         ).font
 
-      for (const brand of ['dnb', 'sbanken']) {
+      for (const brand of ['dnb', 'sbanken', 'coconut', 'birdhouse']) {
         const light = readFont(brand, 'light')
         const dark = readFont(brand, 'dark')
-        for (const group of ['size', 'height']) {
+        for (const group of ['size', 'height', 'family', 'weight']) {
           const values = (font: typeof light) =>
             Object.fromEntries(
               Object.entries(
@@ -263,17 +400,31 @@ describe('makePropertiesFile', () => {
           'utf-8'
         )
 
+      expect(read('birdhouse')).toContain('--font-size-basis: 1.125rem;')
       expect(read('ui')).toContain('--font-size-xx-large: 3rem;')
       expect(read('sbanken')).toContain('--font-size-xx-large: 3rem;')
+      expect(read('coconut')).toContain('--font-size-xx-large: 3rem;')
       expect(read('carnegie')).toContain('--font-size-xx-large: 3.5rem;')
       expect(read('carnegie')).toContain(
         '--line-height-xx-large: 4.25rem;'
       )
-      for (const theme of ['ui', 'sbanken', 'carnegie']) {
+      for (const theme of [
+        'ui',
+        'sbanken',
+        'coconut',
+        'carnegie',
+        'birdhouse',
+      ]) {
         expect(read(theme)).toContain('\n:root {\n')
         expect(read(theme)).not.toContain('.eufemia-theme__')
       }
-      for (const theme of ['ui', 'sbanken']) {
+      for (const theme of [
+        'ui',
+        'sbanken',
+        'coconut',
+        'eiendom',
+        'birdhouse',
+      ]) {
         expect(
           fs.existsSync(
             path.resolve(
@@ -306,14 +457,23 @@ describe('makePropertiesFile', () => {
 
       expect(getValues('ui')).toEqual(['3rem', '3rem'])
       expect(getValues('eiendom')).toEqual(['3rem', '3rem'])
+      expect(getValues('birdhouse')).toEqual(['3rem', '3rem'])
       expect(getValues('sbanken')).toEqual(['3rem', '3rem'])
+      expect(getValues('coconut')).toEqual(['3rem', '3rem'])
       expect(getValues('carnegie')).toEqual(['3rem', '3.5rem'])
     })
 
     it('declares the typography scale only on :root, so :root overrides also apply inside a theme', async () => {
       const sass = await import('sass')
       const path = await import('path')
-      for (const theme of ['ui', 'eiendom', 'sbanken', 'carnegie']) {
+      for (const theme of [
+        'ui',
+        'eiendom',
+        'birdhouse',
+        'sbanken',
+        'coconut',
+        'carnegie',
+      ]) {
         const css = sass
           .compile(
             path.resolve(
@@ -339,7 +499,7 @@ describe('makePropertiesFile', () => {
         expect(selectors).toContain(':root')
         expect(
           selectors.filter((selector) =>
-            /\.eufemia-theme__(?:ui|sbanken|carnegie|eiendom)\b/.test(
+            /\.eufemia-theme__(?:ui|coconut|birdhouse|sbanken|carnegie|eiendom)\b/.test(
               selector
             )
           )
@@ -353,7 +513,9 @@ describe('makePropertiesFile', () => {
       for (const [brand, source] of [
         ['ui', 'dnb-light'],
         ['sbanken', 'sbanken-light'],
+        ['coconut', 'coconut-light'],
         ['carnegie', 'dnbcarnegie-light'],
+        ['birdhouse', 'birdhouse-light'],
       ]) {
         const tokens = JSON.parse(
           fs.readFileSync(
@@ -397,7 +559,13 @@ describe('makePropertiesFile', () => {
     it('keeps typography out of the dark stylesheets', async () => {
       const sass = await import('sass')
       const path = await import('path')
-      for (const theme of ['ui', 'sbanken', 'eiendom']) {
+      for (const theme of [
+        'ui',
+        'sbanken',
+        'coconut',
+        'eiendom',
+        'birdhouse',
+      ]) {
         const css = sass.compile(
           path.resolve(
             'src/style/themes/' +
@@ -567,19 +735,6 @@ describe('makePropertiesFile', () => {
       })
     })
 
-    describe('overrideFoundationReferencePrefix', () => {
-      it('overrides every foundation reference in a declaration', () => {
-        expect(
-          overrideFoundationReferencePrefix(
-            '--token-gradient: linear-gradient(var(--dnb-white), var(--sbanken-purple));',
-            'carnegie'
-          )
-        ).toBe(
-          '--token-gradient: linear-gradient(var(--carnegie-white), var(--carnegie-purple));'
-        )
-      })
-    })
-
     describe('extractReferencedCssVariables', () => {
       it('extracts css variables from var() usage', () => {
         const result = extractReferencedCssVariables(`
@@ -627,6 +782,28 @@ describe('makePropertiesFile', () => {
         }
 
         expect(() => transformFigmaAlias(val)).toThrow()
+      })
+
+      it('names the set id when a known set name has an unknown id', () => {
+        // A recreated Figma collection keeps its name but gets a new id.
+        // This is the id the colors collection had before it was recreated.
+        const staleColorsVariableSetId =
+          'VariableCollectionId:e5cc40ef8bbcdb0b7df7793463523846b0a81d09/5552:1080'
+        const value = {
+          $type: 'color' as const,
+          $value: { alpha: 1, hex: '#FFFFFF' },
+          $extensions: {
+            'com.figma.aliasData': {
+              targetVariableName: 'dnb/greyscale/0',
+              targetVariableSetId: staleColorsVariableSetId,
+              targetVariableSetName: 'colors',
+            },
+          },
+        }
+
+        expect(() => transformFigmaValue(value)).toThrow(
+          `Unsupported variable set id: "${staleColorsVariableSetId}" (name: "colors") for alias "dnb/greyscale/0"`
+        )
       })
 
       it('resolves size alias to literal value', () => {
@@ -936,7 +1113,13 @@ describe('makePropertiesFile', () => {
       const fs = await import('fs')
       const path = await import('path')
 
-      for (const theme of ['ui', 'sbanken', 'carnegie', 'eiendom']) {
+      for (const theme of [
+        'ui',
+        'sbanken',
+        'carnegie',
+        'eiendom',
+        'birdhouse',
+      ]) {
         for (const file of ['properties.ts', 'properties-tailwind.css']) {
           const content = fs.readFileSync(
             path.resolve('src/style/themes', theme, file),
@@ -958,6 +1141,334 @@ describe('makePropertiesFile', () => {
             expect(content).toContain(property)
           }
         }
+      }
+    })
+
+    const readFontTokens = async (mode = 'dnb-light') => {
+      const fs = await import('fs')
+      const path = await import('path')
+      return convertToTokenList(
+        JSON.parse(
+          fs.readFileSync(
+            path.resolve(
+              'src/style/themes/figma/brand/' + mode + '.tokens.json'
+            ),
+            'utf-8'
+          )
+        ),
+        brandVariableSetId
+      )
+    }
+
+    it('maps Figma font names to registered web families and preserves fallbacks', async () => {
+      expect(
+        getTypographyFontProperties(await readFontTokens(), 'ui')
+      ).toEqual({
+        '--font-family-default': "'DNB', 'Arial', sans-serif",
+        '--font-family-heading': 'var(--font-family-default)',
+        '--font-weight-default': 'normal',
+        '--font-weight-basis': 'normal',
+        '--font-weight-regular': 'normal',
+        '--font-weight-medium': '500',
+      })
+      expect(
+        getTypographyFontProperties(
+          await readFontTokens('sbanken-light'),
+          'sbanken'
+        )
+      ).toMatchObject({
+        '--font-family-default':
+          "'Roboto', 'Helvetica', 'Arial', sans-serif",
+        '--font-family-heading':
+          "'MaisonNeueHeadings', 'Roboto', 'Helvetica', 'Arial', sans-serif",
+      })
+      expect(
+        getTypographyFontProperties(
+          await readFontTokens('dnbcarnegie-light'),
+          'carnegie'
+        )['--font-family-heading']
+      ).toBe("'ArizonaFlare', var(--font-family-default)")
+      expect(
+        getTypographyFontProperties(
+          await readFontTokens('birdhouse-light'),
+          'birdhouse'
+        )
+      ).toEqual(getTypographyFontProperties(await readFontTokens(), 'ui'))
+    })
+
+    it('replaces the Coconut font families from Figma and warns when no longer needed', async () => {
+      const fs = await import('fs/promises')
+      const path = await import('path')
+      const os = await import('os')
+      const warn = vi.spyOn(log, 'warn').mockImplementation(vi.fn())
+      const directory = await fs.mkdtemp(
+        path.join(os.tmpdir(), 'eufemia-typography-')
+      )
+
+      try {
+        const tokens = JSON.parse(
+          await fs.readFile(
+            path.resolve(
+              'src/style/themes/figma/brand/coconut-light.tokens.json'
+            ),
+            'utf-8'
+          )
+        )
+        const inputPath = path.join(directory, 'coconut-light.tokens.json')
+        const propertiesPath = path.join(directory, 'properties.scss')
+
+        for (const [body, heading, messages] of [
+          [
+            'Roboto',
+            'Maison Neue',
+            [
+              'Replaced the Coconut body font',
+              'Replaced the Coconut heading font',
+            ],
+          ],
+          [
+            'DNB',
+            'Sbanken Display',
+            [
+              'Remove the Coconut body font family replacement',
+              'Remove the Coconut heading font family replacement',
+            ],
+          ],
+        ] as const) {
+          warn.mockClear()
+          tokens.font.family.body.$value = body
+          tokens.font.family.heading.$value = heading
+          await fs.writeFile(inputPath, JSON.stringify(tokens))
+          await fs.copyFile(
+            path.resolve('src/style/themes/coconut/properties.scss'),
+            propertiesPath
+          )
+
+          await makeTypographyPropertiesSCSS({
+            inputPath,
+            outputPath: path.join(directory, 'typography-properties.scss'),
+            brand: 'coconut',
+          })
+
+          const result = (
+            await fs.readFile(propertiesPath, 'utf-8')
+          ).replace(/\s+/g, ' ')
+          expect(result).toContain(
+            "--sb-font-family-default: 'DNB', 'Arial', sans-serif;"
+          )
+          expect(result).toContain(
+            "--sb-font-family-heading: 'Sbanken Display', var(--sb-font-family-default);"
+          )
+          for (const message of messages) {
+            expect(warn).toHaveBeenCalledWith(
+              expect.stringContaining(message)
+            )
+          }
+        }
+      } finally {
+        warn.mockRestore()
+        await fs.rm(directory, { recursive: true, force: true })
+      }
+    })
+
+    it('rejects unknown font families, weights and missing font tokens', async () => {
+      for (const [tokenPath, value, message] of [
+        [
+          'font/family/heading',
+          'Unknown font',
+          'Unsupported web font family',
+        ],
+        [
+          'font/family/body',
+          'ABC Arizona Flare',
+          'Unsupported web body font family',
+        ],
+        [
+          'font/family/heading',
+          'Maison Neue',
+          'Unsupported web font family for ui',
+        ],
+        [
+          'font/weight/text-basis',
+          'Unknown weight',
+          'Unsupported web font weight',
+        ],
+      ]) {
+        const tokens = await readFontTokens()
+        const token = tokens.find(
+          (token) => token.figmaPath.join('/') === tokenPath
+        )
+        token.$value = value
+        expect(() => getTypographyFontProperties(tokens, 'ui')).toThrow(
+          message
+        )
+      }
+      expect(() => getTypographyFontProperties([], 'ui')).toThrow(
+        'Missing string typography token: font/family/body'
+      )
+    })
+
+    it('rejects divergent body weights instead of dropping role-specific values', async () => {
+      const tokens = await readFontTokens()
+      const token = tokens.find(
+        (token) => token.figmaPath.join('/') === 'font/weight/text-sm'
+      )
+      token.$value = 'Medium'
+      expect(() => getTypographyFontProperties(tokens, 'ui')).toThrow(
+        'Expected font/weight/text-sm to match font/weight/text-basis'
+      )
+    })
+
+    it('rejects regular body weight changes that need matching web font rules', async () => {
+      for (const [brand, mode] of [
+        ['ui', 'dnb-light'],
+        ['sbanken', 'sbanken-light'],
+        ['coconut', 'coconut-light'],
+        ['carnegie', 'dnbcarnegie-light'],
+      ]) {
+        const tokens = await readFontTokens(mode)
+        for (const role of ['text-basis', 'text-sm', 'text-xs']) {
+          const token = tokens.find(
+            (token) => token.figmaPath.join('/') === 'font/weight/' + role
+          )
+          token.$value = 'Medium'
+        }
+        expect(() => getTypographyFontProperties(tokens, brand)).toThrow(
+          'Expected font/weight/text-basis to remain Regular for the existing web font rules'
+        )
+      }
+    })
+
+    it('syncs font changes to existing brand properties without adding declarations', async () => {
+      const fs = await import('fs/promises')
+      const path = await import('path')
+      const os = await import('os')
+      const directory = await fs.mkdtemp(
+        path.join(os.tmpdir(), 'eufemia-typography-')
+      )
+
+      try {
+        const uiTokens = JSON.parse(
+          await fs.readFile(
+            path.resolve(
+              'src/style/themes/figma/brand/dnb-light.tokens.json'
+            ),
+            'utf-8'
+          )
+        )
+        for (const role of ['text-basis', 'text-sm', 'text-xs']) {
+          uiTokens.font.weight[role + '-medium'].$value = 'Regular'
+        }
+        await fs.writeFile(
+          path.join(directory, 'dnb-light.tokens.json'),
+          JSON.stringify(uiTokens)
+        )
+
+        for (const [brand, mode, property] of [
+          ['carnegie', 'dnbcarnegie', '--ca-font-family-heading'],
+          ['ui', 'dnb', '--font-family-heading'],
+          ['sbanken', 'sbanken', '--sb-font-family-heading'],
+          ['coconut', 'coconut', '--sb-font-family-heading'],
+        ]) {
+          const inputPath = path.join(
+            directory,
+            mode + '-light.tokens.json'
+          )
+          const outputPath = path.join(
+            directory,
+            'typography-properties.scss'
+          )
+          const propertiesPath = path.join(directory, 'properties.scss')
+          const tokens = JSON.parse(
+            await fs.readFile(
+              path.resolve(
+                'src/style/themes/figma/brand/' +
+                  mode +
+                  '-light.tokens.json'
+              ),
+              'utf-8'
+            )
+          )
+          const source = await fs.readFile(
+            path.resolve('src/style/themes/' + brand + '/properties.scss'),
+            'utf-8'
+          )
+          tokens.font.family.heading.$value =
+            tokens.font.family.body.$value
+          for (const role of ['text-basis', 'text-sm', 'text-xs']) {
+            tokens.font.weight[role + '-medium'].$value = 'Regular'
+          }
+          await fs.writeFile(inputPath, JSON.stringify(tokens))
+          await fs.writeFile(
+            propertiesPath,
+            source.replace(
+              new RegExp(property + ':[^;]+;'),
+              property + ": 'Outdated font';"
+            )
+          )
+          await makeTypographyPropertiesSCSS({
+            inputPath,
+            outputPath,
+            brand,
+          })
+
+          const result = await fs.readFile(propertiesPath, 'utf-8')
+          const prefix = ['sbanken', 'coconut'].includes(brand)
+            ? '--sb-font-'
+            : '--font-'
+          const heading = 'var(' + prefix + 'family-default)'
+          expect(result.replace(/\s+/g, ' ')).toContain(
+            property +
+              ': ' +
+              (brand === 'coconut'
+                ? "'Sbanken Display', " + heading
+                : heading) +
+              ';'
+          )
+          expect(result).toContain(
+            brand === 'carnegie'
+              ? property + ': var(--font-family-default);'
+              : prefix + 'weight-medium: normal;'
+          )
+          expect(result.match(/--[\w-]+:/g)).toEqual(
+            source.match(/--[\w-]+:/g)
+          )
+          expect(result).not.toContain('--token-font-')
+        }
+        for (const [brand, mode] of [
+          ['carnegie', 'dnbcarnegie'],
+          ['birdhouse', 'birdhouse'],
+        ]) {
+          const inputPath = path.join(
+            directory,
+            mode + '-light.tokens.json'
+          )
+          const tokens = JSON.parse(
+            await fs.readFile(
+              path.resolve(
+                'src/style/themes/figma/brand/' +
+                  mode +
+                  '-light.tokens.json'
+              ),
+              'utf-8'
+            )
+          )
+          await fs.writeFile(inputPath, JSON.stringify(tokens))
+          await expect(
+            makeTypographyPropertiesSCSS({
+              inputPath,
+              outputPath: path.join(
+                directory,
+                'typography-properties.scss'
+              ),
+              brand,
+            })
+          ).rejects.toThrow(
+            'Expected ' + brand + ' to inherit UI typography'
+          )
+        }
+      } finally {
+        await fs.rm(directory, { recursive: true, force: true })
       }
     })
 
@@ -998,7 +1509,14 @@ describe('makePropertiesFile', () => {
         )
 
       expect(read('ui', 'properties.scss')).not.toContain('@use')
-      for (const theme of ['ui', 'sbanken', 'carnegie', 'eiendom']) {
+      for (const theme of [
+        'ui',
+        'sbanken',
+        'coconut',
+        'carnegie',
+        'eiendom',
+        'birdhouse',
+      ]) {
         expect(read(theme, 'theme-mapping.scss')).toContain(
           'typography-properties.scss'
         )
@@ -1210,6 +1728,23 @@ describe('makePropertiesFile', () => {
       }
     })
 
+    it('includes only variables used by tokens for coconut', () => {
+      const tokenVariables = extractReferencedCssVariables(
+        global.coconutTokens + global.coconutTokensDark
+      )
+      const foundationVariables = new Set(
+        [
+          ...global.coconutFoundation.matchAll(
+            /^\s*(--[a-z0-9-]+)\s*:/gim
+          ),
+        ].map((match) => match[1])
+      )
+
+      for (const variable of Array.from(foundationVariables)) {
+        expect(tokenVariables.has(variable)).toBe(true)
+      }
+    })
+
     it('includes only variables used by tokens for carnegie', () => {
       const tokenVariables = extractReferencedCssVariables(
         global.carnegieTokens
@@ -1242,8 +1777,22 @@ describe('makePropertiesFile', () => {
         ],
       ],
       [
+        'coconut',
+        () => [
+          global.coconutTokens + global.coconutTokensDark,
+          global.coconutFoundation,
+        ],
+      ],
+      [
         'carnegie',
         () => [global.carnegieTokens, global.carnegieFoundation],
+      ],
+      [
+        'birdhouse',
+        () => [
+          global.birdhouseTokens + global.birdhouseTokensDark,
+          global.birdhouseFoundation,
+        ],
       ],
     ])('%s', (_theme, getFiles) => {
       const [tokens, foundation] = getFiles()

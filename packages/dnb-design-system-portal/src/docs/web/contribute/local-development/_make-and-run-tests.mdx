@@ -71,6 +71,26 @@ PORT=8001 yarn test:screenshots breadcrumb
 
 Visual screenshot tests use this naming convention: `/__tests__/{ComponentName}.screenshot.test.ts`
 
+### Filter by theme
+
+Run only some themes with `theme=<name>`, or a comma-separated list such as `theme=sbanken,ui`
+
+```bash
+# Only run the 'sbanken' theme, for anchor and breadcrumb
+yarn test:screenshots breadcrumb theme=sbanken anchor
+```
+
+Skip themes with `theme=-<name>`, or a comma-separated list such as `theme=-coconut,-sbanken`
+
+```bash
+# Run every theme except 'coconut' and 'sbanken'
+yarn test:screenshots theme=-coconut,-sbanken
+```
+
+Every theme in a list must be either included or excluded. Mixing them, as in `theme=-coconut,sbanken`, throws an error.
+
+This also works with `test:screenshots:update`, `:watch`, and the `:ci`/`:ci:update` variants (see [Conditional screenshot testing](#conditional-screenshot-testing) below), for example `yarn workspace dnb-design-system-portal test:screenshots:ci theme=-coconut`.
+
 ### Run selected themes only on `main`
 
 For screenshot tests, you can mark individual themes as main-only and keep the rest on all branches.
@@ -91,7 +111,7 @@ describe.each(
 )('Button for %s', (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/button/demos/',
+    url: '/web/components/button/',
   })
 
   it('matches default state', async () => {
@@ -141,6 +161,8 @@ yarn workspace @dnb/eufemia test:screenshots:ci:conditional
 yarn workspace @dnb/eufemia test:screenshots:ci:conditional:explain
 ```
 
+`test:screenshots:ci` and `test:screenshots:ci:update` are plain aliases for `test:screenshots` and `test:screenshots:update`, so they accept the same component-name and `theme=`/`theme=-` filters. From the `dnb-design-system-portal` workspace, extra arguments are forwarded through `start-server-and-test` into the underlying command, so for example `yarn workspace dnb-design-system-portal test:screenshots:ci breadcrumb theme=-coconut` runs only the Breadcrumb suites, skipping the Coconut theme.
+
 You can choose change scope explicitly if needed:
 
 ```bash
@@ -163,23 +185,11 @@ In explain mode, each selected test includes one or more causes:
 - `Component usage in demo/examples`
 - `Portal docs/demo impact`
 
-By default, CI still stops on the first failure (`--bail`). You can force a full run without `--bail` by including `--run-all` in your commit message.
-
-**Default behavior (stops on first failure):**
-
-```bash
-git commit -m "feat: implement new feature"
-# Runs: vitest run --config vitest.config.screenshots.mts
-```
-
-**Run all tests (continues on failures):**
+CI runs every selected screenshot test and reports all failures at once. To run all screenshot tests regardless of the selection, include `--run-all` in your commit message:
 
 ```bash
 git commit -m "feat: implement new feature --run-all"
-# Runs: vitest run --config vitest.config.screenshots.mts
 ```
-
-This is useful when you want to see all visual test failures at once, rather than stopping at the first one. The CI/CD pipeline automatically detects this flag and adjusts test behavior accordingly.
 
 **Playwright end-to-end tests:**
 

@@ -106,6 +106,11 @@ export const AutocompleteProperties: PropertiesTableProps = {
     type: 'string',
     status: 'optional',
   },
+  resultsRender: {
+    doc: 'Render the inline result list in a custom surface. Receives `results`, `open`, `close`, and `resultsRef`. `open` is true when the list is expanded and contains results or an explicit loading or no-options item. Attach `resultsRef` to a custom surface that renders through a portal so interacting with its controls keeps the results open. Keep custom controls outside the listbox. The input retains result navigation. See [Search.Panel](/web/components/search/#panel-with-filtering-and-sorting) for a composed example.',
+    type: '({ results: React.ReactNode, open: boolean, close: () => void, resultsRef: React.RefObject<HTMLSpanElement> }) => React.ReactNode',
+    status: 'optional',
+  },
   showSubmitButton: {
     doc: 'Use `true` to show an Autocomplete button to toggle the [DrawerList](/web/components/fragments/drawer-list). Defaults to `false`.',
     type: 'boolean',
@@ -127,7 +132,7 @@ export const AutocompleteProperties: PropertiesTableProps = {
     status: 'optional',
   },
   showAll: {
-    doc: 'Text that lets a user unravel all the available options. Defaults to `Vis alt`.',
+    doc: 'Text that lets a user unravel all the available options. Defaults to `Vis alt`. Use `false` to omit the item.',
     type: 'React.ReactNode',
     status: 'optional',
   },
@@ -192,7 +197,7 @@ export const AutocompleteProperties: PropertiesTableProps = {
     status: 'optional',
   },
   status: {
-    doc: 'Text with a status message. The style defaults to an error message. You can use `true` to only get the status color, without a message.',
+    doc: 'Text with a status message. The style defaults to an error message. You can use `true` to only get the status color, without a message. A color change alone is not enough, so then show the message yourself, for example in a [FormStatus](/web/components/form-status/) or a [GlobalStatus](/web/components/global-status/).',
     type: ['"error"', '"information"', 'boolean'],
     status: 'optional',
   },
@@ -266,27 +271,27 @@ export const AutocompleteProperties: PropertiesTableProps = {
 
 export const AutocompleteEvents: PropertiesTableProps = {
   onType: {
-    doc: 'Will be called for every key change the user makes. Returns an object with the input `value` inside `{ value, event, attributes }` including [these methods](/web/components/autocomplete/events#dynamically-change-data).',
+    doc: 'Will be called for every key change the user makes. Returns an object with the input `value` inside `{ value, event, attributes }` including [these methods](/web/components/autocomplete/properties#dynamically-change-data).',
     type: 'function',
     status: 'optional',
   },
   onFocus: {
-    doc: 'Will be called on user generated focus action. Returns an object with the input `value` inside `{ value, event, attributes }` including [these methods](/web/components/autocomplete/events#dynamically-change-data).',
+    doc: 'Will be called on user generated focus action. Returns an object with the input `value` inside `{ value, event, attributes }` including [these methods](/web/components/autocomplete/properties#dynamically-change-data).',
     type: 'function',
     status: 'optional',
   },
   onBlur: {
-    doc: 'Will be called on user generated blur action. Returns an object with the input `value` inside `{ value, event, attributes }` including [these methods](/web/components/autocomplete/events#dynamically-change-data).',
+    doc: 'Will be called on user generated blur action. Returns an object with the input `value` inside `{ value, event, attributes }` including [these methods](/web/components/autocomplete/properties#dynamically-change-data).',
     type: 'function',
     status: 'optional',
   },
   onChange: {
-    doc: 'Will be called on state changes made by the user. Returns an object with the new selected `data` item `{ data, event, attributes, value }` including [these methods](/web/components/autocomplete/events#dynamically-change-data).',
+    doc: 'Will be called on state changes made by the user. Returns an object with the new selected `data` item `{ data, event, attributes, value }` including [these methods](/web/components/autocomplete/properties#dynamically-change-data).',
     type: 'function',
     status: 'optional',
   },
   onSelect: {
-    doc: 'Will be called once the user focuses or selects an item by a click or keyboard navigation. Returns an object with the new selected `data` item `{ data, event, attributes, value, activeItem, selectedItem }` including [these methods](/web/components/autocomplete/events#dynamically-change-data). The "activeItem" property is the currently selected item by keyboard navigation.',
+    doc: 'Will be called once the user focuses or selects an item by a click or keyboard navigation. Returns an object with the new selected `data` item `{ data, event, attributes, value, activeItem, selectedItem }` including [these methods](/web/components/autocomplete/properties#dynamically-change-data). The "activeItem" property is the currently selected item by keyboard navigation.',
     type: 'function',
     status: 'optional',
   },
@@ -306,7 +311,7 @@ export const AutocompleteEvents: PropertiesTableProps = {
     status: 'optional',
   },
   onSubmit: {
-    doc: 'Will be called when the user presses Enter in the input field without selecting an item from the list. Useful for triggering custom actions like navigating to a search results page. Returns `{ value, event, attributes }` including [these methods](/web/components/autocomplete/events#dynamically-change-data).',
+    doc: 'Will be called when the user presses Enter in the input field without selecting an item from the list. Useful for triggering custom actions like navigating to a search results page. Returns `{ value, event, attributes }` including [these methods](/web/components/autocomplete/properties#dynamically-change-data).',
     type: 'function',
     status: 'optional',
   },

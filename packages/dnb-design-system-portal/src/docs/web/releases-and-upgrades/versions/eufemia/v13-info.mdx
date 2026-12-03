@@ -32,6 +32,14 @@ $ npm i @dnb/eufemia@13
 $ yarn add @dnb/eufemia@13
 ```
 
+## License
+
+Before upgrading to a version distributed with the **Eufemia DNB Project License v1.0**, confirm that your project is owned by or developed on behalf of a DNB Group entity. The license permits internal and customer-facing DNB Group projects, including suppliers working on DNB's behalf. Use in unrelated projects requires a separate written agreement with DNB Bank ASA.
+
+The license covers DNB-owned code, documentation, icons and other assets. Third-party materials and fonts remain subject to their own terms. Rights already granted under licenses accompanying earlier versions or separate agreements remain in effect, but do not automatically cover later versions.
+
+Read the [full license and usage guidance](/about/license/).
+
 ## CSS custom properties
 
 ### Design-token color migration
@@ -62,11 +70,11 @@ The deprecated Sbanken-prefixed properties are still emitted. Their values diffe
 
 ## Keyboard focus styling
 
-The [keyboard focus guidance](/web/accessibility/focus/#keyboard-focus-styling) now uses a 3px blue outline with a 2px transparent gap, without changing text, icon, or background colors. Input fields keep their field focus styles. Explicit dark surfaces (`surface="dark"`) keep their previous focus styles to preserve contrast. Lists, tables, cards, and similar layouts use no gap, and hover styling takes precedence while focused.
+The [keyboard focus guidance](/web/accessibility/focus/#keyboard-focus-styling) now uses a 3px blue outline with a 2px transparent gap, without changing text, icon, or background colors. Input fields keep their field focus styles. Lists, tables, cards, and similar layouts use no gap, and the focus edge stays visible while hovered.
 
-For new and updated custom styles, use `--token-color-stroke-action-focus` with `--focus-outline-width` (`0.1875rem`) and `--focus-outline-offset` (`0.125rem`), or the [focusOutline()](/web/ai-tools-and-resources/utilities/sass/#keyboard-focus) Sass helper. Layouts use a 3px blue edge: pass `$offset: 0` without an existing edge, or overlap a 1px border or inset shadow with `$offset: -0.0625rem` and replace its color with the focus token. Use `$width: 0.125rem` (2px) if a scroll container's existing spacing would clip 3px. Remove focus-only text, icon, and background color overrides when adopting the outline.
+For new and updated custom styles, use `--token-color-stroke-action-focus` with `--focus-outline-width` (`0.1875rem`) and `--focus-outline-offset` (`0.125rem`), or the [focusOutline()](/web/ai-tools-and-resources/utilities/sass/#keyboard-focus) Sass helper. Layouts use a 3px blue edge: pass `$offset: 0` without an existing edge, or overlap a 1px border or inset shadow with `$offset: -0.0625rem` and replace its color with the focus token. Use `$width: 0.125rem` (2px) if a scroll container's existing spacing would clip 3px. Remove focus-only text, icon, and background color overrides when migrating to the blue outline.
 
-`--focus-ring-width` remains `0.25rem`. The existing focus color tokens, `focusRing()`, `focusStyle()`, and focus helper classes remain available with their current behavior. No replacement is required to upgrade to v13. Migrate each usage individually; do not reduce the legacy width globally. Eufemia component updates will follow in separate changes.
+`--focus-ring-width` remains `0.25rem`. The existing focus color tokens, `focusRing()`, `focusStyle()`, and focus helper classes remain available with their current behavior. No replacement is required to upgrade to v13. Migrate each usage individually; do not reduce the legacy width globally.
 
 ## Print styles
 
@@ -86,6 +94,29 @@ brand colors when printing, use your own print styles outside this scope.
 See [print styles](/web/styling-and-themes/css/document-styles/#print-styles).
 
 ## Component changes
+
+### DrawerList option content
+
+DrawerList no longer moves focus into links inside an option when pressing Tab. This also applies to components that use DrawerList, such as Autocomplete and Dropdown. Keep option content free of links, buttons and other interactive elements. Handle selection in `onChange`; for navigation, use a [Menu](/web/components/menu/) or a results list with real links. Place filtering and sorting controls outside the options, for example in [Search.Panel](/web/components/search/).
+
+### Server rendering of state shared by `id`
+
+Server-rendered state that components share by `id` is isolated per render. This covers Forms and Filter, and also `Tabs` with `Tabs.Content`, a tertiary `Accordion` with `Accordion.Content` (`connectedTo`), `HelpButtonInline` with `HelpButtonInlineContent`, `List.Container` with `List.ShowMoreButton`, `Upload` with `Upload.useUpload`, and `Chat.Conversation` with `Chat.useConversation`. Wrap components that share state by `id` outside `Form.Handler` or `Filter.Root` in the same Eufemia `Provider`. Without that scope, server rendering cannot share their data, although the browser still can, which can cause a hydration mismatch.
+
+On the server, pass initial form data through `data` or `defaultData` on `Form.Handler`, or through `Form.useData` inside the shared `Provider`. `Form.setData` no longer seeds server-rendered forms. Browser behavior is unchanged.
+
+`Form.getData` and the `Iterate.count` function do not get form data during server rendering, even inside a `Provider`. To read form data while a component renders, use `Form.useData`, `Form.useDataWithoutSubscription` or `Iterate.useCount`. `Form.clearData` and `Form.InfoOverlay.setContent` have no effect during server rendering. In development, Eufemia logs a warning when `Form.getData`, `Form.setData`, `Form.clearData`, `Form.InfoOverlay.setContent` or `Iterate.count` runs on the server. It also warns when `Form.useData`, `Form.useDataWithoutSubscription`, `Tabs.Content` or a `Form.Outlet` outside its `Form.Handler` runs on the server without the `Provider` it needs to share state. In these cases, `data` is `undefined`, a `Tabs.Content` function gets `key` as `null`, and `Form.Outlet` renders nothing, so code that reads from them without a check throws during server rendering.
+
+For custom fields that render on the server, pass the prepared props from `useFieldProps` directly to `FieldBlock`. Automatic sharing by `id` requires a surrounding `Form.Handler` or `Provider` on the server. Built-in fields already pass their props directly.
+
+```tsx
+const { id, fieldBlockProps } = useFieldProps(props)
+return (
+  <FieldBlock {...fieldBlockProps} forId={id}>
+    ...
+  </FieldBlock>
+)
+```
 
 ### [Theme](/web/styling-and-themes/brands-and-dark-mode/theme)
 
@@ -327,12 +358,6 @@ After:
 +import { ScrollView } from '@dnb/eufemia'
 ```
 
-### Forms selection variants
-
-[Field.Toggle](/web/forms/base-fields/Toggle/), [Field.Selection](/web/forms/base-fields/Selection/), and [Field.ArraySelection](/web/forms/base-fields/ArraySelection/) use Chip for their button variants. Existing variant names, values, validation, and help remain supported.
-
-The controls have Chip's appearance and native checkbox or radio markup. Update custom CSS selectors and tests that target `.dnb-toggle-button` or button elements. Single selection uses one Tab stop and arrow keys; multiple selection uses independently focusable checkboxes.
-
 ### [Field.Name.Company](/web/forms/feature-fields/Name/)
 
 - The `onBlurValidator` property now only accepts a `CompanyNameValidator`, and its `validators` no longer include `nameValidator`. Use `companyValidator` instead.
@@ -395,7 +420,7 @@ Use string or number identifiers instead of object or array values. Match option
 
 Chip renders native inputs, except for addable chips outside single selection groups, which use native toggle buttons with `aria-pressed`. Update refs, event target assumptions, CSS selectors, and tests that depend on ToggleButton's button markup. Selected, enabled options in Chip.Group participate in native form submission. Set `name` on Chip.Group to choose the submitted field name; otherwise a generated name is used. Radio groups use one Tab stop and arrow keys; multiple selection uses independently focusable checkboxes or addable toggle buttons. `variant` controls appearance independently of selection mode.
 
-See [Chip's API differences](/web/components/chip/#toggle-buttons) and [examples](/web/components/chip/demos/).
+See [Chip's API differences](/web/components/chip/#toggle-buttons) and [examples](/web/components/chip/#demos).
 
 ### Flex compatibility APIs
 

@@ -7,11 +7,16 @@ import {
   findDuplicateIds,
   formatPortalAccessibilityChanges,
   formatPortalAccessibilityReport,
+  getAxeOptions,
   splitIssueBody,
 } from './portal-accessibility-report.mjs'
 
 // Only these rules depend on the color scheme
 const colorRules = ['color-contrast', 'link-in-text-block']
+
+// axe marks some results of these rules as "incomplete" (needs review), for
+// example an aria-label on a role-less element that has visible text
+const reviewRules = ['aria-prohibited-attr']
 
 main()
 
@@ -29,71 +34,101 @@ async function main() {
   const browser = await chromium.launch()
   const duplicateIdFindings = []
   const findings = []
+  const reviewFindings = []
   const errors = []
+  const failedPaths = []
   let cursor = 0
+
+  const openPage = async () => {
+    const context = await browser.newContext({
+      colorScheme: firstColorScheme,
+    })
+    await context.addInitScript(() => {
+      Reflect.deleteProperty(Navigator.prototype, 'sendBeacon')
+    })
+    return { context, page: await context.newPage() }
+  }
+
+  const scanPage = async (page, path) => {
+    const pageDuplicateIdFindings = []
+    const pageFindings = []
+    const pageReviewFindings = []
+    let colorScheme = firstColorScheme
+
+    try {
+      if (colorSchemes.length > 1) {
+        await page.emulateMedia({ colorScheme: firstColorScheme })
+      }
+      await loadPage(page, new URL(path, args.baseUrl).href)
+
+      for (colorScheme of colorSchemes) {
+        const isLight = colorScheme === 'light'
+
+        if (colorScheme !== firstColorScheme) {
+          await switchColorScheme(page, colorScheme)
+        }
+        if (isLight) {
+          const ids = await page
+            .locator('[id]')
+            .evaluateAll((elements) => elements.map(({ id }) => id))
+          pageDuplicateIdFindings.push(...findDuplicateIds(ids, path))
+        }
+        const axe = new AxeBuilder({ page }).options(getAxeOptions())
+        const result = await (
+          isLight ? axe : axe.withRules(colorRules)
+        ).analyze()
+
+        const toFinding = (check, result) => ({
+          check,
+          page: path,
+          ...(!isLight && { colorScheme }),
+          id: result.id,
+          impact: result.impact,
+          occurrences: result.nodes.length,
+          help: result.help,
+          helpUrl: result.helpUrl,
+          nodes: result.nodes
+            .map(({ target, failureSummary }) => ({
+              target: target.map(String),
+              failureSummary: normalizeText(failureSummary),
+            }))
+            .sort((a, b) => nodeKey(a).localeCompare(nodeKey(b))),
+        })
+
+        for (const violation of result.violations) {
+          pageFindings.push(toFinding('axe', violation))
+        }
+        for (const incomplete of result.incomplete) {
+          if (reviewRules.includes(incomplete.id)) {
+            pageReviewFindings.push(toFinding('axe-review', incomplete))
+          }
+        }
+      }
+    } catch (error) {
+      error.page =
+        colorScheme === 'light' ? path : `${path} (${colorScheme})`
+      throw error
+    }
+
+    duplicateIdFindings.push(...pageDuplicateIdFindings)
+    findings.push(...pageFindings)
+    reviewFindings.push(...pageReviewFindings)
+  }
 
   await Promise.all(
     Array.from({ length: Math.min(6, paths.length) }, async () => {
-      const context = await browser.newContext({
-        colorScheme: firstColorScheme,
-      })
-      await context.addInitScript(() => {
-        Reflect.deleteProperty(Navigator.prototype, 'sendBeacon')
-      })
-      const page = await context.newPage()
+      const { context, page } = await openPage()
 
       while (cursor < paths.length) {
         const path = paths[cursor++]
-        let colorScheme = firstColorScheme
 
         try {
-          if (colorSchemes.length > 1) {
-            await page.emulateMedia({ colorScheme: firstColorScheme })
-          }
-          await loadPage(page, new URL(path, args.baseUrl).href)
-
-          for (colorScheme of colorSchemes) {
-            const isLight = colorScheme === 'light'
-
-            if (colorScheme !== firstColorScheme) {
-              await switchColorScheme(page, colorScheme)
-            }
-            if (isLight) {
-              const ids = await page
-                .locator('[id]')
-                .evaluateAll((elements) => elements.map(({ id }) => id))
-              duplicateIdFindings.push(...findDuplicateIds(ids, path))
-            }
-            const axe = new AxeBuilder({ page })
-            const result = await (
-              isLight ? axe : axe.withRules(colorRules)
-            ).analyze()
-
-            for (const violation of result.violations) {
-              findings.push({
-                check: 'axe',
-                page: path,
-                ...(!isLight && { colorScheme }),
-                id: violation.id,
-                impact: violation.impact,
-                occurrences: violation.nodes.length,
-                help: violation.help,
-                helpUrl: violation.helpUrl,
-                nodes: violation.nodes
-                  .map(({ target, failureSummary }) => ({
-                    target: target.map(String),
-                    failureSummary: normalizeText(failureSummary),
-                  }))
-                  .sort((a, b) => nodeKey(a).localeCompare(nodeKey(b))),
-              })
-            }
-          }
+          await scanPage(page, path)
         } catch (error) {
-          errors.push({
-            page:
-              colorScheme === 'light' ? path : `${path} (${colorScheme})`,
-            message: error.message,
-          })
+          failedPaths.push(path)
+          process.stdout.write(
+            `Scanning ${error.page} again later: ${error.message.split('\n')[0]}\n`
+          )
         }
       }
 
@@ -101,11 +136,27 @@ async function main() {
     })
   )
 
+  // A busy runner or a stalled host can fail a page, so scan it again on its own
+  if (failedPaths.length > 0) {
+    const { context, page } = await openPage()
+
+    for (const path of failedPaths) {
+      try {
+        await scanPage(page, path)
+      } catch (error) {
+        errors.push({ page: error.page, message: error.message })
+      }
+    }
+
+    await context.close()
+  }
+
   await browser.close()
 
   const report = createPortalAccessibilityReport({
     duplicateIdFindings,
     axeFindings: findings,
+    axeReviewFindings: reviewFindings,
     scannedPages: paths.length,
     colorSchemes,
   })
@@ -133,7 +184,7 @@ async function main() {
 
   process.stdout.write(
     `Scanned ${paths.length} pages with ${duplicateIdFindings.length} duplicate ID groups, ` +
-      `${findings.length} axe findings and ${errors.length} errors.\n`
+      `${findings.length} axe findings, ${reviewFindings.length} axe findings that need review and ${errors.length} errors.\n`
   )
 
   if (errors.length > 0) {

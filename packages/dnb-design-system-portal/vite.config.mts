@@ -13,6 +13,7 @@ import reactLiveBabelPlugin from './vite/client/plugins/react-live-babel.ts'
 import loadJsAsJsxPlugin from './vite/client/plugins/load-js-as-jsx.ts'
 import portalMdxPlugin from './vite/client/plugins/portal-mdx.ts'
 import portalPagesPlugin from './vite/client/plugins/portal-pages.ts'
+import searchDevPlugin from './vite/client/plugins/search-dev.ts'
 import eufemiaThemePlugin from './vite/client/plugins/eufemia-theme.ts'
 import redirectIndexHtmlPlugin from './vite/client/plugins/redirect-index-html.ts'
 import prefetchOnHoverPlugin from './vite/client/plugins/prefetch-on-hover.ts'
@@ -26,6 +27,7 @@ import githubReleasesPlugin from './vite/client/plugins/github-releases.ts'
 import eufemiaPrebuildPlugin from './vite/client/plugins/eufemia-prebuild.ts'
 import gitBranchPlugin from './vite/client/plugins/git-branch.ts'
 import analyticsCollectDevPlugin from './vite/client/plugins/analytics-collect-dev.ts'
+import productionDependenciesPlugin from './vite/client/plugins/production-dependencies.ts'
 import path from 'node:path'
 
 const nodeRequire = createRequire(import.meta.url)
@@ -76,6 +78,7 @@ const config = defineConfig({
   },
 
   plugins: [
+    searchDevPlugin(),
     // Redirect /path/index.html → /path/ for SPA navigation and cleaner URLs
     redirectIndexHtmlPlugin(),
 
@@ -165,6 +168,9 @@ const config = defineConfig({
         id: { include: /\.js($|\?)/, exclude: /node_modules/ },
       },
     }),
+
+    // Fail the client build when it ships a package that `dependencies` do not bring in
+    productionDependenciesPlugin(),
   ],
 
   resolve: {

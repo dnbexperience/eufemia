@@ -389,6 +389,25 @@ describe('Checkbox component', () => {
     ).toBe(true)
   })
 
+  it('gives the label the {id}-label id by default', () => {
+    render(<Checkbox id="checkbox" label="Label" />)
+
+    expect(document.querySelector('label')).toHaveAttribute(
+      'id',
+      'checkbox-label'
+    )
+  })
+
+  it('uses labelId as the id of the label', () => {
+    render(<Checkbox id="checkbox" label="Label" labelId="custom-label" />)
+
+    const label = document.querySelector('label')
+    expect(label).toHaveAttribute('id', 'custom-label')
+    expect(label).toHaveAttribute('for', 'checkbox')
+    expect(document.querySelector('input')).not.toHaveAttribute('labelId')
+    expect(document.querySelector('input')).not.toHaveAttribute('labelid')
+  })
+
   it('sets aria-invalid when status is an error', () => {
     const { rerender } = render(<Checkbox status="status" />)
     expect(document.querySelector('input')).toHaveAttribute(
@@ -460,6 +479,61 @@ describe('Checkbox component', () => {
     expect(inputElement).toHaveClass('dnb-checkbox__input', {
       exact: true,
     })
+  })
+
+  it('should not show a skeleton when the Provider only sets other Checkbox props', () => {
+    render(
+      <Provider Checkbox={{ size: 'large' }}>
+        <Checkbox label="Label" />
+      </Provider>
+    )
+
+    const element = document.querySelector('.dnb-checkbox')
+    expect(element).toHaveClass('dnb-checkbox--large')
+    expect(element).not.toHaveClass('dnb-skeleton')
+    expect(document.querySelector('input')).not.toBeDisabled()
+  })
+
+  it('should show a skeleton from the Provider skeleton property', () => {
+    render(
+      <Provider skeleton>
+        <Checkbox label="Label" />
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-checkbox')).toHaveClass(
+      'dnb-skeleton'
+    )
+    expect(document.querySelector('input')).toBeDisabled()
+  })
+
+  it('should show a skeleton from the Provider Checkbox skeleton property', () => {
+    render(
+      <Provider Checkbox={{ skeleton: true }}>
+        <Checkbox label="Label" />
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-checkbox')).toHaveClass(
+      'dnb-skeleton'
+    )
+    expect(document.querySelector('input')).toBeDisabled()
+  })
+
+  it('should let the Provider Checkbox properties override formElement', () => {
+    render(
+      <Provider
+        formElement={{ skeleton: true, disabled: true }}
+        Checkbox={{ skeleton: false, disabled: false }}
+      >
+        <Checkbox label="Label" />
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-checkbox')).not.toHaveClass(
+      'dnb-skeleton'
+    )
+    expect(document.querySelector('input')).not.toBeDisabled()
   })
 
   it('should validate with ARIA rules', async () => {

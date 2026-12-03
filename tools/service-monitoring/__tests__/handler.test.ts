@@ -23,15 +23,15 @@ vi.mock('../../mcp-lambda/src/check-http.ts', () => ({
 vi.mock('../../analytics/src/monitor/check-analytics.ts', () => ({
   checkAnalytics: mocks.check,
 }))
-vi.mock('../src/check-tokens.ts', () => ({
-  checkTokens: mocks.check,
+vi.mock('../src/check-scheduled-workflows.ts', () => ({
+  checkScheduledWorkflows: mocks.check,
 }))
 vi.mock('../src/secrets.ts', () => ({ readSecret: mocks.secret }))
 vi.mock('../src/publish-observation.ts', () => ({
   publishObservation: mocks.publish,
 }))
 import { handler } from '../src/handler.ts'
-import type { Report } from '../../monitoring/report-incident.ts'
+import type { Report } from '../../monitoring/report.ts'
 
 function healthy(): Report {
   return {
@@ -60,6 +60,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   vi.unstubAllEnvs()
+  vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
 it('publishes observations and never reads a Slack credential in the check function', async () => {
@@ -138,7 +139,7 @@ it('reports an unreadable analytics GHE credential without exposing the error', 
     expect.objectContaining({ name: 'GHE deploy credential', ok: false })
   )
 })
-it('passes the optional GitHub credential to the Tokens check', async () => {
+it('passes the optional GitHub credential to scheduled workflow checks without changing the deployed state key', async () => {
   vi.stubEnv('SERVICE', 'Tokens')
   vi.stubEnv('GITHUB_TOKEN_SECRET_ARN', 'test-secret')
   mocks.secret.mockResolvedValue('github-token')
@@ -216,17 +217,57 @@ it('bounds outgoing checks and lets their timeout report reach persistence', asy
       ],
     }
   })
-  try {
-    expect(await handler()).toEqual({
-      service: 'CDN',
-      status: 'unhealthy',
+  expect(await handler()).toEqual({
+    service: 'CDN',
+    status: 'unhealthy',
+  })
+  expect(request).toHaveBeenCalledOnce()
+  expect(AbortSignal.timeout).toHaveBeenCalledWith(330_000)
+  expect(mocks.save).toHaveBeenCalledTimes(2)
+})
+
+it.each([
+  ['the configured', 'test-monitor', 'test-monitor'],
+  ['no', '', null],
+])(
+  'adds %s User-Agent and keeps request headers',
+  async (_label, configured, expected) => {
+    vi.stubEnv('MONITOR_USER_AGENT', configured)
+    const request = vi.fn(
+      async (_input: unknown, _init?: RequestInit) => new Response()
+    )
+    vi.stubGlobal('fetch', request)
+    mocks.check.mockImplementation(async (options) => {
+      await options.fetch('https://server.eufemia.dnb.no/healthz', {
+        headers: { accept: 'application/json' },
+      })
+      return healthy()
     })
-    expect(request).toHaveBeenCalledOnce()
-    expect(AbortSignal.timeout).toHaveBeenCalledWith(330_000)
-    expect(mocks.save).toHaveBeenCalledTimes(2)
-  } finally {
-    vi.unstubAllGlobals()
+    await handler()
+    const headers = new Headers(request.mock.calls[0]?.[1]?.headers)
+    expect(headers.get('user-agent')).toBe(expected)
+    expect(headers.get('accept')).toBe('application/json')
   }
+)
+
+it('keeps the headers of a Request input', async () => {
+  vi.stubEnv('MONITOR_USER_AGENT', 'test-monitor')
+  const request = vi.fn(
+    async (_input: unknown, _init?: RequestInit) => new Response()
+  )
+  vi.stubGlobal('fetch', request)
+  mocks.check.mockImplementation(async (options) => {
+    await options.fetch(
+      new Request('https://server.eufemia.dnb.no/healthz', {
+        headers: { accept: 'application/json' },
+      })
+    )
+    return healthy()
+  })
+  await handler()
+  const headers = new Headers(request.mock.calls[0]?.[1]?.headers)
+  expect(headers.get('user-agent')).toBe('test-monitor')
+  expect(headers.get('accept')).toBe('application/json')
 })
 
 it('emits no completion heartbeat after a storage failure and sanitizes SDK errors', async () => {

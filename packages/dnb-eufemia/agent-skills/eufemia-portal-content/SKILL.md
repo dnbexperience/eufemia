@@ -15,7 +15,10 @@ commands, files, or validation steps.
 
 1. Read the repository instructions and inspect the current page and nearby
    content before proposing an edit. Verify technical claims against the source
-   or current Eufemia documentation.
+   or current Eufemia documentation. If the Eufemia MCP server is available,
+   call `docs_meta` once with `skill: "eufemia-portal-content"` before any other
+   Eufemia MCP tool. The served documentation comes from the release it reports,
+   so verify anything changed on `main` since then against the repository source.
 2. Before changing files, ask two plain-language questions: whether the change
    should appear in the next release notes, and whether it can wait for the next
    regular portal deployment or needs a portal-only deployment. For an urgent
@@ -65,10 +68,10 @@ commands, files, or validation steps.
      before promising release behavior.
 8. Open or update the pull request against `main` with a short
    motivation-focused description. After the preview workflow finishes, read
-   its stable Branch Preview URL, append the affected page path and anchor,
-   verify that exact link, and update the description. Include a short
-   release-priority line. Do not list changed files or validation steps. A
-   suitable shape is:
+   the stable preview URL from the pull request's `Preview` deployment, append
+   the affected page path and anchor, verify that exact link, and update the
+   description. Include a short release-priority line. Do not list changed
+   files or validation steps. A suitable shape is:
 
    ```markdown
    Explains the problem and why the content change matters.

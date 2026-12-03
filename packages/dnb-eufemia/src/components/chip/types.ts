@@ -8,6 +8,7 @@ import type {
 import type { CheckboxProps } from '../checkbox/Checkbox'
 import type { RadioGroupProps } from '../radio/group-types'
 import type { IconIcon } from '../icon/Icon'
+import type { FlexGap } from '../flex/types'
 
 export type ChipVariant = 'default' | 'addable' | 'radio' | 'checkbox'
 export type ChipSize = 'default' | 'small' | 'medium' | 'large'
@@ -34,10 +35,16 @@ export type ChipGroupProps = Omit<
     /** The selected values with `selectionMode="multiple"`. User interaction updates the selection, and a new array synchronizes it. Keep the array in state and update it in `onChange`, because an inline array replaces the selection on every render. Use an empty array to clear the selection. */
     values?: ChipValue[]
     value?: ChipValue
-    /** Shared size. Each Chip can override it. Defaults to `default`. */
+    /**
+     * Shared size. Each Chip can override it. Omit `size` to use `default`
+     * for most layouts, including filter groups. Reserve `small` for compact
+     * layouts where each chip is still easy to tap.
+     */
     size?: ChipSize
     /** Shared appearance. Each Chip can override it. Defaults to `default`. */
     variant?: ChipVariant
+    /** Spacing between rows of chips. Use `false` for no row spacing. Defaults to `small` in a row layout and `x-small` in a column layout. */
+    rowGap?: FlexGap
     readOnly?: boolean
     onChange?: (event: ChipGroupChangeEvent) => void
   }
@@ -63,7 +70,11 @@ export type ChipProps = Omit<
     /** The native input or, for addable chips outside single selection groups, the button. */
     ref?: Ref<ChipElement>
     /**
-     * The size of the chip. Inherits from Chip.Group. Defaults to `default`. Small, medium, default, and large have minimum heights of 1.5, 2, 2.5, and 3 rem respectively.
+     * When omitted, inherits from Chip.Group or falls back to `default`.
+     * Prefer `default` for most layouts. Reserve `small` for compact layouts
+     * where each chip is still easy to tap.
+     * The minimum heights for `default`, `small`, `medium`, and `large`
+     * are 2.5, 1.5, 2, and 3 rem respectively.
      */
     size?: ChipSize
     /**

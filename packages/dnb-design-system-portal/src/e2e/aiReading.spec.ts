@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import waitForApp from './shared/waitForApp'
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/web/patterns-and-extensions/chat/Conversation/demos/')
+  await page.goto('/web/patterns-and-extensions/chat/Conversation/')
   await waitForApp(page)
 })
 
@@ -135,19 +135,25 @@ test('announces rendered reply text and reports a stopped reply', async ({
 }) => {
   await page.goto('/web/patterns-and-extensions/chat/demos/')
   await waitForApp(page)
+  await page.clock.install()
   const chat = page.locator('[data-visual-test="ai-chat"]')
   await chat.getByRole('button', { name: /Compare my spending/ }).click()
   const region = chat.locator('.chat > .dnb-aria-live')
-  await expect(region).toContainText('6', { timeout: 15000 })
+  await expect(async () => {
+    await page.clock.runFor(1000)
+    expect(await region.textContent()).toContain('In total you spent')
+  }).toPass({ timeout: 5000 })
   const text = await region.innerText()
   expect(text).not.toContain('**')
   expect(text).not.toContain('|')
   expect(text).not.toContain(':--')
   await chat.locator('textarea').fill('What loan offers do you have?')
   await chat.locator('textarea').press('Enter')
-  await expect(chat.locator('.dnb-ai-response').last()).toContainText(
-    'Sorry'
-  )
+  const response = chat.locator('.dnb-ai-response').last()
+  await expect(async () => {
+    await page.clock.runFor(100)
+    expect(await response.textContent()).toContain('Sorry')
+  }).toPass({ timeout: 5000 })
   await chat.getByRole('button', { name: 'Stop', exact: true }).click()
   await expect(chat.locator('.dnb-ai-message').last()).toContainText(
     'Reply stopped.'

@@ -293,38 +293,30 @@ sup :where(:not(.dnb-anchor--no-style)).dnb-anchor, sub :where(:not(.dnb-anchor-
 }
 :where(:not(.dnb-anchor--no-style)).dnb-anchor:focus-visible {
   transition: none;
-}
-:where(:not(.dnb-anchor--no-style)).dnb-anchor:focus-visible:where(:not(.dnb-anchor--surface-dark)) {
   outline: var(--focus-outline-width) solid var(--token-color-stroke-action-focus);
   outline-offset: var(--focus-outline-offset);
 }
 :where(:not(.dnb-anchor--no-style)).dnb-anchor:focus-visible:where(.dnb-anchor--surface-dark) {
-  --anchor-color: var(--token-color-text-action-focus);
-  --anchor-icon-color: var(--token-color-icon-action-focus);
-  outline: none;
-  --border-color: var(--token-color-stroke-action-focus);
-  --border-width: var(--focus-ring-width);
-  box-shadow: 0 0 0 var(--border-width) var(--border-color), inset 100vw 100vw 0 0 var(--token-color-background-action-focus-subtle), calc(var(--anchor-background-gutter-left, 0.125rem) * -1) 0 0 0 var(--token-color-background-action-focus-subtle), var(--anchor-background-gutter-right, 0.125rem) 0 0 0 var(--token-color-background-action-focus-subtle);
-  border-color: transparent;
+  outline-color: var(--token-color-stroke-action-focus-ondark);
 }
-@media (forced-colors: active) {
-  :where(:not(.dnb-anchor--no-style)).dnb-anchor:focus-visible:where(.dnb-anchor--surface-dark) {
-    outline: var(--focus-ring-width) solid transparent;
-  }
-}
-:where(:not(.dnb-anchor--no-style)).dnb-anchor:hover:where(:not(.dnb-anchor--no-hover)) {
-  --anchor-color: var(--anchor-color--hover);
-  --anchor-icon-color: var(--anchor-icon-color--hover);
-  box-shadow: inset 100vw 100vw 0 0 var(--anchor-bg--hover), calc(var(--anchor-background-gutter-left, 0.125rem) * -1) 0 0 0 var(--anchor-bg--hover), var(--anchor-background-gutter-right, 0.125rem) 0 0 0 var(--anchor-bg--hover);
-}
-:where(:not(.dnb-anchor--no-style)).dnb-anchor:hover:not(.dnb-anchor--no-hover) {
-  /* stylelint-disable-next-line scss/operator-no-unspaced */
-}
-@supports not (selector(*:where(*))) {
-  :where(:not(.dnb-anchor--no-style)).dnb-anchor:hover:not(.dnb-anchor--no-hover) {
+@media (any-hover: hover) {
+  :where(:not(.dnb-anchor--no-style)).dnb-anchor:hover:not(:where(html[data-whatintent=touch] *,
+  html[data-whatintent=keyboard] *)):where(:not(.dnb-anchor--no-hover)) {
     --anchor-color: var(--anchor-color--hover);
     --anchor-icon-color: var(--anchor-icon-color--hover);
     box-shadow: inset 100vw 100vw 0 0 var(--anchor-bg--hover), calc(var(--anchor-background-gutter-left, 0.125rem) * -1) 0 0 0 var(--anchor-bg--hover), var(--anchor-background-gutter-right, 0.125rem) 0 0 0 var(--anchor-bg--hover);
+  }
+  :where(:not(.dnb-anchor--no-style)).dnb-anchor:hover:not(:where(html[data-whatintent=touch] *,
+  html[data-whatintent=keyboard] *)):not(.dnb-anchor--no-hover) {
+    /* stylelint-disable-next-line scss/operator-no-unspaced */
+  }
+  @supports not (selector(*:where(*))) {
+    :where(:not(.dnb-anchor--no-style)).dnb-anchor:hover:not(:where(html[data-whatintent=touch] *,
+    html[data-whatintent=keyboard] *)):not(.dnb-anchor--no-hover) {
+      --anchor-color: var(--anchor-color--hover);
+      --anchor-icon-color: var(--anchor-icon-color--hover);
+      box-shadow: inset 100vw 100vw 0 0 var(--anchor-bg--hover), calc(var(--anchor-background-gutter-left, 0.125rem) * -1) 0 0 0 var(--anchor-bg--hover), var(--anchor-background-gutter-right, 0.125rem) 0 0 0 var(--anchor-bg--hover);
+    }
   }
 }
 :where(:not(.dnb-anchor--no-style)).dnb-anchor:active {
@@ -349,7 +341,7 @@ sup :where(:not(.dnb-anchor--no-style)).dnb-anchor, sub :where(:not(.dnb-anchor-
   height: 1em;
   pointer-events: none;
 }
-:where(:not(.dnb-anchor--no-style)).dnb-anchor--no-icon .dnb-icon {
+:where(:not(.dnb-anchor--no-style)).dnb-anchor--no-icon .dnb-icon.dnb-icon {
   display: none;
 }
 :where(:not(.dnb-anchor--no-style)).dnb-anchor--icon-left .dnb-icon:first-child::after {
@@ -391,6 +383,14 @@ sup :where(:not(.dnb-anchor--no-style)).dnb-anchor, sub :where(:not(.dnb-anchor-
   --anchor-color: var(--token-color-text-action-disabled);
   --anchor-icon-color: var(--token-color-icon-action-disabled);
 }
+@media (forced-colors: active) {
+  :where(:not(.dnb-anchor--no-style)).dnb-anchor.dnb-anchor--disabled, :where(:not(.dnb-anchor--no-style)).dnb-anchor[aria-disabled=true], :where(:not(.dnb-anchor--no-style)).dnb-anchor[disabled] {
+    color: GrayText;
+  }
+  :where(:not(.dnb-anchor--no-style)).dnb-anchor.dnb-anchor--disabled .dnb-icon, :where(:not(.dnb-anchor--no-style)).dnb-anchor[aria-disabled=true] .dnb-icon, :where(:not(.dnb-anchor--no-style)).dnb-anchor[disabled] .dnb-icon {
+    color: GrayText;
+  }
+}
 
 :not(.dnb-anchor--no-style) {
   /* stylelint-disable-next-line scss/operator-no-unspaced */
@@ -431,38 +431,30 @@ sup :where(:not(.dnb-anchor--no-style)).dnb-anchor, sub :where(:not(.dnb-anchor-
   }
   :not(.dnb-anchor--no-style).dnb-anchor:focus-visible {
     transition: none;
-  }
-  :not(.dnb-anchor--no-style).dnb-anchor:focus-visible:where(:not(.dnb-anchor--surface-dark)) {
     outline: var(--focus-outline-width) solid var(--token-color-stroke-action-focus);
     outline-offset: var(--focus-outline-offset);
   }
   :not(.dnb-anchor--no-style).dnb-anchor:focus-visible:where(.dnb-anchor--surface-dark) {
-    --anchor-color: var(--token-color-text-action-focus);
-    --anchor-icon-color: var(--token-color-icon-action-focus);
-    outline: none;
-    --border-color: var(--token-color-stroke-action-focus);
-    --border-width: var(--focus-ring-width);
-    box-shadow: 0 0 0 var(--border-width) var(--border-color), inset 100vw 100vw 0 0 var(--token-color-background-action-focus-subtle), calc(var(--anchor-background-gutter-left, 0.125rem) * -1) 0 0 0 var(--token-color-background-action-focus-subtle), var(--anchor-background-gutter-right, 0.125rem) 0 0 0 var(--token-color-background-action-focus-subtle);
-    border-color: transparent;
+    outline-color: var(--token-color-stroke-action-focus-ondark);
   }
-  @media (forced-colors: active) {
-    :not(.dnb-anchor--no-style).dnb-anchor:focus-visible:where(.dnb-anchor--surface-dark) {
-      outline: var(--focus-ring-width) solid transparent;
-    }
-  }
-  :not(.dnb-anchor--no-style).dnb-anchor:hover:where(:not(.dnb-anchor--no-hover)) {
-    --anchor-color: var(--anchor-color--hover);
-    --anchor-icon-color: var(--anchor-icon-color--hover);
-    box-shadow: inset 100vw 100vw 0 0 var(--anchor-bg--hover), calc(var(--anchor-background-gutter-left, 0.125rem) * -1) 0 0 0 var(--anchor-bg--hover), var(--anchor-background-gutter-right, 0.125rem) 0 0 0 var(--anchor-bg--hover);
-  }
-  :not(.dnb-anchor--no-style).dnb-anchor:hover:not(.dnb-anchor--no-hover) {
-    /* stylelint-disable-next-line scss/operator-no-unspaced */
-  }
-  @supports not (selector(*:where(*))) {
-    :not(.dnb-anchor--no-style).dnb-anchor:hover:not(.dnb-anchor--no-hover) {
+  @media (any-hover: hover) {
+    :not(.dnb-anchor--no-style).dnb-anchor:hover:not(:where(html[data-whatintent=touch] *,
+    html[data-whatintent=keyboard] *)):where(:not(.dnb-anchor--no-hover)) {
       --anchor-color: var(--anchor-color--hover);
       --anchor-icon-color: var(--anchor-icon-color--hover);
       box-shadow: inset 100vw 100vw 0 0 var(--anchor-bg--hover), calc(var(--anchor-background-gutter-left, 0.125rem) * -1) 0 0 0 var(--anchor-bg--hover), var(--anchor-background-gutter-right, 0.125rem) 0 0 0 var(--anchor-bg--hover);
+    }
+    :not(.dnb-anchor--no-style).dnb-anchor:hover:not(:where(html[data-whatintent=touch] *,
+    html[data-whatintent=keyboard] *)):not(.dnb-anchor--no-hover) {
+      /* stylelint-disable-next-line scss/operator-no-unspaced */
+    }
+    @supports not (selector(*:where(*))) {
+      :not(.dnb-anchor--no-style).dnb-anchor:hover:not(:where(html[data-whatintent=touch] *,
+      html[data-whatintent=keyboard] *)):not(.dnb-anchor--no-hover) {
+        --anchor-color: var(--anchor-color--hover);
+        --anchor-icon-color: var(--anchor-icon-color--hover);
+        box-shadow: inset 100vw 100vw 0 0 var(--anchor-bg--hover), calc(var(--anchor-background-gutter-left, 0.125rem) * -1) 0 0 0 var(--anchor-bg--hover), var(--anchor-background-gutter-right, 0.125rem) 0 0 0 var(--anchor-bg--hover);
+      }
     }
   }
   :not(.dnb-anchor--no-style).dnb-anchor:active {
@@ -487,7 +479,7 @@ sup :where(:not(.dnb-anchor--no-style)).dnb-anchor, sub :where(:not(.dnb-anchor-
     height: 1em;
     pointer-events: none;
   }
-  :not(.dnb-anchor--no-style).dnb-anchor--no-icon .dnb-icon {
+  :not(.dnb-anchor--no-style).dnb-anchor--no-icon .dnb-icon.dnb-icon {
     display: none;
   }
   :not(.dnb-anchor--no-style).dnb-anchor--icon-left .dnb-icon:first-child::after {
@@ -529,6 +521,14 @@ sup :where(:not(.dnb-anchor--no-style)).dnb-anchor, sub :where(:not(.dnb-anchor-
     --anchor-color: var(--token-color-text-action-disabled);
     --anchor-icon-color: var(--token-color-icon-action-disabled);
   }
+  @media (forced-colors: active) {
+    :not(.dnb-anchor--no-style).dnb-anchor.dnb-anchor--disabled, :not(.dnb-anchor--no-style).dnb-anchor[aria-disabled=true], :not(.dnb-anchor--no-style).dnb-anchor[disabled] {
+      color: GrayText;
+    }
+    :not(.dnb-anchor--no-style).dnb-anchor.dnb-anchor--disabled .dnb-icon, :not(.dnb-anchor--no-style).dnb-anchor[aria-disabled=true] .dnb-icon, :not(.dnb-anchor--no-style).dnb-anchor[disabled] .dnb-icon {
+      color: GrayText;
+    }
+  }
 }
 
 .dnb-anchor--hover {
@@ -545,24 +545,11 @@ sup :where(:not(.dnb-anchor--no-style)).dnb-anchor, sub :where(:not(.dnb-anchor-
 
 .dnb-anchor--focus {
   transition: none;
-}
-.dnb-anchor--focus:where(:not(.dnb-anchor--surface-dark)) {
   outline: var(--focus-outline-width) solid var(--token-color-stroke-action-focus);
   outline-offset: var(--focus-outline-offset);
 }
 .dnb-anchor--focus:where(.dnb-anchor--surface-dark) {
-  --anchor-color: var(--token-color-text-action-focus);
-  --anchor-icon-color: var(--token-color-icon-action-focus);
-  outline: none;
-  --border-color: var(--token-color-stroke-action-focus);
-  --border-width: var(--focus-ring-width);
-  box-shadow: 0 0 0 var(--border-width) var(--border-color), inset 100vw 100vw 0 0 var(--token-color-background-action-focus-subtle), calc(var(--anchor-background-gutter-left, 0.125rem) * -1) 0 0 0 var(--token-color-background-action-focus-subtle), var(--anchor-background-gutter-right, 0.125rem) 0 0 0 var(--token-color-background-action-focus-subtle);
-  border-color: transparent;
-}
-@media (forced-colors: active) {
-  .dnb-anchor--focus:where(.dnb-anchor--surface-dark) {
-    outline: var(--focus-ring-width) solid transparent;
-  }
+  outline-color: var(--token-color-stroke-action-focus-ondark);
 }
 
 .dnb-anchor--no-underline, .dnb-section .dnb-anchor--no-underline.dnb-anchor {

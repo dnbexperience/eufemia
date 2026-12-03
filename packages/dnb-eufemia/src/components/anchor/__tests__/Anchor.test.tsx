@@ -13,6 +13,7 @@ import { bell } from '../../../icons'
 import IconPrimary from '../../IconPrimary'
 import locales from '../../../shared/locales'
 import Theme from '../../../shared/Theme'
+import Provider from '../../../shared/Provider'
 
 const nb = locales['nb-NO'].Anchor
 const en = locales['en-GB'].Anchor
@@ -32,22 +33,20 @@ describe('Anchor element', () => {
       )
 
       const anchorElement = document.querySelector('a')
-      expect(anchorElement.getAttribute('aria-describedby')).toBeNull()
+      expect(
+        document.getElementById(
+          anchorElement.getAttribute('aria-describedby')
+        )
+      ).toHaveTextContent(nb.targetBlankTitle)
 
       // Activate the tooltip
       fireEvent.mouseEnter(anchorElement)
 
       // Wait for tooltip to become active
       await waitFor(() => {
-        const describedById =
-          anchorElement.getAttribute('aria-describedby')
-        expect(describedById).toBeTruthy()
-        // aria-describedby should point to the tooltip id
-        const tooltipElement = document.getElementById(describedById)
-        expect(tooltipElement).toBeInTheDocument()
-        expect(tooltipElement?.parentElement).toHaveClass('dnb-tooltip')
-        // Verify tooltip content matches locale
-        expect(tooltipElement).toHaveTextContent(nb.targetBlankTitle)
+        expect(document.querySelector('.dnb-tooltip')).toHaveTextContent(
+          nb.targetBlankTitle
+        )
       })
     })
 
@@ -65,22 +64,20 @@ describe('Anchor element', () => {
       )
 
       const anchorElement = document.querySelector('a')
-      expect(anchorElement.getAttribute('aria-describedby')).toBeNull()
+      expect(
+        document.getElementById(
+          anchorElement.getAttribute('aria-describedby')
+        )
+      ).toHaveTextContent(nb.targetBlankTitle)
 
       // Activate the tooltip
       fireEvent.mouseEnter(anchorElement)
 
       // Wait for tooltip to become active
       await waitFor(() => {
-        const describedById =
-          anchorElement.getAttribute('aria-describedby')
-        expect(describedById).toBeTruthy()
-        // aria-describedby should point to the tooltip id
-        const tooltipElement = document.getElementById(describedById)
-        expect(tooltipElement).toBeInTheDocument()
-        expect(tooltipElement?.parentElement).toHaveClass('dnb-tooltip')
-        // Verify tooltip content matches locale
-        expect(tooltipElement).toHaveTextContent(nb.targetBlankTitle)
+        expect(document.querySelector('.dnb-tooltip')).toHaveTextContent(
+          nb.targetBlankTitle
+        )
       })
     })
 
@@ -98,22 +95,20 @@ describe('Anchor element', () => {
       )
 
       const anchorElement = document.querySelector('a')
-      expect(anchorElement.getAttribute('aria-describedby')).toBeNull()
+      expect(
+        document.getElementById(
+          anchorElement.getAttribute('aria-describedby')
+        )
+      ).toHaveTextContent(nb.targetBlankTitle)
 
       // Activate the tooltip
       fireEvent.mouseEnter(anchorElement)
 
       // Wait for tooltip to become active
       await waitFor(() => {
-        const describedById =
-          anchorElement.getAttribute('aria-describedby')
-        expect(describedById).toBeTruthy()
-        // aria-describedby should point to the tooltip id
-        const tooltipElement = document.getElementById(describedById)
-        expect(tooltipElement).toBeInTheDocument()
-        expect(tooltipElement?.parentElement).toHaveClass('dnb-tooltip')
-        // Verify tooltip content matches locale
-        expect(tooltipElement).toHaveTextContent(nb.targetBlankTitle)
+        expect(document.querySelector('.dnb-tooltip')).toHaveTextContent(
+          nb.targetBlankTitle
+        )
       })
     })
 
@@ -322,21 +317,20 @@ describe('Anchor element', () => {
       )
 
       const anchorElement = document.querySelector('a')
-      expect(anchorElement.getAttribute('aria-describedby')).toBeNull()
+      expect(
+        document.getElementById(
+          anchorElement.getAttribute('aria-describedby')
+        )
+      ).toHaveTextContent(en.targetBlankTitle)
 
       // Activate the tooltip
       fireEvent.mouseEnter(anchorElement)
 
       // Wait for tooltip to become active
       await waitFor(() => {
-        const id = anchorElement.getAttribute('aria-describedby')
-        expect(id).toBeTruthy()
-        // aria-describedby should point to the tooltip id
-        const tooltipElement = document.getElementById(id)
-        expect(tooltipElement).toBeInTheDocument()
-        expect(tooltipElement?.parentElement).toHaveClass('dnb-tooltip')
-        // Verify tooltip content matches locale
-        expect(tooltipElement).toHaveTextContent(en.targetBlankTitle)
+        expect(document.querySelector('.dnb-tooltip')).toHaveTextContent(
+          en.targetBlankTitle
+        )
       })
 
       const title = 'External site'
@@ -466,20 +460,20 @@ describe('Anchor element', () => {
     )
 
     const anchorElement = document.querySelector('a')
-    expect(anchorElement.getAttribute('aria-describedby')).toBeNull()
+    expect(
+      document.getElementById(
+        anchorElement.getAttribute('aria-describedby')
+      )
+    ).toHaveTextContent('Tooltip')
 
     // Activate the tooltip
     fireEvent.mouseEnter(anchorElement)
 
     // Wait for tooltip to become active
     await waitFor(() => {
-      const describedById = anchorElement.getAttribute('aria-describedby')
-      expect(describedById).toBeTruthy()
-      // aria-describedby should point to the tooltip id
-      const tooltipElement = document.getElementById(describedById)
-      expect(tooltipElement).toBeInTheDocument()
-      expect(tooltipElement?.parentElement).toHaveClass('dnb-tooltip')
-      expect(tooltipElement).toHaveTextContent('Tooltip')
+      expect(document.querySelector('.dnb-tooltip')).toHaveTextContent(
+        'Tooltip'
+      )
     })
   })
 
@@ -491,19 +485,16 @@ describe('Anchor element', () => {
     )
 
     const element = document.getElementById('unique-id')
-    expect(element.getAttribute('aria-describedby')).toBeNull()
+    expect(
+      document.getElementById(element.getAttribute('aria-describedby'))
+    ).toBeInTheDocument()
 
     // Activate the tooltip
     fireEvent.mouseEnter(element)
 
     // Wait for tooltip to become active
     await waitFor(() => {
-      const describedById = element.getAttribute('aria-describedby')
-      expect(describedById).toBeTruthy()
-      // aria-describedby should point to the tooltip id
-      const tooltipElement = document.getElementById(describedById)
-      expect(tooltipElement).toBeInTheDocument()
-      expect(tooltipElement?.parentElement).toHaveClass('dnb-tooltip')
+      expect(document.querySelector('.dnb-tooltip')).toBeInTheDocument()
     })
   })
 
@@ -787,18 +778,18 @@ describe('Anchor element', () => {
       )
 
       const anchorElement = document.querySelector('a')
-      expect(anchorElement.getAttribute('aria-describedby')).toBeNull()
+      expect(
+        document.getElementById(
+          anchorElement.getAttribute('aria-describedby')
+        )
+      ).toHaveTextContent(nb.targetBlankTitle)
 
       fireEvent.mouseEnter(anchorElement)
 
       await waitFor(() => {
-        const describedById =
-          anchorElement.getAttribute('aria-describedby')
-        expect(describedById).toBeTruthy()
-        const tooltipElement = document.getElementById(describedById)
-        expect(tooltipElement).toBeInTheDocument()
-        expect(tooltipElement?.parentElement).toHaveClass('dnb-tooltip')
-        expect(tooltipElement).toHaveTextContent(nb.targetBlankTitle)
+        expect(document.querySelector('.dnb-tooltip')).toHaveTextContent(
+          nb.targetBlankTitle
+        )
       })
     })
 
@@ -810,18 +801,18 @@ describe('Anchor element', () => {
       )
 
       const anchorElement = document.querySelector('a')
-      expect(anchorElement.getAttribute('aria-describedby')).toBeNull()
+      expect(
+        document.getElementById(
+          anchorElement.getAttribute('aria-describedby')
+        )
+      ).toHaveTextContent('Tooltip')
 
       fireEvent.mouseEnter(anchorElement)
 
       await waitFor(() => {
-        const describedById =
-          anchorElement.getAttribute('aria-describedby')
-        expect(describedById).toBeTruthy()
-        const tooltipElement = document.getElementById(describedById)
-        expect(tooltipElement).toBeInTheDocument()
-        expect(tooltipElement?.parentElement).toHaveClass('dnb-tooltip')
-        expect(tooltipElement).toHaveTextContent('Tooltip')
+        expect(document.querySelector('.dnb-tooltip')).toHaveTextContent(
+          'Tooltip'
+        )
       })
     })
 
@@ -855,6 +846,57 @@ describe('Anchor element', () => {
       expect(button).toHaveAttribute('disabled')
     })
 
+    it('should prevent navigation with a custom element, such as a router Link', () => {
+      const navigate = vi.fn()
+      const Link = ({
+        to,
+        onClick,
+        children,
+        ...rest
+      }: Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & {
+        to: string | Record<string, string>
+        ref?: Ref<HTMLAnchorElement>
+      }) => (
+        <a
+          {...rest}
+          href={String(to)}
+          onClick={(event) => {
+            onClick?.(event)
+            if (!event.defaultPrevented) {
+              event.preventDefault()
+              navigate(to)
+            }
+          }}
+        >
+          {children}
+        </a>
+      )
+
+      render(
+        <Provider Anchor={{ disabled: true }}>
+          <Anchor element={Link} to="/url">
+            text
+          </Anchor>
+        </Provider>
+      )
+
+      const anchor = document.querySelector('a')
+
+      expect(anchor).toHaveAttribute('aria-disabled', 'true')
+      expect(anchor).toHaveAttribute('tabindex', '-1')
+
+      fireEvent.click(anchor)
+      expect(navigate).not.toHaveBeenCalled()
+
+      const middleClick = new MouseEvent('auxclick', {
+        bubbles: true,
+        cancelable: true,
+        button: 1,
+      })
+      anchor.dispatchEvent(middleClick)
+      expect(middleClick.defaultPrevented).toBe(true)
+    })
+
     it('should not show launch icon when disabled', () => {
       render(
         <Anchor href="/url" target="_blank" disabled>
@@ -875,10 +917,90 @@ describe('Anchor element', () => {
       )
       expect(await axeComponent(Component)).toHaveNoViolations()
     })
+
+    it('should inherit disabled from Provider, unless disabled is false', () => {
+      render(
+        <Provider Anchor={{ disabled: true }}>
+          <Anchor href="/inherited">Inherited</Anchor>
+          <Anchor href="/enabled" disabled={false}>
+            Enabled
+          </Anchor>
+        </Provider>
+      )
+
+      const [inherited, enabled] = Array.from(
+        document.querySelectorAll('a')
+      )
+
+      expect(inherited).toHaveAttribute('aria-disabled', 'true')
+      expect(inherited).not.toHaveAttribute('href')
+      expect(enabled).toHaveAttribute('href', '/enabled')
+      expect(enabled).not.toHaveAttribute('aria-disabled')
+    })
+  })
+
+  describe('skeleton', () => {
+    it('should remove anchor from tab order and prevent navigation', () => {
+      const onClick = vi.fn()
+
+      render(
+        <Anchor href="/url" skeleton onClick={onClick}>
+          text
+        </Anchor>
+      )
+
+      const anchor = document.querySelector('a')
+
+      expect(anchor).toHaveAttribute('aria-disabled', 'true')
+      expect(anchor).toHaveAttribute('tabindex', '-1')
+      expect(anchor).not.toHaveAttribute('href')
+
+      fireEvent.click(anchor)
+      expect(onClick).not.toHaveBeenCalled()
+    })
+
+    it('should inherit skeleton from Provider', () => {
+      render(
+        <Provider skeleton>
+          <Anchor href="/url">text</Anchor>
+        </Provider>
+      )
+
+      const anchor = document.querySelector('a')
+
+      expect(anchor).toHaveAttribute('tabindex', '-1')
+      expect(anchor).not.toHaveAttribute('href')
+    })
+
+    it('should stay interactive when skeleton is false', () => {
+      render(
+        <Provider skeleton>
+          <Anchor href="/url" skeleton={false}>
+            text
+          </Anchor>
+        </Provider>
+      )
+
+      const anchor = document.querySelector('a')
+
+      expect(anchor).not.toHaveAttribute('tabindex')
+      expect(anchor).toHaveAttribute('href', '/url')
+    })
   })
 })
 
 describe('Anchor scss', () => {
+  it('shows disabled links with the disabled text color in forced colors mode', () => {
+    const css = loadScss(require.resolve('../style/dnb-anchor.scss'))
+
+    expect(css).toMatch(
+      /@media \(forced-colors: active\) \{\s*:where\(:not\(\.dnb-anchor--no-style\)\)\.dnb-anchor\.dnb-anchor--disabled, :where\(:not\(\.dnb-anchor--no-style\)\)\.dnb-anchor\[aria-disabled=true\], :where\(:not\(\.dnb-anchor--no-style\)\)\.dnb-anchor\[disabled\] \{\s*color: GrayText;/
+    )
+    expect(css).toMatch(
+      /@media \(forced-colors: active\) \{[^}]*\}\s*:where\(:not\(\.dnb-anchor--no-style\)\)\.dnb-anchor\.dnb-anchor--disabled \.dnb-icon, :where\(:not\(\.dnb-anchor--no-style\)\)\.dnb-anchor\[aria-disabled=true\] \.dnb-icon, :where\(:not\(\.dnb-anchor--no-style\)\)\.dnb-anchor\[disabled\] \.dnb-icon \{\s*color: GrayText;/
+    )
+  })
+
   it('should match style dependencies css', () => {
     const css = loadScss(require.resolve('../style/deps.scss'))
     expect(css).toMatchSnapshot()

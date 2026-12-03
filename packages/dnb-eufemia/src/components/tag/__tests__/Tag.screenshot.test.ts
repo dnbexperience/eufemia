@@ -4,8 +4,8 @@ import {
   setupPageScreenshot,
 } from '../../../core/vitest-screenshots/setupVitestScreenshots'
 
-describe.each(['ui', 'sbanken'])(`Tag for %s`, (themeName) => {
-  setupPageScreenshot({ themeName, url: '/web/components/tag/demos/' })
+describe.each(['ui', 'sbanken', 'coconut'])(`Tag for %s`, (themeName) => {
+  setupPageScreenshot({ themeName, url: '/web/components/tag/' })
 
   it('have to match Tag default', async () => {
     await makeScreenshot({

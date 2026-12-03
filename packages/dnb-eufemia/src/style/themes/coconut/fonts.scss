@@ -1,0 +1,25 @@
+/*
+ * Typography
+ *
+ * The font-family properties are defined in the properties.scss file, like:
+ * --sb-font-family-heading:
+ *
+ */
+
+// Ensure default DNB fonts are available
+@use '../ui/fonts.scss';
+
+// Coconut heading font
+$coconut-fonts-path: '../../../../assets/fonts/coconut' !default;
+
+// The display font ships as a single face, so it is declared as the regular
+// weight the headings ask for
+@font-face {
+  font-family: 'Sbanken Display';
+  src:
+    url('#{$coconut-fonts-path}/SbankenDisplay-Bold.woff2') format('woff2'),
+    url('#{$coconut-fonts-path}/SbankenDisplay-Bold.woff') format('woff');
+  font-weight: normal; // should match --font-weight-regular
+  font-style: normal;
+  font-display: fallback;
+}

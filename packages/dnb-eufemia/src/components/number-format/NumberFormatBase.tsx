@@ -44,6 +44,7 @@ import {
   createSkeletonClass,
 } from '../skeleton/SkeletonHelper'
 import Tooltip, { injectTooltipSemantic } from '../tooltip/Tooltip'
+import AriaLive from '../AriaLive'
 import { runIOSSelectionFix, formatNumber, formatCurrency } from './utils'
 import type { NumberFormatOptionParams, NumberFormatValue } from './utils'
 import type { NumberFormatAllProps } from './types'
@@ -192,6 +193,7 @@ function NumberFormatComponent(ownProps: NumberFormatAllProps) {
       doSelectAll()
 
       if (!propsWithDefaults.copySelection) {
+        outsideClickRef.current?.remove()
         outsideClickRef.current = detectOutsideClick(
           elRef.current,
           onBlurHandler
@@ -403,7 +405,10 @@ function NumberFormatComponent(ownProps: NumberFormatAllProps) {
     aria = `${aria}${suffixSpace}${convertJsxToString(suffixElement)}`
   }
 
-  if (tooltip) {
+  const isSkeleton = skeleton || (skeleton !== false && context?.skeleton)
+  const hasTooltip = tooltip && !isSkeleton
+
+  if (hasTooltip) {
     rest = injectTooltipSemantic(rest)
   }
 
@@ -431,15 +436,15 @@ function NumberFormatComponent(ownProps: NumberFormatAllProps) {
   })
 
   const displayParams: Record<string, unknown> = {}
-  if (selectAllProp || copySelection) {
+  if ((selectAllProp || copySelection) && !isSkeleton) {
     displayParams.onClick = onClickHandler
     displayParams.onContextMenu = onContextMenuHandler
   }
 
   validateDOMAttributes(ownProps, attributes)
-  skeletonDOMAttributes(attributes, skeleton as boolean, context)
 
   const Element = element as ElementType
+  skeletonDOMAttributes(attributes, skeleton as boolean, context, Element)
 
   return (
     <Element {...attributes}>
@@ -477,7 +482,7 @@ function NumberFormatComponent(ownProps: NumberFormatAllProps) {
         </span>
       )}
 
-      {tooltip && (
+      {hasTooltip && (
         <Tooltip
           id={generatedId + '-tooltip'}
           targetElement={elRef}
@@ -486,15 +491,19 @@ function NumberFormatComponent(ownProps: NumberFormatAllProps) {
       )}
 
       {copyTooltipActive && (
-        <Tooltip
-          open={copyTooltipActive}
-          targetElement={elRef}
-          showDelay={0}
-          hideDelay={0}
-          triggerOffset={8}
-        >
-          {copyTooltipText}
-        </Tooltip>
+        <>
+          <Tooltip
+            open={copyTooltipActive}
+            targetElement={elRef}
+            showDelay={0}
+            hideDelay={0}
+            triggerOffset={8}
+            omitDescribedBy
+          >
+            {copyTooltipText}
+          </Tooltip>
+          <AriaLive element="span">{copyTooltipText}</AriaLive>
+        </>
       )}
     </Element>
   )

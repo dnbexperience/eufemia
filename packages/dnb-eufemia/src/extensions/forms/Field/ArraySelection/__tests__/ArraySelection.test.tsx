@@ -15,6 +15,24 @@ import Chip from '../../../../../components/Chip'
 const nb = nbNO['nb-NO']
 
 describe('ArraySelection', () => {
+  it.each(['checkbox', 'button', 'checkbox-button'] as const)(
+    'names the %s group, not each option, with aria-label',
+    (variant) => {
+      render(
+        <Field.ArraySelection variant={variant} aria-label="Interests">
+          <Field.Option value="foo">Foo</Field.Option>
+          <Field.Option value="bar">Bar</Field.Option>
+        </Field.ArraySelection>
+      )
+
+      const group = document.querySelector('[role="group"]')
+      const options = group.querySelectorAll('input')
+      expect(group).toHaveAccessibleName('Interests')
+      expect(options[0]).toHaveAccessibleName('Foo')
+      expect(options[1]).toHaveAccessibleName('Bar')
+    }
+  )
+
   it.each(['button', 'checkbox-button'] as const)(
     'keeps %s selection independent of a surrounding Chip.Group',
     async (variant) => {
@@ -116,6 +134,26 @@ describe('ArraySelection', () => {
         </Field.ArraySelection>
       )
       expect(document.querySelectorAll('.dnb-help-button')).toHaveLength(1)
+    })
+
+    it('keeps the option help button enabled when Form.Handler is disabled', () => {
+      render(
+        <Form.Handler disabled>
+          <Field.ArraySelection>
+            <Field.Option
+              value="option1"
+              help={{ title: 'Help title', content: 'Help content' }}
+            >
+              Option 1
+            </Field.Option>
+          </Field.ArraySelection>
+        </Form.Handler>
+      )
+
+      expect(document.querySelector('input')).toBeDisabled()
+      expect(
+        document.querySelector('button.dnb-help-button')
+      ).not.toBeDisabled()
     })
 
     it('renders help with React component title', () => {

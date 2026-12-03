@@ -5,10 +5,10 @@ import {
   setupPageScreenshot,
 } from '../../../core/vitest-screenshots/setupVitestScreenshots'
 
-describe.each(['ui', 'sbanken'])(`Logo for %s`, (themeName) => {
+describe.each(['ui', 'sbanken', 'coconut'])(`Logo for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/logo/demos/',
+    url: '/web/components/logo/',
   })
 
   it('have to match all logos', async () => {
@@ -48,10 +48,10 @@ describe.each(['ui', 'sbanken'])(`Logo for %s`, (themeName) => {
   })
 })
 
-describe.each(['ui', 'sbanken', 'eiendom', 'carnegie'])(
+describe.each(['ui', 'sbanken', 'coconut', 'eiendom', 'carnegie'])(
   `Logo for %s`,
   (themeName) => {
-    setupPageScreenshot({ themeName, url: '/web/components/logo/demos' })
+    setupPageScreenshot({ themeName, url: '/web/components/logo/' })
 
     it('have to match the theme', async () => {
       await makeScreenshot({
@@ -64,6 +64,25 @@ describe.each(['ui', 'sbanken', 'eiendom', 'carnegie'])(
     it('aligns with text', async () => {
       await makeScreenshot({
         selector: '[data-visual-test="logo-in-text"]',
+      })
+    })
+  }
+)
+
+describe.each(['light', 'dark'] as const)(
+  'Logo for birdhouse %s',
+  (colorScheme) => {
+    setupPageScreenshot({
+      themeName: 'birdhouse',
+      colorScheme,
+      url: '/web/components/logo/',
+    })
+
+    it('matches the brand color', async () => {
+      await makeScreenshot({
+        selector: '[data-visual-test="logo-theme-change"]',
+        screenshotSelector:
+          '[data-visual-test="logo-theme-change"] .dnb-logo',
       })
     })
   }

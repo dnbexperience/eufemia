@@ -43,6 +43,11 @@ export const TableProperties: PropertiesTableProps = {
     defaultValue: '0',
     status: 'optional',
   },
+  stickyColumn: {
+    doc: 'Use `"first"` or `"last"` to keep the first or last column visible while the table scrolls horizontally, e.g. inside a `Table.ScrollView`. The column stops sticking while it is wider than half of the visible width.',
+    type: ['"first"', '"last"'],
+    status: 'optional',
+  },
   size: {
     doc: 'Spacing size inside the table header and data.',
     type: ['"large"', '"small"', '"medium"'],
@@ -222,7 +227,7 @@ export const TdProperties: PropertiesTableProps = {
     status: 'optional',
   },
   verticalAlign: {
-    doc: 'Vertical alignment of the cell content.',
+    doc: 'Vertical alignment of the cell content. Overrides `verticalAlign` on the parent `<Tr>`.',
     type: ['"top"', '"middle"', '"bottom"'],
     status: 'optional',
   },

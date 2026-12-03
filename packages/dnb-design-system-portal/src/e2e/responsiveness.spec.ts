@@ -298,7 +298,7 @@ test.describe('Responsiveness', () => {
     await expect(sidebar).toHaveCSS('visibility', 'hidden')
     await expect(sidebarSurface).toHaveCSS(
       'clip-path',
-      'inset(0px 100% 0px 0px)'
+      'inset(-900px 100% -900px 0px)'
     )
 
     await trigger.click()
@@ -340,7 +340,7 @@ test.describe('Responsiveness', () => {
     const drawerLogo = drawer.getByRole('link', {
       name: 'Go to Eufemia home',
     })
-    await expect(drawer).toHaveCSS('transform', 'none')
+    await expect.poll(async () => (await drawer.boundingBox())?.x).toBe(0)
     await expect(closeButton).toBeVisible()
     await expect(drawerLogo).toHaveCount(0)
     await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible()

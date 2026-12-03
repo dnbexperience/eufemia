@@ -62,7 +62,7 @@ export const TextareaProperties: PropertiesTableProps = {
     status: 'optional',
   },
   characterCounter: {
-    doc: 'Use a number to define the displayed max length. You can also use an object defining the [TextCounter](/web/components/fragments/text-counter/) `variant` or properties. Please avoid using `maxLength` for accessibility reasons.',
+    doc: 'Use a number to define the displayed max length. You can also use an object defining the [TextCounter](/web/components/fragments/text-counter/) `variant` or properties. When the max length is exceeded, the Textarea shows the error state, together with the counter message. A given `status` takes precedence, and `status={false}` keeps the default state. Please avoid using `maxLength` for accessibility reasons.',
     type: ['number', 'object'],
     status: 'optional',
   },
@@ -72,7 +72,7 @@ export const TextareaProperties: PropertiesTableProps = {
     status: 'optional',
   },
   status: {
-    doc: 'Text with a status message. The style defaults to an error message. You can use `true` to only get the status color, without a message.',
+    doc: 'Text with a status message. The style defaults to an error message. You can use `true` to only get the status color, without a message. A color change alone is not enough, so then show the message yourself, for example in a [FormStatus](/web/components/form-status/) or a [GlobalStatus](/web/components/global-status/).',
     type: ['"error"', '"information"', 'boolean'],
     status: 'optional',
   },

@@ -44,9 +44,9 @@ function applyPreHydrationState() {
             inline +
             '{width:0!important}' +
             inline +
-            '>.dnb-sidebar-menu-responsive-inline__content{clip-path:inset(0 100% 0 0)!important}' +
+            '>.dnb-sidebar-menu-responsive-inline__content{clip-path:inset(-100vh 100% -100vh 0)!important}' +
             inline +
-            ':dir(rtl)>.dnb-sidebar-menu-responsive-inline__content{clip-path:inset(0 0 0 100%)!important}' +
+            ':dir(rtl)>.dnb-sidebar-menu-responsive-inline__content{clip-path:inset(-100vh 0 -100vh 100%)!important}' +
             scope +
             '.dnb-sidebar-menu-responsive-trigger{display:inline-flex!important}'
           document.head.appendChild(style)
@@ -168,6 +168,11 @@ function applyPreHydrationState() {
             })
 
           if (rules.length) {
+            // With CSS d support, the first icon morphs and must stay visible.
+            rules[rules.length] =
+              '@supports (d:path("")){[data-open-items-storage-key="' +
+              CSS.escape(key) +
+              '"] .dnb-sidebar-menu__accordion__trigger .dnb-icon--transition-fallback[style*="--icon-transition"] svg[data-icon-state]:first-of-type{opacity:1!important;transform:none!important}}'
             const style = document.createElement('style')
             style.setAttribute('data-sidebar-menu-pre-hydration', key)
             if (nonce) {

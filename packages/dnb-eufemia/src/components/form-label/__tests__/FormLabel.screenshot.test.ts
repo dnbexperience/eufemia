@@ -4,12 +4,12 @@ import {
   setupPageScreenshot,
 } from '../../../core/vitest-screenshots/setupVitestScreenshots'
 
-describe.each(['ui', 'sbanken', 'carnegie'])(
+describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
   `FormLabel for %s`,
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/form-label/demos/',
+      url: '/web/components/form-label/',
     })
 
     it('have to match default form-label', async () => {

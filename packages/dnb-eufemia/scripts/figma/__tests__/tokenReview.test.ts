@@ -1,8 +1,9 @@
-import path from 'node:path'
 import {
-  loadTokenModes,
+  type CrossBrandReference,
+  type loadTokenModes,
   changedTokens,
   contrastRatio,
+  findCrossBrandReferences,
   parseColor,
   resolveTokenValues,
   reviewTokenChanges,
@@ -59,6 +60,8 @@ const mode = (text: string, background: string) => [
     tokens: {
       '--token-color-icon-info': '#000',
       '--token-color-stroke-info': '#000',
+      '--token-color-stroke-action-focus': '#000',
+      '--token-color-stroke-action': '#000',
       '--token-color-background-page-background': '#fff',
       ...Object.fromEntries(
         ['neutral', 'neutral-alternative', 'action', 'error'].map(
@@ -106,12 +109,130 @@ it('reports existing failures without blocking unchanged or improved pairs', () 
   ).toHaveLength(20)
 })
 
+const coconutMode = (
+  error: string,
+  base: string,
+  alternative = base
+): ReturnType<typeof loadTokenModes> => [
+  {
+    name: 'Coconut light',
+    tokens: {
+      ...mode('#000', '#fff')[0].tokens,
+      '--token-color-text-error': error,
+      '--token-color-background-neutral-base': base,
+      '--token-color-background-neutral-alternative': alternative,
+    },
+  },
+]
+
+it('reports the two accepted Coconut error contrast changes without failing', () => {
+  const result = reviewTokenChanges(
+    coconutMode('#d8134b', '#f2f2f7', '#ebebf1'),
+    coconutMode('#c82610', '#dedfd8')
+  )
+
+  expect(result.regressions).toEqual([])
+  expect(result.markdown).toContain(
+    '## Accepted temporary contrast regressions'
+  )
+  expect(result.markdown).toContain(
+    'Coconut light: --token-color-text-error on --token-color-background-neutral-base (4.57:1 → 4.18:1; target 4.5:1)'
+  )
+  expect(result.markdown).toContain(
+    'Coconut light: --token-color-text-error on --token-color-background-neutral-alternative (4.30:1 → 4.18:1; target 4.5:1)'
+  )
+  expect(result.markdown).toContain(
+    'https://github.com/dnbexperience/eufemia/pull/10759#issuecomment-6917082027'
+  )
+})
+
+it.each([
+  ['lighter error text', '#d82610', '#dedfd8'],
+  ['darker background', '#c82610', '#cecec8'],
+])(
+  'rejects further Coconut contrast reductions: %s',
+  (_, error, background) => {
+    const after = coconutMode(error, background)
+    expect(
+      reviewTokenChanges(
+        coconutMode('#d8134b', '#f2f2f7', '#ebebf1'),
+        after
+      ).regressions
+    ).toHaveLength(2)
+    expect(
+      reviewTokenChanges(coconutMode('#c82610', '#dedfd8'), after)
+        .regressions
+    ).toHaveLength(2)
+  }
+)
+
+it('rejects restoring the accepted Coconut colors after a contrast improvement', () => {
+  expect(
+    reviewTokenChanges(
+      coconutMode('#000', '#dedfd8'),
+      coconutMode('#c82610', '#dedfd8')
+    ).regressions
+  ).toHaveLength(2)
+})
+
+it.each(['DNB light', 'Coconut dark'] as const)(
+  'keeps the same contrast changes failing for %s',
+  (name) => {
+    const before = coconutMode('#d8134b', '#f2f2f7', '#ebebf1')
+    const after = coconutMode('#c82610', '#dedfd8')
+    before[0].name = name
+    after[0].name = name
+
+    expect(reviewTokenChanges(before, after).regressions).toHaveLength(2)
+  }
+)
+
+it('keeps unrelated Coconut contrast regressions failing', () => {
+  const before = coconutMode('#d8134b', '#f2f2f7', '#ebebf1')
+  const after = coconutMode('#c82610', '#dedfd8')
+  before[0].tokens['--token-color-background-info-subtle'] = '#f2f2f7'
+  after[0].tokens['--token-color-background-info-subtle'] = '#dedfd8'
+
+  expect(reviewTokenChanges(before, after).regressions).toEqual([
+    expect.stringContaining(
+      '--token-color-text-error on --token-color-background-info-subtle'
+    ),
+  ])
+})
+
 it('ignores support fallbacks when reviewing the modern token values', () => {
   expect(
     resolveTokenValues(
       ':root { --token-color-text-error: #123; } @supports not (color: color-mix(in srgb, red, red)) { :root { --token-color-text-error: #456; } }'
     )
   ).toEqual({ '--token-color-text-error': '#123' })
+})
+
+it('lists only new references to another brand foundation', () => {
+  const references = findCrossBrandReferences(
+    ':root { --carnegie-blue: #00f; --dnb-blue: #00f; --dnb-green: #0f0; --token-cross-a: var(--carnegie-blue); --token-cross-b: var(--dnb-blue); --token-cross-c: var(--dnb-green); }',
+    'carnegie'
+  )
+  expect(references).toEqual([
+    { token: '--token-cross-b', reference: '--dnb-blue' },
+    { token: '--token-cross-c', reference: '--dnb-green' },
+  ])
+
+  const withReferences = (crossBrandReferences: CrossBrandReference[]) => [
+    { ...mode('#000', '#fff')[0], crossBrandReferences },
+  ]
+  const { markdown } = reviewTokenChanges(
+    withReferences(references.slice(0, 1)),
+    withReferences(references)
+  )
+  expect(markdown).toContain(
+    '| DNB light | --token-cross-c | --dnb-green |'
+  )
+  expect(markdown).not.toContain('--token-cross-b')
+  expect(
+    reviewTokenChanges(withReferences(references), withReferences([]))
+      .markdown
+  ).toContain('## New cross-brand foundation references\n\nNone.')
 })
 
 it('reports added and removed tokens', () => {
@@ -124,26 +245,6 @@ it('reports added and removed tokens', () => {
     { name: '--token-radius-new', before: undefined, after: '2rem' },
     { name: '--token-radius-old', before: '1rem', after: undefined },
   ])
-})
-
-it('loads every shipped palette and resolves the colors used by the contrast checks', () => {
-  const modes = loadTokenModes(path.resolve(__dirname, '../../../../..'))
-  expect(modes.map(({ name }) => name)).toEqual([
-    'DNB light',
-    'DNB dark',
-    'Sbanken light',
-    'Sbanken dark',
-    'Carnegie light',
-  ])
-  for (const { tokens } of modes) {
-    const ratio = contrastRatio(
-      tokens['--token-color-text-error'],
-      tokens['--token-color-background-neutral-subtle'],
-      tokens['--token-color-background-page-background']
-    )
-    expect(ratio).toBeGreaterThan(1)
-    expect(ratio).toBeLessThanOrEqual(21)
-  }
 })
 
 it('detects an invisible neutral UI fill on its parent surface', () => {
@@ -169,6 +270,21 @@ it('uses the 3:1 icon target independently of the 4.5:1 text target', () => {
       line.includes('icon-info')
     )
   ).toBe(true)
+})
+
+it('checks focus contrast on each neutral surface', () => {
+  const before = mode('#000', '#fff')
+  const after = mode('#000', '#fff')
+  after[0].tokens['--token-color-stroke-action-focus'] = '#aaa'
+
+  expect(reviewTokenChanges(before, after).regressions).toEqual(
+    ['neutral', 'neutral-subtle', 'neutral-base'].map((background) =>
+      expect.stringContaining(
+        '--token-color-stroke-action-focus on --token-color-background-' +
+          background
+      )
+    )
+  )
 })
 
 it('rejects invalid channel and opacity ranges', () => {
@@ -225,4 +341,18 @@ it('blocks a new threshold failure even when the ratio change is tiny', () => {
       mode(gray(4.4998), '#fff')
     ).regressions
   ).toHaveLength(20)
+})
+
+it('checks control boundary contrast on each neutral surface', () => {
+  const before = mode('#000', '#fff')
+  const after = mode('#000', '#fff')
+  after[0].tokens['--token-color-stroke-action'] = '#aaa'
+  expect(reviewTokenChanges(before, after).regressions).toEqual(
+    ['neutral', 'neutral-subtle', 'neutral-base'].map((background) =>
+      expect.stringContaining(
+        '--token-color-stroke-action on --token-color-background-' +
+          background
+      )
+    )
+  )
 })

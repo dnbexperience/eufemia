@@ -22,6 +22,46 @@
     vertical-align: middle;
     flex-shrink: 0;
 
+    // Keep the button label clear of a notification badge.
+    &--button-left > .dnb-button--has-text {
+      padding-left: max(
+        var(--button-padding-left),
+        calc(var(--badge-width, 1.5rem) + 0.25rem)
+      );
+    }
+
+    &--button-right > .dnb-button--has-text {
+      padding-right: max(
+        var(--button-padding-right),
+        calc(var(--badge-width, 1.5rem) + 0.25rem)
+      );
+    }
+
+    // Keep notification counts outside the icon, centered on the button corner.
+    > .dnb-button--has-icon:not(.dnb-button--has-text)
+      + .dnb-badge--variant-notification:not(.dnb-badge--indicator) {
+      transform: translate(
+        var(--badge-button-offset-x, 0%),
+        var(--badge-button-offset-y, 0%)
+      );
+
+      &.dnb-badge--horizontal-left {
+        --badge-button-offset-x: calc(-100% + 0.75rem);
+      }
+
+      &.dnb-badge--horizontal-right {
+        --badge-button-offset-x: calc(100% - 0.75rem);
+      }
+
+      &.dnb-badge--vertical-top {
+        --badge-button-offset-y: -50%;
+      }
+
+      &.dnb-badge--vertical-bottom {
+        --badge-button-offset-y: 50%;
+      }
+    }
+
     .dnb-badge {
       display: flex;
       overflow: hidden;
@@ -39,6 +79,27 @@
     min-width: 1.5rem;
     height: 1.5rem;
     border-radius: var(--token-radius-full);
+
+    &.dnb-badge--indicator {
+      min-width: 0.5rem;
+      height: 0.5rem;
+      padding: 0;
+    }
+
+    // Forced colors mode removes the background color, so the indicator
+    // dot would disappear, and a count would lose its shape.
+    // Firefox lets the count inherit the text color of its parent, which is
+    // the Canvas color on a highlighted background, such as a selected option.
+    @media (forced-colors: active) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+      color: CanvasText;
+      background-color: Canvas;
+
+      &.dnb-badge--indicator {
+        background-color: CanvasText;
+      }
+    }
   }
 
   &--variant-information {
@@ -47,6 +108,10 @@
     border-radius: var(--token-radius-md);
     background-color: var(--badge-information-bg);
     color: var(--badge-information-color, inherit);
+  }
+
+  &__icon {
+    margin-inline-end: 0.5rem;
   }
 
   &--subtle {

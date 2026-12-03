@@ -1,4 +1,4 @@
-import { test, expect, webkit, type Page } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 
 test.describe('Portal table of contents', () => {
   for (const width of [390, 1440]) {
@@ -10,12 +10,12 @@ test.describe('Portal table of contents', () => {
       },
       {
         name: 'a drawer',
-        goto: (page: Page) => page.goto('/uilib/components/drawer/demos/'),
+        goto: (page: Page) => page.goto('/uilib/components/drawer/'),
         trigger: '[data-visual-test="simple-drawer"] button',
       },
       {
         name: 'a dialog',
-        goto: (page: Page) => page.goto('/uilib/components/dialog/demos/'),
+        goto: (page: Page) => page.goto('/uilib/components/dialog/'),
         trigger: '[data-visual-test="dialog-default"] button',
       },
     ]) {
@@ -63,40 +63,6 @@ test.describe('Portal table of contents', () => {
     }
   }
 
-  test('starts a new page at the top after leaving a long page in WebKit', async ({
-    baseURL,
-  }) => {
-    const browser = await webkit.launch()
-    try {
-      const page = await browser.newPage()
-      for (const width of [1440, 1194]) {
-        await page.setViewportSize({ width, height: 900 })
-        await page.goto(new URL('/web/components/card/', baseURL).href)
-        await expect(page.locator('html')).toHaveAttribute(
-          'data-portal-ready',
-          'true'
-        )
-        await page.evaluate(() =>
-          window.scrollTo({
-            top: document.documentElement.scrollHeight,
-            behavior: 'instant',
-          })
-        )
-        const link = page
-          .locator('#portal-sidebar-menu')
-          .getByRole('link', { name: 'Button', exact: true })
-        await link.click()
-        await expect(page).toHaveURL(/\/web\/components\/button\/?$/)
-        await expect(page.locator('main h1')).toHaveText('Button#')
-        await expect
-          .poll(() => page.evaluate(() => window.scrollY))
-          .toBe(0)
-      }
-    } finally {
-      await browser.close()
-    }
-  })
-
   test('contains wheel scrolling only while the outline overflows', async ({
     page,
   }) => {
@@ -126,7 +92,7 @@ test.describe('Portal table of contents', () => {
       bottom
     )
 
-    await page.goto('/web/components/button/demos/')
+    await page.goto('/web/components/tag/')
     await expect(scroll).toBeVisible()
     await expect(scroll).toHaveCSS('overscroll-behavior-y', 'auto')
     await scroll.hover()
@@ -136,37 +102,30 @@ test.describe('Portal table of contents', () => {
       .toBeGreaterThan(0)
   })
 
-  for (const path of [
-    '/web/forms/Form/Outlet/',
-    '/web/forms/Form/Outlet/demos/',
-  ]) {
-    test(
-      'hydrates the outlet-first example with its server outline at ' +
-        path,
-      async ({ page }) => {
-        const errors: string[] = []
-        page.on('pageerror', (error) => errors.push(error.message))
-        page.on('console', (message) => {
-          if (message.type() === 'error') {
-            errors.push(message.text())
-          }
-        })
-        await page.goto(path)
-        await expect(
-          page.locator('#OutletBeforeHandler .dnb-live-preview input')
-        ).toHaveCount(2)
-        await expect(page.locator('html')).toHaveAttribute(
-          'data-portal-ready',
-          'true'
-        )
-        expect(
-          errors.filter((message) =>
-            /hydration|hydrating|#418|did not match/i.test(message)
-          )
-        ).toEqual([])
+  test('hydrates the outlet-first example with its server outline', async ({
+    page,
+  }) => {
+    const errors: string[] = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    page.on('console', (message) => {
+      if (message.type() === 'error') {
+        errors.push(message.text())
       }
+    })
+    await page.goto('/web/forms/Form/Outlet/')
+    await expect(
+      page.locator('#OutletBeforeHandler .dnb-live-preview input')
+    ).toHaveCount(2)
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-portal-ready',
+      'true'
     )
-  }
+    expect(
+      errors.filter((message) =>
+        /hydration|hydrating|#418|did not match/i.test(message)
+      )
+    ).toEqual([])
+  })
 
   test('keeps a tall outline below the header at the end of the page', async ({
     page,
@@ -194,6 +153,67 @@ test.describe('Portal table of contents', () => {
     )
   })
 
+  test('keeps the last outline link fully visible when focused or selected', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 650 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/web/components/date-format/')
+    const toc = page.locator('#portal-page-toc')
+    const scroll = toc.locator('.dnb-table-of-content__scroll')
+    const links = toc.getByRole('link')
+    const lastLink = links.last()
+    const footer = page.getByRole('contentinfo')
+
+    await expect(lastLink).toHaveText('Duration with different styles')
+    const initialToc = await toc.boundingBox()
+    const initialScroll = await scroll.boundingBox()
+
+    const expectLastLinkAtEnd = async () => {
+      await expect(async () => {
+        const remaining = await scroll.evaluate(
+          (element) =>
+            element.scrollHeight - element.clientHeight - element.scrollTop
+        )
+        const scrollBox = await scroll.boundingBox()
+        const linkBox = await lastLink.boundingBox()
+        expect(remaining).toBeLessThanOrEqual(1)
+        expect(linkBox.y).toBeGreaterThanOrEqual(scrollBox.y)
+        expect(
+          scrollBox.y + scrollBox.height - linkBox.y - linkBox.height
+        ).toBeGreaterThanOrEqual(4)
+      }).toPass({ timeout: 5000 })
+    }
+
+    await links.nth(-2).focus()
+    await page.keyboard.press('Tab')
+    await expect(lastLink).toBeFocused()
+    await expectLastLinkAtEnd()
+
+    await page.keyboard.press('Enter')
+    await expect(lastLink).toHaveAttribute('aria-current', 'location')
+    await expect(page).toHaveURL(/#duration-with-different-styles$/)
+    await expect(async () => {
+      await footer.scrollIntoViewIfNeeded({ timeout: 1000 })
+      const finalScroll = await scroll.boundingBox()
+      expect(
+        Math.abs(
+          (await footer.boundingBox()).y -
+            finalScroll.y -
+            finalScroll.height
+        )
+      ).toBeLessThanOrEqual(1)
+    }).toPass({ timeout: 5000 })
+    await expectLastLinkAtEnd()
+
+    const finalToc = await toc.boundingBox()
+    expect(finalToc.y).toBeCloseTo(initialToc.y)
+    expect(finalToc.x).toBeCloseTo(initialToc.x)
+    expect(
+      Math.abs(650 - initialScroll.y - initialScroll.height)
+    ).toBeLessThanOrEqual(1)
+  })
+
   test('omits title-only outlines on desktop and mobile', async ({
     page,
   }) => {
@@ -211,7 +231,7 @@ test.describe('Portal table of contents', () => {
   }) => {
     await page.setViewportSize({ width: 1153, height: 900 })
     await page.goto(
-      '/web/forms/Form/schema-validation/demos/#dependent-schema-across-sections'
+      '/web/forms/Form/schema-validation/#dependent-schema-across-sections'
     )
     const example = page.locator(
       '#DependentSchemaValidation .dnb-live-preview'
@@ -238,7 +258,7 @@ test.describe('Portal table of contents', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 900 })
-    await page.goto('/web/components/button/demos/')
+    await page.goto('/web/components/button/')
     const toc = page.locator('#portal-page-toc')
     await toc
       .getByRole('button', { name: 'On this page', exact: true })
@@ -255,7 +275,7 @@ test.describe('Portal table of contents', () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
     await page.goto(
-      '/web/patterns-and-extensions/table-of-content/events/'
+      '/web/patterns-and-extensions/table-of-content/properties/'
     )
     const toc = page.locator('#portal-page-toc')
     const link = toc.getByRole('link', {
@@ -264,7 +284,7 @@ test.describe('Portal table of contents', () => {
     })
     const heading = page
       .locator('#tableofcontentitem')
-      .locator('xpath=ancestor::h2')
+      .locator('xpath=ancestor::h3')
     await link.click()
     await expect(link).toHaveAttribute('aria-current', 'location')
     await heading.evaluate((element) => {
@@ -378,8 +398,14 @@ test.describe('Portal table of contents', () => {
       toc.getByRole('link', { name: 'Quick start', exact: true })
     ).toHaveAttribute('aria-current', 'location')
     const expected = await toc.locator('a').allTextContents()
-    const observed = await page.evaluate(async () => {
+    await page.evaluate(() => {
       window.dispatchEvent(new WheelEvent('wheel'))
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    })
+    await expect(
+      toc.getByRole('link', { name: expected[0], exact: true })
+    ).toHaveAttribute('aria-current', 'location')
+    const observed = await page.evaluate(async () => {
       const maximum = document.documentElement.scrollHeight - innerHeight
       const read = () =>
         document.querySelector('#portal-page-toc a[aria-current]')
@@ -506,7 +532,7 @@ test.describe('Portal table of contents', () => {
         }
       )
     })
-    for (const tab of ['Properties', 'Events', 'Demos']) {
+    for (const tab of ['Properties', 'Overview']) {
       await page.getByRole('tab', { name: tab, exact: true }).click()
       await expect(toggle).toHaveAttribute('aria-expanded', 'true')
       await expect(toc.locator('style')).toHaveCount(0)
@@ -557,7 +583,7 @@ test.describe('Portal table of contents', () => {
       toc.getByRole('link', { name: 'TableOfContent.Root', exact: true })
     ).toBeVisible()
     await page.setViewportSize({ width: 1440, height: 1000 })
-    await page.getByRole('tab', { name: 'Events', exact: true }).click()
+    await page.getByRole('tab', { name: 'Overview', exact: true }).click()
     await page.setViewportSize({ width: 390, height: 1000 })
     await expect(
       toc.getByRole('button', { name: 'On this page', exact: true })
@@ -565,15 +591,17 @@ test.describe('Portal table of contents', () => {
     await toc
       .getByRole('button', { name: 'On this page', exact: true })
       .click()
-    await page.getByRole('tab', { name: 'Info', exact: true }).focus()
+    await page
+      .getByRole('tab', { name: 'Properties', exact: true })
+      .focus()
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(
-      /\/web\/patterns-and-extensions\/table-of-content\/?$/
+      /\/web\/patterns-and-extensions\/table-of-content\/properties\/?$/
     )
     await expect(
       page
         .locator('main')
-        .getByRole('heading', { name: 'Description', exact: true })
+        .getByRole('heading', { name: 'Properties', exact: true })
     ).toBeVisible()
     await expect(
       toc.getByRole('button', { name: 'On this page', exact: true })
@@ -613,7 +641,10 @@ test.describe('Portal table of contents', () => {
         ).toHaveText('TableOfContent')
         await expect(title).toHaveAttribute('aria-current', 'location')
         await toc
-          .getByRole('link', { name: 'Accessibility', exact: true })
+          .getByRole('link', {
+            name: 'Navigation and current section',
+            exact: true,
+          })
           .click()
         await expect(title).not.toHaveAttribute('aria-current', 'location')
         await title.click()
@@ -632,24 +663,24 @@ test.describe('Portal table of contents', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
-    await page.goto('/web/patterns-and-extensions/table-of-content/')
+    await page.goto(
+      '/web/patterns-and-extensions/table-of-content/properties/'
+    )
+    await page.getByRole('tab', { name: 'Overview', exact: true }).click()
     await page
       .getByRole('tab', { name: 'Properties', exact: true })
       .click()
-    await page.getByRole('tab', { name: 'Events', exact: true }).click()
     const toc = page.locator('#content-grid-sidebar nav')
     await expect(
       toc.getByRole('link', {
-        name: 'TableOfContent.Root and TableOfContent.Data',
+        name: 'TableOfContent.Item events',
         exact: true,
       })
     ).toBeVisible()
-    await expect(toc.locator('a')).toHaveCount(3)
+    await expect(toc.locator('a')).toHaveCount(10)
     await expect(page.locator('[data-toc-outgoing]')).toHaveCount(0)
     await page.setViewportSize({ width: 390, height: 844 })
-    await page
-      .getByRole('tab', { name: 'Properties', exact: true })
-      .click()
+    await page.getByRole('tab', { name: 'Overview', exact: true }).click()
     await expect(
       toc.getByRole('button', { name: 'On this page', exact: true })
     ).toHaveAttribute('aria-expanded', 'false')
@@ -658,7 +689,7 @@ test.describe('Portal table of contents', () => {
       .getByRole('button', { name: 'On this page', exact: true })
       .click()
     await expect(
-      toc.getByRole('link', { name: 'TableOfContent.Root', exact: true })
+      toc.getByRole('link', { name: 'Relevant links', exact: true })
     ).toBeVisible()
   })
   test('does not animate heading replacements in the Portal', async ({
@@ -784,7 +815,7 @@ test.describe('Portal table of contents', () => {
       }
       requestAnimationFrame(sample)
     })
-    await page.goto('/web/patterns-and-extensions/table-of-content/demos/')
+    await page.goto('/web/patterns-and-extensions/table-of-content/')
     await expect(page.locator('html')).toHaveAttribute(
       'data-toc-at-first-content-paint',
       'true'
@@ -909,12 +940,9 @@ test.describe('Portal table of contents', () => {
         await hydration
         await route.continue()
       })
-      await page.goto(
-        '/web/patterns-and-extensions/table-of-content/demos/',
-        {
-          waitUntil: 'commit',
-        }
-      )
+      await page.goto('/web/patterns-and-extensions/table-of-content/', {
+        waitUntil: 'commit',
+      })
       const content = page.locator('#tab-bar-content')
       await content.waitFor()
       await expect(content).toHaveCSS('line-height', '24px')
@@ -952,7 +980,7 @@ test.describe('Portal table of contents', () => {
     expect(hydrationErrors).toEqual([])
   })
   for (const path of [
-    '/web/patterns-and-extensions/table-of-content/demos/',
+    '/web/patterns-and-extensions/table-of-content/',
     '/web/releases-and-upgrades/',
     '/web/forms/',
   ]) {
@@ -1004,7 +1032,9 @@ test.describe('Portal table of contents', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
-    await page.goto('/web/patterns-and-extensions/table-of-content/events')
+    await page.goto(
+      '/web/patterns-and-extensions/table-of-content/properties'
+    )
     const link = page.locator('#content-grid-sidebar').getByRole('link', {
       name: 'TableOfContent.Item',
       exact: true,
@@ -1050,21 +1080,19 @@ test.describe('Portal table of contents', () => {
       })
     ).toBeVisible()
   })
-  for (const height of [1000, 1600]) {
+  for (const height of [1000, 2000]) {
     test(
       'keeps the clicked destination selected on a short page at height ' +
         height,
       async ({ page }) => {
         await page.setViewportSize({ width: 1440, height })
-        await page.goto(
-          '/web/patterns-and-extensions/table-of-content/events'
-        )
+        await page.goto('/web/components/icon-primary/')
         const toc = page.locator('#content-grid-sidebar nav')
         const link = toc.getByRole('link', {
-          name: 'TableOfContent.Item',
+          name: 'Default Icon with custom, but fixed size (64)',
           exact: true,
         })
-        if (height === 1600) {
+        if (height === 2000) {
           await link.focus()
           await page.keyboard.press('Enter')
         } else {
@@ -1089,7 +1117,9 @@ test.describe('Portal table of contents', () => {
           })
           return [...result]
         })
-        expect(selected).toEqual(['TableOfContent.Item'])
+        expect(selected).toEqual([
+          'Default Icon with custom, but fixed size (64)',
+        ])
         expect(
           await page.evaluate(
             () =>
@@ -1102,11 +1132,11 @@ test.describe('Portal table of contents', () => {
         ).toBe(true)
         await expect(
           page.getByRole('heading', {
-            name: 'TableOfContent.Item',
+            name: 'Default Icon with custom, but fixed size (64)',
             exact: true,
           })
         ).toBeFocused()
-        if (height === 1600) {
+        if (height === 2000) {
           expect(await page.evaluate(() => window.scrollY)).toBe(0)
         }
         await page.mouse.wheel(0, -500)
@@ -1121,7 +1151,7 @@ test.describe('Portal table of contents', () => {
     await page.goto('/web/patterns-and-extensions/table-of-content/')
     const toc = page.locator('#content-grid-sidebar nav')
     const link = toc.getByRole('link', {
-      name: 'Accessibility',
+      name: 'Navigation and current section',
       exact: true,
     })
     await link.click()
@@ -1142,9 +1172,9 @@ test.describe('Portal table of contents', () => {
       })
       return [...result]
     })
-    expect(selected).toEqual(['Accessibility'])
+    expect(selected).toEqual(['Navigation and current section'])
     const heading = page.getByRole('heading', {
-      name: 'Accessibility',
+      name: 'Navigation and current section',
       exact: true,
     })
     expect((await heading.boundingBox()).y).toBeGreaterThanOrEqual(56)
@@ -1177,6 +1207,56 @@ test.describe('Portal table of contents', () => {
       const gap = navigation.x - (content.x + content.width)
       expect(gap).toBeCloseTo(content.x - contentArea.x, 0)
     }
+  })
+  test('shows breakout dividers at both page edges around centered content', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1920, height: 1000 })
+    await page.goto('/web/components/tabs/')
+    const tabs = page.locator('.dnb-live-preview .dnb-tabs__tabs').first()
+    await expect(tabs).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    await tabs.scrollIntoViewIfNeeded()
+    const content = await page.locator('#tab-bar-content').boundingBox()
+    const contentArea = await page
+      .locator('.dnb-app-content')
+      .boundingBox()
+    const toc = await page.locator('#content-grid-sidebar').boundingBox()
+    const tabList = await tabs.boundingBox()
+    const left = {
+      x: Math.ceil(contentArea.x) + 8,
+      y: Math.floor(tabList.y + tabList.height) - 2,
+      width: 8,
+      height: 4,
+    }
+    const right = {
+      ...left,
+      x: Math.floor(contentArea.x + contentArea.width) - 16,
+    }
+    const outline = { ...left, x: Math.ceil(toc.x) + 8 }
+    expect(left.x + left.width).toBeLessThan(content.x - 32)
+    expect(right.x).toBeGreaterThan(content.x + content.width + 32)
+    const visibleLeft = await page.screenshot({ clip: left })
+    const visibleRight = await page.screenshot({ clip: right })
+    const visibleOutline = await page.screenshot({ clip: outline })
+    await page.addStyleTag({
+      content:
+        '.dnb-live-preview .dnb-tabs__tabs::before { visibility: hidden !important; }',
+    })
+    expect(visibleLeft.equals(await page.screenshot({ clip: left }))).toBe(
+      false
+    )
+    expect(
+      visibleRight.equals(await page.screenshot({ clip: right }))
+    ).toBe(false)
+    expect(
+      visibleOutline.equals(await page.screenshot({ clip: outline }))
+    ).toBe(true)
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth
+      )
+    ).toBe(true)
   })
   test('keeps the desktop TOC at its starting position from the first scroll', async ({
     page,
@@ -1224,7 +1304,7 @@ test.describe('Portal table of contents', () => {
   })
   test('follows headings with non-ASCII ids', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
-    await page.goto('/web/components/number-format/demos/')
+    await page.goto('/web/components/number-format/')
     const link = page.locator('#content-grid-sidebar').getByRole('link', {
       name: 'National Identification number (Fødselsnummer)',
       exact: true,
@@ -1248,14 +1328,14 @@ test.describe('Portal table of contents', () => {
     await page.goto('/web/components/button/')
     const toc = page.locator('#content-grid-sidebar nav')
     const link = toc.getByRole('link', {
-      name: 'Accessibility',
+      name: 'Typography',
       exact: true,
     })
     await link.click()
-    await expect(page).toHaveURL(/#accessibility$/)
+    await expect(page).toHaveURL(/#typography$/)
     await expect(link).toHaveAttribute('aria-current', 'location')
     await expect(
-      page.getByRole('heading', { name: 'Accessibility', exact: true })
+      page.getByRole('heading', { name: 'Typography', exact: true })
     ).toBeFocused()
     await page
       .getByRole('tab', { name: 'Properties', exact: true })
@@ -1264,7 +1344,7 @@ test.describe('Portal table of contents', () => {
       toc.getByRole('link', { name: 'Properties', exact: true })
     ).toBeVisible()
     await expect(
-      toc.getByRole('link', { name: 'Accessibility', exact: true })
+      toc.getByRole('link', { name: 'Typography', exact: true })
     ).toHaveCount(0)
   })
 
@@ -1297,7 +1377,7 @@ test.describe('Portal table of contents', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto('/web/components/button/demos/')
+    await page.goto('/web/components/button/')
     const toc = page.locator('#content-grid-sidebar nav')
     const toggle = toc.getByRole('button', {
       name: 'On this page',

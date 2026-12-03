@@ -4,12 +4,12 @@ import {
   setupPageScreenshot,
 } from '../../../core/vitest-screenshots/setupVitestScreenshots'
 
-describe.each(['ui', 'sbanken', 'carnegie'])(
+describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
   'Card.Info for %s',
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/card/demos/',
+      url: '/web/components/card/',
     })
 
     it.each(['layout', 'actions', 'close', 'graphic'])(

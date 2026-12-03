@@ -87,7 +87,9 @@ type PaginationBarContext = {
   ) => ReactNode
   onPageUpdate: (cb: () => void) => void
   setState: (state: { currentPageInternal: number }) => void
-  updatePageContent: (currentPageInternal: number) => void
+  updatePageContent: (
+    currentPageInternal: number
+  ) => (...args: unknown[]) => void
 }
 
 const PaginationBar = (localProps: PaginationBarAllProps) => {
@@ -155,11 +157,12 @@ const PaginationBar = (localProps: PaginationBarAllProps) => {
     setContextState({
       currentPageInternal,
     })
-    updatePageContent(currentPageInternal)
+    const setContent = updatePageContent(currentPageInternal)
 
     dispatchCustomElementEvent(props, 'onChange', {
       pageNumber: currentPageInternal,
       ...props,
+      setContent,
       event,
     })
   }
@@ -262,10 +265,11 @@ const PaginationBar = (localProps: PaginationBarAllProps) => {
             'dnb-pagination__button--current',
             extraClassName
           )}
-          aria-label={label}
           aria-current="page"
         >
-          {String(pageNumber)}
+          {/* A span has no role, so screen readers can ignore an aria-label on it */}
+          <span className="dnb-sr-only">{label}</span>
+          <span aria-hidden>{String(pageNumber)}</span>
         </span>
       )
     }
@@ -373,6 +377,7 @@ const PaginationBar = (localProps: PaginationBarAllProps) => {
                 className="dnb-pagination__dots"
                 icon="more"
                 size="medium"
+                skeleton={skeleton}
               />
 
               {numbersList.map((pageNumber) =>

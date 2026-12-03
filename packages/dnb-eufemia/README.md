@@ -35,6 +35,10 @@ The installer tracks generated files and refuses to replace local changes
 unless `--force` is given. Commit installed project skills when they should be
 available to cloud agents.
 
+`install`, `update` and `uninstall` send anonymous usage statistics (the
+action, the skills location and the Eufemia version). Turn them off with
+`EUFEMIA_SKILLS_TELEMETRY=0` or `DO_NOT_TRACK=1`; they are off in CI.
+
 Configure the [Eufemia MCP server](https://eufemia.dnb.no/web/ai-tools-and-resources/developer-tools/#ai-assistance-and-mcp-server)
 before using the skills. The skill files contain workflows, while component
 APIs, tokens, theme support, and other version-sensitive facts remain in
@@ -43,4 +47,6 @@ the package-local MCP when an installed project version differs.
 
 ## License
 
-You find the license here: [LICENSE](https://github.com/dnbexperience/eufemia/blob/main/LICENSE)
+Eufemia is licensed for DNB Group projects, including internal and customer-facing applications and suppliers working on DNB's behalf. Public access to the repository, packages or Portal does not permit reuse in unrelated projects. This covers DNB-owned code, documentation, icons and other assets.
+
+Third-party materials and fonts remain subject to their own terms. See the [LICENSE](./LICENSE) for permissions, restrictions and earlier-version rights.

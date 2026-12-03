@@ -7,7 +7,7 @@ describe('Grid.Container', () => {
 
   it('have to match responsive size on large viewport', async () => {
     await makeScreenshot({
-      url: '/web/layout-and-typography/layout/grid/container/demos/',
+      url: '/web/layout-and-typography/layout/grid/container/',
       pageViewport: {
         width: 1000,
       },
@@ -20,7 +20,7 @@ describe('Grid.Container', () => {
 
   it('have to match responsive size on medium viewport', async () => {
     await makeScreenshot({
-      url: '/web/layout-and-typography/layout/grid/container/demos/',
+      url: '/web/layout-and-typography/layout/grid/container/',
       pageViewport: {
         width: 800,
       },
@@ -30,7 +30,7 @@ describe('Grid.Container', () => {
 
   it('have to match responsive size on small viewport', async () => {
     await makeScreenshot({
-      url: '/web/layout-and-typography/layout/grid/container/demos/',
+      url: '/web/layout-and-typography/layout/grid/container/',
       pageViewport: {
         width: 600,
       },

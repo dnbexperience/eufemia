@@ -7,7 +7,7 @@ import {
 describe.each(['ui'])(`Filter for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/filter/demos/',
+    url: '/web/components/filter/',
   })
 
   it('have to match date and selection filter', async () => {
@@ -39,6 +39,12 @@ describe.each(['ui'])(`Filter for %s`, (themeName) => {
           )
         }
       },
+    })
+  })
+
+  it('have to match filter with table results', async () => {
+    await makeScreenshot({
+      selector: '[data-visual-test="filter-table"]',
     })
   })
 

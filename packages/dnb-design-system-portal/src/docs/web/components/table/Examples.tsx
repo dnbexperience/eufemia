@@ -1336,62 +1336,220 @@ export const Sticky = () => {
   const isFullscreen = /data-visual-test|fullscreen/.test(
     globalThis?.location?.href
   )
-  const isVisibleWhenVisualTest = globalThis.IS_TEST
   return (
-    <ComponentBox
-      hideCode
-      scope={{ isFullscreen, isVisibleWhenVisualTest }}
-    >
+    <ComponentBox hideCode scope={{ isFullscreen }}>
       <Table.ScrollView>
         <Table
-          sticky={isVisibleWhenVisualTest ? 'css-position' : true}
+          sticky
           stickyOffset={isFullscreen ? 0 : '3.5rem'}
+          style={{ minWidth: '60rem' }}
         >
-          <caption className="dnb-sr-only">A Table Caption</caption>
+          <caption className="dnb-sr-only">
+            Historical exchange rates (sample data)
+          </caption>
           <thead>
             <Tr>
-              <Th colSpan={2}>Header</Th>
-              <Th sortable reversed>
-                <Th.SortButton text="Sortable" title="Sort table column" />
+              <Th scope="col">Date</Th>
+              {['USD', 'EUR', 'GBP', 'SEK', 'DKK', 'CHF', 'JPY'].map(
+                (currency) => (
+                  <Th key={currency} scope="col" align="right">
+                    {currency}
+                  </Th>
+                )
+              )}
+            </Tr>
+          </thead>
+          <tbody>
+            {Array.from({ length: 20 }, (_, index) => (
+              <Tr key={index}>
+                <Th scope="row">
+                  2026-01-{String(20 - index).padStart(2, '0')}
+                </Th>
+                <Td align="right">10.1234</Td>
+                <Td align="right">11.5678</Td>
+                <Td align="right">13.4567</Td>
+                <Td align="right">1.0234</Td>
+                <Td align="right">1.5501</Td>
+                <Td align="right">12.3456</Td>
+                <Td align="right">0.0678</Td>
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
+      </Table.ScrollView>
+    </ComponentBox>
+  )
+}
+
+export const StickyColumn = () => {
+  return (
+    <ComponentBox data-visual-test="table-sticky-column">
+      <Table.ScrollView style={{ maxHeight: '20rem' }}>
+        <Table
+          sticky="css-position"
+          stickyColumn="first"
+          style={{ minWidth: '70rem' }}
+        >
+          <caption className="dnb-sr-only">Funds (sample data)</caption>
+          <thead>
+            <Tr>
+              <Th scope="col">Fund</Th>
+              <Th scope="col" align="right">
+                Units
               </Th>
-              <Th sortable active>
-                <Th.SortButton text="Active" title="Sort table column" />
+              <Th scope="col" align="right">
+                Price
+              </Th>
+              <Th scope="col" align="right">
+                Last day
+              </Th>
+              <Th scope="col" align="right">
+                This year
+              </Th>
+              <Th scope="col" align="right">
+                1 year
+              </Th>
+              <Th scope="col" align="right">
+                3 years
+              </Th>
+              <Th scope="col" align="right">
+                5 years
+              </Th>
+              <Th scope="col" align="right">
+                Value
               </Th>
             </Tr>
           </thead>
           <tbody>
-            <Tr>
-              <Td>
-                <P>
-                  Row 1 <b>with p</b>
-                </P>
-              </Td>
-              <Td>
-                <Code>Row 1 with code</Code>
-              </Td>
-              <Td>
-                <span>Row 1 with span</span>
-              </Td>
-              <Td>Row 1</Td>
-            </Tr>
-            <Tr>
-              <Td colSpan={2}>Column which spans over two columns</Td>
-              <Td>Row 2</Td>
-              <Td>Row 2</Td>
-            </Tr>
-            <Tr>
-              <Td>Row 3</Td>
-              <Td>Row 3</Td>
-              <Td>Row 3</Td>
-              <Td>Row 3</Td>
-            </Tr>
+            {[
+              'Global Index',
+              'Nordic Equity',
+              'Emerging Markets',
+              'Norwegian Bonds',
+              'Technology',
+              'Health Care',
+              'Renewable Energy',
+              'Real Estate',
+            ].map((fund) => (
+              <Tr key={fund}>
+                <Th scope="row">{fund}</Th>
+                <Td align="right">100</Td>
+                <Td align="right">NOK 1,234.56</Td>
+                <Td align="right">+1.23%</Td>
+                <Td align="right">+4.56%</Td>
+                <Td align="right">+7.89%</Td>
+                <Td align="right">+12.34%</Td>
+                <Td align="right">+23.45%</Td>
+                <Td align="right">NOK 123,456</Td>
+              </Tr>
+            ))}
           </tbody>
-          <tfoot>
+        </Table>
+      </Table.ScrollView>
+    </ComponentBox>
+  )
+}
+
+export const StickyColumnLast = () => {
+  return (
+    <ComponentBox
+      data-visual-test="table-sticky-column-last"
+      scope={{ composeIcon }}
+    >
+      <Table.ScrollView>
+        <Table
+          stickyColumn="last"
+          outline
+          border
+          style={{ minWidth: '70rem' }}
+        >
+          <caption className="dnb-sr-only">Payments (sample data)</caption>
+          <thead>
             <Tr>
-              <Td colSpan={3}>Footer</Td>
-              <Td>Sum</Td>
+              <Th scope="col">Recipient</Th>
+              <Th scope="col">Due date</Th>
+              <Th scope="col">From account</Th>
+              <Th scope="col">To account</Th>
+              <Th scope="col">Message</Th>
+              <Th scope="col" align="right">
+                Amount
+              </Th>
+              <Th scope="col">
+                <VisuallyHidden>Actions</VisuallyHidden>
+              </Th>
             </Tr>
-          </tfoot>
+          </thead>
+          <tbody>
+            {['Electricity', 'Rent', 'Insurance'].map((recipient) => (
+              <Tr key={recipient}>
+                <Td>{recipient}</Td>
+                <Td>2026-12-20</Td>
+                <Td>1234 56 78901</Td>
+                <Td>9876 54 32109</Td>
+                <Td>Invoice 2026-11</Td>
+                <Td align="right">NOK 1,234.56</Td>
+                <Td>
+                  <Button
+                    variant="tertiary"
+                    icon={composeIcon}
+                    iconPosition="left"
+                    text="Edit"
+                    aria-label={`Edit ${recipient}`}
+                  />
+                </Td>
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
+      </Table.ScrollView>
+    </ComponentBox>
+  )
+}
+
+export const StickyColumnOutline = () => {
+  return (
+    <ComponentBox hideCode data-visual-test="table-sticky-column-outline">
+      <Table.ScrollView style={{ maxHeight: '14rem' }}>
+        <Table
+          sticky="css-position"
+          stickyColumn="first"
+          outline
+          border
+          style={{ minWidth: '70rem' }}
+        >
+          <thead>
+            <Tr>
+              <Th>Fund</Th>
+              <Th align="right">Units</Th>
+              <Th align="right">Price</Th>
+              <Th align="right">Last day</Th>
+              <Th align="right">This year</Th>
+              <Th align="right">1 year</Th>
+              <Th align="right">3 years</Th>
+              <Th align="right">5 years</Th>
+              <Th align="right">Value</Th>
+            </Tr>
+          </thead>
+          <tbody>
+            {[
+              'Global Index',
+              'Nordic Equity',
+              'Technology',
+              'Health Care',
+            ].map((fund) => (
+              <Tr key={fund}>
+                <Td>{fund}</Td>
+                <Td align="right">100</Td>
+                <Td align="right">NOK 1,234.56</Td>
+                <Td align="right">+1.23%</Td>
+                <Td align="right">+4.56%</Td>
+                <Td align="right">+7.89%</Td>
+                <Td align="right">+12.34%</Td>
+                <Td align="right">+23.45%</Td>
+                <Td align="right">NOK 123,456</Td>
+              </Tr>
+            ))}
+          </tbody>
         </Table>
       </Table.ScrollView>
     </ComponentBox>
@@ -2017,9 +2175,13 @@ export const InCard = () => (
             gap={false}
             justify="space-between"
             align="center"
-            innerSpace={{ top: 'medium', inline: 'small' }}
+            innerSpace={{
+              top: 'medium',
+              bottom: 'x-small',
+              inline: 'small',
+            }}
           >
-            <Flex.Horizontal gap="x-small">
+            <Flex.Horizontal gap="x-small" align="center">
               <Icon icon={eyeIcon} />
               <Heading
                 id="my-header"

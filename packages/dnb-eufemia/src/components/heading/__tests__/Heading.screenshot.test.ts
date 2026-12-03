@@ -4,12 +4,12 @@ import {
   setupPageScreenshot,
 } from '../../../core/vitest-screenshots/setupVitestScreenshots'
 
-describe.each(['ui', 'sbanken', 'eiendom'])(
+describe.each(['ui', 'sbanken', 'coconut', 'eiendom'])(
   `Heading for %s`,
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/heading/demos/',
+      url: '/web/components/heading/',
     })
 
     it('have to match default headings', async () => {

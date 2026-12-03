@@ -41,11 +41,15 @@ const DEFAULT_POLICY = {
     'page',
   ],
 
-  // Map theme folder names to their required foundation variable prefix.
+  // Map theme folder names to their foundation variable prefix.
+  // Theme foundation and token files may use the prefix of any theme,
+  // because brands can share foundation colors.
   themePrefixes: {
     ui: 'dnb',
     sbanken: 'sbanken',
     carnegie: 'carnegie',
+    coconut: 'coconut',
+    birdhouse: 'birdhouse',
   },
 
   // Prevent temporary in-progress tokens from being committed as stable API.
@@ -73,7 +77,7 @@ const PROJECT_ROOT = path.resolve(__dirname, '../../../..')
 const THEME_FROM_PATH_REGEX = /\/style\/themes\/([^/]+)\//
 const TOKEN_DECLARATION_PATTERN = /(^|\s)(--token-[a-z0-9-]+)\s*:/gim
 const FOUNDATION_REFERENCE_REGEX =
-  /var\(\s*(--(?:dnb|sbanken|carnegie)-[a-z0-9-]+)\s*\)/gi
+  /var\(\s*(--(?:dnb|sbanken|carnegie|coconut|birdhouse)-[a-z0-9-]+)\s*\)/gi
 const TOKEN_REFERENCE_REGEX = /var\(\s*(--token-[a-z0-9-]+)\s*\)/gi
 const GENERIC_VAR_REFERENCE_REGEX = /var\(\s*(--[a-z0-9-]+)\s*\)/gi
 const SINGLE_VAR_REFERENCE_REGEX = /var\(\s*(--[a-z0-9-]+)\s*\)/i
@@ -100,10 +104,14 @@ const createTokenReferenceRegex = (tokenPrefix, flags = 'gi') => {
 const messages = stylelint.utils.ruleMessages(RULE_NAME, {
   disallowedSuffix: (prop, suffix) =>
     `Unexpected token variable "${prop}". Suffix "${suffix}" is not allowed.`,
-  wrongPrefix: (prop, expectedPrefix, theme) =>
-    `Unexpected token variable "${prop}" in theme "${theme}". Expected prefix "--${expectedPrefix}-".`,
-  wrongReferencePrefix: (ref, expectedPrefix, theme) =>
-    `Unexpected token reference "${ref}" in theme "${theme}". Expected prefix "--${expectedPrefix}-".`,
+  wrongPrefix: (prop, allowedPrefixes, theme) =>
+    `Unexpected token variable "${prop}" in theme "${theme}". Expected one of the theme prefixes: ${allowedPrefixes.join(
+      ', '
+    )}.`,
+  wrongReferencePrefix: (ref, allowedPrefixes, theme) =>
+    `Unexpected token reference "${ref}" in theme "${theme}". Expected one of the theme prefixes: ${allowedPrefixes.join(
+      ', '
+    )}.`,
   wrongTokenDeclarationPrefix: (prop, tokenPrefix) =>
     `Unexpected token variable "${prop}" in tokens file. Expected prefix "${tokenPrefix}".`,
   wrongTokenCategory: (prop, categories) =>
@@ -139,6 +147,11 @@ const getThemeFromPath = (filePath) => {
   const match = normalizedPath.match(THEME_FROM_PATH_REGEX)
 
   return match?.[1] || null
+}
+
+// Preview themes have independent token sets while the public brands share one.
+const participatesInTokenParity = (filePath) => {
+  return !['coconut', 'birdhouse'].includes(getThemeFromPath(filePath))
 }
 
 const isFoundationFile = (filePath) => {
@@ -310,17 +323,31 @@ const ruleFunction = (primary, secondaryOptions = {}) => {
       tokenFiles: secondaryOptions.tokenFiles,
       tokenPrefix,
     })
+    for (const tokenFile of tokenVariablesByFile.keys()) {
+      if (!participatesInTokenParity(tokenFile)) {
+        tokenVariablesByFile.delete(tokenFile)
+      }
+    }
+
+    const allowedVariablePrefixes = Array.from(
+      new Set(Object.values(themePrefixes))
+    ).map((prefix) => `--${prefix}-`)
+    const hasAllowedVariablePrefix = (variable) => {
+      return allowedVariablePrefixes.some((prefix) =>
+        variable.startsWith(prefix)
+      )
+    }
 
     const filePath = root.source?.input?.file || ''
     const theme = getThemeFromPath(filePath)
-    const expectedPrefix = theme ? themePrefixes[theme] : null
+    const isKnownTheme = Boolean(theme && themePrefixes[theme])
     const shouldValidateThemePrefix =
-      Boolean(expectedPrefix) && isFoundationFile(filePath)
+      isKnownTheme && isFoundationFile(filePath)
     const shouldValidateTokenReferences =
-      Boolean(expectedPrefix) && isTokensFile(filePath)
+      isKnownTheme && isTokensFile(filePath)
     const shouldValidateTokenDeclarationPrefix = isTokensFile(filePath)
     const shouldValidateHasAllTokensAsOtherBrands =
-      Boolean(expectedPrefix) && isTokensFile(filePath)
+      isKnownTheme && isTokensFile(filePath)
 
     if (shouldValidateHasAllTokensAsOtherBrands) {
       const normalizedFilePath = path.resolve(filePath)
@@ -482,26 +509,23 @@ const ruleFunction = (primary, secondaryOptions = {}) => {
         }
       }
 
-      const hasThemeReferenceValidation =
-        shouldValidateThemePrefix || shouldValidateTokenReferences
-      const expectedVariablePrefix = hasThemeReferenceValidation
-        ? `--${expectedPrefix}-`
-        : null
-
       if (
         shouldValidateThemePrefix &&
-        expectedVariablePrefix &&
-        !decl.prop.startsWith(expectedVariablePrefix)
+        !hasAllowedVariablePrefix(decl.prop)
       ) {
         stylelint.utils.report({
           result,
           ruleName: RULE_NAME,
           node: decl,
-          message: messages.wrongPrefix(decl.prop, expectedPrefix, theme),
+          message: messages.wrongPrefix(
+            decl.prop,
+            allowedVariablePrefixes,
+            theme
+          ),
         })
       }
 
-      if (shouldValidateTokenReferences && expectedVariablePrefix) {
+      if (shouldValidateTokenReferences) {
         const variableReferenceMatches =
           decl.value?.match(GENERIC_VAR_REFERENCE_REGEX) || []
 
@@ -511,7 +535,7 @@ const ruleFunction = (primary, secondaryOptions = {}) => {
 
           if (
             variableReference &&
-            !variableReference.startsWith(expectedVariablePrefix)
+            !hasAllowedVariablePrefix(variableReference)
           ) {
             stylelint.utils.report({
               result,
@@ -519,7 +543,7 @@ const ruleFunction = (primary, secondaryOptions = {}) => {
               node: decl,
               message: messages.wrongReferencePrefix(
                 variableReference,
-                expectedPrefix,
+                allowedVariablePrefixes,
                 theme
               ),
             })

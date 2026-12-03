@@ -11,7 +11,7 @@ test.afterEach(async ({ page }) => {
 
 test.describe('Settings', () => {
   async function gotoAndWait(page: Page) {
-    await page.goto('/web/components/button/demos/')
+    await page.goto('/web/components/button/')
     await waitForApp(page)
   }
 
@@ -67,9 +67,8 @@ test.describe('Settings', () => {
           .getByRole('radio', { name: 'Dark', exact: true })
           .click()
         await expect(toggle).toBeChecked()
-        await drawer.locator('#change-theme').click()
-        await page
-          .locator('#change-theme-portal ul li:nth-child(2)')
+        await drawer
+          .getByRole('radio', { name: 'Sbanken', exact: true })
           .click()
         await expect(toggle).toBeChecked()
         await expect(
@@ -82,11 +81,11 @@ test.describe('Settings', () => {
           .getByRole('button', { name: /Close|Lukk/ })
           .first()
           .click()
-        const infoTab = page
-          .getByRole('tab', { name: 'Info', exact: true })
+        const overviewTab = page
+          .getByRole('tab', { name: 'Overview', exact: true })
           .first()
-        await infoTab.focus()
-        await infoTab.press('Enter')
+        await overviewTab.focus()
+        await overviewTab.press('Enter')
         await expect(page).toHaveURL(/\/web\/components\/button\/?$/)
         await expect
           .poll(() =>

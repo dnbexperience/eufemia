@@ -190,10 +190,12 @@ resource "aws_glue_catalog_table" "portal_views" {
     has_encrypted_data = "true"
 
     # Partition projection avoids running MSCK / ADD PARTITION as new days
-    # arrive. Athena derives the partitions from the dt range at query time.
+    # arrive. Athena derives the partitions from the dt range at query time and
+    # lists every day a query's dt filter doesn't exclude, so start the range at
+    # the table's earliest dt= folder.
     "projection.enabled"          = "true"
     "projection.dt.type"          = "date"
-    "projection.dt.range"         = "2024-01-01,NOW"
+    "projection.dt.range"         = "2026-09-16,NOW"
     "projection.dt.format"        = "yyyy-MM-dd"
     "projection.dt.interval"      = "1"
     "projection.dt.interval.unit" = "DAYS"
@@ -288,7 +290,7 @@ resource "aws_glue_catalog_table" "portal_views_daily" {
 
     "projection.enabled"          = "true"
     "projection.dt.type"          = "date"
-    "projection.dt.range"         = "2024-01-01,NOW"
+    "projection.dt.range"         = "2026-09-16,NOW"
     "projection.dt.format"        = "yyyy-MM-dd"
     "projection.dt.interval"      = "1"
     "projection.dt.interval.unit" = "DAYS"
@@ -374,7 +376,7 @@ resource "aws_glue_catalog_table" "mcp_usage" {
 
     "projection.enabled"          = "true"
     "projection.dt.type"          = "date"
-    "projection.dt.range"         = "2024-01-01,NOW"
+    "projection.dt.range"         = "2026-09-16,NOW"
     "projection.dt.format"        = "yyyy-MM-dd"
     "projection.dt.interval"      = "1"
     "projection.dt.interval.unit" = "DAYS"
@@ -415,6 +417,11 @@ resource "aws_glue_catalog_table" "mcp_usage" {
     }
 
     columns {
+      name = "skill"
+      type = "string"
+    }
+
+    columns {
       name = "path"
       type = "string"
     }
@@ -450,6 +457,7 @@ resource "aws_glue_catalog_table" "mcp_usage" {
 # tail from mcp_usage each run and writes one object per day here. This prefix
 # has NO lifecycle expiry, so aggregates outlive the raw rows and keep long-range
 # (year-over-year) comparison available.
+# Range starts at the earliest dt= folder: the hourly query has no dt filter, so Athena lists every day in it.
 resource "aws_glue_catalog_table" "mcp_usage_daily" {
   name          = "mcp_usage_daily"
   database_name = aws_glue_catalog_database.analytics.name
@@ -461,7 +469,7 @@ resource "aws_glue_catalog_table" "mcp_usage_daily" {
 
     "projection.enabled"          = "true"
     "projection.dt.type"          = "date"
-    "projection.dt.range"         = "2024-01-01,NOW"
+    "projection.dt.range"         = "2026-09-16,NOW"
     "projection.dt.format"        = "yyyy-MM-dd"
     "projection.dt.interval"      = "1"
     "projection.dt.interval.unit" = "DAYS"
@@ -509,6 +517,11 @@ resource "aws_glue_catalog_table" "mcp_usage_daily" {
     columns {
       name = "component_missed"
       type = "boolean"
+    }
+
+    columns {
+      name = "skill"
+      type = "string"
     }
 
     columns {
@@ -651,6 +664,76 @@ resource "aws_glue_catalog_table" "component_usage_daily" {
   }
 }
 
+# Anonymous CLI skill installs. No expiry and no rollup: a few rows a day, each as coarse as a rollup row.
+# Range starts just before the first row: the hourly query has no dt filter, so Athena lists every day in it.
+resource "aws_glue_catalog_table" "skill_installs" {
+  name          = "skill_installs"
+  database_name = aws_glue_catalog_database.analytics.name
+  table_type    = "EXTERNAL_TABLE"
+
+  parameters = {
+    classification     = "json"
+    has_encrypted_data = "true"
+
+    "projection.enabled"          = "true"
+    "projection.dt.type"          = "date"
+    "projection.dt.range"         = "2026-11-01,NOW"
+    "projection.dt.format"        = "yyyy-MM-dd"
+    "projection.dt.interval"      = "1"
+    "projection.dt.interval.unit" = "DAYS"
+    "storage.location.template"   = "s3://${aws_s3_bucket.data.id}/skill-installs/dt=$${dt}/"
+  }
+
+  partition_keys {
+    name = "dt"
+    type = "string"
+  }
+
+  storage_descriptor {
+    location      = "s3://${aws_s3_bucket.data.id}/skill-installs/"
+    input_format  = "org.apache.hadoop.mapred.TextInputFormat"
+    output_format = "org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat"
+
+    ser_de_info {
+      serialization_library = "org.openx.data.jsonserde.JsonSerDe"
+
+      parameters = {
+        "case.insensitive" = "true"
+      }
+    }
+
+    columns {
+      name = "action"
+      type = "string"
+    }
+
+    columns {
+      name = "target"
+      type = "string"
+    }
+
+    columns {
+      name = "env"
+      type = "string"
+    }
+
+    columns {
+      name = "eufemia_version"
+      type = "string"
+    }
+
+    columns {
+      name = "timestamp"
+      type = "string"
+    }
+
+    columns {
+      name = "created_at"
+      type = "string"
+    }
+  }
+}
+
 # ---------------------------------------------------------------------------
 # Athena
 # ---------------------------------------------------------------------------
@@ -661,6 +744,8 @@ resource "aws_athena_workgroup" "analytics" {
   configuration {
     enforce_workgroup_configuration    = true
     publish_cloudwatch_metrics_enabled = true
+    # Stops a runaway query. Raise it before a scheduled query or a backfill gets close.
+    bytes_scanned_cutoff_per_query = 1024 * 1024 * 1024
 
     result_configuration {
       output_location = "s3://${aws_s3_bucket.data.id}/athena-results/"
@@ -677,8 +762,8 @@ resource "aws_athena_workgroup" "analytics" {
 # ---------------------------------------------------------------------------
 
 # The OIDC deploy role may create these roles only under these names and with
-# this boundary, and attach only AWSLambdaBasicExecutionRole plus each role's
-# own policy, which lives in the OIDC federation repo.
+# this boundary, and attach only each role's own policy from the OIDC federation
+# repo. That policy also grants writes to the role's own log group.
 locals {
   lambda_permissions_boundary = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/tlz/oidc-tooling-github-permissionboundarypolicy"
 }
@@ -711,11 +796,6 @@ resource "aws_iam_role_policy_attachment" "analytics_collect" {
   policy_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/tooling/${local.function_name}-collect"
 }
 
-resource "aws_iam_role_policy_attachment" "analytics_logs" {
-  role       = aws_iam_role.analytics.name
-  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
-}
-
 resource "aws_iam_role" "snapshot" {
   name                 = "${local.function_name}-snapshot-lambda"
   assume_role_policy   = data.aws_iam_policy_document.lambda_assume.json
@@ -733,11 +813,6 @@ resource "aws_iam_role_policy_attachment" "snapshot_build" {
   policy_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/tooling/${local.function_name}-snapshot-build"
 }
 
-resource "aws_iam_role_policy_attachment" "snapshot_logs" {
-  role       = aws_iam_role.snapshot.name
-  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
-}
-
 resource "aws_iam_role" "dashboard" {
   name                 = "eufemia-${var.environment}-dashboard-lambda"
   assume_role_policy   = data.aws_iam_policy_document.lambda_assume.json
@@ -753,11 +828,6 @@ resource "aws_iam_role" "dashboard" {
 resource "aws_iam_role_policy_attachment" "dashboard_snapshot_read" {
   role       = aws_iam_role.dashboard.name
   policy_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/tooling/eufemia-${var.environment}-dashboard-snapshot-read"
-}
-
-resource "aws_iam_role_policy_attachment" "dashboard_logs" {
-  role       = aws_iam_role.dashboard.name
-  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
 
 resource "aws_cloudwatch_log_group" "lambda" {
@@ -790,7 +860,6 @@ resource "aws_lambda_function" "analytics" {
   depends_on = [
     aws_cloudwatch_log_group.lambda,
     aws_iam_role_policy_attachment.analytics_collect,
-    aws_iam_role_policy_attachment.analytics_logs,
   ]
   tags = local.tags
 }
@@ -802,7 +871,9 @@ resource "aws_lambda_function" "analytics" {
 resource "aws_apigatewayv2_api" "analytics" {
   name          = local.function_name
   protocol_type = "HTTP"
-  tags          = local.tags
+  # Reached only through the custom domain that Akamai uses as its origin.
+  disable_execute_api_endpoint = true
+  tags                         = local.tags
 }
 
 resource "aws_apigatewayv2_stage" "analytics" {
@@ -842,6 +913,12 @@ resource "aws_apigatewayv2_route" "collect_local_mcp_usage" {
   target    = "integrations/${aws_apigatewayv2_integration.analytics.id}"
 }
 
+resource "aws_apigatewayv2_route" "collect_skill_installs" {
+  api_id    = aws_apigatewayv2_api.analytics.id
+  route_key = "POST /collect-skill-installs"
+  target    = "integrations/${aws_apigatewayv2_integration.analytics.id}"
+}
+
 resource "aws_lambda_permission" "apigw" {
   statement_id  = "AllowAPIGateway"
   action        = "lambda:InvokeFunction"
@@ -855,8 +932,8 @@ resource "aws_lambda_permission" "apigw" {
 # ---------------------------------------------------------------------------
 
 # A separate HTTP API for the dashboard so its browser/JWT trust model stays
-# isolated from the edge-locked ingest API. It targets the same Lambda; the
-# GET /data route is handled ahead of the edge check.
+# isolated from the origin-gated ingest API. It targets its own read-only
+# dashboard_read Lambda.
 resource "aws_apigatewayv2_api" "dashboard" {
   name          = "${local.function_name}-dashboard"
   protocol_type = "HTTP"
@@ -896,8 +973,8 @@ resource "aws_apigatewayv2_integration" "dashboard" {
   payload_format_version = "2.0"
 }
 
-# Validates Entra (Azure AD) tokens: only users assigned to the app registration
-# receive one, so this is the access gate for the data.
+# Validates Entra (Azure AD) tokens from the DNB tenant; this is the access gate
+# for the data. Any account in the tenant can get one (no user assignment).
 resource "aws_apigatewayv2_authorizer" "entra" {
   api_id           = aws_apigatewayv2_api.dashboard.id
   authorizer_type  = "JWT"
@@ -961,7 +1038,6 @@ resource "aws_lambda_function" "dashboard_read" {
   depends_on = [
     aws_cloudwatch_log_group.dashboard_read,
     aws_iam_role_policy_attachment.dashboard_snapshot_read,
-    aws_iam_role_policy_attachment.dashboard_logs,
   ]
   tags = local.tags
 }
@@ -1001,8 +1077,10 @@ resource "aws_lambda_function" "snapshot" {
       GLUE_TABLE_MCP_USAGE_DAILY       = aws_glue_catalog_table.mcp_usage_daily.name
       GLUE_TABLE_COMPONENT_USAGE       = aws_glue_catalog_table.component_usage.name
       GLUE_TABLE_COMPONENT_USAGE_DAILY = aws_glue_catalog_table.component_usage_daily.name
+      GLUE_TABLE_SKILL_INSTALLS        = aws_glue_catalog_table.skill_installs.name
       ATHENA_WORKGROUP                 = aws_athena_workgroup.analytics.name
-      # Set to "true" once a producer writes to component-usage/.
+      # Set to "true" once a producer writes to component-usage/. Then start
+      # component_usage_daily's dt range at its earliest dt= folder (its query has no dt filter).
       COMPONENT_USAGE_ENABLED = "false"
     }
   }
@@ -1010,7 +1088,6 @@ resource "aws_lambda_function" "snapshot" {
   depends_on = [
     aws_cloudwatch_log_group.snapshot,
     aws_iam_role_policy_attachment.snapshot_build,
-    aws_iam_role_policy_attachment.snapshot_logs,
   ]
   tags = local.tags
 }
@@ -1038,22 +1115,32 @@ resource "aws_lambda_permission" "snapshot_events" {
 
 # Notification target for the alarms below. Same-account CloudWatch alarms can
 # publish to a topic under its default access policy, so no extra topic policy
-# is needed. The email subscription is optional (snapshot_alert_email empty
-# skips it) so the topic can ship before an owner is chosen; a different target
-# (e.g. Slack via AWS Chatbot or a formatting Lambda — a raw incoming webhook
-# can't complete the SNS subscription handshake) just needs its own
-# aws_sns_topic_subscription pointed at this topic — alarm_actions never change.
+# is needed. Each comma-separated address in snapshot_alert_emails gets its own
+# email subscription, so people confirm and unsubscribe independently. Empty
+# skips them in local runs; the deploy workflow refuses a list with no address.
+# A different target (e.g. Slack via AWS Chatbot or a formatting Lambda — a raw
+# incoming webhook can't complete the SNS subscription handshake) just needs its
+# own aws_sns_topic_subscription pointed at this topic — alarm_actions never
+# change.
 # The MCP usage alarms in tools/mcp-lambda/infra publish here by name.
 resource "aws_sns_topic" "snapshot_alerts" {
   name = "eufemia-${var.environment}-analytics-snapshot-alerts"
   tags = local.tags
 }
 
+# Keyed by hash because Terraform prints for_each keys in the plan.
+locals {
+  snapshot_alert_emails_by_hash = {
+    for address in distinct(compact([for entry in split(",", var.snapshot_alert_emails) : trimspace(entry)])) :
+    sha256(address) => address
+  }
+}
+
 resource "aws_sns_topic_subscription" "snapshot_alerts_email" {
-  count     = var.snapshot_alert_email != "" ? 1 : 0
+  for_each  = nonsensitive(toset(keys(local.snapshot_alert_emails_by_hash)))
   topic_arn = aws_sns_topic.snapshot_alerts.arn
   protocol  = "email"
-  endpoint  = var.snapshot_alert_email
+  endpoint  = local.snapshot_alert_emails_by_hash[each.key]
 }
 
 # Failure signals for the scheduled generator. Without them a failed run, or a
@@ -1149,6 +1236,23 @@ resource "aws_cloudwatch_metric_alarm" "snapshot_component_usage_build_failed" {
   alarm_description   = "Dashboard snapshot generator failed to refresh or build the component usage section"
   namespace           = "Eufemia/Analytics"
   metric_name         = "ComponentUsageBuildFailure"
+  dimensions          = { FunctionName = aws_lambda_function.snapshot.function_name }
+  statistic           = "Sum"
+  period              = 3600
+  evaluation_periods  = 1
+  threshold           = 1
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.snapshot_alerts.arn]
+}
+
+# A failed skill installs query falls back to an empty section and the run still
+# publishes, so only this EMF metric surfaces it (e.g. a missing S3 read grant).
+resource "aws_cloudwatch_metric_alarm" "snapshot_skill_installs_build_failed" {
+  alarm_name          = "eufemia-${var.environment}-analytics-snapshot-skill-installs-build-failed"
+  alarm_description   = "Dashboard snapshot generator failed to build the skill installs section"
+  namespace           = "Eufemia/Analytics"
+  metric_name         = "SkillInstallsBuildFailure"
   dimensions          = { FunctionName = aws_lambda_function.snapshot.function_name }
   statistic           = "Sum"
   period              = 3600
@@ -1255,12 +1359,11 @@ resource "aws_route53_record" "analytics" {
 # ---------------------------------------------------------------------------
 #
 # The dashboard shell holds no data and no secrets: all data lives behind the
-# Entra-authenticated /data API, so data access is gated entirely by the Entra
-# sign-in plus the /data API's JWT authorizer. As defense-in-depth for the shell
-# itself, a viewer-request CloudFront function (below) rejects requests that do
-# not carry the shared X-Origin-Verify header Akamai injects, so the origin is
-# reachable only through the edge. There is no Lambda@Edge. The bucket stays
-# private; CloudFront reads it through an Origin Access Control.
+# /data API's Entra JWT authorizer. As defense-in-depth for the shell itself, a
+# viewer-request CloudFront function (below) rejects requests that do not carry
+# the X-Origin-Verify header Akamai injects with the dashboard-only secret, so
+# the origin is reachable only through the edge. There is no Lambda@Edge. The
+# bucket stays private; CloudFront reads it through an Origin Access Control.
 
 resource "aws_s3_bucket" "dashboard" {
   bucket = "${local.function_name}-dashboard-${data.aws_caller_identity.current.account_id}"
@@ -1277,12 +1380,33 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "dashboard" {
   }
 }
 
-# Versioning + the --delete sync gives a free rollback for a bad publish.
+# Versioning + the --delete sync gives a 7-day rollback for a bad publish.
 resource "aws_s3_bucket_versioning" "dashboard" {
   bucket = aws_s3_bucket.dashboard.id
 
   versioning_configuration {
     status = "Enabled"
+  }
+}
+
+# Every deploy re-uploads the whole shell, so old versions pile up without this.
+# A delete marker is removed only once no old versions remain behind it.
+resource "aws_s3_bucket_lifecycle_configuration" "dashboard" {
+  bucket = aws_s3_bucket.dashboard.id
+
+  rule {
+    id     = "expire-noncurrent-versions-and-markers"
+    status = "Enabled"
+
+    filter {}
+
+    noncurrent_version_expiration {
+      noncurrent_days = 7
+    }
+
+    expiration {
+      expired_object_delete_marker = true
+    }
   }
 }
 
@@ -1350,20 +1474,36 @@ resource "aws_cloudfront_response_headers_policy" "dashboard" {
       ])
     }
   }
+
+  # security_headers_config has no fields for these two headers.
+  custom_headers_config {
+    items {
+      header   = "Permissions-Policy"
+      value    = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+      override = true
+    }
+
+    items {
+      header   = "Cross-Origin-Opener-Policy"
+      value    = "same-origin"
+      override = true
+    }
+  }
 }
 
-# Locks the CloudFront origin to the Akamai edge: Akamai injects the shared
-# X-Origin-Verify header, and this viewer-request function rejects any request that
-# reaches CloudFront without the matching secret (i.e. direct *.cloudfront.net
-# access) with a 403. The Entra JWT authorizer on /data remains the real data
-# control; this hardens the static-shell delivery path.
+# Locks the CloudFront origin to the Akamai edge: Akamai injects the
+# X-Origin-Verify header with the dashboard-only secret, and this viewer-request
+# function rejects any request that reaches CloudFront without the matching
+# secret (i.e. direct *.cloudfront.net access) with a 403. The Entra JWT
+# authorizer on /data remains the real data control; this hardens the
+# static-shell delivery path.
 resource "aws_cloudfront_function" "dashboard_edge_auth" {
   name    = "${local.function_name}-dashboard-edge-auth"
   runtime = "cloudfront-js-2.0"
   comment = "Reject dashboard requests that do not carry the Akamai X-Origin-Verify secret"
   publish = true
   code = templatefile("${path.module}/functions/dashboard-edge-auth.js.tftpl", {
-    edge_auth_secret = jsonencode(var.edge_auth_secret)
+    dashboard_edge_auth_secret = jsonencode(var.dashboard_edge_auth_secret)
   })
 }
 

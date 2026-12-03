@@ -1,16 +1,52 @@
 import path from 'node:path'
 import * as sass from 'sass'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 const sourceRoot = path.resolve(__dirname, '../../..')
 const compile = (file: string) =>
   sass.compile(path.join(sourceRoot, file)).css
 
+test('wraps labels at spaces and explicit hyphens without automatic hyphenation', async ({
+  page,
+}) => {
+  const css = compile(
+    'extensions/sidebar-menu/style/dnb-sidebar-menu.scss'
+  )
+
+  await page.setContent(`<style>${css}</style>
+    <div lang="en" style="width: 7rem; font: 16px serif">
+      <div class="dnb-sidebar-menu__item__text" id="word">internationalization</div>
+      <div class="dnb-sidebar-menu__item__text" id="spaces">Incoming payments</div>
+      <div class="dnb-sidebar-menu__item__text" id="explicit">inter&shy;national&shy;ization</div>
+    </div>`)
+
+  const lineCount = (selector: string) =>
+    page.locator(selector).evaluate((element) => {
+      const range = document.createRange()
+      range.selectNodeContents(element)
+      return new Set(
+        Array.from(range.getClientRects(), ({ top }) => Math.round(top))
+      ).size
+    })
+
+  await test.step('keeps an unbroken word together', async () => {
+    expect(await lineCount('#word')).toBe(1)
+  })
+
+  await test.step('wraps between words', async () => {
+    expect(await lineCount('#spaces')).toBeGreaterThan(1)
+  })
+
+  await test.step('respects explicit soft hyphens', async () => {
+    expect(await lineCount('#explicit')).toBeGreaterThan(1)
+  })
+})
+
 test('navigates visible items with arrow keys while preserving Tab and section selection', async ({
   page,
 }) => {
   await page.goto(
-    '/uilib/extensions/sidebar-menu/demos/#declarative-composition'
+    '/uilib/extensions/sidebar-menu/#declarative-composition'
   )
   const menu = page.getByRole('navigation', {
     name: 'Personal and business navigation',
@@ -72,10 +108,17 @@ test('navigates visible items with arrow keys while preserving Tab and section s
     'data-dnb-drawer-list-active',
     await sections.getAttribute('id')
   )
+  const business = page.getByRole('option', { name: /Business/ })
+  await business.hover()
   await page.keyboard.press('ArrowDown')
+  await expect(business).toBeFocused()
+  expect(
+    await business.evaluate((option) => option.matches(':hover'))
+  ).toBe(true)
+  await expect(business).toHaveCSS('outline-style', 'none')
   await expect(
-    page.getByRole('option', { name: /Business/ })
-  ).toBeFocused()
+    business.locator('.dnb-drawer-list__option__inner')
+  ).toHaveCSS('outline-style', 'solid')
   await page.keyboard.press('Enter')
   await expect(sections).toContainText('Business')
   await expect(page.locator('html')).not.toHaveAttribute(
@@ -158,5 +201,177 @@ for (const [brand, colorScheme] of [
 
     expect(border).not.toBe('')
     expect(border).not.toBe(background)
+  })
+}
+
+const setIntent = (page: Page, whatinput: string, whatintent: string) =>
+  page.locator('html').evaluate(
+    (element, { whatinput, whatintent }) => {
+      element.dataset.whatinput = whatinput
+      element.dataset.whatintent = whatintent
+    },
+    { whatinput, whatintent }
+  )
+
+test.describe('hover and focus after switching input', () => {
+  const hoverBackground = 'rgb(248, 248, 248)'
+  const handleColor = 'rgb(235, 235, 235)'
+  const handleHoverColor = 'rgb(0, 114, 114)'
+
+  test.beforeEach(async ({ page }) => {
+    await page.setContent(`
+      <style>
+        :root {
+          --token-color-background-neutral-subtle: ${hoverBackground};
+          --token-color-stroke-neutral-subtle: ${handleColor};
+          --token-color-stroke-action: ${handleHoverColor};
+          --token-color-stroke-action-focus: rgb(39, 106, 206);
+          --focus-outline-width: 0.1875rem;
+        }
+        ${compile('extensions/sidebar-menu/style/dnb-sidebar-menu.scss')}
+        /* The handle color changes after a delay */
+        .dnb-sidebar-menu-resize-handle {
+          transition: none !important;
+        }
+      </style>
+      <nav class="dnb-sidebar-menu">
+        <ul>
+          <li class="dnb-sidebar-menu__item">
+            <button class="dnb-sidebar-menu__item__action">Overview</button>
+          </li>
+        </ul>
+      </nav>
+      <button class="dnb-sidebar-menu-resize-handle" style="position: relative; width: 1rem; height: 4rem">
+        Resize
+      </button>
+    `)
+  })
+
+  // A key press while the mouse rests on an item must not hide where focus is.
+  test('shows the focus outline on an item under the mouse', async ({
+    page,
+  }) => {
+    const action = page.locator('.dnb-sidebar-menu__item__action')
+    await action.hover()
+
+    await test.step('mouse intent shows the hover background', async () => {
+      await setIntent(page, 'mouse', 'mouse')
+      await expect(action).toHaveCSS('background-color', hoverBackground)
+    })
+
+    await test.step('keyboard focus shows the outline', async () => {
+      await action.focus()
+      await setIntent(page, 'keyboard', 'keyboard')
+      await expect(action).toHaveCSS('outline-style', 'solid')
+      await expect(action).toHaveCSS(
+        'background-color',
+        'rgba(0, 0, 0, 0)'
+      )
+    })
+
+    await test.step('touch intent shows no hover background', async () => {
+      await action.blur()
+      await setIntent(page, 'touch', 'touch')
+      await expect(action).toHaveCSS(
+        'background-color',
+        'rgba(0, 0, 0, 0)'
+      )
+    })
+  })
+
+  // Touch browsers keep :hover on the last touched element.
+  test('keeps the resize handle at rest after touch', async ({ page }) => {
+    const handle = page.locator('.dnb-sidebar-menu-resize-handle')
+    await handle.hover()
+
+    await test.step('touch intent shows the resting color', async () => {
+      await setIntent(page, 'touch', 'touch')
+      await expect(handle).toHaveCSS('color', handleColor)
+    })
+
+    await test.step('mouse intent shows the hover color', async () => {
+      await setIntent(page, 'mouse', 'mouse')
+      await expect(handle).toHaveCSS('color', handleHoverColor)
+    })
+  })
+})
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`shows the selected section with keyboard focus in forced colors ${colorScheme}`, async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(
+      browserName === 'webkit',
+      'WebKit does not support forced colors emulation.'
+    )
+    await page.emulateMedia({ forcedColors: 'active', colorScheme })
+    await page.setContent(`
+      <style>
+        :root {
+          --focus-outline-width: 0.1875rem;
+          --focus-outline-offset: 0.125rem;
+        }
+        ${compile('fragments/drawer-list/style/dnb-drawer-list.scss')}
+        ${compile('extensions/sidebar-menu/style/dnb-sidebar-menu.scss')}
+      </style>
+      <div class="dnb-sidebar-menu__sections-portal">
+        <ul class="dnb-drawer-list__options">
+          <li class="dnb-drawer-list__option dnb-drawer-list__option--selected dnb-drawer-list__option--focus" id="selected">
+            <span class="dnb-drawer-list__option__inner">
+              <span class="dnb-drawer-list__option__item">Personal</span>
+            </span>
+          </li>
+          <li class="dnb-drawer-list__option" id="other">
+            <span class="dnb-drawer-list__option__inner">
+              <span class="dnb-drawer-list__option__item">Business</span>
+            </span>
+          </li>
+        </ul>
+      </div>
+    `)
+    await setIntent(page, 'keyboard', 'keyboard')
+
+    const inner = page.locator('#selected .dnb-drawer-list__option__inner')
+    const systemColor = (name: string) =>
+      page.evaluate((name) => {
+        const probe = document.createElement('span')
+        probe.style.forcedColorAdjust = 'none'
+        probe.style.backgroundColor = name
+        document.body.appendChild(probe)
+        const color = getComputedStyle(probe).backgroundColor
+        probe.remove()
+        return color
+      }, name)
+
+    await test.step('the focus outline differs from the canvas', async () => {
+      await expect(inner).toHaveCSS('outline-style', 'solid')
+      await expect(inner).not.toHaveCSS(
+        'outline-color',
+        await systemColor('Canvas')
+      )
+    })
+
+    // The content keeps the forced text color, which is not readable on
+    // the selection color
+    await test.step('the option has no selection fill', async () => {
+      await expect(inner).not.toHaveCSS(
+        'background-color',
+        await systemColor('Highlight')
+      )
+    })
+
+    await test.step('the selection bar does not move the text', async () => {
+      const textStart = (selector: string) =>
+        page.locator(selector).evaluate((element) => {
+          const range = document.createRange()
+          range.selectNodeContents(element)
+          return range.getBoundingClientRect().left
+        })
+
+      expect(
+        await textStart('#selected .dnb-drawer-list__option__item')
+      ).toBe(await textStart('#other .dnb-drawer-list__option__item'))
+    })
   })
 }

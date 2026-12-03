@@ -4,10 +4,10 @@ import {
   setupPageScreenshot,
 } from '../../../core/vitest-screenshots/setupVitestScreenshots'
 
-describe.each(['ui', 'sbanken'])(`Menu for %s`, (themeName) => {
+describe.each(['ui', 'sbanken', 'coconut'])(`Menu for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/menu/demos/',
+    url: '/web/components/menu/',
   })
 
   it('have to match menu with accordion item', async () => {
@@ -16,6 +16,12 @@ describe.each(['ui', 'sbanken'])(`Menu for %s`, (themeName) => {
       style: {
         'padding-bottom': '16.5rem',
         width: '12rem',
+      },
+      // Leave room below the trigger, so the menu opens below it
+      executeBeforeSimulate: () => {
+        document
+          .querySelector('[data-visual-test="menu-accordion"]')
+          .scrollIntoView({ block: 'start', behavior: 'instant' })
       },
       simulate: 'click',
       simulateSelector: '[data-visual-test="menu-accordion"] .dnb-button',

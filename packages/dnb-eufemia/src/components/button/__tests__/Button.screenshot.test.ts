@@ -4,12 +4,50 @@ import {
   setupPageScreenshot,
 } from '../../../core/vitest-screenshots/setupVitestScreenshots'
 
-describe.each(['ui', 'sbanken', 'eiendom', 'carnegie'])(
+describe.each(['light', 'dark'] as const)(
+  'Button for birdhouse %s',
+  (colorScheme) => {
+    const wrapperStyle = {
+      background: 'var(--token-color-background-neutral)',
+    }
+
+    setupPageScreenshot({
+      themeName: 'birdhouse',
+      colorScheme,
+      url: '/web/components/button/',
+    })
+
+    describe.each(['primary', 'secondary', 'tertiary'])(
+      '%s',
+      (variant) => {
+        it('matches the default state', async () => {
+          await makeScreenshot({
+            selector: `[data-visual-test="button-${variant}"]`,
+            wrapperStyle,
+          })
+        })
+
+        it.each(['hover', 'active', 'focus'] as const)(
+          'matches the %s state',
+          async (simulate) => {
+            await makeScreenshot({
+              selector: `[data-visual-test="button-${variant}"]`,
+              wrapperStyle,
+              simulate,
+            })
+          }
+        )
+      }
+    )
+  }
+)
+
+describe.each(['ui', 'sbanken', 'coconut', 'eiendom', 'carnegie'])(
   `Button for %s`,
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/button/demos/',
+      url: '/web/components/button/',
     })
 
     describe('primary', () => {
@@ -290,44 +328,47 @@ describe.each(['ui', 'sbanken', 'eiendom', 'carnegie'])(
   }
 )
 
-describe.each(['dnb', 'sbanken'])(`Button for %s`, (themeName) => {
-  setupPageScreenshot({
-    themeName,
-    url: '/web/components/button/demos/',
-  })
+describe.each(['dnb', 'sbanken', 'coconut'])(
+  `Button for %s`,
+  (themeName) => {
+    setupPageScreenshot({
+      themeName,
+      url: '/web/components/button/',
+    })
 
-  describe.each(['primary', 'secondary', 'tertiary', 'tertiary-icon'])(
-    `on dark background %s`,
-    (variant) => {
-      it('default', async () => {
-        await makeScreenshot({
-          selector: `[data-visual-test="button-${variant}-on-dark"]`,
+    describe.each(['primary', 'secondary', 'tertiary', 'tertiary-icon'])(
+      `on dark background %s`,
+      (variant) => {
+        it('default', async () => {
+          await makeScreenshot({
+            selector: `[data-visual-test="button-${variant}-on-dark"]`,
+          })
         })
-      })
 
-      it('hover', async () => {
-        await makeScreenshot({
-          selector: `[data-visual-test="button-${variant}-on-dark"]`,
-          simulate: 'hover',
+        it('hover', async () => {
+          await makeScreenshot({
+            selector: `[data-visual-test="button-${variant}-on-dark"]`,
+            simulate: 'hover',
+          })
         })
-      })
 
-      it('active', async () => {
-        await makeScreenshot({
-          selector: `[data-visual-test="button-${variant}-on-dark"]`,
-          simulate: 'active',
+        it('active', async () => {
+          await makeScreenshot({
+            selector: `[data-visual-test="button-${variant}-on-dark"]`,
+            simulate: 'active',
+          })
         })
-      })
 
-      it('focus', async () => {
-        await makeScreenshot({
-          selector: `[data-visual-test="button-${variant}-on-dark"]`,
-          simulate: 'focus',
+        it('focus', async () => {
+          await makeScreenshot({
+            selector: `[data-visual-test="button-${variant}-on-dark"]`,
+            simulate: 'focus',
+          })
         })
-      })
-    }
-  )
-})
+      }
+    )
+  }
+)
 
 describe.each(['ui'])(`Button for %s`, (themeName) => {
   setupPageScreenshot({
@@ -378,7 +419,7 @@ describe.each(['ui', 'eiendom'])(
     setupPageScreenshot({
       themeName,
       colorScheme: 'dark',
-      url: '/uilib/components/button/demos/',
+      url: '/uilib/components/button/',
     })
 
     it('matches the pressed destructive primary button', async () => {

@@ -77,7 +77,7 @@ export type AnchorProps = {
    */
   noLaunchIcon?: boolean
   /**
-   * Disables the Anchor (no navigation, no hover). Keep a short reason nearby (e.g. using the `tooltip` property).
+   * Disables the Anchor (no navigation, no hover). A custom `element`, such as a router `Link`, keeps its `href` or `to`, so the browser menu can still open it in a new tab. Keep a short reason nearby (e.g. using the `tooltip` property).
    */
   disabled?: boolean
 }
@@ -93,7 +93,6 @@ const anchorDefaultProps: AnchorProps = {
   noUnderline: false,
   noIcon: false,
   noLaunchIcon: false,
-  disabled: false,
 }
 
 export function AnchorComponent(localProps: AnchorAllProps) {
@@ -195,10 +194,24 @@ export function AnchorComponent(localProps: AnchorAllProps) {
 
   if (isDisabled) {
     attributes.disabled = true
+  }
 
+  // A custom element, such as a router Link, renders a link too
+  const isCustomElement = typeof as !== 'string'
+
+  if (
+    (isDisabled || attributes.skeleton) &&
+    (as === 'a' || isCustomElement)
+  ) {
+    attributes.tabIndex = -1
+    attributes['aria-disabled'] = true
+
+    // A custom element may need href or to to render, so it keeps them
     if (as === 'a') {
-      attributes.tabIndex = -1
-      attributes['aria-disabled'] = true
+      // Without href, an "a" has no role, which does not allow aria-disabled or a name
+      if (!attributes.role) {
+        attributes.role = 'link'
+      }
 
       if (attributes.href) {
         delete attributes.href
@@ -206,11 +219,16 @@ export function AnchorComponent(localProps: AnchorAllProps) {
       if (attributes.to) {
         delete attributes.to
       }
+    }
 
-      attributes.onClick = (event) => {
-        event.preventDefault()
-        event.stopPropagation()
-      }
+    attributes.onClick = (event) => {
+      event.preventDefault()
+      event.stopPropagation()
+    }
+
+    // A custom element keeps its href, so a middle-click would open it in a new tab
+    attributes.onAuxClick = (event) => {
+      event.preventDefault()
     }
   }
 

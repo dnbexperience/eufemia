@@ -8,8 +8,8 @@ export function getSocialImage(
       .split(/[?#]/)[0]
       .replace(/\/+$/, '') + '/'
   let entry = manifest[route]
-  if (!entry && /\/(info|demos|properties|events)\/$/.test(route)) {
-    route = route.replace(/(info|demos|properties|events)\/$/, '')
+  if (!entry && /\/(demos|properties|accessibility)\/$/.test(route)) {
+    route = route.replace(/(demos|properties|accessibility)\/$/, '')
     entry = manifest[route]
   }
   if (

@@ -286,7 +286,7 @@ function Button({ ref, transitionState, ...restProps }: ButtonProps) {
     )
   }
 
-  skeletonDOMAttributes(params, skeleton, context)
+  skeletonDOMAttributes(params, skeleton, context, Element)
 
   // also used for code markup simulation
   validateDOMAttributes(restProps, params)
@@ -343,6 +343,7 @@ Button.getContent = getContent
 withComponentMarkers(Button, {
   _formElement: true,
   _supportsSpacingProps: true,
+  _isButton: true,
 })
 
 export default Button

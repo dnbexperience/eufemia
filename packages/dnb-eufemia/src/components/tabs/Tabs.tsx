@@ -51,6 +51,7 @@ import ContentWrapper from './TabsContentWrapper'
 import { supportsOpenOnFind } from '../height-animation/HeightAnimation'
 import {
   createSharedState,
+  useDefaultSharedStateStore,
   useSharedState,
   type SharedStateReturn,
 } from '../../shared/helpers/useSharedState'
@@ -278,8 +279,12 @@ function TabsComponent(ownProps: TabsProps) {
   // Reactively reflects whether an external <Tabs.Content> tabpanel is mounted.
   // ContentWrapper registers/unregisters its presence in this shared state, so
   // the selected tab links to it only while it actually exists.
+  const sharedStateStore = useDefaultSharedStateStore()
   const { data: tabPanelPresence } = useSharedState<{ count?: number }>(
-    `${_id}-tabpanel-presence`
+    `${_id}-tabpanel-presence`,
+    undefined,
+    null,
+    { store: sharedStateStore }
   )
   const hasTabPanel = Boolean(tabPanelPresence?.count)
 
@@ -367,7 +372,7 @@ function TabsComponent(ownProps: TabsProps) {
         warn('Tabs: Failed to read last used tab from localStorage:', e)
       }
     }
-    return -1
+    return null
   }
 
   const saveLastUsedTab = () => {
@@ -762,6 +767,20 @@ function TabsComponent(ownProps: TabsProps) {
     previousSelectionKeyRef.current = selectedKey
   }, [data, selectedKey, updateSelection])
 
+  useIsomorphicLayoutEffect(() => {
+    if (typeof ResizeObserver === 'undefined') {
+      return undefined
+    }
+
+    // Focus spacing changes the tab positions without resizing the tablist.
+    const observer = new ResizeObserver(() => updateSelection())
+    tablistRef.current
+      ?.querySelectorAll('.dnb-tabs__button__snap')
+      .forEach((tab) => observer.observe(tab))
+
+    return () => observer.disconnect()
+  }, [data, updateSelection])
+
   const onResizeHandler = useCallback(() => {
     const scrollbarVisible = checkHasScrollbar()
     setHasScrollbar(scrollbarVisible)
@@ -779,7 +798,11 @@ function TabsComponent(ownProps: TabsProps) {
   // Use silent: true to avoid triggering subscribers during render, which would cause
   // "Cannot update a component while rendering a different component" errors.
   if (ownProps.id && !sharedStateRef.current) {
-    sharedStateRef.current = createSharedState(ownProps.id)
+    sharedStateRef.current = createSharedState(
+      ownProps.id,
+      undefined,
+      sharedStateStore
+    )
     sharedStateRef.current.set(
       {
         key: selectedKey,
@@ -790,6 +813,28 @@ function TabsComponent(ownProps: TabsProps) {
       { silent: true }
     )
   }
+
+  // A Tabs.Content that rendered before these Tabs is told the selected tab
+  // after mount, and stops referencing it when these Tabs unmount.
+  useEffect(() => {
+    if (!ownProps.id) {
+      return undefined // stop here
+    }
+
+    const sharedState = createSharedState(
+      ownProps.id,
+      undefined,
+      sharedStateStore
+    )
+    sharedState.set(
+      { ...sharedState.get(), key: selectedKeyRef.current },
+      { forceSync: true }
+    )
+
+    return () => {
+      sharedState.set({ ...sharedState.get(), key: null })
+    }
+  }, [ownProps.id, sharedStateStore])
 
   // Init on mount / window load
   useIsomorphicLayoutEffect(() => {
@@ -875,14 +920,14 @@ function TabsComponent(ownProps: TabsProps) {
   // Navigation handlers
   const focusFirstTab = (e: KeyboardEvent) => {
     const key = dataRef.current[0].key
-    focusTab(key, e, 'step')
+    focusTab(key, e)
     scrollToTab({ type: 'focus' })
   }
 
   const focusLastTab = (e: KeyboardEvent) => {
     const d = dataRef.current
     const key = d[d.length - 1].key
-    focusTab(key, e, 'step')
+    focusTab(key, e)
     scrollToTab({ type: 'focus' })
   }
 
@@ -1106,6 +1151,7 @@ function TabsComponent(ownProps: TabsProps) {
       noBorder,
       navButtonEdge,
       breakout,
+      skeleton,
     } = propsRef.current
 
     return (
@@ -1134,7 +1180,8 @@ function TabsComponent(ownProps: TabsProps) {
         ref={tabsRef}
       >
         <ScrollNavButton
-          onMouseDown={openPrevTab}
+          onMouseDown={skeleton ? undefined : openPrevTab}
+          skeleton={skeleton}
           icon="chevron_left"
           title={prevButtonTitle}
           className={clsx(
@@ -1149,7 +1196,8 @@ function TabsComponent(ownProps: TabsProps) {
         {children}
 
         <ScrollNavButton
-          onMouseDown={openNextTab}
+          onMouseDown={skeleton ? undefined : openNextTab}
+          skeleton={skeleton}
           icon="chevron_right"
           title={nextButtonTitle}
           className={clsx(
@@ -1249,6 +1297,8 @@ Tip: Check out other solutions like <Tabs.Content id="unique">Your content, outs
     const currentFocusKey = focusKeyRef.current
     const currentSelectedKey = selectedKeyRef.current
     const currentContext = contextRef.current
+    const isSkeleton =
+      skeleton || (skeleton !== false && currentContext?.skeleton)
 
     const TabElement = tabElement || 'button'
 
@@ -1300,7 +1350,7 @@ Tip: Check out other solutions like <Tabs.Content id="unique">Your content, outs
                 isSelected && 'selected'
               )}
               onMouseEnter={onMouseEnterHandler}
-              onClick={onClickHandler}
+              onClick={isSkeleton ? preventDefault : onClickHandler}
               onKeyUp={onKeyUpHandler}
               data-tab-key={key}
               {...itemParams}
@@ -1348,9 +1398,12 @@ Tip: Check out other solutions like <Tabs.Content id="unique">Your content, outs
       <>
         <div
           role="tablist"
-          className="dnb-tabs__tabs__tablist"
-          tabIndex={0}
-          onKeyDown={onTablistKeyDownHandler}
+          className={clsx(
+            'dnb-tabs__tabs__tablist',
+            isSkeleton && 'dnb-tabs__tabs__tablist--skeleton'
+          )}
+          tabIndex={isSkeleton ? -1 : 0}
+          onKeyDown={isSkeleton ? undefined : onTablistKeyDownHandler}
           onWheelCapture={onTablistWheelHandler}
           onScroll={updateScrollNavigation}
           ref={tablistRef}
@@ -1503,6 +1556,8 @@ export const Dummy = ({ children }: { children: ReactNode }) => {
     </span>
   )
 }
+
+const preventDefault = (event: SyntheticEvent) => event.preventDefault()
 
 const ScrollNavButton = (
   props: Record<string, unknown> & { className?: string }

@@ -2,7 +2,7 @@
   "name": "@dnb/eufemia",
   "version": "0.0.0-development",
   "description": "DNB Eufemia Design System UI Library",
-  "license": "SEE LICENSE IN LICENSE FILE",
+  "license": "SEE LICENSE IN LICENSE",
   "author": "DNB Team & Tobias Høegh",
   "homepage": "https://eufemia.dnb.no/web/get-started/quick-start",
   "repository": {
@@ -18,6 +18,7 @@
   "bin": "./cli/eufemia.js",
   "scripts": {
     "audit:ci": "yarn npm audit --recursive --environment production --severity high",
+    "audit:repository-advisories": "babel-node --extensions .js,.ts,.tsx ./scripts/tools/checkRepositoryAdvisories",
     "build": "./scripts/prebuild/local-prebuild.sh",
     "prebuild:ci": "yarn build:prebuild && yarn verify:generated-entries:ci",
     "build:ci": "yarn prebuild:ci && yarn postbuild:ci && yarn publish:prepare",
@@ -29,7 +30,7 @@
     "build:esm": "./scripts/postbuild/babel-esm.sh",
     "build:lebab": "babel-node --extensions .ts ./src/plugins/postcss-isolated-style-scope/scripts/transformToESM",
     "build:mini": "BUILD_MINI=1 yarn build:ci && rm -rf ./build/assets/icons ./build/assets/flags && find ./build/assets/fonts/ -type f \\( -name \"*.otf\" -o -name \"*.ttf\" -o -name \"*.zip\" \\) -delete",
-    "build:pack": "yarn build && yarn publish:prepare && cd ./build && npm pack",
+    "build:pack": "yarn build && yarn publish:prepare && cd ./build && ../../../node_modules/.bin/npm pack",
     "build:packages": "./scripts/postbuild/build-packages.sh",
     "build:prebuild": "babel-node --extensions .js,.ts,.tsx ./scripts/prebuild/runPrepub && yarn build:style-manifest && yarn build:validate-css",
     "build:resources": "babel-node --extensions .js,.ts,.tsx ./scripts/prebuild/resources/makeResourcesPackage",
@@ -128,7 +129,6 @@
     "@maskito/react": "5.6.1",
     "@navikt/fnrvalidator": "2.2.1",
     "@types/json-schema": "7.0.15",
-    "@ungap/structured-clone": "1.4.0",
     "ajv": "8.20.0",
     "ajv-errors": "3.0.0",
     "clsx": "2.1.1",
@@ -136,7 +136,7 @@
     "csstype": "3.2.3",
     "date-fns": "4.4.0",
     "intl-messageformat": "11.2.3",
-    "postcss-selector-parser": "7.1.7",
+    "postcss-selector-parser": "7.1.8",
     "zod": "4.6.7"
   },
   "peerDependencies": {
@@ -265,7 +265,7 @@
     "stylelint-config-standard-scss": "15.0.1",
     "stylelint-scss": "6.14.0",
     "svgo": "3.3.5",
-    "tar": "7.5.22",
+    "tar": "8.0.2",
     "traverse": "0.6.6",
     "tsdown": "0.23.4",
     "typescript": "6.0.3",

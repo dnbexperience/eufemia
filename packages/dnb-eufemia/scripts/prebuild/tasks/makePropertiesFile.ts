@@ -11,7 +11,13 @@ import stylelint from 'stylelint'
 import { log } from '../../lib'
 import { transformSass } from './transformUtils'
 import { convertVariablesToTailwindFormat } from './tailwindTransform'
+import { foundationPrefixMap } from './foundationPrefixMap'
 import { formatNumberValue as transformNumberValue } from '../../../src/style/themes/figma/tokenValueUtils'
+import {
+  birdhouseDarkActionOverride,
+  birdhouseDarkErrorOverride,
+  birdhouseDarkFocusOverride,
+} from '../../../src/style/themes/figma/tokenOverrides'
 
 const prettierrc = JSON.parse(
   fs.readFileSync(path.resolve(__dirname, '../../../.prettierrc'), 'utf-8')
@@ -61,7 +67,7 @@ const TOKEN_SETS = {
   colors: {
     fileName: 'color.tokens.json',
     targetVariableSetId:
-      'VariableCollectionId:e5cc40ef8bbcdb0b7df7793463523846b0a81d09/5552:1080',
+      'VariableCollectionId:e5cc40ef8bbcdb0b7df7793463523846b0a81d09/6948:19',
   },
   sizes: {
     targetVariableSetId:
@@ -238,12 +244,6 @@ type TokenItem = {
   figmaSetId: FigmaSetId
 } & FigmaValue
 
-const foundationPrefixMap = {
-  ui: { css: 'dnb', figma: 'dnb' },
-  sbanken: { css: 'sbanken', figma: 'sbanken' },
-  carnegie: { css: 'carnegie', figma: 'dnb-carnegie' },
-}
-
 export const transformFigmaAlias = (alias: FigmaAlias) => {
   const figmaAliasName = alias.targetVariableName
   const figmaAliasSetId = alias.targetVariableSetId
@@ -273,7 +273,7 @@ export const transformFigmaAlias = (alias: FigmaAlias) => {
     })
 
     if (!knownCollection) {
-      const errorMessage = `Unsupported variable set: "${figmaAliasSetId}" for alias "${figmaAliasName}"`
+      const errorMessage = `Unsupported variable set id: "${figmaAliasSetId}" for alias "${figmaAliasName}"`
       log.fail(errorMessage)
       throw new Error(errorMessage)
     }
@@ -281,7 +281,7 @@ export const transformFigmaAlias = (alias: FigmaAlias) => {
     return `var(${transformNamespace()}${transformFigmaPath({ figmaPath: path, figmaSetId: figmaAliasSetId })})` // Including transform namespace as we might want to be able to apply that in the future
   }
 
-  const errorMessage = `Unsupported variable set: "${figmaAliasSetId}" for alias "${figmaAliasName}"`
+  const errorMessage = `Unsupported variable set id: "${figmaAliasSetId}" for alias "${figmaAliasName}"`
   log.fail(errorMessage)
   throw new Error(errorMessage)
 }
@@ -335,7 +335,7 @@ const shouldTransformFigmaAlias = (value: FigmaValue) => {
       case TOKEN_SETS.typography.targetVariableSetId: {
         // Numeric foundation aliases use the exported value directly.
         if (value.$type !== 'number') {
-          const errorMessage = `Unexpected type : ${value.$type} for in variable set ${alias.targetVariableSetName}`
+          const errorMessage = `Unexpected type: ${value.$type} in variable set id "${alias.targetVariableSetId}" (name: "${alias.targetVariableSetName}")`
           log.fail(errorMessage)
           throw new Error(errorMessage)
         }
@@ -343,9 +343,10 @@ const shouldTransformFigmaAlias = (value: FigmaValue) => {
       }
     }
 
-    // Any unknown aliases should throw error
+    // Any unknown aliases should throw error. The set is matched by id, so
+    // a known name can still fail when the collection is recreated in Figma.
     throw new Error(
-      `Unsupported variable set: ${alias.targetVariableSetName}`
+      `Unsupported variable set id: "${alias.targetVariableSetId}" (name: "${alias.targetVariableSetName}") for alias "${alias.targetVariableName}"`
     )
   }
 
@@ -717,7 +718,6 @@ const makeDesignTokenSCSS = async ({
   namespace,
   scopeSelector = ':root',
   appendToFile = false,
-  referencePrefixOverride,
   filter = (json) => json,
   referencedVariables,
   colorScheme,
@@ -734,8 +734,6 @@ const makeDesignTokenSCSS = async ({
   scopeSelector?: string
   /** append generated content to existing file */
   appendToFile?: boolean
-  /** force all foundation references to this prefix */
-  referencePrefixOverride?: string
   /** Optional filter function that transforms the source before generating */
   filter?: (json: FigmaExport) => FigmaNode
   referencedVariables?: Set<string>
@@ -777,13 +775,6 @@ const makeDesignTokenSCSS = async ({
       )
     }
 
-    if (referencePrefixOverride) {
-      scssContent = overrideFoundationReferencePrefix(
-        scssContent,
-        referencePrefixOverride
-      )
-    }
-
     const formattedScssContent = String(
       await prettier.format(scssContent, {
         filepath: '*.scss',
@@ -816,33 +807,6 @@ const makeDesignTokenSCSS = async ({
     log.fail(`Failed to generate SCSS file: ${outputPath}`)
     throw e
   }
-}
-
-export const overrideFoundationReferencePrefix = (
-  scssContent: string,
-  referencePrefixOverride: string
-) => {
-  const prefixPattern = [
-    foundationPrefixMap.ui.css,
-    foundationPrefixMap.sbanken.css,
-    foundationPrefixMap.carnegie.css,
-  ].join('|')
-
-  return scssContent.replace(
-    new RegExp(
-      `(var\\(\\s*--)(${prefixPattern})(-[a-z0-9-]+\\s*\\))`,
-      'gi'
-    ),
-    (match, $1, $2, $3) => {
-      if ($2 !== referencePrefixOverride) {
-        log.warn(
-          `Overriding reference "${$2}" to "${referencePrefixOverride}" in variable "${match}"`
-        )
-        return `${$1}${referencePrefixOverride}${$3}`
-      }
-      return match
-    }
-  )
 }
 
 export const convertToTokenList = (
@@ -907,6 +871,97 @@ const typographyProperties = {
   '--line-height-xx-large': ['font', 'height', 'heading-2xl'],
 } as const
 
+const webFontFamilies: Record<string, string> = {
+  DNB: "'DNB', 'Arial', sans-serif",
+  Roboto: "'Roboto', 'Helvetica', 'Arial', sans-serif",
+  'Maison Neue':
+    "'MaisonNeueHeadings', 'Roboto', 'Helvetica', 'Arial', sans-serif",
+  'ABC Arizona Flare': "'ArizonaFlare', var(--font-family-default)",
+  'Sbanken Display': "'Sbanken Display', var(--font-family-default)",
+}
+
+const webFontFamiliesByBrand: Record<string, string[]> = {
+  ui: ['DNB'],
+  sbanken: ['Roboto', 'Maison Neue'],
+  coconut: ['DNB', 'Sbanken Display', 'Roboto', 'Maison Neue'],
+  birdhouse: ['DNB'],
+  carnegie: ['DNB', 'ABC Arizona Flare'],
+}
+
+export const getTypographyFontProperties = (
+  tokenList: TokenList,
+  brand: string
+) => {
+  const tokenMap = new Map(
+    tokenList.map((token) => [token.figmaPath.join('/'), token])
+  )
+  const readString = (tokenPath: string) => {
+    const token = tokenMap.get(tokenPath)
+    if (!token || token.$type !== 'string') {
+      throw new Error('Missing string typography token: ' + tokenPath)
+    }
+    return token.$value
+  }
+  const family = (name: string) => {
+    if (
+      !Object.hasOwn(webFontFamilies, name) ||
+      !webFontFamiliesByBrand[brand]?.includes(name)
+    ) {
+      throw new Error(
+        'Unsupported web font family for ' + brand + ': ' + name
+      )
+    }
+    return webFontFamilies[name]
+  }
+  const weight = (name: string) => {
+    switch (name) {
+      case 'Regular':
+        return 'normal'
+      case 'Medium':
+        return '500'
+      default:
+        throw new Error('Unsupported web font weight: ' + name)
+    }
+  }
+  const body = readString('font/family/body')
+  const heading = readString('font/family/heading')
+
+  // Only these families have the body weight scale registered on the web.
+  if (!['DNB', 'Roboto'].includes(body)) {
+    throw new Error('Unsupported web body font family: ' + body)
+  }
+
+  const regular = weight(readString('font/weight/text-basis'))
+  const medium = weight(readString('font/weight/text-basis-medium'))
+
+  // Regular font rules and Sbanken's inherited aliases still use normal.
+  if (regular !== 'normal') {
+    throw new Error(
+      'Expected font/weight/text-basis to remain Regular for the existing web font rules'
+    )
+  }
+
+  for (const size of ['text-sm', 'text-xs']) {
+    for (const suffix of ['', '-medium']) {
+      const source = 'font/weight/text-basis' + suffix
+      const target = 'font/weight/' + size + suffix
+      if (readString(target) !== readString(source)) {
+        throw new Error('Expected ' + target + ' to match ' + source)
+      }
+    }
+  }
+
+  return {
+    '--font-family-default': family(body),
+    '--font-family-heading':
+      heading === body ? 'var(--font-family-default)' : family(heading),
+    '--font-weight-default': regular,
+    '--font-weight-basis': regular,
+    '--font-weight-regular': regular,
+    '--font-weight-medium': medium,
+  }
+}
+
 export const syncTypographyProperties = (
   source: string,
   values: Record<string, string>
@@ -931,7 +986,7 @@ export const syncTypographyProperties = (
   return source
 }
 
-const makeTypographyPropertiesSCSS = async ({
+export const makeTypographyPropertiesSCSS = async ({
   inputPath,
   outputPath,
   brand,
@@ -947,6 +1002,76 @@ const makeTypographyPropertiesSCSS = async ({
   const tokenMap = new Map(
     tokenList.map((token) => [token.figmaPath.join('/'), token])
   )
+  const fontProperties = getTypographyFontProperties(tokenList, brand)
+  let propertiesToSync: Record<string, string> = fontProperties
+
+  if (brand === 'sbanken' || brand === 'coconut') {
+    if (brand === 'coconut') {
+      // @deprecated Transitional "coconut" brand. Its Figma file still uses
+      // the Sbanken font families (Roboto and Maison Neue). Remove this block,
+      // Roboto and Maison Neue from webFontFamiliesByBrand.coconut once Figma
+      // uses DNB and Sbanken Display.
+      const expectedFamilies = {
+        body: ['--font-family-default', webFontFamilies.DNB],
+        heading: [
+          '--font-family-heading',
+          webFontFamilies['Sbanken Display'],
+        ],
+      } as const
+      for (const [role, [property, expected]] of Object.entries(
+        expectedFamilies
+      )) {
+        const actual = fontProperties[property]
+        if (actual === expected) {
+          log.warn(
+            `Figma now exports the expected ${expected} as the Coconut ${role} font. Remove the Coconut ${role} font family replacement in makePropertiesFile.ts.`
+          )
+        } else {
+          log.warn(
+            `Replaced the Coconut ${role} font from Figma (${actual}) with ${expected}.`
+          )
+          fontProperties[property] = expected
+        }
+      }
+    }
+
+    propertiesToSync = Object.fromEntries(
+      Object.entries(fontProperties).map(([property, value]) => [
+        property.replace('--font-', '--sb-font-'),
+        value.replaceAll('--font-', '--sb-font-'),
+      ])
+    )
+  } else if (brand === 'carnegie' || brand === 'birdhouse') {
+    // Both inherit UI typography; Carnegie overrides its heading family.
+    const uiTokens = convertToTokenList(
+      JSON.parse(
+        await promises.readFile(
+          path.resolve(path.dirname(inputPath), 'dnb-light.tokens.json'),
+          'utf-8'
+        )
+      ),
+      TOKEN_SETS.brand.targetVariableSetId
+    )
+    const uiProperties = getTypographyFontProperties(uiTokens, 'ui')
+    for (const property of Object.keys(fontProperties)) {
+      if (
+        (brand !== 'carnegie' || property !== '--font-family-heading') &&
+        fontProperties[property] !== uiProperties[property]
+      ) {
+        throw new Error(
+          'Expected ' + brand + ' to inherit UI typography: ' + property
+        )
+      }
+    }
+    propertiesToSync =
+      brand === 'carnegie'
+        ? {
+            '--ca-font-family-heading':
+              fontProperties['--font-family-heading'],
+          }
+        : {}
+  }
+
   const declarations = Object.entries(typographyProperties).map(
     ([property, tokenPath]) => {
       const tokenPathName = tokenPath.join('/')
@@ -985,20 +1110,21 @@ const makeTypographyPropertiesSCSS = async ({
     await prettier.format(content, { filepath: '*.scss', ...prettierrc })
   )
 
-  if (brand === 'ui') {
-    const propertiesPath = path.resolve(
-      path.dirname(outputPath),
-      'properties.scss'
+  const propertiesPath = path.resolve(
+    path.dirname(outputPath),
+    'properties.scss'
+  )
+  const source = await promises.readFile(propertiesPath, 'utf-8')
+  await promises.writeFile(
+    propertiesPath,
+    await prettier.format(
+      syncTypographyProperties(source, {
+        ...propertiesToSync,
+        ...(brand === 'ui' ? parseCSSVariables(content) : {}),
+      }),
+      { filepath: '*.scss', ...prettierrc }
     )
-    const source = await promises.readFile(propertiesPath, 'utf-8')
-    await promises.writeFile(
-      propertiesPath,
-      await prettier.format(
-        syncTypographyProperties(source, parseCSSVariables(content)),
-        { filepath: '*.scss', ...prettierrc }
-      )
-    )
-  }
+  )
 }
 
 const runDesignTokenFactory = async () => {
@@ -1012,7 +1138,7 @@ const runDesignTokenFactory = async () => {
     prefix: string
     scopeSelector?: string
     appendToFile?: boolean
-    referencePrefixOverride?: string
+    filter?: (json: FigmaExport) => FigmaNode
     colorScheme: 'light' | 'dark'
   }> = [
     {
@@ -1021,7 +1147,6 @@ const runDesignTokenFactory = async () => {
       out: './src/style/themes/ui/tokens.scss',
       figmaSetId: TOKEN_SETS.brand.targetVariableSetId,
       prefix: 'token',
-      referencePrefixOverride: foundationPrefixMap.ui.css,
       colorScheme: 'light',
     },
     {
@@ -1031,7 +1156,6 @@ const runDesignTokenFactory = async () => {
       figmaSetId: TOKEN_SETS.brand.targetVariableSetId,
       prefix: 'token',
       scopeSelector: '.eufemia-theme__color-scheme--dark',
-      referencePrefixOverride: foundationPrefixMap.ui.css,
       colorScheme: 'dark',
     },
 
@@ -1041,7 +1165,6 @@ const runDesignTokenFactory = async () => {
       out: './src/style/themes/sbanken/tokens.scss',
       figmaSetId: TOKEN_SETS.brand.targetVariableSetId,
       prefix: 'token',
-      referencePrefixOverride: foundationPrefixMap.sbanken.css,
       colorScheme: 'light',
     },
     {
@@ -1051,7 +1174,24 @@ const runDesignTokenFactory = async () => {
       figmaSetId: TOKEN_SETS.brand.targetVariableSetId,
       prefix: 'token',
       scopeSelector: '.eufemia-theme__color-scheme--dark',
-      referencePrefixOverride: foundationPrefixMap.sbanken.css,
+      colorScheme: 'dark',
+    },
+    // @deprecated Transitional "coconut" brand, removed later
+    {
+      theme: 'coconut',
+      in: './src/style/themes/figma/brand/coconut-light.tokens.json',
+      out: './src/style/themes/coconut/tokens.scss',
+      figmaSetId: TOKEN_SETS.brand.targetVariableSetId,
+      prefix: 'token',
+      colorScheme: 'light',
+    },
+    {
+      theme: 'coconut',
+      in: './src/style/themes/figma/brand/coconut-dark.tokens.json',
+      out: './src/style/themes/coconut/tokens-dark.scss',
+      figmaSetId: TOKEN_SETS.brand.targetVariableSetId,
+      prefix: 'token',
+      scopeSelector: '.eufemia-theme__color-scheme--dark',
       colorScheme: 'dark',
     },
     {
@@ -1060,8 +1200,42 @@ const runDesignTokenFactory = async () => {
       out: './src/style/themes/carnegie/tokens.scss',
       figmaSetId: TOKEN_SETS.brand.targetVariableSetId,
       prefix: 'token',
-      referencePrefixOverride: foundationPrefixMap.carnegie.css,
       colorScheme: 'light',
+    },
+    {
+      theme: 'birdhouse',
+      in: './src/style/themes/figma/brand/birdhouse-light.tokens.json',
+      out: './src/style/themes/birdhouse/tokens.scss',
+      figmaSetId: TOKEN_SETS.brand.targetVariableSetId,
+      prefix: 'token',
+      colorScheme: 'light',
+    },
+    {
+      theme: 'birdhouse',
+      in: './src/style/themes/figma/brand/birdhouse-dark.tokens.json',
+      out: './src/style/themes/birdhouse/tokens-dark.scss',
+      figmaSetId: TOKEN_SETS.brand.targetVariableSetId,
+      prefix: 'token',
+      scopeSelector: '.eufemia-theme__color-scheme--dark',
+      filter: (json) => {
+        const text = (json.color as FigmaGroup).text as FigmaGroup
+        const error = text.error as FigmaValueColor
+        text.error = {
+          ...error,
+          ...birdhouseDarkErrorOverride,
+        }
+        const stroke = (json.color as FigmaGroup).stroke as FigmaGroup
+        stroke.action = {
+          ...(stroke.action as FigmaValueColor),
+          ...birdhouseDarkActionOverride,
+        }
+        stroke['action-focus'] = {
+          ...(stroke['action-focus'] as FigmaValueColor),
+          ...birdhouseDarkFocusOverride,
+        }
+        return json
+      },
+      colorScheme: 'dark',
     },
   ]
 
@@ -1070,36 +1244,37 @@ const runDesignTokenFactory = async () => {
     in: string
     out: string
     figmaSetId: FigmaSetId
-    filter: (json: FigmaExport) => FigmaNode
   }> = [
     {
       theme: 'ui',
       in: `./src/style/themes/figma/${TOKEN_SETS.colors.fileName}`,
       out: './src/style/themes/ui/foundation.scss',
       figmaSetId: TOKEN_SETS.colors.targetVariableSetId,
-      filter: (json) => ({
-        [foundationPrefixMap.ui.figma]: json[foundationPrefixMap.ui.figma],
-      }),
     },
     {
       theme: 'sbanken',
       in: `./src/style/themes/figma/${TOKEN_SETS.colors.fileName}`,
       out: './src/style/themes/sbanken/foundation.scss',
       figmaSetId: TOKEN_SETS.colors.targetVariableSetId,
-      filter: (json) => ({
-        [foundationPrefixMap.sbanken.figma]:
-          json[foundationPrefixMap.sbanken.figma],
-      }),
+    },
+    // @deprecated Transitional "coconut" brand, removed later
+    {
+      theme: 'coconut',
+      in: `./src/style/themes/figma/${TOKEN_SETS.colors.fileName}`,
+      out: './src/style/themes/coconut/foundation.scss',
+      figmaSetId: TOKEN_SETS.colors.targetVariableSetId,
     },
     {
       theme: 'carnegie',
       in: `./src/style/themes/figma/${TOKEN_SETS.colors.fileName}`,
       out: './src/style/themes/carnegie/foundation.scss',
       figmaSetId: TOKEN_SETS.colors.targetVariableSetId,
-      filter: (json) => ({
-        [foundationPrefixMap.carnegie.figma]:
-          json[foundationPrefixMap.carnegie.figma],
-      }),
+    },
+    {
+      theme: 'birdhouse',
+      in: `./src/style/themes/figma/${TOKEN_SETS.colors.fileName}`,
+      out: './src/style/themes/birdhouse/foundation.scss',
+      figmaSetId: TOKEN_SETS.colors.targetVariableSetId,
     },
   ]
 
@@ -1115,7 +1290,7 @@ const runDesignTokenFactory = async () => {
       namespace: file.prefix,
       scopeSelector: file.scopeSelector,
       appendToFile: file.appendToFile,
-      referencePrefixOverride: file.referencePrefixOverride,
+      filter: file.filter,
       colorScheme: file.colorScheme,
     })
     if (file.colorScheme === 'light') {
@@ -1158,7 +1333,6 @@ const runDesignTokenFactory = async () => {
         inputPath: file.in,
         outputPath: file.out,
         figmaSetId: file.figmaSetId,
-        filter: file.filter,
         referencedVariables: referencedVariablesByTheme.get(file.theme),
       })
     )

@@ -6,7 +6,7 @@ import {
 
 describe('Field.SelectCountry', () => {
   setupPageScreenshot({
-    url: '/web/forms/feature-fields/SelectCountry/demos/',
+    url: '/web/forms/feature-fields/SelectCountry/',
   })
 
   it('matches vertical layout', async () => {

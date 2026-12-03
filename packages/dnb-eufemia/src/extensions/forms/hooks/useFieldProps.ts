@@ -44,7 +44,10 @@ import SharedContext from '../../../shared/Context'
 import {
   createReferenceKey,
   createSharedState,
+  useSharedStateStore,
 } from '../../../shared/helpers/useSharedState'
+import { useFieldBlockPropsHandoff } from '../FieldBlock/useFieldBlockPropsHandoff'
+import type { FieldBlockProps } from '../FieldBlock'
 import { isAsync } from '../../../shared/helpers/isAsync'
 import useTranslation from './useTranslation'
 import useExternalValue from './useExternalValue'
@@ -1014,6 +1017,19 @@ export default function useFieldProps<Value, EmptyValue, Props>(
       ]
     )
 
+  // An async onChange can finish after the field moved (use its current path) or was removed (drop the result)
+  const latestSetEventResultRef = useRef(setEventResult)
+  latestSetEventResultRef.current = setEventResult
+  const isFieldMountedRef = useRef(true)
+  useEffect(() => {
+    isFieldMountedRef.current = true
+
+    return () => {
+      isFieldMountedRef.current = false
+    }
+  }, [])
+  const onChangeCallIdRef = useRef(0)
+
   const handleChange = useCallback(
     async (
       argFromInput: Value | unknown,
@@ -1075,13 +1091,23 @@ export default function useFieldProps<Value, EmptyValue, Props>(
             })
 
             defineAsyncProcess('onChangeLocal')
+            const callId = ++onChangeCallIdRef.current
 
             // Skip sync errors, such as required
             if (!hasError()) {
               // If the value has changed during the async process, we don't want to call the onChange anymore
-              await setEventResult(
-                ((await onChange?.(...(args as [any]))) ??
-                  null) as EventReturnWithStateObjectAndSuccess
+              const result = await onChange?.(...(args as [any]))
+
+              // Drop the result when the field is gone or a newer call reports for the current value
+              if (
+                !isFieldMountedRef.current ||
+                callId !== onChangeCallIdRef.current
+              ) {
+                return undefined // stop here
+              }
+
+              await latestSetEventResultRef.current(
+                (result ?? null) as EventReturnWithStateObjectAndSuccess
               )
             } else {
               await setEventResult(null)
@@ -1241,6 +1267,7 @@ export default function useFieldProps<Value, EmptyValue, Props>(
     omitMultiplePathWarning,
   ])
 
+  const shouldRevalidateOnBlurRef = useRef(false)
   useEffect(() => {
     if (prerenderFieldProps) {
       return undefined // stop here, we don't want to set the state of the field
@@ -1260,7 +1287,19 @@ export default function useFieldProps<Value, EmptyValue, Props>(
         }
       })
 
+      shouldRevalidateOnBlurRef.current =
+        asyncProcessRef.current === 'onBlurValidator' ||
+        (Boolean(localErrorRef.current) &&
+          // eslint-disable-next-line react-hooks/exhaustive-deps
+          localErrorInitiatorRef.current === 'onBlurValidator')
       localErrorRef.current = undefined
+
+      // A running async process can no longer reset the state it set at this path
+      if (asyncProcessRef.current) {
+        asyncProcessRef.current = undefined
+        fieldStateRef.current = undefined
+        setFieldStateDataContext?.(identifier, undefined)
+      }
     }
   }, [
     identifier,
@@ -1269,7 +1308,11 @@ export default function useFieldProps<Value, EmptyValue, Props>(
     prerenderFieldProps,
     setFieldErrorBoundary,
     setFieldErrorDataContext,
+    setFieldStateDataContext,
     localErrorRef,
+    localErrorInitiatorRef,
+    asyncProcessRef,
+    fieldStateRef,
   ])
 
   useEffect(() => {
@@ -1286,9 +1329,96 @@ export default function useFieldProps<Value, EmptyValue, Props>(
 
   // ─── Validation effects ──────────────────────────────────────────────
 
+  const validationPromiseRef =
+    useRef<ReturnType<typeof validateValue>>(null)
   useEffect(() => {
-    validateValue()
+    validationPromiseRef.current = validateValue()
   }, [validateValue])
+
+  const revalidateWithOnBlurValidator = useCallback(
+    ({ reveal = true }: { reveal?: boolean } = {}) => {
+      addToPool(
+        'onBlurValidator',
+        () => {
+          setValidatedValidatorValue('onBlurValidator')
+
+          return startOnBlurValidatorProcess({ reveal })
+        },
+        hasAsyncValidatorBehavior(onBlurValidatorRef.current)
+      )
+
+      runPool(() => {
+        if (reveal) {
+          revealError()
+        }
+        forceUpdate()
+      })
+    },
+    [
+      addToPool,
+      forceUpdate,
+      onBlurValidatorRef,
+      revealError,
+      runPool,
+      setValidatedValidatorValue,
+      startOnBlurValidatorProcess,
+    ]
+  )
+
+  // When the path changes (e.g. an Iterate.Array item before this one was removed),
+  // replace any error or pending state left at the new path by the field that used it before.
+  const previousIdentifierRef = useRef(identifier)
+  useEffect(() => {
+    if (
+      prerenderFieldProps ||
+      previousIdentifierRef.current === identifier
+    ) {
+      return undefined // stop here
+    }
+
+    const previousIdentifier = previousIdentifierRef.current
+    previousIdentifierRef.current = identifier
+
+    // The unmount cleanup skips the old path when another field moved there
+    setFieldErrorBoundary?.(previousIdentifier, undefined)
+    setFieldErrorBoundary?.(identifier, localErrorRef.current)
+    setFieldErrorDataContext?.(identifier, localErrorRef.current)
+    setFieldStateDataContext?.(
+      identifier,
+      resolveValidatingState(fieldStateRef.current)
+    )
+
+    const shouldRevalidateOnBlur = shouldRevalidateOnBlurRef.current
+    let active = true
+
+    // Wait for change validation before restoring a blur validation error.
+    validationPromiseRef.current?.then(() => {
+      if (
+        active &&
+        shouldRevalidateOnBlur &&
+        onBlurValidatorRef.current &&
+        // validateValue already ran it
+        !(validateInitially && !changedRef.current)
+      ) {
+        revalidateWithOnBlurValidator()
+      }
+    })
+
+    return () => {
+      active = false
+    }
+  }, [
+    fieldStateRef,
+    identifier,
+    localErrorRef,
+    onBlurValidatorRef,
+    prerenderFieldProps,
+    revalidateWithOnBlurValidator,
+    setFieldErrorBoundary,
+    setFieldErrorDataContext,
+    setFieldStateDataContext,
+    validateInitially,
+  ])
 
   const previousLocaleRef = useRef(locale)
   useUpdateEffect(() => {
@@ -1313,38 +1443,25 @@ export default function useFieldProps<Value, EmptyValue, Props>(
       }
 
       if (onBlurValidatorRef.current && shouldRevalidateOnLocaleChange) {
-        addToPool(
-          'onBlurValidator',
-          () => {
-            setValidatedValidatorValue('onBlurValidator')
-
-            return startOnBlurValidatorProcess()
-          },
-          hasAsyncValidatorBehavior(onBlurValidatorRef.current)
-        )
-
-        runPool(() => {
-          revealError()
-          forceUpdate()
-        })
+        // Translate an error that is already visible, but do not reveal a
+        // hidden one, e.g. the required error of a field the user has not
+        // touched yet. It shows on blur or submit, as for other fields.
+        revalidateWithOnBlurValidator({ reveal: hasVisibleError })
 
         return undefined // stop here
       }
     }
   }, [
-    addToPool,
-    forceUpdate,
     hasError,
     locale,
     prerenderFieldProps,
-    revealError,
-    runPool,
-    startOnBlurValidatorProcess,
-    setValidatedValidatorValue,
+    revalidateWithOnBlurValidator,
     validateInitially,
     validateUnchanged,
     valueEqualsEmptyValue,
   ])
+
+  const sharedStateStore = useSharedStateStore()
 
   useEffect(() => {
     if (prerenderFieldProps || !dataContext?.id) {
@@ -1353,7 +1470,11 @@ export default function useFieldProps<Value, EmptyValue, Props>(
 
     const sharedAttachments = createSharedState<{
       fieldStatusRef?: RefObject<Record<Identifier, EventStateObject>>
-    }>(createReferenceKey(dataContext.id, 'attachments')).get?.()
+    }>(
+      createReferenceKey(dataContext.id, 'attachments', sharedStateStore),
+      undefined,
+      sharedStateStore
+    ).get?.()
 
     const status = sharedAttachments?.fieldStatusRef?.current?.[identifier]
     if (status) {
@@ -1365,6 +1486,7 @@ export default function useFieldProps<Value, EmptyValue, Props>(
     locale,
     prerenderFieldProps,
     setEventResult,
+    sharedStateStore,
   ])
 
   // Context error handling
@@ -1429,7 +1551,11 @@ export default function useFieldProps<Value, EmptyValue, Props>(
         typeof existingValue === 'undefined' &&
         typeof valueToStore === 'undefined'
       ) {
-        const sharedState = createSharedState(dataContext.id)
+        const sharedState = createSharedState(
+          dataContext.id,
+          undefined,
+          sharedStateStore
+        )
         const hasValue = pointer.has(sharedState.data, storePath)
         if (hasValue) {
           const sharedValue = pointer.get(sharedState.data, storePath)
@@ -1590,6 +1716,7 @@ export default function useFieldProps<Value, EmptyValue, Props>(
       iterateIndex,
       makeIteratePath,
       nestedIteratePath,
+      sharedStateStore,
       transformers,
       updateContextDataInSync,
       updateDataValueDataContext,
@@ -1903,7 +2030,7 @@ export default function useFieldProps<Value, EmptyValue, Props>(
   setFieldConnectionDataContext?.(identifier, connections)
 
   // - Handle htmlAttributes
-  const htmlAttributes = useMemo(() => {
+  const htmlAttributesFromProps = useMemo(() => {
     return Object.keys(props).reduce<AriaAttributes>(
       (acc, cur) => {
         if (cur.startsWith('aria-') || cur.startsWith('data-')) {
@@ -1914,6 +2041,9 @@ export default function useFieldProps<Value, EmptyValue, Props>(
       { ...props.htmlAttributes }
     )
   }, [props])
+
+  // Copy, so the state-based attributes below do not stay in the memoized object
+  const htmlAttributes: AriaAttributes = { ...htmlAttributesFromProps }
 
   if (bufferedError) {
     htmlAttributes['aria-invalid'] = 'true'
@@ -1997,11 +2127,12 @@ export default function useFieldProps<Value, EmptyValue, Props>(
     /** Internal */
     fieldState: resolveValidatingState(fieldStateRef.current),
     labelHeight:
-      typeof props['size'] === 'string' ? props['size'] : undefined, // component/field size
+      typeof props['size'] === 'string'
+        ? (props['size'] as FieldBlockProps['labelHeight'])
+        : undefined, // component/field size
   }
 
-  const sharedData = createSharedState('field-block-props-' + id)
-  sharedData.set(fieldBlockProps, { silent: true })
+  useFieldBlockPropsHandoff(id).set(fieldBlockProps)
 
   useEffect(() => {
     isInternalRerenderRef.current = undefined
@@ -2041,12 +2172,15 @@ export default function useFieldProps<Value, EmptyValue, Props>(
     forceUpdate,
 
     /** Internal */
+    fieldBlockProps,
     additionalArgs,
     dataContext,
   }
 }
 
 export type ReturnAdditional<Value> = {
+  /** Props to pass directly to FieldBlock, including during server rendering. */
+  fieldBlockProps: FieldBlockProps
   /**
    * The transformed value ready for display, or `undefined` if the associated field is not visible.
    */

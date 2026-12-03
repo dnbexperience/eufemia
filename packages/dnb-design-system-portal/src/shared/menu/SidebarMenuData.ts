@@ -28,6 +28,9 @@ export type PortalSidebarMenuItemData = SidebarMenuItemData & {
 export const themeTitles: Partial<Record<ThemeNames, string>> = {
   ui: 'DNB',
   sbanken: 'Sbanken',
+  // @deprecated Transitional "coconut" brand, removed later
+  coconut: 'Coconut',
+  birdhouse: 'Birdhouse',
   eiendom: 'DNB Eiendom',
   carnegie: 'DNB Carnegie',
 }

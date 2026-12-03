@@ -28,6 +28,27 @@ exports[`Badge scss > should match style dependencies css 1`] = `
   vertical-align: middle;
   flex-shrink: 0;
 }
+.dnb-badge__root--button-left > .dnb-button--has-text {
+  padding-left: max(var(--button-padding-left), var(--badge-width, 1.5rem) + 0.25rem);
+}
+.dnb-badge__root--button-right > .dnb-button--has-text {
+  padding-right: max(var(--button-padding-right), var(--badge-width, 1.5rem) + 0.25rem);
+}
+.dnb-badge__root > .dnb-button--has-icon:not(.dnb-button--has-text) + .dnb-badge--variant-notification:not(.dnb-badge--indicator) {
+  transform: translate(var(--badge-button-offset-x, 0%), var(--badge-button-offset-y, 0%));
+}
+.dnb-badge__root > .dnb-button--has-icon:not(.dnb-button--has-text) + .dnb-badge--variant-notification:not(.dnb-badge--indicator).dnb-badge--horizontal-left {
+  --badge-button-offset-x: calc(-100% + 0.75rem);
+}
+.dnb-badge__root > .dnb-button--has-icon:not(.dnb-button--has-text) + .dnb-badge--variant-notification:not(.dnb-badge--indicator).dnb-badge--horizontal-right {
+  --badge-button-offset-x: calc(100% - 0.75rem);
+}
+.dnb-badge__root > .dnb-button--has-icon:not(.dnb-button--has-text) + .dnb-badge--variant-notification:not(.dnb-badge--indicator).dnb-badge--vertical-top {
+  --badge-button-offset-y: -50%;
+}
+.dnb-badge__root > .dnb-button--has-icon:not(.dnb-button--has-text) + .dnb-badge--variant-notification:not(.dnb-badge--indicator).dnb-badge--vertical-bottom {
+  --badge-button-offset-y: 50%;
+}
 .dnb-badge__root .dnb-badge {
   display: flex;
   overflow: hidden;
@@ -44,12 +65,31 @@ exports[`Badge scss > should match style dependencies css 1`] = `
   height: 1.5rem;
   border-radius: var(--token-radius-full);
 }
+.dnb-badge--variant-notification.dnb-badge--indicator {
+  min-width: 0.5rem;
+  height: 0.5rem;
+  padding: 0;
+}
+@media (forced-colors: active) {
+  .dnb-badge--variant-notification {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+    color: CanvasText;
+    background-color: Canvas;
+  }
+  .dnb-badge--variant-notification.dnb-badge--indicator {
+    background-color: CanvasText;
+  }
+}
 .dnb-badge--variant-information {
   --badge-information-color: var(--token-color-text-neutral);
   padding: 0.125rem 0.5rem;
   border-radius: var(--token-radius-md);
   background-color: var(--badge-information-bg);
   color: var(--badge-information-color, inherit);
+}
+.dnb-badge__icon {
+  margin-inline-end: 0.5rem;
 }
 .dnb-badge--subtle {
   background-color: var(--badge-information-subtle-bg);

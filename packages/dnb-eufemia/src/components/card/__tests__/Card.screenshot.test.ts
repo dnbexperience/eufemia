@@ -4,12 +4,12 @@ import {
   setupPageScreenshot,
 } from '../../../core/vitest-screenshots/setupVitestScreenshots'
 
-describe.each(['ui', 'sbanken', 'carnegie'])(
+describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
   `Card for %s`,
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/card/demos/',
+      url: '/web/components/card/',
     })
 
     it('have to match border', async () => {
@@ -92,7 +92,7 @@ describe.each(['ui', 'sbanken', 'carnegie'])(
   }
 )
 
-describe.each(['ui', 'sbanken'])(
+describe.each(['ui', 'sbanken', 'coconut'])(
   `Card small screen for %s`,
   (themeName) => {
     const params = {
@@ -100,7 +100,7 @@ describe.each(['ui', 'sbanken'])(
       pageViewport: {
         width: 400,
       },
-      url: '/web/components/card/demos/',
+      url: '/web/components/card/',
     }
 
     it('have to match border', async () => {
@@ -154,7 +154,7 @@ describe.each(['ui', 'sbanken'])(
 describe.each(['ui'])(`Interactive Card for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/card/demos/',
+    url: '/web/components/card/',
   })
 
   it('have to match default state', async () => {
@@ -185,7 +185,7 @@ describe.each(['ui'])(`Interactive Card for %s`, (themeName) => {
     await makeScreenshot({
       selector: '[data-visual-test="layout-card-interactive"]',
       simulateSelector:
-        '[data-visual-test="layout-card-interactive"] .dnb-card',
+        '[data-visual-test="layout-card-interactive"] .dnb-card-action',
       simulate: 'focusclick',
     })
   })

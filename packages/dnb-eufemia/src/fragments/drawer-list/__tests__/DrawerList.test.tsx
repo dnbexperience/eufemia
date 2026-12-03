@@ -25,7 +25,7 @@ import DrawerListPortal from '../DrawerListPortal'
 import DrawerListProvider from '../DrawerListProvider'
 import type { DrawerListContextValue } from '../DrawerListContext'
 import DrawerListContext from '../DrawerListContext'
-import { IsolatedStyleScope } from '../../../shared'
+import { IsolatedStyleScope, Provider } from '../../../shared'
 import Dialog from '../../../components/dialog/Dialog'
 import {
   mockImplementationForDirectionObserver,
@@ -307,6 +307,77 @@ describe('DrawerList component', () => {
     })
   })
 
+  describe('in skeleton mode', () => {
+    it('is not focusable and ignores keyboard and click selection', () => {
+      const onChange = vi.fn()
+      const onSelect = vi.fn()
+
+      render(
+        <Provider skeleton>
+          <DrawerList
+            {...props}
+            focusable
+            data={mockData}
+            onChange={onChange}
+            onSelect={onSelect}
+          />
+        </Provider>
+      )
+
+      const ul = document.querySelector('ul.dnb-drawer-list__options')
+      expect(ul).toHaveClass('dnb-skeleton')
+      expect(ul.getAttribute('tabindex')).toBe('-1')
+      expect(
+        document
+          .querySelector('.dnb-drawer-list__option--selected')
+          .getAttribute('tabindex')
+      ).toBe('-1')
+
+      keydown('ArrowDown')
+      keydown('Enter')
+      fireEvent.click(
+        document.querySelectorAll('li.dnb-drawer-list__option')[0]
+      )
+
+      expect(getSelectedItemIndex()).toBe(props.value)
+      expect(onChange).toHaveBeenCalledTimes(0)
+      expect(onSelect).toHaveBeenCalledTimes(0)
+    })
+
+    it('updates the open list when skeleton is turned off and on again', () => {
+      const { rerender } = render(
+        <Provider skeleton>
+          <DrawerList {...props} focusable data={mockData} />
+        </Provider>
+      )
+
+      const getList = () =>
+        document.querySelector('ul.dnb-drawer-list__options')
+      const getSelectedItem = () =>
+        document.querySelector('.dnb-drawer-list__option--selected')
+
+      rerender(
+        <Provider skeleton={false}>
+          <DrawerList {...props} focusable data={mockData} />
+        </Provider>
+      )
+
+      expect(getList()).not.toHaveClass('dnb-skeleton')
+      expect(getList().getAttribute('tabindex')).toBe('0')
+      expect(getSelectedItem().getAttribute('tabindex')).toBe('0')
+
+      rerender(
+        <Provider skeleton>
+          <DrawerList {...props} focusable data={mockData} />
+        </Provider>
+      )
+
+      expect(getList()).toHaveClass('dnb-skeleton')
+      expect(getList().getAttribute('tabindex')).toBe('-1')
+      expect(getSelectedItem().getAttribute('tabindex')).toBe('-1')
+    })
+  })
+
   it('handles defaultValue correctly on forcing re-render', () => {
     const { rerender } = render(
       <DrawerList
@@ -364,11 +435,16 @@ describe('DrawerList component', () => {
       document.querySelector('.dnb-drawer-list__option--focus')
     ).toBeInTheDocument()
 
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1000)
+
     keydown('s')
 
     await waitFor(() => {
       expect(getFocusedItemIndex()).toBe(1)
     })
+
+    // pause, so the next key starts a new search
+    now.mockReturnValue(3000)
 
     keydown('f')
 
@@ -376,6 +452,8 @@ describe('DrawerList component', () => {
       expect(getFocusedItemIndex()).toBe(2)
       expect(getSelectedItemIndex()).toBe(2)
     })
+
+    now.mockRestore()
   })
 
   it('does not change focus with no search results', async () => {
@@ -1129,6 +1207,51 @@ describe('DrawerList component', () => {
           .querySelector('.dnb-drawer-list__options')
           .getAttribute('style')
       ).toBe('max-height: 10rem;')
+    })
+
+    it('keeps the list above the on-screen keyboard', () => {
+      // iOS Safari, with the keyboard covering the bottom of the page
+      vi.stubGlobal('visualViewport', {
+        height: 412,
+        offsetTop: 64,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })
+      const offsetHeight = vi
+        .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
+        .mockImplementation(function (this: HTMLElement) {
+          return this.classList.contains('dnb-drawer-list__root') ? 43 : 0
+        })
+      const getBoundingClientRect =
+        HTMLElement.prototype.getBoundingClientRect
+      const rect = vi
+        .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+        .mockImplementation(function (this: HTMLElement) {
+          if (this.style.position === 'fixed') {
+            return { top: -64, left: 0 } as DOMRect
+          }
+          if (this.classList.contains('dnb-drawer-list__root')) {
+            return { top: 184, bottom: 227 } as DOMRect
+          }
+          return getBoundingClientRect.call(this)
+        })
+
+      try {
+        render(
+          <DrawerList {...props} data={mockData} direction="bottom" />
+        )
+
+        // 412px are visible, the root ends at 227px, minus a 32px margin
+        expect(
+          document
+            .querySelector('.dnb-drawer-list__options')
+            .getAttribute('style')
+        ).toBe('max-height: 9.5rem;')
+      } finally {
+        vi.unstubAllGlobals()
+        offsetHeight.mockRestore()
+        rect.mockRestore()
+      }
     })
 
     it('has correct max-height with direction top', () => {
@@ -1947,6 +2070,43 @@ describe('DrawerList portal', () => {
     }
   })
 
+  it('places a fixed list at its root when the visual viewport is moved, like in iOS Safari with the keyboard open', async () => {
+    vi.stubGlobal('visualViewport', {
+      height: 412,
+      offsetTop: 64,
+      offsetLeft: 0,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })
+    const getBoundingClientRect =
+      HTMLElement.prototype.getBoundingClientRect
+    vi.spyOn(
+      HTMLElement.prototype,
+      'getBoundingClientRect'
+    ).mockImplementation(function (this: HTMLElement) {
+      // Fixed positions start 64px above the coordinates of getBoundingClientRect
+      if (this.style.position === 'fixed') {
+        return { top: -64, left: 0 } as DOMRect
+      }
+      if (this.classList.contains('dnb-drawer-list__root')) {
+        return { width: 280, top: 184, left: 16 } as DOMRect
+      }
+      return getBoundingClientRect.call(this)
+    })
+
+    try {
+      render(<DrawerList open noAnimation fixedPosition />)
+
+      const portal = document.querySelector<HTMLElement>(
+        '.dnb-drawer-list__portal__style'
+      )
+      await waitFor(() => expect(portal.style.top).toBe('248px'))
+      expect(portal.style.left).toBe('16px')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('will set correct width when independentWidth is set and isolated style scope is used', async () => {
     const style = {
       getPropertyValue: () => 20,
@@ -2034,17 +2194,11 @@ describe('DrawerList scss', () => {
     expect(css).toMatchSnapshot()
   })
 
-  it('shows the selected and focused option in forced colors mode', () => {
+  it('shows the focused option in forced colors mode', () => {
     const css = loadScss(require.resolve('../style/dnb-drawer-list.scss'))
 
     expect(css).toMatch(
-      /@media \(forced-colors: active\) \{\s*\.dnb-drawer-list__option--selected \{[^}]*background-color: Highlight;/
-    )
-    expect(css).toMatch(
-      /@media \(forced-colors: active\) \{[^@]*\.dnb-drawer-list__option--selected \.dnb-drawer-list__option__inner::after \{\s*background-color: HighlightText;/
-    )
-    expect(css).toMatch(
-      /html\[data-whatinput=['"]?keyboard['"]?\] \.dnb-drawer-list__option--focus:not\(\[disabled\]\):not\(:hover\):not\(:active\) \{\s*outline: var\(--focus-outline-width\) solid var\(--token-color-stroke-action-focus\);/
+      /html\[data-whatinput=['"]?keyboard['"]?\] \.dnb-drawer-list__option--focus:not\(\[disabled\]\):not\(:active\) \{\s*outline: var\(--focus-outline-width\) solid var\(--token-color-stroke-action-focus\);/
     )
   })
 })

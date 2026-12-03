@@ -4,12 +4,12 @@ import {
   setupPageScreenshot,
 } from '../../../core/vitest-screenshots/setupVitestScreenshots'
 
-describe.each(['ui', 'sbanken'])(
+describe.each(['ui', 'sbanken', 'coconut'])(
   `ProgressIndicator for %s`,
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/progress-indicator/demos/',
+      url: '/web/components/progress-indicator/',
     })
 
     it('with label inside', async () => {
@@ -60,7 +60,7 @@ describe.each(['ui', 'sbanken'])(
   }
 )
 
-describe.each(['ui', 'sbanken'])(
+describe.each(['ui', 'sbanken', 'coconut'])(
   `ProgressIndicator circular for %s`,
   (themeName) => {
     setupPageScreenshot({

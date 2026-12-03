@@ -4,7 +4,7 @@ import {
   setupPageScreenshot,
 } from '../../../../../core/vitest-screenshots/setupVitestScreenshots'
 
-describe.each(['ui', 'sbanken'])(
+describe.each(['ui', 'sbanken', 'coconut'])(
   `ArraySelection field for %s`,
   (themeName) => {
     setupPageScreenshot({
@@ -12,7 +12,7 @@ describe.each(['ui', 'sbanken'])(
         width: 800,
       },
       themeName,
-      url: '/web/forms/base-fields/ArraySelection/demos/',
+      url: '/web/forms/base-fields/ArraySelection/',
     })
 
     describe('checkbox', () => {

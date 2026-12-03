@@ -1,19 +1,20 @@
 /**
  * Anonymous MCP usage record: the "someone called this tool" event, sent to the
- * edge-locked ingest route by an MCP server that cannot write S3 directly.
+ * origin-gated ingest route by an MCP server that cannot write S3 directly.
  *
  * The local (stdio) Eufemia MCP server runs on public, open-source machines, so
  * it can hold neither a secret nor an IAM role. It therefore uses the browser
- * model — an edge-locked HTTP route (Akamai injects `X-Edge-Auth`) — instead of
+ * model — an origin-gated HTTP route (Akamai injects `X-Edge-Auth`) — instead of
  * the direct-S3 path the web Lambda uses. The HTTP handler validates an
  * untrusted request body with {@link validateMcpUsage} and builds the stored
  * object with {@link buildMcpUsageRecord}.
  *
  * Only closed, validated fields are stored — the tool name (from the fixed
- * registered set), an optional component or doc path, a miss flag with the
- * real component a missed name matches, a coarse environment label and the
- * Eufemia version (validated to a semver shape). No identifiers, IP or free
- * text are accepted, so nothing incidental in the request can reach storage.
+ * registered set), an optional component or doc path, a miss flag, the agent
+ * skill that made the call (from the fixed skill set), a coarse environment
+ * label and the Eufemia version (validated to a semver shape). No identifiers,
+ * IP or free text are accepted, so nothing incidental in the request can reach
+ * storage.
  *
  * Validation here is structural only: this side has no docs, so the producers
  * (web Lambda and local server) check that a component or path exists before
@@ -24,63 +25,28 @@ import {
   COMPONENT_TOOLS,
   KNOWN_TOOLS,
   PATH_TOOLS,
+  SKILL_TOOL,
   normalizeComponent,
   parseComponentName,
   parseDocsPath,
+  parseSkillName,
   type McpUsageRecord,
   type McpUsageTransport,
 } from 'eufemia-usage-ingest'
 import {
   isIsoTimestamp,
-  isValidEnv,
+  isKnownEnv,
+  isSemver,
   parseIngestBatch,
   type ValidationResult,
 } from './shared.js'
-
-const MAX_VERSION_LENGTH = 64
-
-// Checks the shape, not that the release exists, so free text can't be stored
-// in the version field.
-const SEMVER_CORE = /^\d+\.\d+\.\d+$/
-const SEMVER_IDENTIFIER = /^[0-9A-Za-z-]+$/
-
-/**
- * True only for a semver-shaped string: `major.minor.patch`, each a plain
- * number, with optional dot-separated pre-release (after `-`) and build
- * (after `+`) identifiers. Splits on the separators instead of using one regex
- * with several optional quantified groups, which would be ReDoS-prone.
- */
-function isSemver(value: string): boolean {
-  const buildSplit = value.split('+')
-  if (buildSplit.length > 2) {
-    return false
-  }
-  const [withoutBuild, build] = buildSplit
-  if (
-    build !== undefined &&
-    !build.split('.').every((id) => SEMVER_IDENTIFIER.test(id))
-  ) {
-    return false
-  }
-
-  const preSplit = (withoutBuild ?? '').split('-')
-  const core = preSplit[0] ?? ''
-  const pre = preSplit.slice(1).join('-')
-
-  if (!SEMVER_CORE.test(core)) {
-    return false
-  }
-
-  return (
-    pre === '' || pre.split('.').every((id) => SEMVER_IDENTIFIER.test(id))
-  )
-}
 
 /** A single anonymous MCP usage event sent by an MCP server. */
 export type McpUsageInput = {
   tool: string
   component?: string
   componentMissed?: true
+  skill?: string
   path?: string
   env?: string
   eufemiaVersion?: string
@@ -117,6 +83,7 @@ export function validateMcpUsage(
       tool,
       component,
       componentMissed,
+      skill,
       path,
       env,
       eufemiaVersion,
@@ -131,17 +98,11 @@ export function validateMcpUsage(
       valid = false
     }
 
-    if (eufemiaVersion !== undefined) {
-      if (
-        typeof eufemiaVersion !== 'string' ||
-        eufemiaVersion.length > MAX_VERSION_LENGTH ||
-        !isSemver(eufemiaVersion)
-      ) {
-        errors.push(
-          `Event ${index}: "eufemiaVersion" must be a semver string`
-        )
-        valid = false
-      }
+    if (eufemiaVersion !== undefined && !isSemver(eufemiaVersion)) {
+      errors.push(
+        `Event ${index}: "eufemiaVersion" must be a semver string`
+      )
+      valid = false
     }
 
     if (timestamp !== undefined && !isIsoTimestamp(timestamp)) {
@@ -156,6 +117,7 @@ export function validateMcpUsage(
         parseComponentName(component)
       )
       const normalizedPath = parseDocsPath(path)
+      const skillName = parseSkillName(skill)
 
       value.push({
         tool: tool as string,
@@ -163,8 +125,9 @@ export function validateMcpUsage(
         ...(componentMissed === true
           ? { componentMissed: true as const }
           : {}),
+        ...(skillName ? { skill: skillName } : {}),
         ...(normalizedPath ? { path: normalizedPath } : {}),
-        ...(isValidEnv(env) ? { env } : {}),
+        ...(isKnownEnv(env) ? { env } : {}),
         ...(typeof eufemiaVersion === 'string' ? { eufemiaVersion } : {}),
         ...(typeof timestamp === 'string' ? { timestamp } : {}),
       })
@@ -183,8 +146,8 @@ export function validateMcpUsage(
  * the caller (stamped server-side, never trusted from the client). A component
  * is kept only for a component tool and a path only for a path tool, so a
  * dimension can never be attributed to a tool it does not belong to; a miss is
- * kept only for a component tool call that resolved no component. Every
- * absent field defaults so the row shape is stable.
+ * kept only for a component tool call that resolved no component, and a skill
+ * only for docs_meta. Every absent field defaults so the row shape is stable.
  */
 export function buildMcpUsageRecord(
   input: McpUsageInput,
@@ -200,6 +163,7 @@ export function buildMcpUsageRecord(
     tool: input.tool,
     component,
     component_missed: componentMissed,
+    skill: input.tool === SKILL_TOOL ? (input.skill ?? '') : '',
     path: PATH_TOOLS.has(input.tool) ? (input.path ?? '') : '',
     env: input.env ?? 'unknown',
     transport,

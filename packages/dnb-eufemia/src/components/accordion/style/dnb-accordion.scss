@@ -104,6 +104,14 @@
       --accordion-border-inset: var(--accordion-border-inset--active);
     }
 
+    // A tapped header can keep :hover after switching to the keyboard.
+    html:where(:not([data-whatintent='mouse'])):not(
+        [data-whatinput='touch']
+      )
+      &:focus-visible:not([disabled]):not(:active) {
+      @include utilities.focusOutline();
+    }
+
     @include utilities.focusVisible() {
       &:not(:hover):not(:active) {
         @include utilities.focusOutline();
@@ -121,6 +129,12 @@
       --accordion-color-description: var(
         --accordion-color-description--disabled
       );
+
+      // Forced colors mode shows the disabled text in the normal text color
+      @media (forced-colors: active) {
+        --accordion-color-text: GrayText;
+        --accordion-color-description: GrayText;
+      }
     }
     // ensure that onMouseOutHandler works properly
     * {
@@ -515,5 +529,15 @@
   }
   &__tertiary-button {
     align-self: flex-start;
+  }
+
+  &__tertiary-content.dnb-tab-focus {
+    @include utilities.whatInput('keyboard') {
+      &:focus {
+        box-shadow: none;
+        border-radius: var(--token-radius-sm);
+        @include utilities.focusOutline($offset: 0);
+      }
+    }
   }
 }

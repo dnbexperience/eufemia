@@ -82,7 +82,7 @@ export const ButtonProperties: PropertiesTableProps = {
     status: 'optional',
   },
   bounding: {
-    doc: 'Set it to `true` in order to extend the bounding box (above the visual button background). You may also look into the HTML class `dnb-button__bounding` if it needs some CSS customization in order to get the particular button right for your use-case.',
+    doc: 'Set to `true` to extend the click and touch area without changing the visible size or layout spacing. See [click and touch area](/web/components/button/accessibility/#click-and-touch-area) for spacing and customization.',
     type: 'boolean',
     status: 'optional',
   },
@@ -107,7 +107,7 @@ export const ButtonProperties: PropertiesTableProps = {
     status: 'optional',
   },
   status: {
-    doc: 'Set it to either `status="error"` or a text with a status message. The style defaults to an error message. You can use `true` to only get the status color, without a message.',
+    doc: 'Set it to either `status="error"` or a text with a status message. The style defaults to an error message. You can use `true` to only get the status color, without a message. A color change alone is not enough, so then show the message yourself, for example in a [FormStatus](/web/components/form-status/) or a [GlobalStatus](/web/components/global-status/).',
     type: ['"error"', '"information"', 'boolean'],
     status: 'optional',
   },

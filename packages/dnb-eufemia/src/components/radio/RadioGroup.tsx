@@ -31,7 +31,7 @@ export type * from './group-types'
 
 const radioGroupDefaultProps: Partial<RadioGroupProps> = {
   label: null,
-  labelDirection: 'vertical',
+  labelDirection: undefined,
   labelSrOnly: null,
   labelPosition: null,
   title: null,
@@ -128,7 +128,7 @@ function RadioGroup(ownProps: RadioGroupProps) {
     globalStatus,
     suffix,
     label,
-    labelDirection,
+    labelDirection = 'vertical',
     labelSrOnly,
     labelPosition,
     vertical,
@@ -160,7 +160,15 @@ function RadioGroup(ownProps: RadioGroupProps) {
     ),
   })
 
-  const params = { ...rest }
+  // The name belongs to the element with the radiogroup role, not to the shell span
+  const {
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledBy,
+    ...params
+  } = rest as typeof rest & {
+    'aria-label'?: string
+    'aria-labelledby'?: string
+  }
   const legendId = id + '-label'
 
   if (showStatus || suffix) {
@@ -174,6 +182,12 @@ function RadioGroup(ownProps: RadioGroupProps) {
   // also used for code markup simulation
   validateDOMAttributes(ownProps, params)
 
+  // The role belongs to the group element as well
+  const { role = 'radiogroup', ...shellParams } =
+    params as typeof params & {
+      role?: string
+    }
+
   const groupContext = {
     name: nameRef.current,
     value,
@@ -181,6 +195,7 @@ function RadioGroup(ownProps: RadioGroupProps) {
     disabled,
     readOnly,
     labelPosition,
+    skeleton: resolvedProps.skeleton ?? context.RadioGroup?.skeleton,
     onChange: onChangeHandler,
   }
 
@@ -192,9 +207,14 @@ function RadioGroup(ownProps: RadioGroupProps) {
         <AlignmentHelper />
         <Fieldset
           className="dnb-radio-group__fieldset"
-          aria-labelledby={label ? legendId : undefined}
-          aria-readonly={readOnly || undefined}
-          role="radiogroup"
+          aria-label={ariaLabel}
+          aria-labelledby={
+            [label ? legendId : null, ariaLabelledBy]
+              .filter(Boolean)
+              .join(' ') || undefined
+          }
+          aria-readonly={(role === 'radiogroup' && readOnly) || undefined}
+          role={role}
         >
           <Flex.Container
             layoutEngine="css"
@@ -212,6 +232,7 @@ function RadioGroup(ownProps: RadioGroupProps) {
                 id={legendId}
                 srOnly={labelSrOnly}
                 vertical={false}
+                skeleton={skeleton}
               >
                 {label}
               </FormLabel>
@@ -221,7 +242,7 @@ function RadioGroup(ownProps: RadioGroupProps) {
               element="span"
               id={id}
               className="dnb-radio-group__shell"
-              {...params}
+              {...shellParams}
             >
               {children as ReactNode}
 

@@ -329,10 +329,27 @@ function DatePickerInput(externalProps: DatePickerInputProps) {
           focusMode.current === 'start' ? 'startDate' : 'endDate'
 
         {
-          // Update provider dates
-          updateDates({
-            [mode]: date,
-          })
+          invalidDatesRef.current = {
+            ...invalidDatesRef.current,
+            ...(mode === 'startDate'
+              ? { invalidStartDate: null }
+              : { invalidEndDate: null }),
+          }
+
+          // Update provider dates and tell the app about the new date
+          updateDates(
+            {
+              [mode]: date,
+              ...(!isRange && { endDate: date }),
+            },
+            (dates) => {
+              callOnChangeHandler({
+                event,
+                ...dates,
+                ...invalidDatesRef.current,
+              })
+            }
+          )
 
           // Also update input fields so values reflect immediately
           const mm = String(date.getMonth() + 1).padStart(2, '0')
@@ -353,7 +370,13 @@ function DatePickerInput(externalProps: DatePickerInputProps) {
         warn(error)
       }
     },
-    [resolvedMaskOrder, updateDates, updateInputDates]
+    [
+      resolvedMaskOrder,
+      updateDates,
+      updateInputDates,
+      callOnChangeHandler,
+      isRange,
+    ]
   )
 
   const buildInputs = useCallback(
@@ -799,6 +822,7 @@ function DatePickerInput(externalProps: DatePickerInputProps) {
           values={getValues('start')}
           delimiter={delimiter}
           disabled={disabled || skeleton}
+          skeleton={skeleton}
           onChange={onMultiChangeStart}
           scopeRef={scopeRef}
           onFocus={() => {
@@ -841,6 +865,7 @@ function DatePickerInput(externalProps: DatePickerInputProps) {
             values={getValues('end')}
             delimiter={delimiter}
             disabled={disabled || skeleton}
+            skeleton={skeleton}
             onChange={onMultiChangeEnd}
             scopeRef={scopeRef}
             onFocus={() => {

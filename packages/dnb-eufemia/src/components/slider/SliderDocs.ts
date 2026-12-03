@@ -2,7 +2,7 @@ import type { PropertiesTableProps } from '../../shared/types'
 
 export const SliderProperties: PropertiesTableProps = {
   value: {
-    doc: 'The `value` of the slider as a number or an array. If an array with numbers is provided, each number will represent a thumb button (the `+` and `-` button will be hidden on multiple thumbs).',
+    doc: 'The `value` of the slider as a number or an array. Defaults to `min`. If an array with numbers is provided, each number will represent a thumb button (the `+` and `-` button will be hidden on multiple thumbs).',
     type: ['number', 'Array<number>'],
     status: 'optional',
   },
@@ -62,7 +62,7 @@ export const SliderProperties: PropertiesTableProps = {
     status: 'optional',
   },
   numberFormat: {
-    doc: 'Will extend the return object with a `number` property (from `onChange` event). You can use all the options from the [NumberFormat](/web/components/number-format/properties) component. It also will use that formatted number in the increase/decrease buttons. If it has to represent a currency, then use e.g. `numberFormat={{ currency: true, decimals: 0 }}`.',
+    doc: 'Will extend the return object with a `number` property (from `onChange` event). You can use all the options from the [NumberFormat](/web/components/number-format/properties) component. It also will use that formatted number in the increase/decrease buttons. If it has to represent a currency, then use e.g. `numberFormat={{ currency: true, decimals: 0 }}`. Uses the Provider `locale` unless `numberFormat.locale` is set.',
     type: ['object', 'function'],
     status: 'optional',
   },
@@ -92,7 +92,7 @@ export const SliderProperties: PropertiesTableProps = {
     status: 'optional',
   },
   status: {
-    doc: 'Text with a status message. The style defaults to an error message. You can use `true` to only get the status color, without a message.',
+    doc: 'Text with a status message. The style defaults to an error message.',
     type: ['"error"', '"information"', 'boolean'],
     status: 'optional',
   },
@@ -158,5 +158,13 @@ export const SliderEvents: PropertiesTableProps = {
     doc: 'Will be called when a key is released while a thumb button has focus.',
     type: '(event: React.KeyboardEvent<HTMLInputElement>) => void',
     status: 'optional',
+  },
+}
+
+export const SliderContextValueProperties: PropertiesTableProps = {
+  emitChange: {
+    doc: 'Rounds `value` to the nearest `step`, updates the slider value and calls `onChange` when the value has changed. `emitEvent` is the event that caused the change, and is given to `onChange`. `value` is the new value before it is rounded, and is given to `onChange` as `rawValue`. `upperLimit` is the highest value the rounded value can get, so a value at or above it becomes `upperLimit`. It defaults to `max`. Use a lower `upperLimit`, such as the last full step below an off-step `max`, to keep the result on the step grid instead of snapping to `max`.',
+    type: '(emitEvent: MouseEvent | TouchEvent, value: number, upperLimit?: number) => void',
+    status: 'internal',
   },
 }

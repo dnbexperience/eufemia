@@ -154,7 +154,15 @@ async function prerender() {
   // but present so an early inline script can swap them before first
   // paint — avoiding a flash of the wrong brand theme.
   const assetsDir = path.resolve(outDir, 'assets')
-  const themeNames = ['ui', 'sbanken', 'eiendom', 'carnegie']
+  // @deprecated The "coconut" entry is for a transitional brand, removed later
+  const themeNames = [
+    'ui',
+    'sbanken',
+    'eiendom',
+    'carnegie',
+    'coconut',
+    'birdhouse',
+  ]
   const themeCssPaths = {}
   for (const name of themeNames) {
     const file = fs
@@ -222,7 +230,8 @@ async function prerender() {
         url,
         buildRedirectHtml(
           result.redirect,
-          target?.frontmatter?.legacyFragments
+          getInitialRoute(url)?.handle?.fragments ??
+            target?.frontmatter?.legacyFragments
         )
       )
     } else {
@@ -519,13 +528,11 @@ function getPageMeta(url, allMdxNodes) {
       if (node.frontmatter.showTabs) {
         const tabKey = slug.split('/').pop()
         const defaultTabs = [
-          { title: 'Info', key: '/info' },
-          { title: 'Demos', key: '/demos' },
+          { title: 'Overview', key: '/overview' },
           { title: 'Properties', key: '/properties' },
-          { title: 'Events', key: '/events' },
         ]
         const tabs = parent.frontmatter.tabs || defaultTabs
-        // Keys can be relative (`/demos`) or full paths, like TabBar accepts
+        // Keys can be relative (`/properties`) or full paths, like TabBar accepts
         const tab = tabs.find(
           (t) => t.key.split('/').filter(Boolean).pop() === tabKey
         )
@@ -703,6 +710,9 @@ function injectHtml(
 
 function buildRedirectHtml(redirectUrl, fragments = {}) {
   const url = escapeHtml(redirectUrl)
+  // Without scripts, the fragment of the old URL is unknown, so the page
+  // opens at the default section, when the redirect has one.
+  const fallbackUrl = escapeHtml(fragments[''] ?? redirectUrl)
   const target = JSON.stringify(redirectUrl).replaceAll('<', '\\u003c')
   const fragmentMap = JSON.stringify(fragments).replaceAll('<', '\\u003c')
   const script = `<script>var fragments = ${fragmentMap}; var key = location.hash.slice(1); var target = new URL(Object.prototype.hasOwnProperty.call(fragments, key) ? fragments[key] : ${target}, location.href); target.search = target.search || location.search; target.hash = target.hash || location.hash; location.replace(target.href);</script>`
@@ -711,7 +721,7 @@ function buildRedirectHtml(redirectUrl, fragments = {}) {
     '<!DOCTYPE html>',
     '<html><head>',
     script,
-    `<meta http-equiv="refresh" content="0;url=${url}">`,
+    `<meta http-equiv="refresh" content="0;url=${fallbackUrl}">`,
     `<link rel="canonical" href="${url}">`,
     '</head><body></body></html>',
   ].join('')

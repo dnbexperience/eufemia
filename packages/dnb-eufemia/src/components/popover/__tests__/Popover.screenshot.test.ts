@@ -4,22 +4,97 @@ import {
   setupPageScreenshot,
 } from '../../../core/vitest-screenshots/setupVitestScreenshots'
 
-describe.each(['ui', 'sbanken'])(`Popover for %s`, (themeName) => {
+describe.each(['ui', 'sbanken', 'coconut'])(
+  `Popover for %s`,
+  (themeName) => {
+    setupPageScreenshot({
+      themeName,
+      url: '/web/components/popover/',
+    })
+
+    it('matches the basic style', async () => {
+      await makeScreenshot({
+        style: {
+          'margin-left': '180px',
+          'padding-bottom': '200px',
+          'padding-right': '180px',
+        },
+        selector: '[data-visual-test="popover-basic"]',
+        simulate: 'click',
+        simulateSelector: '[data-visual-test="popover-basic"] button',
+      })
+    })
+  }
+)
+
+describe.each(['ui'])(`Popover without title for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/popover/demos/',
+    url: '/web/components/popover/',
   })
 
-  it('matches the basic style', async () => {
+  it('have to match the close button beside the content', async () => {
     await makeScreenshot({
       style: {
-        'margin-left': '180px',
-        'padding-bottom': '200px',
-        'padding-right': '180px',
+        'margin-left': '10rem',
+        'padding-right': '10rem',
+        'padding-bottom': '18rem',
       },
-      selector: '[data-visual-test="popover-basic"]',
+      // Leave room below the trigger, so the popover opens below it
+      executeBeforeSimulate: () => {
+        document
+          .querySelector('[data-visual-test="popover-minimum-height"]')
+          .scrollIntoView({ block: 'start', behavior: 'instant' })
+      },
       simulate: 'click',
-      simulateSelector: '[data-visual-test="popover-basic"] button',
+      simulateSelector:
+        '[data-visual-test="popover-minimum-height"] button',
+      selector: '[data-visual-test="popover-minimum-height"]',
+    })
+  })
+
+  it('have to match a close button with text', async () => {
+    await makeScreenshot({
+      style: {
+        'padding-right': '12rem',
+        'padding-bottom': '6rem',
+        'padding-left': '12rem',
+      },
+      simulate: 'click',
+      simulateSelector:
+        '[data-visual-test="popover-close-button-text"] button',
+      selector: '[data-visual-test="popover-close-button-text"]',
+    })
+  })
+
+  it('have to match a sized image on a small screen', async () => {
+    await makeScreenshot({
+      pageViewport: { width: 320 },
+      simulate: 'click',
+      simulateSelector: '[data-visual-test="popover-sized-image"] button',
+      selector: '[data-visual-test="popover-sized-image"]',
+      screenshotSelector: '.dnb-popover--active',
+    })
+  })
+})
+
+describe.each(['ui'])(`Popover content for %s`, (themeName) => {
+  setupPageScreenshot({
+    themeName,
+    url: '/web/components/popover/',
+  })
+
+  it('have to match inline content rendered by a component', async () => {
+    await makeScreenshot({
+      style: {
+        'padding-right': '12rem',
+        'padding-bottom': '8rem',
+        'padding-left': '12rem',
+      },
+      simulate: 'click',
+      simulateSelector:
+        '[data-visual-test="popover-inline-content"] button',
+      selector: '[data-visual-test="popover-inline-content"]',
     })
   })
 })
@@ -27,7 +102,7 @@ describe.each(['ui', 'sbanken'])(`Popover for %s`, (themeName) => {
 describe.each(['ui'])(`Popover alignment for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/popover/demos/',
+    url: '/web/components/popover/',
   })
 
   it('have to match align center and arrow center', async () => {

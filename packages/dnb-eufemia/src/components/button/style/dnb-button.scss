@@ -19,6 +19,7 @@
   --button-color-border: var(--button-color-border--default);
   --button-color-underline: var(--button-color-underline--default);
   --button-border-inset: var(--button-border-inset--default);
+  --button-color-outline: var(--token-color-stroke-action-focus);
 
   // Template modifiers
   --button-border-inset--default: inset;
@@ -56,11 +57,16 @@
   --button-icon-margin-top: 0;
   --button-icon-margin-left: 0;
   --button-icon-margin-right: 0;
+  --button-bounding-offset: calc(var(--button-height) * -0.2);
 
   position: relative;
 
   cursor: pointer;
   white-space: nowrap;
+
+  &--surface-dark {
+    --button-color-outline: var(--token-color-stroke-action-focus-ondark);
+  }
 
   &--wrap {
     overflow-wrap: break-word;
@@ -99,70 +105,34 @@
     }
 
     // Template modifiers
-    // A Button with aria-disabled has no hover or active state, the same
-    // as a disabled Button
-    &:where(:not([aria-disabled='true'])) {
-      @include utilities.hover() {
-        --button-color-bg: var(--button-color-bg--hover);
-        --button-color-border: var(--button-color-border--hover);
-        --button-color-icon: var(--button-color-icon--hover);
-        --button-color-text: var(--button-color-text--hover);
-        --button-color-underline: var(--button-color-underline--hover);
-        --button-border-inset: var(--button-border-inset--hover);
-        --button-border-width: var(--button-border-width--hover);
-        --button-input-separator-color: var(
-          --button-input-separator-color--hover
-        );
-      }
+    @include utilities.hover() {
+      --button-color-bg: var(--button-color-bg--hover);
+      --button-color-border: var(--button-color-border--hover);
+      --button-color-icon: var(--button-color-icon--hover);
+      --button-color-text: var(--button-color-text--hover);
+      --button-color-underline: var(--button-color-underline--hover);
+      --button-border-inset: var(--button-border-inset--hover);
+      --button-border-width: var(--button-border-width--hover);
+      --button-input-separator-color: var(
+        --button-input-separator-color--hover
+      );
+    }
 
-      @include utilities.active() {
-        --button-color-bg: var(--button-color-bg--active);
-        --button-color-border: var(--button-color-border--active);
-        --button-color-icon: var(--button-color-icon--active);
-        --button-color-text: var(--button-color-text--active);
-        --button-color-underline: var(--button-color-underline--default);
-        --button-border-inset: var(--button-border-inset--default);
-        --button-border-width: var(--button-border-width--active);
-        --button-input-separator-color: var(
-          --button-input-separator-color--active
-        );
-      }
+    @include utilities.active() {
+      --button-color-bg: var(--button-color-bg--active);
+      --button-color-border: var(--button-color-border--active);
+      --button-color-icon: var(--button-color-icon--active);
+      --button-color-text: var(--button-color-text--active);
+      --button-color-underline: var(--button-color-underline--default);
+      --button-border-inset: var(--button-border-inset--default);
+      --button-border-width: var(--button-border-width--active);
+      --button-input-separator-color: var(
+        --button-input-separator-color--active
+      );
     }
 
     @include utilities.focusVisible() {
-      &:where(:not(.dnb-button--surface-dark)) {
-        @include utilities.focusOutline();
-      }
-
-      &:where(.dnb-button--surface-dark) {
-        --button-color-bg: var(--button-color-bg--focus);
-        --button-color-border: var(--button-color-border--focus);
-        --button-color-icon: var(--button-color-icon--focus);
-        --button-color-text: var(--button-color-text--focus);
-        --button-color-underline: var(--button-color-underline--default);
-        --button-border-inset: var(--button-border-inset--focus);
-        --button-border-width: var(--button-border-width--focus);
-        --button-input-separator-color: var(
-          --button-input-separator-color--focus
-        );
-
-        outline: none;
-
-        @include utilities.forcedColorsOutline();
-
-        // Keep the focus ring outside. The outline for the border is inside.
-        @media (forced-colors: active) {
-          outline-offset: 0;
-        }
-
-        // A Button with aria-disabled can get focus. Show the focus ring, but
-        // keep the disabled colors.
-        &[aria-disabled='true'] {
-          --button-color-bg: var(--button-color-bg--disabled);
-          --button-color-icon: var(--button-color-icon--disabled);
-          --button-color-text: var(--button-color-text--disabled);
-        }
-      }
+      @include utilities.focusOutline(var(--button-color-outline));
     }
 
     &[disabled],
@@ -456,19 +426,11 @@
   // Tertiary button
   &--tertiary {
     @include utilities.focusVisible() {
-      &:where(.dnb-button--surface-dark) {
-        text-decoration: none;
-      }
-    }
+      outline: none;
 
-    &:where(:not(.dnb-button--surface-dark)) {
-      @include utilities.focusVisible() {
-        outline: none;
-
-        // Keep the focus outline around the existing expanded button area.
-        &::before {
-          @include utilities.focusOutline();
-        }
+      // Keep the focus outline around the existing expanded button area.
+      &::before {
+        @include utilities.focusOutline(var(--button-color-outline));
       }
     }
 
@@ -712,12 +674,10 @@
         );
       }
 
-      &:where(:not([aria-disabled='true'])) {
-        @include utilities.active() {
-          &::after {
-            top: var(--input-border-width);
-            bottom: var(--input-border-width);
-          }
+      @include utilities.active() {
+        &::after {
+          top: var(--input-border-width);
+          bottom: var(--input-border-width);
         }
       }
     }
@@ -757,12 +717,7 @@
 
   &__bounding {
     position: absolute;
-    top: 0;
-    bottom: 0;
-    right: 0;
-    left: 0;
-
-    transform: scale(1.1, 1.4);
+    inset: var(--button-bounding-offset);
 
     background-color: transparent;
     border-radius: var(--button-border-radius);
@@ -816,6 +771,7 @@
       #{&}--input-button
     ):not(#{&}--control-before):not(#{&}--control-after)#{&}--size-large {
     // Make exception for icon button as it should be smaller than the original large button
+    --button-bounding-offset: calc((var(--button-height) - 0.5rem) * -0.2);
     width: calc(var(--button-width--large) - 0.5rem);
     line-height: calc(var(--button-height) - 0.5rem);
   }

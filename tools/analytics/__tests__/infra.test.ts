@@ -40,9 +40,38 @@ describe('analytics infrastructure', () => {
     }
   )
 
+  it('never expires skill-installs/, the only store of that history', () => {
+    const lifecycle = terraformBlock(
+      'resource "aws_s3_bucket_lifecycle_configuration" "data"'
+    )
+    const prefixes = [
+      ...(lifecycle ?? '').matchAll(/^\s*prefix\s*=\s*"([^"]*)"/gm),
+    ].map(([, prefix]) => prefix)
+
+    expect(prefixes.length).toBeGreaterThan(0)
+    expect(
+      prefixes.filter((prefix) => 'skill-installs/'.startsWith(prefix))
+    ).toEqual([])
+  })
+
   it('cleans noncurrent versions bucket-wide', () => {
     expect(lifecycleRule('expire-noncurrent-versions')).toMatch(
       /filter \{\}\s+noncurrent_version_expiration \{\s+noncurrent_days\s+=\s+\d+\s+\}/
+    )
+  })
+
+  it('expires old dashboard versions after 7 days and clears delete markers', () => {
+    const lifecycle = terraformBlock(
+      'resource "aws_s3_bucket_lifecycle_configuration" "dashboard"'
+    )
+
+    expect(lifecycle).toMatch(/bucket\s+=\s+aws_s3_bucket\.dashboard\.id/)
+    expect(lifecycle).toMatch(/status\s+=\s+"Enabled"/)
+    expect(lifecycle).toMatch(
+      /filter \{\}\s+noncurrent_version_expiration \{\s+noncurrent_days\s+=\s+7\s+\}/
+    )
+    expect(lifecycle).toMatch(
+      /expiration \{\s+expired_object_delete_marker\s+=\s+true\s+\}/
     )
   })
 
@@ -50,6 +79,7 @@ describe('analytics infrastructure', () => {
     // Up to seven Athena queries run one after another (page-view rollup
     // refresh, the concurrent trend reads, three MCP queries, then two
     // component-usage queries when enabled), each waiting up to 2 minutes.
+    // The skill installs query runs alongside the MCP queries.
     const snapshotLambda = terraformBlock(
       'resource "aws_lambda_function" "snapshot"'
     )
@@ -58,6 +88,29 @@ describe('analytics infrastructure', () => {
     )
 
     expect(timeout).toBeGreaterThanOrEqual(7 * 120)
+  })
+
+  it('caps the data one Athena query may scan', () => {
+    const workgroup = terraformBlock(
+      'resource "aws_athena_workgroup" "analytics"'
+    )
+
+    expect(workgroup).toMatch(
+      /bytes_scanned_cutoff_per_query\s+=\s+1024 \* 1024 \* 1024/
+    )
+  })
+
+  it('turns off the execute-api endpoint on the ingest API but not the dashboard API', () => {
+    const disabled = /^\s*disable_execute_api_endpoint\s*=\s*true/m
+
+    expect(
+      terraformBlock('resource "aws_apigatewayv2_api" "analytics"')
+    ).toMatch(disabled)
+
+    // The dashboard app calls the dashboard API's execute-api URL.
+    expect(
+      terraformBlock('resource "aws_apigatewayv2_api" "dashboard"')
+    ).not.toMatch(disabled)
   })
 
   it('notifies an SNS topic from every snapshot alarm, with an optional email subscription', () => {
@@ -69,9 +122,16 @@ describe('analytics infrastructure', () => {
       'resource "aws_sns_topic_subscription" "snapshot_alerts_email"'
     )
     expect(subscription).toMatch(
-      /count\s+=\s+var\.snapshot_alert_email != "" \? 1 : 0/
+      /^\s*for_each\s+=\s+nonsensitive\(toset\(keys\(local\.snapshot_alert_emails_by_hash\)\)\)$/m
     )
-    expect(subscription).toMatch(/protocol\s+=\s+"email"/)
+    expect(subscription).toMatch(
+      /^\s*endpoint\s+=\s+local\.snapshot_alert_emails_by_hash\[each\.key\]$/m
+    )
+    expect(terraform).toMatch(
+      /^\s*for address in distinct\(compact\(\[for entry in split\(",", var\.snapshot_alert_emails\)/m
+    )
+    expect(terraform).toMatch(/^\s*sha256\(address\) => address$/m)
+    expect(subscription).toMatch(/^\s*protocol\s+=\s+"email"$/m)
 
     expect(alarms.length).toBeGreaterThan(0)
     for (const alarm of alarms) {
@@ -204,14 +264,14 @@ describe('analytics infrastructure', () => {
   })
 
   it('locks the dashboard origin to the Akamai edge via a viewer-request function', () => {
-    // The function validates the shared X-Edge-Auth secret Akamai injects.
+    // Its own secret, so a leak from the function code can't unlock the API origins.
     const originLock = terraformBlock(
       'resource "aws_cloudfront_function" "dashboard_edge_auth"'
     )
 
     expect(originLock).toContain('functions/dashboard-edge-auth.js.tftpl')
     expect(originLock).toMatch(
-      /edge_auth_secret\s+=\s+jsonencode\(var\.edge_auth_secret\)/
+      /dashboard_edge_auth_secret\s+=\s+jsonencode\(var\.dashboard_edge_auth_secret\)/
     )
 
     // It must run on every viewer request to the dashboard distribution.
@@ -225,6 +285,19 @@ describe('analytics infrastructure', () => {
     expect(association).toMatch(/event_type\s+=\s+"viewer-request"/)
     expect(association).toContain(
       'aws_cloudfront_function.dashboard_edge_auth.arn'
+    )
+  })
+
+  it('sends Permissions-Policy and Cross-Origin-Opener-Policy from the dashboard', () => {
+    const headersPolicy = terraformBlock(
+      'resource "aws_cloudfront_response_headers_policy" "dashboard"'
+    )
+
+    expect(headersPolicy).toMatch(
+      /header\s+=\s+"Permissions-Policy"\s+value\s+=\s+"camera=\(\), microphone=\(\), geolocation=\(\), payment=\(\), usb=\(\)"\s+override\s+=\s+true/
+    )
+    expect(headersPolicy).toMatch(
+      /header\s+=\s+"Cross-Origin-Opener-Policy"\s+value\s+=\s+"same-origin"\s+override\s+=\s+true/
     )
   })
 
@@ -324,7 +397,6 @@ describe('analytics infrastructure', () => {
         )
       ).toEqual([
         `arn:aws:iam::\${data.aws_caller_identity.current.account_id}:policy/tooling/${policy}`,
-        'arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole',
       ])
       expect(lambdaBlock).toMatch(
         new RegExp(`^\\s+role\\s+=\\s+aws_iam_role\\.${role}\\.arn$`, 'm')

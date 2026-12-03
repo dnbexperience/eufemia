@@ -12,7 +12,10 @@
   flex-direction: column;
 
   // Grid and flex items do not collapse the title margin with the content margin
-  .content-grid__header:has(> h1:last-child)
+  .content-grid__header:is(
+      :has(> h1:last-child),
+      :has(> [data-portal-page-title-row]:last-child)
+    )
     ~ .content-grid__content
     [data-portal-page-content]
     > :first-child {
@@ -83,11 +86,23 @@
     margin: 0 0 0 var(--content-sidebar-gap);
 
     position: sticky;
+    z-index: 1;
     top: var(--content-sidebar-top);
-    max-height: calc(100dvh - var(--content-sidebar-top) - 5.5rem);
+    // Let the outline shrink above the footer without moving its sticky top.
+    height: 0;
 
-    display: flex;
-    flex-direction: column;
+    > :global(.dnb-table-of-content--sidebar) {
+      --portal-toc-footer-offset: 0px;
+
+      max-height: max(
+        0px,
+        100dvh - var(--content-sidebar-top) - var(
+            --portal-toc-footer-offset
+          )
+      );
+
+      background-color: var(--token-color-background-neutral);
+    }
   }
 }
 
@@ -95,14 +110,23 @@
   order: 2;
 
   @include utilities.allAbove(large) {
-    grid-column: content-start / content-end;
+    // Let breakout content reach both page edges without clipping the sticky TOC.
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
     grid-row: 2;
+    z-index: 0;
     min-width: 0;
 
     margin-left: calc(var(--content-gutter-size) * -1);
     margin-right: calc(var(--content-gutter-size) * -1);
     padding: 0 var(--content-gutter-size);
     overflow: hidden;
+
+    > * {
+      grid-column: content-start / content-end;
+      min-width: 0;
+    }
 
     &:has([data-portal-home]) {
       overflow: visible;

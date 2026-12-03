@@ -37,7 +37,7 @@ export const RadioProperties: PropertiesTableProps = {
     status: 'optional',
   },
   status: {
-    doc: 'Text with a status message. The style defaults to an error message. You can use `true` to only get the status color, without a message.',
+    doc: 'Text with a status message. The style defaults to an error message. You can use `true` to only get the status color, without a message. A color change alone is not enough, so then show the message yourself, for example in a [FormStatus](/web/components/form-status/) or a [GlobalStatus](/web/components/global-status/).',
     type: ['"error"', '"information"', 'boolean'],
     status: 'optional',
   },
@@ -138,6 +138,11 @@ export const RadioGroupProperties: PropertiesTableProps = {
   },
   readOnly: {
     doc: 'If set to `true`, the selected Radio button cannot be changed, and the group tells assistive technology that it is read-only. Defaults to `false`.',
+    type: 'boolean',
+    status: 'optional',
+  },
+  skeleton: {
+    doc: 'If set to `true`, an overlaying skeleton with animation will be shown on the label and all radio buttons. Set it to `false` to show them as normal, also when a surrounding `Provider` or `Skeleton` turns on the skeleton.',
     type: 'boolean',
     status: 'optional',
   },

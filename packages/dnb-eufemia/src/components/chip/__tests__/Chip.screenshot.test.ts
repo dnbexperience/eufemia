@@ -8,10 +8,10 @@ const darkWrapperStyle = {
   background: 'var(--token-color-background-page-background)',
 }
 
-describe.each(['ui', 'sbanken', 'carnegie'])(
+describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
   'Chip for %s',
   (themeName) => {
-    setupPageScreenshot({ themeName, url: '/web/components/chip/demos/' })
+    setupPageScreenshot({ themeName, url: '/web/components/chip/' })
 
     it('matches selected, disabled, and read-only states', async () => {
       await makeScreenshot({
@@ -93,7 +93,7 @@ describe.each(['ui', 'sbanken', 'carnegie'])(
 describe('Chip layout and focus', () => {
   setupPageScreenshot({
     themeName: 'ui',
-    url: '/web/components/chip/demos/',
+    url: '/web/components/chip/',
   })
 
   it.each(['default', 'addable', 'checkbox', 'radio'])(

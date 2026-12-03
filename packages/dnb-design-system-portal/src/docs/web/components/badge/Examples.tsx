@@ -5,8 +5,17 @@
 
 import ComponentBox from '../../../../shared/tags/ComponentBox'
 import { useState } from 'react'
-import { Badge, Avatar, Button, Grid, Flex, P } from '@dnb/eufemia/src'
+import {
+  Badge,
+  Avatar,
+  Button,
+  CountryFlag,
+  Grid,
+  Flex,
+  P,
+} from '@dnb/eufemia/src'
 import { Field, Form } from '@dnb/eufemia/src/extensions/forms'
+import { bell_medium as bell } from '@dnb/eufemia/src/icons'
 
 export const BadgeNotification = () => (
   <ComponentBox hideCode data-visual-test="badge-variant-notification">
@@ -42,6 +51,24 @@ export const BadgeNotificationInline = () => (
   </ComponentBox>
 )
 
+export const BadgeNotificationIndicator = () => (
+  <ComponentBox data-visual-test="badge-notification-indicator">
+    <Flex.Horizontal align="center">
+      <Badge variant="notification" label="New messages" />
+      <Badge
+        variant="notification"
+        label="New messages"
+        vertical="top"
+        horizontal="right"
+      >
+        <Avatar.Group label="Persons">
+          <Avatar size="large">A</Avatar>
+        </Avatar.Group>
+      </Badge>
+    </Flex.Horizontal>
+  </ComponentBox>
+)
+
 export const BadgeNotificationAvatar = () => (
   <ComponentBox
     hideCode
@@ -72,6 +99,21 @@ export const BadgeInformationInline = () => (
   </ComponentBox>
 )
 
+export const BadgeInformationFormattedContent = () => (
+  <ComponentBox
+    hideCode
+    data-visual-test="badge-variant-information-formatted-content"
+  >
+    <Badge
+      content={
+        <>
+          Due <strong>today</strong>
+        </>
+      }
+    />
+  </ComponentBox>
+)
+
 export const BadgeInformationAvatar = () => (
   <ComponentBox
     hideCode
@@ -88,7 +130,7 @@ export const BadgeInformationAvatar = () => (
 )
 
 export const BadgeButton = () => (
-  <ComponentBox>
+  <ComponentBox data-visual-test="badge-button">
     {() => {
       const Example = () => {
         const [notifications, setNotifications] = useState(1)
@@ -111,6 +153,52 @@ export const BadgeButton = () => (
 
       return <Example />
     }}
+  </ComponentBox>
+)
+
+export const BadgeButtonSizes = () => (
+  <ComponentBox hideCode data-visual-test="badge-button-sizes">
+    <Flex.Stack gap="medium">
+      {[1, 1234].map((content) => (
+        <Flex.Container key={content} gap="medium" align="center">
+          {(['small', 'medium', 'default', 'large'] as const).map(
+            (size) => (
+              <Badge
+                key={size}
+                content={content}
+                label="Notifications"
+                variant="notification"
+                horizontal="right"
+                vertical="top"
+              >
+                <Button text="Messages" size={size} />
+              </Badge>
+            )
+          )}
+        </Flex.Container>
+      ))}
+    </Flex.Stack>
+  </ComponentBox>
+)
+
+export const BadgeIconButton = () => (
+  <ComponentBox scope={{ bell }}>
+    <Flex.Container gap="large" align="center">
+      <Badge
+        content={3}
+        label="Unread notifications"
+        variant="notification"
+        horizontal="right"
+        vertical="top"
+      >
+        <Button
+          title="Open notifications"
+          icon={bell}
+          size="large"
+          variant="tertiary"
+        />
+      </Badge>
+    </Flex.Container>
   </ComponentBox>
 )
 
@@ -194,6 +282,26 @@ export const BadgeStatus = () => (
       <Badge content="negative" status="negative" />
       <Badge content="negative (subtle)" status="negative" subtle />
     </Grid.Container>
+  </ComponentBox>
+)
+
+export const BadgeIcon = () => (
+  <ComponentBox data-visual-test="badge-icon">
+    <Flex.Horizontal gap="small">
+      <Badge content="Due today" icon="calendar" status="neutral" />
+      <Badge
+        content="Norway"
+        icon={<CountryFlag iso="NO" />}
+        status="neutral"
+        subtle
+      />
+      <Badge
+        content="DNB"
+        icon={<img src="/dnb/android-chrome-192x192.png" alt="" />}
+        status="neutral"
+        subtle
+      />
+    </Flex.Horizontal>
   </ComponentBox>
 )
 

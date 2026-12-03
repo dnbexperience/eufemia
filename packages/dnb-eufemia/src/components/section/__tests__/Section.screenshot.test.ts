@@ -16,28 +16,32 @@ const sections = {
     'success',
   ],
   sbanken: ['default', 'information', 'error', 'warning', 'success'],
+  coconut: ['default', 'information', 'error', 'warning', 'success'],
 }
 
-describe.each(['ui', 'sbanken'])(`Section for %s`, (themeName) => {
-  setupPageScreenshot({
-    themeName,
-    url: '/web/components/section/demos/',
-  })
+describe.each(['ui', 'sbanken', 'coconut'])(
+  `Section for %s`,
+  (themeName) => {
+    setupPageScreenshot({
+      themeName,
+      url: '/web/components/section/',
+    })
 
-  it.each(sections[themeName])(
-    `have to match %s section`,
-    async (...[sectionName]) => {
-      await makeScreenshot({
-        selector: `[data-visual-test="section-${sectionName}"]`,
-      })
-    }
-  )
-})
+    it.each(sections[themeName])(
+      `have to match %s section`,
+      async (...[sectionName]) => {
+        await makeScreenshot({
+          selector: `[data-visual-test="section-${sectionName}"]`,
+        })
+      }
+    )
+  }
+)
 
 describe('Responsive', () => {
   it('have to match section on "small" size', async () => {
     await makeScreenshot({
-      url: '/web/components/section/demos/',
+      url: '/web/components/section/',
       pageViewport: {
         width: 400,
       },
@@ -47,7 +51,7 @@ describe('Responsive', () => {
 
   it('have to match section on "medium" size', async () => {
     await makeScreenshot({
-      url: '/web/components/section/demos/',
+      url: '/web/components/section/',
       pageViewport: {
         width: 800,
       },
@@ -57,7 +61,7 @@ describe('Responsive', () => {
 
   it('have to match section on "large" size', async () => {
     await makeScreenshot({
-      url: '/web/components/section/demos/',
+      url: '/web/components/section/',
       pageViewport: {
         width: 1000,
       },

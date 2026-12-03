@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 import { render } from '@testing-library/react'
 import { axeComponent } from '../../../core/test-utils/testSetup'
 import Stat from '../Stat'
+import Anchor from '../../anchor/Anchor'
+import Button from '../../button/Button'
 
 function renderInRoot(node: ReactNode) {
   return render(
@@ -87,9 +89,35 @@ describe('Stat.Text', () => {
 
     const text = document.querySelector('.dnb-stat__text')
 
-    expect(text.getAttribute('aria-label')).toBe(
+    // A span has no role, so the label must not be an aria-label on it
+    expect(text).not.toHaveAttribute('aria-label')
+    expect(text.querySelector('[aria-hidden]')).toHaveTextContent(
+      'Custom content'
+    )
+    expect(text.querySelector('.dnb-sr-only')).toHaveAttribute(
+      'data-text',
       'Revenue delta\u00A0Custom content'
     )
+  })
+
+  it('shows the screen reader text outside of Stat.Root', () => {
+    render(<Stat.Text srLabel="Revenue delta">Custom content</Stat.Text>)
+
+    // ".dnb-stat .dnb-sr-only::before" renders the "data-text"
+    expect(document.querySelector('.dnb-stat__text')).toHaveClass(
+      'dnb-stat'
+    )
+  })
+
+  it('keeps an aria-label given without srLabel', () => {
+    renderInRoot(
+      <Stat.Text aria-label="Given label">Custom content</Stat.Text>
+    )
+
+    const text = document.querySelector('.dnb-stat__text')
+    expect(text).toHaveAttribute('aria-label', 'Given label')
+    expect(text).not.toHaveClass('dnb-stat')
+    expect(text.querySelector('.dnb-sr-only')).not.toBeInTheDocument()
   })
 
   it('supports skeleton prop', () => {
@@ -101,6 +129,26 @@ describe('Stat.Text', () => {
     expect(text.classList).toContain('dnb-skeleton--font')
     expect(text).toHaveAttribute('aria-disabled', 'true')
   })
+
+  it.each([
+    ['Stat.Text', Stat.Text],
+    ['Stat.Info', Stat.Info],
+  ])(
+    'disables Eufemia links and buttons inside %s with skeleton',
+    (_, Component) => {
+      renderInRoot(
+        <Component skeleton>
+          Updated hourly <Anchor href="/history">See history</Anchor>
+          <Button text="Refresh" />
+        </Component>
+      )
+
+      const link = document.querySelector('a')
+      expect(link).not.toHaveAttribute('href')
+      expect(link).toHaveAttribute('tabindex', '-1')
+      expect(document.querySelector('button')).toBeDisabled()
+    }
+  )
 
   it('supports spacing props', () => {
     renderInRoot(<Stat.Text top="large">Custom content</Stat.Text>)

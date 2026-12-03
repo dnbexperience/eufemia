@@ -75,6 +75,26 @@ describe('Tabs component', () => {
     localStorage.removeItem('tabs-last-id')
   })
 
+  it('does not move focus to a tab when localStorage is unavailable', () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+    const getItem = vi
+      .spyOn(Storage.prototype, 'getItem')
+      .mockImplementation(() => {
+        throw new DOMException(
+          'The operation is insecure.',
+          'SecurityError'
+        )
+      })
+
+    render(<Tabs {...props} data={tablistData} selectedKey="second" />)
+    fireEvent.load(window)
+
+    expect(document.activeElement).toBe(document.body)
+
+    getItem.mockRestore()
+    log.mockRestore()
+  })
+
   it('should not trigger setState warnings when using shared state with ContentWrapper', () => {
     const consoleError = vi
       .spyOn(console, 'error')
@@ -786,6 +806,104 @@ describe('Tabs disabled with tooltip', () => {
   })
 })
 
+describe('Tabs skeleton', () => {
+  const linkData = [
+    { title: 'First', key: 'first', href: '/first' },
+    { title: 'Second', key: 'second', href: '/second' },
+  ]
+
+  it('removes the tab list from the tab order and does not switch tabs', () => {
+    const onChange = vi.fn()
+    const onClick = vi.fn()
+    const onFocus = vi.fn()
+
+    render(
+      <Tabs
+        {...props}
+        data={linkData}
+        tabElement="a"
+        skeleton
+        onChange={onChange}
+        onClick={onClick}
+        onFocus={onFocus}
+      />
+    )
+
+    const tablist = document.querySelector('.dnb-tabs__tabs__tablist')
+    expect(tablist).toHaveAttribute('tabindex', '-1')
+
+    fireEvent.keyDown(tablist, { key: 'ArrowRight' })
+    fireEvent.click(document.querySelector('[data-tab-key="second"]'))
+    document
+      .querySelectorAll('.dnb-tabs__scroll-nav-button')
+      .forEach((button) => fireEvent.mouseDown(button))
+
+    expect(onFocus).not.toHaveBeenCalled()
+    expect(onClick).not.toHaveBeenCalled()
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('removes the tab list from the tab order with skeleton from context', () => {
+    const onFocus = vi.fn()
+
+    render(
+      <Provider skeleton>
+        <Tabs {...props} data={tablistData} onFocus={onFocus} />
+      </Provider>
+    )
+
+    const tablist = document.querySelector('.dnb-tabs__tabs__tablist')
+    expect(tablist).toHaveAttribute('tabindex', '-1')
+
+    fireEvent.keyDown(tablist, { key: 'ArrowRight' })
+    expect(onFocus).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['set', (tabs: ReactNode) => tabs, true],
+    [
+      'inherited from the Provider',
+      (tabs: ReactNode) => <Provider skeleton>{tabs}</Provider>,
+      undefined,
+    ],
+  ])(
+    'makes the tab list non-scrollable and the scroll buttons skeletons when skeleton is %s',
+    (_, wrap, skeleton) => {
+      render(
+        wrap(<Tabs {...props} data={tablistData} skeleton={skeleton} />)
+      )
+
+      expect(
+        document.querySelector('.dnb-tabs__tabs__tablist')
+      ).toHaveClass('dnb-tabs__tabs__tablist--skeleton')
+
+      const buttons = document.querySelectorAll(
+        '.dnb-tabs__scroll-nav-button'
+      )
+      expect(buttons).toHaveLength(2)
+      buttons.forEach((button) => {
+        expect(button).toBeDisabled()
+        expect(button).toHaveClass('dnb-skeleton')
+      })
+    }
+  )
+
+  it('keeps the tab list in the tab order with skeleton={false}', () => {
+    render(
+      <Provider skeleton>
+        <Tabs {...props} data={tablistData} skeleton={false} />
+      </Provider>
+    )
+
+    const tablist = document.querySelector('.dnb-tabs__tabs__tablist')
+    expect(tablist).toHaveAttribute('tabindex', '0')
+    expect(tablist).not.toHaveClass('dnb-tabs__tabs__tablist--skeleton')
+    document
+      .querySelectorAll('.dnb-tabs__scroll-nav-button')
+      .forEach((button) => expect(button).not.toBeDisabled())
+  })
+})
+
 describe('Tabs aria-controls', () => {
   it('references the tabpanel from the selected tab when internal content is provided', () => {
     render(
@@ -958,6 +1076,73 @@ describe('Tabs aria-controls', () => {
     expect(selectedTab().getAttribute('aria-controls')).toBeNull()
   })
 
+  it('labels an external Tabs.Content by the selected tab only while its Tabs is mounted', () => {
+    const Wrapper = ({ showTabs }: { showTabs: boolean }) => (
+      <>
+        <Tabs.Content id="later">
+          {({ key }) => <h2>{key}</h2>}
+        </Tabs.Content>
+        {showTabs && (
+          <Tabs
+            id="later"
+            data={tablistData}
+            selectedKey={startupSelectedKey}
+          />
+        )}
+      </>
+    )
+
+    const content = () => document.getElementById('later-content')
+
+    const { rerender } = render(<Wrapper showTabs={false} />)
+    expect(content()).not.toHaveAttribute('aria-labelledby')
+
+    // A Tabs that mounts after its Tabs.Content still labels it
+    rerender(<Wrapper showTabs />)
+    expect(content()).toHaveAttribute(
+      'aria-labelledby',
+      `later-tab-${startupSelectedKey}`
+    )
+    expect(
+      document.getElementById(`later-tab-${startupSelectedKey}`)
+    ).toBeTruthy()
+
+    // Removing the Tabs must not leave a reference to a tab that no longer exists
+    rerender(<Wrapper showTabs={false} />)
+    expect(content()).not.toHaveAttribute('aria-labelledby')
+  })
+
+  it('keeps the label of an external Tabs.Content correct when its Tabs mounts in StrictMode', () => {
+    const Wrapper = ({ showTabs }: { showTabs: boolean }) => (
+      <StrictMode>
+        <Tabs.Content id="later-strict">
+          {({ key }) => <h2>{key}</h2>}
+        </Tabs.Content>
+        {showTabs && (
+          <Tabs
+            id="later-strict"
+            data={tablistData}
+            selectedKey={startupSelectedKey}
+          />
+        )}
+      </StrictMode>
+    )
+
+    const content = () => document.getElementById('later-strict-content')
+
+    const { rerender } = render(<Wrapper showTabs={false} />)
+
+    // StrictMode mounts, cleans up and mounts the Tabs effects again
+    rerender(<Wrapper showTabs />)
+    expect(content()).toHaveAttribute(
+      'aria-labelledby',
+      `later-strict-tab-${startupSelectedKey}`
+    )
+
+    rerender(<Wrapper showTabs={false} />)
+    expect(content()).not.toHaveAttribute('aria-labelledby')
+  })
+
   it('resolves render-prop content once per render (no double evaluation)', () => {
     const contentFn = vi.fn((key: string | number) => (
       <h2>content-{key}</h2>
@@ -1119,6 +1304,23 @@ describe('A single Tab component', () => {
     const content = document.querySelector('div[role="tabpanel"]')
     const { container } = render(contentWrapperData.third)
     expect(content.innerHTML).toBe(container.innerHTML)
+  })
+
+  it('moves focus to the first and last tab on Home and End when the keys are numbers', () => {
+    render(<Tabs {...props} data={tablistDataWithContent} />)
+
+    const tablist = document.querySelector('div[role="tablist"]')
+    fireEvent.click(document.querySelector('button[data-tab-key="2"]'))
+
+    fireEvent.keyDown(tablist, { key: 'Home' })
+    expect(document.activeElement).toBe(
+      document.querySelector('button[data-tab-key="1"]')
+    )
+
+    fireEvent.keyDown(tablist, { key: 'End' })
+    expect(document.activeElement).toBe(
+      document.querySelector('button[data-tab-key="3"]')
+    )
   })
 
   it('has to work with "data only" property containing a "content"', () => {
@@ -1655,6 +1857,25 @@ describe('Tabs scss', () => {
   it('have to match default theme snapshot', () => {
     const css = loadScss(require.resolve('../style/dnb-tabs.scss'))
     expect(css).toMatchSnapshot()
+  })
+
+  it('shows the selected tab in forced colors mode', () => {
+    const css = loadScss(require.resolve('../style/dnb-tabs.scss'))
+
+    expect(css).toMatch(
+      /@media \(forced-colors: active\) \{\s*\.dnb-tabs__selection \{\s*box-sizing: border-box;\s*border-bottom: 2px solid Highlight;/
+    )
+  })
+
+  it('shows the selected tab in forced colors mode before the underline is measured', () => {
+    const css = loadScss(require.resolve('../style/dnb-tabs.scss'))
+
+    expect(css).toMatch(
+      /@media \(forced-colors: active\) \{\s*\.dnb-tabs__button:not\(\[aria-disabled=true\]\)\.selected::after \{\s*box-sizing: border-box;\s*border-bottom: 2px solid Highlight;/
+    )
+    expect(css).toMatch(
+      /\.dnb-tabs__tabs__tablist:has\(> \.dnb-tabs__selection--visible\) \.dnb-tabs__button:not\(\[aria-disabled=true\]\)\.selected::after \{\s*background-color: transparent;\s*border-bottom: none;/
+    )
   })
 })
 

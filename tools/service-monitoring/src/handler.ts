@@ -8,10 +8,10 @@ import { readSecret } from './secrets.ts'
 import { checkCdn } from '../../assets/check-cdn.ts'
 import { checkHttpMcp } from '../../mcp-lambda/src/check-http.ts'
 import { checkAnalytics } from '../../analytics/src/monitor/check-analytics.ts'
-import { checkTokens } from './check-tokens.ts'
+import { checkScheduledWorkflows } from './check-scheduled-workflows.ts'
 import { runMonitor, services } from './monitor.ts'
 import type { Service, State } from './monitor.ts'
-import type { Report } from '../../monitoring/report-incident.ts'
+import type { Report } from '../../monitoring/report.ts'
 import { publishObservation } from './publish-observation.ts'
 import { logFailure } from './diagnostics.ts'
 
@@ -63,13 +63,23 @@ export async function handler() {
     const notifications = required('NOTIFICATIONS_ENABLED') === 'true'
     const key = { service: { S: service } }
     const signal = AbortSignal.timeout(330_000)
-    const request: typeof fetch = (input, init) =>
-      fetch(input, {
+    const userAgent = process.env.MONITOR_USER_AGENT
+    const request: typeof fetch = (input, init) => {
+      const headers = new Headers(
+        init?.headers ??
+          (input instanceof Request ? input.headers : undefined)
+      )
+      if (userAgent) {
+        headers.set('user-agent', userAgent)
+      }
+      return fetch(input, {
         ...init,
+        headers,
         signal: init?.signal
           ? AbortSignal.any([signal, init.signal])
           : signal,
       })
+    }
     const sleep = async (ms: number) => {
       if (!signal.aborted) {
         await setTimeout(ms, undefined, { signal }).catch(() => {})
@@ -123,7 +133,10 @@ export async function handler() {
             process.env.GITHUB_TOKEN_SECRET_ARN
           )
           if (service === 'Tokens') {
-            report = await checkTokens({ ...options, githubToken })
+            report = await checkScheduledWorkflows({
+              ...options,
+              githubToken,
+            })
           } else if (service === 'MCP') {
             report = await checkHttpMcp({ ...options, githubToken })
           } else {

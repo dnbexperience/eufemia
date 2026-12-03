@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import type { RefObject } from 'react'
 import type { ValidateFunction } from 'ajv/dist/2020.js'
 import {
@@ -411,6 +411,15 @@ export default function useFieldValidation<Value>({
   const onChangeValidationIdRef = useRef(0)
   const onBlurPathValidationIdRef = useRef(0)
 
+  // Results that arrive after a path change or unmount belong to the old path
+  const pathGenerationRef = useRef(0)
+  useEffect(() => {
+    return () => {
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      pathGenerationRef.current++
+    }
+  }, [identifier])
+
   const revealOnChangeValidatorResult = useCallback(
     ({
       result,
@@ -527,6 +536,7 @@ export default function useFieldValidation<Value>({
       }
 
       const validationId = ++onChangeValidationIdRef.current
+      const pathGeneration = pathGenerationRef.current
       const tmpValue = valueRef.current
       const validationResult = isAsync(onChangeValidatorRef.current)
         ? callValidatorFnAsync(onChangeValidatorRef.current)
@@ -546,7 +556,9 @@ export default function useFieldValidation<Value>({
       const result = ensureErrorMessageObject(
         runAsync ? await validationResult : validationResult
       )
-      const isCurrent = validationId === onChangeValidationIdRef.current
+      const isCurrent =
+        validationId === onChangeValidationIdRef.current &&
+        pathGeneration === pathGenerationRef.current
 
       if (!isCurrent) {
         return { result: undefined, isCurrent }
@@ -590,10 +602,11 @@ export default function useFieldValidation<Value>({
       return undefined // stop here
     }
 
+    const pathGeneration = pathGenerationRef.current
     const { result, unchangedValue, runAsync, isCurrent } =
       await callOnChangeValidator()
 
-    if (!isCurrent) {
+    if (!isCurrent || pathGeneration !== pathGenerationRef.current) {
       return undefined // stop here
     }
 
@@ -678,7 +691,11 @@ export default function useFieldValidation<Value>({
   )
 
   const revealOnBlurValidatorResult = useCallback(
-    ({ result, runAsync = isAsync(onBlurValidatorRef.current) }) => {
+    ({
+      result,
+      runAsync = isAsync(onBlurValidatorRef.current),
+      reveal = true,
+    }) => {
       persistErrorState('gracefully', 'onBlurValidator', result)
 
       if (runAsync) {
@@ -686,7 +703,9 @@ export default function useFieldValidation<Value>({
         setFieldState(result instanceof Error ? 'error' : 'complete')
       }
 
-      revealError()
+      if (reveal) {
+        revealError()
+      }
     },
     [defineAsyncProcess, persistErrorState, revealError, setFieldState]
   )
@@ -694,8 +713,11 @@ export default function useFieldValidation<Value>({
   const startOnBlurValidatorProcess = useCallback(
     async ({
       overrideValue = null,
+      reveal = true,
     }: {
       overrideValue?: Value
+      /** When false, the result is stored, but not shown as a new visible error */
+      reveal?: boolean
     } = {}) => {
       if (typeof onBlurValidatorRef.current !== 'function') {
         return undefined // stop here
@@ -714,6 +736,7 @@ export default function useFieldValidation<Value>({
         overrideValue ?? valueRef.current,
         'onBlurValidator'
       )
+      const pathGeneration = pathGenerationRef.current
       const usesMarkedAsyncBehavior =
         !isAsync(onBlurValidatorRef.current) &&
         hasAsyncValidatorBehavior(onBlurValidatorRef.current)
@@ -734,12 +757,16 @@ export default function useFieldValidation<Value>({
           runAsync ? await validationResult : validationResult
         )
 
+        if (pathGeneration !== pathGenerationRef.current) {
+          return { result: undefined }
+        }
+
         if (!runAsync) {
           defineAsyncProcess(undefined)
           setFieldState(result instanceof Error ? 'error' : 'complete')
         }
 
-        revealOnBlurValidatorResult({ result, runAsync })
+        revealOnBlurValidatorResult({ result, runAsync, reveal })
 
         return { result }
       }
@@ -760,7 +787,11 @@ export default function useFieldValidation<Value>({
 
       const result = runAsync ? await validationResult : validationResult
 
-      revealOnBlurValidatorResult({ result, runAsync })
+      if (pathGeneration !== pathGenerationRef.current) {
+        return { result: undefined }
+      }
+
+      revealOnBlurValidatorResult({ result, runAsync, reveal })
 
       return { result }
     },
@@ -784,9 +815,10 @@ export default function useFieldValidation<Value>({
       return undefined // stop here
     }
 
+    const pathGeneration = pathGenerationRef.current
     const { result, runAsync, isCurrent } = await callOnBlurValidator()
 
-    if (!isCurrent) {
+    if (!isCurrent || pathGeneration !== pathGenerationRef.current) {
       return undefined // stop here
     }
 

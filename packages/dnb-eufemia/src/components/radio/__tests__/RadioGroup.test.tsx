@@ -10,6 +10,53 @@ import Radio from '../Radio'
 import { Provider } from '../../../shared'
 
 describe('Radio group component', () => {
+  it('puts aria-label and aria-labelledby on the radiogroup, not on the shell', () => {
+    const { rerender } = render(
+      <Radio.Group aria-label="Group name">
+        <Radio label="A" value="a" />
+      </Radio.Group>
+    )
+
+    // A span has no role, so the name must be on the element with the radiogroup role
+    const group = document.querySelector('[role="radiogroup"]')
+    expect(group).toHaveAttribute('aria-label', 'Group name')
+    expect(
+      document.querySelector('.dnb-radio-group__shell')
+    ).not.toHaveAttribute('aria-label')
+
+    rerender(
+      <>
+        <span id="external">External</span>
+        <Radio.Group id="group" label="Visible" aria-labelledby="external">
+          <Radio label="A" value="a" />
+        </Radio.Group>
+      </>
+    )
+    expect(document.querySelector('[role="radiogroup"]')).toHaveAttribute(
+      'aria-labelledby',
+      'group-label external'
+    )
+    expect(
+      document.querySelector('.dnb-radio-group__shell')
+    ).not.toHaveAttribute('aria-labelledby')
+  })
+
+  it('puts a role from attributes on the group element, not on the shell', () => {
+    render(
+      <Radio.Group attributes={{ role: 'presentation' }}>
+        <Radio label="A" value="a" />
+      </Radio.Group>
+    )
+
+    expect(document.querySelector('[role="radiogroup"]')).toBeNull()
+    expect(
+      document.querySelector('.dnb-radio-group__fieldset')
+    ).toHaveAttribute('role', 'presentation')
+    expect(
+      document.querySelector('.dnb-radio-group__shell')
+    ).not.toHaveAttribute('role')
+  })
+
   it('keeps an empty option value separate from the selected group value', async () => {
     const user = userEvent.setup()
     render(
@@ -382,6 +429,134 @@ describe('Radio group component', () => {
       const legend = document.querySelector('legend')
       expect(fieldset).toHaveAttribute('aria-labelledby', legend.id)
     })
+  })
+})
+
+describe('Radio.Group skeleton', () => {
+  it('lets skeleton={false} override a skeleton Provider', () => {
+    render(
+      <Provider skeleton>
+        <Radio.Group label="Label" skeleton={false}>
+          <Radio label="A" value="a" />
+        </Radio.Group>
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-skeleton')).toBeNull()
+  })
+
+  it('lets skeleton={false} override a formElement skeleton Provider', () => {
+    render(
+      <Provider formElement={{ skeleton: true }}>
+        <Radio.Group label="Label" skeleton={false}>
+          <Radio label="A" value="a" />
+          <Radio label="B" value="b" skeleton />
+        </Radio.Group>
+      </Provider>
+    )
+
+    const [first, second] = Array.from(
+      document.querySelectorAll('.dnb-radio__button')
+    )
+    const [firstInput, secondInput] = Array.from(
+      document.querySelectorAll('input')
+    )
+
+    expect(document.querySelector('legend')).not.toHaveClass(
+      'dnb-skeleton'
+    )
+    expect(first).not.toHaveClass('dnb-skeleton')
+    expect(firstInput).not.toBeDisabled()
+    expect(second).toHaveClass('dnb-skeleton')
+    expect(secondInput).toBeDisabled()
+  })
+
+  it('keeps a formElement skeleton when the group has no skeleton', () => {
+    render(
+      <Provider formElement={{ skeleton: true }}>
+        <Radio.Group label="Label">
+          <Radio label="A" value="a" />
+        </Radio.Group>
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-radio__button')).toHaveClass(
+      'dnb-skeleton'
+    )
+    expect(document.querySelector('input')).toBeDisabled()
+  })
+
+  it('keeps a Radio Provider value under a formElement skeleton without a group value', () => {
+    render(
+      <Provider
+        formElement={{ skeleton: true }}
+        Radio={{ skeleton: false }}
+      >
+        <Radio.Group label="Label">
+          <Radio label="A" value="a" />
+        </Radio.Group>
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-radio__button')).not.toHaveClass(
+      'dnb-skeleton'
+    )
+    expect(document.querySelector('input')).not.toBeDisabled()
+  })
+
+  it('lets skeleton={false} override a Radio skeleton Provider', () => {
+    render(
+      <Provider Radio={{ skeleton: true }}>
+        <Radio.Group label="Label" skeleton={false}>
+          <Radio label="A" value="a" />
+        </Radio.Group>
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-radio__button')).not.toHaveClass(
+      'dnb-skeleton'
+    )
+    expect(document.querySelector('input')).not.toBeDisabled()
+  })
+
+  it('lets skeleton override a Radio Provider with skeleton={false}', () => {
+    render(
+      <Provider Radio={{ skeleton: false }}>
+        <Radio.Group label="Label" skeleton>
+          <Radio label="A" value="a" />
+        </Radio.Group>
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-radio__button')).toHaveClass(
+      'dnb-skeleton'
+    )
+    expect(document.querySelector('input')).toBeDisabled()
+  })
+
+  it('lets a radio with skeleton={false} override a skeleton group', () => {
+    render(
+      <Radio.Group label="Label" skeleton>
+        <Radio label="A" value="a" skeleton={false} />
+      </Radio.Group>
+    )
+
+    expect(document.querySelector('.dnb-radio__button')).not.toHaveClass(
+      'dnb-skeleton'
+    )
+  })
+
+  it('shows the label and the radios as a skeleton', () => {
+    render(
+      <Radio.Group label="Label" skeleton>
+        <Radio label="A" value="a" />
+      </Radio.Group>
+    )
+
+    expect(document.querySelector('legend')).toHaveClass('dnb-skeleton')
+    expect(document.querySelector('.dnb-radio__button')).toHaveClass(
+      'dnb-skeleton'
+    )
   })
 })
 

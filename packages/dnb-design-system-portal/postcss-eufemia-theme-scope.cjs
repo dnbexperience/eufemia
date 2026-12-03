@@ -26,7 +26,14 @@
  * to:
  *   .eufemia-scope--portal .eufemia-theme__sbanken
  */
-const nonDefaultThemes = ['sbanken', 'eiendom', 'carnegie']
+// @deprecated The "coconut" entry is for a transitional brand, removed later
+const nonDefaultThemes = [
+  'sbanken',
+  'eiendom',
+  'carnegie',
+  'coconut',
+  'birdhouse',
+]
 
 const plugin = () => {
   return {

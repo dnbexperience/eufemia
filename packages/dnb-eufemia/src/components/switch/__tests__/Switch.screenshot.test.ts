@@ -4,12 +4,12 @@ import {
   setupPageScreenshot,
 } from '../../../core/vitest-screenshots/setupVitestScreenshots'
 
-describe.each(['ui', 'sbanken', 'carnegie'])(
+describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
   `Unchecked Switch for %s`,
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/switch/demos/',
+      url: '/web/components/switch/',
     })
 
     it('have to match switch in unchecked state', async () => {
@@ -66,12 +66,12 @@ describe.each(['ui', 'sbanken', 'carnegie'])(
 
 // NB: Because of focus simulation and screenshotElement.press('Tab')
 // we have to run the two focus simulations in a separate run each
-describe.each(['ui', 'sbanken', 'carnegie'])(
+describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
   `Checked Switch for %s`,
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/switch/demos/',
+      url: '/web/components/switch/',
     })
 
     it('have to match switch in checked state', async () => {

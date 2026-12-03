@@ -3,13 +3,22 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import * as sass from 'sass'
 import postcss from 'postcss'
+import { foundationPrefixMap } from '../prebuild/tasks/foundationPrefixMap.ts'
 
 export const tokenModes = [
   { brand: 'ui', mode: 'light', name: 'DNB light' },
   { brand: 'ui', mode: 'dark', name: 'DNB dark' },
   { brand: 'sbanken', mode: 'light', name: 'Sbanken light' },
   { brand: 'sbanken', mode: 'dark', name: 'Sbanken dark' },
+  // @deprecated Transitional "coconut" brand, removed later
+  { brand: 'coconut', mode: 'light', name: 'Coconut light' },
+  // @deprecated Transitional "coconut" brand, removed later
+  { brand: 'coconut', mode: 'dark', name: 'Coconut dark' },
   { brand: 'carnegie', mode: 'light', name: 'Carnegie light' },
+  { brand: 'eiendom', mode: 'light', name: 'Eiendom light' },
+  { brand: 'eiendom', mode: 'dark', name: 'Eiendom dark' },
+  { brand: 'birdhouse', mode: 'light', name: 'Birdhouse light' },
+  { brand: 'birdhouse', mode: 'dark', name: 'Birdhouse dark' },
 ] as const
 
 type Color = [number, number, number, number]
@@ -116,7 +125,41 @@ export const contrastRatio = (
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
 }
 
-export const resolveTokenValues = (css: string): TokenValues => {
+type Brand = (typeof tokenModes)[number]['brand']
+
+export type CrossBrandReference = { token: string; reference: string }
+
+type TokenMode = {
+  name: (typeof tokenModes)[number]['name']
+  tokens: TokenValues
+  crossBrandReferences?: CrossBrandReference[]
+}
+
+export const findCrossBrandReferences = (
+  css: string,
+  brand: Brand
+): CrossBrandReference[] => {
+  // The legacy Eiendom theme uses the DNB foundation
+  const ownPrefix =
+    brand === 'eiendom'
+      ? foundationPrefixMap.ui.css
+      : foundationPrefixMap[brand].css
+  const prefixes = Object.values(foundationPrefixMap).map(({ css }) => css)
+  const referencePattern = new RegExp(
+    `var\\(\\s*(--(${prefixes.join('|')})-[\\w-]+)\\s*\\)`,
+    'g'
+  )
+  return Object.entries(collectDeclarations(css))
+    .filter(([name]) => name.startsWith('--token-'))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .flatMap(([token, value]) =>
+      [...value.matchAll(referencePattern)]
+        .filter(([, , prefix]) => prefix !== ownPrefix)
+        .map(([, reference]) => ({ token, reference }))
+    )
+}
+
+const collectDeclarations = (css: string): TokenValues => {
   const declarations: TokenValues = {}
   postcss.parse(css).walkDecls((declaration) => {
     if (!declaration.prop.startsWith('--')) {
@@ -140,6 +183,11 @@ export const resolveTokenValues = (css: string): TokenValues => {
     }
     declarations[declaration.prop] = declaration.value
   })
+  return declarations
+}
+
+export const resolveTokenValues = (css: string): TokenValues => {
+  const declarations = collectDeclarations(css)
   const resolve = (name: string, chain: string[] = []): string => {
     if (chain.includes(name)) {
       throw new Error(
@@ -165,7 +213,7 @@ export const resolveTokenValues = (css: string): TokenValues => {
 export const loadTokenModes = (
   repositoryRoot: string,
   revision?: string
-) => {
+): TokenMode[] => {
   const read = (file: string) =>
     revision
       ? execFileSync('git', ['show', revision + ':' + file], {
@@ -174,14 +222,51 @@ export const loadTokenModes = (
         })
       : readFileSync(path.join(repositoryRoot, file), 'utf8')
   return tokenModes.map(({ brand, mode, name }) => {
-    const root = 'packages/dnb-eufemia/src/style/themes/' + brand + '/'
+    const themeRoot = 'packages/dnb-eufemia/src/style/themes/'
+    let sourceBrand: string = brand
+    if (revision && brand === 'birdhouse') {
+      const existing = execFileSync(
+        'git',
+        [
+          'ls-tree',
+          '--name-only',
+          revision,
+          '--',
+          themeRoot + brand + '/foundation.scss',
+        ],
+        { cwd: repositoryRoot, encoding: 'utf8' }
+      )
+      // Compare the new identity with legacy Eiendom on its first introduction.
+      if (!existing.trim()) {
+        sourceBrand = 'eiendom'
+      }
+    }
+    const root = themeRoot + sourceBrand + '/'
+    const sourceUrl = new URL('token-review:/' + root + 'entry.scss')
     const css = sass.compileString(
       read(root + 'foundation.scss') +
         '\n' +
         read(root + 'tokens.scss') +
-        (mode === 'dark' ? '\n' + read(root + 'tokens-dark.scss') : '')
+        (mode === 'dark' ? '\n' + read(root + 'tokens-dark.scss') : ''),
+      {
+        url: sourceUrl,
+        importers: [
+          {
+            canonicalize: (url, { containingUrl }) =>
+              new URL(url, containingUrl ?? sourceUrl),
+            load: (url) => ({
+              contents: read(decodeURIComponent(url.pathname).slice(1)),
+              syntax: 'scss',
+            }),
+          },
+        ],
+      }
     ).css
-    return { name, tokens: resolveTokenValues(css) }
+    return {
+      name,
+      tokens: resolveTokenValues(css),
+      crossBrandReferences: findCrossBrandReferences(css, brand),
+    }
   })
 }
 
@@ -245,6 +330,13 @@ export const surfaceContrastPairs = [
 ]
 
 export const iconContrastPairs = [
+  ...['action-focus', 'action'].flatMap((stroke) =>
+    ['neutral', 'neutral-subtle', 'neutral-base'].map((background) => ({
+      foreground: '--token-color-stroke-' + stroke,
+      background: '--token-color-background-' + background,
+      minimum: 3,
+    }))
+  ),
   {
     foreground: '--token-color-icon-info',
     background: '--token-color-background-info-subtle',
@@ -257,6 +349,24 @@ export const iconContrastPairs = [
   },
 ]
 
+// Remove these temporary acceptances when the Coconut error colors are corrected.
+const acceptedContrastChanges = [
+  {
+    theme: 'Coconut light',
+    foreground: '--token-color-text-error',
+    background: '--token-color-background-neutral-base',
+    before: ['#d8134b', '#f2f2f7'],
+    after: ['#c82610', '#dedfd8'],
+  },
+  {
+    theme: 'Coconut light',
+    foreground: '--token-color-text-error',
+    background: '--token-color-background-neutral-alternative',
+    before: ['#d8134b', '#ebebf1'],
+    after: ['#c82610', '#dedfd8'],
+  },
+]
+
 export const reviewTokenChanges = (
   before: ReturnType<typeof loadTokenModes>,
   after: ReturnType<typeof loadTokenModes>
@@ -264,17 +374,28 @@ export const reviewTokenChanges = (
   const lines = [
     '## Resolved design token changes',
     '',
-    'Eiendom currently reuses DNB color tokens.',
-    '',
     '| Theme / mode | Token | Before | After |',
     '| --- | --- | --- | --- |',
   ]
   const regressions: string[] = []
+  const acceptedRegressions: string[] = []
   const existingFailures: string[] = []
+  const newCrossBrandReferences: string[] = []
   for (const current of after) {
     const previous = before.find(({ name }) => name === current.name)
     if (!previous) {
       throw new Error('Missing base theme: ' + current.name)
+    }
+    for (const { token, reference } of current.crossBrandReferences ??
+      []) {
+      const existed = (previous.crossBrandReferences ?? []).some(
+        (item) => item.token === token && item.reference === reference
+      )
+      if (!existed) {
+        newCrossBrandReferences.push(
+          '| ' + [current.name, token, reference].join(' | ') + ' |'
+        )
+      }
     }
     for (const change of changedTokens(previous.tokens, current.tokens)) {
       lines.push(
@@ -329,7 +450,26 @@ export const reviewTokenChanges = (
         ':1)'
       // A sub-threshold pair must not lose contrast. The tolerance only covers numerical noise.
       if (oldRatio >= pair.minimum || newRatio < oldRatio - 0.001) {
-        regressions.push(detail)
+        const accepted = acceptedContrastChanges.some(
+          (change) =>
+            change.theme === current.name &&
+            change.foreground === pair.foreground &&
+            change.background === pair.background &&
+            [pair.foreground, pair.background].every(
+              (name, index) =>
+                sameValue(
+                  name,
+                  previous.tokens[name],
+                  change.before[index]
+                ) &&
+                sameValue(name, current.tokens[name], change.after[index])
+            )
+        )
+        if (accepted) {
+          acceptedRegressions.push(detail)
+        } else {
+          regressions.push(detail)
+        }
       } else {
         existingFailures.push(detail)
       }
@@ -337,11 +477,33 @@ export const reviewTokenChanges = (
   }
   lines.push(
     '',
+    '## New cross-brand foundation references',
+    '',
+    ...(newCrossBrandReferences.length
+      ? [
+          'These tokens now use a foundation color from another brand. Check in Figma that this is intended.',
+          '',
+          '| Theme / mode | Token | Foundation variable |',
+          '| --- | --- | --- |',
+          ...newCrossBrandReferences,
+        ]
+      : ['None.']),
+    '',
     '## Contrast regressions',
     '',
     ...(regressions.length
       ? regressions.map((line) => '- ' + line)
       : ['None.']),
+    ...(acceptedRegressions.length
+      ? [
+          '',
+          '## Accepted temporary contrast regressions',
+          '',
+          'Accepted by [Snorre](https://github.com/dnbexperience/eufemia/pull/10759#issuecomment-6917082027) pending the Coconut UX contrast fixes. These pairs remain below their contrast target.',
+          '',
+          ...acceptedRegressions.map((line) => '- ' + line),
+        ]
+      : []),
     '',
     '## Existing pairs below their contrast target',
     '',

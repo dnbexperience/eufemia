@@ -4,12 +4,12 @@ import {
   setupPageScreenshot,
 } from '../../../core/vitest-screenshots/setupVitestScreenshots'
 
-describe.each(['ui', 'sbanken', 'carnegie'])(
+describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
   `Accordion for %s`,
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/accordion/demos/',
+      url: '/web/components/accordion/',
     })
 
     it('have to match in closed state', async () => {

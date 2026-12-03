@@ -72,6 +72,11 @@ export type CheckboxProps = {
    */
   labelSrOnly?: boolean
   /**
+   * The `id` of the label element. Defaults to `{id}-label`.
+   * @private For internal use only.
+   */
+  labelId?: string
+  /**
    * The `title` of the input - describing it a bit further for accessibility reasons.
    */
   title?: string
@@ -127,11 +132,8 @@ function Checkbox(localProps: CheckboxProps) {
     return extendPropsWithContext(
       localProps,
       checkboxDefaultProps,
-      context.Checkbox,
-      {
-        skeleton: context?.Checkbox,
-      },
-      pickFormElementProps(context?.formElement)
+      pickFormElementProps(context?.formElement),
+      context.Checkbox
     )
   }, [context.Checkbox, context?.formElement, localProps])
 
@@ -149,6 +151,7 @@ function Checkbox(localProps: CheckboxProps) {
     label,
     labelPosition,
     labelSrOnly,
+    labelId: labelIdProp,
     title,
     element,
     disabled,
@@ -167,6 +170,7 @@ function Checkbox(localProps: CheckboxProps) {
 
   const [, forceUpdate] = useReducer(() => ({}), {})
   const id = useId(idProp)
+  const labelId = labelIdProp ?? id + '-label'
 
   const internalRef = useRef<HTMLInputElement>(undefined)
   const ref = useCombinedRef(refProp, internalRef)
@@ -343,7 +347,7 @@ function Checkbox(localProps: CheckboxProps) {
       globalStatus={globalStatus}
       label={label}
       textId={id + '-status'} // used for "aria-describedby"
-      widthSelector={id + ', ' + id + '-label'}
+      widthSelector={id + ', ' + labelId}
       text={status}
       state={statusState}
       noAnimation={statusNoAnimation}
@@ -359,7 +363,7 @@ function Checkbox(localProps: CheckboxProps) {
       <span className="dnb-checkbox__order">
         {label && (
           <FormLabel
-            id={id + '-label'}
+            id={labelId}
             forId={id}
             text={label}
             disabled={disabled}
@@ -395,9 +399,7 @@ function Checkbox(localProps: CheckboxProps) {
                 createSkeletonClass('shape', skeleton, context)
               )}
               aria-hidden
-            >
-              <span className="dnb-checkbox__focus" />
-            </span>
+            />
 
             <span className="dnb-checkbox__indeterminate" />
 

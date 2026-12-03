@@ -20,7 +20,6 @@ locals {
 locals {
   permissions_boundary  = "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}:policy/tlz/oidc-tooling-github-permissionboundarypolicy"
   tooling_policy_prefix = "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}:policy/tooling/${local.prefix}"
-  lambda_logs_policy    = "arn:${data.aws_partition.current.partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
 
 data "aws_iam_policy_document" "lambda_assume" {
@@ -73,11 +72,6 @@ resource "aws_iam_role_policy_attachment" "check" {
   policy_arn = "${local.tooling_policy_prefix}-check"
 }
 
-resource "aws_iam_role_policy_attachment" "check_logs" {
-  role       = aws_iam_role.check.name
-  policy_arn = local.lambda_logs_policy
-}
-
 resource "aws_iam_role" "notifier" {
   name                 = "${local.prefix}-alarms-lambda"
   assume_role_policy   = data.aws_iam_policy_document.lambda_assume.json
@@ -92,11 +86,6 @@ resource "aws_iam_role" "notifier" {
 resource "aws_iam_role_policy_attachment" "notifier" {
   role       = aws_iam_role.notifier.name
   policy_arn = "${local.tooling_policy_prefix}-notify"
-}
-
-resource "aws_iam_role_policy_attachment" "notifier_logs" {
-  role       = aws_iam_role.notifier.name
-  policy_arn = local.lambda_logs_policy
 }
 
 resource "aws_iam_role" "scheduler" {
@@ -170,6 +159,7 @@ resource "aws_lambda_function" "monitor" {
       ALERT_TOPIC_ARN         = aws_sns_topic.alerts.arn
       NOTIFICATIONS_ENABLED   = tostring(var.notifications_enabled)
       GITHUB_TOKEN_SECRET_ARN = each.key == "CDN" ? "" : var.github_token_secret_arn
+      MONITOR_USER_AGENT      = var.monitor_user_agent
       }, each.key == "Analytics" ? {
       # Read by name: the check policy grants this name plus Secrets Manager's suffix.
       GHE_TOKEN_SECRET            = "eufemia/${var.environment}/monitoring/ghe-analytics-token"
@@ -179,15 +169,15 @@ resource "aws_lambda_function" "monitor" {
   depends_on = [
     aws_cloudwatch_log_group.monitor,
     aws_iam_role_policy_attachment.check,
-    aws_iam_role_policy_attachment.check_logs,
   ]
   tags = local.tags
 }
 
+# Two timed-out attempts, Lambda's 1 and 2 minute retry delays and a minute of queueing.
 resource "aws_lambda_function_event_invoke_config" "monitor" {
   for_each                     = local.services
   function_name                = aws_lambda_function.monitor[each.key].function_name
-  maximum_event_age_in_seconds = 900
+  maximum_event_age_in_seconds = 2 * aws_lambda_function.monitor[each.key].timeout + 240
   maximum_retry_attempts       = 2
   destination_config {
     on_failure {
@@ -228,6 +218,34 @@ resource "aws_sns_topic" "alerts" {
   tags = local.tags
 }
 
+resource "aws_scheduler_schedule" "weekly_report" {
+  name                         = "weekly-report"
+  group_name                   = aws_scheduler_schedule_group.monitors.name
+  schedule_expression          = "cron(0 9 ? * MON *)"
+  schedule_expression_timezone = "Europe/Oslo"
+  state                        = var.notifications_enabled ? "ENABLED" : "DISABLED"
+  flexible_time_window {
+    mode = "OFF"
+  }
+  target {
+    arn      = aws_lambda_function.notifier.arn
+    role_arn = aws_iam_role.scheduler.arn
+    # jsonencode would escape < and >, hiding the placeholder from Scheduler.
+    input = "{\"kind\":\"weekly\",\"at\":\"<aws.scheduler.scheduled-time>\"}"
+    retry_policy {
+      maximum_event_age_in_seconds = 900
+      maximum_retry_attempts       = 2
+    }
+    dead_letter_config {
+      arn = aws_sqs_queue.failures.arn
+    }
+  }
+  depends_on = [
+    aws_lambda_function_event_invoke_config.notifier,
+    aws_iam_role_policy_attachment.scheduler,
+  ]
+}
+
 resource "aws_cloudwatch_metric_alarm" "missing" {
   for_each            = local.services
   alarm_name          = "${local.prefix}-${lower(each.key)}-not-completing"
@@ -263,13 +281,14 @@ resource "aws_cloudwatch_metric_alarm" "errors" {
   tags                = local.tags
 }
 
+# Counts new failures: queue depth would keep the alarm on while failed messages are retained.
 resource "aws_cloudwatch_metric_alarm" "failures" {
   alarm_name          = "${local.prefix}-undelivered"
-  alarm_description   = "Scheduler delivery or Lambda asynchronous execution exhausted retries. Inspect the failures queue."
+  alarm_description   = "Scheduler delivery, Lambda asynchronous execution or SNS delivery to the notifier exhausted retries. Inspect the failures queue."
   namespace           = "AWS/SQS"
-  metric_name         = "ApproximateNumberOfMessagesVisible"
+  metric_name         = "NumberOfMessagesSent"
   dimensions          = { QueueName = aws_sqs_queue.failures.name }
-  statistic           = "Maximum"
+  statistic           = "Sum"
   period              = 300
   evaluation_periods  = 1
   threshold           = 1
@@ -314,7 +333,6 @@ resource "aws_lambda_function" "notifier" {
   depends_on = [
     aws_cloudwatch_log_group.notifier,
     aws_iam_role_policy_attachment.notifier,
-    aws_iam_role_policy_attachment.notifier_logs,
   ]
   tags = local.tags
 }

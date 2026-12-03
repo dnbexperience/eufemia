@@ -14,6 +14,7 @@ import {
 import * as helpers from '../../../shared/helpers'
 import type { AutocompleteAllProps } from '../Autocomplete'
 import Autocomplete from '../Autocomplete'
+import NumberFormat from '../../number-format/NumberFormat'
 import { SubmitButton } from '../../input/Input'
 import { List } from '../../lib'
 import {
@@ -168,9 +169,9 @@ describe('Autocomplete component', () => {
     render(
       <Autocomplete
         data={[
-          <a key="item" href="/styling">
+          <span key="item">
             Use <code>Card</code>
-          </a>,
+          </span>,
         ]}
         open
         inputValue="Ca"
@@ -180,13 +181,11 @@ describe('Autocomplete component', () => {
     )
 
     const option = document.querySelector('li.dnb-drawer-list__option')
-    const link = option?.querySelector('a')
-    const code = link?.querySelector('code')
+    const code = option?.querySelector('code')
     const highlight = code?.querySelector(
       '.dnb-drawer-list__option__item--highlight'
     )
 
-    expect(link).toBeInTheDocument()
     expect(code).toHaveTextContent('Card')
     expect(highlight).toHaveTextContent('Ca')
   })
@@ -264,6 +263,37 @@ describe('Autocomplete component', () => {
     expect(document.documentElement).not.toHaveAttribute(
       'data-dnb-modal-active'
     )
+
+    document.body.removeAttribute('style')
+  })
+
+  it('keeps dialog open when Escape is pressed while the list opens', async () => {
+    // Without noAnimation, the list waits DrawerListProvider.blurDelay before it handles keys itself
+    render(
+      <Dialog noAnimation open title="Dialog">
+        <Autocomplete id="autocomplete-id" data={mockData} />
+      </Dialog>
+    )
+    await waitFor(() => {
+      expect(document.activeElement).toHaveAttribute('role', 'dialog')
+    })
+
+    const input = document.querySelector('input') as HTMLInputElement
+    input.focus()
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: 'cc' } })
+    expect(input).toHaveAttribute('aria-expanded', 'true')
+
+    // false: the list handles Escape (preventDefault), as after the opening delay
+    expect(fireEvent.keyDown(input, { key: 'Escape' })).toBe(false)
+
+    await waitFor(() => {
+      expect(input).toHaveAttribute('aria-expanded', 'false')
+    })
+    expect(document.documentElement).toHaveAttribute(
+      'data-dnb-modal-active'
+    )
+    expect(document.activeElement).toBe(input)
 
     document.body.removeAttribute('style')
   })
@@ -439,6 +469,61 @@ describe('Autocomplete component', () => {
     expect(Array.from(element.classList)).toContain(
       'dnb-drawer-list--independent-width'
     )
+  })
+
+  describe('when the title of the selected item changes', () => {
+    const norwegian = [
+      { selectedKey: 'no', content: 'Norge' },
+      { selectedKey: 'se', content: 'Sverige' },
+    ]
+    const english = [
+      { selectedKey: 'no', content: 'Norway' },
+      { selectedKey: 'se', content: 'Sweden' },
+    ]
+
+    it('should show the new title', async () => {
+      const onChange = vi.fn()
+      const { rerender } = render(
+        <Autocomplete value="se" data={norwegian} onChange={onChange} />
+      )
+      const input = document.querySelector('input')
+      expect(input.value).toBe('Sverige')
+
+      rerender(
+        <Autocomplete value="se" data={english} onChange={onChange} />
+      )
+      await waitFor(() => {
+        expect(input.value).toBe('Sweden')
+      })
+      expect(onChange).toHaveBeenCalledTimes(0)
+    })
+
+    it('should find the selected item when the order changes', async () => {
+      const { rerender } = render(
+        <Autocomplete value="se" data={norwegian} />
+      )
+      const input = document.querySelector('input')
+      expect(input.value).toBe('Sverige')
+
+      rerender(<Autocomplete value="se" data={[...english].reverse()} />)
+      await waitFor(() => {
+        expect(input.value).toBe('Sweden')
+      })
+    })
+
+    it('should keep text the user has typed', async () => {
+      const { rerender } = render(
+        <Autocomplete value="se" data={norwegian} />
+      )
+      const input = document.querySelector('input')
+      await userEvent.clear(input)
+      await userEvent.type(input, 'Nor')
+      expect(input.value).toBe('Nor')
+
+      rerender(<Autocomplete value="se" data={english} />)
+      await wait(50)
+      expect(input.value).toBe('Nor')
+    })
   })
 
   describe('suffixValue', () => {
@@ -1060,6 +1145,144 @@ describe('Autocomplete component', () => {
     ).toBe('Ingen alternativer')
   })
 
+  it.each([
+    {
+      data: [
+        [
+          'Second option',
+          <a key="legacy-link" href="#legacy">
+            Nested link
+          </a>,
+        ],
+      ],
+      expected: 'Second option Nested link',
+    },
+    {
+      data: [
+        {
+          content: ['Sparekonto', '2000 12 34567'],
+          suffixValue: (
+            <NumberFormat.Currency srLabel="Balance:">
+              {12345678}
+            </NumberFormat.Currency>
+          ),
+        },
+      ],
+      expected: 'Sparekonto 2000 12 34567 Balance: 12 345 678,00 kroner',
+    },
+    {
+      data: [
+        [
+          'Sparekonto',
+          <NumberFormat.Currency key="amount" value={1234} />,
+        ],
+      ],
+      expected: 'Sparekonto 1234,00 kroner',
+    },
+  ])(
+    'announces rendered option content as plain text for VoiceOver: $expected',
+    async ({ data, expected }) => {
+      const isMac = helpers.IS_MAC
+      Object.defineProperty(helpers, 'IS_MAC', { value: true })
+
+      try {
+        render(
+          <Autocomplete {...mockProps} showSubmitButton data={data} />
+        )
+        toggle()
+        await act(async () => {
+          keyDownOnInput('ArrowDown')
+        })
+
+        const announcement = document.querySelector(
+          '.dnb-aria-live[aria-live="assertive"]:not([hidden])'
+        )
+        await waitFor(() => {
+          expect(announcement).toHaveTextContent(expected)
+        })
+        expect(announcement.querySelector('a, button, input')).toBeNull()
+
+        act(() => {
+          dispatchKeyDown('Enter')
+        })
+        await waitFor(() => {
+          expect(announcement).toHaveTextContent(`Valgt: ${expected}`)
+        })
+      } finally {
+        Object.defineProperty(helpers, 'IS_MAC', { value: isMac })
+      }
+    }
+  )
+
+  it('announces the kept selection and later controlled changes while closed', async () => {
+    const isMac = helpers.IS_MAC
+    Object.defineProperty(helpers, 'IS_MAC', { value: true })
+
+    try {
+      const { rerender } = render(
+        <Autocomplete {...mockProps} data={mockData} value={0} />
+      )
+      const input = document.querySelector('input')
+      fireEvent.focus(input)
+      keyDownOnInput('ArrowDown')
+      keyDownOnInput('ArrowDown')
+
+      const announcement = document.querySelector(
+        '.dnb-aria-live[aria-live="assertive"]:not([hidden])'
+      )
+      await waitFor(() => {
+        expect(announcement).toHaveTextContent('BB cc zethx')
+      })
+
+      keyDownOnInput('Tab')
+      fireEvent.blur(input)
+
+      expect(input).toHaveValue('AA c')
+      await waitFor(() => {
+        expect(announcement).toHaveTextContent('Valgt: AA c')
+      })
+
+      rerender(<Autocomplete {...mockProps} data={mockData} value={2} />)
+
+      expect(input).toHaveValue('CC cc')
+      expect(
+        document.querySelector('.dnb-autocomplete--open')
+      ).not.toBeInTheDocument()
+      await waitFor(() => {
+        expect(announcement).toHaveTextContent('Valgt: CC cc')
+      })
+    } finally {
+      Object.defineProperty(helpers, 'IS_MAC', { value: isMac })
+    }
+  })
+
+  it('announces the option selected by pointer for VoiceOver', async () => {
+    const isMac = helpers.IS_MAC
+    Object.defineProperty(helpers, 'IS_MAC', { value: true })
+
+    try {
+      render(
+        <Autocomplete {...mockProps} showSubmitButton data={mockData} />
+      )
+      toggle()
+      await act(async () => {
+        keyDownOnInput('ArrowDown')
+      })
+
+      fireEvent.click(document.querySelectorAll('[role="option"]')[2])
+
+      await waitFor(() => {
+        expect(
+          document.querySelector(
+            '.dnb-aria-live[aria-live="assertive"]:not([hidden])'
+          )
+        ).toHaveTextContent('Valgt: CC cc')
+      })
+    } finally {
+      Object.defineProperty(helpers, 'IS_MAC', { value: isMac })
+    }
+  })
+
   it('should update aria-live (for VoiceOver support) with selected item', async () => {
     Object.defineProperty(helpers, 'IS_MAC', {
       value: true,
@@ -1163,7 +1386,7 @@ describe('Autocomplete component', () => {
     await waitFor(
       () => {
         const ariaLive = getVoiceOverAriaLive()
-        expect(ariaLive?.textContent).toBe('CCcc')
+        expect(ariaLive?.textContent).toBe('CC cc')
       },
       { timeout: 3000 }
     )
@@ -1175,7 +1398,7 @@ describe('Autocomplete component', () => {
     await waitFor(
       () => {
         const ariaLive = getVoiceOverAriaLive()
-        expect(ariaLive?.textContent).toBe('Valgt: CCcc')
+        expect(ariaLive?.textContent).toBe('Valgt: CC cc')
       },
       { timeout: 2000 }
     )
@@ -1496,6 +1719,25 @@ describe('Autocomplete component', () => {
         'li.dnb-drawer-list__option:not(.dnb-autocomplete__show-all)'
       )
     ).toHaveLength(4)
+  })
+
+  it('omits the show all item when showAll is false', async () => {
+    render(
+      <Autocomplete
+        data={['AA', 'AB', 'BB']}
+        showAll={false}
+        {...mockProps}
+      />
+    )
+
+    await userEvent.type(document.querySelector('.dnb-input__input'), 'A')
+
+    expect(
+      document.querySelectorAll('li.dnb-drawer-list__option')
+    ).toHaveLength(2)
+    expect(
+      document.querySelector('li.dnb-autocomplete__show-all')
+    ).toBeNull()
   })
 
   it('does not crash with disableFilter when searching a full number with whitespace', () => {
@@ -1841,6 +2083,37 @@ describe('Autocomplete component', () => {
             .querySelectorAll('li.dnb-drawer-list__option')[0]
             .querySelector('.dnb-drawer-list__option__inner').outerHTML
         ).toBe(result)
+      })
+
+      it('has no highlighted value after the input is clicked again', async () => {
+        render(
+          <>
+            <Autocomplete
+              search={{ highlight: false }}
+              data={mockData}
+              {...mockProps}
+            />
+            <button id="outside">Outside</button>
+          </>
+        )
+
+        const input = document.querySelector('input')
+
+        await userEvent.click(input)
+        await userEvent.type(input, 'cc')
+        await userEvent.click(document.querySelector('#outside'))
+        await userEvent.click(input)
+        await userEvent.clear(input)
+        await userEvent.type(input, 'cc')
+
+        expect(
+          document.querySelectorAll('li.dnb-drawer-list__option').length
+        ).toBeGreaterThan(0)
+        expect(
+          document.querySelectorAll(
+            '.dnb-drawer-list__option__item--highlight'
+          )
+        ).toHaveLength(0)
       })
     })
 
@@ -4018,6 +4291,46 @@ describe('Autocomplete component', () => {
     }
   )
 
+  it.each([
+    [
+      'the disabled prop',
+      (props: AutocompleteAllProps) => (
+        <Autocomplete {...props} disabled />
+      ),
+    ],
+    [
+      'Provider formElement',
+      (props: AutocompleteAllProps) => (
+        <Provider formElement={{ disabled: true }}>
+          <Autocomplete {...props} />
+        </Provider>
+      ),
+    ],
+  ])(
+    'does not open the options from the screen reader button when disabled via %s',
+    (_, renderAutocomplete) => {
+      render(
+        renderAutocomplete({ ...mockProps, data: ['Apple', 'Orange'] })
+      )
+
+      const srButton = document.querySelector(
+        '.dnb-autocomplete .dnb-sr-only button'
+      )
+
+      expect(srButton).toBeDisabled()
+
+      fireEvent.click(srButton)
+
+      expect(document.querySelector('.dnb-input__input')).toHaveAttribute(
+        'aria-expanded',
+        'false'
+      )
+      expect(
+        document.querySelector('li.dnb-drawer-list__option')
+      ).not.toBeInTheDocument()
+    }
+  )
+
   it('has a disabled attribute, once we set disabled to true', () => {
     const { rerender } = render(
       <Autocomplete data={mockData} showSubmitButton {...mockProps} />
@@ -4077,62 +4390,40 @@ describe('Autocomplete component', () => {
     expect(onChange).toHaveBeenCalledTimes(1)
   })
 
-  const orig = window.requestAnimationFrame
-  afterEach(() => {
-    window.requestAnimationFrame = orig
-  })
-
-  it('will make anchors inside drawer-list item accessible', async () => {
-    window.requestAnimationFrame = undefined
-
-    const mockData = [
-      'first item',
-      [
-        <a href="/" className="first-anchor" key="first">
-          anchor
-        </a>,
-        <a href="/" className="second-anchor" key="second">
-          anchor
-        </a>,
-      ],
-      'one more item',
-    ]
-
-    render(<Autocomplete {...mockProps} data={mockData} />)
-
-    const inputElement = document.querySelector('input')
-    fireEvent.focus(inputElement)
-
-    // Open the dropdown
-    keyDownOnInput('ArrowDown')
-
-    // Focus the first item
-    keyDownOnInput('ArrowDown')
-
-    // Focus the second item (with anchors)
-    keyDownOnInput('ArrowDown')
-
-    fireEvent.keyDown(document.activeElement, { key: 'Tab', keyCode: 9 })
-
-    // Verify handler focused the LI
-    expect(document.activeElement.tagName).toBe('LI')
-
-    // Now manually move focus to first anchor (simulating browser Tab behavior)
-    const firstAnchor = document.querySelector(
-      '.first-anchor'
-    ) as HTMLElement
-    firstAnchor.focus()
-
-    expect(Array.from(document.activeElement.classList)).toContain(
-      'first-anchor'
+  it('dismisses results on Tab without moving focus into option content', () => {
+    render(
+      <Autocomplete
+        {...mockProps}
+        noAnimation
+        data={[
+          'first item',
+          <a href="/" key="legacy-link">
+            Legacy nested link
+          </a>,
+        ]}
+      />
     )
 
-    // Tab to the second anchor
-    await userEvent.tab()
+    const input = document.querySelector('input')
+    input.focus()
+    keyDownOnInput('ArrowDown')
+    keyDownOnInput('ArrowDown')
+    keyDownOnInput('ArrowDown')
 
-    expect(Array.from(document.activeElement.classList)).toContain(
-      'second-anchor'
-    )
+    expect(
+      document.querySelector('.dnb-drawer-list__option--focus')
+        ?.textContent
+    ).toBe('Legacy nested link')
+
+    keyDownOnInput('Tab')
+
+    expect(document.activeElement).toBe(input)
+    expect(
+      document.querySelector('.dnb-drawer-list--open')
+    ).not.toBeInTheDocument()
+    expect(
+      document.querySelector('.dnb-drawer-list__option button')
+    ).not.toBeInTheDocument()
   })
 
   it('will keep focus on input when opening', () => {
@@ -4522,6 +4813,49 @@ describe('Autocomplete component', () => {
       document.querySelector('li.dnb-drawer-list__option--focus')
     const selectedElement = () =>
       document.querySelector('li.dnb-drawer-list__option--selected')
+
+    it.each([
+      ['Tab', () => userEvent.tab()],
+      ['click', () => userEvent.click(document.querySelector('#after'))],
+    ] as const)(
+      'keeps async results closed when they arrive after leaving with %s',
+      async (_, leave) => {
+        let events: Parameters<AutocompleteAllProps['onType']>[0]
+        render(
+          <>
+            <Autocomplete
+              {...mockProps}
+              mode="async"
+              onType={(event) => {
+                events = event
+                event.showIndicator()
+              }}
+            />
+            <button id="after">After</button>
+          </>
+        )
+
+        await userEvent.type(inputElement(), 'in')
+        await leave()
+        expect(document.querySelector('#after')).toHaveFocus()
+
+        act(() => {
+          events.updateData(['Input'])
+          events.hideIndicator()
+        })
+
+        expect(inputElement()).toHaveAttribute('aria-expanded', 'false')
+        expect(optionElement()).not.toBeInTheDocument()
+
+        await userEvent.click(inputElement())
+        await userEvent.type(inputElement(), 'p')
+        act(() => {
+          events.updateData(['Input'])
+        })
+        expect(inputElement()).toHaveAttribute('aria-expanded', 'true')
+        expect(optionElement()).toHaveTextContent('Input')
+      }
+    )
 
     it('should emit with empty value', async () => {
       const onBlur = vi.fn()
@@ -5243,41 +5577,45 @@ describe('Autocomplete component', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('should not reopen the drawer when the parent passes a new data reference on every render after a selection', async () => {
-    function Parent() {
-      const [, forceRender] = useState(0)
+  it.each([false, true])(
+    'should not reopen the drawer when the parent passes a new data reference after selection with preventSelection=%s',
+    async (preventSelection) => {
+      function Parent() {
+        const [, forceRender] = useState(0)
 
-      // New array reference on every render, mimicking Field.Selection.
-      const data = ['AA', 'AB', 'BB'].map((item) => item)
+        // New array reference on every render, mimicking Field.Selection.
+        const data = ['AA', 'AB', 'BB'].map((item) => item)
 
-      return (
-        <Autocomplete
-          {...mockProps}
-          data={data}
-          onChange={() => {
-            setTimeout(() => forceRender((n) => n + 1), 10)
-          }}
-        />
-      )
+        return (
+          <Autocomplete
+            {...mockProps}
+            data={data}
+            preventSelection={preventSelection}
+            onChange={() => {
+              setTimeout(() => forceRender((n) => n + 1), 10)
+            }}
+          />
+        )
+      }
+
+      render(<Parent />)
+
+      keyDownOnInput('ArrowDown')
+      expect(
+        document.querySelector('.dnb-drawer-list__options')
+      ).toBeInTheDocument()
+
+      fireEvent.click(document.querySelector('li.dnb-drawer-list__option'))
+
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50))
+      })
+
+      expect(
+        document.querySelector('.dnb-drawer-list__options')
+      ).not.toBeInTheDocument()
     }
-
-    render(<Parent />)
-
-    keyDownOnInput('ArrowDown')
-    expect(
-      document.querySelector('.dnb-drawer-list__options')
-    ).toBeInTheDocument()
-
-    fireEvent.click(document.querySelector('li.dnb-drawer-list__option'))
-
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 50))
-    })
-
-    expect(
-      document.querySelector('.dnb-drawer-list__options')
-    ).not.toBeInTheDocument()
-  })
+  )
 
   it('should not reopen the drawer when the data prop changes after typing and selecting with the keyboard', async () => {
     function Parent() {
@@ -5712,6 +6050,32 @@ describe('Autocomplete inline', () => {
     expect(onOpen).toHaveBeenCalledTimes(1)
   })
 
+  it('keeps the list interactive with skeleton={false} inside a skeleton Provider', () => {
+    const onChange = vi.fn()
+
+    render(
+      <Provider skeleton>
+        <Autocomplete
+          {...inlineProps}
+          skeleton={false}
+          focusable
+          data={mockData}
+          onChange={onChange}
+        />
+      </Provider>
+    )
+
+    const ul = document.querySelector('ul.dnb-drawer-list__options')
+    expect(ul).not.toHaveClass('dnb-skeleton')
+    expect(ul.getAttribute('tabindex')).toBe('0')
+
+    fireEvent.click(
+      document.querySelectorAll('li.dnb-drawer-list__option')[1]
+    )
+
+    expect(onChange).toHaveBeenCalledTimes(1)
+  })
+
   it('does not move focus on initial render', () => {
     render(<Autocomplete {...inlineProps} data={mockData} />)
 
@@ -5819,48 +6183,6 @@ describe('Autocomplete inline', () => {
         `option-${inlineProps.id}-1`
       )
     })
-  })
-
-  it('preserves the natural tab order through option anchors', async () => {
-    render(
-      <>
-        <Autocomplete
-          {...inlineProps}
-          data={[
-            [
-              <a href="/first" key="first">
-                First anchor
-              </a>,
-              <a href="/second" key="second">
-                Second anchor
-              </a>,
-            ],
-          ]}
-        />
-        <button>After autocomplete</button>
-      </>
-    )
-
-    const input = document.querySelector(
-      '.dnb-input__input'
-    ) as HTMLInputElement
-    const firstAnchor = document.querySelector(
-      'a[href="/first"]'
-    ) as HTMLAnchorElement
-    const secondAnchor = document.querySelector(
-      'a[href="/second"]'
-    ) as HTMLAnchorElement
-    const nextButton = document.querySelector('button')
-
-    input.focus()
-    await userEvent.tab()
-    expect(document.activeElement).toBe(firstAnchor)
-
-    await userEvent.tab()
-    expect(document.activeElement).toBe(secondAnchor)
-
-    await userEvent.tab()
-    expect(document.activeElement).toBe(nextButton)
   })
 
   it('should validate with ARIA rules in inline mode', async () => {
@@ -6358,3 +6680,53 @@ const closeAndReopen = () => {
   fireEvent.focus(input)
   fireEvent.mouseDown(input)
 }
+
+describe('Autocomplete skeleton', () => {
+  it('lets skeleton={false} override a skeleton Provider', () => {
+    render(
+      <Provider skeleton>
+        <Autocomplete skeleton={false} data={['A']} />
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-skeleton')).toBeNull()
+  })
+
+  it('inherits the skeleton from the Provider', () => {
+    render(
+      <Provider skeleton>
+        <Autocomplete data={['A']} />
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-input__icon')).toHaveClass(
+      'dnb-skeleton'
+    )
+  })
+
+  it('lets skeleton={false} override a skeleton Provider in the submit button', () => {
+    render(
+      <Provider skeleton>
+        <Autocomplete skeleton={false} data={['A']} showSubmitButton />
+      </Provider>
+    )
+
+    const button = document.querySelector(
+      '.dnb-input__submit-button__button'
+    )
+    expect(document.querySelector('.dnb-skeleton')).toBeNull()
+    expect(button).not.toBeDisabled()
+  })
+
+  it('inherits the skeleton from the Provider in the submit button', () => {
+    render(
+      <Provider skeleton>
+        <Autocomplete data={['A']} showSubmitButton />
+      </Provider>
+    )
+
+    expect(
+      document.querySelector('.dnb-input__submit-button__button')
+    ).toHaveClass('dnb-skeleton')
+  })
+})

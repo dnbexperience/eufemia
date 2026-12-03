@@ -1,21 +1,35 @@
 import { createHash } from 'node:crypto'
-import type { Report } from '../../monitoring/report-incident.ts'
+import type { Report } from '../../monitoring/report.ts'
+import { serviceName } from './monitor.ts'
 import type { Service } from './monitor.ts'
 import { logFailure } from './diagnostics.ts'
+import {
+  recordWeeklyObservation,
+  weeklyPeriod,
+  weeklyText,
+} from './weekly-report.ts'
+import type { WeeklyState } from './weekly-report.ts'
 
 export type Observation =
   | { kind: 'service'; service: Service; report: Report }
-  | { kind: 'alarm'; name: string; status: 'ALARM' | 'OK'; at: string }
+  | {
+      kind: 'alarm'
+      name: string
+      status: 'ALARM' | 'OK'
+      at: string
+      description?: string
+    }
 type Source = {
   at: string
   status: Report['status']
   checks: number
   incidents: number
   downtimeMs: number
+  failedChecks?: string[]
   outage?: { started: string; thread?: string }
 }
 type Pending = {
-  type: 'outage' | 'recovery'
+  type: 'outage' | 'failure' | 'recovery'
   source: string
   id: string
   text: string
@@ -27,6 +41,7 @@ export type NotificationState = {
   alarms?: Record<string, { at: string; status: 'ALARM' | 'OK' }>
   summary?: string
   pending?: Pending
+  weekly?: WeeklyState
 }
 type Dependencies = {
   load: () => Promise<NotificationState>
@@ -40,8 +55,7 @@ type Dependencies = {
 const serviceUrls: Partial<Record<Service, string>> = {
   MCP: 'https://server.eufemia.dnb.no/healthz',
   Analytics: 'https://dashboard.eufemia.dnb.no/',
-  Tokens:
-    'https://github.com/dnbexperience/eufemia/actions/workflows/ghe-token-expiry.yml',
+  Tokens: 'https://github.com/dnbexperience/eufemia/actions',
 }
 
 // Check details can quote response bodies, so Slack control sequences are escaped.
@@ -116,7 +130,7 @@ export function summaryText(state: NotificationState) {
           ? ''
           : ', ' + source.checks + ' observed checks'
       return (
-        name +
+        serviceName(name) +
         ': ' +
         source.status +
         runs +
@@ -131,7 +145,7 @@ export function summaryText(state: NotificationState) {
     ...(latest
       ? [
           'Recent recovery: ' +
-            latest.source +
+            serviceName(latest.source) +
             ', ' +
             latest.started +
             ' to ' +
@@ -145,7 +159,7 @@ export function summaryText(state: NotificationState) {
 
 // The notifier Lambda has reserved concurrency 1, serializing this shared state.
 export async function processNotification(
-  event: Observation,
+  event: Observation | { kind: 'weekly'; at: string },
   dependencies: Dependencies
 ) {
   const state = await dependencies.load()
@@ -182,6 +196,28 @@ export async function processNotification(
     await dependencies.save(state)
   }
   await deliver()
+  if (event.kind === 'weekly') {
+    const { end } = weeklyPeriod(event.at)
+    const weekly = (state.weekly ??= { since: event.at, hours: {} })
+    if (weekly.sent && Date.parse(weekly.sent) >= end) {
+      return
+    }
+    if (weekly.pending && Date.parse(weekly.pending.at) > end) {
+      return
+    }
+    if (!weekly.pending || Date.parse(weekly.pending.at) < end) {
+      weekly.pending = { at: event.at, text: weeklyText(state, event.at) }
+      await dependencies.save(state)
+    }
+    await dependencies.post(
+      weekly.pending.text,
+      messageId('eufemia-monitoring-weekly:' + end)
+    )
+    weekly.sent = event.at
+    delete weekly.pending
+    await dependencies.save(state)
+    return
+  }
 
   const name = event.kind === 'service' ? event.service : 'Monitoring'
   const at = event.kind === 'service' ? event.report.checkedAt : event.at
@@ -205,6 +241,7 @@ export async function processNotification(
     status = event.report.status
   }
   if (accept) {
+    const incident = status === 'unhealthy' && !previous?.outage
     const source: Source = previous ?? {
       at,
       status,
@@ -223,27 +260,57 @@ export async function processNotification(
       source.checks++
     }
     state.sources[name] = source
+    const failures =
+      event.kind === 'service'
+        ? event.report.checks.filter(
+            (check) => !check.ok && !check.pending
+          )
+        : []
+    const newFailures = failures.filter(
+      (check) => !source.failedChecks?.includes(check.name)
+    )
     if (status === 'unhealthy' && !source.outage) {
       source.outage = { started: source.at }
       source.incidents++
       const checks =
         event.kind === 'service'
-          ? event.report.checks
-              .filter((check) => !check.ok && !check.pending)
-              .map(
-                (check) =>
-                  '• ' + escapeSlack(check.name + ': ' + check.detail)
-              )
-          : ['Monitor-health alarm active.']
+          ? failures.map(
+              (check) =>
+                '• ' + escapeSlack(check.name + ': ' + check.detail)
+            )
+          : [
+              escapeSlack(
+                event.description || 'Monitor-health alarm active.'
+              ),
+            ]
       state.pending = {
         type: 'outage',
         source: name,
         id: messageId(name + ':' + source.outage.started + ':outage'),
         text: [
-          'Eufemia ' + name + ' incident detected.',
+          'Eufemia ' + serviceName(name) + ' incident detected.',
           ...checks,
           'First observed: ' + source.outage.started,
           ...linkLines(event, dependencies.aws),
+        ].join('\n'),
+      }
+    } else if (
+      event.kind === 'service' &&
+      event.service === 'Tokens' &&
+      status === 'unhealthy' &&
+      source.outage?.thread &&
+      newFailures.length
+    ) {
+      state.pending = {
+        type: 'failure',
+        source: name,
+        thread: source.outage.thread,
+        id: messageId(name + ':' + source.at + ':failure'),
+        text: [
+          'Additional GitHub workflow failures detected.',
+          ...newFailures.map(
+            (check) => '• ' + escapeSlack(check.name + ': ' + check.detail)
+          ),
         ].join('\n'),
       }
     } else if (status === 'healthy' && source.outage) {
@@ -260,13 +327,25 @@ export async function processNotification(
         thread: source.outage.thread,
         id: messageId(name + ':' + source.outage.started + ':recovery'),
         text: [
-          'Eufemia ' + name + ' recovered.',
+          'Eufemia ' + serviceName(name) + ' recovered.',
           'Observed incident window: ' +
             Math.round(duration / 60000) +
             ' minutes.',
           'Healthy at: ' + source.at,
         ].join('\n'),
       }
+    }
+    if (event.kind === 'service') {
+      if (event.service === 'Tokens') {
+        source.failedChecks = event.report.checks
+          .filter(
+            (check) =>
+              !check.ok &&
+              (!check.pending || source.failedChecks?.includes(check.name))
+          )
+          .map((check) => check.name)
+      }
+      recordWeeklyObservation(state, event, incident)
     }
     await dependencies.save(state)
     await deliver()

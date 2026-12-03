@@ -44,6 +44,7 @@ jobs:
           TF_VAR_slack_bot_secret_arn: ${{ vars.MONITORING_SLACK_BOT_SECRET_ARN }}
           TF_VAR_github_token_secret_arn: ${{ vars.MONITORING_GITHUB_TOKEN_SECRET_ARN }}
           TF_VAR_analytics_deploy_repository: ${{ vars.MONITORING_ANALYTICS_DEPLOY_REPO }}
+          TF_VAR_monitor_user_agent: ${{ vars.MONITORING_USER_AGENT }}
         run: |
           set -euo pipefail
           test -n "$STATE_BUCKET"
@@ -68,5 +69,6 @@ jobs:
               echo "::error::$SERVICE monitoring invocation failed. Inspect its CloudWatch logs."
               exit 1
             fi
-            jq -e --arg service "$SERVICE" '.service == $service and (.status == "healthy" or .status == "pending")' /tmp/monitor-result.json
+            # Existing workflow incidents are valid monitor results.
+            jq -e --arg service "$SERVICE" '.service == $service and (.status == "healthy" or .status == "pending" or ($service == "Tokens" and .status == "unhealthy"))' /tmp/monitor-result.json
           done

@@ -11,6 +11,15 @@ export type UseThemeReturn =
   | (ThemeProps & {
       isUi: boolean
       isSbanken: boolean
+      /**
+       * `true` for the transitional "coconut" brand only, so code can
+       * single it out while it exists.
+       *
+       * @deprecated Removed together with the "coconut" brand.
+       */
+      isCoconut: boolean
+      /** Transitional preview brand. Do not rely on it in application code. */
+      isBirdhouse: boolean
       isEiendom: boolean
       isCarnegie: boolean
     })
@@ -29,8 +38,12 @@ export default function useTheme(): UseThemeReturn {
       density,
       size: density,
       isUi: brand === 'ui',
-      isSbanken: brand === 'sbanken',
-      isEiendom: brand === 'eiendom',
+      // The transitional "coconut" brand shares this implementation, so it
+      // reports here too. Use "isCoconut" to tell the two apart.
+      isSbanken: brand === 'sbanken' || brand === 'coconut',
+      isCoconut: brand === 'coconut',
+      isBirdhouse: brand === 'birdhouse',
+      isEiendom: brand === 'eiendom' || brand === 'birdhouse',
       isCarnegie: brand === 'carnegie',
     }
   }

@@ -20,7 +20,7 @@ import nbNO from '../../../constants/locales/nb-NO'
 const nb = nbNO['nb-NO']
 
 describe('Selection', () => {
-  it.each(['button', 'radio-button'] as const)(
+  it.each(['button', 'radio-button', 'radio'] as const)(
     'keeps one radiogroup for a single %s option without a field label',
     (variant) => {
       render(
@@ -34,6 +34,20 @@ describe('Selection', () => {
       ).toHaveLength(1)
     }
   )
+
+  it('lets the radios of the radio variant belong to the field radiogroup', () => {
+    render(
+      <Field.Selection variant="radio" label="Label">
+        <Field.Option value="foo">Foo</Field.Option>
+        <Field.Option value="bar">Bar</Field.Option>
+      </Field.Selection>
+    )
+
+    const radiogroups = document.querySelectorAll('[role="radiogroup"]')
+    expect(radiogroups).toHaveLength(1)
+    expect(radiogroups[0].tagName).toBe('FIELDSET')
+    expect(radiogroups[0]).toHaveAccessibleName('Label')
+  })
 
   describe('autoSelectSingleOption', () => {
     it('selects and stores the only option when enabled', async () => {
@@ -641,6 +655,58 @@ describe('Selection', () => {
     ).toHaveTextContent('Bar! Text')
   })
 
+  it.each(['radio', 'button', 'radio-button'] as const)(
+    'names the %s group, not each option, with aria-label',
+    (variant) => {
+      const { rerender } = render(
+        <Field.Selection variant={variant} aria-label="Account type">
+          <Field.Option value="foo">Foo</Field.Option>
+          <Field.Option value="bar">Bar</Field.Option>
+        </Field.Selection>
+      )
+
+      const radiogroup = document.querySelector('[role="radiogroup"]')
+      const options = radiogroup.querySelectorAll('input')
+      expect(radiogroup).toHaveAccessibleName('Account type')
+      expect(options[0]).toHaveAccessibleName('Foo')
+      expect(options[1]).toHaveAccessibleName('Bar')
+
+      rerender(
+        <>
+          <span id="external">External</span>
+          <Field.Selection variant={variant} aria-labelledby="external">
+            <Field.Option value="foo">Foo</Field.Option>
+          </Field.Selection>
+        </>
+      )
+
+      expect(
+        document.querySelector('[role="radiogroup"]')
+      ).toHaveAccessibleName('External')
+      expect(document.querySelector('input')).toHaveAccessibleName('Foo')
+    }
+  )
+
+  it('adds aria-labelledby to the visible label in the group name', () => {
+    render(
+      <>
+        <span id="hint">Hint</span>
+        <Field.Selection
+          variant="radio"
+          label="Account type"
+          aria-labelledby="hint"
+        >
+          <Field.Option value="foo">Foo</Field.Option>
+          <Field.Option value="bar">Bar</Field.Option>
+        </Field.Selection>
+      </>
+    )
+
+    expect(document.querySelector('fieldset')).toHaveAccessibleName(
+      'Account type Hint'
+    )
+  })
+
   describe('transformSelection', () => {
     it('renders selected option with the "transformSelection" return', () => {
       render(
@@ -1037,6 +1103,26 @@ describe('variants', () => {
         'aria-describedby',
         expect.stringContaining('-suffix')
       )
+    })
+
+    it('keeps the option help button enabled when Form.Handler is disabled', () => {
+      render(
+        <Form.Handler disabled>
+          <Field.Selection variant="radio">
+            <Field.Option
+              value="foo"
+              help={{ title: 'Help title', content: 'Help content' }}
+            >
+              Foo
+            </Field.Option>
+          </Field.Selection>
+        </Form.Handler>
+      )
+
+      expect(document.querySelector('input')).toBeDisabled()
+      expect(
+        document.querySelector('button.dnb-help-button')
+      ).not.toBeDisabled()
     })
 
     it('renders help with React component title', () => {

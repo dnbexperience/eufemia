@@ -52,12 +52,18 @@ jobs:
         env:
           TF_VAR_cost_allocation: ${{ vars.COST_ALLOCATION }}
           TF_VAR_edge_auth_secret: ${{ secrets.EDGE_AUTH_SECRET }}
+          TF_VAR_dashboard_edge_auth_secret: ${{ secrets.DASHBOARD_EDGE_AUTH_SECRET }}
           TF_VAR_entra_client_id: ${{ vars.ENTRA_CLIENT_ID }}
           TF_VAR_entra_tenant_id: ${{ vars.ENTRA_TENANT_ID }}
           TF_VAR_dashboard_public_url: ${{ vars.DASHBOARD_PUBLIC_URL }}
-          TF_VAR_snapshot_alert_email: ${{ vars.SNAPSHOT_ALERT_EMAIL }}
+          TF_VAR_snapshot_alert_emails: ${{ secrets.SNAPSHOT_ALERT_EMAILS }}
         run: |
           set -euo pipefail
+          # A list with no address would make the apply delete every alert subscription.
+          if [ -z "$(printf '%s' "$TF_VAR_snapshot_alert_emails" | tr -d '[:space:],')" ]; then
+            echo "::error::SNAPSHOT_ALERT_EMAILS has no address, so the alarms would email nobody."
+            exit 1
+          fi
           cd infra
           terraform init -input=false
           terraform apply -auto-approve -input=false
@@ -109,28 +115,34 @@ jobs:
             '{clientId: $clientId, tenantId: $tenantId, redirectUri: $redirectUri, apiBaseUrl: $apiBaseUrl, apiScope: $apiScope}' \
             > ../dashboard/config.json
 
-          # Publish the built dashboard. index.html and the runtime config.json
-          # are not fingerprinted, so serve them no-cache and revalidate (paired
-          # with the invalidation below); the hashed assets under assets/ are
-          # immutable but revalidating them is harmless.
+          # Files under assets/ have content-hashed names, so browsers may
+          # keep them; index.html and config.json don't, so they stay no-cache.
+          aws s3 sync ../dashboard/assets "s3://${BUCKET}/assets" \
+            --cache-control 'public,max-age=31536000,immutable'
           aws s3 sync ../dashboard "s3://${BUCKET}" \
             --delete \
+            --exclude 'assets/*' \
             --cache-control 'no-cache'
 
-          # Invalidate so the new config.json and assets are served immediately.
+          # Invalidate so the new index.html and config.json are served now.
           aws cloudfront create-invalidation \
             --distribution-id "$DIST" \
             --paths '/*'
+
+          # Remove old assets only after the new index.html is live.
+          aws s3 sync ../dashboard/assets "s3://${BUCKET}/assets" \
+            --delete \
+            --cache-control 'public,max-age=31536000,immutable'
 
       - name: Post deploy summary
         if: always()
         run: |
           cd infra
-          ENDPOINT=$(terraform output -raw api_endpoint)
+          ORIGIN=$(terraform output -raw origin_domain)
           BUCKET=$(terraform output -raw data_bucket)
           DASHBOARD_URL=$(terraform output -raw dashboard_public_url)
           echo "## Analytics Lambda deployed" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "**Endpoint:** \`${ENDPOINT}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "**Origin:** \`${ORIGIN}\`" >> "$GITHUB_STEP_SUMMARY"
           echo "**Data bucket:** \`${BUCKET}\`" >> "$GITHUB_STEP_SUMMARY"
           echo "**Dashboard:** ${DASHBOARD_URL}" >> "$GITHUB_STEP_SUMMARY"

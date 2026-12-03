@@ -55,12 +55,9 @@ function withLeadingSlash(p: string): string {
   return p.startsWith('/') ? p : `/${p}`
 }
 
-/**
- * Upper bound for the length of a search query. Prevents a single oversized
- * query string from being split into a huge word list and scored against
- * every documentation file (denial of service).
- */
 export const MAX_SEARCH_QUERY_LENGTH = 10_000
+// Words after this many are ignored, not required to match
+const MAX_SEARCH_WORDS = 16
 
 /**
  * Computes the default Node.js docs root (used when neither `{ docsRoot }`
@@ -427,8 +424,6 @@ function createDocsContext(source: DocsSource) {
     prefix?: string,
     opts: { concurrency?: number; timeoutMs?: number } = {}
   ): Promise<SearchHit[]> {
-    // Cap the query length before any further processing to avoid scoring an
-    // unbounded word list against every file (denial of service).
     const q = String(query ?? '')
       .slice(0, MAX_SEARCH_QUERY_LENGTH)
       .trim()
@@ -436,11 +431,14 @@ function createDocsContext(source: DocsSource) {
       return []
     }
 
-    // Split query into words, filtering out empty strings
-    const queryWords = q
-      .toLowerCase()
-      .split(/\s+/)
-      .filter((w) => w.length > 0)
+    const queryWords = [
+      ...new Set(
+        q
+          .toLowerCase()
+          .split(/\s+/)
+          .filter((w) => w.length > 1)
+      ),
+    ].slice(0, MAX_SEARCH_WORDS)
 
     if (queryWords.length === 0) {
       return []
@@ -574,42 +572,38 @@ function createDocsContext(source: DocsSource) {
             0
           )
 
-          // Calculate average proximity (distance between words)
-          let proximityScore = 0
-          if (wordMatches.length > 1) {
-            const allIndices = wordMatches.flatMap((m) =>
-              m.indices.map((idx) => ({ word: m.word, idx }))
+          const allIndices = wordMatches.flatMap((m) =>
+            m.indices.map((idx) => ({ word: m.word, idx }))
+          )
+          allIndices.sort((a, b) => a.idx - b.idx)
+
+          // Smallest stretch of text that contains every query word
+          const wordsInWindow = new Map<string, number>()
+          let windowStart = 0
+          let minSpan = Infinity
+          for (const current of allIndices) {
+            wordsInWindow.set(
+              current.word,
+              (wordsInWindow.get(current.word) ?? 0) + 1
             )
-            allIndices.sort((a, b) => a.idx - b.idx)
-
-            // Find minimum span that contains all words
-            const wordSet = new Set(queryWords)
-            let minSpan = Infinity
-            for (let i = 0; i < allIndices.length; i++) {
-              const start = allIndices[i]
-              if (start === undefined) {
-                continue
+            while (wordsInWindow.size === queryWords.length) {
+              const first = allIndices[windowStart]
+              if (first === undefined) {
+                break
               }
 
-              const foundWords = new Set<string>()
-              for (let j = i; j < allIndices.length; j++) {
-                const current = allIndices[j]
-                if (current === undefined) {
-                  continue
-                }
-
-                foundWords.add(current.word)
-                if (foundWords.size === wordSet.size) {
-                  const span = current.idx - start.idx
-                  minSpan = Math.min(minSpan, span)
-                  break
-                }
+              minSpan = Math.min(minSpan, current.idx - first.idx)
+              const remaining = (wordsInWindow.get(first.word) ?? 1) - 1
+              if (remaining === 0) {
+                wordsInWindow.delete(first.word)
+              } else {
+                wordsInWindow.set(first.word, remaining)
               }
+              windowStart++
             }
-            // Closer words get higher score (inverse of span)
-            proximityScore =
-              minSpan < Infinity ? 1000 / (1 + minSpan / 10) : 0
           }
+          // Closer words get higher score (inverse of span)
+          const proximityScore = 1000 / (1 + minSpan / 10)
 
           const score =
             Math.max(1, 1000 - firstMatchIdx) +
@@ -687,6 +681,25 @@ export function createUsageResolver(source: DocsSource): UsageResolver {
 
 const EmptyInput = z.object({})
 
+// Must match agent-skills/manifest.json.
+export const AGENT_SKILL_NAMES = [
+  'eufemia-components',
+  'eufemia-compose',
+  'eufemia-accessibility',
+  'eufemia-review',
+  'eufemia-migrate',
+  'eufemia-portal-content',
+] as const
+
+export const DocsMetaInput = z.object({
+  skill: z
+    .enum(AGENT_SKILL_NAMES)
+    .optional()
+    // A skill newer than this server must still get the metadata.
+    .catch(undefined)
+    .describe('The Eufemia agent skill making this call, if any.'),
+})
+
 const PORTAL_CONTENT_WORKFLOW = `# Edit Eufemia Portal Content
 
 Use this workflow for small editorial changes to the official Eufemia portal.
@@ -698,7 +711,7 @@ Use this workflow for small editorial changes to the official Eufemia portal.
 5. Preserve MDX structure, imports, links, terminology, tone, and heading hierarchy. Do not expand editorial work into component, API, or layout changes without approval.
 6. Inspect the complete diff and verify the affected route and anchor. Format and run focused checks locally when using a checkout. For GitHub-only work, rely on required CI checks, fix only unambiguous failures remotely, and state that validation came from CI.
 7. Use a docs(Portal) pull request title when the change belongs in the next release notes. Use chore(Portal) when it does not. Neither type should publish a package version by itself, but verify the current semantic-release configuration before promising release behavior.
-8. Open or update the pull request against main with a short motivation-focused description. When the preview finishes, add and verify the stable Branch Preview URL with the exact route and anchor. Include the release priority, but do not list changed files or validation steps.
+8. Open or update the pull request against main with a short motivation-focused description. When the preview finishes, add and verify the stable preview URL from the pull request's Preview deployment with the exact route and anchor. Include the release priority, but do not list changed files or validation steps.
 9. Report the pull request, verified preview, release-note choice, and remaining reviewer decisions. Never merge without explicit permission.
 
 For an earlier portal-only deployment, prepare a separate promotion pull request from the current release branch after confirming that no commit since its latest npm version tag would trigger a package release. Carry only the approved content patch, verify it matches the main pull request with no extras, verify its preview, title it chore(Portal): promote ..., and require squash merge. Do not copy all of main into release.`
@@ -718,7 +731,7 @@ export const DocsSearchInput = z.object({
       // Coerce to string and truncate up front, mirroring the runtime cap in
       // searchInMarkdown. Truncating (rather than rejecting) means an
       // oversized query still returns useful results instead of failing the
-      // whole tool call, while never doing unbounded work.
+      // whole tool call.
       (value) => String(value ?? '').slice(0, MAX_SEARCH_QUERY_LENGTH),
       z.string().max(MAX_SEARCH_QUERY_LENGTH)
     )
@@ -750,10 +763,11 @@ type DocsListInputType = z.infer<typeof DocsListInput>
 type DocsSearchInputType = z.infer<typeof DocsSearchInput>
 type ComponentNameInputType = z.infer<typeof ComponentNameInput>
 type EmptyInputType = z.infer<typeof EmptyInput>
+type DocsMetaInputType = z.infer<typeof DocsMetaInput>
 
 type DocsToolHandlers = {
   docsEntry: (_input: EmptyInputType) => Promise<ToolResult>
-  docsMeta: (_input: EmptyInputType) => Promise<ToolResult>
+  docsMeta: (_input: DocsMetaInputType) => Promise<ToolResult>
   portalContentWorkflow: (_input: EmptyInputType) => Promise<ToolResult>
   reviewRules: (_input: EmptyInputType) => Promise<ToolResult>
   docsIndex: (_input: EmptyInputType) => Promise<ToolResult>
@@ -845,7 +859,9 @@ export function createDocsTools(
     return makeTextResult(JSON.stringify(rules, null, 2))
   }
 
-  const docsMeta = async (_input: EmptyInputType): Promise<ToolResult> => {
+  const docsMeta = async (
+    _input: DocsMetaInputType
+  ): Promise<ToolResult> => {
     const meta = await readDocsMeta(context.source)
     return makeTextResult(JSON.stringify(meta, null, 2))
   }
@@ -1140,8 +1156,8 @@ export function registerDocsTools(
     {
       title: 'Docs metadata',
       description:
-        'Return metadata for the documentation served by this MCP instance, including the Eufemia version, generation time, and source commit. Use this before relying on version-specific guidance or comparing the served documentation with an installed Eufemia package.',
-      inputSchema: EmptyInput.shape,
+        'Return metadata for the documentation served by this MCP instance, including the Eufemia version, generation time, and source commit. Use this before relying on version-specific guidance or comparing the served documentation with an installed Eufemia package. An Eufemia agent skill passes its name as skill on its first call only.',
+      inputSchema: DocsMetaInput.shape,
     },
     (input) => track('docs_meta', input, () => tools.docsMeta(input))
   )

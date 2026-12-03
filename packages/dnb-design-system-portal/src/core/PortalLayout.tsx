@@ -9,7 +9,7 @@ import { useFocusModeCode } from './FocusModeCodeContext'
 import { MDXProvider } from '@mdx-js/react'
 import { graphql, useStaticQuery } from 'portal-query'
 import Layout from '../shared/parts/Layout'
-import TabBar from '../shared/tags/TabBar'
+import TabBar, { getVisibleTabs } from '../shared/tags/TabBar'
 import AutoLinkHeader from '../shared/tags/AutoLinkHeader'
 import PortalToc from '../shared/parts/PortalToc'
 import pageLayoutStyles from './PortalLayout.module.scss'
@@ -19,6 +19,7 @@ import tags from '../shared/tags'
 import Heading, { resetLevels } from '@dnb/eufemia/src/components/Heading'
 import { setPortalHeadData, usePortalHead } from './PortalHead'
 import { Breadcrumb, Button, P } from '@dnb/eufemia/src'
+import { edit as EditIcon } from '@dnb/eufemia/src/icons'
 import PropertiesUsage from '../docs/_shared/_properties-usage.mdx'
 import { resolveEditSourcePath } from './editSourcePath'
 import { getSuggestEditUrl } from './suggestEdit'
@@ -140,7 +141,7 @@ export default function PortalLayout(props: PortalLayoutProps) {
   if (!pageFm.title && pageFm.showTabs && parentFm.title) {
     const tabs = fmData.tabs || defaultTabsValue
     const currentTabKey = slug.split('/').pop()
-    // Keys can be relative (`/demos`) or full paths, like TabBar accepts
+    // Keys can be relative (`/properties`) or full paths, like TabBar accepts
     const currentTab = tabs.find(
       ({ key }) => key.split('/').filter(Boolean).pop() === currentTabKey
     )
@@ -211,6 +212,14 @@ export default function PortalLayout(props: PortalLayoutProps) {
           sourcePath={editSourcePath}
           pagePath={`${location.pathname}${location.hash || ''}`}
           showEditLink={!fmData.hideEditLink}
+          hasTabBar={
+            Boolean(pageFm.showTabs) &&
+            getVisibleTabs(
+              fmData.tabs,
+              fmData.defaultTabs,
+              fmData.hideTabs
+            ).length > 1
+          }
           showPropertiesUsage={
             !pageFm.hidePropertiesUsage &&
             slug.startsWith('web/') &&
@@ -299,10 +308,11 @@ function Content({
   pagePath = undefined,
   showEditLink = false,
   showPropertiesUsage = false,
+  hasTabBar = false,
   children,
 }) {
   return (
-    <ContentWrapper>
+    <ContentWrapper hasTabBar={hasTabBar}>
       {showPropertiesUsage && (
         <MDXProvider components={propertiesUsageTags}>
           <PropertiesUsage />
@@ -316,7 +326,7 @@ function Content({
           variant="secondary"
           text="Suggest an edit"
           className="dnb-print-hidden"
-          icon="edit"
+          icon={EditIcon}
           iconPosition="left"
           href={getSuggestEditUrl(pagePath, sourcePath)}
           top="large"
