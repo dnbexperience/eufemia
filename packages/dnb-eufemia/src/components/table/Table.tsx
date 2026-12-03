@@ -117,10 +117,10 @@ const Table = (componentProps: TableAllProps) => {
   const allProps = extendPropsWithContext(
     componentProps,
     tableDefaultProps,
-    context?.Table,
     {
       skeleton: context?.skeleton,
-    }
+    },
+    context?.Table
   )
 
   const {
