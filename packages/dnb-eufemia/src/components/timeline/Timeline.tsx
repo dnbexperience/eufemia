@@ -55,10 +55,10 @@ const Timeline = (localProps: TimelineAllProps) => {
   const allProps = extendPropsWithContext(
     localProps,
     timelineDefaultProps,
-    context?.Timeline,
     {
       skeleton: context?.skeleton,
-    }
+    },
+    context?.Timeline
   )
   const {
     className,
