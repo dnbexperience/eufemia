@@ -288,6 +288,39 @@ const resetStickyHeader = (tableElem: HTMLTableElement) => {
 const stickyWarning = (message = '') => {
   warn('Could not enable Sticky mode in table:', message)
 }
+
+// Firefox may report overflow below the content, e.g. when baseline aligned cells sit next to a logo in a flex container
+const contentFits = (
+  element: HTMLElement,
+  tableElem: HTMLTableElement
+) => {
+  const top = element.getBoundingClientRect().top - element.scrollTop
+  const bottom = Math.max(
+    0,
+    ...Array.from(
+      element.children,
+      (child) => child.getBoundingClientRect().bottom - top
+    )
+  )
+
+  if (bottom <= 0 || bottom - 1 > element.offsetHeight) {
+    return false // stop here
+  }
+
+  // The text of the last row can extend below the table, e.g. in cells without spacing. It must stay readable.
+  const lastRow = tableElem.rows[tableElem.rows.length - 1]
+  if (!lastRow) {
+    return true // stop here
+  }
+  const range = document.createRange()
+  range.selectNodeContents(lastRow)
+
+  return (
+    range.getBoundingClientRect().bottom - top - 1 <=
+    element.clientTop + element.clientHeight
+  )
+}
+
 const getThElement = (element: HTMLTableElement): HTMLTableCellElement => {
   return element.querySelector(
     'thead > tr:first-of-type > th:first-of-type, thead > .dnb-table__tr:first-of-type > .dnb-table__th:first-of-type'
