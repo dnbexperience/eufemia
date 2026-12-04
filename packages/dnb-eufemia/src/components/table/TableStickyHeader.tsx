@@ -33,9 +33,11 @@ export const useStickyHeader = ({
       let totalOffset = 0
       let hasScrollbar = null
       let scrollViewElem = null
+      let contentFitsElem: HTMLElement = null
       let scrollTargetElem: HTMLElement | Document = null
       let timeout: NodeJS.Timeout = null
       let resizeObserver: ResizeObserver = null
+      let resizeFrame = 0
       let usesScrollTimeline = false
 
       try {
@@ -111,8 +113,18 @@ export const useStickyHeader = ({
             ) as HTMLElement
 
             if (scrollElem) {
-              hasScrollbar =
-                scrollElem.scrollHeight - 1 > scrollElem.offsetHeight
+              // clientHeight leaves out a horizontal scrollbar, which could hide a few pixels of overflow
+              const overflows =
+                scrollElem.scrollHeight - 1 > scrollElem.clientHeight
+              const fits = overflows && contentFits(scrollElem, tableElem)
+              hasScrollbar = overflows && !fits
+
+              // Firefox would still scroll the overflow, e.g. with the mouse wheel, and move the table away from the header
+              scrollElem.toggleAttribute('data-table-content-fits', fits)
+              if (fits) {
+                scrollElem.scrollTop = 0
+                contentFitsElem = scrollElem
+              }
 
               // without a scrollbar the page scrolls, not the scroll view
               scrollViewElem = hasScrollbar ? scrollElem : null
@@ -217,8 +229,21 @@ export const useStickyHeader = ({
 
             // Rows can be added or removed without a scroll or resize event
             if (typeof ResizeObserver !== 'undefined') {
-              resizeObserver = new ResizeObserver(onResize)
+              // Measuring in the next frame avoids a ResizeObserver loop error, when hiding the overflow adds or removes a scrollbar
+              resizeObserver = new ResizeObserver(() => {
+                cancelAnimationFrame(resizeFrame)
+                resizeFrame = requestAnimationFrame(onResize)
+              })
               resizeObserver.observe(tableElem)
+
+              // A max-height can make the scroll view scroll, without resizing the table
+              const scrollElem = getClosestParent(
+                '.dnb-scroll-view',
+                tableElem
+              )
+              if (scrollElem) {
+                resizeObserver.observe(scrollElem)
+              }
             }
           } catch (e) {
             stickyWarning(String(e))
@@ -230,6 +255,8 @@ export const useStickyHeader = ({
         return () => {
           clearTimeout(timeout)
           resizeObserver?.disconnect()
+          cancelAnimationFrame(resizeFrame)
+          contentFitsElem?.removeAttribute('data-table-content-fits')
           scrollTargetElem?.removeEventListener('scroll', onScroll)
           window.removeEventListener('resize', onResize)
         }
@@ -268,6 +295,37 @@ const resetStickyHeader = (tableElem: HTMLTableElement) => {
 const stickyWarning = (message = '') => {
   warn('Could not enable Sticky mode in table:', message)
 }
+
+// Firefox may report overflow below the content, e.g. when baseline aligned cells sit next to a logo in a flex container
+const contentFits = (
+  element: HTMLElement,
+  tableElem: HTMLTableElement
+) => {
+  const top = element.getBoundingClientRect().top - element.scrollTop
+  const visibleBottom = element.clientTop + element.clientHeight
+  const bottom = Math.max(
+    0,
+    ...Array.from(
+      element.children,
+      (child) => child.getBoundingClientRect().bottom - top
+    )
+  )
+
+  if (bottom <= 0 || bottom - 1 > visibleBottom) {
+    return false // stop here
+  }
+
+  // The text of the last row can extend below the table, e.g. in cells without spacing. It must stay readable.
+  const lastRow = tableElem.rows[tableElem.rows.length - 1]
+  if (!lastRow) {
+    return true // stop here
+  }
+  const range = document.createRange()
+  range.selectNodeContents(lastRow)
+
+  return range.getBoundingClientRect().bottom - top - 1 <= visibleBottom
+}
+
 const getThElement = (element: HTMLTableElement): HTMLTableCellElement => {
   return element.querySelector(
     'thead > tr:first-of-type > th:first-of-type, thead > .dnb-table__tr:first-of-type > .dnb-table__th:first-of-type'

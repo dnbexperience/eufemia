@@ -128,3 +128,8 @@
     transform: translate3d(0, var(--table-scroll-distance), 0);
   }
 }
+
+// Set by "useStickyHeader" when the browser reports overflow below the content
+.dnb-scroll-view[data-table-content-fits] {
+  overflow-y: hidden;
+}
