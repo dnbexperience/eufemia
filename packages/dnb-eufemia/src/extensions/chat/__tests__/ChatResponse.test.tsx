@@ -333,7 +333,7 @@ describe('Chat.Response', () => {
       scroll.querySelectorAll('th').forEach((cell) => {
         vi.spyOn(cell, 'getClientRects').mockReturnValue([
           {},
-        ] as DOMRectList)
+        ] as unknown as DOMRectList)
       })
       act(() => updates.forEach((update) => update([], null)))
       const buttons = document.querySelectorAll(
