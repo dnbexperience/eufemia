@@ -12,9 +12,16 @@ type SliderMarkerProps = {
 }
 
 export default function SliderMarker({ value, text }: SliderMarkerProps) {
-  const { isReverse, isVertical, values, trackRef, allProps } =
-    useSliderProps()
-  const { min, max, numberFormat, skeleton } = allProps
+  const {
+    isReverse,
+    isVertical,
+    values,
+    trackRef,
+    allProps,
+    emitChange,
+    setShouldAnimate,
+  } = useSliderProps()
+  const { min, max, numberFormat, disabled, skeleton } = allProps
   const markerId = useId()
   const [trackLength, setTrackLength] = useState<number>()
 
@@ -30,24 +37,10 @@ export default function SliderMarker({ value, text }: SliderMarkerProps) {
     return () => observer.disconnect()
   }, [isVertical, trackRef])
 
-  const params = useMemo(() => {
-    const { number, aria } = getFormattedNumber(value, numberFormat || {})
-
-    return {
-      id: markerId,
-      tabIndex: skeleton ? -1 : 0,
-      children: (
-        <>
-          <span className="dnb-sr-only">{aria}</span>
-          {!skeleton && (
-            <Tooltip targetSelector={idSelector(markerId)}>
-              {text || number}
-            </Tooltip>
-          )}
-        </>
-      ),
-    }
-  }, [markerId, numberFormat, skeleton, text, value])
+  const { number, aria } = useMemo(
+    () => getFormattedNumber(value, numberFormat || {}),
+    [numberFormat, value]
+  )
 
   if (!value) {
     return null
@@ -70,5 +63,26 @@ export default function SliderMarker({ value, text }: SliderMarkerProps) {
       : undefined,
   } as CSSProperties
 
-  return <mark className="dnb-slider__marker" {...params} style={style} />
+  return (
+    <>
+      <button
+        type="button"
+        className="dnb-slider__marker"
+        id={markerId}
+        disabled={disabled || skeleton}
+        style={style}
+        onClick={(event) => {
+          emitChange(event.nativeEvent, value, undefined, 'exact')
+          setShouldAnimate(true)
+        }}
+      >
+        <span className="dnb-sr-only">{aria}</span>
+      </button>
+      {!skeleton && (
+        <Tooltip targetSelector={idSelector(markerId)}>
+          {text || number}
+        </Tooltip>
+      )}
+    </>
+  )
 }

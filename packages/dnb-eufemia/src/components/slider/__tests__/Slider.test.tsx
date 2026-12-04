@@ -781,6 +781,25 @@ describe('Slider component', () => {
   })
 
   describe('Slider with marker', () => {
+    it('selects the exact marker value on a stepped slider', () => {
+      const onChange = vi.fn()
+      render(
+        <Slider
+          {...props}
+          extensions={{ marker: { instance: SliderMarker, value: 34 } }}
+          onChange={onChange}
+        />
+      )
+
+      const marker = document.querySelector('.dnb-slider__marker')
+      fireEvent.click(marker)
+
+      expect(onChange).toHaveBeenCalledWith(
+        expect.objectContaining({ value: 34, rawValue: 34 })
+      )
+      expect(getRangeElement(0)).toHaveValue('34')
+    })
+
     it('should render marker in horizontal direction', () => {
       const { rerender } = render(
         <Slider
@@ -867,7 +886,7 @@ describe('Slider component', () => {
       expect(
         markerElement.querySelector('.dnb-sr-only')
       ).toHaveTextContent('30')
-      expect(markerElement).toHaveAttribute('tabIndex', '0')
+      expect(markerElement).toHaveRole('button')
       expect(await axeComponent(container)).toHaveNoViolations()
 
       rerender(
@@ -955,7 +974,7 @@ describe('Slider component', () => {
         const markerElement = document.querySelector('.dnb-slider__marker')
 
         expect(rangeElement).toBeDisabled()
-        expect(markerElement).toHaveAttribute('tabindex', '-1')
+        expect(markerElement).toBeDisabled()
 
         fireEvent.change(rangeElement, { target: { value: '80' } })
         simulateMouseMove({ pageX: 80, width: 100, height: 10 })
@@ -976,9 +995,7 @@ describe('Slider component', () => {
       )
 
       expect(getRangeElement(0)).not.toBeDisabled()
-      expect(
-        document.querySelector('.dnb-slider__marker')
-      ).toHaveAttribute('tabindex', '0')
+      expect(document.querySelector('.dnb-slider__marker')).toBeEnabled()
     })
   })
 
