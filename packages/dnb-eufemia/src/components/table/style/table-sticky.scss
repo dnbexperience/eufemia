@@ -9,7 +9,13 @@
     position: sticky;
     z-index: 7; // above focused body cells
 
-    transform: translate3d(0, var(--table-offset, 0), 0);
+    // With the scroll timeline, the animation overrides this transform.
+    // Then --table-scroll-sync only changes it, so WebKit updates its copy of the animation (see useStickyHeader).
+    transform: translate3d(
+      var(--table-scroll-sync, 0),
+      var(--table-offset, 0),
+      0
+    );
 
     // The offset is set while scrolling and would move the header over
     // the body rows on paper
