@@ -93,6 +93,51 @@ describe('Menu integration with real Popover', () => {
     }
   })
 
+  it('waits for the first item to take focus before it marks it as active', () => {
+    vi.useFakeTimers()
+    const focus = HTMLElement.prototype.focus
+    let isReady = false
+    const focusSpy = vi
+      .spyOn(HTMLElement.prototype, 'focus')
+      .mockImplementation(function (this: HTMLElement, options) {
+        // The list can take focus, but its items are still hidden
+        if (this.getAttribute('role') !== 'menuitem' || isReady) {
+          focus.call(this, options)
+        }
+      })
+
+    try {
+      render(
+        <Menu.Root>
+          <Menu.Button text="Edit" />
+          <Menu.List>
+            <Menu.Action text="Cut" />
+            <Menu.Action text="Copy" />
+          </Menu.List>
+        </Menu.Root>
+      )
+
+      const trigger = document.querySelector<HTMLElement>('.dnb-button')
+      trigger.focus()
+      fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+      act(() => vi.advanceTimersByTime(100))
+
+      const menu = document.querySelector('[role="menu"]')
+      expect(menu).toHaveFocus()
+
+      isReady = true
+      act(() => vi.advanceTimersByTime(16))
+      const [cut, copy] = document.querySelectorAll('[role="menuitem"]')
+      expect(cut).toHaveFocus()
+
+      fireEvent.keyDown(cut, { key: 'ArrowDown' })
+      expect(copy).toHaveFocus()
+    } finally {
+      focusSpy.mockRestore()
+      vi.useRealTimers()
+    }
+  })
+
   it('opens nested menu on ArrowRight without closing parent', async () => {
     vi.useFakeTimers()
 
