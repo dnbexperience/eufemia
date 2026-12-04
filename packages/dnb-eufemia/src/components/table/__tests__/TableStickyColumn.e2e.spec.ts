@@ -229,11 +229,6 @@ test.describe('Table sticky column', () => {
     page,
     browserName,
   }) => {
-    test.fixme(
-      browserName === 'webkit',
-      'WebKit may scroll the focused element into view after "useStickyColumn" checks it in the next frame'
-    )
-
     const scrollView = page.locator('.dnb-table__scroll-view')
     const row = page.locator('.dnb-table tbody tr').nth(2)
     const wideButton = row.getByRole('button', { name: 'Wide' })
@@ -262,6 +257,13 @@ test.describe('Table sticky column', () => {
         scrollView.scrollTo({
           left: side === 'first' ? 0 : scrollView.scrollWidth,
           behavior: 'instant',
+        })
+
+        // Lets "useStickyColumn" update the scroll padding to the new column widths
+        return new Promise((resolve) => {
+          window.requestAnimationFrame(() => {
+            window.requestAnimationFrame(resolve)
+          })
         })
       }, side)
     const position = (side: 'first' | 'last') =>
@@ -302,6 +304,28 @@ test.describe('Table sticky column', () => {
       await page.keyboard.press(
         browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
       )
+
+      await expectClearOfStickyColumn('first')
+    })
+
+    // Like WebKit, which may scroll the focused element into view only after the next frame
+    await test.step('with the first column, when scrolled into view after getting focus', async () => {
+      await addButtons('first')
+      await wideButton.evaluate((button) => {
+        button.focus({ preventScroll: true })
+
+        // Once "useStickyColumn" has found the button hidden
+        return new Promise((resolve) => {
+          window.requestAnimationFrame(() => {
+            window.requestAnimationFrame(resolve)
+          })
+        })
+      })
+      expect((await position('first')).isInView).toBe(false)
+
+      await wideButton.evaluate((button) => {
+        button.scrollIntoView({ block: 'nearest', inline: 'center' })
+      })
 
       await expectClearOfStickyColumn('first')
     })
