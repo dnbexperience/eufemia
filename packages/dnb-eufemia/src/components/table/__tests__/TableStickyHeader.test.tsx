@@ -392,6 +392,7 @@ describe('useStickyHeader', () => {
     let triggerResize: () => void
 
     beforeEach(() => {
+      triggerResize = undefined
       vi.stubGlobal(
         'ResizeObserver',
         class {
@@ -496,6 +497,41 @@ describe('useStickyHeader', () => {
       expect(trElem.style.getPropertyValue('--table-offset')).toEqual(
         '408px'
       )
+    })
+
+    it('should not enable the sticky mode when the header row has no header cell', () => {
+      const log = vi.spyOn(console, 'log').mockImplementation(() => null)
+
+      render(
+        <Table sticky>
+          <thead>
+            <Tr>
+              <Td>Name</Td>
+            </Tr>
+          </thead>
+          <tbody>
+            <Tr>
+              <Td>Row 1</Td>
+            </Tr>
+          </tbody>
+        </Table>
+      )
+
+      vi.runAllTimers() // run applyObservers, while the table has no height
+
+      expect(log).toHaveBeenCalledWith(
+        expect.anything(),
+        'Could not enable Sticky mode in table:',
+        expect.any(String)
+      )
+      expect(document.querySelector('tr')).not.toHaveAttribute(
+        'data-sticky'
+      )
+
+      // Without observers, nothing can fail when the table is shown
+      expect(triggerResize).toBeUndefined()
+
+      log.mockRestore()
     })
   })
 
