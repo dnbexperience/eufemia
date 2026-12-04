@@ -36,6 +36,7 @@ export const useStickyHeader = ({
       let scrollTargetElem: HTMLElement | Document = null
       let timeout: NodeJS.Timeout = null
       let resizeObserver: ResizeObserver = null
+      let mutationObserver: MutationObserver = null
       let usesScrollTimeline = false
 
       try {
@@ -46,8 +47,8 @@ export const useStickyHeader = ({
           CSS.supports('animation-range: 0 1px')
         const tableElem = elementRef.current
 
-        const trElem = getTrElement(tableElem)
-        const thElem = getThElement(tableElem)
+        let trElem = getTrElement(tableElem)
+        let thElem = getThElement(tableElem)
 
         const setScrollRange = () => {
           const usesPageScroll =
@@ -210,7 +211,20 @@ export const useStickyHeader = ({
           }
         }
 
+        // React replaces the header row or its first cell, e.g. when the columns change
+        const updateElements = () => {
+          const nextTrElem = getTrElement(tableElem)
+          if (nextTrElem && nextTrElem !== trElem) {
+            trElem = nextTrElem
+            trElem.setAttribute('data-sticky', String(sticky))
+            isSticky = false
+            isAtEnd = false
+          }
+          thElem = getThElement(tableElem) || thElem
+        }
+
         const onResize = () => {
+          updateElements()
           setSizes()
           bindScroll()
           onScroll()
@@ -231,6 +245,25 @@ export const useStickyHeader = ({
               resizeObserver = new ResizeObserver(onResize)
               resizeObserver.observe(tableElem)
             }
+
+            // A replaced header row may have the same size, so a resize does not show it.
+            // Only the header is observed, as sorting many rows would create many mutation records.
+            const observeHeader = () => {
+              mutationObserver.observe(tableElem, { childList: true })
+              if (tableElem.tHead) {
+                mutationObserver.observe(tableElem.tHead, {
+                  childList: true,
+                  subtree: true,
+                })
+              }
+            }
+            mutationObserver = new MutationObserver(() => {
+              if (!trElem.isConnected || !thElem.isConnected) {
+                onResize()
+                observeHeader()
+              }
+            })
+            observeHeader()
           } catch (e) {
             stickyWarning(String(e))
           }
@@ -241,6 +274,7 @@ export const useStickyHeader = ({
         return () => {
           clearTimeout(timeout)
           resizeObserver?.disconnect()
+          mutationObserver?.disconnect()
           scrollTargetElem?.removeEventListener('scroll', onScroll)
           window.removeEventListener('resize', onResize)
         }

@@ -487,6 +487,112 @@ describe('useStickyHeader', () => {
     expectStickyState()
   })
 
+  it('should make the header row sticky when React replaces it', async () => {
+    mockScrollTimelineSupport()
+    const EditTable = ({
+      headKey,
+      rowKey,
+    }: {
+      headKey: string
+      rowKey: string
+    }) => (
+      <Table sticky>
+        <thead key={headKey}>
+          <Tr key={rowKey}>
+            <Th>Name</Th>
+          </Tr>
+        </thead>
+        <tbody>
+          <Tr>
+            <Td>Row 1</Td>
+          </Tr>
+        </tbody>
+      </Table>
+    )
+
+    const { rerender } = render(<EditTable headKey="a" rowKey="a" />)
+
+    setSizes()
+    simulateScroll(320)
+
+    expect(document.querySelector('tr')).toHaveAttribute('data-is-sticky')
+
+    // A new key makes React replace the header, without a resize or scroll event
+    const expectNewStickyRow = async (
+      previousTrElem: HTMLTableRowElement
+    ) => {
+      vi.spyOn(
+        document.querySelector('th'),
+        'offsetHeight',
+        'get'
+      ).mockReturnValue(72)
+
+      await Promise.resolve() // let the mutation observer run
+
+      const trElem = document.querySelector('tr')
+      expect(trElem).not.toBe(previousTrElem)
+      expect(trElem).toHaveAttribute('data-sticky', 'true')
+      expect(trElem).toHaveAttribute('data-page-scroll')
+      expect(trElem).toHaveAttribute('data-is-sticky')
+      expect(trElem.style.getPropertyValue('--table-scroll-end')).toEqual(
+        '568px'
+      )
+    }
+
+    let previousTrElem = document.querySelector('tr')
+    rerender(<EditTable headKey="b" rowKey="a" />)
+    await expectNewStickyRow(previousTrElem)
+
+    // Then only the row inside the new thead
+    previousTrElem = document.querySelector('tr')
+    rerender(<EditTable headKey="b" rowKey="b" />)
+    await expectNewStickyRow(previousTrElem)
+  })
+
+  it('should stop the header at the last row when React replaces the first header cell', () => {
+    const SelectableTable = ({ selectable }: { selectable: boolean }) => (
+      <Table sticky>
+        <thead>
+          <Tr>
+            {selectable && <Th>Select</Th>}
+            <Th>Name</Th>
+          </Tr>
+        </thead>
+        <tbody>
+          <Tr>
+            {selectable && <Td>Checkbox</Td>}
+            <Td>Row 1</Td>
+          </Tr>
+        </tbody>
+      </Table>
+    )
+
+    const { rerender } = render(<SelectableTable selectable />)
+
+    const trElem = document.querySelector('tr')
+    const previousThElem = document.querySelector('th')
+
+    setSizes()
+
+    // The first column is removed, e.g. when leaving a selection mode
+    rerender(<SelectableTable selectable={false} />)
+
+    // Like in browsers, the removed cell has no height
+    vi.spyOn(previousThElem, 'offsetHeight', 'get').mockReturnValue(0)
+    vi.spyOn(
+      document.querySelector('th'),
+      'offsetHeight',
+      'get'
+    ).mockReturnValue(72)
+    fireEvent.resize(window)
+    simulateScroll(700)
+
+    // 480 - 72 (the header height) = 408
+    expect(trElem.style.getPropertyValue('--table-offset')).toEqual(
+      '408px'
+    )
+  })
+
   it('should check if .dnb-scroll-view has a vertical scrollbar and set shadow only, when css-position is used', () => {
     const { rerender } = render(
       <Table.ScrollView style={{ maxHeight: '4rem' }}>
