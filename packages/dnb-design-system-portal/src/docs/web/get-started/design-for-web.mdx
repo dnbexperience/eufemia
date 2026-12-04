@@ -7,6 +7,8 @@ navigation:
   parent: web/get-started
 legacyFragments:
   contents: /web/get-started/design-for-web/#related-design-guidance
+  design-tools: /web/get-started/design-for-web/#figma-files
+  set-up-eufemia-web-in-figma: /web/get-started/design-for-web/#set-up-eufemia-in-figma
   start-designing: /web/get-started/design-for-web/#set-up-eufemia-in-figma
   ui-resources: /web/get-started/design-for-web/#figma-files
   why-not-sketch: /web/get-started/design-for-web/#figma-files
@@ -18,17 +20,13 @@ legacyPrefixes:
   - quickguide-designer
 ---
 
-import ThemedScreenshot from 'Docs/web/get-started/design-for-web/ThemedScreenshot'
-import FigmaTeamLight from 'Docs/web/get-started/design-for-web/assets/figma-team-light.png'
-import FigmaTeamDark from 'Docs/web/get-started/design-for-web/assets/figma-team-dark.png'
-import FigmaLibraryLight from 'Docs/web/get-started/design-for-web/assets/figma-library-light.png'
-import FigmaLibraryDark from 'Docs/web/get-started/design-for-web/assets/figma-library-dark.png'
-import FigmaLibrariesLight from 'Docs/web/get-started/design-for-web/assets/figma-libraries-light.png'
-import FigmaLibrariesDark from 'Docs/web/get-started/design-for-web/assets/figma-libraries-dark.png'
-import FigmaNudgeLight from 'Docs/web/get-started/design-for-web/assets/figma-nudge-light.png'
-import FigmaNudgeDark from 'Docs/web/get-started/design-for-web/assets/figma-nudge-dark.png'
+import { Img } from '@dnb/eufemia/src'
+import FigmaTeam from 'Docs/web/get-started/design-for-web/assets/figma-team.png'
+import FigmaLibrary from 'Docs/web/get-started/design-for-web/assets/figma-library.png'
+import FigmaLibraries from 'Docs/web/get-started/design-for-web/assets/figma-libraries.png'
+import FigmaNudge from 'Docs/web/get-started/design-for-web/assets/figma-nudge.png'
 
-Use the official Eufemia libraries in Figma so your designs share the components, typography and tokens used by developers. This guide covers both Web and Native (iOS and Android) design.
+Follow these steps to add the Eufemia Figma library for Web, iOS or Android to your design file.
 
 ## Getting started
 
@@ -37,56 +35,60 @@ Use the official Eufemia libraries in Figma so your designs share the components
 3. Open the team selector.
 4. Choose **DNB Bank ASA**.
 
-<ThemedScreenshot
-  light={FigmaTeamLight}
-  dark={FigmaTeamDark}
+<Img
+  src={FigmaTeam}
   width={242}
   height={85}
   caption="Choose the DNB team in Figma"
   alt="DNB Bank ASA in Figma's team selector"
+  style={{ height: 'auto' }}
+  bottom="large"
 />
 
 5. Create a new file.
 6. Open the library dialog using the library icon.
 
-<ThemedScreenshot
-  light={FigmaLibraryLight}
-  dark={FigmaLibraryDark}
+<Img
+  src={FigmaLibrary}
   width={330}
   height={132}
   caption="Open the library dialog"
   alt="The library icon in Figma's Assets panel"
+  style={{ height: 'auto' }}
+  bottom="large"
 />
 
 7. Enable the library for your platform: **Eufemia - Web** for Web, or **Eufemia - Native** for iOS and Android apps.
 
-<ThemedScreenshot
-  light={FigmaLibrariesLight}
-  dark={FigmaLibrariesDark}
+<Img
+  src={FigmaLibraries}
   width={528}
   height={58}
   caption="Adding Eufemia - Native. Eufemia - Web is added the same way."
   alt="Eufemia - Native in Figma's library dialog with the Add to file button"
+  style={{ height: 'auto' }}
+  bottom="large"
 />
 
 8. In Figma's preferences, set the nudge amount to 4px for small nudge and 8px for big nudge.
 
-<ThemedScreenshot
-  light={FigmaNudgeLight}
-  dark={FigmaNudgeDark}
+<Img
+  src={FigmaNudge}
   width={251}
   height={133}
   caption="Nudge in steps that follow the 8px grid"
   alt="Figma's nudge amount settings with small nudge 4 and big nudge 8"
+  style={{ height: 'auto' }}
+  bottom="large"
 />
 
 ## Figma files
 
-The shared Eufemia libraries are maintained in [Figma](https://www.figma.com), so designers and developers work from the same components, tokens and text styles. You may need to request view access to these resources.
+If a Figma file is restricted, request view access in Figma.
 
 ### Web library
 
-- [Eufemia Web](https://www.figma.com/file/cdtwQD8IJ7pTeE45U148r1/Eufemia-Web?node-id=530%3A49) – components, design tokens and text styles for Web. Each Web component page in the portal links to the matching component in this library.
+- [Eufemia Web](https://www.figma.com/file/cdtwQD8IJ7pTeE45U148r1/Eufemia-Web?node-id=530%3A49) – components, design tokens and text styles for Web. Many Web component pages in the Portal link directly to their Figma components.
 
 ### Native library
 
@@ -111,7 +113,7 @@ These practices apply to both Web and Native:
 ### Designing for Web
 
 - Use the named [spacing](/web/layout-and-typography/spacing/) values, from `xx-small` (4px) to `xx-large` (56px), so developers can apply the same values.
-- Design for each breakpoint. Web applications break at `small` (640px) and `medium` (960px) and have a maximum content width of `large` (1152px). See [breakpoints](/web/layout-and-typography/breakpoints/).
+- Use the **screen-size** variable mode to preview desktop, tablet and mobile layouts. DNB Web applications use breakpoints at `small` (640px) and `medium` (960px) and have a maximum content width of `large` (1152px). See [breakpoints](/web/layout-and-typography/breakpoints/).
 - Read more about [design tokens](/web/styling-and-themes/design-tokens/) and [brands and dark mode](/web/styling-and-themes/brands-and-dark-mode/) for Web.
 
 ### Designing for Native

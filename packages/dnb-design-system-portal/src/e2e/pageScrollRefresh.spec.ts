@@ -82,9 +82,9 @@ for (const resource of ['fonts', 'images']) {
       await page.goto('/web/get-started/design-for-web/')
       await waitForApp(page)
       await page.evaluate(() => document.fonts.ready)
-      const image = page
-        .getByAltText("DNB Bank ASA in Figma's team selector")
-        .filter({ visible: true })
+      const image = page.getByAltText(
+        "DNB Bank ASA in Figma's team selector"
+      )
       await expect(image).toHaveJSProperty('complete', true)
       await page.evaluate(() =>
         window.scrollTo({ top: 378, behavior: 'instant' })
