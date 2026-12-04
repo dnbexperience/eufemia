@@ -7,6 +7,7 @@ import useIsomorphicLayoutEffect from '../../shared/helpers/useIsomorphicLayoutE
 import {
   handleMenuNavigation,
   isMenuNavigationKey,
+  navigableMenuItemSelector,
 } from '../../shared/helpers/menuKeyboardNavigation'
 
 export default function MenuList(props: MenuListProps) {
@@ -78,9 +79,7 @@ export default function MenuList(props: MenuListProps) {
       return []
     }
     return Array.from(
-      menuEl.querySelectorAll<HTMLElement>(
-        '[role="menuitem"]:not([aria-disabled="true"])'
-      )
+      menuEl.querySelectorAll<HTMLElement>(navigableMenuItemSelector)
     )
   }, [])
 
