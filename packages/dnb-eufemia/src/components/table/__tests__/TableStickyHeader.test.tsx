@@ -442,11 +442,11 @@ describe('useStickyHeader', () => {
       )
     })
 
-    it('should not enable the sticky mode when the header row has no header cell', () => {
+    it('should warn and not observe the table when the header row has no header cell', () => {
       const log = vi.spyOn(console, 'log').mockImplementation(() => null)
 
       render(
-        <Table sticky>
+        <Table sticky="css-position">
           <thead>
             <Tr>
               <Td>Name</Td>
@@ -467,8 +467,11 @@ describe('useStickyHeader', () => {
         'Could not enable Sticky mode in table:',
         expect.any(String)
       )
-      expect(document.querySelector('tr')).not.toHaveAttribute(
-        'data-sticky'
+
+      // The CSS still makes the header stick
+      expect(document.querySelector('tr')).toHaveAttribute(
+        'data-sticky',
+        'css-position'
       )
 
       // Without observers, nothing can fail when the table is shown

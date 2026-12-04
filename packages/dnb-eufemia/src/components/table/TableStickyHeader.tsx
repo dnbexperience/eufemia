@@ -219,12 +219,12 @@ export const useStickyHeader = ({
 
         const applyObservers = () => {
           try {
+            // Unlike classes, data attributes are kept when React re-renders the row
+            trElem.setAttribute('data-sticky', String(sticky))
+
             if (!thElem) {
               throw new Error('The first header row has no th element')
             }
-
-            // Unlike classes, data attributes are kept when React re-renders the row
-            trElem.setAttribute('data-sticky', String(sticky))
 
             setSizes()
 
