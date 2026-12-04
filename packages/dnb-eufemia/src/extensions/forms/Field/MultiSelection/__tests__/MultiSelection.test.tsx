@@ -2038,6 +2038,33 @@ describe('MultiSelection', () => {
         )
       ).toHaveLength(0)
     })
+
+    it('renders each selected value without a matching item once', () => {
+      const consoleError = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined)
+
+      try {
+        render(
+          <Field.MultiSelection
+            variant="inline"
+            data={[{ value: '1', title: 'One' }]}
+            value={[1, 'removed', 'removed']}
+          />
+        )
+
+        const labels = Array.from(
+          document.querySelectorAll(
+            '.dnb-forms-field-multi-selection__items li'
+          )
+        ).map((item) => item.textContent)
+
+        expect(labels).toEqual(['One', 'removed'])
+        expect(consoleError).not.toHaveBeenCalled()
+      } finally {
+        consoleError.mockRestore()
+      }
+    })
   })
 
   it('renders items using semantic ul and li elements', async () => {

@@ -788,6 +788,20 @@ describe('ArraySelection', () => {
       expect(document.querySelectorAll('input')).toHaveLength(0)
     })
 
+    it('renders each selected value without a matching option once', () => {
+      render(
+        <Field.ArraySelection value={[1, 'removed', 'removed']}>
+          <Field.Option value="1" title="One" />
+        </Field.ArraySelection>
+      )
+
+      const labels = Array.from(
+        document.querySelectorAll('.dnb-checkbox')
+      ).map((item) => item.textContent)
+
+      expect(labels).toEqual(['One', 'removed'])
+    })
+
     it('should support "dataPath"', () => {
       render(
         <Form.Handler

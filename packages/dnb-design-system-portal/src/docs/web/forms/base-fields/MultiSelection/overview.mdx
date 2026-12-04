@@ -145,7 +145,7 @@ Individual items can be disabled by setting their `disabled` property to `true`.
 
 #### Selected Values Without a Matching Item
 
-When the value contains an item that no item in `data` matches, for example saved data for an item that has since been removed, it is shown as an extra, selected item labeled with its raw value. The user can deselect it to remove it from the value. These items are only shown once `data` contains other items, so they do not appear while the data is loading.
+When the value contains an item that no item in `data` matches, for example saved data for an item that has since been removed, it is shown as an extra, selected item labeled with its raw value. The user can deselect it to remove it from the value. These items are only shown once `data` contains other items, so they do not appear while the data is loading. Values are compared as text, so the number `1` matches an item with the value `"1"`.
 
 #### Confirmation Flow
 

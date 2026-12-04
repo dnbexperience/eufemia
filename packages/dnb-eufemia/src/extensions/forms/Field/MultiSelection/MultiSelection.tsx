@@ -34,6 +34,7 @@ import {
 } from '../../../../shared/search'
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
 import { createSharedState } from '../../../../shared/helpers/useSharedState'
+import getUnmatchedValues from '../ArraySelection/getUnmatchedValues'
 import { MultiSelectionTrigger } from './MultiSelectionTrigger'
 import { MultiSelectionSearch } from './MultiSelectionSearch'
 import { MultiSelectionSelectedTags } from './MultiSelectionSelectedTags'
@@ -350,12 +351,10 @@ function MultiSelection(props: FieldMultiSelectionProps) {
       return itemsList
     }
 
-    const itemValues = new Set(
+    const unmatchedItems = getUnmatchedValues(
+      value,
       flattenItems(itemsList).map((item) => item.value)
-    )
-    const unmatchedItems = value
-      .filter((item) => !itemValues.has(item))
-      .map((item) => ({ value: item, title: String(item) }))
+    ).map((item) => ({ value: item, title: String(item) }))
 
     return unmatchedItems.length > 0
       ? [...itemsList, ...unmatchedItems]

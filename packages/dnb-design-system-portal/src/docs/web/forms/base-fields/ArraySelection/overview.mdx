@@ -53,7 +53,7 @@ render(
 
 ### Selected values without a matching option
 
-When the value contains an item that no option matches, for example saved data for an option that has since been removed, it is shown as an extra, checked option labeled with its raw value. The user can uncheck it to remove it from the value. These options are only shown once there are other options, so they do not appear while the `dataPath` data is loading.
+When the value contains an item that no option matches, for example saved data for an option that has since been removed, it is shown as an extra, checked option labeled with its raw value. The user can uncheck it to remove it from the value. These options are only shown once there are other options, so they do not appear while the `dataPath` data is loading. Values are compared as text, so the number `1` matches an option with the value `"1"`.
 
 ### Import
 
