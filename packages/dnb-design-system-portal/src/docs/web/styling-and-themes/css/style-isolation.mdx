@@ -166,7 +166,7 @@ import '@dnb/eufemia/style/themes/ui/ui-theme-basis.min.css'
 
 Ensure your build tool applies the plugin to these imports, including files from `node_modules`. Continue wrapping your app in `IsolatedStyleScope`. These imports use the package's font assets instead of the CDN fonts used by the prebuilt isolated imports.
 
-In plain CSS, an existing matching scope is preserved, so enabling the option does not convert the prebuilt `--isolated` files. With an explicit `scopeHash: 'eufemia-scope--1_2_3'`, CSS Modules rewrite a bare ancestor scope as `:global(:where(.eufemia-scope--1_2_3))` to keep it global. Existing scopes and skipped classes inside a single-class `:where()` wrapper are recognized even with `useWhere: false`.
+In plain CSS, an existing matching scope is preserved, so enabling the option does not convert the prebuilt `--isolated` files. With an explicit `scopeHash: 'eufemia-scope--1_2_3'`, CSS Modules rewrite a bare ancestor scope as `:global(:where(.eufemia-scope--1_2_3))` to keep it global. In plain CSS, single-class `:where()` wrappers are recognized even with `useWhere: false`. In CSS Modules, wrap a hand-written scope in `:global(:where(.eufemia-scope--1_2_3))` so the module compiler keeps the original class name.
 
 Before enabling it, review application overrides and stylesheet order. Selectors that previously lost to the extra scope specificity can now win. Avoid nesting a zero-specificity scope inside an older scope with a bare class prefix: both scopes can match inner components, and the older styles have higher specificity.
 
