@@ -1133,6 +1133,109 @@ describe('SidebarMenu responsive parts', () => {
     )
   })
 
+  it('contains ResponsiveAside scrolling only while its content overflows', () => {
+    setMedia({ width: '100em' })
+    const observers: {
+      callback: ResizeObserverCallback
+      observe: ReturnType<typeof vi.fn>
+      disconnect: ReturnType<typeof vi.fn>
+    }[] = []
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn()
+        disconnect = vi.fn()
+        unobserve = vi.fn()
+        constructor(callback: ResizeObserverCallback) {
+          observers.push({ callback, ...this })
+        }
+      }
+    )
+
+    try {
+      const ref = vi.fn()
+      const { rerender, unmount } = render(
+        <SidebarMenu.ResponsiveProvider drawerAt="medium">
+          <SidebarMenu.ResponsiveAside scrollViewProps={{ ref }}>
+            Menu
+          </SidebarMenu.ResponsiveAside>
+        </SidebarMenu.ResponsiveProvider>
+      )
+      const getScroll = () =>
+        document.querySelector<HTMLDivElement>(
+          '.dnb-sidebar-menu-responsive-aside__scroll-view'
+        )
+      const update = () =>
+        act(() => observers.forEach(({ callback }) => callback([], null)))
+      const scroll = getScroll()
+      expect(ref).toHaveBeenLastCalledWith(scroll)
+      Object.defineProperty(scroll, 'clientHeight', { value: 100 })
+      Object.defineProperty(scroll, 'scrollHeight', {
+        configurable: true,
+        value: 300,
+      })
+      update()
+      expect(scroll).toHaveAttribute(
+        'data-scroll-view-contain-overscroll-y'
+      )
+      const observer = observers.find(
+        ({ observe }) =>
+          observe.mock.calls.some(([element]) => element === scroll) &&
+          observe.mock.calls.some(
+            ([element]) => element === scroll.firstElementChild
+          )
+      )
+      expect(observer).toBeDefined()
+
+      Object.defineProperty(scroll, 'scrollHeight', { value: 100 })
+      update()
+      expect(scroll).not.toHaveAttribute(
+        'data-scroll-view-contain-overscroll-y'
+      )
+
+      act(() => setMedia({ width: '30em' }))
+      expect(getScroll()).toBeNull()
+      expect(ref).toHaveBeenLastCalledWith(null)
+      expect(observer.disconnect).toHaveBeenCalledOnce()
+
+      act(() => setMedia({ width: '100em' }))
+      const remountedScroll = getScroll()
+      expect(remountedScroll).not.toBe(scroll)
+      expect(ref).toHaveBeenLastCalledWith(remountedScroll)
+      Object.defineProperty(remountedScroll, 'scrollHeight', {
+        value: 300,
+      })
+      update()
+      expect(remountedScroll).toHaveAttribute(
+        'data-scroll-view-contain-overscroll-y'
+      )
+
+      rerender(
+        <SidebarMenu.ResponsiveProvider drawerAt="medium">
+          <SidebarMenu.ResponsiveAside
+            scrollViewProps={{
+              ref,
+              style: { overscrollBehaviorY: 'none', color: 'red' },
+            }}
+          >
+            Menu
+          </SidebarMenu.ResponsiveAside>
+        </SidebarMenu.ResponsiveProvider>
+      )
+      update()
+      expect(remountedScroll).toHaveStyle({
+        overscrollBehaviorY: 'none',
+        color: 'rgb(255, 0, 0)',
+      })
+      unmount()
+      expect(
+        observers.every(({ disconnect }) => disconnect.mock.calls.length)
+      ).toBe(true)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('reports the width reserved by ResponsiveAside', () => {
     const originalResizeObserver = globalThis.ResizeObserver
     globalThis.ResizeObserver = class {

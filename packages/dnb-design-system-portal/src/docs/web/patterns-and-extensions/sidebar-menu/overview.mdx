@@ -370,7 +370,9 @@ The reveal driver provides touch dragging, page opacity, and the menu-facing edg
 
 #### Dismissible inline navigation
 
-`ResponsiveAside` provides the complete inline sidebar surface, scrolling, spacing, optional resizing, drag-to-dismiss behavior, and hamburger restoration:
+`ResponsiveAside` provides the complete inline sidebar surface, scrolling, spacing, optional resizing, drag-to-dismiss behavior, and hamburger restoration.
+
+Scroll gestures stay inside an overflowing sidebar when reaching either end. When its content fits, gestures can scroll the page. Override this behavior with `scrollViewProps.style.overscrollBehaviorY` or by applying `overscroll-behavior-y` to a class passed through `scrollViewProps.className`.
 
 ```tsx
 function AppNavigation() {
