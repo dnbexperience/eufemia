@@ -110,8 +110,8 @@ function Badge(localProps: BadgeAllProps) {
   const allProps = extendPropsWithContext(
     localProps,
     badgeDefaultProps,
-    context?.Badge,
-    { skeleton: context?.skeleton }
+    { skeleton: context?.skeleton },
+    context?.Badge
   )
   const { children, className, content, horizontal, hideBadge, variant } =
     allProps

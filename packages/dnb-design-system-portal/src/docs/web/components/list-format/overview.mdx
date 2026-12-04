@@ -12,9 +12,28 @@ legacyDemosFragments:
 
 import * as Examples from './Examples'
 
+import Preview from './Preview'
+
 ## Overview
 
 A ready-to-use list formatter. Use it wherever you have to display a list of strings, numbers, or React components (JSX).
+
+### Preview
+
+<Preview />
+
+### Import
+
+```tsx
+import { ListFormat } from '@dnb/eufemia'
+```
+
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/list-format)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/list-format)
+
+### Usage
 
 Good reasons for why we have this is to:
 
@@ -28,17 +47,6 @@ If you need to display more items than that, consider a different design, and pe
 When the `variant` property is set to `text` (default), the browser API [Intl.ListFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/ListFormat) will be used with additional React components (JSX) support.
 
 When the `variant` is set to a non-`text` variant, it uses [Lists](/web/layout-and-typography/elements/lists/) to render the given list.
-
-### Import
-
-```tsx
-import { ListFormat } from '@dnb/eufemia'
-```
-
-### Relevant links
-
-- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/list-format)
-- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/list-format)
 
 ### Formatting only
 

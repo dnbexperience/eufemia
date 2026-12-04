@@ -268,3 +268,15 @@ describe('GlobalError scss', () => {
     expect(css).toMatchSnapshot()
   })
 })
+
+describe('GlobalError with a scoped Provider skeleton', () => {
+  it('lets a scoped Provider skeleton={false} override the Provider skeleton', () => {
+    render(
+      <Provider skeleton GlobalError={{ skeleton: false }}>
+        <GlobalError statusCode="404" />
+      </Provider>
+    )
+
+    expect(document.querySelectorAll('.dnb-skeleton')).toHaveLength(0)
+  })
+})

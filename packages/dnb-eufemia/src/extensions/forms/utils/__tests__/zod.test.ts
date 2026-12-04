@@ -22,6 +22,25 @@ describe('zod array bounds', () => {
   })
 })
 
+describe('zod error paths', () => {
+  it('escapes "/" and "~" in path segments as JSON Pointer', () => {
+    const schema = z.object({
+      'a/b': z.array(z.string()),
+      'c~d': z.string(),
+    })
+    const result = schema.safeParse({ 'a/b': [1], 'c~d': 1 })
+
+    expect(result.success).toBe(false)
+    if (result.success) {
+      return // stop here
+    }
+
+    const errors = zodErrorsToFormErrors(result.error.issues)
+
+    expect(Object.keys(errors)).toEqual(['/a~1b/0', '/c~0d'])
+  })
+})
+
 describe('zod not_multiple_of', () => {
   it('extracts multipleOf value from a real Zod schema error', () => {
     const schema = z.number().multipleOf(0.5)

@@ -12,6 +12,7 @@ import {
 import { fireEvent, render, waitFor } from '@testing-library/react'
 import OriginalTooltip from '../Tooltip'
 import Anchor from '../../anchor/Anchor'
+import Button from '../../button/Button'
 import NumberFormat from '../../number-format/NumberFormat'
 import Popover, * as PopoverModule from '../../popover/Popover'
 import type { TooltipAllProps } from '../types'
@@ -93,6 +94,97 @@ describe('Tooltip', () => {
       expect(getMainElem()).toHaveClass('dnb-tooltip--active')
       expect(getMainElem()).toHaveTextContent('Copied')
     })
+  })
+
+  it.each([
+    ['Anchor', Anchor],
+    ['Button', Button],
+  ] as const)(
+    'dismisses a custom tooltip on a new-tab %s',
+    async (_, Link) => {
+      render(
+        <Link
+          href="/destination"
+          target="_blank"
+          tooltip={
+            <OriginalTooltip noAnimation>Custom tooltip</OriginalTooltip>
+          }
+        >
+          Visit destination
+        </Link>
+      )
+
+      const link = document.querySelector('a')
+      const customTooltip = () =>
+        Array.from(document.querySelectorAll('[role="tooltip"]')).find(
+          (tooltip) => tooltip.textContent === 'Custom tooltip'
+        )
+
+      act(() => link.focus())
+      await waitFor(() => expect(customTooltip()).toBeVisible())
+      const describedBy = link.getAttribute('aria-describedby')
+      expect(describedBy).toBeTruthy()
+
+      fireEvent.click(link)
+      await act(() => wait(0))
+      fireEvent.blur(link)
+      fireEvent.focus(link)
+      expect(customTooltip()).toBeUndefined()
+      expect(link).toHaveAttribute('aria-describedby', describedBy)
+    }
+  )
+
+  it('shows the tooltip on fresh focus after clicking an unfocused new-tab link', async () => {
+    render(
+      <Tooltip
+        targetElement={
+          <a href="/destination" target="_blank">
+            Visit destination
+          </a>
+        }
+      >
+        Opens in new tab
+      </Tooltip>
+    )
+
+    const link = document.querySelector('a')
+    fireEvent.mouseEnter(link)
+    expect(getMainElem()).toBeVisible()
+
+    fireEvent.click(link)
+    await act(() => wait(0))
+    expect(getMainElem()).toBeNull()
+    expect(document.body).toHaveFocus()
+
+    act(() => link.focus())
+    expect(getMainElem()).toBeVisible()
+  })
+
+  it('keeps a custom tooltip open when a React handler cancels navigation', async () => {
+    const onClick = vi.fn((event) => event.preventDefault())
+
+    render(
+      <Anchor
+        href="/destination"
+        target="_blank"
+        tooltip={
+          <OriginalTooltip noAnimation>Custom tooltip</OriginalTooltip>
+        }
+        onClick={onClick}
+      >
+        Visit destination
+      </Anchor>
+    )
+
+    const link = document.querySelector('a')
+    fireEvent.focus(link)
+    await waitFor(() => expect(getMainElem()).toBeVisible())
+
+    fireEvent.click(link)
+    await act(() => wait(0))
+
+    expect(onClick).toHaveBeenCalledOnce()
+    expect(getMainElem()).toBeVisible()
   })
 
   it('keeps the Popover max width', async () => {

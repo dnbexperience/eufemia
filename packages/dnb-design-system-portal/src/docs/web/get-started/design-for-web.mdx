@@ -1,14 +1,17 @@
 ---
-title: Set up Eufemia Web in Figma
-description: Eufemia for designers - design guidelines and resources.
+title: Set up Eufemia in Figma
+description: Set up the Eufemia Figma libraries for Web, iOS and Android design.
 navigation:
-  title: Set up Eufemia Web in Figma
+  title: Set up Eufemia in Figma
   order: 9
   parent: web/get-started
 legacyFragments:
   contents: /web/get-started/design-for-web/#related-design-guidance
-  start-designing: /web/get-started/design-for-web/#set-up-eufemia-web-in-figma
+  design-tools: /web/get-started/design-for-web/#figma-files
+  set-up-eufemia-web-in-figma: /web/get-started/design-for-web/#set-up-eufemia-in-figma
+  start-designing: /web/get-started/design-for-web/#set-up-eufemia-in-figma
   ui-resources: /web/get-started/design-for-web/#figma-files
+  why-not-sketch: /web/get-started/design-for-web/#figma-files
 redirect_from:
   - /quickguide-designer/tools
   - /quickguide-designer/ui-resources
@@ -18,12 +21,12 @@ legacyPrefixes:
 ---
 
 import { Img } from '@dnb/eufemia/src'
-import FigmaTeam from 'Docs/web/get-started/design-for-web/assets/figma-team.svg?url'
-import FigmaLibraries from 'Docs/web/get-started/design-for-web/assets/figma-libraries.svg?url'
-import FigmaLayoutGrid from 'Docs/web/get-started/design-for-web/assets/figma-layout-grid.svg?url'
-import FigmaLibrary from 'Docs/web/get-started/design-for-web/assets/figma-library.svg?url'
+import FigmaTeam from 'Docs/web/get-started/design-for-web/assets/figma-team.png'
+import FigmaLibrary from 'Docs/web/get-started/design-for-web/assets/figma-library.png'
+import FigmaLibraries from 'Docs/web/get-started/design-for-web/assets/figma-libraries.png'
+import FigmaNudge from 'Docs/web/get-started/design-for-web/assets/figma-nudge.png'
 
-Use the official Eufemia Web library in Figma so your designs share the components, typography and spacing used by developers.
+Follow these steps to add the Eufemia Figma library for Web, iOS or Android to your design file.
 
 ## Getting started
 
@@ -34,82 +37,102 @@ Use the official Eufemia Web library in Figma so your designs share the componen
 
 <Img
   src={FigmaTeam}
-  width={462}
-  height={224}
-  style={{ height: 'auto' }}
+  width={242}
+  height={85}
   caption="Choose the DNB team in Figma"
   alt="DNB Bank ASA in Figma's team selector"
+  style={{ height: 'auto' }}
   bottom="large"
 />
 
-<ol start={5}>
-  <li>Create a new file.</li>
-  <li>Open the library dialog using the library icon.</li>
-</ol>
+5. Create a new file.
+6. Open the library dialog using the library icon.
 
 <Img
   src={FigmaLibrary}
-  width={296}
-  height={120}
-  style={{ height: 'auto' }}
+  width={330}
+  height={132}
   caption="Open the library dialog"
-  alt="Figma's library icon"
+  alt="The library icon in Figma's Assets panel"
+  style={{ height: 'auto' }}
   bottom="large"
 />
 
-<ol start={7}>
-  <li>Enable the Eufemia Web library for your file.</li>
-</ol>
+7. Enable the library for your platform: **Eufemia - Web** for Web, or **Eufemia - Native** for iOS and Android apps.
 
 <Img
   src={FigmaLibraries}
-  width={472}
-  height={320}
+  width={528}
+  height={58}
+  caption="Adding Eufemia - Native. Eufemia - Web is added the same way."
+  alt="Eufemia - Native in Figma's library dialog with the Add to file button"
   style={{ height: 'auto' }}
-  caption="Enable the Eufemia library"
-  alt="Eufemia in the Figma team libraries dialog"
   bottom="large"
 />
 
-<ol start={8}>
-  <li>Set your nudge amount to 8px in preferences.</li>
-  <li>Add a layout grid and set its size to 8px.</li>
-</ol>
+8. In Figma's preferences, set the nudge amount to 4px for small nudge and 8px for big nudge.
 
 <Img
-  src={FigmaLayoutGrid}
-  width={472}
-  height={200}
+  src={FigmaNudge}
+  width={251}
+  height={133}
+  caption="Nudge in steps that follow the 8px grid"
+  alt="Figma's nudge amount settings with small nudge 4 and big nudge 8"
   style={{ height: 'auto' }}
-  caption="Use an 8px layout grid"
-  alt="An 8px layout grid in Figma"
   bottom="large"
 />
-
-## Brand guidelines
-
-Read the [DNB brand guidelines](/design-foundations/brand-guidelines/) before starting a design. Use the Eufemia Web library for the interface components and tokens that apply to Web applications.
-
-## Design tools
-
-DNB's interface design templates and guides are maintained in [Figma](https://www.figma.com). Working in the shared tool makes designs easier to review, maintain and hand over.
-
-## Why not Sketch?
-
-The shared Eufemia libraries are maintained in Figma to provide one source for interface design. Teams can choose other tools when their work requires them, but should keep design files and exports accessible to collaborators.
-
-## UI resources
-
-Use the official libraries so your work stays aligned with maintained design resources.
 
 ## Figma files
 
-You may need to request view access to these resources:
+If a Figma file is restricted, request view access in Figma.
 
-- [Eufemia Web](https://www.figma.com/file/cdtwQD8IJ7pTeE45U148r1/Eufemia-Web?node-id=530%3A49)
-- [Icons](https://www.figma.com/file/2aNwT4Lbyt9hFmDv8k34yN/Eufemia-Icons?node-id=1%3A9)
+### Web library
+
+- [Eufemia Web](https://www.figma.com/file/cdtwQD8IJ7pTeE45U148r1/Eufemia-Web?node-id=530%3A49) – components, design tokens and text styles for Web. Many Web component pages in the Portal link directly to their Figma components.
+
+### Native library
+
+- [Eufemia Native](https://www.figma.com/design/POCOewXatmoma7VkVwig0zOF) – components, templates, design tokens and text styles for iOS and Android apps.
+
+### Collections
+
+- [Icons](https://www.figma.com/file/2aNwT4Lbyt9hFmDv8k34yN/Eufemia-Icons?node-id=1%3A9) – the source for the [icon library](/collections/icons/).
 - [Flags](https://www.figma.com/file/Uc4ydRIqv0Ab4YiR6mSOZH/Eufemia-Flags?node-id=1%3A3246)
 - [Payment cards](https://www.figma.com/file/461cAN5Qc3Nks4ztZ9pjtM)
+
+## Work with the libraries
+
+These practices apply to both Web and Native:
+
+- **Use library components.** Insert components from the Eufemia library and change them through their properties. Detached or redrawn components stop receiving library updates and may not match what developers can build.
+- **Use variables, not raw values.** Apply the library's color and radius variables instead of hex codes or pixel values. They are the source of the design tokens developers use in code.
+- **Check brands and dark mode.** Switch the variable mode on a frame to see your design in other brands, such as DNB and Sbanken, and in dark mode where it is available.
+- **Use the library text styles.** They match the typography available in code.
+- **Stay on the 8px grid.** Base sizes, margins and padding on multiples of 8px, using 4px only for fine adjustments.
+
+### Designing for Web
+
+- Use the named [spacing](/web/layout-and-typography/spacing/) values, from `xx-small` (4px) to `xx-large` (56px), so developers can apply the same values.
+- Use the **screen-size** variable mode to preview desktop, tablet and mobile layouts. DNB Web applications use breakpoints at `small` (640px) and `medium` (960px) and have a maximum content width of `large` (1152px). See [breakpoints](/web/layout-and-typography/breakpoints/).
+- Read more about [design tokens](/web/styling-and-themes/design-tokens/) and [brands and dark mode](/web/styling-and-themes/brands-and-dark-mode/) for Web.
+
+### Designing for Native
+
+- Switch the **Platform** variable mode to see a design as iOS or Android. Some components look and behave differently on each platform.
+- Start new screens from the page templates in the Eufemia Native library.
+- Follow the platform's conventions for navigation, gestures and system components. The Native library builds on these rather than replacing them.
+- The iOS and Android sections of the portal are still being documented. [Contact the Eufemia team](/about/contact/) if you can't find the guidance you need.
+
+## Hand over to developers
+
+- Use Eufemia component and property names in your designs and notes, so developers can find the matching component. The [design and code vocabulary](/web/contribute/guidelines/design-and-code-vocabulary/) explains the shared naming.
+- Show the states a user can reach, such as pressed or hover, focus, error and disabled, and how the layout adapts to different screen sizes.
+- Review accessibility before handover with the [Design Checklist Widget](/web/accessibility/design-guidance/#accessibility-checklist-for-designers).
+- If Eufemia does not cover your need, [contact the Eufemia team](/about/contact/) before creating a custom component. Read [how Eufemia evolves](/about/how-eufemia-evolves/) to learn how new needs become part of the system.
+
+## Brand guidelines
+
+Read the [DNB brand guidelines](/design-foundations/brand-guidelines/) before starting a design. Use the Eufemia libraries for the interface components and tokens that apply to your platform.
 
 ## Related design guidance
 

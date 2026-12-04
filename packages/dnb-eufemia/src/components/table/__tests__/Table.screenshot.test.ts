@@ -31,6 +31,62 @@ describe.each(['light', 'dark'] as const)(
   }
 )
 
+describe.each(['light', 'dark'] as const)(
+  'Table horizontal scroll in %s mode',
+  (colorScheme) => {
+    setupPageScreenshot({
+      url: '/web/components/table/',
+      themeName: 'ui',
+      colorScheme,
+    })
+
+    it('shows whole-column indicators above the table', async () => {
+      await makeScreenshot({
+        ...defaults,
+        selector:
+          '[data-visual-test="table-horizontal-scroll"] .dnb-table__scroll-container',
+      })
+    })
+
+    it('shows column indicators inside a rounded container', async () => {
+      await makeScreenshot({
+        wrapperStyle: { ...defaults.wrapperStyle, height: '47.5rem' },
+        style: { width: '28rem' },
+        selector: '[data-visual-test="table-container"]',
+      })
+    })
+
+    it('shows keyboard focus around the column indicator', async () => {
+      await makeScreenshot({
+        ...defaults,
+        selector:
+          '[data-visual-test="table-horizontal-scroll"] .dnb-table__scroll-container',
+        executeBeforeSimulate: () => {
+          document
+            .querySelector<HTMLButtonElement>(
+              '[data-visual-test="table-horizontal-scroll"] .dnb-scroll-indicator__item'
+            )
+            .focus()
+        },
+      })
+    })
+
+    it('updates the active columns after scrolling', async () => {
+      await makeScreenshot({
+        ...defaults,
+        selector:
+          '[data-visual-test="table-horizontal-scroll"] .dnb-table__scroll-container',
+        executeBeforeSimulate: () => {
+          const element = document.querySelector(
+            '[data-visual-test="table-horizontal-scroll"] .dnb-table__scroll-view'
+          )
+          element.scrollLeft = element.scrollWidth
+        },
+      })
+    })
+  }
+)
+
 describe.each(['ui', 'sbanken', 'coconut'])(
   `Table for %s`,
   (themeName) => {
@@ -146,7 +202,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
 
     it('have to match a sticky first column while scrolled underneath the sticky header', async () => {
       await makeScreenshot({
-        ...defaults,
+        wrapperStyle: { ...defaults.wrapperStyle, height: '24rem' },
         style: {
           width: '30rem',
         },
@@ -164,7 +220,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
     // The sticky cells draw the parts of the outline they cover
     it('have to match a sticky last column with an outline', async () => {
       await makeScreenshot({
-        ...defaults,
+        wrapperStyle: { ...defaults.wrapperStyle, height: '22.5rem' },
         style: {
           width: '30rem',
         },
@@ -175,7 +231,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
     // While scrolled, the sticky cells have square corners and one divider, also with "border"
     it('have to match a sticky first column with an outline and a border while scrolled', async () => {
       await makeScreenshot({
-        ...defaults,
+        wrapperStyle: { ...defaults.wrapperStyle, height: '18rem' },
         style: {
           width: '30rem',
         },
@@ -186,6 +242,24 @@ describe.each(['ui', 'sbanken', 'coconut'])(
               '[data-visual-test="table-sticky-column-outline"] .dnb-table__scroll-view'
             )
             .scrollTo({ left: 150, top: 80, behavior: 'instant' })
+        },
+      })
+    })
+
+    // The sticky cells draw the line under each tbody, which they would cover otherwise
+    it('have to match sticky columns in a table with several tbody elements', async () => {
+      await makeScreenshot({
+        wrapperStyle: { ...defaults.wrapperStyle, height: '45rem' },
+        style: {
+          width: '30rem',
+        },
+        selector: '[data-visual-test="table-sticky-column-groups"]',
+        executeBeforeSimulate: () => {
+          document
+            .querySelector(
+              '[data-visual-test="table-sticky-column-groups"] .dnb-table__scroll-view'
+            )
+            .scrollTo({ left: 150, behavior: 'instant' })
         },
       })
     })
@@ -386,9 +460,9 @@ describe.each(['ui', 'sbanken', 'coconut'])(
           width: '35rem',
         },
         selector:
-          '[data-visual-test="table-accordion"] .dnb-scroll-view:last-of-type',
+          '[data-visual-test="table-accordion"] .dnb-table__scroll-container:last-of-type',
         simulateSelector:
-          '[data-visual-test="table-accordion"] .dnb-scroll-view:last-of-type tbody tr:first-of-type',
+          '[data-visual-test="table-accordion"] .dnb-table__scroll-container:last-of-type tbody tr:first-of-type',
         simulate: 'hover',
       })
     })
@@ -400,7 +474,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
           width: '35rem',
         },
         selector:
-          '[data-visual-test="table-accordion"] .dnb-scroll-view:last-of-type',
+          '[data-visual-test="table-accordion"] .dnb-table__scroll-container:last-of-type',
         simulateSelector: '#accordion-table-2-3',
         simulate: 'hover',
       })
@@ -413,7 +487,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
           width: '35rem',
         },
         selector:
-          '[data-visual-test="table-accordion"] .dnb-scroll-view:last-of-type',
+          '[data-visual-test="table-accordion"] .dnb-table__scroll-container:last-of-type',
         simulateSelector: '#accordion-table-2-3',
         simulate: 'focus',
       })
@@ -426,7 +500,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
           width: '35rem',
         },
         selector:
-          '[data-visual-test="table-accordion"] .dnb-scroll-view:last-of-type',
+          '[data-visual-test="table-accordion"] .dnb-table__scroll-container:last-of-type',
         simulateSelector: '#accordion-table-2-3',
         simulate: 'active',
       })
@@ -440,9 +514,9 @@ describe.each(['ui', 'sbanken', 'coconut'])(
         },
         recalculateHeightAfterSimulate: true,
         selector:
-          '[data-visual-test="table-accordion"] .dnb-scroll-view:last-of-type',
+          '[data-visual-test="table-accordion"] .dnb-table__scroll-container:last-of-type',
         simulateSelector:
-          '[data-visual-test="table-accordion"] .dnb-scroll-view:last-of-type tbody tr:first-of-type',
+          '[data-visual-test="table-accordion"] .dnb-table__scroll-container:last-of-type tbody tr:first-of-type',
         simulate: 'click',
       })
     })
@@ -592,9 +666,9 @@ describe.each(['ui', 'sbanken', 'coconut'])(
           width: '35rem',
         },
         selector:
-          '[data-visual-test="table-navigation"] .dnb-scroll-view:last-of-type',
+          '[data-visual-test="table-navigation"] .dnb-table__scroll-container:last-of-type',
         simulateSelector:
-          '[data-visual-test="table-navigation"] .dnb-scroll-view:last-of-type tbody tr:first-of-type',
+          '[data-visual-test="table-navigation"] .dnb-table__scroll-container:last-of-type tbody tr:first-of-type',
         simulate: 'hover',
       })
     })
@@ -606,9 +680,9 @@ describe.each(['ui', 'sbanken', 'coconut'])(
           width: '35rem',
         },
         selector:
-          '[data-visual-test="table-navigation"] .dnb-scroll-view:last-of-type',
+          '[data-visual-test="table-navigation"] .dnb-table__scroll-container:last-of-type',
         simulateSelector:
-          '[data-visual-test="table-navigation"] .dnb-scroll-view:last-of-type tbody tr[data-row-id="3"]',
+          '[data-visual-test="table-navigation"] .dnb-table__scroll-container:last-of-type tbody tr[data-row-id="3"]',
         simulate: 'hover',
       })
     })
@@ -620,9 +694,9 @@ describe.each(['ui', 'sbanken', 'coconut'])(
           width: '35rem',
         },
         selector:
-          '[data-visual-test="table-navigation"] .dnb-scroll-view:last-of-type',
+          '[data-visual-test="table-navigation"] .dnb-table__scroll-container:last-of-type',
         simulateSelector:
-          '[data-visual-test="table-navigation"] .dnb-scroll-view:last-of-type tbody tr[data-row-id="3"]',
+          '[data-visual-test="table-navigation"] .dnb-table__scroll-container:last-of-type tbody tr[data-row-id="3"]',
         simulate: 'focus',
       })
     })
@@ -656,6 +730,8 @@ describe('Table', () => {
   it('have to match table with one td', async () => {
     await makeScreenshot({
       ...defaults,
+      // Let the wrapper shrink when its width removes horizontal overflow.
+      wrapperStyle: { ...defaults.wrapperStyle, height: 'auto' },
       pageViewport: {
         width: 300,
       },

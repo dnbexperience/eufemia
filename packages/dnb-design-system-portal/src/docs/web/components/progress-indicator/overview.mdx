@@ -30,13 +30,17 @@ import {
   ProgressIndicatorCustomizationExample,
 } from 'Docs/web/components/progress-indicator/Examples'
 
+import Preview from './Preview'
+
 ## Overview
 
 The ProgressIndicator component shows a visual indicator during loading or processing states. Use it whenever the user has to wait for more than _150ms_.
 
-It supports three types: `circular` (default), `linear`, and `countdown`. Each type can display either a **determinate** state (with a known progress value) or an **indeterminate** state (when the duration is unknown).
+It is also known as an activity indicator, loader, or spinner.
 
-This component is also known as: Indicator (Activity-Indicator), Loader (Pre-loader), Spinner.
+### Preview
+
+<Preview />
 
 ### Import
 
@@ -56,6 +60,8 @@ import { ProgressIndicator } from '@dnb/eufemia'
 - **Indeterminate**: Use when the duration is unknown (e.g. fetching data, waiting for a response). Omit the `progress` prop to show a continuous animation.
 
 ### Types
+
+Each of the three types supports both determinate and indeterminate progress.
 
 - **`circular`** (default): A spinning ring. Works well inline or centered in a container. Supports label placement inside, horizontally, or vertically.
 - **`linear`**: A horizontal bar. Suited for wider layouts or when vertical space is limited. Common at the top of a page or section.

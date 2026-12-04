@@ -61,11 +61,7 @@ Not supported: syntax highlighting, math, diagrams, indented code blocks, HTML a
 
 ### Horizontal table overflow
 
-Markdown tables use `Table.ScrollView`. If a table is wider than its available space, a translated hint below it explains that it can be scrolled horizontally. The hint is associated with the scroll area for assistive technology and disappears when all columns fit. Keyboard scrolling remains available. The hint also updates when streaming changes the table or the container resizes.
-
-| Key             | nb-NO                                | en-GB                                     | sv-SE                                   | da-DK                               |
-| --------------- | ------------------------------------ | ----------------------------------------- | --------------------------------------- | ----------------------------------- |
-| `tableOverflow` | Rull vannrett for å se hele tabellen | Scroll horizontally to see the full table | Rulla i sidled för att se hela tabellen | Rul vandret for at se hele tabellen |
+Markdown tables use [Table.ScrollView](/web/components/table/#scrollable). Column indicators above the table show which columns are in view. Select an indicator to reveal a column. Each has a translated accessible label and supports keyboard activation. The indicators update as content streams or the container resizes, and hide when all columns are mostly in view.
 
 ## Demos
 
@@ -75,7 +71,7 @@ Markdown tables use `Table.ScrollView`. If a table is wider than its available s
 
 ### Wide tables
 
-Tables retain horizontal scrolling and keyboard access. A translated hint appears below the table only when some columns are outside the visible area. Resize the example to see the hint appear or disappear.
+Tables retain horizontal scrolling and keyboard access. Column indicators show which columns are in view. Select one to reveal a column, or resize the example to see the indicators update.
 
 <Examples.ChatResponseOverflowTable />
 

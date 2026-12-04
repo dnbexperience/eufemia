@@ -143,7 +143,7 @@ describe('useStickyColumn', () => {
     expect(getColumnWidth()).toBe('140px')
   })
 
-  it('should stop sticking while the column is wider than half of the visible width', () => {
+  it('should stop sticking while less than 8rem is left for the other columns', () => {
     render(<StickyColumnTable stickyColumn="first" />)
 
     const tableElement = document.querySelector('table')
@@ -151,7 +151,8 @@ describe('useStickyColumn', () => {
     expect(tableElement).not.toHaveAttribute('data-sticky-column-disabled')
     expect(tableElement).toHaveAttribute('data-sticky-column-overlap')
 
-    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(239)
+    // 120px column + 127px for the other columns
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(247)
     triggerResize()
 
     expect(tableElement).toHaveAttribute('data-sticky-column-disabled')
@@ -160,7 +161,7 @@ describe('useStickyColumn', () => {
       'data-table-sticky-column'
     )
 
-    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(240)
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(248)
     triggerResize()
 
     expect(tableElement).not.toHaveAttribute('data-sticky-column-disabled')
@@ -169,6 +170,32 @@ describe('useStickyColumn', () => {
       'data-table-sticky-column',
       'first'
     )
+  })
+
+  // E.g. a name column with logos on a phone
+  it('should keep sticking while the column is wider than half of the visible width, as long as there is room for the other columns', () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(
+      228
+    )
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(388)
+    render(<StickyColumnTable stickyColumn="first" />)
+
+    expect(document.querySelector('table')).not.toHaveAttribute(
+      'data-sticky-column-disabled'
+    )
+  })
+
+  it('should leave more room for the other columns with a larger root font size', () => {
+    document.documentElement.style.fontSize = '20px'
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(270)
+    render(<StickyColumnTable stickyColumn="first" />)
+
+    // 120px column + 150px, which is less than 8rem of 20px
+    expect(document.querySelector('table')).toHaveAttribute(
+      'data-sticky-column-disabled'
+    )
+
+    document.documentElement.style.fontSize = ''
   })
 
   it('should set data-sticky-column-overlap while columns are scrolled underneath the first column', () => {

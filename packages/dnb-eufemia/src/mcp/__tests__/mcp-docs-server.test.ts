@@ -393,6 +393,68 @@ describe('docs_read', () => {
     expect(payload.error).toBe('EISDIR')
     expect(payload.suggestions).toContain('/uilib/components/button.md')
   })
+
+  it.each([
+    '/uilib/components/button/demos.md',
+    '/uilib/components/button/properties.md',
+    '/uilib/components/button/info.md',
+    '/uilib/components/button/demos',
+  ])('suggests the page document for the tab path %s', async (tabPath) => {
+    const tools = createDocsTools({ docsRoot })
+    const result = await tools.docsRead({ path: tabPath })
+    const payload = JSON.parse(getText(result)) as {
+      error?: string
+      suggestions?: string[]
+    }
+    expect(payload.error).toBe('ENOENT')
+    expect(payload.suggestions).toEqual(['/uilib/components/button.md'])
+  })
+
+  it('does not suggest the parent document for a missing page that is not a tab', async () => {
+    const tools = createDocsTools({ docsRoot })
+    const result = await tools.docsRead({
+      path: '/uilib/components/button/variants.md',
+    })
+    const payload = JSON.parse(getText(result)) as {
+      error?: string
+      suggestions?: string[]
+    }
+    expect(payload.error).toBe('ENOENT')
+    expect(payload.suggestions).toEqual([])
+  })
+
+  it('suggests a page that differs from a tab path only in case on a case-sensitive source', async () => {
+    const files = ['web/chat.md', 'web/chat/Info.md']
+    const source: DocsSource = {
+      label: 'case-sensitive-source',
+      async listMarkdown() {
+        return files
+      },
+      async read() {
+        return null
+      },
+      async stat(relPath) {
+        return {
+          kind: files.includes(relPath.replace(/^\/+/, ''))
+            ? 'file'
+            : 'missing',
+        }
+      },
+      async listDir(relPath) {
+        return relPath.replace(/^\/+/, '') === 'web/chat'
+          ? ['Info.md']
+          : []
+      },
+    }
+    const tools = createDocsTools({ source })
+    const result = await tools.docsRead({ path: '/web/chat/info.md' })
+    const payload = JSON.parse(getText(result)) as {
+      error?: string
+      suggestions?: string[]
+    }
+    expect(payload.error).toBe('ENOENT')
+    expect(payload.suggestions).toEqual(['/web/chat/Info.md'])
+  })
 })
 
 describe('docs content cache', () => {

@@ -3,6 +3,7 @@ import { loadScss, axeComponent } from '../../../core/test-utils/testSetup'
 import { BasicTable } from './TableMocks'
 import type { TableAllProps } from '../Table'
 import Table from '../Table'
+import { Provider } from '../../../shared'
 
 const NODE_ENV = process.env.NODE_ENV
 const log = globalThis.console.log
@@ -293,5 +294,23 @@ describe('Table scss', () => {
   it('should match style dependencies css', () => {
     const css = loadScss(require.resolve('../style/deps.scss'))
     expect(css).toMatchSnapshot()
+  })
+})
+
+describe('Table with a scoped Provider skeleton', () => {
+  it('lets a scoped Provider skeleton={false} override the Provider skeleton', () => {
+    render(
+      <Provider skeleton Table={{ skeleton: false }}>
+        <Table>
+          <tbody>
+            <tr>
+              <td>Cell</td>
+            </tr>
+          </tbody>
+        </Table>
+      </Provider>
+    )
+
+    expect(document.querySelectorAll('.dnb-skeleton')).toHaveLength(0)
   })
 })

@@ -26,14 +26,15 @@ import {
   FormStatusAllVariants,
 } from 'Docs/web/components/form-status/Examples'
 
+import Preview from './Preview'
+
 ## Overview
 
-The FormStatus is a simple component meant for displaying the status of a form (displaying form errors, messages, etc.).
-The `FormStatus` component should be positioned relative to the form or form input to which it is referring.
+FormStatus displays errors and other status messages for a form or form field.
 
-Also, the `FormStatus` is used inside of many other form components.
+### Preview
 
-The `FormStatus` component cooperates with the [GlobalStatus](/web/components/global-status) component to summarize and display several status messages in one place.
+<Preview />
 
 ### Import
 
@@ -50,6 +51,12 @@ import { FormStatus } from '@dnb/eufemia'
 <FormStatusIcons />
 
 ### Usage
+
+Position the component near the form or form field it refers to.
+
+Many form components use `FormStatus` internally.
+
+The `FormStatus` component cooperates with the [GlobalStatus](/web/components/global-status) component to summarize and display several status messages in one place.
 
 Start with the documented patterns and the default icon for the selected `state`. Prefer plain text for the message. Inline links can help the user resolve the status, and [FieldBlock](/web/forms/create-component/FieldBlock) can combine messages from several fields into one status.
 

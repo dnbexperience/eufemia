@@ -8,9 +8,15 @@ redirect_from:
 
 import * as Examples from './Examples'
 
+import Preview from './Preview'
+
 ## Overview
 
 The Table component is an all-inclusive and accessible table based on correct HTML semantics.
+
+### Preview
+
+<Preview />
 
 ### Import
 
@@ -67,6 +73,14 @@ render(
 
 `Table.ScrollView` uses the browser's own scrollbar, so the user's system and browser settings decide whether it is always visible. With overlay scrollbars, such as the default on macOS with a trackpad, on iOS and on Android, the scrollbar only shows while the user scrolls. When the table is wider than the `Table.ScrollView`, users can also reach it with the Tab key and scroll it with the arrow keys.
 
+[ScrollIndicator](/web/components/scroll-indicator/) dots above an overflowing table show which columns are in view. Their row shares the header background and only takes up space when the table overflows. In `Table.Container`, they use the container's existing top space. If all columns are already mostly visible, the indicators stay hidden while keeping their space. Otherwise, they remain visible while scrolling. Select a dot to reveal a column. Tab enters the group, Left and Right move focus between dots, and Enter or Space reveals the column while keeping focus on the dot. Tab leaves the group. Each dot has a translated accessible label and announces when its column is in view.
+
+Give the scroll area a meaningful accessible name with `aria-labelledby` or `aria-label`, so screen readers can identify it when it receives focus.
+
+For many columns, the dots stay on one horizontally scrollable row. Column labels use the header text, with the column number as a fallback.
+
+`Table.ScrollView` adds a `div.dnb-table__scroll-container` around the scroll area and dots. This is also the outer element of `Table.Container`. Spacing props and the `width`, `maxWidth` and `direction` styles apply to this wrapper. Update custom direct-child CSS selectors if needed.
+
 If you place a `Table.ScrollView` at the bottom of your own element with rounded corners and `overflow: hidden` or `overflow: clip`, the rounded corners can cut off the ends of the horizontal scrollbar. Give the `Table.ScrollView` space below it, e.g. `margin-bottom: 1rem`, or use a [Table.Container](/web/components/table/#several-tables-in-one-container), which keeps the scrollbar clear of its rounded corners.
 
 ### Sticky header
@@ -87,6 +101,12 @@ Method no. 2 should be used when a `max-height` is set to the wrapping `Table.Sc
 
 Have a [look at this example](/web/components/table/#table-with-a-max-height).
 
+If a logo in a flex container stops the sticky header from following page scrolling in Firefox, set `verticalAlign="middle"` on the logo cell (`<Td>`).
+
+Only the first header row sticks. With several header rows, e.g. for grouped columns, the other rows scroll away, and a header cell with `rowSpan` covers the body rows while the header is stuck. Use a single header row in a table with a sticky header.
+
+The sticky header follows the scrolling of the window, of a `Table.ScrollView` with a `max-height`, and of a [Modal](/web/components/modal) or [Drawer](/web/components/drawer). It does not follow a page that scrolls inside your own element, e.g. an app shell with `overflow: auto` around the page content.
+
 ### Sticky column
 
 Use `stickyColumn="first"` or `stickyColumn="last"` to keep the first or last column visible while the table scrolls horizontally inside a `Table.ScrollView` or another horizontally scrolling element. A divider shows while columns are scrolled underneath the sticky column, and keyboard focus scrolls cells into view next to it instead of underneath it. You can combine it with a sticky header.
@@ -97,7 +117,8 @@ Use `stickyColumn="first"` or `stickyColumn="last"` to keep the first or last co
 </Table.ScrollView>
 ```
 
-- Keep the sticky column narrow. While it is wider than half of the visible width, e.g. on small screens or when zoomed in, it stops sticking, so there is room left for the other columns.
+- Keep the sticky column narrow. While less than 8rem of the visible width is left for the other columns, e.g. on small screens or when zoomed in, it stops sticking, so the other columns can still be read.
+- Tables share spare width between all their columns, e.g. when the table has a `min-width`. To keep the sticky column as narrow as its content allows, give its header cell a width, e.g. `<Th style={{ width: '1%' }}>`, or a fixed width in `rem`.
 - Cells that span several columns (`colSpan`) do not stick. Avoid `rowSpan` in the sticky column, because the cells of the following rows take its place.
 - In `mode="accordion"`, the chevron column comes first. Use `accordionChevronPlacement="right"` to keep your own first column sticky. In `mode="navigation"`, the chevron column comes last.
 
@@ -225,6 +246,12 @@ The hook accepts an optional options object:
 **NB:** In this example, the sort buttons do react on your input. But will not change the table data.
 
 <Examples.VariantBasic />
+
+### Horizontal scrolling
+
+When a table is wider than its scroll area, column indicators show where more content is available. Select an indicator or scroll horizontally to reveal a column.
+
+<Examples.HorizontalScroll />
 
 ### Complex table
 
@@ -420,4 +447,5 @@ render(<Table ref={highlightRef}>...</Table>)
   <Examples.NavigationMixed />
   <Examples.TableInAccordionTable />
   <Examples.StickyColumnOutline />
+  <Examples.StickyColumnGroups />
 </VisibleWhenVisualTest>
