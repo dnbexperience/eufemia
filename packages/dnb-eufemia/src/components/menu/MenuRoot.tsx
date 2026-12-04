@@ -168,10 +168,26 @@ export default function MenuRoot(props: MenuRootProps) {
         ref?.current &&
         ref.current.getAttribute('aria-disabled') !== 'true'
     )
-    if (index !== -1) {
-      focusMenuItem(itemRefsRef.current[index].current)
-      setActiveIndex(index)
+    if (index === -1) {
+      return // stop here
     }
+
+    // The item can still be hidden when the popover reports that its
+    // focus is done (for example with reduced motion). Only mark the item
+    // as active once it really has focus, so the next arrow key does not
+    // skip it.
+    const item = itemRefsRef.current[index].current
+    const focusItem = (retries: number) => {
+      focusMenuItem(item)
+
+      if (document.activeElement === item) {
+        setActiveIndex(index)
+      } else if (retries > 0) {
+        requestAnimationFrame(() => focusItem(retries - 1))
+      }
+    }
+
+    focusItem(20)
   }, [setActiveIndex])
 
   const handleFocusComplete = useCallback(() => {
