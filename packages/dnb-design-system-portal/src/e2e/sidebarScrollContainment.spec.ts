@@ -79,7 +79,9 @@ test('contains sidebar wheel scrolling only while its content overflows', async 
         '.eufemia-scope--portal .portal-sidebar-scroll-view { overscroll-behavior-y: none; }',
     })
     await expect(scroll).toHaveCSS('overscroll-behavior-y', 'none')
-    await style.evaluate((element) => element.remove())
+    await style.evaluate((element) => {
+      element.parentNode?.removeChild(element)
+    })
   })
 
   await test.step('restores page scrolling when the viewport fits the list', async () => {
