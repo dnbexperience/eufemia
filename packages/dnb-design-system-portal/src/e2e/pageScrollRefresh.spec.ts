@@ -111,7 +111,7 @@ for (const resource of ['fonts', 'images']) {
         requestAnimationFrame(sample)
       })
       await page.route(
-        resource === 'fonts' ? /\.woff2?(?:\?|$)/ : /figma-.*[.]svg/,
+        resource === 'fonts' ? /\.woff2?(?:\?|$)/ : /figma-.*[.]png/,
         async (route) => {
           await new Promise((resolve) => setTimeout(resolve, 500))
           await route.continue()
