@@ -1023,14 +1023,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
 
   if (isInline) {
     return (
-      <FieldBlock
-        {...fieldBlockProps}
-        className={clsx(
-          fieldBlockProps.className,
-          removeUnavailable && 'dnb-no-focus'
-        )}
-        tabIndex={removeUnavailable ? -1 : undefined}
-      >
+      <FieldBlock {...fieldBlockProps}>
         <div className="dnb-forms-field-multi-selection__container">
           <AriaLive priority="high">{ariaLiveCheckedCount}</AriaLive>
 

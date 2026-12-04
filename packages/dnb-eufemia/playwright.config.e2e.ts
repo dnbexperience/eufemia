@@ -83,6 +83,11 @@ export default defineConfig({
       use: { browserName: 'webkit' },
     },
     {
+      name: 'chromium-multi-selection',
+      testMatch: 'MultiSelection.e2e.spec.ts',
+      use: { browserName: 'chromium' },
+    },
+    {
       name: 'chromium-outside-click',
       testMatch: 'useOutsideClick.e2e.spec.ts',
       use: {

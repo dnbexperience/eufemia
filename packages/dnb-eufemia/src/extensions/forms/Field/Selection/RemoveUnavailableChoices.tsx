@@ -1,6 +1,7 @@
 import { Button } from '../../../../components'
 import type { ButtonClickEvent } from '../../../../components/button/types'
 import close from '../../../../icons/close'
+import { applyPageFocus } from '../../../../shared/helpers'
 import { isPath } from '../../utils/json-pointer'
 import type { ContextState } from '../../DataContext/Context'
 import useTranslation from '../../hooks/useTranslation'
@@ -69,7 +70,11 @@ export function RemoveUnavailableChoices({
               '.dnb-checkbox__input:not(:disabled), button.dnb-chip:not(:disabled)'
             ) ??
             field
-          target?.focus()
+          if (target === field && field) {
+            applyPageFocus(field)
+          } else {
+            target?.focus()
+          }
           onRemove()
         }}
       >

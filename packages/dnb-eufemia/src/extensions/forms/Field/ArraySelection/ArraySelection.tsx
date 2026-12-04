@@ -189,14 +189,7 @@ function ArraySelection(props: FieldArraySelectionProps) {
 
   return (
     <ChipGroupContext value={undefined}>
-      <FieldBlock
-        {...fieldBlockProps}
-        className={clsx(
-          fieldBlockProps.className,
-          canRemoveUnavailable && 'dnb-no-focus'
-        )}
-        tabIndex={canRemoveUnavailable ? -1 : undefined}
-      >
+      <FieldBlock {...fieldBlockProps}>
         {options}
         {unavailableChoices && canRemoveUnavailable && (
           <RemoveUnavailableChoices
