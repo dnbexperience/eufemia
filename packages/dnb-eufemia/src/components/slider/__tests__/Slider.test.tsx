@@ -10,13 +10,14 @@ import {
   loadScss,
   wait,
 } from '../../../core/test-utils/testSetup'
-import { fireEvent, render, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import Slider, { SliderMarker } from '../Slider'
 import * as PopoverModule from '../../popover/Popover'
 
 import type { SliderAllProps, SliderOnChangeParams } from '../Slider'
 import { formatPercent } from '../../number-format/NumberUtils'
 import { Provider } from '../../../shared'
+import { setResizeObserver } from '../../scroll-view/__tests__/shared-mocks/ResizeObserver'
 import { resetMouseSimulation, simulateMouseMove } from './simulateSlider'
 
 const props: SliderAllProps = {
@@ -798,6 +799,34 @@ describe('Slider component', () => {
       rerender(<Slider />)
 
       expect(sliderElement.innerHTML).not.toContain('dnb-slider__marker')
+    })
+
+    it('updates the marker distance from the closest thumb', () => {
+      const { ResizeObserver } = globalThis
+      let resize: ResizeObserverCallback
+      setResizeObserver({ init: (callback) => (resize = callback) })
+
+      const extensions = { marker: { instance: SliderMarker, value: 80 } }
+      const { rerender } = render(
+        <Slider value={[20, 80]} extensions={extensions} />
+      )
+      globalThis.ResizeObserver = ResizeObserver
+      const marker = document.querySelector<HTMLElement>(
+        '.dnb-slider__marker'
+      )
+      const getOffset = () =>
+        marker.style.getPropertyValue('--slider-marker-offset')
+
+      expect(getOffset()).toBe('0px')
+
+      act(() => {
+        resize(
+          [{ contentRect: { width: 200 } } as ResizeObserverEntry],
+          null
+        )
+      })
+      rerender(<Slider value={[20, 70]} extensions={extensions} />)
+      expect(getOffset()).toBe('20px')
     })
 
     it('should render marker in vertical direction', () => {
