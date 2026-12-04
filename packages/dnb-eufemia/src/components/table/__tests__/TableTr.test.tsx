@@ -1,6 +1,6 @@
 import { Profiler, StrictMode, useContext, useRef, useState } from 'react'
 import { renderToString } from 'react-dom/server'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import Table from '../Table'
 import { TableContext } from '../TableContext'
 import type { TableTrProps } from '../TableTr'
@@ -1003,6 +1003,89 @@ describe('TableTr', () => {
       rerender(<MockTable hiddenRows={[]} />)
       expect(getLast()).toEqual([false, false, true])
     })
+
+    it('should set --last on the last Tr that is not hidden when a row component hides itself', () => {
+      let setRowHidden: (hidden: boolean) => void
+      const Row = ({ children }) => <TableTr>{children}</TableTr>
+      const HidingRow = ({ children }) => {
+        const [hidden, setHidden] = useState(false)
+        setRowHidden = setHidden
+        return <TableTr hidden={hidden}>{children}</TableTr>
+      }
+      const getLast = () =>
+        Array.from(document.querySelectorAll('tbody tr')).map((row) =>
+          row.classList.contains('dnb-table__tr--last')
+        )
+
+      render(
+        <Table>
+          <tbody>
+            <Row>
+              <td>row 1</td>
+            </Row>
+            <Row>
+              <td>row 2</td>
+            </Row>
+            <HidingRow>
+              <td>row 3</td>
+            </HidingRow>
+          </tbody>
+        </Table>
+      )
+      expect(getLast()).toEqual([false, false, true])
+
+      act(() => setRowHidden(true))
+      expect(getLast()).toEqual([false, true, false])
+
+      act(() => setRowHidden(false))
+      expect(getLast()).toEqual([false, false, true])
+    })
+
+    it.each([undefined, 'accordion'] as const)(
+      'should set --last on the last Tr that is not hidden in each tbody when a component renders the rows (mode: %s)',
+      (mode) => {
+        const Row = ({ children, hidden = false }) => (
+          <TableTr hidden={hidden}>
+            {children}
+            {mode === 'accordion' && (
+              <TableTr.AccordionContent>content</TableTr.AccordionContent>
+            )}
+          </TableTr>
+        )
+
+        render(
+          <Table mode={mode}>
+            <tbody>
+              <Row>
+                <td>row 1</td>
+              </Row>
+              <Row>
+                <td>row 2</td>
+              </Row>
+              <Row hidden>
+                <td>row 3</td>
+              </Row>
+            </tbody>
+            <tbody>
+              <Row>
+                <td>row 4</td>
+              </Row>
+              <Row hidden>
+                <td>row 5</td>
+              </Row>
+            </tbody>
+          </Table>
+        )
+
+        expect(
+          Array.from(
+            document.querySelectorAll(
+              'tbody > tr:not(.dnb-table__tr__accordion-content)'
+            )
+          ).map((row) => row.classList.contains('dnb-table__tr--last'))
+        ).toEqual([false, true, false, true, false])
+      }
+    )
   })
 
   describe('re-render loop', () => {

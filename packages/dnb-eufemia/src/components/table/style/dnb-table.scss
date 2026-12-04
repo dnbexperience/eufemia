@@ -322,7 +322,7 @@
     @supports (selector(:has(*))) {
       // The last row that is not hidden in each tbody (marked by Tr) draws it, also when rows after it are hidden.
       // In an accordion table, an open content row covers the line, so only a closed row draws it.
-      // When a component renders the rows, only the last row of the table is marked,
+      // Until rows from a component have counted, as in the server markup, no row is marked,
       // so in an earlier tbody, a closed row followed by its content row draws it.
       // A row or tbody that checks the next rows for [hidden] with :has() makes every change of a row slow in Safari and Firefox.
       // The low specificity keeps the focus ring of the cells (table-cell.scss).

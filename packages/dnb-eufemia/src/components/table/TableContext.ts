@@ -16,6 +16,7 @@ type TableContextProps = {
   }>
   rerenderAlias: Record<string, never>
   lastRows: number[]
+  onHiddenChange?: () => void
   collapseTrCallbacks: RefObject<(() => void)[]>
   allProps: TableAllProps & Translation['Table']
   hasAccordionRows?: boolean

@@ -9,7 +9,12 @@ import {
   useRef,
   useState,
 } from 'react'
-import type { ReactNode, SyntheticEvent, TableHTMLAttributes } from 'react'
+import type {
+  ReactNode,
+  RefObject,
+  SyntheticEvent,
+  TableHTMLAttributes,
+} from 'react'
 import { clsx } from 'clsx'
 import { TableAccordionHead } from './table-accordion/TableAccordionHead'
 import { TableNavigationHead } from './table-navigation/TableNavigationHead'
@@ -193,6 +198,17 @@ function useHandleTrVariant({ variant, hidden }) {
     return { count: countRef.count, row: countRef.rows }
   }, [countRef, variant, hidden])
 
+  // When the table can't see the rows in its children, it can't see this change either
+  const isHidden = Boolean(hidden)
+  const isHiddenRef = useRef(isHidden)
+  const onHiddenChange = tableContext?.onHiddenChange
+  useEffect(() => {
+    if (isHiddenRef.current !== isHidden) {
+      isHiddenRef.current = isHidden
+      onHiddenChange?.()
+    }
+  }, [isHidden, onHiddenChange])
+
   const [{ count, row }, setCount] = useState(() => {
     // Guard against StrictMode double-invocation of useState initializer.
     // Refs persist across StrictMode's double-calls, so the second call
@@ -247,7 +263,13 @@ function useHandleTrVariant({ variant, hidden }) {
 /**
  * Handle odd/even on re-render and StrictMode
  */
-export function useHandleOddEven({ children }) {
+export function useHandleOddEven({
+  children,
+  tableRef,
+}: {
+  children: ReactNode
+  tableRef: RefObject<HTMLTableElement | null>
+}) {
   // Create this ref in order to "auto" set even/odd class in tr elements
   const trCountRef = useRef({ count: 0, rows: 0, last: 0 })
 
@@ -255,13 +277,17 @@ export function useHandleOddEven({ children }) {
   // also when a row is hidden or shown, which does not count the rows again.
   const rows = useMemo(() => getRows(children), [children])
 
-  // Otherwise only the last row of the table that is not hidden, updated after all Tr effects have settled.
+  // Otherwise they are found in the table after all Tr effects have settled.
   // Reading countRef during render is unreliable because each Tr
   // mutates it via increment(), so intermediate renders see partial values.
   const [settled, setSettled] = useState(() => ({
     key: rows?.key ?? null,
     lasts: rows?.lasts ?? [],
   }))
+
+  // A row inside a component can be hidden or shown without a new render of the table
+  const [hiddenAlias, setHiddenAlias] = useState({})
+  const onHiddenChange = useCallback(() => setHiddenAlias({}), [])
 
   // When the alias changes, all tr's will rerender and get a new even/odd color
   // This is useful, when one tr gets removed
@@ -308,7 +334,10 @@ export function useHandleOddEven({ children }) {
     // The rows have counted themselves after a recount, or when a component renders them.
     // Setting the same count would render once more.
     const key = rows?.key ?? null
-    const lasts = rows?.lasts ?? [trCountRef.current.last]
+    const lasts = rows?.lasts ??
+      getLastRowsInTable(tableRef.current, trCountRef.current.rows) ?? [
+        trCountRef.current.last,
+      ]
     if (
       (!rows || key !== settled.key) &&
       (key !== settled.key || String(lasts) !== String(settled.lasts))
@@ -316,13 +345,69 @@ export function useHandleOddEven({ children }) {
       setSettled({ key, lasts })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- With settled, its own update would run it again (see above)
-  }, [children, rerenderAlias])
+  }, [children, rerenderAlias, hiddenAlias])
 
   // Until the rows have counted again after they were added, removed or moved, keep the settled count
   const lastRows =
     rows && rows.key === settled.key ? rows.lasts : settled.lasts
 
-  return { trCountRef, rerenderAlias, lastRows, setRerenderAlias }
+  return {
+    trCountRef,
+    rerenderAlias,
+    lastRows,
+    onHiddenChange: rows ? undefined : onHiddenChange,
+    setRerenderAlias,
+  }
+}
+
+/**
+ * Returns the numbers of the last Tr rows that are not hidden, in each tbody and in the table, like getRows,
+ * but from the rows in the table, for when they can't be seen in the children.
+ * Returns null when the table has other rows than the counted ones, because the numbers would not match.
+ */
+function getLastRowsInTable(
+  table: HTMLTableElement | null,
+  count: number
+): number[] | null {
+  if (!table) {
+    return null
+  }
+
+  let row = 0
+  let last = 0
+  const lasts: number[] = []
+
+  for (const section of Array.from(table.children)) {
+    let lastInTbody = 0
+
+    for (const tr of Array.from(section.children) as HTMLElement[]) {
+      if (
+        tr.tagName === 'TR' &&
+        tr.classList.contains('dnb-table__tr') &&
+        !tr.classList.contains('dnb-table__tr__accordion-content')
+      ) {
+        row++
+        if (!tr.hidden) {
+          last = row
+          lastInTbody = row
+        }
+      }
+    }
+
+    if (section.tagName === 'TBODY' && lastInTbody > 0) {
+      lasts.push(lastInTbody)
+    }
+  }
+
+  if (row !== count) {
+    return null
+  }
+
+  if (last > 0 && !lasts.includes(last)) {
+    lasts.push(last)
+  }
+
+  return lasts
 }
 
 /**

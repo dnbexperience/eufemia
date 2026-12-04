@@ -147,9 +147,11 @@ const Table = (componentProps: TableAllProps) => {
   useStickyColumn(elementRef, allProps)
   const mergedRef = useCombinedRef(elementRef, ref)
 
-  const { trCountRef, rerenderAlias, lastRows } = useHandleOddEven({
-    children,
-  })
+  const { trCountRef, rerenderAlias, lastRows, onHiddenChange } =
+    useHandleOddEven({
+      children,
+      tableRef: elementRef,
+    })
   const collapseTrCallbacks = useRef<(() => void)[]>([])
 
   useEffect(() => {
@@ -195,6 +197,7 @@ const Table = (componentProps: TableAllProps) => {
           trCountRef,
           rerenderAlias,
           lastRows,
+          onHiddenChange,
           collapseTrCallbacks,
           allProps: {
             ...allProps,
