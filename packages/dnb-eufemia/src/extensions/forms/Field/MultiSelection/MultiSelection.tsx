@@ -1,11 +1,4 @@
-import {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type {
   ComponentType,
   CSSProperties,
@@ -21,7 +14,6 @@ import FieldBlock from '../../FieldBlock'
 import { useFieldProps } from '../../hooks'
 import type { DefaultErrorMessages, FieldProps, Path } from '../../types'
 import { pickSpacingProps } from '../../../../components/flex/utils'
-import DataContext from '../../DataContext/Context'
 import useDataValue from '../../hooks/useDataValue'
 import useTranslation from '../../hooks/useTranslation'
 import { convertJsxToString } from '../../../../shared/component-helper'
@@ -40,6 +32,10 @@ import { MultiSelectionSelectedTags } from './MultiSelectionSelectedTags'
 import type { MultiSelectionItemInternal } from './MultiSelectionItemList'
 import { MultiSelectionItemList } from './MultiSelectionItemList'
 import { MultiSelectionActions } from './MultiSelectionActions'
+import {
+  getUnavailableChoiceIndices,
+  RemoveUnavailableChoices,
+} from '../Selection/RemoveUnavailableChoices'
 
 export type MultiSelectionItem = {
   value: number | string
@@ -226,10 +222,13 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     openOnFind = false,
     value,
     disabled,
+    readOnly,
     emptyValue,
     htmlAttributes,
     handleChange,
     setDisplayValue,
+    fieldIdentifier,
+    dataContext,
   } = useFieldProps({ ...props, schema }, { includeItemErrors: true })
 
   const { MultiSelectionField: translation, formatMessage } =
@@ -244,7 +243,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
   const { value: dataPathValue } = useDataValue(dataPath, undefined, {
     pathType: 'absolute',
   })
-  const { setFieldInternals } = useContext(DataContext)
+  const { setFieldInternals, errors } = dataContext
   const dataList = dataPath ? dataPathValue : data
 
   const [isOpen, setIsOpen] = useState(false)
@@ -1001,9 +1000,46 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     />
   )
 
+  const unavailableChoices = new Set<number | string>()
+  if (!disabled && !readOnly && Array.isArray(dataList)) {
+    const indices = getUnavailableChoiceIndices(
+      value,
+      errors,
+      fieldIdentifier,
+      (choice) => allItemsByValue.has(choice)
+    )
+    indices.forEach((index) => unavailableChoices.add(value[index]))
+  }
+
+  const removeUnavailable = tempValue.some((choice) =>
+    unavailableChoices.has(choice)
+  ) ? (
+    <RemoveUnavailableChoices
+      getNextFocus={
+        isInline
+          ? undefined
+          : () =>
+              document.getElementById(confirmButtonId) ??
+              getSearchInput() ??
+              getCheckboxes()[0] ??
+              popoverContentRef.current
+      }
+      onRemove={() => {
+        const next = tempValue.filter(
+          (choice) => !unavailableChoices.has(choice)
+        )
+        pendingCheckedCountAnnouncementRef.current = true
+        setTempValue(next)
+        if (isInline || !showConfirmButton) {
+          applyChange(next)
+        }
+      }}
+    />
+  ) : null
+
   if (isInline) {
     return (
-      <FieldBlock {...fieldBlockProps}>
+      <FieldBlock {...fieldBlockProps} tabIndex={-1}>
         <div className="dnb-forms-field-multi-selection__container">
           <AriaLive priority="high">{ariaLiveCheckedCount}</AriaLive>
 
@@ -1011,6 +1047,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
             {selectedTagsContent}
             {searchContent}
             {itemListContent}
+            {removeUnavailable}
           </div>
         </div>
       </FieldBlock>
@@ -1041,7 +1078,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
           autoAlignViewportThreshold={0.75}
           horizontalOffset={width === 'medium' ? 40 : 0}
           hideCloseButton
-          noInnerSpace={!hasFeature}
+          noInnerSpace={!hasFeature && !removeUnavailable}
           hideArrow
           className="dnb-forms-field-multi-selection__popover"
           trigger={({ active, ...triggerProps }) => (
@@ -1076,6 +1113,8 @@ function MultiSelection(props: FieldMultiSelectionProps) {
             )}
 
             {itemListContent}
+
+            {removeUnavailable}
 
             <MultiSelectionActions
               id={confirmButtonId}

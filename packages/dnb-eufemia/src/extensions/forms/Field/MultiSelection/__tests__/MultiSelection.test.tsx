@@ -1967,6 +1967,125 @@ describe('MultiSelection', () => {
       })
       expect(onSubmit).not.toHaveBeenCalled()
     })
+
+    it('only removes unavailable choices on confirmation, even when search hides available choices', async () => {
+      const onChange = vi.fn()
+      const onSubmit = vi.fn()
+      const removeButton = () =>
+        screen.getByRole('button', { name: 'Remove unavailable choices' })
+
+      render(
+        <Form.Handler
+          locale="en-GB"
+          schema={{
+            type: 'object',
+            properties: {
+              items: {
+                type: 'array',
+                items: { enum: ['keep', 'optional'] },
+              },
+            },
+          }}
+          ajvInstance={makeAjvInstance()}
+          defaultData={{ items: ['optional', 'keep', 'removed'] }}
+          onSubmit={onSubmit}
+        >
+          <Field.MultiSelection
+            path="/items"
+            onChange={onChange}
+            showSearchField
+            showConfirmButton
+            data={[
+              { value: 'keep', title: 'Keep' },
+              { value: 'optional', title: 'Optional' },
+              { value: 'wrong', title: 'Wrong' },
+            ]}
+          />
+        </Form.Handler>
+      )
+
+      const form = document.querySelector('form')
+      const trigger = form.querySelector('button')
+      fireEvent.submit(form)
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toHaveTextContent('must be equal to one of the allowed values')
+      })
+      expect(onSubmit).not.toHaveBeenCalled()
+
+      fireEvent.click(trigger)
+      fireEvent.click(await screen.findByText('Optional'))
+      fireEvent.click(screen.getByText('Wrong'))
+      fireEvent.change(
+        document.querySelector(
+          '.dnb-forms-field-multi-selection__search input'
+        ),
+        {
+          target: { value: 'nothing' },
+        }
+      )
+      fireEvent.click(removeButton())
+      expect(
+        document.querySelector(
+          '.dnb-forms-field-multi-selection__confirm-button'
+        )
+      ).toHaveFocus()
+      expect(document.activeElement).toHaveTextContent(
+        'Confirm (2 selected)'
+      )
+      expect(onChange).not.toHaveBeenCalled()
+      fireEvent.click(screen.getByText('Cancel'))
+
+      fireEvent.click(trigger)
+      await screen.findByText('Confirm (3 selected)')
+      fireEvent.click(removeButton())
+      fireEvent.click(screen.getByText('Confirm (2 selected)'))
+      expect(onChange).toHaveBeenCalledWith(
+        ['optional', 'keep'],
+        expect.anything()
+      )
+
+      fireEvent.submit(form)
+      await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    })
+
+    it('removes an unavailable choice from a loaded empty inline list', async () => {
+      const onChange = vi.fn()
+
+      render(
+        <Form.Handler
+          locale="en-GB"
+          schema={{
+            type: 'object',
+            properties: {
+              items: { type: 'array', items: { enum: ['valid'] } },
+            },
+          }}
+          ajvInstance={makeAjvInstance()}
+          defaultData={{ items: ['removed'] }}
+        >
+          <Field.MultiSelection
+            path="/items"
+            variant="inline"
+            data={[]}
+            emptyValue={[]}
+            onChange={onChange}
+          />
+        </Form.Handler>
+      )
+
+      fireEvent.submit(document.querySelector('form'))
+      const removeButton = await screen.findByRole('button', {
+        name: 'Remove unavailable choices',
+      })
+      fireEvent.click(removeButton)
+      expect(onChange).toHaveBeenLastCalledWith([], expect.anything())
+      expect(removeButton).not.toBeInTheDocument()
+      expect(
+        document.querySelector('.dnb-forms-field-multi-selection')
+      ).toHaveFocus()
+    })
   })
 
   it('renders items using semantic ul and li elements', async () => {

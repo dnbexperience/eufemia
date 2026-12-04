@@ -2197,6 +2197,7 @@ export default function useFieldProps<Value, EmptyValue, Props>(
     fieldBlockProps,
     additionalArgs,
     dataContext,
+    fieldIdentifier: identifier,
   }
 }
 
@@ -2235,6 +2236,8 @@ export type ReturnAdditional<Value> = {
    * The DataContext state object, providing access to form-level data and methods.
    */
   dataContext: ContextState
+  /** @internal */
+  fieldIdentifier: Identifier
   fieldState: SubmitState
   additionalArgs: ReceiveAdditionalEventArgs<Value>
 }

@@ -598,6 +598,131 @@ describe('ArraySelection', () => {
       expect(document.querySelector('.dnb-form-status')).toBeNull()
     })
 
+    it('removes only unavailable choices with item errors', async () => {
+      const onSubmit = vi.fn()
+      const onChange = vi.fn()
+      const removeButton = () =>
+        document.querySelector('.dnb-forms-field-array-selection button')
+
+      render(
+        <Form.Handler
+          locale="en-GB"
+          schema={{
+            type: 'object',
+            properties: {
+              group: {
+                type: 'object',
+                properties: {
+                  items: {
+                    type: 'array',
+                    items: { enum: ['kept', 'available', 'unlisted'] },
+                  },
+                },
+              },
+            },
+          }}
+          ajvInstance={makeAjvInstance()}
+          defaultData={{
+            group: { items: ['kept', 'removed', 'unlisted'] },
+          }}
+          onSubmit={onSubmit}
+        >
+          <Form.Section path="/group">
+            <Field.ArraySelection path="/items" onChange={onChange}>
+              <Field.Option value="kept">Keep</Field.Option>
+              <Field.Option value="available">Available</Field.Option>
+            </Field.ArraySelection>
+          </Form.Section>
+        </Form.Handler>
+      )
+
+      fireEvent.submit(document.querySelector('form'))
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toHaveTextContent('must be equal to one of the allowed values')
+      })
+      expect(onSubmit).not.toHaveBeenCalled()
+
+      await userEvent.click(document.querySelectorAll('input')[1])
+      expect(onChange).toHaveBeenLastCalledWith(
+        ['kept', 'removed', 'unlisted', 'available'],
+        expect.anything()
+      )
+
+      expect(removeButton()).toHaveAccessibleName(
+        'Remove unavailable choices'
+      )
+      await userEvent.click(removeButton())
+      expect(onChange).toHaveBeenLastCalledWith(
+        ['kept', 'unlisted', 'available'],
+        expect.anything()
+      )
+      expect(removeButton()).toBeNull()
+      expect(document.querySelector('input')).toHaveFocus()
+
+      fireEvent.submit(document.querySelector('form'))
+      await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    })
+
+    it('waits for options to load before removing a saved choice from an empty list', async () => {
+      const onChange = vi.fn()
+      const removeButton = () =>
+        document.querySelector('.dnb-forms-field-array-selection button')
+
+      function LoadOptions() {
+        const { update } = Form.useData()
+        return (
+          <button type="button" onClick={() => update('/options', [])}>
+            Load options
+          </button>
+        )
+      }
+
+      render(
+        <Form.Handler
+          locale="en-GB"
+          schema={{
+            type: 'object',
+            properties: {
+              items: { type: 'array', items: { enum: ['valid'] } },
+            },
+          }}
+          ajvInstance={makeAjvInstance()}
+          defaultData={{ items: ['removed'] }}
+        >
+          <Field.ArraySelection
+            path="/items"
+            dataPath="/options"
+            emptyValue={[]}
+            onChange={onChange}
+          />
+          <LoadOptions />
+        </Form.Handler>
+      )
+
+      fireEvent.submit(document.querySelector('form'))
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toHaveTextContent('must be equal to one of the allowed values')
+      })
+      expect(removeButton()).toBeNull()
+
+      await userEvent.click(
+        document.querySelector('form button[type="button"]')
+      )
+      expect(removeButton()).toHaveAccessibleName(
+        'Remove unavailable choices'
+      )
+      expect(onChange).not.toHaveBeenCalled()
+      await userEvent.click(removeButton())
+      expect(onChange).toHaveBeenLastCalledWith([], expect.anything())
+      expect(
+        document.querySelector('.dnb-forms-field-array-selection')
+      ).toHaveFocus()
+    })
+
     it('keeps blocking submit for invalid items when local validation passes', async () => {
       const onSubmit = vi.fn()
       const onChangeValidator = () => undefined
