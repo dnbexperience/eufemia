@@ -574,6 +574,30 @@ describe('useStickyHeader', () => {
     )
   })
 
+  it('should stick to the top of a scroll view with a scrollbar, since stickyOffset is meant for a page header', () => {
+    render(
+      <Table.ScrollView style={{ maxHeight: '20rem' }}>
+        <Table sticky stickyOffset="3.5rem">
+          <BasicTable />
+        </Table>
+      </Table.ScrollView>
+    )
+
+    const trElem: HTMLElement = document.querySelector('tr')
+    const scrollElem: HTMLElement =
+      document.querySelector('.dnb-scroll-view')
+
+    vi.spyOn(scrollElem, 'scrollHeight', 'get').mockReturnValue(1000)
+    vi.spyOn(scrollElem, 'offsetHeight', 'get').mockReturnValue(320)
+
+    setSizes()
+
+    simulateScroll(320, scrollElem)
+    expect(trElem.style.getPropertyValue('--table-offset')).toEqual(
+      '320px'
+    )
+  })
+
   it('should follow the scroll view when a scrollbar appears on resize', () => {
     mockScrollTimelineSupport()
     render(
