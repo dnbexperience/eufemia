@@ -60,7 +60,7 @@ function ToasterItem({
   const icon = variantIcons[variant]
 
   return (
-    <Theme.Context surface="dark">
+    <Theme.Context surface={variant === 'neutral' ? 'dark' : 'initial'}>
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- onKeyDown handles Escape for dismiss */}
       <div
         ref={itemRef}

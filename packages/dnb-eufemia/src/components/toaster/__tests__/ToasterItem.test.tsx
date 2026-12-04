@@ -42,6 +42,25 @@ describe('ToasterItem', () => {
     expect(dismissBtn).toBeInTheDocument()
   })
 
+  it.each(['neutral', 'info', 'success', 'warning', 'error'] as const)(
+    'matches the %s dismiss button surface to its background',
+    (variant) => {
+      render(
+        <ToasterItem
+          message={{ ...baseMessage, variant }}
+          onDismiss={vi.fn()}
+        />
+      )
+
+      const dismissButton = document.querySelector(
+        '.dnb-toaster__item__dismiss'
+      )
+      expect(
+        dismissButton.classList.contains('dnb-button--surface-dark')
+      ).toBe(variant === 'neutral')
+    }
+  )
+
   it('calls onDismiss when dismiss button is clicked', () => {
     const onDismiss = vi.fn()
     render(<ToasterItem message={baseMessage} onDismiss={onDismiss} />)
