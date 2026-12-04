@@ -1783,6 +1783,47 @@ describe('FieldBlock', () => {
       )
     })
 
+    it('keeps the glow on the pending field in a group', async () => {
+      let finishValidation: (value: undefined) => void
+      const onChangeValidator: Validator<string> = () =>
+        new Promise((resolve) => {
+          finishValidation = resolve
+        })
+
+      render(
+        <Form.Handler>
+          <FieldBlock>
+            <Field.String
+              path="/first"
+              onChangeValidator={onChangeValidator}
+            />
+            <Field.String path="/second" />
+          </FieldBlock>
+        </Form.Handler>
+      )
+
+      fireEvent.change(document.querySelector('input'), {
+        target: { value: '1' },
+      })
+
+      const [group, first, second] = document.querySelectorAll(
+        '.dnb-forms-field-block__contents'
+      )
+      const activeClass = 'dnb-indicator-border-glow--active'
+      await waitFor(() => expect(first).toHaveClass(activeClass))
+      const groupStatus = group.parentElement.querySelector(
+        ':scope > .dnb-forms-submit-indicator-glow__status'
+      )
+      expect(groupStatus).toHaveClass(
+        'dnb-forms-submit-indicator-glow__status--state-pending'
+      )
+      expect(group).not.toHaveClass(activeClass)
+      expect(second).not.toHaveClass(activeClass)
+
+      finishValidation(undefined)
+      await waitFor(() => expect(first).not.toHaveClass(activeClass))
+    })
+
     it('should not show visual indicator when fieldState is set to pending', async () => {
       render(
         <FieldBlock fieldState="pending">

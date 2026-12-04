@@ -29,8 +29,15 @@ export type FormSubmitButtonProps = {
 function SubmitButton(props: FormSubmitButtonProps) {
   const translations = useTranslation().SubmitButton
 
-  const { variant, className, showIndicator, children, text, ...rest } =
-    props
+  const {
+    variant,
+    className,
+    showIndicator,
+    children,
+    text,
+    customContent,
+    ...rest
+  } = props
 
   const content =
     text ||
@@ -81,10 +88,15 @@ function SubmitButton(props: FormSubmitButtonProps) {
       type={isolate ? 'button' : 'submit'}
       variant={variant === 'secondary' ? 'secondary' : undefined}
       icon={variant === 'send' ? send : null}
+      customContent={
+        <>
+          <BorderGlow />
+          {customContent}
+        </>
+      }
       data-form-submit-button-id={submitButtonId}
       {...mergeProps({ onClick: onClickHandler }, rest)}
     >
-      <BorderGlow />
       {content}
 
       <SubmitIndicatorGlow state={indicatorState} />

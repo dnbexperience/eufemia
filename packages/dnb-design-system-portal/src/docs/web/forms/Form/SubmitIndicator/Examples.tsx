@@ -13,9 +13,9 @@ export const Default = () => {
 
 export const SubmitButton = () => {
   return (
-    <ComponentBox>
-      <Form.Handler>
-        <Form.SubmitButton showIndicator />
+    <ComponentBox data-visual-test="submit-indicator-submit-button">
+      <Form.Handler onSubmit={async () => await new Promise(() => {})}>
+        <Form.SubmitButton />
       </Form.Handler>
     </ComponentBox>
   )

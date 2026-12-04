@@ -84,3 +84,22 @@ for (const kind of ['ai', 'form'] as const) {
     }
   })
 }
+
+test('pending submit button displays its border glow', async ({
+  page,
+}) => {
+  await page.goto('/web/forms/Form/SubmitIndicator/')
+  await waitForApp(page)
+  const button = page
+    .locator('[data-visual-test="submit-indicator-submit-button"]')
+    .getByRole('button', { name: 'Send' })
+  const ring = button.locator('.dnb-indicator-border-glow__ring')
+
+  await expect(button).not.toHaveClass(/dnb-indicator-border-glow--active/)
+  await button.click()
+  await expect(button).toHaveClass(/dnb-indicator-border-glow--active/)
+  await expect(ring).toHaveCSS('opacity', '1')
+  expect(
+    await ring.evaluate((element) => element.offsetParent?.tagName)
+  ).toBe('BUTTON')
+})
