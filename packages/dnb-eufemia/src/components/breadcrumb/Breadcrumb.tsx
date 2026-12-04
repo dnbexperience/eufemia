@@ -122,9 +122,10 @@ export type BreadcrumbProps = {
   spacing?: SpaceTypeAll | SpaceTypeMedia
 
   /**
-   * Disables the height animation. Defaults to `false`.
+   * Disables height, item, and navigation icon animations. Defaults to `false`.
    */
   noAnimation?: boolean
+
   /**
    * Keeps collapsed breadcrumb items findable by the browser's find-in-page feature. Matching content expands the breadcrumb. Defaults to `false`.
    */
@@ -302,6 +303,7 @@ const Breadcrumb = (localProps: BreadcrumbAllProps) => {
                 items={items}
                 collapsed={false}
                 noAnimation={noAnimation}
+                animate
               />
             </>
           )}
