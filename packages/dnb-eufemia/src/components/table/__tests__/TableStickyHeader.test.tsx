@@ -331,6 +331,156 @@ describe('useStickyHeader', () => {
     }
   )
 
+  describe('when the table is hidden', () => {
+    let triggerResize: () => void
+
+    beforeEach(() => {
+      triggerResize = undefined
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(callback: () => void) {
+            triggerResize = callback
+          }
+          observe() {
+            /* noop */
+          }
+          disconnect() {
+            /* noop */
+          }
+        }
+      )
+    })
+
+    // Like display: none, e.g. in a Tabs panel that is not selected
+    const mockHiddenSizes = () => {
+      vi.spyOn(
+        document.querySelector('table'),
+        'offsetHeight',
+        'get'
+      ).mockReturnValue(0)
+      vi.spyOn(
+        document.querySelector('table'),
+        'offsetTop',
+        'get'
+      ).mockReturnValue(0)
+      vi.spyOn(
+        document.querySelector('th'),
+        'offsetHeight',
+        'get'
+      ).mockReturnValue(0)
+    }
+
+    it('should keep the scroll range and create the scroll animation again when shown', () => {
+      mockScrollTimelineSupport()
+      render(
+        <Table sticky stickyOffset="4rem">
+          <BasicTable />
+        </Table>
+      )
+
+      const tableElement = document.querySelector('table')
+      const trElem = document.querySelector('tr')
+
+      setSizes()
+      simulateScroll(320)
+
+      expect(trElem).toHaveAttribute('data-page-scroll')
+
+      mockHiddenSizes()
+      triggerResize()
+      simulateScroll(400)
+
+      expect(trElem).not.toHaveAttribute('data-page-scroll')
+      expect(
+        trElem.style.getPropertyValue('--table-scroll-start')
+      ).toEqual('96px')
+      expect(trElem.style.getPropertyValue('--table-scroll-end')).toEqual(
+        '504px'
+      )
+
+      // The content above the table grew while it was hidden
+      setSizes()
+      vi.spyOn(tableElement, 'offsetTop', 'get').mockReturnValue(240)
+      triggerResize()
+
+      expect(trElem).toHaveAttribute('data-page-scroll')
+      expect(
+        trElem.style.getPropertyValue('--table-scroll-start')
+      ).toEqual('176px')
+      expect(trElem.style.getPropertyValue('--table-scroll-end')).toEqual(
+        '584px'
+      )
+    })
+
+    it('should keep the header inside the table when shown', () => {
+      render(
+        <Table sticky>
+          <BasicTable />
+        </Table>
+      )
+
+      const trElem = document.querySelector('tr')
+
+      setSizes()
+      simulateScroll(320)
+
+      expect(trElem.style.getPropertyValue('--table-offset')).toEqual(
+        '160px'
+      )
+
+      mockHiddenSizes()
+      triggerResize()
+
+      // A scroll event can come before the resize observer
+      setSizes()
+      simulateScroll(700)
+
+      // 480 - 72 (the header height) = 408
+      expect(trElem.style.getPropertyValue('--table-offset')).toEqual(
+        '408px'
+      )
+    })
+
+    it('should warn and not observe the table when the header row has no header cell', () => {
+      const log = vi.spyOn(console, 'log').mockImplementation(() => null)
+
+      render(
+        <Table sticky="css-position">
+          <thead>
+            <Tr>
+              <Td>Name</Td>
+            </Tr>
+          </thead>
+          <tbody>
+            <Tr>
+              <Td>Row 1</Td>
+            </Tr>
+          </tbody>
+        </Table>
+      )
+
+      vi.runAllTimers() // run applyObservers, while the table has no height
+
+      expect(log).toHaveBeenCalledWith(
+        expect.anything(),
+        'Could not enable Sticky mode in table:',
+        expect.any(String)
+      )
+
+      // The CSS still makes the header stick
+      expect(document.querySelector('tr')).toHaveAttribute(
+        'data-sticky',
+        'css-position'
+      )
+
+      // Without observers, nothing can fail when the table is shown
+      expect(triggerResize).toBeUndefined()
+
+      log.mockRestore()
+    })
+  })
+
   it('should update the scroll range when the rows change without scrolling', () => {
     mockScrollTimelineSupport()
     let triggerResize: () => void
