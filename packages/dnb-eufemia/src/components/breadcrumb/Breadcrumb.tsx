@@ -161,8 +161,8 @@ const Breadcrumb = (localProps: BreadcrumbAllProps) => {
     localProps,
     breadcrumbDefaultProps,
     context?.translation?.Breadcrumb,
-    context?.Breadcrumb,
-    { skeleton: context?.skeleton }
+    { skeleton: context?.skeleton },
+    context?.Breadcrumb
   )
 
   const {

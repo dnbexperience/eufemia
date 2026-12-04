@@ -2677,6 +2677,32 @@ describe('Field.String', () => {
       })
     })
 
+    it('shows Zod schema error for a property name containing a slash (via Form.Handler)', async () => {
+      const onSubmit = vi.fn()
+      const schema = z.object({ 'a/b': z.string().min(6) })
+
+      render(
+        <Form.Handler
+          schema={schema}
+          defaultData={{ 'a/b': 'hello' }}
+          onSubmit={onSubmit}
+        >
+          <Field.String path="/a~1b" />
+        </Form.Handler>
+      )
+
+      fireEvent.submit(document.querySelector('form'))
+
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toHaveTextContent(
+          nb.StringField.errorMinLength.replace('{minLength}', '6')
+        )
+      })
+      expect(onSubmit).not.toHaveBeenCalled()
+    })
+
     it('shows custom pattern error when Zod schema has regex with custom message', async () => {
       const schema = z
         .string()

@@ -499,3 +499,27 @@ describe('Timeline scss', () => {
     expect(css).toMatchSnapshot()
   })
 })
+
+describe('Timeline with a scoped Provider skeleton', () => {
+  it('lets a scoped Provider skeleton={false} override the Provider skeleton', () => {
+    render(
+      <Provider skeleton Timeline={{ skeleton: false }}>
+        <Timeline>
+          <TimelineItem title="Step" state="completed" />
+        </Timeline>
+      </Provider>
+    )
+
+    expect(document.querySelectorAll('.dnb-skeleton')).toHaveLength(0)
+  })
+
+  it('lets a scoped Provider skeleton={false} override the Provider skeleton for Timeline.Item', () => {
+    render(
+      <Provider skeleton TimelineItem={{ skeleton: false }}>
+        <TimelineItem title="Step" state="completed" />
+      </Provider>
+    )
+
+    expect(document.querySelectorAll('.dnb-skeleton')).toHaveLength(0)
+  })
+})

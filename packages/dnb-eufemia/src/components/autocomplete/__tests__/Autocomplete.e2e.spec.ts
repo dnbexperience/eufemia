@@ -76,12 +76,11 @@ test('Tab leaves autocomplete options and Enter selects the active option', asyn
     'true'
   )
 
-  const input = page
-    .getByRole('combobox', { name: 'Label', exact: true })
-    .first()
-  const nextControl = page
-    .getByRole('checkbox', { name: /Light mode|Dark mode/, exact: true })
-    .first()
+  const demo = page.locator('#AutocompleteDefaultExample')
+  const input = demo.getByRole('combobox', { name: 'Label', exact: true })
+  const nextControl = demo.getByRole('checkbox', {
+    name: /Light mode|Dark mode/,
+  })
   await input.focus()
   await input.press('ArrowDown')
   await expect(page.locator('html')).toHaveAttribute(

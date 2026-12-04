@@ -40,10 +40,9 @@ export type PortalLayoutProps = {
 
 export default function PortalLayout(props: PortalLayoutProps) {
   const { pageContext, location, children } = props
-  const desktopToc = useMediaQuery({
-    when: { min: 'large' },
-    matchOnSSR: true,
-  })
+  // Render the outline first on the server, so it is parsed before the
+  // content that the mobile layout shows below it.
+  const desktopToc = useMediaQuery({ when: { min: 'large' } })
 
   const data = useStaticQuery(graphql`
     query {

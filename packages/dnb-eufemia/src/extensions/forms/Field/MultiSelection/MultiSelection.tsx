@@ -170,6 +170,42 @@ export type FieldMultiSelectionProps = FieldProps<
 }
 
 function MultiSelection(props: FieldMultiSelectionProps) {
+  const { minItems, maxItems, errorMessages, schema: schemaProp } = props
+
+  // Keep the schema stable, so the field does not revalidate on every render
+  const schema = useMemo(() => {
+    if (typeof minItems === 'number' || typeof maxItems === 'number') {
+      return (p: FieldMultiSelectionProps) => {
+        let s = z.array(z.union([z.string(), z.number()]))
+        if (typeof p.minItems === 'number') {
+          s = s.min(p.minItems, {
+            message:
+              p.errorMessages?.minItems ??
+              'MultiSelectionField.errorMinItems',
+          })
+        }
+        if (typeof p.maxItems === 'number') {
+          s = s.max(p.maxItems, {
+            message:
+              p.errorMessages?.maxItems ??
+              'MultiSelectionField.errorMaxItems',
+          })
+        }
+        return s
+      }
+    }
+    return schemaProp
+
+    // The messages are read from the props given to the factory, but a change has to create a new one
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    minItems,
+    maxItems,
+    errorMessages?.minItems,
+    errorMessages?.maxItems,
+    schemaProp,
+  ])
+
   const {
     fieldBlockProps: sharedFieldBlockProps,
     id,
@@ -194,35 +230,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     htmlAttributes,
     handleChange,
     setDisplayValue,
-  } = useFieldProps({
-    ...props,
-    schema: (() => {
-      if (
-        typeof props.minItems === 'number' ||
-        typeof props.maxItems === 'number'
-      ) {
-        return (p: FieldMultiSelectionProps) => {
-          let s = z.array(z.union([z.string(), z.number()]))
-          if (typeof p.minItems === 'number') {
-            s = s.min(p.minItems, {
-              message:
-                p.errorMessages?.minItems ??
-                'MultiSelectionField.errorMinItems',
-            })
-          }
-          if (typeof p.maxItems === 'number') {
-            s = s.max(p.maxItems, {
-              message:
-                p.errorMessages?.maxItems ??
-                'MultiSelectionField.errorMaxItems',
-            })
-          }
-          return s
-        }
-      }
-      return props.schema
-    })(),
-  })
+  } = useFieldProps({ ...props, schema }, { includeItemErrors: true })
 
   const { MultiSelectionField: translation, formatMessage } =
     useTranslation()
