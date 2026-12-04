@@ -71,6 +71,7 @@ export default defineConfig({
       testMatch: [
         'TableStickyHeader.e2e.spec.ts',
         'TableStickyColumn.e2e.spec.ts',
+        'TableKeyboardNavigation.e2e.spec.ts',
       ],
       use: { browserName: 'chromium' },
     },
@@ -79,6 +80,7 @@ export default defineConfig({
       testMatch: [
         'TableStickyHeader.e2e.spec.ts',
         'TableStickyColumn.e2e.spec.ts',
+        'TableKeyboardNavigation.e2e.spec.ts',
       ],
       use: { browserName: 'webkit' },
     },
