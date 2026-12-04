@@ -791,8 +791,8 @@ function FieldBlock<Value = unknown>(props: FieldBlockProps<Value>) {
                   hasCustomContentWidth ? 'custom' : contentWidth
                 }`,
               align && `dnb-forms-field-block__contents--align-${align}`,
-              indicatorState && 'dnb-indicator-border-glow',
-              indicatorState === 'pending' &&
+              fieldState && 'dnb-indicator-border-glow',
+              fieldState === 'pending' &&
                 'dnb-indicator-border-glow--active',
               contentClassName
             )}
