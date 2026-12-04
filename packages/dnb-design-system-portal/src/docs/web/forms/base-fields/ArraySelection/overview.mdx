@@ -51,6 +51,32 @@ render(
 )
 ```
 
+### Selected values without a matching option
+
+The field keeps every value it receives, including values that no option matches, for example saved data for an option that has since been removed. Such values are not shown, so the user cannot deselect them. When a schema validates the items, for example with `enum`, they cause an error that blocks submit.
+
+Keep the data in sync with the options. For example, remove outdated values before you pass the data to the form, or keep offering the option. Disabling the option does not help, because a disabled option cannot be deselected.
+
+```jsx
+const options = ['foo', 'bar']
+
+render(
+  <Form.Handler
+    defaultData={{
+      mySelection: savedData.mySelection.filter((value) =>
+        options.includes(value)
+      ),
+    }}
+  >
+    <Field.ArraySelection path="/mySelection">
+      {options.map((value) => (
+        <Field.Option key={value} value={value} title={value} />
+      ))}
+    </Field.ArraySelection>
+  </Form.Handler>
+)
+```
+
 ### Import
 
 ```tsx

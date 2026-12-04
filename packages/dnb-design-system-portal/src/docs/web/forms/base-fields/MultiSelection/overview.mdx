@@ -143,6 +143,12 @@ Each item can include optional `text` and `description` content below the main t
 
 Individual items can be disabled by setting their `disabled` property to `true`.
 
+#### Selected Values Without a Matching Item
+
+The field keeps every value it receives, including values that no item in `data` matches, for example saved data for an item that has since been removed. Such values are not shown, so the user cannot deselect them. When a schema validates the items, for example with `enum`, they cause an error that blocks submit.
+
+Keep the data in sync with `data`. For example, remove outdated values before you pass the data to the form, or keep the item in `data`. Disabling the item does not help, because a disabled item cannot be deselected.
+
 #### Confirmation Flow
 
 When `showConfirmButton` is enabled, users must click "Confirm selection" to apply changes, or "Cancel" to discard them without modifying the form value.
