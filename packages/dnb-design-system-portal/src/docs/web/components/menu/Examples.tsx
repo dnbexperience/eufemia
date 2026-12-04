@@ -76,13 +76,14 @@ export function MenuExampleLanguagePicker() {
                         // Keep the language name first in the DOM for type-ahead.
                         style={{ order: -1 }}
                       />
-                      {checked && (
-                        <IconPrimary
-                          icon="check"
-                          aria-hidden
-                          style={{ marginInlineStart: 'auto' }}
-                        />
-                      )}
+                      <IconPrimary
+                        icon="check"
+                        aria-hidden
+                        style={{
+                          marginInlineStart: 'auto',
+                          visibility: checked ? undefined : 'hidden',
+                        }}
+                      />
                     </Menu.Action>
                   )
                 })}
