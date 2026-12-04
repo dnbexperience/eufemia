@@ -9,7 +9,10 @@ import HeightAnimation from '../height-animation/HeightAnimation'
 import { MenuContext, useMenuContext } from './MenuContext'
 import MenuItemContent from './MenuItemContent'
 import useMenuItemRegistration from './useMenuItemRegistration'
-import { handleMenuAccordionNavigation } from '../../shared/helpers/menuKeyboardNavigation'
+import {
+  handleMenuAccordionNavigation,
+  navigableMenuItemSelector,
+} from '../../shared/helpers/menuKeyboardNavigation'
 import type { MenuAccordionProps, MenuContextValue } from './types'
 
 const accordionIcon = Icon.transition({
@@ -98,7 +101,7 @@ export default function MenuAccordion(props: MenuAccordionProps) {
 
   const focusFirstChild = useCallback(() => {
     const firstChild = contentRef.current?.querySelector<HTMLElement>(
-      '[role="menuitem"]:not([aria-disabled="true"])'
+      navigableMenuItemSelector
     )
     if (firstChild && parentContext) {
       firstChild.focus({ preventScroll: true })
