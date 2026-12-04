@@ -47,7 +47,9 @@ export function MenuExampleLanguagePicker() {
           return (
             <Menu.Root>
               <Menu.Button
+                variant="tertiary"
                 icon="chevron_down"
+                iconPosition="left"
                 text={
                   <>
                     {'Language: '}
