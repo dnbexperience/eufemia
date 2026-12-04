@@ -1377,6 +1377,7 @@ legend.dnb-form-label {
   height: var(--slider-marker-length);
   transform: translateX(-50%);
   background-color: var(--slider-marker);
+  border-radius: var(--slider-marker-width);
 }
 @media (forced-colors: active) {
   .dnb-slider__marker {
