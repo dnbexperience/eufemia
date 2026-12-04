@@ -586,9 +586,13 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     (nextValue: Array<number | string>) => {
       // Drop selected values without a matching item, e.g. saved before the item was removed.
       // Keep them while there are no items, e.g. while the data is loading.
+      // Compare as text, so the number 1 matches the item value "1".
+      const itemKeys = new Set(
+        allFlatItems.map((item) => String(item.value))
+      )
       const normalizedValue = normalizeValue(
-        allItemsByValue.size > 0
-          ? nextValue.filter((item) => allItemsByValue.has(item))
+        itemKeys.size > 0
+          ? nextValue.filter((item) => itemKeys.has(String(item)))
           : nextValue
       )
       const finalValue =
@@ -609,7 +613,6 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     },
     [
       allFlatItems,
-      allItemsByValue,
       emptyValue,
       handleChange,
       setDisplayValue,

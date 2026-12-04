@@ -257,9 +257,11 @@ export function useCheckboxOrToggleOptions({
       ) : undefined
 
       const handleSelect = () => {
-        // Drop selected values without a matching option, e.g. saved before the option was removed
+        // Drop selected values without a matching option, e.g. saved before the option was removed.
+        // Compare as text, so the number 1 matches the option value "1".
+        const optionKeys = new Set(optionValues.map(String))
         const currentValue = Array.isArray(value)
-          ? value.filter((item) => optionValues.includes(item))
+          ? value.filter((item) => optionKeys.has(String(item)))
           : value
         const newValue = currentValue?.includes(active)
           ? currentValue.filter((value) => value !== active)

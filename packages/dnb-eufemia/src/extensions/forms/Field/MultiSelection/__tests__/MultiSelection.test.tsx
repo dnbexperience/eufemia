@@ -1968,6 +1968,35 @@ describe('MultiSelection', () => {
       expect(onSubmit).not.toHaveBeenCalled()
     })
 
+    it('keeps a selected number that matches a string item value when an item is toggled', async () => {
+      const onSubmit = vi.fn()
+
+      render(
+        <Form.Handler defaultData={{ ids: [1] }} onSubmit={onSubmit}>
+          <Field.MultiSelection
+            path="/ids"
+            variant="inline"
+            data={[
+              { value: '1', title: 'One' },
+              { value: '2', title: 'Two' },
+            ]}
+          />
+        </Form.Handler>
+      )
+
+      fireEvent.click(
+        document.querySelectorAll(
+          '.dnb-forms-field-multi-selection__item .dnb-checkbox__input'
+        )[1]
+      )
+      fireEvent.submit(document.querySelector('form'))
+
+      await waitFor(() => {
+        expect(onSubmit).toHaveBeenCalledTimes(1)
+      })
+      expect(onSubmit.mock.calls[0][0]).toEqual({ ids: [1, '2'] })
+    })
+
     it('drops selected values without a matching item when an item is toggled', async () => {
       const onSubmit = vi.fn()
 

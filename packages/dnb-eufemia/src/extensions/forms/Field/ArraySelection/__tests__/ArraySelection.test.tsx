@@ -726,6 +726,27 @@ describe('ArraySelection', () => {
       })
     })
 
+    it('keeps a selected number that matches a string option value when an option is toggled', async () => {
+      const onSubmit = vi.fn()
+
+      render(
+        <Form.Handler defaultData={{ ids: [1] }} onSubmit={onSubmit}>
+          <Field.ArraySelection path="/ids">
+            <Field.Option value="1" title="One" />
+            <Field.Option value="2" title="Two" />
+          </Field.ArraySelection>
+        </Form.Handler>
+      )
+
+      await userEvent.click(document.querySelectorAll('input')[1])
+      fireEvent.submit(document.querySelector('form'))
+
+      await waitFor(() => {
+        expect(onSubmit).toHaveBeenCalledTimes(1)
+      })
+      expect(onSubmit.mock.calls[0][0]).toEqual({ ids: [1, '2'] })
+    })
+
     it('drops selected values without a matching option when an option is toggled', async () => {
       const onSubmit = vi.fn()
 
