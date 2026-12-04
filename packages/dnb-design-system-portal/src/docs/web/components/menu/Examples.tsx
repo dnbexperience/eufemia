@@ -1,5 +1,5 @@
 import ComponentBox from '../../../../shared/tags/ComponentBox'
-import { Menu } from '@dnb/eufemia/src'
+import { CountryFlag, IconPrimary, Menu } from '@dnb/eufemia/src'
 import {
   copy,
   edit,
@@ -14,6 +14,8 @@ import {
   save,
   scissors,
 } from '@dnb/eufemia/src/icons'
+import { useState } from 'react'
+import '@dnb/eufemia/src/components/country-flag/style/dnb-country-flag-icons.scss'
 
 export function MenuExampleDefault() {
   return (
@@ -25,6 +27,75 @@ export function MenuExampleDefault() {
           <Menu.Action text="Link" href="https://www.dnb.no/" />
         </Menu.List>
       </Menu.Root>
+    </ComponentBox>
+  )
+}
+
+export function MenuExampleLanguagePicker() {
+  return (
+    <ComponentBox>
+      {() => {
+        const Example = () => {
+          const languages = [
+            { lang: 'nb', label: 'Norsk', country: 'NO' },
+            { lang: 'en-GB', label: 'English', country: 'GB' },
+            { lang: 'sv', label: 'Svenska', country: 'SE' },
+          ]
+          const [selectedIndex, setSelectedIndex] = useState(0)
+          const selectedLanguage = languages[selectedIndex]
+
+          return (
+            <Menu.Root>
+              <Menu.Button
+                variant="tertiary"
+                icon="chevron_down"
+                iconPosition="left"
+                text={
+                  <>
+                    {'Language: '}
+                    <span lang={selectedLanguage.lang}>
+                      {selectedLanguage.label}
+                    </span>
+                  </>
+                }
+              />
+              <Menu.List aria-label="Language">
+                {languages.map(({ lang, label, country }, index) => {
+                  const checked = index === selectedIndex
+
+                  return (
+                    <Menu.Action
+                      key={lang}
+                      lang={lang}
+                      text={label}
+                      role="menuitemradio"
+                      aria-checked={checked}
+                      onClick={() => setSelectedIndex(index)}
+                    >
+                      <CountryFlag
+                        iso={country}
+                        aria-hidden
+                        // Keep the language name first in the DOM for type-ahead.
+                        style={{ order: -1 }}
+                      />
+                      <IconPrimary
+                        icon="check"
+                        aria-hidden
+                        style={{
+                          marginInlineStart: 'auto',
+                          visibility: checked ? undefined : 'hidden',
+                        }}
+                      />
+                    </Menu.Action>
+                  )
+                })}
+              </Menu.List>
+            </Menu.Root>
+          )
+        }
+
+        return <Example />
+      }}
     </ComponentBox>
   )
 }
