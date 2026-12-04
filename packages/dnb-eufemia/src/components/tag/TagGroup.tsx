@@ -60,10 +60,10 @@ const TagGroup = (
   } = extendPropsWithContext(
     localProps,
     tagGroupDefaultProps,
-    context?.TagGroup,
     {
       skeleton: context?.skeleton,
-    }
+    },
+    context?.TagGroup
   )
 
   let children = childrenProp

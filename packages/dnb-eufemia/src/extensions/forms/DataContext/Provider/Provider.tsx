@@ -665,16 +665,27 @@ export default function Provider<Data extends JsonObject>(
   }, [executeAjvValidator, executeSectionValidators, forceUpdate])
 
   // - Error handling
+  const hasDescendantError = useCallback((path: Path) => {
+    // The trailing slash keeps "/foo" from matching siblings like "/fooBar"
+    const prefix = path.endsWith('/') ? path : `${path}/`
+    return Object.entries(errorsRef.current ?? {}).some(
+      ([errorPath, error]) => {
+        return error instanceof Error && errorPath.startsWith(prefix)
+      }
+    )
+  }, [])
   const checkFieldStateFor = useCallback(
     (path: Path, state: SubmitState) => {
       return Boolean(
         state === 'error'
           ? errorsRef.current?.[path] instanceof Error ||
-              fieldErrorRef.current[path] instanceof Error
+              fieldErrorRef.current[path] instanceof Error ||
+              (mountedFieldsRef.current.get(path)?.includeItemErrors &&
+                hasDescendantError(path))
           : fieldStateRef.current[path] === state
       )
     },
-    []
+    [hasDescendantError]
   )
   const hasFieldState = useCallback(
     (state: SubmitState) => {

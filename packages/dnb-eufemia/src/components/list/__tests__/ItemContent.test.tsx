@@ -4,6 +4,9 @@ import { axeComponent } from '../../../core/test-utils/testSetup'
 import Container from '../Container'
 import type { ItemContentProps } from '../ItemContent'
 import ItemContent from '../ItemContent'
+import ItemEnd from '../ItemEnd'
+import ItemTitle from '../ItemTitle'
+import Provider from '../../../shared/Provider'
 import Context from '../../../shared/Context'
 import type { ComponentMarkers } from '../../../shared/helpers/withComponentMarkers'
 
@@ -181,6 +184,39 @@ describe('ItemContent', () => {
 
     expect(element.classList).not.toContain('dnb-skeleton')
   })
+
+  it.each([
+    ['the item', { item: false }],
+    ['the container', { container: false }],
+  ] as const)(
+    'lets skeleton={false} on %s override a Provider skeleton',
+    (_, { item, container }: { item?: boolean; container?: boolean }) => {
+      function SkeletonConsumer() {
+        const context = useContext(Context)
+        return <span data-skeleton={String(Boolean(context?.skeleton))} />
+      }
+
+      render(
+        <Provider skeleton>
+          <Container skeleton={container}>
+            <ItemContent skeleton={item}>
+              <ItemTitle>Title</ItemTitle>
+              <ItemEnd>
+                <SkeletonConsumer />
+              </ItemEnd>
+            </ItemContent>
+          </Container>
+        </Provider>
+      )
+
+      expect(document.querySelectorAll('.dnb-skeleton')).toHaveLength(0)
+      expect(
+        document
+          .querySelector('[data-skeleton]')
+          .getAttribute('data-skeleton')
+      ).toBe('false')
+    }
+  )
 
   it('propagates skeleton to children via context', () => {
     function SkeletonConsumer() {

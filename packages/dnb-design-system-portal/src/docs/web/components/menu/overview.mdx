@@ -8,17 +8,15 @@ redirect_from:
 
 import * as Examples from './Examples'
 
+import Preview from './Preview'
+
 ## Overview
 
 Menu provides an accessible dropdown menu for actions and navigation with a composable, tree-shakeable API.
 
-Use `Menu.Root` as the wrapper, `Menu.Button` for the trigger, `Menu.List` for the list container, `Menu.Action` for individual items, and `Menu.Divider` for visual separators.
+### Preview
 
-`Menu.Button` supports all [Button](/web/components/button/properties) props (e.g. `text`, `icon`, `variant`, `size`, `disabled`), so you can customize the trigger the same way you would with a regular Button.
-
-Nested menus are supported by nesting another `Menu.Root` inside `Menu.List` — use a `Menu.Action` as the direct child of the nested `Menu.Root` to serve as the sub-menu trigger.
-
-For inline expandable groups, use `Menu.Accordion` instead of a nested `Menu.Root`. It reveals child items with a height animation inside the current menu, rather than opening a separate popover.
+<Preview />
 
 ### Import
 
@@ -30,6 +28,16 @@ import { Menu } from '@dnb/eufemia'
 
 - [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/menu)
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/menu)
+
+### Menu building blocks
+
+Use `Menu.Root` as the wrapper, `Menu.Button` for the trigger, `Menu.List` for the list container, `Menu.Action` for individual items, and `Menu.Divider` for visual separators.
+
+`Menu.Button` supports all [Button](/web/components/button/properties) props (e.g. `text`, `icon`, `variant`, `size`, `disabled`), so you can customize the trigger the same way you would with a regular Button.
+
+Nested menus are supported by nesting another `Menu.Root` inside `Menu.List`. Use a `Menu.Action` as the direct child of the nested `Menu.Root` to serve as the sub-menu trigger.
+
+For inline expandable groups, use `Menu.Accordion` instead of a nested `Menu.Root`. It reveals child items with a height animation inside the current menu, rather than opening a separate popover.
 
 ### Root Element (React Portal)
 

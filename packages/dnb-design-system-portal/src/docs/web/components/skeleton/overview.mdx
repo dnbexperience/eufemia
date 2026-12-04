@@ -21,11 +21,15 @@ import {
 } from 'Docs/web/components/skeleton/Examples'
 import PortalSkeleton from 'dnb-design-system-portal/src/core/PortalSkeleton'
 
+import Preview from './Preview'
+
 ## Overview
 
 The Skeleton component is a visual building block that helps provide loading placeholders. It displays a non-interactive preview of the actual UI of the component, visually communicating that content is being processed.
 
-After 2 seconds, the animation starts and runs for 20 cycles of 2 seconds each. It then stops, leaving solid placeholders until loading finishes. The animation is disabled when `noAnimation` is set or reduced motion is requested.
+### Preview
+
+<Preview />
 
 ### Import
 
@@ -74,6 +78,8 @@ You can use the Skeleton component as a provider for all underlying components, 
 But you can also use the Skeleton component to show a fake article or other figures.
 
 ### How it works
+
+After 2 seconds, the animation starts and runs for 20 cycles of 2 seconds each. It then stops, leaving solid placeholders until loading finishes. The animation is disabled when `noAnimation` is set or reduced motion is requested.
 
 Every Eufemia component should support a skeleton natively. But for simplification, you can use the Skeleton component as a provider to enable the skeletons for a group of components.
 

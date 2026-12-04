@@ -50,7 +50,7 @@ describe.each(['light', 'dark'] as const)(
 
     it('shows column indicators inside a rounded container', async () => {
       await makeScreenshot({
-        ...defaults,
+        wrapperStyle: { ...defaults.wrapperStyle, height: '47.5rem' },
         style: { width: '28rem' },
         selector: '[data-visual-test="table-container"]',
       })
@@ -202,7 +202,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
 
     it('have to match a sticky first column while scrolled underneath the sticky header', async () => {
       await makeScreenshot({
-        ...defaults,
+        wrapperStyle: { ...defaults.wrapperStyle, height: '24rem' },
         style: {
           width: '30rem',
         },
@@ -220,7 +220,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
     // The sticky cells draw the parts of the outline they cover
     it('have to match a sticky last column with an outline', async () => {
       await makeScreenshot({
-        ...defaults,
+        wrapperStyle: { ...defaults.wrapperStyle, height: '22.5rem' },
         style: {
           width: '30rem',
         },
@@ -231,7 +231,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
     // While scrolled, the sticky cells have square corners and one divider, also with "border"
     it('have to match a sticky first column with an outline and a border while scrolled', async () => {
       await makeScreenshot({
-        ...defaults,
+        wrapperStyle: { ...defaults.wrapperStyle, height: '18rem' },
         style: {
           width: '30rem',
         },
@@ -242,6 +242,24 @@ describe.each(['ui', 'sbanken', 'coconut'])(
               '[data-visual-test="table-sticky-column-outline"] .dnb-table__scroll-view'
             )
             .scrollTo({ left: 150, top: 80, behavior: 'instant' })
+        },
+      })
+    })
+
+    // The sticky cells draw the line under each tbody, which they would cover otherwise
+    it('have to match sticky columns in a table with several tbody elements', async () => {
+      await makeScreenshot({
+        wrapperStyle: { ...defaults.wrapperStyle, height: '45rem' },
+        style: {
+          width: '30rem',
+        },
+        selector: '[data-visual-test="table-sticky-column-groups"]',
+        executeBeforeSimulate: () => {
+          document
+            .querySelector(
+              '[data-visual-test="table-sticky-column-groups"] .dnb-table__scroll-view'
+            )
+            .scrollTo({ left: 150, behavior: 'instant' })
         },
       })
     })

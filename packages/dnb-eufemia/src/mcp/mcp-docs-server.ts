@@ -59,6 +59,17 @@ export const MAX_SEARCH_QUERY_LENGTH = 10_000
 // Words after this many are ignored, not required to match
 const MAX_SEARCH_WORDS = 16
 
+// Tab names of a page, including the former Info, Demos and Events tabs.
+// Their content is part of the page document.
+const TAB_NAMES = new Set([
+  'overview',
+  'demos',
+  'properties',
+  'accessibility',
+  'info',
+  'events',
+])
+
 /**
  * Computes the default Node.js docs root (used when neither `{ docsRoot }`
  * nor `{ source }` is passed to {@link createDocsTools}). Imports `node:*`
@@ -904,15 +915,36 @@ export function createDocsTools(
 
     if (st.kind === 'missing') {
       const base = relWithLeadingSlash.replace(/\/+$/, '')
-      const mdGuess = `${base}.md`
+      const segments = base.replace(/\.md$/, '').split('/')
+      const lastSegment = segments.pop() ?? ''
+      const candidates = [`${base}.md`]
 
-      const mdExists = await (async () => {
-        try {
-          return (await context.source.stat(mdGuess)).kind === 'file'
-        } catch {
-          return false
+      // The document of a page includes all of its tabs, so a tab path, such
+      // as `/uilib/components/button/demos.md`, points to the page document.
+      // A page whose name differs only in case, such as `Chat.Info` at
+      // `/web/patterns-and-extensions/chat/Info.md`, comes first.
+      if (TAB_NAMES.has(lastSegment) && segments.length > 1) {
+        const dir = segments.join('/')
+        const ownDoc = (await context.source.listDir(dir, Infinity)).find(
+          (name) => name.toLowerCase() === `${lastSegment}.md`
+        )
+        if (ownDoc) {
+          candidates.push(`${dir}/${ownDoc}`)
         }
-      })()
+        candidates.push(`${dir}.md`)
+      }
+
+      let suggestion: string | undefined
+      for (const candidate of candidates) {
+        try {
+          if ((await context.source.stat(candidate)).kind === 'file') {
+            suggestion = candidate
+            break
+          }
+        } catch {
+          // ignore
+        }
+      }
 
       return makeTextResult(
         JSON.stringify(
@@ -920,7 +952,7 @@ export function createDocsTools(
             error: 'ENOENT',
             message: 'Not found.',
             path: relWithLeadingSlash,
-            suggestions: mdExists ? [mdGuess] : [],
+            suggestions: suggestion ? [suggestion] : [],
           },
           null,
           2
@@ -936,16 +968,9 @@ export function createDocsTools(
         `${base}.md`,
         `${base}/README.md`,
         `${base}/index.md`,
-        `${base}/info.md`,
-        `${base}/demos.md`,
       ]
 
-      const childCandidates = [
-        'README.md',
-        'index.md',
-        'info.md',
-        'demos.md',
-      ]
+      const childCandidates = ['README.md', 'index.md']
         .filter((f) => children.includes(f))
         .map((f) => `${base}/${f}`)
 

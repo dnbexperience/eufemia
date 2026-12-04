@@ -13,9 +13,28 @@ legacyDemosFragments:
 import * as Examples from './Examples'
 import ChangeLocale from 'dnb-design-system-portal/src/core/ChangeLocale'
 
+import Preview from './Preview'
+
 ## Overview
 
 A ready-to-use DNB date formatter. Use it wherever you want to format dates.
+
+### Preview
+
+<Preview />
+
+### Import
+
+```tsx
+import { DateFormat } from '@dnb/eufemia'
+```
+
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/date-format)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/date-format)
+
+### Capabilities
 
 Good reasons to use this component:
 
@@ -32,17 +51,6 @@ Good to know:
 - You can include **time** by using the `timeStyle` property.
 - Use `relativeTimeStyle` to control the style used for relative time.
 - The component will automatically detect and format **ISO 8601 duration** strings.
-
-### Import
-
-```tsx
-import { DateFormat } from '@dnb/eufemia'
-```
-
-### Relevant links
-
-- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/date-format)
-- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/date-format)
 
 ### Under the hood
 

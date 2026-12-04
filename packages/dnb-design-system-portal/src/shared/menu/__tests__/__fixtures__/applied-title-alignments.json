@@ -21,8 +21,8 @@
   },
   {
     "slug": "web/get-started/design-for-web",
-    "menu": "Set up Eufemia Web in Figma",
-    "h1": "Set up Eufemia Web in Figma"
+    "menu": "Set up Eufemia in Figma",
+    "h1": "Set up Eufemia in Figma"
   },
   {
     "slug": "collections/logos",
@@ -211,7 +211,7 @@
   },
   {
     "slug": "web/components/fragments",
-    "menu": "Fragments",
+    "menu": "Using fragments",
     "h1": "Fragments"
   },
   {

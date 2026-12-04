@@ -49,6 +49,19 @@ export function checkForError(potentialErrors: Array<unknown>): boolean {
   })
 }
 
+function findItemError(
+  errors: Record<string, Error | FormError> | undefined,
+  identifier: Identifier
+) {
+  const prefix = identifier.endsWith('/') ? identifier : `${identifier}/`
+  for (const path in errors) {
+    if (path.startsWith(prefix)) {
+      return errors[path]
+    }
+  }
+  return undefined
+}
+
 export type SubmitStateWithValidating = SubmitState | 'validating'
 
 export type PersistErrorStateMethod =
@@ -96,6 +109,7 @@ export type UseFieldErrorParams<Value> = {
   prerenderFieldProps: boolean
   updateContextDataInSync: boolean
   hasZodSchema: boolean
+  includeItemErrors: boolean
 
   // Context dispatch
   setFieldStateDataContext: (
@@ -166,6 +180,7 @@ export default function useFieldError<Value>({
   prerenderFieldProps,
   updateContextDataInSync,
   hasZodSchema,
+  includeItemErrors,
   setFieldStateDataContext,
   setFieldStateFieldBlock,
   setFieldErrorDataContext,
@@ -484,7 +499,11 @@ export default function useFieldError<Value>({
       return undefined
     }
 
-    const dataContextError = dataContextErrors?.[identifier]
+    const dataContextError =
+      dataContextErrors?.[identifier] ??
+      (includeItemErrors
+        ? findItemError(dataContextErrors, identifier)
+        : undefined)
     if (!dataContextError) {
       return undefined
     }
@@ -493,7 +512,13 @@ export default function useFieldError<Value>({
       return error
     }
     return contextErrorRef.current
-  }, [dataContextErrors, identifier, prepareError, disabled])
+  }, [
+    dataContextErrors,
+    identifier,
+    includeItemErrors,
+    prepareError,
+    disabled,
+  ])
 
   // If the error is a type error, we want to show it even if the field has not been used
   if (

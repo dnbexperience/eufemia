@@ -22,9 +22,15 @@ import {
   UpdateNavigationHeaderExample,
 } from 'Docs/web/components/drawer/Examples'
 
+import Preview from './Preview'
+
 ## Overview
 
 The Drawer component is a [Modal](/web/components/modal) variation that appears as a side panel at any chosen side of the page: top, bottom, left, or right (default `right`). A Drawer is typically used to show additional information. It can also be used for easy/quick tasks while staying in context.
+
+### Preview
+
+<Preview />
 
 ### Import
 
@@ -50,7 +56,7 @@ To provide custom content to parts of the Drawer, a set of component parts are p
 
 ### Reveal the page
 
-Import the reveal driver separately to move the page to the right while keeping a left Drawer stationary. The driver also supports dragging right on the page to open the menu and dragging left inside the menu or on the exposed page to close it. Menu links and buttons can still be tapped. Form controls, horizontal scroll areas, and vertical scrolling keep their native interactions.
+Import the reveal driver separately to move the page to the right while keeping a left Drawer stationary. The driver also supports dragging right on the page to open the menu and dragging left inside the menu or on the exposed page to close it. Menu links and buttons can still be tapped. Form controls, horizontal scroll areas, and vertical scrolling keep their native interactions. While the menu is closed, drags that start at the left or right screen edge are left to the browser's back and forward navigation.
 
 ```tsx
 import { Drawer } from '@dnb/eufemia'

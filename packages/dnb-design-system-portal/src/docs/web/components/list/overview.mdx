@@ -8,20 +8,15 @@ redirect_from:
 
 import * as Examples from './Examples'
 
+import Preview from './Preview'
+
 ## Overview
 
 `List` is a layout component for displaying rows of content. Use `List.Container` as the wrapper and `List.Item.Basic`, `List.Item.Action`, or `List.Item.Accordion` for each row.
 
-- **List.Container** – Provides list context (e.g. variant) and wraps items in a vertical flex layout. Pass `separated` to insert gap between rows so each item gets its own rounding/outline instead of sharing borders.
-- **List.Item.Basic** – A single row with optional `icon` and `title` props and cell children. Supports selected state, variant override, and loading states via `pending` (skeleton overlay) or `skeleton` (text placeholder).
-- **List.Item.Action** – Clickable row with optional `icon` and `title` props (Enter/Space support) and a chevron icon. Use `chevronPosition="left"` or `"right"` (default) to place the chevron. Supports `pending` to show a loading overlay and disable interaction. Use `href` for navigation.
-- **List.Item.Accordion** – Expandable row with optional `icon` and `title` props and `List.Item.Accordion.Content` for the expandable section. Use `open` for initial state, `chevronPosition="left"` or `"right"` (default) for chevron placement, and optional `id` for ARIA. Supports `pending` to disable toggling.
-- **List.Cell.Start**, **List.Cell.Center**, **List.Cell.End**, **List.Cell.Footer** – Cell slots inside Basic/Action/Accordion for start, middle, end, and additional content.
-- **List.Cell.Title** – Title block that can contain `List.Cell.Title.Overline` and `List.Cell.Title.Subline`. Use the nested helpers for structured header text, even though the drop-in `List.Cell.Title.Overline`/`List.Cell.Title.Subline` components still exist for backward compatibility.
+### Preview
 
-All item components support [Space](/web/layout-and-typography/layout/space/properties) props (`top`, `bottom`, etc.) and forward standard HTML attributes.
-
-For secondary buttons or links in `List.Item.Action`, pass a `List.Cell.Footer` through its `footer` prop. The footer shares the item's border and rounded corners, but sits outside its primary button or link. See [Action item with an independent footer](/web/components/list/#action-item-with-an-independent-footer).
+<Preview />
 
 ### Import
 
@@ -34,6 +29,19 @@ import { List } from '@dnb/eufemia'
 - [Figma](https://www.figma.com/design/cdtwQD8IJ7pTeE45U148r1/%F0%9F%92%BB-Eufemia---Web?node-id=47195-2954)
 - [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/list)
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/list)
+
+### List building blocks
+
+- **List.Container** – Provides list context (e.g. variant) and wraps items in a vertical flex layout. Pass `separated` to insert gap between rows so each item gets its own rounding/outline instead of sharing borders.
+- **List.Item.Basic** – A single row with optional `icon` and `title` props and cell children. Supports selected state, variant override, and loading states via `pending` (skeleton overlay) or `skeleton` (text placeholder).
+- **List.Item.Action** – Clickable row with optional `icon` and `title` props (Enter/Space support) and a chevron icon. Use `chevronPosition="left"` or `"right"` (default) to place the chevron. Supports `pending` to show a loading overlay and disable interaction. Use `href` for navigation.
+- **List.Item.Accordion** – Expandable row with optional `icon` and `title` props and `List.Item.Accordion.Content` for the expandable section. Use `open` for initial state, `chevronPosition="left"` or `"right"` (default) for chevron placement, and optional `id` for ARIA. Supports `pending` to disable toggling.
+- **List.Cell.Start**, **List.Cell.Center**, **List.Cell.End**, **List.Cell.Footer** – Cell slots inside Basic/Action/Accordion for start, middle, end, and additional content.
+- **List.Cell.Title** – Title block that can contain `List.Cell.Title.Overline` and `List.Cell.Title.Subline`. Use the nested helpers for structured header text, even though the drop-in `List.Cell.Title.Overline`/`List.Cell.Title.Subline` components still exist for backward compatibility.
+
+All item components support [Space](/web/layout-and-typography/layout/space/properties) props (`top`, `bottom`, etc.) and forward standard HTML attributes.
+
+For secondary buttons or links in `List.Item.Action`, pass a `List.Cell.Footer` through its `footer` prop. The footer shares the item's border and rounded corners, but sits outside its primary button or link. See [Action item with an independent footer](/web/components/list/#action-item-with-an-independent-footer).
 
 ### Basic usage
 
@@ -201,6 +209,16 @@ Expandable list items using `List.Item.Accordion` with optional `icon` and `titl
 Use [Badge](/web/components/badge) in `List.Cell.End` to show status or counts.
 
 <Examples.WithBadge />
+
+### Responsive task cards
+
+`List.Cell.End` keeps its content width. In a narrow card, a badge and an amount in that cell can leave too little room for the title.
+
+Compose the title and supporting content inside `List.Cell.Title` with [Flex.Horizontal](/web/layout-and-typography/layout/flex). The badge and amount can then wrap below the title when the card runs out of space, even on a wide screen. The nested Flex keeps the badge and amount together while allowing them to wrap on very narrow screens. No custom CSS is needed.
+
+The badges contain static text. Use `role="none"` to include that text in each action's accessible name.
+
+<Examples.ResponsiveTaskCards />
 
 ### Footer with buttons
 

@@ -2663,6 +2663,37 @@ describe('Dropdown key handling', () => {
       }
     )
 
+    it.each([['keepOpen'], ['preventClose']])(
+      'should start a new search after a mouse selection with %s',
+      (prop) => {
+        const onChange = vi.fn()
+        render(
+          <Dropdown
+            data={countries}
+            noAnimation
+            onChange={onChange}
+            {...{ [prop]: true }}
+          />
+        )
+
+        keydown('ArrowDown')
+        keydown('n')
+
+        expect(getFocusedOption()).toBe('Nederland')
+
+        fireEvent.click(
+          document.querySelectorAll('li.dnb-drawer-list__option')[2]
+        )
+
+        expect(onChange).toHaveBeenCalledTimes(1)
+        expect(onChange.mock.calls[0][0].data).toBe('Nepal')
+
+        keydown('s')
+
+        expect(getFocusedOption()).toBe('Sverige')
+      }
+    )
+
     it('should start a new search when the list opens again', () => {
       render(<Dropdown data={days} noAnimation />)
 
