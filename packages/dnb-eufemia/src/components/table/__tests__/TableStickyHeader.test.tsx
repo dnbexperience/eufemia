@@ -464,41 +464,49 @@ describe('useStickyHeader', () => {
       .mockReturnValue(3000)
     const innerHeight = window.innerHeight
 
-    render(
-      <Table sticky stickyOffset="4rem">
-        <BasicTable />
-      </Table>
-    )
+    try {
+      render(
+        <Table sticky stickyOffset="4rem">
+          <BasicTable />
+        </Table>
+      )
 
-    const trElem = document.querySelector('tr')
-    const getSync = () =>
-      trElem.style.getPropertyValue('--table-scroll-sync')
+      const tableElem = document.querySelector('table')
+      const trElem = document.querySelector('tr')
+      const getSync = () =>
+        trElem.style.getPropertyValue('--table-scroll-sync')
 
-    setSizes()
-    simulateScroll(320)
+      setSizes()
+      simulateScroll(320)
 
-    const initialSync = getSync()
-    expect(initialSync).not.toEqual('')
+      const initialSync = getSync()
+      expect(initialSync).not.toEqual('')
 
-    simulateScroll(340)
-    expect(getSync()).toEqual(initialSync)
+      simulateScroll(340)
+      expect(getSync()).toEqual(initialSync)
 
-    // The page grows without scrolling
-    expect(observed).toContain(document.documentElement)
-    scrollHeight.mockReturnValue(6000)
-    triggerResize()
+      // The page grows without scrolling, also where the root element keeps the height of the viewport
+      expect(observed).toEqual(
+        expect.arrayContaining([
+          tableElem.parentElement,
+          document.documentElement,
+        ])
+      )
+      scrollHeight.mockReturnValue(6000)
+      triggerResize()
 
-    const grownSync = getSync()
-    expect(grownSync).not.toEqual(initialSync)
+      const grownSync = getSync()
+      expect(grownSync).not.toEqual(initialSync)
 
-    // The viewport gets taller, as when the toolbar of Safari on iOS collapses
-    window.innerHeight = innerHeight + 80
-    simulateScroll(360)
+      // The viewport gets taller, as when the toolbar of Safari on iOS collapses
+      window.innerHeight = innerHeight + 80
+      simulateScroll(360)
 
-    expect(getSync()).not.toEqual(grownSync)
-
-    window.innerHeight = innerHeight
-    scrollHeight.mockRestore()
+      expect(getSync()).not.toEqual(grownSync)
+    } finally {
+      window.innerHeight = innerHeight
+      scrollHeight.mockRestore()
+    }
   })
 
   it('should not set --table-scroll-sync without scroll timeline support', () => {
