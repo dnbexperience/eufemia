@@ -1929,20 +1929,19 @@ describe('MultiSelection', () => {
   })
 
   describe('schema', () => {
+    const itemSchema = (choices: string[]) => ({
+      type: 'object',
+      properties: {
+        items: { type: 'array', items: { type: 'string', enum: choices } },
+      },
+    })
+
     it('shows and enforces schema errors for selected items', async () => {
       const onSubmit = vi.fn()
 
       render(
         <Form.Handler
-          schema={{
-            type: 'object',
-            properties: {
-              items: {
-                type: 'array',
-                items: { type: 'string', enum: ['option1'] },
-              },
-            },
-          }}
+          schema={itemSchema(['option1'])}
           ajvInstance={makeAjvInstance()}
           defaultData={{ items: ['option2'] }}
           onSubmit={onSubmit}
@@ -1977,17 +1976,9 @@ describe('MultiSelection', () => {
       render(
         <Form.Handler
           locale="en-GB"
-          schema={{
-            type: 'object',
-            properties: {
-              items: {
-                type: 'array',
-                items: { enum: ['keep', 'optional'] },
-              },
-            },
-          }}
+          schema={itemSchema(['keep', 'optional'])}
           ajvInstance={makeAjvInstance()}
-          defaultData={{ items: ['optional', 'keep', 'removed'] }}
+          defaultData={{ items: ['optional', 'keep', 'wrong', 'removed'] }}
           onSubmit={onSubmit}
         >
           <Field.MultiSelection
@@ -2016,7 +2007,6 @@ describe('MultiSelection', () => {
 
       fireEvent.click(trigger)
       fireEvent.click(await screen.findByText('Optional'))
-      fireEvent.click(screen.getByText('Wrong'))
       fireEvent.change(
         document.querySelector(
           '.dnb-forms-field-multi-selection__search input'
@@ -2038,8 +2028,9 @@ describe('MultiSelection', () => {
       fireEvent.click(screen.getByText('Cancel'))
 
       fireEvent.click(trigger)
-      await screen.findByText('Confirm (3 selected)')
+      await screen.findByText('Confirm (4 selected)')
       fireEvent.click(removeButton())
+      fireEvent.click(screen.getByText('Wrong'))
       fireEvent.click(screen.getByText('Confirm (2 selected)'))
       expect(onChange).toHaveBeenCalledWith(
         ['optional', 'keep'],
@@ -2056,18 +2047,14 @@ describe('MultiSelection', () => {
       render(
         <Form.Handler
           locale="en-GB"
-          schema={{
-            type: 'object',
-            properties: {
-              items: { type: 'array', items: { enum: ['valid'] } },
-            },
-          }}
+          schema={itemSchema(['valid'])}
           ajvInstance={makeAjvInstance()}
           defaultData={{ items: ['removed'] }}
         >
           <Field.MultiSelection
             path="/items"
             variant="inline"
+            showConfirmButton
             data={[]}
             emptyValue={[]}
             onChange={onChange}

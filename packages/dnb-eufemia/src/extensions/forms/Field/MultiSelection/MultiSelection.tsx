@@ -611,18 +611,25 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     ]
   )
 
+  const updateSelection = useCallback(
+    (next: Array<number | string>, applyImmediately = false) => {
+      pendingCheckedCountAnnouncementRef.current = true
+      setTempValue(next)
+      if (applyImmediately || !showConfirmButton) {
+        applyChange(next)
+      }
+    },
+    [applyChange, showConfirmButton]
+  )
+
   const handleToggleItem = useCallback(
     (itemValue: number | string) => {
       const next = selectedValueSet.has(itemValue)
         ? tempValue.filter((v) => v !== itemValue)
         : [...tempValue, itemValue]
-      pendingCheckedCountAnnouncementRef.current = true
-      setTempValue(next)
-      if (!showConfirmButton) {
-        applyChange(next)
-      }
+      updateSelection(next)
     },
-    [tempValue, selectedValueSet, showConfirmButton, applyChange]
+    [tempValue, selectedValueSet, updateSelection]
   )
 
   // Toggle parent item and all its children
@@ -647,19 +654,9 @@ function MultiSelection(props: FieldMultiSelectionProps) {
         next = Array.from(new Set([...next, ...allChildValues]))
       }
 
-      pendingCheckedCountAnnouncementRef.current = true
-      setTempValue(next)
-      if (!showConfirmButton) {
-        applyChange(next)
-      }
+      updateSelection(next)
     },
-    [
-      tempValue,
-      selectedValueSet,
-      showConfirmButton,
-      applyChange,
-      flattenItems,
-    ]
+    [tempValue, selectedValueSet, updateSelection, flattenItems]
   )
 
   const handleSelectAll = useCallback(() => {
@@ -683,17 +680,12 @@ function MultiSelection(props: FieldMultiSelectionProps) {
           ])
         )
 
-    pendingCheckedCountAnnouncementRef.current = true
-    setTempValue(next)
-    if (!showConfirmButton) {
-      applyChange(next)
-    }
+    updateSelection(next)
   }, [
     filteredItems,
     tempValue,
     selectedValueSet,
-    showConfirmButton,
-    applyChange,
+    updateSelection,
     flattenItems,
   ])
 
@@ -704,13 +696,9 @@ function MultiSelection(props: FieldMultiSelectionProps) {
         return
       }
       const next = tempValue.filter((v) => v !== itemValue)
-      pendingCheckedCountAnnouncementRef.current = true
-      setTempValue(next)
-      if (!showConfirmButton) {
-        applyChange(next)
-      }
+      updateSelection(next)
     },
-    [allItemsByValue, tempValue, showConfirmButton, applyChange]
+    [allItemsByValue, tempValue, updateSelection]
   )
 
   const handleConfirm = useCallback(() => {
@@ -1028,11 +1016,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
         const next = tempValue.filter(
           (choice) => !unavailableChoices.has(choice)
         )
-        pendingCheckedCountAnnouncementRef.current = true
-        setTempValue(next)
-        if (isInline || !showConfirmButton) {
-          applyChange(next)
-        }
+        updateSelection(next, isInline)
       }}
     />
   ) : null

@@ -107,9 +107,13 @@ function ArraySelection(props: FieldArraySelectionProps) {
     dataContext,
   } = useFieldProps(props, { includeItemErrors: true })
 
-  const { value: dataPathValue } = useDataValue(dataPath, undefined, {
-    pathType: 'absolute',
-  })
+  const { value: dataPathValue } = useDataValue<Data>(
+    dataPath,
+    undefined,
+    {
+      pathType: 'absolute',
+    }
+  )
   const dataList = dataPath ? dataPathValue : data
   const hasRenderPropChildren = typeof children === 'function'
   const renderedChildren = useMemo(() => {
@@ -148,8 +152,7 @@ function ArraySelection(props: FieldArraySelectionProps) {
     fieldBlockProps.contentWidth = width
   }
 
-  let activeOptions: OptionProps[] = []
-  const options = useCheckboxOrToggleOptions({
+  const { options, activeOptions } = useArraySelectionOptions({
     id,
     path,
     variant,
@@ -164,11 +167,8 @@ function ArraySelection(props: FieldArraySelectionProps) {
     size,
     hasError,
     handleChange,
-    handleActiveData: ({ labels, options }) => {
-      setDisplayValue(labels)
-      activeOptions = options
-    },
   })
+  setDisplayValue(getOptionLabels(activeOptions))
 
   const optionsResolved =
     (!dataPath && !('data' in props)) || Array.isArray(dataList)
@@ -181,18 +181,15 @@ function ArraySelection(props: FieldArraySelectionProps) {
           (choice) =>
             activeOptions.some((option) => option.value === choice) ||
             (hasRenderPropChildren &&
-              dataList?.some(
-                (option: OptionProps) => option.value === choice
-              ))
+              dataList?.some((option) => option.value === choice))
         )
       : undefined
-  const canRemoveUnavailable = Boolean(unavailableIndices?.size)
 
   return (
     <ChipGroupContext value={undefined}>
       <FieldBlock {...fieldBlockProps} tabIndex={-1}>
         {options}
-        {canRemoveUnavailable && (
+        {unavailableIndices?.size > 0 && (
           <RemoveUnavailableChoices
             onRemove={() => {
               const next = value.filter(
@@ -220,6 +217,21 @@ function resolveChildren(
 }
 
 export function useCheckboxOrToggleOptions({
+  handleActiveData,
+  ...props
+}: Parameters<typeof useArraySelectionOptions>[0] & {
+  handleActiveData?: (item: { labels: ReactNode[] }) => void
+}) {
+  const { options, activeOptions } = useArraySelectionOptions(props)
+  handleActiveData?.({ labels: getOptionLabels(activeOptions) })
+  return options
+}
+
+function getOptionLabels(options: OptionProps[]) {
+  return options.map(({ title, children }) => title ?? children)
+}
+
+function useArraySelectionOptions({
   id,
   path,
   variant = 'checkbox',
@@ -234,7 +246,6 @@ export function useCheckboxOrToggleOptions({
   size,
   hasError,
   handleChange,
-  handleActiveData,
 }: {
   id: FieldArraySelectionProps['id']
   path?: FieldArraySelectionProps['path']
@@ -254,17 +265,13 @@ export function useCheckboxOrToggleOptions({
   handleChange?: ReturnAdditional<
     FieldArraySelectionProps['value']
   >['handleChange']
-  handleActiveData?: (item: {
-    labels: ReactNode[]
-    options: OptionProps[]
-  }) => void
 }) {
   const { setFieldInternals } = useContext(DataContext)
   const optionsCount = useMemo(
     () => countOptions(children) + (dataList?.length || 0),
     [dataList, children]
   )
-  const activeData: Array<OptionProps> = []
+  const activeOptions: Array<OptionProps> = []
 
   const createOption = (props: OptionProps, i: number) => {
     const {
@@ -278,7 +285,7 @@ export function useCheckboxOrToggleOptions({
     } = props
 
     if (value?.includes(active)) {
-      activeData.push(props)
+      activeOptions.push(props)
     }
 
     const label = title ?? children
@@ -335,27 +342,20 @@ export function useCheckboxOrToggleOptions({
     )
   }
 
-  const result = [
+  const options = [
     ...(dataList || []).map((props, i) =>
       createOption(props as OptionProps, i)
     ),
     ...(mapOptions(children, { createOption }) || []).filter(Boolean),
   ]
 
-  if (handleActiveData) {
-    handleActiveData({
-      labels: activeData.map(({ title, children }) => title ?? children),
-      options: activeData,
-    })
-  }
-
   if (path) {
     setFieldInternals?.(path + '/arraySelectionData', {
-      props: activeData,
+      props: activeOptions,
     })
   }
 
-  return result
+  return { options, activeOptions }
 }
 
 withComponentMarkers(ArraySelection, {
