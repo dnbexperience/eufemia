@@ -927,7 +927,7 @@ caption:first-child + tbody) :is(tr, .dnb-table__tr):first-of-type > .dnb-table_
 .dnb-table tr[data-sticky] {
   position: sticky;
   z-index: 7;
-  transform: translate3d(0, var(--table-offset, 0), 0);
+  transform: translate3d(var(--table-scroll-sync, 0), var(--table-offset, 0), 0);
 }
 
 @media print {

@@ -384,6 +384,95 @@ describe('useStickyHeader', () => {
     expect(trElem).toHaveAttribute('data-is-sticky')
   })
 
+  it('should change --table-scroll-sync when the page or the viewport changes height', () => {
+    mockScrollTimelineSupport()
+    let triggerResize: () => void
+    const observed: Element[] = []
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          triggerResize = callback
+        }
+        observe(element: Element) {
+          observed.push(element)
+        }
+        disconnect() {
+          /* noop */
+        }
+      }
+    )
+    const scrollHeight = vi
+      .spyOn(document.documentElement, 'scrollHeight', 'get')
+      .mockReturnValue(3000)
+    const innerHeight = window.innerHeight
+
+    try {
+      render(
+        <Table sticky stickyOffset="4rem">
+          <BasicTable />
+        </Table>
+      )
+
+      const tableElem = document.querySelector('table')
+      const trElem = document.querySelector('tr')
+      const getSync = () =>
+        trElem.style.getPropertyValue('--table-scroll-sync')
+
+      setSizes()
+      simulateScroll(320)
+
+      const initialSync = getSync()
+      expect(initialSync).not.toEqual('')
+
+      simulateScroll(340)
+      expect(getSync()).toEqual(initialSync)
+
+      // The page grows without scrolling, also where the root element keeps the height of the viewport
+      expect(observed).toEqual(
+        expect.arrayContaining([
+          tableElem.parentElement,
+          document.documentElement,
+        ])
+      )
+      scrollHeight.mockReturnValue(6000)
+      triggerResize()
+
+      const grownSync = getSync()
+      expect(grownSync).not.toEqual(initialSync)
+
+      // The viewport gets taller, as when the toolbar of Safari on iOS collapses
+      window.innerHeight = innerHeight + 80
+      simulateScroll(360)
+
+      expect(getSync()).not.toEqual(grownSync)
+    } finally {
+      window.innerHeight = innerHeight
+      scrollHeight.mockRestore()
+    }
+  })
+
+  it('should not set --table-scroll-sync without scroll timeline support', () => {
+    render(
+      <Table sticky stickyOffset="4rem">
+        <BasicTable />
+      </Table>
+    )
+
+    const trElem = document.querySelector('tr')
+
+    setSizes()
+    simulateScroll(320)
+    window.dispatchEvent(new Event('resize'))
+
+    expect(trElem.style.getPropertyValue('--table-offset')).toEqual(
+      '224px'
+    )
+    expect(trElem.style.getPropertyValue('--table-scroll-sync')).toEqual(
+      ''
+    )
+  })
+
   it('should keep the sticky state when the header row re-renders after the rows are reloaded', () => {
     mockScrollTimelineSupport()
     const ReloadTable = ({ rows }: { rows: Array<string> }) => (
