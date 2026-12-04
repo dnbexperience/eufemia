@@ -1181,11 +1181,22 @@ export default function useFieldProps<Value, EmptyValue, Props>(
     if (typeof isVisible === 'boolean') {
       setMountedFieldState(identifier, { isVisible })
     }
+  }, [setMountedFieldState, identifier, isVisible])
 
-    if (includeItemErrors) {
-      setMountedFieldState(identifier, { includeItemErrors })
+  // Disabled and read-only fields hide these errors, so they must not block submit either
+  const ownsItemErrors = includeItemErrors && !disabled
+  useEffect(() => {
+    if (!ownsItemErrors) {
+      return undefined // stop here
     }
-  }, [setMountedFieldState, identifier, isVisible, includeItemErrors])
+
+    setMountedFieldState(identifier, { includeItemErrors: true })
+
+    // Clear it on unmount, path change or when disabled, so the path does not keep it
+    return () => {
+      setMountedFieldState(identifier, { includeItemErrors: false })
+    }
+  }, [setMountedFieldState, identifier, ownsItemErrors])
 
   useEffect(() => {
     if (prerenderFieldProps) {
