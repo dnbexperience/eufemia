@@ -665,6 +665,78 @@ describe('ArraySelection', () => {
       await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
     })
 
+    it('preserves a repeated choice when only one occurrence is invalid', async () => {
+      render(
+        <Form.Handler
+          locale="en-GB"
+          schema={{
+            type: 'object',
+            properties: {
+              items: {
+                type: 'array',
+                minItems: 2,
+                maxItems: 2,
+                prefixItems: [{ enum: ['kept'] }, { enum: ['replaced'] }],
+              },
+            },
+          }}
+          ajvInstance={makeAjvInstance()}
+          defaultData={{ items: ['kept', 'kept'] }}
+        >
+          <Field.ArraySelection path="/items" data={[]} />
+        </Form.Handler>
+      )
+
+      fireEvent.submit(document.querySelector('form'))
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toHaveTextContent('must be equal to one of the allowed values')
+      })
+      expect(
+        document.querySelector('.dnb-forms-field-array-selection button')
+      ).toBeNull()
+    })
+
+    it('removes the invalid saved choice when transformIn reorders the selection', async () => {
+      const onChange = vi.fn()
+      const reverse = (values: string[]) => [...values].reverse()
+
+      render(
+        <Form.Handler
+          locale="en-GB"
+          schema={{
+            type: 'object',
+            properties: {
+              items: { type: 'array', items: { enum: ['kept'] } },
+            },
+          }}
+          ajvInstance={makeAjvInstance()}
+          defaultData={{ items: ['removed', 'kept'] }}
+        >
+          <Form.Section path="/">
+            <Field.ArraySelection
+              path="/items"
+              data={[]}
+              transformIn={reverse}
+              transformOut={reverse}
+              onChange={onChange}
+            />
+          </Form.Section>
+        </Form.Handler>
+      )
+
+      fireEvent.submit(document.querySelector('form'))
+      const removeButton = () =>
+        document.querySelector('.dnb-forms-field-array-selection button')
+      await waitFor(() => expect(removeButton()).toBeInTheDocument())
+      await userEvent.click(removeButton())
+      expect(onChange).toHaveBeenLastCalledWith(
+        ['kept'],
+        expect.anything()
+      )
+    })
+
     it('waits for options to load before removing a saved choice from an empty list', async () => {
       const onChange = vi.fn()
       const removeButton = () =>

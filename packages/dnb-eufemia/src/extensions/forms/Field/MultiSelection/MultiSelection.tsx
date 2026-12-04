@@ -33,7 +33,7 @@ import type { MultiSelectionItemInternal } from './MultiSelectionItemList'
 import { MultiSelectionItemList } from './MultiSelectionItemList'
 import { MultiSelectionActions } from './MultiSelectionActions'
 import {
-  getUnavailableChoiceIndices,
+  getUnavailableChoices,
   RemoveUnavailableChoices,
 } from '../Selection/RemoveUnavailableChoices'
 
@@ -221,6 +221,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     selectedItemsCollapsibleThreshold = 10,
     openOnFind = false,
     value,
+    hasError,
     disabled,
     readOnly,
     emptyValue,
@@ -243,7 +244,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
   const { value: dataPathValue } = useDataValue(dataPath, undefined, {
     pathType: 'absolute',
   })
-  const { setFieldInternals, errors } = dataContext
+  const { setFieldInternals } = dataContext
   const dataList = dataPath ? dataPathValue : data
 
   const [isOpen, setIsOpen] = useState(false)
@@ -988,42 +989,48 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     />
   )
 
-  const unavailableChoices = new Set<number | string>()
-  if (!disabled && !readOnly && Array.isArray(dataList)) {
-    const indices = getUnavailableChoiceIndices(
-      value,
-      errors,
-      fieldIdentifier,
-      (choice) => allItemsByValue.has(choice)
-    )
-    indices.forEach((index) => unavailableChoices.add(value[index]))
-  }
-
-  const removeUnavailable = tempValue.some((choice) =>
-    unavailableChoices.has(choice)
-  ) ? (
-    <RemoveUnavailableChoices
-      getNextFocus={
-        isInline
-          ? undefined
-          : () =>
-              document.getElementById(confirmButtonId) ??
-              getSearchInput() ??
-              getCheckboxes()[0] ??
-              popoverContentRef.current
-      }
-      onRemove={() => {
-        const next = tempValue.filter(
-          (choice) => !unavailableChoices.has(choice)
+  const unavailableChoices =
+    hasError && !disabled && !readOnly && Array.isArray(dataList)
+      ? getUnavailableChoices(
+          value,
+          dataContext,
+          fieldIdentifier,
+          (choice) => allItemsByValue.has(choice)
         )
-        updateSelection(next, isInline)
-      }}
-    />
-  ) : null
+      : undefined
+
+  const removeUnavailable =
+    unavailableChoices &&
+    tempValue.some((choice) => unavailableChoices.has(choice)) ? (
+      <RemoveUnavailableChoices
+        getNextFocus={
+          isInline
+            ? undefined
+            : () =>
+                document.getElementById(confirmButtonId) ??
+                getSearchInput() ??
+                getCheckboxes()[0] ??
+                popoverContentRef.current
+        }
+        onRemove={() => {
+          const next = tempValue.filter(
+            (choice) => !unavailableChoices.has(choice)
+          )
+          updateSelection(next, isInline)
+        }}
+      />
+    ) : null
 
   if (isInline) {
     return (
-      <FieldBlock {...fieldBlockProps} tabIndex={-1}>
+      <FieldBlock
+        {...fieldBlockProps}
+        className={clsx(
+          fieldBlockProps.className,
+          removeUnavailable && 'dnb-no-focus'
+        )}
+        tabIndex={removeUnavailable ? -1 : undefined}
+      >
         <div className="dnb-forms-field-multi-selection__container">
           <AriaLive priority="high">{ariaLiveCheckedCount}</AriaLive>
 

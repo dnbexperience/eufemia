@@ -2041,38 +2041,59 @@ describe('MultiSelection', () => {
       await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
     })
 
-    it('removes an unavailable choice from a loaded empty inline list', async () => {
-      const onChange = vi.fn()
+    it.each([false, true])(
+      'offers removal from a loaded empty inline list when read-only is %s',
+      async (readOnly) => {
+        const onChange = vi.fn()
 
-      render(
-        <Form.Handler
-          locale="en-GB"
-          schema={itemSchema(['valid'])}
-          ajvInstance={makeAjvInstance()}
-          defaultData={{ items: ['removed'] }}
-        >
-          <Field.MultiSelection
-            path="/items"
-            variant="inline"
-            showConfirmButton
-            data={[]}
-            emptyValue={[]}
-            onChange={onChange}
-          />
-        </Form.Handler>
-      )
+        render(
+          <Form.Handler
+            locale="en-GB"
+            schema={itemSchema(['valid'])}
+            ajvInstance={makeAjvInstance()}
+            defaultData={{ items: ['removed'] }}
+          >
+            <Field.MultiSelection
+              path="/items"
+              variant="inline"
+              readOnly={readOnly}
+              showConfirmButton
+              data={[]}
+              emptyValue={[]}
+              onChange={onChange}
+            />
+          </Form.Handler>
+        )
 
-      fireEvent.submit(document.querySelector('form'))
-      const removeButton = await screen.findByRole('button', {
-        name: 'Remove unavailable choices',
-      })
-      fireEvent.click(removeButton)
-      expect(onChange).toHaveBeenLastCalledWith([], expect.anything())
-      expect(removeButton).not.toBeInTheDocument()
-      expect(
-        document.querySelector('.dnb-forms-field-multi-selection')
-      ).toHaveFocus()
-    })
+        expect(
+          screen.queryByRole('button', {
+            name: 'Remove unavailable choices',
+          })
+        ).toBeNull()
+
+        await act(async () => {
+          fireEvent.submit(document.querySelector('form'))
+        })
+        if (readOnly) {
+          expect(
+            screen.queryByRole('button', {
+              name: 'Remove unavailable choices',
+            })
+          ).toBeNull()
+          return
+        }
+
+        const removeButton = await screen.findByRole('button', {
+          name: 'Remove unavailable choices',
+        })
+        fireEvent.click(removeButton)
+        expect(onChange).toHaveBeenLastCalledWith([], expect.anything())
+        expect(removeButton).not.toBeInTheDocument()
+        expect(
+          document.querySelector('.dnb-forms-field-multi-selection')
+        ).toHaveFocus()
+      }
+    )
   })
 
   it('renders items using semantic ul and li elements', async () => {

@@ -22,7 +22,7 @@ import ChipGroupContext from '../../../../components/chip/ChipGroupContext'
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
 import splitGroupNameAttributes from '../../utils/splitGroupNameAttributes'
 import {
-  getUnavailableChoiceIndices,
+  getUnavailableChoices,
   RemoveUnavailableChoices,
 } from '../Selection/RemoveUnavailableChoices'
 
@@ -172,11 +172,11 @@ function ArraySelection(props: FieldArraySelectionProps) {
 
   const optionsResolved =
     (!dataPath && !('data' in props)) || Array.isArray(dataList)
-  const unavailableIndices =
-    !disabled && !readOnly && optionsResolved
-      ? getUnavailableChoiceIndices(
+  const unavailableChoices =
+    hasError && !disabled && !readOnly && optionsResolved
+      ? getUnavailableChoices(
           value,
-          dataContext.errors,
+          dataContext,
           fieldIdentifier,
           (choice) =>
             activeOptions.some((option) => option.value === choice) ||
@@ -185,15 +185,25 @@ function ArraySelection(props: FieldArraySelectionProps) {
         )
       : undefined
 
+  const canRemoveUnavailable = Boolean(unavailableChoices?.size)
+
   return (
     <ChipGroupContext value={undefined}>
-      <FieldBlock {...fieldBlockProps} tabIndex={-1}>
+      <FieldBlock
+        {...fieldBlockProps}
+        className={clsx(
+          fieldBlockProps.className,
+          canRemoveUnavailable && 'dnb-no-focus'
+        )}
+        tabIndex={canRemoveUnavailable ? -1 : undefined}
+      >
         {options}
-        {unavailableIndices?.size > 0 && (
+        {unavailableChoices && canRemoveUnavailable && (
           <RemoveUnavailableChoices
+            className="dnb-forms-field-array-selection__remove-unavailable"
             onRemove={() => {
               const next = value.filter(
-                (_, index) => !unavailableIndices.has(index)
+                (choice) => !unavailableChoices.has(choice)
               )
               handleChange(next.length > 0 ? next : emptyValue)
             }}
