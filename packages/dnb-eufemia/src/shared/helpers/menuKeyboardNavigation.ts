@@ -1,7 +1,7 @@
 import type { KeyboardEvent } from 'react'
 
 export const navigableMenuItemSelector =
-  ':is([role="menuitem"], [role="menuitemradio"]):not([aria-disabled="true"])'
+  ':is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]):not([aria-disabled="true"])'
 
 export function handleMenuNavigation(
   event: KeyboardEvent<HTMLElement>,

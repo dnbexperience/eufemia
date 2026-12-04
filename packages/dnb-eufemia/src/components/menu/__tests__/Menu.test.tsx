@@ -226,7 +226,7 @@ describe('Menu integration', () => {
   })
 
   describe('keyboard navigation', () => {
-    it('navigates actions and radio items after mouse-open', () => {
+    it('navigates actions, radio items, and checkbox items after mouse-open', () => {
       render(
         <Menu.Root open={true}>
           <Menu.Button>
@@ -244,6 +244,11 @@ describe('Menu integration', () => {
             <Menu.Action
               text="Svenska"
               role="menuitemradio"
+              aria-checked={false}
+            />
+            <Menu.Action
+              text="Show details"
+              role="menuitemcheckbox"
               aria-checked={false}
             />
           </Menu.List>
@@ -272,8 +277,40 @@ describe('Menu integration', () => {
       fireEvent.keyDown(norsk, { key: 'ArrowDown' })
       expect(svenska).toHaveFocus()
 
-      fireEvent.keyDown(svenska, { key: 'n' })
+      const checkbox = document.querySelector('[role="menuitemcheckbox"]')
+      fireEvent.keyDown(svenska, { key: 'ArrowDown' })
+      expect(checkbox).toHaveFocus()
+
+      fireEvent.keyDown(checkbox, { key: 'n' })
       expect(norsk).toHaveFocus()
+    })
+
+    it('skips collapsed findable items and navigates to them after expansion', () => {
+      render(
+        <Menu.Root open>
+          <Menu.List>
+            <Menu.Accordion text="Export as" openOnFind>
+              <Menu.Action text="PDF" />
+            </Menu.Accordion>
+            <Menu.Action text="Save" />
+          </Menu.List>
+        </Menu.Root>
+      )
+
+      const [accordion, pdf, save] =
+        document.querySelectorAll<HTMLElement>('[role="menuitem"]')
+      expect(pdf.closest('[aria-hidden="true"]')).toBeInTheDocument()
+      accordion.focus()
+
+      fireEvent.keyDown(accordion, { key: 'ArrowDown' })
+      expect(save).toHaveFocus()
+
+      fireEvent.keyDown(save, { key: 'ArrowUp' })
+      expect(accordion).toHaveFocus()
+
+      fireEvent.click(accordion)
+      fireEvent.keyDown(accordion, { key: 'ArrowDown' })
+      expect(pdf).toHaveFocus()
     })
 
     it('navigates with ArrowUp after mouse-open (focuses last item)', () => {
