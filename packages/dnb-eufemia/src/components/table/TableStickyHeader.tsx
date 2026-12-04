@@ -250,11 +250,18 @@ export const useStickyHeader = ({
             window.addEventListener('resize', onResize)
 
             // Rows can be added or removed without a scroll or resize event,
-            // and the page height can change, which changes the scroll range
+            // and the page height can change, which changes the scroll range.
+            // The root element may keep the height of the viewport, so all ancestors are observed.
             if (typeof ResizeObserver !== 'undefined') {
               resizeObserver = new ResizeObserver(onResize)
               resizeObserver.observe(tableElem)
-              resizeObserver.observe(document.documentElement)
+              for (
+                let elem = tableElem.parentElement;
+                elem;
+                elem = elem.parentElement
+              ) {
+                resizeObserver.observe(elem)
+              }
             }
           } catch (e) {
             stickyWarning(String(e))
