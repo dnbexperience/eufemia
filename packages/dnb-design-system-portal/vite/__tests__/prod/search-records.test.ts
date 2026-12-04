@@ -191,6 +191,26 @@ describe('section search records', () => {
     ).toEqual(['first', 'second'])
   })
 
+  it('shows the page description under the page result', () => {
+    const records = buildSearchRecords({
+      ...page,
+      description: 'Use Button to start an action.',
+      markdown: '## Demos\nA button demo.',
+    })
+    expect(records.map(({ hash, content }) => [hash, content])).toEqual([
+      ['', 'Use Button to start an action.'],
+      ['demos', 'A button demo.'],
+    ])
+    expect(
+      searchRecords(records, 'button').hits.map(
+        ({ hash, _snippetResult }) => [hash, _snippetResult.content.value]
+      )
+    ).toEqual([
+      ['', 'Use Button to start an action.'],
+      ['demos', 'A button demo.'],
+    ])
+  })
+
   it('keeps complete words around a local snippet match', () => {
     const records = buildSearchRecords({
       ...page,
