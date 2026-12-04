@@ -81,6 +81,14 @@ export const useStickyHeader = ({
         }
 
         const setSizes = () => {
+          // A hidden table has no sizes, so the last ones are kept until it is shown again.
+          // The scroll animation is removed meanwhile, because Chromium keeps the scroll range
+          // the animation had when the table was shown, even if it is updated right after.
+          if (!tableElem.offsetHeight) {
+            trElem.removeAttribute('data-page-scroll')
+            return // stop here
+          }
+
           offsetTopPx = parseFloat(String(stickyOffset)) || 0
           let offsetTopRem: string = null
           if (offsetTopPx !== 0 && String(stickyOffset).includes('rem')) {
@@ -144,6 +152,10 @@ export const useStickyHeader = ({
 
         let offset = 0
         const onScroll = () => {
+          if (!tableElem.offsetHeight) {
+            return // stop here, the table is hidden
+          }
+
           if (scrollViewElem) {
             offset = scrollViewElem.scrollTop
           } else {
