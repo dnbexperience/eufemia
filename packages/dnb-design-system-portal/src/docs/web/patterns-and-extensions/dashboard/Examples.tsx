@@ -535,24 +535,40 @@ export const FinancialExample = () => (
         )
       }
 
+      const september: [string, number, number] = [
+        '2026-09-01',
+        172000,
+        132000,
+      ]
+      const october: [string, number, number][] = [
+        ['1–7', 33000, 24000],
+        ['8–14', 40000, 30000],
+        ['15–21', 28000, 20000],
+        ['22–28', 42000, 32000],
+        ['29–31', 25000, 18000],
+      ]
+      const incomeTotal = (rows: [string, number, number][]) =>
+        rows.reduce((sum, [, income]) => sum + income, 0)
+      const expenseTotal = (rows: [string, number, number][]) =>
+        rows.reduce((sum, [, , expenses]) => sum + expenses, 0)
+
       const views = {
         day: {
           range: { start: '2026-10-31' },
           comparison: { start: '2026-10-30' },
           incomplete: false,
           grouping: 'Four-hour totals (Europe/Oslo).',
-          netChange: 1000,
-          incomeChange: 2000,
-          expenseChange: 1000,
+          previousIncome: 11000,
+          previousExpenses: 8000,
           summary:
             'Both money in and money out peaked between 12:00 and 16:00.',
           values: [
             ['00–04', 1000, 600],
-            ['04–08', 2400, 1800],
-            ['08–12', 4600, 3000],
-            ['12–16', 6000, 4200],
-            ['16–20', 2800, 1600],
-            ['20–24', 1200, 800],
+            ['04–08', 1600, 1100],
+            ['08–12', 3100, 2100],
+            ['12–16', 4200, 3000],
+            ['16–20', 2100, 1500],
+            ['20–24', 1000, 700],
           ],
         },
         month: {
@@ -560,17 +576,10 @@ export const FinancialExample = () => (
           comparison: { start: '2026-09-01', end: '2026-09-30' },
           incomplete: false,
           grouping: 'Seven-day totals. Final interval is three days.',
-          netChange: 20000,
-          incomeChange: 12000,
-          expenseChange: -8000,
+          previousIncome: september[1],
+          previousExpenses: september[2],
           summary: 'Money in exceeded money out in every interval.',
-          values: [
-            ['1–7', 33000, 24000],
-            ['8–14', 40000, 30000],
-            ['15–21', 28000, 20000],
-            ['22–28', 42000, 32000],
-            ['29–31', 25000, 18000],
-          ],
+          values: october,
         },
         year: {
           range: { start: '2026-01-01', end: '2026-10-31' },
@@ -578,9 +587,8 @@ export const FinancialExample = () => (
           incomplete: true,
           grouping:
             'Monthly totals. November and December are not included.',
-          netChange: 40000,
-          incomeChange: 80000,
-          expenseChange: 40000,
+          previousIncome: 1428000,
+          previousExpenses: 1130000,
           summary:
             'August had the highest money in. The year is incomplete.',
           values: [
@@ -592,8 +600,8 @@ export const FinancialExample = () => (
             ['2026-06-01', 148000, 115000],
             ['2026-07-01', 120000, 95000],
             ['2026-08-01', 180000, 138000],
-            ['2026-09-01', 172000, 132000],
-            ['2026-10-01', 168000, 124000],
+            september,
+            ['2026-10-01', incomeTotal(october), expenseTotal(october)],
           ],
         },
       } satisfies Record<
@@ -603,9 +611,8 @@ export const FinancialExample = () => (
           comparison: DateRange
           incomplete: boolean
           grouping: string
-          netChange: number
-          incomeChange: number
-          expenseChange: number
+          previousIncome: number
+          previousExpenses: number
           summary: string
           values: [string, number, number][]
         }
@@ -636,14 +643,9 @@ export const FinancialExample = () => (
         )
         const id = useId()
         const data = views[view]
-        const income = data.values.reduce(
-          (sum, [, value]) => sum + value,
-          0
-        )
-        const expenses = data.values.reduce(
-          (sum, [, , value]) => sum + value,
-          0
-        )
+        const income = incomeTotal(data.values)
+        const expenses = expenseTotal(data.values)
+        const previousNet = data.previousIncome - data.previousExpenses
         const maximum =
           Math.ceil(
             Math.max(
@@ -776,7 +778,7 @@ export const FinancialExample = () => (
                         srLabel="Change from comparison period"
                       >
                         <Stat.Currency
-                          value={data.netChange}
+                          value={income - expenses - previousNet}
                           animate
                           currency="NOK"
                           signDisplay="always"
@@ -801,7 +803,7 @@ export const FinancialExample = () => (
                         auxiliarySize="small"
                       />
                       <Stat.Info>
-                        <Change value={data.incomeChange} />
+                        <Change value={income - data.previousIncome} />
                       </Stat.Info>
                     </Stat.Content>
                   </Stat.Root>
@@ -822,7 +824,7 @@ export const FinancialExample = () => (
                         auxiliarySize="small"
                       />
                       <Stat.Info>
-                        <Change value={data.expenseChange} />
+                        <Change value={expenses - data.previousExpenses} />
                       </Stat.Info>
                     </Stat.Content>
                   </Stat.Root>
@@ -993,7 +995,7 @@ export const FinancialExample = () => (
                         <Stat.Label>Previous net movement</Stat.Label>
                         <Stat.Content direction="vertical">
                           <Stat.Currency
-                            value={income - expenses - data.netChange}
+                            value={previousNet}
                             animate
                             currency="NOK"
                             auxiliarySize="small"
