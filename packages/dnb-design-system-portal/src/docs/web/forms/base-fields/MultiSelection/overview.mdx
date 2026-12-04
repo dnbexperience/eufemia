@@ -143,6 +143,10 @@ Each item can include optional `text` and `description` content below the main t
 
 Individual items can be disabled by setting their `disabled` property to `true`.
 
+#### Selected Values Without a Matching Item
+
+When the value contains an item that no item in `data` matches, for example saved data for an item that has since been removed, it is shown as an extra, selected item labeled with its raw value. The user can deselect it to remove it from the value. These items are only shown once `data` contains other items, so they do not appear while the data is loading.
+
 #### Confirmation Flow
 
 When `showConfirmButton` is enabled, users must click "Confirm selection" to apply changes, or "Cancel" to discard them without modifying the form value.

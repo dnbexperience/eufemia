@@ -12,7 +12,7 @@ import { pickSpacingProps } from '../../../../components/flex/utils'
 import mergeProps from '../../../../shared/helpers/mergeProps'
 import type { HelpProps } from '../../../../components/help-button/HelpButtonInline'
 import type { Data } from '../Selection'
-import { countOptions, mapOptions } from '../Selection'
+import { mapOptions } from '../Selection'
 import DataContext from '../../DataContext/Context'
 import useDataValue from '../../hooks/useDataValue'
 import type { FormError } from '../../utils'
@@ -218,10 +218,26 @@ export function useCheckboxOrToggleOptions({
   handleActiveData?: (item: { labels: ReactNode[] }) => void
 }) {
   const { setFieldInternals } = useContext(DataContext)
-  const optionsCount = useMemo(
-    () => countOptions(children) + (dataList?.length || 0),
-    [dataList, children]
-  )
+  const optionValues = useMemo(() => {
+    const values: Array<OptionValue> = (dataList ?? []).map(
+      (item) => item.value
+    )
+    mapOptions(children, {
+      createOption: ({ value }) => {
+        values.push(value)
+        return null
+      },
+    })
+    return values
+  }, [dataList, children])
+
+  // Selected values without a matching option, e.g. saved before the option was removed.
+  // They are rendered, so the user can remove them. Wait for the options, so they are not shown while loading.
+  const unmatchedValues =
+    optionValues.length > 0 && Array.isArray(value)
+      ? value.filter((item) => !optionValues.includes(item))
+      : []
+  const optionsCount = optionValues.length + unmatchedValues.length
   const activeData: Array<OptionProps> = []
 
   const createOption = useCallback(
@@ -315,6 +331,15 @@ export function useCheckboxOrToggleOptions({
       createOption(props as OptionProps, i)
     ),
     ...(mapOptions(children, { createOption }) || []).filter(Boolean),
+    ...unmatchedValues.map((unmatchedValue, i) =>
+      createOption(
+        {
+          value: unmatchedValue,
+          title: String(unmatchedValue),
+        } as OptionProps,
+        optionValues.length + i
+      )
+    ),
   ]
 
   if (handleActiveData) {

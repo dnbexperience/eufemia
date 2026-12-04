@@ -245,7 +245,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     pathType: 'absolute',
   })
   const { setFieldInternals } = useContext(DataContext)
-  const dataList = dataPath ? dataPathValue : data
+  const itemsList = dataPath ? dataPathValue : data
 
   const [isOpen, setIsOpen] = useState(false)
   const [searchValue, setSearchValue] = useState('')
@@ -342,6 +342,25 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     },
     []
   )
+
+  // Selected values without a matching item, e.g. saved before the item was removed.
+  // They are added as items, so the user can remove them. Wait for the items, so they are not shown while loading.
+  const dataList = useMemo(() => {
+    if (!itemsList?.length || !Array.isArray(value)) {
+      return itemsList
+    }
+
+    const itemValues = new Set(
+      flattenItems(itemsList).map((item) => item.value)
+    )
+    const unmatchedItems = value
+      .filter((item) => !itemValues.has(item))
+      .map((item) => ({ value: item, title: String(item) }))
+
+    return unmatchedItems.length > 0
+      ? [...itemsList, ...unmatchedItems]
+      : itemsList
+  }, [itemsList, value, flattenItems])
 
   const allFlatItems = useMemo(
     () => flattenItems(dataList),

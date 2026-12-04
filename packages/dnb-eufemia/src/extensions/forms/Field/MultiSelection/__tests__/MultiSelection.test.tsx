@@ -1967,6 +1967,77 @@ describe('MultiSelection', () => {
       })
       expect(onSubmit).not.toHaveBeenCalled()
     })
+
+    it('renders selected values without a matching item, so they can be removed', async () => {
+      const onSubmit = vi.fn()
+
+      render(
+        <Form.Handler
+          schema={{
+            type: 'object',
+            properties: {
+              items: {
+                type: 'array',
+                items: { type: 'string', enum: ['option1'] },
+              },
+            },
+          }}
+          ajvInstance={makeAjvInstance()}
+          defaultData={{ items: ['option1', 'removed'] }}
+          onSubmit={onSubmit}
+        >
+          <Field.MultiSelection
+            path="/items"
+            variant="inline"
+            data={[{ value: 'option1', title: 'Option 1' }]}
+          />
+        </Form.Handler>
+      )
+
+      const getCheckboxes = () =>
+        Array.from(
+          document.querySelectorAll<HTMLInputElement>(
+            '.dnb-forms-field-multi-selection__items input[type="checkbox"]'
+          )
+        )
+
+      const [option1, removed] = getCheckboxes()
+      expect(option1).toBeChecked()
+      expect(removed).toBeChecked()
+      expect(removed.closest('li')).toHaveTextContent('removed')
+
+      fireEvent.submit(document.querySelector('form'))
+
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toHaveTextContent('must be equal to one of the allowed values')
+      })
+      expect(onSubmit).not.toHaveBeenCalled()
+
+      fireEvent.click(removed)
+
+      expect(getCheckboxes()).toHaveLength(1)
+
+      fireEvent.submit(document.querySelector('form'))
+
+      await waitFor(() => {
+        expect(onSubmit).toHaveBeenCalledTimes(1)
+      })
+      expect(onSubmit.mock.calls[0][0]).toEqual({ items: ['option1'] })
+    })
+
+    it('does not render selected values while there are no items', () => {
+      render(
+        <Field.MultiSelection variant="inline" data={[]} value={['foo']} />
+      )
+
+      expect(
+        document.querySelectorAll(
+          '.dnb-forms-field-multi-selection__items input[type="checkbox"]'
+        )
+      ).toHaveLength(0)
+    })
   })
 
   it('renders items using semantic ul and li elements', async () => {
