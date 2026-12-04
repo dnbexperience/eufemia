@@ -1,5 +1,5 @@
-import { act, fireEvent, render } from '@testing-library/react'
-import Toaster from '../Toaster'
+import { act, fireEvent, render, renderHook } from '@testing-library/react'
+import Toaster, { useToaster } from '../Toaster'
 import { NOTIFICATION_CENTER_ANIMATE_IN_DELAY_MS } from '../NotificationCenter'
 import { DISMISS_ANIMATION_MS } from '../useToasterState'
 import { TestConsumer, uniqueId } from './testHelpers'
@@ -689,6 +689,46 @@ describe('Toaster', () => {
     ).toBe('0')
 
     vi.useRealTimers()
+  })
+
+  it('keeps a replacement notification added during dismissal', () => {
+    vi.useFakeTimers()
+    try {
+      const tid = uniqueId()
+      const { result } = renderHook(() => useToaster(tid))
+      render(<Toaster id={tid} />)
+
+      act(() => {
+        result.current.addMessage({ id: 'msg-1', title: 'First message' })
+      })
+      fireEvent.click(
+        document.querySelector('.dnb-toaster__notification-button')
+      )
+      fireEvent.click(
+        document.querySelector(
+          '.dnb-toaster__notification-center .dnb-toaster__item__dismiss'
+        )
+      )
+
+      act(() => {
+        result.current.addMessage({
+          id: 'msg-1',
+          title: 'Replacement message',
+        })
+      })
+      act(() => {
+        vi.advanceTimersByTime(DISMISS_ANIMATION_MS + 150)
+      })
+
+      expect(result.current.messages).toEqual([
+        expect.objectContaining({
+          id: 'msg-1',
+          title: 'Replacement message',
+        }),
+      ])
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('toast stack and notification center both have role="log"', () => {

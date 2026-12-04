@@ -39,13 +39,17 @@ function getUI(id: string): ToasterUIData {
   return createSharedState<ToasterUIData>(uiKey(id)).get() ?? initialUIData
 }
 
-function getFreshVisibleMessages(id: string): ToasterMessage[] {
-  const ui = getUI(id)
-  const msgs =
+function getFreshMessages(id: string): ToasterMessage[] {
+  return (
     createSharedState<{ messages: ToasterMessage[] }>(id).get()
       ?.messages ?? []
+  )
+}
 
-  return msgs.filter(
+function getFreshVisibleMessages(id: string): ToasterMessage[] {
+  const ui = getUI(id)
+
+  return getFreshMessages(id).filter(
     (m) => m.status !== 'dismissed' || ui.dismissing.has(m.id)
   )
 }
@@ -324,14 +328,19 @@ export function useToasterEffects(
     }
 
     const timer = setTimeout(() => {
-      ui.dismissing.forEach((messageId) => {
-        removeMessage(messageId)
-      })
+      for (const message of getFreshMessages(id)) {
+        if (
+          message.status === 'dismissed' &&
+          ui.dismissing.has(message.id)
+        ) {
+          removeMessage(message.id)
+        }
+      }
       extend({ dismissing: new Set() })
     }, DISMISS_ANIMATION_MS + 100)
 
     return () => clearTimeout(timer)
-  }, [ui.dismissing, removeMessage, extend])
+  }, [id, ui.dismissing, removeMessage, extend])
 
   // Move stack-exiting to stack-hidden after animation
   useEffect(() => {
