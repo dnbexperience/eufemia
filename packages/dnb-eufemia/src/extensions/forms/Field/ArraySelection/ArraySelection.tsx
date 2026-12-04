@@ -12,7 +12,7 @@ import { pickSpacingProps } from '../../../../components/flex/utils'
 import mergeProps from '../../../../shared/helpers/mergeProps'
 import type { HelpProps } from '../../../../components/help-button/HelpButtonInline'
 import type { Data } from '../Selection'
-import { countOptions, mapOptions } from '../Selection'
+import { mapOptions } from '../Selection'
 import DataContext from '../../DataContext/Context'
 import useDataValue from '../../hooks/useDataValue'
 import type { FormError } from '../../utils'
@@ -218,10 +218,19 @@ export function useCheckboxOrToggleOptions({
   handleActiveData?: (item: { labels: ReactNode[] }) => void
 }) {
   const { setFieldInternals } = useContext(DataContext)
-  const optionsCount = useMemo(
-    () => countOptions(children) + (dataList?.length || 0),
-    [dataList, children]
-  )
+  const optionValues = useMemo(() => {
+    const values: Array<OptionValue> = (dataList ?? []).map(
+      (item) => item.value
+    )
+    mapOptions(children, {
+      createOption: ({ value }) => {
+        values.push(value)
+        return null
+      },
+    })
+    return values
+  }, [dataList, children])
+  const optionsCount = optionValues.length
   const activeData: Array<OptionProps> = []
 
   const createOption = useCallback(
@@ -248,9 +257,13 @@ export function useCheckboxOrToggleOptions({
       ) : undefined
 
       const handleSelect = () => {
-        const newValue = value?.includes(active)
-          ? value.filter((value) => value !== active)
-          : [...(value ?? []), active]
+        // Drop selected values without a matching option, e.g. saved before the option was removed
+        const currentValue = Array.isArray(value)
+          ? value.filter((item) => optionValues.includes(item))
+          : value
+        const newValue = currentValue?.includes(active)
+          ? currentValue.filter((value) => value !== active)
+          : [...(currentValue ?? []), active]
 
         handleChange?.(
           newValue.length === 0 ? (emptyValue as typeof value) : newValue
@@ -302,6 +315,7 @@ export function useCheckboxOrToggleOptions({
       htmlAttributes,
       id,
       info,
+      optionValues,
       optionsCount,
       size,
       value,

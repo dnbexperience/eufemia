@@ -726,6 +726,48 @@ describe('ArraySelection', () => {
       })
     })
 
+    it('drops selected values without a matching option when an option is toggled', async () => {
+      const onSubmit = vi.fn()
+
+      render(
+        <Form.Handler
+          schema={{
+            type: 'object',
+            properties: {
+              mySelection: {
+                type: 'array',
+                items: { type: 'string', enum: ['valid'] },
+              },
+            },
+          }}
+          ajvInstance={makeAjvInstance()}
+          defaultData={{ mySelection: ['removed'] }}
+          onSubmit={onSubmit}
+        >
+          <Field.ArraySelection path="/mySelection">
+            <Field.Option value="valid" title="Valid" />
+          </Field.ArraySelection>
+        </Form.Handler>
+      )
+
+      fireEvent.submit(document.querySelector('form'))
+
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toHaveTextContent('must be equal to one of the allowed values')
+      })
+      expect(onSubmit).not.toHaveBeenCalled()
+
+      await userEvent.click(document.querySelector('input'))
+      fireEvent.submit(document.querySelector('form'))
+
+      await waitFor(() => {
+        expect(onSubmit).toHaveBeenCalledTimes(1)
+      })
+      expect(onSubmit.mock.calls[0][0]).toEqual({ mySelection: ['valid'] })
+    })
+
     it('should support "dataPath"', () => {
       render(
         <Form.Handler

@@ -1967,6 +1967,85 @@ describe('MultiSelection', () => {
       })
       expect(onSubmit).not.toHaveBeenCalled()
     })
+
+    it('drops selected values without a matching item when an item is toggled', async () => {
+      const onSubmit = vi.fn()
+
+      render(
+        <Form.Handler
+          schema={{
+            type: 'object',
+            properties: {
+              items: {
+                type: 'array',
+                items: { type: 'string', enum: ['option1'] },
+              },
+            },
+          }}
+          ajvInstance={makeAjvInstance()}
+          defaultData={{ items: ['removed'] }}
+          onSubmit={onSubmit}
+        >
+          <Field.MultiSelection
+            path="/items"
+            variant="inline"
+            data={[{ value: 'option1', title: 'Option 1' }]}
+          />
+        </Form.Handler>
+      )
+
+      fireEvent.submit(document.querySelector('form'))
+
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toHaveTextContent('must be equal to one of the allowed values')
+      })
+      expect(onSubmit).not.toHaveBeenCalled()
+
+      fireEvent.click(
+        document.querySelector(
+          '.dnb-forms-field-multi-selection__item .dnb-checkbox__input'
+        )
+      )
+      fireEvent.submit(document.querySelector('form'))
+
+      await waitFor(() => {
+        expect(onSubmit).toHaveBeenCalledTimes(1)
+      })
+      expect(onSubmit.mock.calls[0][0]).toEqual({ items: ['option1'] })
+    })
+
+    it('keeps selected values when confirming while there are no items', async () => {
+      const onSubmit = vi.fn()
+
+      render(
+        <Form.Handler
+          defaultData={{ items: ['foo'] }}
+          onSubmit={onSubmit}
+          locale="en-GB"
+        >
+          <Field.MultiSelection
+            path="/items"
+            data={[]}
+            showConfirmButton
+          />
+        </Form.Handler>
+      )
+
+      fireEvent.click(document.querySelector('button'))
+
+      await waitFor(() => {
+        expect(screen.getByText(/Confirm/)).toBeInTheDocument()
+      })
+      fireEvent.click(screen.getByText(/Confirm/))
+      fireEvent.submit(document.querySelector('form'))
+
+      await waitFor(() => {
+        expect(onSubmit).toHaveBeenCalledTimes(1)
+      })
+      expect(onSubmit.mock.calls[0][0]).toEqual({ items: ['foo'] })
+    })
   })
 
   it('renders items using semantic ul and li elements', async () => {

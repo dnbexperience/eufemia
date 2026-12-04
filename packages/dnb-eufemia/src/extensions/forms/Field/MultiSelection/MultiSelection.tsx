@@ -584,7 +584,13 @@ function MultiSelection(props: FieldMultiSelectionProps) {
 
   const applyChange = useCallback(
     (nextValue: Array<number | string>) => {
-      const normalizedValue = normalizeValue(nextValue)
+      // Drop selected values without a matching item, e.g. saved before the item was removed.
+      // Keep them while there are no items, e.g. while the data is loading.
+      const normalizedValue = normalizeValue(
+        allItemsByValue.size > 0
+          ? nextValue.filter((item) => allItemsByValue.has(item))
+          : nextValue
+      )
       const finalValue =
         normalizedValue.length === 0
           ? (emptyValue as typeof value)
@@ -603,6 +609,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     },
     [
       allFlatItems,
+      allItemsByValue,
       emptyValue,
       handleChange,
       setDisplayValue,
