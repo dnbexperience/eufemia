@@ -202,13 +202,14 @@ const PaginationProviderComponent = (props: any) => {
   )
 
   const latestRequestRef = useRef(0)
+  const appliedRequestByPageRef = useRef<Record<number, number>>({})
 
   const applyContent = useCallback(
     (
       newContent: unknown,
       content: ReactNode = null,
       position: string | null = null,
-      selectPage = true
+      request?: number
     ) => {
       if (!Array.isArray(newContent) && content) {
         newContent = [newContent, content]
@@ -219,6 +220,17 @@ const PaginationProviderComponent = (props: any) => {
       // A pending request can finish after its page has been removed.
       if (pageNumber > lastPageRef.current) {
         return
+      }
+
+      // In the bar, an older reply must not replace the content of a newer
+      // reply for the same page, and only the latest request selects its page.
+      let selectPage = true
+      if (request !== undefined && isPaginatedRef.current) {
+        if (request < appliedRequestByPageRef.current[pageNumber]) {
+          return
+        }
+        appliedRequestByPageRef.current[pageNumber] = request
+        selectPage = request === latestRequestRef.current
       }
 
       newContent = newContent[1]
@@ -373,18 +385,11 @@ const PaginationProviderComponent = (props: any) => {
       let potentialElement = propsRef.current.internalContent
       const request = ++latestRequestRef.current
 
-      // In the bar, only the latest request may change the selected page.
       const setRequestContent = (
         newContent: unknown,
         content?: ReactNode,
         position?: string
-      ) =>
-        applyContent(
-          newContent,
-          content,
-          position,
-          !isPaginatedRef.current || request === latestRequestRef.current
-        )
+      ) => applyContent(newContent, content, position, request)
 
       if (typeof propsRef.current.internalContent === 'function') {
         potentialElement = propsRef.current.internalContent({
