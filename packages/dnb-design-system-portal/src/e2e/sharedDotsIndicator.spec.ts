@@ -100,6 +100,8 @@ test('pending submit button displays its border glow', async ({
   await expect(button).toHaveClass(/dnb-indicator-border-glow--active/)
   await expect(ring).toHaveCSS('opacity', '1')
   expect(
-    await ring.evaluate((element) => element.offsetParent?.tagName)
+    await ring.evaluate((element) =>
+      element instanceof HTMLElement ? element.offsetParent?.tagName : null
+    )
   ).toBe('BUTTON')
 })
