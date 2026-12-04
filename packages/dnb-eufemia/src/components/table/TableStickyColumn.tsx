@@ -57,11 +57,12 @@ export const useStickyColumn = (
       // WebKit would stop the scrolling when it scrolls the focused element into view itself
       window.cancelAnimationFrame(frame)
       frame = window.requestAnimationFrame(() => {
-        const style = window.getComputedStyle(scrollElem)
-        const padding =
+        // Like the scroll padding, which Firefox may still have removed for the sticky column right after focus leaves it
+        const rem =
           parseFloat(
-            isFirst ? style.scrollPaddingLeft : style.scrollPaddingRight
-          ) || 0
+            window.getComputedStyle(document.documentElement).fontSize
+          ) || 16
+        const padding = observedCell.offsetWidth + 0.5 * rem
         const sticky = observedCell.getBoundingClientRect()
         const rect = element.getBoundingClientRect()
         const offset = isFirst
@@ -71,7 +72,14 @@ export const useStickyColumn = (
           ? rect.right > sticky.right
           : rect.left < sticky.left
 
-        if (offset && isPartlyVisible) {
+        // Without smooth scrolling, the browser has already scrolled, so an element underneath the sticky column stays there
+        const isUnderneath = isFirst
+          ? rect.right > sticky.left
+          : rect.left < sticky.right
+        const hasScrolled =
+          window.getComputedStyle(scrollElem).scrollBehavior !== 'smooth'
+
+        if (offset && (isPartlyVisible || (isUnderneath && hasScrolled))) {
           // iOS Safari moves twice as far with an instant scrollBy
           scrollElem.scrollTo({ left: scrollElem.scrollLeft + offset })
         }
