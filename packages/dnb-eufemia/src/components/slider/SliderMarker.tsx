@@ -27,6 +27,7 @@ export default function SliderMarker({ value, text }: SliderMarkerProps) {
     return {
       id: markerId,
       tabIndex: skeleton ? -1 : 0,
+      'data-value': value,
       style: {
         [`${isVertical ? 'top' : 'left'}`]: `${percent}%`,
       },

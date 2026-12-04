@@ -854,6 +854,26 @@ describe('Slider component', () => {
       ).toHaveTextContent('120')
     })
 
+    it('should select the marker value when the marker is pressed', () => {
+      const onChange = vi.fn()
+      render(
+        <Slider
+          value={70}
+          step={10}
+          onChange={onChange}
+          extensions={{ marker: { instance: SliderMarker, value: 30 } }}
+        />
+      )
+
+      const markerElement = document.querySelector('.dnb-slider__marker')
+
+      fireEvent.mouseDown(markerElement, { pageX: 0 })
+      resetMouseSimulation()
+
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(onChange.mock.calls[0][0].value).toBe(30)
+    })
+
     it('shows Tooltip with info', async () => {
       const marker = { instance: SliderMarker, value: 30 }
       render(<Slider extensions={{ marker }} />)

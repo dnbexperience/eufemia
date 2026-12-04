@@ -19,8 +19,9 @@
     --token-color-background-neutral-base
   );
   --slider-marker: var(--slider-line-before);
-  --slider-marker-height: calc(var(--slider-thumb-size) * 0.75);
+  --slider-marker-height: calc(var(--slider-thumb-size) * 1.5);
   --slider-marker-width: 0.125rem;
+  --slider-marker-width--active: 0.25rem;
 
   user-select: none; // Safari / Touch fix
   -webkit-touch-callout: none; // Safari / Touch fix
@@ -81,9 +82,26 @@
     bottom: 0;
     z-index: 3;
     margin: auto;
+    transform: translate3d(-50%, 0, 0);
     width: var(--slider-marker-width);
     height: var(--slider-marker-height);
     background-color: var(--slider-marker);
+
+    transition:
+      width 150ms var(--easing-default),
+      height 150ms var(--easing-default);
+
+    @include utilities.reducedMotion() {
+      transition-duration: 0.01ms;
+    }
+
+    @include utilities.hover() {
+      width: var(--slider-marker-width--active);
+    }
+
+    &:active {
+      width: var(--slider-marker-width--active);
+    }
 
     // Without forced-color-adjust: none, so that the browser keeps drawing
     // the focus ring in a system color
@@ -93,6 +111,8 @@
 
     @include utilities.focusVisible() {
       @include utilities.focusOutline();
+
+      width: var(--slider-marker-width--active);
     }
 
     // Larger bounding area
@@ -110,9 +130,22 @@
     right: 0;
     bottom: auto;
     left: 0;
+    transform: translate3d(0, -50%, 0);
 
     height: var(--slider-marker-width);
     width: var(--slider-marker-height);
+
+    @include utilities.hover() {
+      height: var(--slider-marker-width--active);
+    }
+
+    &:active {
+      height: var(--slider-marker-width--active);
+    }
+
+    @include utilities.focusVisible() {
+      height: var(--slider-marker-width--active);
+    }
 
     &::before {
       transform: scale(1, 10);

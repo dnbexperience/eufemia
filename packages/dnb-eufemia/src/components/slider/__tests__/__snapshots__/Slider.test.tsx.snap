@@ -1314,8 +1314,9 @@ legend.dnb-form-label {
     --token-color-background-neutral-base
   );
   --slider-marker: var(--slider-line-before);
-  --slider-marker-height: calc(var(--slider-thumb-size) * 0.75);
+  --slider-marker-height: calc(var(--slider-thumb-size) * 1.5);
   --slider-marker-width: 0.125rem;
+  --slider-marker-width--active: 0.25rem;
   user-select: none;
   -webkit-touch-callout: none;
   display: flex;
@@ -1360,9 +1361,27 @@ legend.dnb-form-label {
   bottom: 0;
   z-index: 3;
   margin: auto;
+  transform: translate3d(-50%, 0, 0);
   width: var(--slider-marker-width);
   height: var(--slider-marker-height);
   background-color: var(--slider-marker);
+  transition: width 150ms var(--easing-default), height 150ms var(--easing-default);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dnb-slider__marker {
+    transition-duration: 0.01ms;
+  }
+}
+@media (any-hover: hover) {
+  html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-slider__marker:hover[disabled] {
+    cursor: not-allowed;
+  }
+  html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-slider__marker:hover:not([disabled]):where(:not([aria-disabled=true])) {
+    width: var(--slider-marker-width--active);
+  }
+}
+.dnb-slider__marker:active {
+  width: var(--slider-marker-width--active);
 }
 @media (forced-colors: active) {
   .dnb-slider__marker {
@@ -1375,6 +1394,7 @@ html:not([data-whatinput=touch]) .dnb-slider__marker:focus-visible[disabled] {
 html:not([data-whatinput=touch]) .dnb-slider__marker:focus-visible:not([disabled]) {
   outline: var(--focus-outline-width) solid var(--token-color-stroke-action-focus);
   outline-offset: var(--focus-outline-offset);
+  width: var(--slider-marker-width--active);
 }
 .dnb-slider__marker::before {
   content: "";
@@ -1388,8 +1408,26 @@ html:not([data-whatinput=touch]) .dnb-slider__marker:focus-visible:not([disabled
   right: 0;
   bottom: auto;
   left: 0;
+  transform: translate3d(0, -50%, 0);
   height: var(--slider-marker-width);
   width: var(--slider-marker-height);
+}
+@media (any-hover: hover) {
+  html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-slider--vertical .dnb-slider__marker:hover[disabled] {
+    cursor: not-allowed;
+  }
+  html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-slider--vertical .dnb-slider__marker:hover:not([disabled]):where(:not([aria-disabled=true])) {
+    height: var(--slider-marker-width--active);
+  }
+}
+.dnb-slider--vertical .dnb-slider__marker:active {
+  height: var(--slider-marker-width--active);
+}
+html:not([data-whatinput=touch]) .dnb-slider--vertical .dnb-slider__marker:focus-visible[disabled] {
+  cursor: not-allowed;
+}
+html:not([data-whatinput=touch]) .dnb-slider--vertical .dnb-slider__marker:focus-visible:not([disabled]) {
+  height: var(--slider-marker-width--active);
 }
 .dnb-slider--vertical .dnb-slider__marker::before {
   transform: scale(1, 10);

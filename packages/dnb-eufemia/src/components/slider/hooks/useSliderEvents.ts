@@ -37,16 +37,27 @@ export function useSliderEvents() {
     onThumbMouseDownHandler(event)
 
     const nativeEvent = 'nativeEvent' in event ? event.nativeEvent : event
-    const percent = calculatePercent(
-      trackRef.current,
-      nativeEvent as MouseEvent | TouchEvent,
-      isVertical
-    )
 
-    emitChange(
-      nativeEvent as MouseEvent | TouchEvent,
-      percentToValue(percent, min, max, isReverse)
-    )
+    // A press on a marker selects the exact value the marker represents
+    const marker = (event.target as HTMLElement)?.closest?.(
+      '.dnb-slider__marker'
+    ) as HTMLElement
+    const markerValue = parseFloat(marker?.dataset.value)
+
+    const value = isNaN(markerValue)
+      ? percentToValue(
+          calculatePercent(
+            trackRef.current,
+            nativeEvent as MouseEvent | TouchEvent,
+            isVertical
+          ),
+          min,
+          max,
+          isReverse
+        )
+      : markerValue
+
+    emitChange(nativeEvent as MouseEvent | TouchEvent, value)
     setShouldAnimate(true)
   }
 
