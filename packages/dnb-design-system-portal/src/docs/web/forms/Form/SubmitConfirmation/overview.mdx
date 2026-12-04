@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/Form/SubmitConfirmation/info
   - /web/extensions/forms/Form/SubmitConfirmation/info
+  - /web/forms/Form/SubmitConfirmation/demos
+  - /uilib/forms/Form/SubmitConfirmation/demos
+  - /uilib/extensions/forms/Form/SubmitConfirmation/demos
+  - /web/extensions/forms/Form/SubmitConfirmation/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -105,6 +111,18 @@ In addition to `connectWithDialog`, there are the `submitHandler` and `cancelHan
 />
 ```
 
-### Accessibility
+## Demos
 
-When the `cancelHandler` is called or the `onSubmit` event is completed, the [Form.SubmitButton](/web/forms/Form/SubmitButton/) will regain focus.
+### With confirmation dialog
+
+<Examples.WithDialog />
+
+### Enable and disable the confirmation mechanism
+
+This example makes first an ordinary submit request. But when the custom status is returned, the dialog component will be shown.
+
+<Examples.WithCustomReturnStatus />
+
+### Render different content based on the submit state
+
+<Examples.WithStateContent />

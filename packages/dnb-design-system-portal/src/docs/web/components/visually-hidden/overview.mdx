@@ -2,15 +2,30 @@
 showTabs: true
 redirect_from:
   - /uilib/components/visually-hidden/info
+  - /web/components/visually-hidden/demos
+  - /uilib/components/visually-hidden/demos
 legacyFragments:
   visuallyhidden: /web/components/visually-hidden/#visually-hidden
+legacyDemosFragments:
+  visuallyhidden: /web/components/visually-hidden/#visually-hidden
 ---
+
+import {
+  VisuallyHiddenDefault,
+  VisuallyHiddenFocusable,
+  VisuallyHiddenSection,
+  VisuallyHiddenUseCase,
+} from 'Docs/web/components/visually-hidden/Examples'
+
+import Preview from './Preview'
 
 ## Overview
 
 `VisuallyHidden` is a utility component that can be used to hide its children visually while keeping them visible to screen readers and other assistive technology. It uses the global helper class `.dnb-sr-only` under the hood.
 
-**NOTE:** Many semantic elements, such as button elements, have meaning to assistive devices and browsers that provide context for the user and, in many cases, provide or restrict interactive behaviors. Use caution when overriding our defaults and make sure that the element you choose to render provides the same experience for all users. In short, the component shouldn't be used to hide interactive content.
+### Preview
+
+<Preview />
 
 ### Import
 
@@ -23,4 +38,28 @@ import { VisuallyHidden } from '@dnb/eufemia'
 - [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/visually-hidden)
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/visually-hidden)
 
+### Usage
+
+**NOTE:** Many semantic elements, such as button elements, have meaning to assistive devices and browsers that provide context for the user and, in many cases, provide or restrict interactive behaviors. Use caution when overriding our defaults and make sure that the element you choose to render provides the same experience for all users. In short, the component shouldn't be used to hide interactive content.
+
 <RelatedComponents />
+
+## Demos
+
+### Default VisuallyHidden
+
+<VisuallyHiddenDefault />
+
+### VisuallyHidden with focusable content
+
+Use `VisuallyHidden` with `focusable={true}` to visually hide an element by default, but to display it when it’s focused (e.g. by a keyboard-only user). The container will be displayed when any child element of the container receives focus.
+
+<VisuallyHiddenFocusable />
+
+### VisuallyHidden with example of use case
+
+<VisuallyHiddenUseCase />
+
+### VisuallyHidden with custom element
+
+<VisuallyHiddenSection />

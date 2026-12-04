@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/form-status/demos/',
+      url: '/web/components/form-status/',
     })
 
     const style = {
@@ -102,7 +102,7 @@ describe.each(['ui', 'sbanken', 'coconut', 'eiendom'])(
     setupPageScreenshot({
       themeName,
       colorScheme: 'dark',
-      url: '/uilib/components/form-status/demos/',
+      url: '/uilib/components/form-status/',
     })
 
     it('matches the error icon and outline', async () => {

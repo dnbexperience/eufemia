@@ -11,7 +11,11 @@ on:
     paths:
       - 'packages/dnb-eufemia/src/style/themes/**'
       - 'packages/dnb-eufemia/scripts/figma/**'
+      - 'packages/dnb-eufemia/scripts/prebuild/makeProperties.ts'
       - 'packages/dnb-eufemia/scripts/prebuild/tasks/makePropertiesFile.ts'
+      - 'packages/dnb-eufemia/scripts/prebuild/tasks/foundationPrefixMap.ts'
+      - 'packages/dnb-eufemia/scripts/prebuild/tasks/tailwindTransform.ts'
+      - 'packages/dnb-eufemia/scripts/prebuild/tasks/transformUtils.ts'
       - 'packages/dnb-eufemia/package.json'
       - '.github/workflows/tokens-sync.yml'
       - '.github/workflows/token-review.yml'

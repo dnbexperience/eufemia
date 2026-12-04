@@ -74,6 +74,12 @@ test('preserves native demo layout and captures small controls at 2x resolution'
       )
       return
     }
+    if (request.url === '/demos-section/') {
+      response.end(
+        '<div class="dnb-live-preview"><button style="width:90px;height:30px">Overview example</button></div><h2 id="demos">Demos</h2><div class="dnb-live-preview"><button style="width:90px;height:30px">First demo</button></div>'
+      )
+      return
+    }
     if (request.url === '/marked/') {
       response.end(
         '<div class="dnb-live-preview"><button style="width:90px;height:30px">First</button></div><div class="dnb-live-preview" data-social-preview="true"><section style="width:150px;height:60px">Chosen example</section></div>'
@@ -285,6 +291,8 @@ test('preserves native demo layout and captures small controls at 2x resolution'
     const first = await captureSpecimen(capture)
     assert.equal(first.selection.index, 0)
     assert.equal(first.crop.readUInt32BE(16), 1140)
+    await capture.goto(origin + '/demos-section/')
+    assert.equal((await captureSpecimen(capture)).selection.index, 1)
     await capture.goto(origin + '/stack/')
     const buttons = capture.locator('button')
     const before = await buttons.evaluateAll((elements) =>

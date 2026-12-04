@@ -19,7 +19,7 @@ export const ChipProperties: PropertiesTableProps = {
     status: 'optional',
   },
   size: {
-    doc: 'The size of the chip. Inherits from Chip.Group. Defaults to `default`. Small, medium, default, and large have minimum heights of 1.5, 2, 2.5, and 3 rem respectively.',
+    doc: 'When omitted, inherits from Chip.Group or falls back to `default`. Prefer `default` for most layouts. Reserve `small` for compact layouts where each chip is still easy to tap. The minimum heights for `default`, `small`, `medium`, and `large` are 2.5, 1.5, 2, and 3 rem respectively.',
     type: ['"default"', '"small"', '"medium"', '"large"'],
     status: 'optional',
   },
@@ -115,7 +115,7 @@ export const ChipGroupProperties: PropertiesTableProps = {
     status: 'optional',
   },
   size: {
-    doc: 'Shared size. Each Chip can override it. Defaults to `default`.',
+    doc: 'Shared size. Each Chip can override it. Omit `size` to use `default` for most layouts, including filter groups. Reserve `small` for compact layouts where each chip is still easy to tap.',
     type: ChipProperties.size.type,
     status: 'optional',
   },
@@ -134,6 +134,20 @@ export const ChipGroupProperties: PropertiesTableProps = {
   layoutDirection: {
     doc: 'The layout direction of the chips. Defaults to `row`.',
     type: ['"column"', '"row"'],
+    status: 'optional',
+  },
+  rowGap: {
+    doc: 'Spacing between rows of chips. Use `false` for no row spacing. Defaults to `small` in a row layout and `x-small` in a column layout.',
+    type: [
+      '"xx-small"',
+      '"x-small"',
+      '"small"',
+      '"medium"',
+      '"large"',
+      '"x-large"',
+      '"xx-large"',
+      'false',
+    ],
     status: 'optional',
   },
   labelDirection: RadioGroupProperties.labelDirection,

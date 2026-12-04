@@ -265,6 +265,7 @@ html[data-whatinput=touch] .dnb-table > thead > tr > th.dnb-table--sortable .dnb
 }
 .dnb-table > thead > tr > th.dnb-table--sortable[align=right] .dnb-table__sort-button.dnb-button, .dnb-table .dnb-table__th.dnb-table--sortable[align=right] .dnb-table__sort-button.dnb-button {
   flex-direction: row-reverse;
+  --button-tertiary-focus-right: -0.5rem;
 }
 .dnb-table > thead > tr > th.dnb-table--sortable[align=right] .dnb-table__sort-button.dnb-button--tertiary.dnb-button--icon-position-right, .dnb-table .dnb-table__th.dnb-table--sortable[align=right] .dnb-table__sort-button.dnb-button--tertiary.dnb-button--icon-position-right {
   padding-right: 0.5rem;
@@ -405,6 +406,38 @@ html:where([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-table > the
 }
 .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody::after {
   right: 0;
+}
+@supports (selector(:has(*))) {
+  .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody > :where(tr:not([hidden], .dnb-table__tr__accordion-content):last-child,
+  tr.dnb-table__tr--last:not([hidden],
+  .dnb-table__tr__accordion-content,
+  .dnb-table--accordion > * > *),
+  .dnb-table--accordion > tbody > .dnb-table__tr--last:not([hidden], .dnb-table__tr--expanded),
+  .dnb-table--accordion > tbody:not(:last-child) > .dnb-table__tr--clickable:nth-last-child(2):not([hidden],
+  .dnb-table__tr--expanded)) > :where(td, th):where(:not(.dnb-document *))::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    right: -0.0625rem;
+    z-index: 1;
+    pointer-events: none;
+    border-bottom: var(--table-border);
+  }
+  .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody > :where(tr:not([hidden], .dnb-table__tr__accordion-content):last-child,
+  tr.dnb-table__tr--last:not([hidden],
+  .dnb-table__tr__accordion-content,
+  .dnb-table--accordion > * > *),
+  .dnb-table--accordion > tbody > .dnb-table__tr--last:not([hidden], .dnb-table__tr--expanded),
+  .dnb-table--accordion > tbody:not(:last-child) > .dnb-table__tr--clickable:nth-last-child(2):not([hidden],
+  .dnb-table__tr--expanded)) > :where(td, th):where(:not(.dnb-document *)):last-child::after {
+    right: 0;
+  }
+  .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody::after {
+    border-bottom: none;
+  }
+  .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody:has(> tr > [rowspan]:not([rowspan="1"]))::after {
+    border-bottom: var(--table-border);
+  }
 }
 
 /*
@@ -608,21 +641,12 @@ html:where([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-table > the
   right: 0;
 }
 
-.dnb-table__td__button:not(:active):not(:hover):focus-visible::before, .dnb-table__td--selected .dnb-table__td__button:not(:active):not(:hover):focus-visible::before {
+.dnb-table__td__button:not([disabled]):not(:active):focus:focus-visible::before, .dnb-table__td--selected .dnb-table__td__button:not([disabled]):not(:active):focus:focus-visible::before {
   --border-width: var(--focus-outline-width);
   --border-color: var(--token-color-stroke-action-focus);
 }
 
-.dnb-table__td__button:not(:active):not(:hover):focus-visible .dnb-table__td__button__icon {
-  opacity: 1;
-}
-
-html:where(:not([data-whatintent=mouse])) .dnb-table__td__button:not(:active):focus-visible::before, html:where(:not([data-whatintent=mouse])) .dnb-table__td--selected .dnb-table__td__button:not(:active):focus-visible::before {
-  --border-width: var(--focus-outline-width);
-  --border-color: var(--token-color-stroke-action-focus);
-}
-
-html:where(:not([data-whatintent=mouse])) .dnb-table__td__button:not(:active):focus-visible .dnb-table__td__button__icon {
+.dnb-table__td__button:not([disabled]):not(:active):focus:focus-visible .dnb-table__td__button__icon {
   opacity: 1;
 }
 
@@ -827,6 +851,10 @@ html:where([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-table__td--
   outline: none;
 }
 
+:where(.dnb-table tbody th) {
+  position: relative;
+}
+
 .dnb-table .dnb-table__tr--vertical-align-top > :is(th, td, .dnb-table__th, .dnb-table__td) {
   vertical-align: top;
 }
@@ -1010,6 +1038,11 @@ caption:first-child + tbody) :is(tr, .dnb-table__tr):first-of-type > .dnb-table_
 
 [data-table-sticky-column=last] {
   scroll-padding-right: calc(var(--table-sticky-column-width) + 0.5rem);
+}
+
+.dnb-scroll-view[data-table-sticky-column],
+[data-table-sticky-column] {
+  scroll-behavior: auto;
 }
 
 [data-table-sticky-column=first]:has(.dnb-table--sticky-column-first:not([data-sticky-column-disabled]) > * > tr > :first-child:not([colspan]:not([colspan="1"])):focus-within) {
@@ -1373,11 +1406,6 @@ caption:first-child + tbody) > tr:first-of-type {
     --table-td-background: var(--table-accordion-header-background);
   }
 }
-html[data-whatinput=keyboard] .dnb-table__tr--clickable.dnb-table__tr:not(.dnb-table__tr--disabled):not(:active):not(:hover):focus td::before {
-  --border-color: var(--token-color-stroke-action-focus);
-  --border-width: var(--focus-outline-width);
-}
-
 .dnb-table__tr--clickable.dnb-table__tr:not(.dnb-table__tr--disabled):not(:active):not(:hover):focus td:first-of-type::before {
   left: 0;
 }
@@ -1386,16 +1414,16 @@ html[data-whatinput=keyboard] .dnb-table__tr--clickable.dnb-table__tr:not(.dnb-t
   right: 0;
 }
 
-html:where(:not([data-whatintent=mouse]))[data-whatinput=keyboard] .dnb-table__tr--clickable.dnb-table__tr:not(.dnb-table__tr--disabled):not(:active):focus td::before {
+html[data-whatinput=keyboard] .dnb-table__tr--clickable.dnb-table__tr:not(.dnb-table__tr--disabled):not(:active):focus td::before {
   --border-color: var(--token-color-stroke-action-focus);
   --border-width: var(--focus-outline-width);
 }
 
-html:where(:not([data-whatintent=mouse]))[data-whatinput=keyboard] .dnb-table__tr--clickable.dnb-table__tr:not(.dnb-table__tr--disabled):not(:active):focus td:first-of-type::before {
+html[data-whatinput=keyboard] .dnb-table__tr--clickable.dnb-table__tr:not(.dnb-table__tr--disabled):not(:active):focus td:first-of-type::before {
   left: 0;
 }
 
-html:where(:not([data-whatintent=mouse]))[data-whatinput=keyboard] .dnb-table__tr--clickable.dnb-table__tr:not(.dnb-table__tr--disabled):not(:active):focus td:last-of-type::before {
+html[data-whatinput=keyboard] .dnb-table__tr--clickable.dnb-table__tr:not(.dnb-table__tr--disabled):not(:active):focus td:last-of-type::before {
   right: 0;
 }
 
@@ -1415,11 +1443,13 @@ html:not([data-whatintent=touch]) .dnb-table__tr--clickable.dnb-table__tr:not(.d
 
 @media (any-hover: hover) {
   .dnb-table__tr--clickable.dnb-table__tr--expanded:not(.dnb-table__tr--disabled).dnb-table__tr--hover:not(:active):hover:not(:where(html[data-whatintent=touch] *,
-  html[data-whatintent=keyboard] *)) .dnb-table__td {
+  html[data-whatintent=keyboard] *,
+  html[data-whatinput=keyboard] :focus)) .dnb-table__td {
     --table-td-background: var(--table-accordion-header-background);
   }
   .dnb-table__tr--clickable.dnb-table__tr--expanded:not(.dnb-table__tr--disabled).dnb-table__tr--hover:not(:active):hover:not(:where(html[data-whatintent=touch] *,
-  html[data-whatintent=keyboard] *)) .dnb-table__td::before {
+  html[data-whatintent=keyboard] *,
+  html[data-whatinput=keyboard] :focus)) .dnb-table__td::before {
     border: none;
     border-top: var(--table-accordion-border);
   }

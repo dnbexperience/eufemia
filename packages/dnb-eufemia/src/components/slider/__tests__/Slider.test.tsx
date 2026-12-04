@@ -10,13 +10,14 @@ import {
   loadScss,
   wait,
 } from '../../../core/test-utils/testSetup'
-import { fireEvent, render, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import Slider, { SliderMarker } from '../Slider'
 import * as PopoverModule from '../../popover/Popover'
 
 import type { SliderAllProps, SliderOnChangeParams } from '../Slider'
 import { formatPercent } from '../../number-format/NumberUtils'
 import { Provider } from '../../../shared'
+import { setResizeObserver } from '../../scroll-view/__tests__/shared-mocks/ResizeObserver'
 import { resetMouseSimulation, simulateMouseMove } from './simulateSlider'
 
 const props: SliderAllProps = {
@@ -232,6 +233,135 @@ describe('Slider component', () => {
   })
 
   describe('min', () => {
+    it('should start at min without emitting a change when value is omitted', () => {
+      const onChange = vi.fn()
+      const { rerender } = render(
+        <Slider
+          min={10}
+          max={30}
+          step={10}
+          tooltip
+          alwaysShowTooltip
+          onChange={onChange}
+        />
+      )
+      const add = document.querySelector('.dnb-slider__button--add')
+      expect(getRangeElement(0)).toHaveValue('10')
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '10')
+      expect(getTooltipElements(0).textContent).toBe('10')
+      expect(add).toHaveAccessibleName('Øk (10)')
+      expect(onChange).not.toHaveBeenCalled()
+
+      fireEvent.click(add)
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ value: 20 })
+      )
+
+      rerender(
+        <Slider
+          min={-10}
+          max={30}
+          step={10}
+          tooltip
+          alwaysShowTooltip
+          onChange={onChange}
+        />
+      )
+      expect(getTooltipElements(0).textContent).toBe('20')
+      expect(onChange).toHaveBeenCalledTimes(1)
+    })
+
+    it('should keep an uncontrolled selection within a new max', () => {
+      const onChange = vi.fn()
+      const props = {
+        min: 0,
+        step: 10,
+        tooltip: true,
+        alwaysShowTooltip: true,
+        onChange,
+      }
+      const { rerender } = render(<Slider {...props} max={30} />)
+      const add = document.querySelector('.dnb-slider__button--add')
+
+      fireEvent.click(add)
+      fireEvent.click(add)
+      fireEvent.click(add)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '30')
+      expect(onChange).toHaveBeenCalledTimes(3)
+
+      rerender(<Slider {...props} max={25} />)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '25')
+      expect(getRangeElement(0)).toHaveValue('25')
+      expect(getTooltipElements(0).textContent).toBe('25')
+
+      rerender(<Slider {...props} max={50} />)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '25')
+      expect(onChange).toHaveBeenCalledTimes(3)
+    })
+
+    it('should keep a selection that moved away from its starting value within a new max', () => {
+      const onChange = vi.fn()
+      const props = { min: 0, step: 10, value: 0, onChange }
+      const { rerender } = render(<Slider {...props} max={30} />)
+      const add = document.querySelector('.dnb-slider__button--add')
+
+      fireEvent.click(add)
+      fireEvent.click(add)
+      fireEvent.click(add)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '30')
+
+      rerender(<Slider {...props} max={25} />)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '25')
+      expect(getRangeElement(0)).toHaveValue('25')
+      expect(onChange).toHaveBeenCalledTimes(3)
+    })
+
+    it('should keep moved thumbs within a new max', () => {
+      const props = { min: 0, step: 10, value: [0, 20] }
+      const { rerender } = render(<Slider {...props} max={30} />)
+
+      fireEvent.change(getRangeElement(1), { target: { value: '30' } })
+      expect(getRangeElement(1)).toHaveAttribute('aria-valuenow', '30')
+
+      rerender(<Slider {...props} max={25} />)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '0')
+      expect(getRangeElement(1)).toHaveAttribute('aria-valuenow', '25')
+      expect(getRangeElement(1)).toHaveValue('25')
+    })
+
+    it('should keep a selection that moved away from its starting value within a new min', () => {
+      const props = { max: 30, step: 10, value: 0 }
+      const { rerender } = render(<Slider {...props} min={0} />)
+
+      fireEvent.click(document.querySelector('.dnb-slider__button--add'))
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '10')
+
+      rerender(<Slider {...props} min={20} />)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '20')
+      expect(getRangeElement(0)).toHaveValue('20')
+    })
+
+    it('should keep moved thumbs within a new min', () => {
+      const props = { max: 30, step: 10, value: [0, 30] }
+      const { rerender } = render(<Slider {...props} min={0} />)
+
+      fireEvent.change(getRangeElement(0), { target: { value: '10' } })
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '10')
+
+      rerender(<Slider {...props} min={20} />)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '20')
+      expect(getRangeElement(0)).toHaveValue('20')
+      expect(getRangeElement(1)).toHaveAttribute('aria-valuenow', '30')
+    })
+
+    it('should leave a value the app keeps in sync to the app when max is lowered', () => {
+      const { rerender } = render(
+        <Slider min={0} step={10} max={30} value={30} />
+      )
+      rerender(<Slider min={0} step={10} max={20} value={30} />)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '30')
+    })
+
     it('should respect min value', () => {
       const onChange = vi.fn()
 
@@ -262,6 +392,49 @@ describe('Slider component', () => {
       )
     })
   })
+
+  it.each([
+    { min: 5, max: 25, step: 10, percent: 50, expected: 15 },
+    { min: -0.25, max: 0.75, step: 0.1, percent: 32, expected: 0.05 },
+    { min: 0, max: 1, step: 0.1, percent: 30, expected: 0.3 },
+    { min: 0, max: 1e-5, step: 1.2e-7, percent: 3.6, expected: 3.6e-7 },
+    { min: 0, max: 96, step: 10, percent: 99.8, expected: 96 },
+    { min: 5, max: 31, step: 10, percent: 85, expected: 25 },
+    { min: 5, max: 31, step: 10, percent: 95, expected: 31 },
+    { min: 0, max: 5, step: 10, percent: 70, expected: 5 },
+  ])(
+    'should snap $percent% to $expected with min=$min and step=$step',
+    ({ min, max, step, percent, expected }) => {
+      const onChange = vi.fn()
+      render(
+        <Slider
+          min={min}
+          max={max}
+          value={min}
+          step={step}
+          tooltip
+          alwaysShowTooltip
+          onChange={onChange}
+        />
+      )
+
+      simulateMouseMove({ pageX: percent })
+
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ value: expected })
+      )
+      expect(onChange.mock.calls[0][0].rawValue).toBeCloseTo(
+        min + ((max - min) * percent) / 100,
+        15
+      )
+      expect(getRangeElement(0).valueAsNumber).toBe(expected)
+      expect(getRangeElement(0)).toHaveAttribute(
+        'aria-valuenow',
+        String(expected)
+      )
+      expect(getTooltipElements(0).textContent).toBe(String(expected))
+    }
+  )
 
   describe('max', () => {
     it('should respect max value', () => {
@@ -297,6 +470,86 @@ describe('Slider component', () => {
 
       expect(onChange).toHaveBeenLastCalledWith(
         expect.objectContaining({ value: 105 })
+      )
+    })
+
+    it.each(['ArrowLeft', 'ArrowDown'])(
+      'should move one step down from an off-step max with %s',
+      (key) => {
+        const onChange = vi.fn()
+
+        render(
+          <Slider
+            min={0}
+            max={100.05}
+            step={0.1}
+            value={100.05}
+            onChange={onChange}
+          />
+        )
+
+        expect(getRangeElement(0)).toHaveAttribute('step', 'any')
+        expect(fireEvent.keyDown(getRangeElement(0), { key })).toBe(false)
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(
+          expect.objectContaining({ value: 100 })
+        )
+        expect(getRangeElement(0)).toHaveAttribute('step', '0.1')
+        expect(getRangeElement(0).valueAsNumber).toBe(100)
+        expect(fireEvent.keyDown(getRangeElement(0), { key })).toBe(true)
+      }
+    )
+
+    it.each([
+      { key: 'End', value: 5 },
+      { key: 'ArrowRight', value: 25 },
+      { key: 'ArrowUp', value: 25 },
+      { key: 'PageUp', value: 25 },
+    ])(
+      'should move to an off-step max with $key from $value',
+      ({ key, value }) => {
+        const onChange = vi.fn()
+
+        render(
+          <Slider
+            min={5}
+            max={31}
+            step={10}
+            value={value}
+            hideButtons
+            onChange={onChange}
+          />
+        )
+
+        expect(fireEvent.keyDown(getRangeElement(0), { key })).toBe(false)
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(
+          expect.objectContaining({ value: 31 })
+        )
+        expect(getRangeElement(0)).toHaveAttribute('step', 'any')
+        expect(getRangeElement(0).valueAsNumber).toBe(31)
+      }
+    )
+
+    it('should leave keys below the last full step to the browser', () => {
+      const onChange = vi.fn()
+
+      render(
+        <Slider
+          min={5}
+          max={31}
+          step={10}
+          value={15}
+          onChange={onChange}
+        />
+      )
+
+      expect(
+        fireEvent.keyDown(getRangeElement(0), { key: 'ArrowRight' })
+      ).toBe(true)
+      expect(fireEvent.keyDown(getRangeElement(0), { key: 'End' })).toBe(
+        false
+      )
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ value: 31 })
       )
     })
 
@@ -528,6 +781,25 @@ describe('Slider component', () => {
   })
 
   describe('Slider with marker', () => {
+    it('selects the exact marker value on a stepped slider', () => {
+      const onChange = vi.fn()
+      render(
+        <Slider
+          {...props}
+          extensions={{ marker: { instance: SliderMarker, value: 34 } }}
+          onChange={onChange}
+        />
+      )
+
+      const marker = document.querySelector('.dnb-slider__marker')
+      fireEvent.click(marker)
+
+      expect(onChange).toHaveBeenCalledWith(
+        expect.objectContaining({ value: 34, rawValue: 34 })
+      )
+      expect(getRangeElement(0)).toHaveValue('34')
+    })
+
     it('should render marker in horizontal direction', () => {
       const { rerender } = render(
         <Slider
@@ -546,6 +818,34 @@ describe('Slider component', () => {
       rerender(<Slider />)
 
       expect(sliderElement.innerHTML).not.toContain('dnb-slider__marker')
+    })
+
+    it('updates the marker distance from the closest thumb', () => {
+      const { ResizeObserver } = globalThis
+      let resize: ResizeObserverCallback
+      setResizeObserver({ init: (callback) => (resize = callback) })
+
+      const extensions = { marker: { instance: SliderMarker, value: 80 } }
+      const { rerender } = render(
+        <Slider value={[20, 80]} extensions={extensions} />
+      )
+      globalThis.ResizeObserver = ResizeObserver
+      const marker = document.querySelector<HTMLElement>(
+        '.dnb-slider__marker'
+      )
+      const getOffset = () =>
+        marker.style.getPropertyValue('--slider-marker-offset')
+
+      expect(getOffset()).toBe('0px')
+
+      act(() => {
+        resize(
+          [{ contentRect: { width: 200 } } as ResizeObserverEntry],
+          null
+        )
+      })
+      rerender(<Slider value={[20, 70]} extensions={extensions} />)
+      expect(getOffset()).toBe('20px')
     })
 
     it('should render marker in vertical direction', () => {
@@ -586,7 +886,7 @@ describe('Slider component', () => {
       expect(
         markerElement.querySelector('.dnb-sr-only')
       ).toHaveTextContent('30')
-      expect(markerElement).toHaveAttribute('tabIndex', '0')
+      expect(markerElement).toHaveRole('button')
       expect(await axeComponent(container)).toHaveNoViolations()
 
       rerender(
@@ -674,7 +974,7 @@ describe('Slider component', () => {
         const markerElement = document.querySelector('.dnb-slider__marker')
 
         expect(rangeElement).toBeDisabled()
-        expect(markerElement).toHaveAttribute('tabindex', '-1')
+        expect(markerElement).toBeDisabled()
 
         fireEvent.change(rangeElement, { target: { value: '80' } })
         simulateMouseMove({ pageX: 80, width: 100, height: 10 })
@@ -695,9 +995,7 @@ describe('Slider component', () => {
       )
 
       expect(getRangeElement(0)).not.toBeDisabled()
-      expect(
-        document.querySelector('.dnb-slider__marker')
-      ).toHaveAttribute('tabindex', '0')
+      expect(document.querySelector('.dnb-slider__marker')).toBeEnabled()
     })
   })
 
@@ -717,6 +1015,45 @@ describe('Slider component', () => {
     expect(changeEvent.event).toBeInstanceOf(MouseEvent)
     expect(changeEvent.event.pageX).toBe(80)
     expect(changeEvent.event.pageY).toBe(0)
+  })
+
+  it('should format numbers with the locale of the Provider', () => {
+    const onChange = vi.fn()
+
+    render(
+      <Provider locale="en-GB">
+        <Slider
+          onChange={onChange}
+          numberFormat={{ currency: true, decimals: 1 }}
+        />
+      </Provider>
+    )
+
+    simulateMouseMove({ pageX: 80, width: 100, height: 10 })
+
+    expect(onChange.mock.calls[0][0].number).toBe('NOK\u00A080.0')
+    expect(
+      document
+        .querySelector('.dnb-slider__button-helper')
+        .getAttribute('aria-valuetext')
+    ).toBe('80.0 kroner')
+  })
+
+  it('should prefer the locale given in numberFormat over the Provider locale', () => {
+    render(
+      <Provider locale="en-GB">
+        <Slider
+          value={80}
+          numberFormat={{ currency: true, decimals: 1, locale: 'nb-NO' }}
+        />
+      </Provider>
+    )
+
+    expect(
+      document
+        .querySelector('.dnb-slider__button-helper')
+        .getAttribute('aria-valuetext')
+    ).toBe('80,0 kroner')
   })
 
   it('return valid value if numberFormat was given', () => {

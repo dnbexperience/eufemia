@@ -381,6 +381,15 @@ describe('"validateDOMAttributes" should', () => {
     expect(res).toHaveProperty('aria-hidden')
   })
 
+  it('remove the vertical form element property', () => {
+    const res = validateDOMAttributes(
+      {},
+      { vertical: true, role: 'group' }
+    )
+    expect(res).not.toHaveProperty('vertical')
+    expect(res).toHaveProperty('role', 'group')
+  })
+
   it('remove values with null', () => {
     const props = {}
     const params = { 'aria-hidden': null }

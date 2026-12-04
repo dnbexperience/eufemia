@@ -2,11 +2,30 @@
 showTabs: true
 redirect_from:
   - /uilib/components/info-card/info
+  - /web/components/info-card/demos
+  - /uilib/components/info-card/demos
 legacyFragments:
+  infocard-deprecated: /web/components/info-card/#info-card-deprecated
+legacyDemosFragments:
   infocard-deprecated: /web/components/info-card/#info-card-deprecated
 ---
 
 import { Blockquote } from '@dnb/eufemia/src'
+import {
+  InfoCardBasic,
+  InfoCardTitle,
+  InfoCardStretch,
+  InfoCardButtons,
+  InfoCardButtonsCentered,
+  InfoCardAcceptButton,
+  InfoCardCloseButton,
+  InfoCardCustomIcon,
+  InfoCardCentered,
+  InfoCardCustomImage,
+  InfoCardCustomImageCentered,
+  InfoCardWithoutDropShadow,
+  InfoCardChildren,
+} from 'Docs/web/components/info-card/Examples'
 
 <Blockquote top="large">
 
@@ -14,11 +33,17 @@ import { Blockquote } from '@dnb/eufemia/src'
 
 </Blockquote>
 
+import Preview from './Preview'
+
 ## Overview
 
 The InfoCard is used to give the user more information than a [FormStatus](/web/components/form-status/) (message box). It can also be used to give useful tips.
 
 The text content is set to a max width of 70 characters to ensure an optimal [UU](https://www.uutilsynet.no/veiledning/tekst-og-struktur/226) recommended reading lengths.
+
+### Preview
+
+<Preview />
 
 ### Import
 
@@ -33,3 +58,53 @@ import { InfoCard } from '@dnb/eufemia'
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/info-card)
 
 <RelatedComponents />
+
+## Demos
+
+### InfoCard (default)
+
+<InfoCardBasic />
+
+### InfoCard with a title
+
+<InfoCardTitle />
+
+### InfoCard with a stretched container
+
+<InfoCardStretch />
+
+### InfoCard with Buttons
+
+<InfoCardButtons />
+
+<InfoCardButtonsCentered />
+
+Each button can be used independently.
+
+<InfoCardAcceptButton />
+
+<InfoCardCloseButton />
+
+### InfoCard accepts a custom icon
+
+<InfoCardCustomIcon />
+
+### InfoCard centered content
+
+<InfoCardCentered />
+
+### InfoCard without drop shadow
+
+<InfoCardWithoutDropShadow />
+
+### InfoCard custom image
+
+<InfoCardCustomImage />
+
+### InfoCard custom image centered
+
+<InfoCardCustomImageCentered />
+
+### InfoCard with children
+
+<InfoCardChildren />

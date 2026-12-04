@@ -290,7 +290,7 @@ export default [
         {
           name: 'structuredClone',
           message:
-            "Import `structuredClone` from '@ungap/structured-clone' instead.",
+            "Import `structuredClone` from 'shared/helpers/structuredClone' instead.",
         },
       ],
     },

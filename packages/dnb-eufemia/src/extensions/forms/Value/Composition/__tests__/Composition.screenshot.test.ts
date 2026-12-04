@@ -6,7 +6,7 @@ import {
 
 describe('Value.Composition', () => {
   setupPageScreenshot({
-    url: '/web/forms/Value/Composition/demos/',
+    url: '/web/forms/Value/Composition/',
   })
 
   it('have to match forms-value-composition-default', async () => {
@@ -50,7 +50,7 @@ describe('Value.Composition', () => {
 
   describe('small', () => {
     setupPageScreenshot({
-      url: '/web/forms/Value/Composition/demos/',
+      url: '/web/forms/Value/Composition/',
       pageViewport: {
         width: 600,
       },
@@ -73,7 +73,7 @@ describe('Value.Composition', () => {
 
   describe('x-small', () => {
     setupPageScreenshot({
-      url: '/web/forms/Value/Composition/demos/',
+      url: '/web/forms/Value/Composition/',
       pageViewport: {
         width: 400,
       },

@@ -31,6 +31,7 @@ import {
   writeReleaseConfig,
 } from '../writeReleaseConfig.mjs'
 import prepareForRelease from '../prepareForRelease'
+import { getNpmCli, getPackedFiles } from '../validatePackageContents.mjs'
 
 // Load the exact cosmiconfig instance semantic-release resolves, so the
 // precedence assertions below reflect the real loader rather than an assumption
@@ -609,18 +610,8 @@ describe('npm pack cannot reveal the forbidden artifact paths', () => {
   // covered by the separate control below, which is why it is not listed here.
   const NPM_FORCE_EXCLUDED = ['.npmrc', 'node_modules', '.git']
 
-  const packedFiles = () => {
-    // Same invocation the validator uses (see validatePackageContents.mjs).
-    const output = execFileSync(
-      'npm',
-      ['pack', '--dry-run', '--ignore-scripts', '--json'],
-      { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
-    )
-    const parsed = JSON.parse(output.slice(output.indexOf('['))) as Array<{
-      files: Array<{ path: string }>
-    }>
-    return parsed[0].files.map((file) => file.path)
-  }
+  // The validator's own invocation, so this checks the npm it packs with
+  const packedFiles = () => getPackedFiles(dir).files
 
   beforeEach(() => {
     dir = mkdtempSync(path.join(tmpdir(), 'eufemia-packblind-'))
@@ -1011,8 +1002,8 @@ describe('publishConfig outranks the ignore-scripts environment', () => {
   let dir
 
   // Run the same npm invocation @semantic-release/npm builds (see its
-  // lib/publish.js), plus --dry-run so nothing is published, and report whether
-  // the package's prepack script executed.
+  // lib/publish.js) with the npm it publishes with, plus --dry-run so nothing
+  // is published, and report whether the package's prepack script executed.
   const publishAndReportScriptRan = (publishConfig?: object) => {
     const userconfig = path.join(dir, 'empty.npmrc')
     const pkg = path.join(dir, 'build')
@@ -1035,8 +1026,9 @@ describe('publishConfig outranks the ignore-scripts environment', () => {
 
     // spawnSync so a non-zero exit does not throw: only the marker matters.
     spawnSync(
-      'npm',
+      process.execPath,
       [
+        getNpmCli(),
         'publish',
         pkg,
         '--userconfig',

@@ -3,9 +3,21 @@ showTabs: true
 redirect_from:
   - /uilib/elements/span/info
   - /web/elements/span/info
+  - /web/layout-and-typography/elements/span/demos
+  - /uilib/layout-and-typography/elements/span/demos
+  - /uilib/elements/span/demos
+  - /web/elements/span/demos
 legacyFragments:
   span: /web/layout-and-typography/elements/span/#inline-text-span
+legacyDemosFragments:
+  span: /web/layout-and-typography/elements/span/#inline-text-span
 ---
+
+import {
+  SpanBasic,
+  SpanRegressionTests,
+  SpanModifiers,
+} from 'Docs/web/layout-and-typography/elements/span/Examples'
 
 ## Overview
 
@@ -29,3 +41,19 @@ import { Span } from '@dnb/eufemia/elements'
 Both Span and the [Paragraph](/web/layout-and-typography/elements/paragraph/) component have the same typography properties that use the [typography helper classes](/web/layout-and-typography/typography/css-reference/).
 
 To make font sizes and line heights adapt to screen width, use `<Typography.Context responsive>`. See the [responsive typography demo](/web/layout-and-typography/typography/#setting-responsive).
+
+## Demos
+
+For more detailed examples of every property, see the [Paragraph demos](/web/layout-and-typography/elements/paragraph/#demos).
+
+### Basics
+
+<SpanBasic />
+
+### Span modifiers
+
+<SpanModifiers />
+
+<VisibleWhenVisualTest>
+  <SpanRegressionTests />
+</VisibleWhenVisualTest>

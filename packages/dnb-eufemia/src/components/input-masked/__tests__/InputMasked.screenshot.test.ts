@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/input-masked/demos/',
+      url: '/web/components/input-masked/',
     })
 
     it('have to match currency_mask', async () => {

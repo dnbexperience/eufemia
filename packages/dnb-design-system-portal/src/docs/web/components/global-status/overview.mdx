@@ -2,7 +2,11 @@
 showTabs: true
 redirect_from:
   - /uilib/components/global-status/info
+  - /web/components/global-status/demos
+  - /uilib/components/global-status/demos
 legacyFragments:
+  globalstatus: /web/components/global-status/#global-status
+legacyDemosFragments:
   globalstatus: /web/components/global-status/#global-status
 ---
 
@@ -13,13 +17,28 @@ import {
   GlobalStatusInfoExampleManipulate1,
   GlobalStatusInfoExampleManipulate2,
   GlobalStatusInfoExampleManipulate3,
+  GlobalInfoOverlayError,
+  GlobalStatusInfo,
+  GlobalStatusWarning,
+  GlobalInfoOverlaySuccess,
+  GlobalStatusUpdate,
+  GlobalStatusCoupling,
+  GlobalStatusAddRemoveItems,
+  GlobalStatusScrolling,
+  GlobalInfoCustomIcon,
 } from 'Docs/web/components/global-status/Examples'
+
+import Preview from './Preview'
 
 ## Overview
 
 The GlobalStatus is a complex component meant for displaying global application notifications or a summary of a form (displaying form errors, messages, etc.).
 
 By default, the `GlobalStatus` is automatically connected together with the [FormStatus](/web/components/form-status) component. This means that every form component showing a status will send the status message along to the `GlobalStatus`.
+
+### Preview
+
+<Preview />
 
 ### Import
 
@@ -86,3 +105,45 @@ If you need an additional `GlobalStatus`, define a custom ID (custom-status):
 <GlobalStatusInfoExampleManipulate3 />
 
 <RelatedComponents />
+
+## Demos
+
+### GlobalStatus displaying error status
+
+**NB:** Keep in mind, the `items` are handled automatically by all form components! This is just an example of how to define the content manually.
+
+<GlobalInfoOverlayError />
+
+### GlobalStatus displaying info status
+
+<GlobalStatusInfo />
+
+### GlobalStatus displaying warning status
+
+<GlobalStatusWarning />
+
+### GlobalStatus displaying success status
+
+<GlobalInfoOverlaySuccess />
+
+### GlobalStatus custom icon
+
+<GlobalInfoCustomIcon />
+
+### To showcase the automated coupling between **FormStatus** and **GlobalStatus**
+
+<GlobalStatusCoupling />
+
+### GlobalStatus and update routines
+
+<GlobalStatusUpdate />
+
+### To showcase the custom **Update** and **Remove** possibility
+
+<GlobalStatusAddRemoveItems />
+
+### To showcase the scrolling
+
+NB: this demo only works once, so you'll have to refresh the browser to try again :)
+
+<GlobalStatusScrolling />

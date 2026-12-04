@@ -31,7 +31,7 @@ test.describe('Table.ScrollView focus ring', () => {
   test.beforeEach(async ({ page }) => {
     // Make the tables wider than the scroll view, so it gets focusable
     await page.setViewportSize({ width: 375, height: 1024 })
-    await page.goto('/web/components/table/demos/')
+    await page.goto('/web/components/table/')
     await expect(page.locator('html')).toHaveAttribute(
       'data-portal-ready',
       'true'
@@ -113,5 +113,44 @@ test.describe('Table.ScrollView focus ring', () => {
 
     expect(colors.length).toBeGreaterThan(0)
     expect(new Set(colors)).toEqual(new Set(['rgba(0, 0, 0, 0)']))
+  })
+})
+
+test.describe('Table.ScrollView overflow', () => {
+  test('should not scroll a table that fits, when the last column is sortable and right aligned', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 1024 })
+    await page.goto('/web/components/table/')
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-portal-ready',
+      'true'
+    )
+
+    const scrollView = page
+      .locator(
+        '[data-visual-test="table-default"] .dnb-table__scroll-view'
+      )
+      .first()
+    const lastHeader = scrollView.locator('thead th').last()
+    await expect(lastHeader).toHaveAttribute('align', 'right')
+    await expect(
+      lastHeader.locator('.dnb-table__sort-button')
+    ).toBeVisible()
+
+    // The table itself fits, so only the focus area of the sort button could overflow
+    expect(
+      await scrollView.evaluate(
+        (element) =>
+          element.querySelector('table').offsetWidth - element.clientWidth
+      )
+    ).toBeLessThanOrEqual(0)
+
+    expect(
+      await scrollView.evaluate(
+        (element) => element.scrollWidth - element.clientWidth
+      )
+    ).toBe(0)
+    await expect(scrollView).not.toHaveAttribute('tabindex', '0')
   })
 })

@@ -2,7 +2,11 @@
 showTabs: true
 redirect_from:
   - /uilib/components/heading/info
+  - /web/components/heading/demos
+  - /uilib/components/heading/demos
 legacyFragments:
+  heading-auto-level: /web/components/heading/#heading
+legacyDemosFragments:
   heading-auto-level: /web/components/heading/#heading
 ---
 
@@ -11,13 +15,24 @@ import {
   HeadingInfoSize,
   HeadingInfoLevel,
   HeadingInfoBasic,
+  HeadingDefault,
+  HeadingContext,
+  HeadingIsolation,
+  HeadingMix,
+  HeadingCustomElement,
+  HeadingProseMaxWidthExample,
+  HeadingProseMaxWidthProvider,
 } from 'Docs/web/components/heading/Examples'
+
+import Preview from './Preview'
 
 ## Overview
 
 The Heading component is a helper to create automated semantic headings within a boundary of the web heading rules.
 
-> Basically, only assistive technologies do need semantic headings. But they need them correct.
+### Preview
+
+<Preview />
 
 ### Import
 
@@ -31,6 +46,8 @@ import { Heading } from '@dnb/eufemia'
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/heading)
 
 ### Usage
+
+> Basically, only assistive technologies do need semantic headings. But they need them correct.
 
 Heading leveling is handled synchronously. You can isolate part of the tree with `<Heading.Level ...`, which also lets you add headings asynchronously inside that boundary. Several level contexts can be nested.
 
@@ -160,3 +177,39 @@ You may still consider of using the basic elements. But keep in mind, you have t
 <HeadingInfoBasic />
 
 <RelatedComponents />
+
+## Demos
+
+**NB:** Every demo uses `<Heading.Level reset={1} ...` to reset the global level handling. Client-only apps normally do not need this. Server-rendered apps should use the same boundary around each independently rendered tree.
+
+### Default headings
+
+<HeadingDefault />
+
+### Heading level context
+
+<HeadingContext />
+
+### Level isolation
+
+<HeadingIsolation />
+
+### Combine with manual heading
+
+<HeadingMix />
+
+### Custom heading element
+
+<HeadingCustomElement />
+
+### Prose max width
+
+The `proseMaxWidth` property allows you to limit the width of heading text based on character count, creating optimal reading line lengths:
+
+<HeadingProseMaxWidthExample />
+
+#### Using Typography.Context
+
+Use `Typography.Context` to apply `proseMaxWidth` to multiple headings at once:
+
+<HeadingProseMaxWidthProvider />

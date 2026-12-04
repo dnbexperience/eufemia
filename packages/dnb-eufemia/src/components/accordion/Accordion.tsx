@@ -253,7 +253,7 @@ function AccordionDefault({
     accordionDefaultProps,
     context, // group context
     nestedContext as Record<string, unknown>, // internal context
-    { skeleton: globalContext?.skeleton },
+    { skeleton: context?.skeleton ?? globalContext?.skeleton },
     globalContext.Accordion, // global context
     globalContext.translation['Accordion']
   )

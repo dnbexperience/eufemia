@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/Form/getData/info
   - /web/extensions/forms/Form/getData/info
+  - /web/forms/Form/getData/demos
+  - /uilib/forms/Form/getData/demos
+  - /uilib/extensions/forms/Form/getData/demos
+  - /web/extensions/forms/Form/getData/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -81,7 +87,7 @@ const visibleData = reduceToVisibleFields(data)
 
 You can use the `filterData` function to filter your data.
 
-You simply give it the [same kind of filter](/web/forms/Form/Handler/demos/#filter-your-data) as you would within the `onSubmit` event callback.
+You simply give it the [same kind of filter](/web/forms/Form/Handler/#filter-your-data) as you would within the `onSubmit` event callback.
 
 The callback function receives the following properties in an object:
 
@@ -121,3 +127,13 @@ const filteredData = filterData(filterDataHandler)
 ### Server-side rendering (SSR)
 
 During server rendering, `Form.getData` does not get the form data, even inside a [Provider](/web/styling-and-themes/configuration/provider/). The returned `data` is `undefined`. When the browser then renders the data, React reports a hydration mismatch. To read form data while a component renders, use [Form.useData](/web/forms/Form/useData/) or [Form.useDataWithoutSubscription](/web/forms/Form/useData/#without-subscription). In development, Eufemia logs a warning when `Form.getData` runs on the server.
+
+## Demos
+
+### Get data outside of the form
+
+<Examples.Default />
+
+### Filter your data
+
+<Examples.FilterData />

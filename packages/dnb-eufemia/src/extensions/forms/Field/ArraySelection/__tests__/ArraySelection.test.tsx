@@ -1,5 +1,11 @@
 import { useState } from 'react'
-import { render, fireEvent, screen } from '@testing-library/react'
+import {
+  act,
+  render,
+  fireEvent,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axeComponent } from '../../../../../core/test-utils/testSetup'
 import {
@@ -542,6 +548,182 @@ describe('ArraySelection', () => {
       expect(optionB).toHaveClass('dnb-checkbox__status--error')
       expect(optionC).toHaveClass('dnb-checkbox__status--error')
       expect(optionD).toHaveClass('dnb-checkbox__status--error')
+    })
+
+    it('shows and enforces schema errors for selected items', async () => {
+      const onSubmit = vi.fn()
+
+      render(
+        <Form.Handler
+          schema={{
+            type: 'object',
+            properties: {
+              mySelection: {
+                type: 'array',
+                items: { type: 'string', enum: ['valid'] },
+              },
+            },
+          }}
+          ajvInstance={makeAjvInstance()}
+          onSubmit={onSubmit}
+        >
+          <Field.ArraySelection path="/mySelection">
+            <Field.Option value="valid" title="Valid" />
+            <Field.Option value="invalid" title="Invalid" />
+          </Field.ArraySelection>
+        </Form.Handler>
+      )
+
+      const [valid, invalid] = Array.from(
+        document.querySelectorAll('input')
+      )
+
+      await userEvent.click(invalid)
+      fireEvent.submit(document.querySelector('form'))
+
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toHaveTextContent('must be equal to one of the allowed values')
+      })
+      expect(onSubmit).not.toHaveBeenCalled()
+
+      await userEvent.click(invalid)
+      await userEvent.click(valid)
+      fireEvent.submit(document.querySelector('form'))
+
+      await waitFor(() => {
+        expect(onSubmit).toHaveBeenCalledTimes(1)
+      })
+      expect(document.querySelector('.dnb-form-status')).toBeNull()
+    })
+
+    it('keeps blocking submit for invalid items when local validation passes', async () => {
+      const onSubmit = vi.fn()
+      const onChangeValidator = () => undefined
+
+      render(
+        <Form.Handler
+          schema={{
+            type: 'object',
+            properties: {
+              mySelection: {
+                type: 'array',
+                items: { type: 'string', enum: ['valid'] },
+              },
+            },
+          }}
+          ajvInstance={makeAjvInstance()}
+          onSubmit={onSubmit}
+        >
+          <Field.ArraySelection
+            path="/mySelection"
+            onChangeValidator={onChangeValidator}
+          >
+            <Field.Option value="invalid" title="Invalid" />
+          </Field.ArraySelection>
+        </Form.Handler>
+      )
+
+      await userEvent.click(document.querySelector('input'))
+      fireEvent.submit(document.querySelector('form'))
+
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toHaveTextContent('must be equal to one of the allowed values')
+      })
+      expect(onSubmit).not.toHaveBeenCalled()
+    })
+
+    it.each(['disabled', 'readOnly'] as const)(
+      'does not block submit for invalid items when %s',
+      async (prop) => {
+        const onSubmit = vi.fn()
+
+        render(
+          <Form.Handler
+            schema={{
+              type: 'object',
+              properties: {
+                mySelection: {
+                  type: 'array',
+                  items: { type: 'string', enum: ['valid'] },
+                },
+              },
+            }}
+            ajvInstance={makeAjvInstance()}
+            defaultData={{ mySelection: ['invalid'] }}
+            onSubmit={onSubmit}
+          >
+            <Field.ArraySelection
+              path="/mySelection"
+              {...{ [prop]: true }}
+            >
+              <Field.Option value="valid" title="Valid" />
+              <Field.Option value="invalid" title="Invalid" />
+            </Field.ArraySelection>
+          </Form.Handler>
+        )
+
+        fireEvent.submit(document.querySelector('form'))
+
+        await waitFor(() => {
+          expect(onSubmit).toHaveBeenCalledTimes(1)
+        })
+        expect(document.querySelector('.dnb-form-status')).toBeNull()
+      }
+    )
+
+    it('does not block submit for invalid items when another field later uses the path', async () => {
+      const onSubmit = vi.fn()
+
+      const Example = ({
+        field,
+      }: {
+        field: 'arraySelection' | 'selection' | null
+      }) => (
+        <Form.Handler
+          schema={{
+            type: 'object',
+            properties: {
+              mySelection: {
+                type: 'array',
+                items: { type: 'string', enum: ['valid'] },
+              },
+            },
+          }}
+          ajvInstance={makeAjvInstance()}
+          defaultData={{ mySelection: ['invalid'] }}
+          onSubmit={onSubmit}
+        >
+          {field === 'arraySelection' && (
+            <Field.ArraySelection path="/mySelection">
+              <Field.Option value="valid" title="Valid" />
+            </Field.ArraySelection>
+          )}
+          {field === 'selection' && (
+            <Field.Selection path="/mySelection">
+              <Field.Option value="valid" title="Valid" />
+            </Field.Selection>
+          )}
+        </Form.Handler>
+      )
+
+      const { rerender } = render(<Example field="arraySelection" />)
+      rerender(<Example field={null} />)
+
+      // Let the unmount cleanup clear the field error of the removed field
+      await act(async () => {
+        await Promise.resolve()
+      })
+      rerender(<Example field="selection" />)
+
+      fireEvent.submit(document.querySelector('form'))
+
+      await waitFor(() => {
+        expect(onSubmit).toHaveBeenCalledTimes(1)
+      })
     })
 
     it('should support "dataPath"', () => {

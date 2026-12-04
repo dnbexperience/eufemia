@@ -231,7 +231,7 @@ test.describe('Chat.PromptInput interaction styles', () => {
   })
 
   test.beforeEach(async ({ page }) => {
-    await page.goto('/web/patterns-and-extensions/chat/PromptInput/demos/')
+    await page.goto('/web/patterns-and-extensions/chat/PromptInput/')
     await waitForApp(page)
   })
 
@@ -313,7 +313,7 @@ test.describe('Chat.PromptInput on touch-primary devices', () => {
   test('keeps Enter for newlines and submits with the button', async ({
     page,
   }) => {
-    await page.goto('/web/patterns-and-extensions/chat/PromptInput/demos/')
+    await page.goto('/web/patterns-and-extensions/chat/PromptInput/')
     await waitForApp(page)
     expect(
       await page.evaluate(

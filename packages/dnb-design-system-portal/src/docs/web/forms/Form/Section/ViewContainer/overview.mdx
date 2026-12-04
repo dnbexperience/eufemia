@@ -4,7 +4,13 @@ hideInMenu: true
 redirect_from:
   - /uilib/extensions/forms/Form/Section/ViewContainer/info
   - /web/extensions/forms/Form/Section/ViewContainer/info
+  - /web/forms/Form/Section/ViewContainer/demos
+  - /uilib/forms/Form/Section/ViewContainer/demos
+  - /uilib/extensions/forms/Form/Section/ViewContainer/demos
+  - /web/extensions/forms/Form/Section/ViewContainer/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -53,8 +59,6 @@ render(
 )
 ```
 
-### Accessibility
+## Demos
 
-The `ViewContainer` component has an `aria-label` attribute, which is set to the `title` property value. It uses a section element to wrap the content, which helps users with screen readers to get the needed announcement.
-
-When the item (view and edit) container gets removed, the active element focus will be set on the previous item.
+<Examples.ViewAndEditContainer />

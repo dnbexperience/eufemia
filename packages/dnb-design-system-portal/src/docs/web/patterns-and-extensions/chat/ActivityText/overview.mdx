@@ -4,7 +4,14 @@ redirect_from:
   - /web/patterns-and-extensions/ai/ActivityText/info
   - /web/extensions/ai/ActivityText/info
   - /uilib/extensions/ai/ActivityText/info
+  - /web/patterns-and-extensions/chat/ActivityText/demos
+  - /uilib/patterns-and-extensions/chat/ActivityText/demos
+  - /web/patterns-and-extensions/ai/ActivityText/demos
+  - /web/extensions/ai/ActivityText/demos
+  - /uilib/extensions/ai/ActivityText/demos
 ---
+
+import * as Examples from '../Examples'
 
 ## Overview
 
@@ -23,3 +30,15 @@ import { ActivityText } from '@dnb/eufemia/extensions/chat'
 import '@dnb/eufemia/extensions/chat/style'
 render(<ActivityText>Searching …</ActivityText>)
 ```
+
+## Demos
+
+### Assistant activity
+
+<Examples.ChatActivityTextExample />
+
+### Announced activity
+
+Use `AriaLive` when activity changes should be announced. Keep the region mounted and update the activity text.
+
+<Examples.ChatActivityTextAnnouncement />

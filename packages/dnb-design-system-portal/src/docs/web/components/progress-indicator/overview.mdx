@@ -2,17 +2,45 @@
 showTabs: true
 redirect_from:
   - /uilib/components/progress-indicator/info
+  - /web/components/progress-indicator/demos
+  - /uilib/components/progress-indicator/demos
 legacyFragments:
   progressindicator: /web/components/progress-indicator/#progress-indicator
+legacyDemosFragments:
+  progressindicator: /web/components/progress-indicator/#progress-indicator
 ---
+
+import {
+  ProgressIndicatorDefaultExample,
+  ProgressIndicatorCircularLabelHorizontalExample,
+  ProgressIndicatorCircularLabelVerticalExample,
+  ProgressIndicatorCircularLabelInsideExample,
+  ProgressIndicatorCircularPrimaryExample,
+  ProgressIndicatorCircularRandomTransitionExample,
+  ProgressIndicatorCircularRandomOnCompleteExample,
+  ProgressIndicatorCircularDialogExample,
+  ProgressIndicatorLinearDefaultExample,
+  ProgressIndicatorLinearLabelHorizontalExample,
+  ProgressIndicatorLinearLabelVerticalExample,
+  ProgressIndicatorLinearLargeExample,
+  ProgressIndicatorLinearRandomTransitionExample,
+  ProgressIndicatorCountdownExample,
+  ProgressIndicatorCustomCountdown,
+  ProgressIndicatorCustomHorizontal,
+  ProgressIndicatorCustomizationExample,
+} from 'Docs/web/components/progress-indicator/Examples'
+
+import Preview from './Preview'
 
 ## Overview
 
 The ProgressIndicator component shows a visual indicator during loading or processing states. Use it whenever the user has to wait for more than _150ms_.
 
-It supports three types: `circular` (default), `linear`, and `countdown`. Each type can display either a **determinate** state (with a known progress value) or an **indeterminate** state (when the duration is unknown).
+It is also known as an activity indicator, loader, or spinner.
 
-This component is also known as: Indicator (Activity-Indicator), Loader (Pre-loader), Spinner.
+### Preview
+
+<Preview />
 
 ### Import
 
@@ -33,6 +61,8 @@ import { ProgressIndicator } from '@dnb/eufemia'
 
 ### Types
 
+Each of the three types supports both determinate and indeterminate progress.
+
 - **`circular`** (default): A spinning ring. Works well inline or centered in a container. Supports label placement inside, horizontally, or vertically.
 - **`linear`**: A horizontal bar. Suited for wider layouts or when vertical space is limited. Common at the top of a page or section.
 - **`countdown`**: A circular variant that animates counterclockwise, useful for timers or session expiry indicators.
@@ -40,13 +70,6 @@ import { ProgressIndicator } from '@dnb/eufemia'
 ### Visibility
 
 Use the `show` prop to control when the indicator appears and disappears. When `show` transitions to `false`, the indicator animates out and fires the `onComplete` callback once the exit animation finishes.
-
-### Accessibility
-
-- The component uses `role="progressbar"` with `aria-valuenow` for determinate states, giving screen readers the current progress.
-- For indeterminate states, `role="alert"` is used to announce that loading is in progress.
-- Use the `title` prop to provide a descriptive accessible label (e.g. `"Loading account details"`).
-- The `showDefaultLabel` prop adds a visible "In progress..." label, which also helps screen reader users understand the context.
 
 ### When to use
 
@@ -60,3 +83,84 @@ Use the `show` prop to control when the indicator appears and disappears. When `
 - For processes lasting less than 150ms — no loading indicator is needed.
 
 <RelatedComponents />
+
+## Demos
+
+### Indeterminate (unknown progress)
+
+When the duration is unknown, omit the `progress` prop to show a continuous animation. The default type is `circular`.
+
+<ProgressIndicatorDefaultExample />
+
+The `linear` type works well for wider layouts, such as the top of a page or section.
+
+<ProgressIndicatorLinearDefaultExample />
+
+### Determinate (known progress)
+
+Set the `progress` prop (0–100) when you know how far along the process is. This gives the user a clear expectation of remaining time.
+
+<ProgressIndicatorCircularPrimaryExample />
+
+<ProgressIndicatorLinearLargeExample />
+
+### Labels
+
+Labels help users understand what is loading. Use `showDefaultLabel` for the built-in "In progress..." text, or provide a custom `label`.
+
+#### Horizontal label
+
+<ProgressIndicatorCircularLabelHorizontalExample />
+
+<ProgressIndicatorLinearLabelHorizontalExample />
+
+#### Vertical label
+
+The default label direction is vertical.
+
+<ProgressIndicatorCircularLabelVerticalExample />
+
+<ProgressIndicatorLinearLabelVerticalExample />
+
+#### Inside label (circular only)
+
+Inside labels are placed in the center of the circle. Use sparingly — they work best for short content like an icon or a number.
+
+<ProgressIndicatorCircularLabelInsideExample />
+
+### Animated progress transitions
+
+When the `progress` value changes, the indicator animates smoothly between values.
+
+<ProgressIndicatorCircularRandomTransitionExample />
+
+<ProgressIndicatorLinearRandomTransitionExample />
+
+### Controlling visibility with `show`
+
+Use the `show` prop to toggle the indicator. The `onComplete` callback fires after the exit animation finishes, which is useful for sequencing UI updates.
+
+<ProgressIndicatorCircularRandomOnCompleteExample />
+
+### Inside a Dialog
+
+A ProgressIndicator can be placed inside a Dialog to block interaction while a process completes.
+
+<ProgressIndicatorCircularDialogExample />
+
+### Countdown
+
+The `countdown` type animates counterclockwise and is suited for timers, session expiry, or time-limited actions. Combine it with `labelDirection="inside"` to display a value in the center.
+
+<ProgressIndicatorCountdownExample />
+
+### Style customization
+
+The sizes and colors can be customized with the properties `size`, `customColors`, and `customCircleWidth` if needed. The types `circular` and `countdown` have a few more options than `linear`.
+
+<ProgressIndicatorCustomCountdown />
+<ProgressIndicatorCustomHorizontal />
+
+<VisibleWhenVisualTest>
+  <ProgressIndicatorCustomizationExample />
+</VisibleWhenVisualTest>

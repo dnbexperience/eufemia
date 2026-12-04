@@ -2,13 +2,30 @@
 showTabs: true
 redirect_from:
   - /uilib/components/tag/info
+  - /web/components/tag/demos
+  - /uilib/components/tag/demos
 ---
+
+import {
+  TagInteractable,
+  TagDefault,
+  TagWithIcon,
+  TagMultipleRemovable,
+  TagInline,
+  TagSkeleton,
+} from 'Docs/web/components/tag/Examples'
+
+import Preview from './Preview'
 
 ## Overview
 
 The Tag is a compact element for displaying discrete information. The component should have a clear and helpful relationship to the content or task it represents. For example, a Tag can be used to display a category of an item.
 
 Tags with the `onClick` event can be used to define an action. A clickable tag will change appearance on focus, hover, and click.
+
+### Preview
+
+<Preview />
 
 ### Import
 
@@ -23,3 +40,44 @@ import { Tag } from '@dnb/eufemia'
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/tag)
 
 <RelatedComponents />
+
+## Demos
+
+### Interactive tag
+
+There are three interactive tag variants:
+
+- `clickable` (can also accept a custom icon as it does not have one of its own)
+- `addable`
+- `removable` (also triggers `onClick` when pressing the `Delete` or `Backspace` keyboard key (`keyup` event), can be disabled with the `omitOnKeyUpDeleteEvent` property)
+
+We require `<Tag>`-components to be wrapped by a `<Tag.Group>`-component. The required `label`-property in `<Tag.Group>` will ensure the correct use of accessibility for screen readers.
+
+<TagInteractable />
+
+### Non-interactive tag
+
+- Not interactable
+- Can have icon
+
+Non-interactable tags are simply made by skipping all callback properties, and are the only type that can have an icon.
+
+<TagDefault />
+
+### Non-interactive tag with icon
+
+<TagWithIcon />
+
+### Multiple removable tags
+
+Removable tags can for example be used in filter lists. This is a simple example on how to implement a filter list using removable `Tags`.
+
+<TagMultipleRemovable />
+
+### Tag used inside text
+
+<TagInline />
+
+### Tag used as skeleton
+
+<TagSkeleton />

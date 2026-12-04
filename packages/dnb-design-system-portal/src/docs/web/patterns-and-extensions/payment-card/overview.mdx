@@ -3,9 +3,25 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/payment-card/info
   - /web/extensions/payment-card/info
+  - /web/patterns-and-extensions/payment-card/demos
+  - /uilib/patterns-and-extensions/payment-card/demos
+  - /uilib/extensions/payment-card/demos
+  - /web/extensions/payment-card/demos
 legacyFragments:
   paymentcard: /web/patterns-and-extensions/payment-card/#payment-card
+legacyDemosFragments:
+  paymentcard: /web/patterns-and-extensions/payment-card/#payment-card
 ---
+
+import ChangeLocale from 'dnb-design-system-portal/src/core/ChangeLocale'
+import {
+  PaymentCardBasicExample,
+  PaymentCardCustomExample,
+  PaymentCardStatusExample,
+  PaymentCardCompactExample,
+  PaymentCardAllCardsExample,
+  PaymentCardBrandLogosListExample,
+} from './Examples'
 
 ## Overview
 
@@ -62,3 +78,65 @@ Resources:
 
 - [Figma design](https://www.figma.com/file/461cAN5Qc3Nks4ztZ9pjtM)
 - [Confluence specifications](https://confluence.tech.dnb.no/pages/viewpage.action?spaceKey=PMDT&title=Cards+mapping)
+
+## Demos
+
+<ChangeLocale label="Locale used in the demos:" />
+
+### Basic example
+
+Basic card using productCode.
+
+<PaymentCardBasicExample />
+
+### Custom card using rawData
+
+You may have to import the extra named exports:
+
+```
+import PaymentCard, {
+  getCardData,
+  Designs,
+  ProductType,
+  CardType,
+  BankAxeptType,
+} from '@dnb/eufemia/extensions/PaymentCard'
+```
+
+<PaymentCardCustomExample />
+
+### Basic card using a status
+
+<PaymentCardStatusExample />
+
+Basic card using product code and status.
+
+### Basic card in compact variant
+
+<PaymentCardCompactExample />
+
+### Card brand logos in a list
+
+Use the [card brand logos](/web/patterns-and-extensions/payment-card/helpers/#card-brand-logos) in an [Avatar](/web/components/avatar/) to show cards in a [List](/web/components/list/). Use `href` instead of `onClick` when the row navigates to another page.
+
+<PaymentCardBrandLogosListExample />
+
+### Demo cards
+
+All the different card products and PaymentCard designs.
+
+<PaymentCardAllCardsExample />
+
+#### Decommissioned Cards
+
+Decommissioned product codes that are still in circulation:
+
+```
+  'NK1', 'NK4', 'NK5',
+  'P101',
+  'VB1', 'VB2',
+  'VE1', 'VE2', 'VG1',
+  'VK2', 'VK4',
+  'VL2', 'VL3', 'VO3',
+  'VP2', 'VP3', 'VX3'
+```

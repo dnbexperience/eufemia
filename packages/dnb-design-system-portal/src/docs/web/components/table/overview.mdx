@@ -2,11 +2,21 @@
 showTabs: true
 redirect_from:
   - /uilib/components/table/info
+  - /web/components/table/demos
+  - /uilib/components/table/demos
 ---
+
+import * as Examples from './Examples'
+
+import Preview from './Preview'
 
 ## Overview
 
 The Table component is an all-inclusive and accessible table based on correct HTML semantics.
+
+### Preview
+
+<Preview />
 
 ### Import
 
@@ -33,24 +43,6 @@ import Table, {
 Please use the properties instead of overwriting the styles. If you miss a feature, get in [touch with us](/about/contact/).
 
 **NB:** If you have more than three (3) columns, please consider using the `border` property to enhance accessibility.
-
-### Accessibility
-
-Tables both serve as a way of navigation for screen readers and other assistive technologies, and help to give data an ordered structure.
-
-Use the documentation from [MDN – The Table element](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/table) for more information on making semantic correct tables, including `scope`, `align`, `colSpan` and `rowSpan`.
-
-Here is a list of things you may follow along in order to ensure your coded tables still are accessible:
-
-- Keep a semantic correct structure.
-- Let tables align the column width, when possible.
-- Do not use CSS `display` property on any table element.
-- Do not overwrite styles in general, but rather get in touch with DNB UX.
-- Never put a table inside a table.
-- Text inside tables do not need to be wrapped inside a paragraph as well. They give screen readers no additional useful information.
-- Do not rely on the highlight color alone. Explain highlighted cells in visible text, for example in a column header or a caption.
-
-When `openOnFind` is enabled on accordion rows, find-in-page support is powered by [HeightAnimation](/web/components/height-animation/#accessibility); see its accessibility notes for behavior details and browser support.
 
 ### Table header components
 
@@ -81,7 +73,7 @@ render(
 
 `Table.ScrollView` uses the browser's own scrollbar, so the user's system and browser settings decide whether it is always visible. With overlay scrollbars, such as the default on macOS with a trackpad, on iOS and on Android, the scrollbar only shows while the user scrolls. When the table is wider than the `Table.ScrollView`, users can also reach it with the Tab key and scroll it with the arrow keys.
 
-If you place a `Table.ScrollView` at the bottom of your own element with rounded corners and `overflow: hidden` or `overflow: clip`, the rounded corners can cut off the ends of the horizontal scrollbar. Give the `Table.ScrollView` space below it, e.g. `margin-bottom: 1rem`, or use a [Table.Container](/web/components/table/demos/#several-tables-in-one-container), which keeps the scrollbar clear of its rounded corners.
+If you place a `Table.ScrollView` at the bottom of your own element with rounded corners and `overflow: hidden` or `overflow: clip`, the rounded corners can cut off the ends of the horizontal scrollbar. Give the `Table.ScrollView` space below it, e.g. `margin-bottom: 1rem`, or use a [Table.Container](/web/components/table/#several-tables-in-one-container), which keeps the scrollbar clear of its rounded corners.
 
 ### Sticky header
 
@@ -99,7 +91,13 @@ Method no. 2 should be used when a `max-height` is set to the wrapping `Table.Sc
 </Table.ScrollView>
 ```
 
-Have a [look at this example](/web/components/table/demos/#table-with-a-max-height).
+Have a [look at this example](/web/components/table/#table-with-a-max-height).
+
+If a logo in a flex container stops the sticky header from following page scrolling in Firefox, set `verticalAlign="middle"` on the logo cell (`<Td>`).
+
+Only the first header row sticks. With several header rows, e.g. for grouped columns, the other rows scroll away, and a header cell with `rowSpan` covers the body rows while the header is stuck. Use a single header row in a table with a sticky header.
+
+The sticky header follows the scrolling of the window, of a `Table.ScrollView` with a `max-height`, and of a [Modal](/web/components/modal) or [Drawer](/web/components/drawer). It does not follow a page that scrolls inside your own element, e.g. an app shell with `overflow: auto` around the page content.
 
 ### Sticky column
 
@@ -111,11 +109,12 @@ Use `stickyColumn="first"` or `stickyColumn="last"` to keep the first or last co
 </Table.ScrollView>
 ```
 
-- Keep the sticky column narrow. While it is wider than half of the visible width, e.g. on small screens or when zoomed in, it stops sticking, so there is room left for the other columns.
+- Keep the sticky column narrow. While less than 8rem of the visible width is left for the other columns, e.g. on small screens or when zoomed in, it stops sticking, so the other columns can still be read.
+- Tables share spare width between all their columns, e.g. when the table has a `min-width`. To keep the sticky column as narrow as its content allows, give its header cell a width, e.g. `<Th style={{ width: '1%' }}>`, or a fixed width in `rem`.
 - Cells that span several columns (`colSpan`) do not stick. Avoid `rowSpan` in the sticky column, because the cells of the following rows take its place.
 - In `mode="accordion"`, the chevron column comes first. Use `accordionChevronPlacement="right"` to keep your own first column sticky. In `mode="navigation"`, the chevron column comes last.
 
-Have a [look at this example](/web/components/table/demos/#table-with-a-sticky-column).
+Have a [look at this example](/web/components/table/#table-with-a-sticky-column).
 
 ### Sortable table
 
@@ -231,3 +230,208 @@ The hook accepts an optional options object:
 | `enabled` | `boolean` | `true`  | Whether keyboard navigation is active |
 
 <RelatedComponents />
+
+## Demos
+
+### Basic table
+
+**NB:** In this example, the sort buttons do react on your input. But will not change the table data.
+
+<Examples.VariantBasic />
+
+### Complex table
+
+You can force a row to overwrite the automated odd/even counting by providing e.g. `variant="even"` to a `<Tr />`. You can use this in combination with `rowSpan`.
+
+**NB:** The table header in the first column needs to have `scope="row"`!
+
+<Examples.VariantComplex />
+
+### Row scope headers only
+
+This table has only `scope="row"` and `scope="rowgroup"` headers – without the default `scope="col"`.
+
+<Examples.RowScopeOnly />
+
+### Disable striped rows
+
+Use `striped={false}` to disable alternating row background colors.
+
+<Examples.NoStriped />
+
+### Fixed table
+
+<Examples.VariantFixed />
+
+### Medium and small sized
+
+<Examples.SizeMedium />
+
+A `small` sized table is only for special circumstances, where a lot of data needs to be shown on the screen at the same time.
+
+<Examples.SizeSmall />
+
+### Table with accordion
+
+#### Expand a single container
+
+The second table uses both a `border` and an `outline`.
+
+<Examples.Accordion />
+
+#### Expand additional rows
+
+It's also possible to use accordion to expand the table with more rows.
+
+<Examples.AccordionRow />
+
+##### Collapse all rows at once
+
+You can collapse all expanded rows by sending a ref to the `collapseAllHandleRef` property and calling the `.current()` function on your ref.
+
+```jsx
+const myTableCollapseAll = React.useRef<(() => void) | undefined>(undefined)
+
+return (
+  <button onClick={() => myTableCollapseAll.current?.()}>
+    Close all rows
+  </button>
+
+  <Table mode="accordion" collapseAllHandleRef={myTableCollapseAll}>
+    {/* ... your table code */}
+  </Table>
+)
+```
+
+### Table with clickable rows (navigation mode)
+
+Use `mode="navigation"` on the `<Table>` and `onClick` on individual `<Tr>` rows to make them clickable. A chevron icon is rendered in an additional cell at the end of each clickable row for screen reader and keyboard accessibility. Rows respond to click as well as keyboard interaction with Space and Enter. Hover and focus indicators are sufficient to indicate interactivity per WCAG 1.4.1.
+
+<Examples.ClickableRows />
+
+### Table with clickable cells
+
+Use `onClick` on individual `<Td>` cells to make them clickable. A native `<button>` is rendered inside the cell for screen reader and keyboard accessibility. The chevron icon is included by default, but is only shown on hover, active, and keyboard focus. Use `icon={false}` to hide it entirely, or pass a custom icon. Hover and focus indicators are sufficient to indicate interactivity per WCAG 1.4.1.
+
+When the `selected` prop is provided (either `true` or `false`) together with `onClick`, the cell button is announced as a toggle button by screen readers, conveying its pressed state. The `selected` prop requires `onClick` to take effect, since the selected styling targets the cell button.
+
+<Examples.ClickableCells />
+
+### Table with keyboard navigation
+
+Use the `useTableKeyboardNavigation` hook to navigate between cells with arrow keys. Focusable elements inside cells (inputs, buttons) receive focus automatically.
+
+```jsx
+import Table, {
+  useTableKeyboardNavigation,
+} from '@dnb/eufemia/components/Table'
+```
+
+<Examples.KeyboardNavigation />
+
+### Table with sticky header
+
+Scroll the page vertically and the table horizontally. The header stays below the page header and keeps its columns aligned with the rows.
+
+<Examples.Sticky />
+
+### Table with a max height
+
+A sticky table header with `sticky="css-position"` and `max-height` on the `Table.ScrollView`.
+
+<Examples.StickyMaxHeight />
+
+### Table with a sticky column
+
+Use `stickyColumn="first"` to keep the first column visible while the table scrolls horizontally. A divider shows while columns are scrolled underneath it. This example also uses a sticky header.
+
+<Examples.StickyColumn />
+
+Use `stickyColumn="last"` to keep the last column visible, e.g. for actions.
+
+<Examples.StickyColumnLast />
+
+### Table with a sticky header and an outline
+
+The `outline` is drawn on top of the sticky header, so the frame stays unbroken while the header is stuck.
+
+<Examples.StickyOutline />
+
+### Several tables in one container
+
+<Details>
+  <Summary>How the import and syntax is structured.</Summary>
+  <Examples.InOneContainer />
+</Details>
+
+<Examples.StackedContainer />
+
+With no (empty) `head` and `foot` content.
+
+<Examples.ContainerEmptyHeaderFooter />
+
+### Table with long header text (wrapping)
+
+<Examples.LongHeader />
+
+### Table with pagination
+
+<Examples.PaginationTable />
+
+### Table in Card
+
+Using the **subtle** `variant` on the `<Th>`.
+The first `<Tr>` has the property `variant="even"` which will ensure a border below it to visually separate it from the body rows.
+
+<Examples.InCard />
+
+### Responsive table in a Card
+
+**NB:** For tables with lots of content, it's best to avoid repeating the header for each row. This can be overwhelming for users who rely on screen readers.
+
+Also, it is important that the `<td>` without a `<th>` has a `aria-label={header.title}` to let users with screen readers know where "these tools" belong to.
+
+This example uses `scope="row"` with a table header (`<th>`) in each row.
+
+<Examples.ResponsiveInCard />
+
+### Cell highlighting
+
+Use cell highlighting to draw attention to related or important data and make a table easier to scan and compare. For example, highlight forecast columns alongside actual values, the current period, or a total row. Use it sparingly so the emphasized data stands out.
+
+Highlighting is visual emphasis and does not indicate selection, an error, or success. Explain its meaning in the table's content. Check text contrast against the highlighted background, especially for colored values such as negative amounts.
+
+Use `highlight` on `<Th>`, `<Tr>`, or `<Td>` to apply a subtle background and border. When set on a `<Tr>`, all cells in that row are highlighted. You can also set it on individual `<Td>` cells.
+
+**NB:** Highlighted cells should include an `aria-label` that conveys both the highlight state and the reason for it. Screen reader users cannot perceive the visual highlight, so this label is their only way to understand that a cell stands out and why. For sighted users, the background and the border of a highlight are only color changes, and a color change alone is not enough. So also explain the highlight in visible text, for example in a column header or a caption.
+
+To adjust the border colors accordingly, use the `useTableHighlight` hook and pass the returned ref to `<Table>`.
+
+```tsx
+import Table, { useTableHighlight } from '@dnb/eufemia/components/Table'
+
+const highlightRef = useTableHighlight()
+render(<Table ref={highlightRef}>...</Table>)
+```
+
+<Examples.ColumnHighlight />
+
+### Multiple table body sections
+
+<Examples.MultipleTbody />
+
+### Example usage with classes
+
+<Examples.ClassHelpers />
+
+<VisibleWhenVisualTest>
+  <Examples.VariantCombinations />
+</VisibleWhenVisualTest>
+
+<VisibleWhenVisualTest>
+  <Examples.AccordionMixed />
+  <Examples.NavigationMixed />
+  <Examples.TableInAccordionTable />
+  <Examples.StickyColumnOutline />
+  <Examples.StickyColumnGroups />
+</VisibleWhenVisualTest>

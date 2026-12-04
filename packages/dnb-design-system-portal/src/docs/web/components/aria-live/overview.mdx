@@ -2,17 +2,25 @@
 showTabs: true
 redirect_from:
   - /uilib/components/aria-live/info
+  - /web/components/aria-live/demos
+  - /uilib/components/aria-live/demos
 legacyFragments:
   arialive: /web/components/aria-live/#aria-live
+legacyDemosFragments:
+  arialive: /web/components/aria-live/#aria-live
 ---
+
+import * as Examples from './Examples'
+
+import Preview from './Preview'
 
 ## Overview
 
 AriaLive is a React component and hook that helps make your web app more accessible by adding or defining an ARIA live region that announces dynamic changes to screen readers.
 
-Use it to manually inform users using a screen reader about changes on the screen that are not normally covered by screen readers.
+### Preview
 
-By default, the `AriaLive` component will announce changes to the screen reader in a polite manner. This means that the announcement will wait until the screen reader is idle. This is the recommended way to use the component.
+<Preview />
 
 ### Import
 
@@ -26,6 +34,8 @@ import { AriaLive } from '@dnb/eufemia'
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/aria-live)
 
 ### Usage
+
+Use it to manually inform users using a screen reader about changes on the screen that are not normally covered by screen readers.
 
 For invisible text content:
 
@@ -51,6 +61,8 @@ render(
 
 ### Priority
 
+By default, the `AriaLive` component will announce changes to the screen reader in a polite manner. This means that the announcement will wait until the screen reader is idle. This is the recommended way to use the component.
+
 The `priority` property in the `AriaLive` component is used to control the urgency of the announcement. It can be set to `high` (defaults to `low`). This allows you to control how assertive the announcement should be, helping to create a better user experience for users who rely on screen readers.
 
 ### AriaLive Hook
@@ -67,3 +79,13 @@ function MyCustomAriaLive(props) {
 ```
 
 <RelatedComponents />
+
+## Demos
+
+### Playground
+
+<Examples.AriaLivePlayground />
+
+### Additions
+
+<Examples.AriaLiveAdditions />

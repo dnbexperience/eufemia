@@ -2,13 +2,43 @@
 showTabs: true
 redirect_from:
   - /uilib/components/dropdown/info
+  - /web/components/dropdown/demos
+  - /uilib/components/dropdown/demos
 ---
 
 import WhenToUseForms from 'Docs/web/forms/when-to-use-forms.mdx'
+import {
+  DropdownFind,
+  DropdownNoValue,
+  DropdownDirections,
+  DropdownIconLeft,
+  DropdownTertiary,
+  DropdownTertiaryRight,
+  DropdownIndependentWidthLeft,
+  DropdownIndependentWidthRight,
+  DropdownDisabled,
+  DropdownDisabledOptions,
+  DropdownSizes,
+  DropdownCustomWidth,
+  DropdownStatusVertical,
+  DropdownListOpened,
+  DropdownDisabledTertiary,
+  DropdownEllipsisOverflow,
+  DropdownCustomizedLook,
+  DropdownWithListItemContent,
+  DropdownGroups,
+  DropdownNoDivider,
+} from 'Docs/web/components/dropdown/Examples'
+
+import Preview from './Preview'
 
 ## Overview
 
 The Dropdown component is a fully custom-made component. This allows us to change its form based on context (small screens, touch devices, etc.).
+
+### Preview
+
+<Preview />
 
 ### Import
 
@@ -41,12 +71,6 @@ Use a dropdown when you need to provide many options to the user but don't have 
 1. Do not use a dropdown if you have only a few options that could be shown using [Radio buttons](/web/components/radio) or [Chips](/web/components/chip).
 
 **Note:** This pattern can be constructed in various ways to achieve a similar effect—from using the HTML `select` element to custom building with divs, spans, and JavaScript.
-
-### Accessibility
-
-When `preventSelection` is true, the Dropdown will use `role="menu"`, instead of `role="listbox"` for better screen reader support.
-
-Keep item content free of links, buttons and other interactive elements. Arrow-key navigation skips nested controls, which can make mouse and keyboard behavior differ. Handle selection in `onChange`. For navigation, use a [Menu](/web/components/menu/) or a results list with real links.
 
 ### Custom size
 
@@ -82,3 +106,96 @@ You can also set the width directly, but then it has to be defined like so (incl
 The Dropdown component uses [PortalRoot](/web/components/portal-root) internally to render its option list. See the [PortalRoot documentation](/web/components/portal-root) for information on how to control where the portal content appears in the DOM, and for the [BrowserTranslate helper](/web/components/portal-root/#browsertranslate-helper-google-translate) when browser translation tools such as Google Translate should not modify content rendered through PortalRoot.
 
 <RelatedComponents />
+
+## Demos
+
+### Default dropdown
+
+No `value` is defined, but a `title` is given.
+
+<DropdownNoValue />
+
+### Dropdown with different item content directions
+
+<DropdownDirections />
+
+### Icon on left side
+
+<DropdownIconLeft />
+
+### Dropdown as tertiary variant
+
+<DropdownTertiary />
+<VisibleWhenVisualTest>
+  <DropdownTertiaryRight />
+</VisibleWhenVisualTest>
+
+### Dropdown in different sizes
+
+Four sizes are available: `small`, `default`, `medium` and `large`
+
+<DropdownSizes />
+
+### Custom width
+
+<DropdownCustomWidth />
+
+### Dropdown with status
+
+And vertical label layout.
+
+<DropdownStatusVertical />
+
+### Findable list
+
+With long list to make it scrollable and searchable
+
+<DropdownFind />
+
+### Disabled dropdown
+
+<DropdownDisabled />
+
+Individual options can also be disabled.
+
+<DropdownDisabledOptions />
+
+### Disabled tertiary dropdown
+
+<DropdownDisabledTertiary />
+
+### Customized Dropdown
+
+An example of how you can customize the look of your `Dropdown`
+
+<DropdownCustomizedLook />
+
+### Dropdown with List item content
+
+Reuse the [List](/web/components/list) row layout for rich option content. The option is already an `<li>` and wraps its content in `<span>` elements, so use `element="span"` on `List.Item.Basic` and its cells to keep the markup valid. Give the `Dropdown` a width that fits both the title and the end value, and provide `selectedValue` with the plain text to show once an option is selected. See [rendering a row outside a `List.Container`](/web/components/list/#rendering-a-row-outside-a-listcontainer) for the details.
+
+<DropdownWithListItemContent />
+
+### DrawerList opened
+
+Only to visualize and used for visual testing
+
+<DropdownListOpened />
+
+<VisibleWhenVisualTest>
+  <DropdownEllipsisOverflow />
+  <DropdownIndependentWidthLeft />
+  <DropdownIndependentWidthRight />
+</VisibleWhenVisualTest>
+
+### Groups
+
+If an item has a `groupIndex` property, it will use the groups in the `groups` property. Only the first group can be without title, all other groups must have a title.
+
+<DropdownGroups />
+
+### No divider
+
+We can remove the divider between items with the `noDivider` prop. Beware that this can make information dense lists difficult to parse.
+
+<DropdownNoDivider />
