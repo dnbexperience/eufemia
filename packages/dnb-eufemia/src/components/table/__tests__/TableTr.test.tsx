@@ -1,6 +1,6 @@
 import { Profiler, StrictMode, useContext, useRef, useState } from 'react'
 import { renderToString } from 'react-dom/server'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import Table from '../Table'
 import { TableContext } from '../TableContext'
 import type { TableTrProps } from '../TableTr'
@@ -868,6 +868,224 @@ describe('TableTr', () => {
       expect(rows[0].classList.contains('dnb-table__tr--last')).toBe(false)
       expect(rows[1].classList.contains('dnb-table__tr--last')).toBe(false)
     })
+
+    // The last row that is not hidden draws the line under the table
+    it('should set --last on the last Tr that is not hidden', () => {
+      const MockTable = ({ hiddenRows }: { hiddenRows: number[] }) => (
+        <Table>
+          <tbody>
+            {[1, 2, 3, 4].map((row) => (
+              <TableTr key={row} hidden={hiddenRows.includes(row)}>
+                <td>row {row}</td>
+              </TableTr>
+            ))}
+          </tbody>
+        </Table>
+      )
+      const getLast = () =>
+        Array.from(document.querySelectorAll('tbody tr')).map((row) =>
+          row.classList.contains('dnb-table__tr--last')
+        )
+
+      const { rerender } = render(<MockTable hiddenRows={[3, 4]} />)
+      expect(getLast()).toEqual([false, true, false, false])
+
+      rerender(<MockTable hiddenRows={[4]} />)
+      expect(getLast()).toEqual([false, false, true, false])
+
+      rerender(<MockTable hiddenRows={[]} />)
+      expect(getLast()).toEqual([false, false, false, true])
+
+      rerender(<MockTable hiddenRows={[1, 2, 3, 4]} />)
+      expect(getLast()).toEqual([false, false, false, false])
+    })
+
+    it('should set --last on the last Tr that is not hidden in each tbody', () => {
+      render(
+        <Table>
+          <tbody>
+            <TableTr>
+              <td>row 1</td>
+            </TableTr>
+            <TableTr hidden>
+              <td>row 2</td>
+            </TableTr>
+          </tbody>
+          <tbody>
+            <TableTr>
+              <td>row 3</td>
+            </TableTr>
+            <TableTr>
+              <td>row 4</td>
+            </TableTr>
+          </tbody>
+        </Table>
+      )
+
+      expect(
+        Array.from(document.querySelectorAll('tbody tr')).map((row) =>
+          row.classList.contains('dnb-table__tr--last')
+        )
+      ).toEqual([true, false, false, true])
+    })
+
+    // Rows with an explicit variant can share the odd/even count, like in the Upload file type table
+    it('should only set --last on the last Tr when the rows have the same variant', () => {
+      render(
+        <Table>
+          <tbody>
+            <TableTr variant="odd">
+              <td>row 1</td>
+            </TableTr>
+            <TableTr variant="odd">
+              <td>row 2</td>
+            </TableTr>
+            <TableTr variant="odd">
+              <td>row 3</td>
+            </TableTr>
+          </tbody>
+        </Table>
+      )
+
+      expect(
+        Array.from(document.querySelectorAll('tbody tr')).map((row) =>
+          row.classList.contains('dnb-table__tr--last')
+        )
+      ).toEqual([false, false, true])
+    })
+
+    it('should set --last on the last Tr that is not hidden in the server markup', () => {
+      document.body.innerHTML = renderToString(
+        <Table>
+          <tbody>
+            <TableTr>
+              <td>row 1</td>
+            </TableTr>
+            <TableTr>
+              <td>row 2</td>
+            </TableTr>
+            <TableTr hidden>
+              <td>row 3</td>
+            </TableTr>
+          </tbody>
+        </Table>
+      )
+
+      const rows = document.querySelectorAll('tbody tr')
+      expect(rows[0].classList.contains('dnb-table__tr--last')).toBe(false)
+      expect(rows[1].classList.contains('dnb-table__tr--last')).toBe(true)
+      expect(rows[2].classList.contains('dnb-table__tr--last')).toBe(false)
+    })
+
+    it('should set --last on the last Tr that is not hidden when a component renders the rows', () => {
+      const Row = ({ children, hidden = false }) => (
+        <TableTr hidden={hidden}>{children}</TableTr>
+      )
+      const MockTable = ({ hiddenRows }: { hiddenRows: number[] }) => (
+        <Table>
+          <tbody>
+            {[1, 2, 3].map((row) => (
+              <Row key={row} hidden={hiddenRows.includes(row)}>
+                <td>row {row}</td>
+              </Row>
+            ))}
+          </tbody>
+        </Table>
+      )
+      const getLast = () =>
+        Array.from(document.querySelectorAll('tbody tr')).map((row) =>
+          row.classList.contains('dnb-table__tr--last')
+        )
+
+      const { rerender } = render(<MockTable hiddenRows={[3]} />)
+      expect(getLast()).toEqual([false, true, false])
+
+      rerender(<MockTable hiddenRows={[]} />)
+      expect(getLast()).toEqual([false, false, true])
+    })
+
+    it('should set --last on the last Tr that is not hidden when a row component hides itself', () => {
+      let setRowHidden: (hidden: boolean) => void
+      const Row = ({ children }) => <TableTr>{children}</TableTr>
+      const HidingRow = ({ children }) => {
+        const [hidden, setHidden] = useState(false)
+        setRowHidden = setHidden
+        return <TableTr hidden={hidden}>{children}</TableTr>
+      }
+      const getLast = () =>
+        Array.from(document.querySelectorAll('tbody tr')).map((row) =>
+          row.classList.contains('dnb-table__tr--last')
+        )
+
+      render(
+        <Table>
+          <tbody>
+            <Row>
+              <td>row 1</td>
+            </Row>
+            <Row>
+              <td>row 2</td>
+            </Row>
+            <HidingRow>
+              <td>row 3</td>
+            </HidingRow>
+          </tbody>
+        </Table>
+      )
+      expect(getLast()).toEqual([false, false, true])
+
+      act(() => setRowHidden(true))
+      expect(getLast()).toEqual([false, true, false])
+
+      act(() => setRowHidden(false))
+      expect(getLast()).toEqual([false, false, true])
+    })
+
+    it.each([undefined, 'accordion'] as const)(
+      'should set --last on the last Tr that is not hidden in each tbody when a component renders the rows (mode: %s)',
+      (mode) => {
+        const Row = ({ children, hidden = false }) => (
+          <TableTr hidden={hidden}>
+            {children}
+            {mode === 'accordion' && (
+              <TableTr.AccordionContent>content</TableTr.AccordionContent>
+            )}
+          </TableTr>
+        )
+
+        render(
+          <Table mode={mode}>
+            <tbody>
+              <Row>
+                <td>row 1</td>
+              </Row>
+              <Row>
+                <td>row 2</td>
+              </Row>
+              <Row hidden>
+                <td>row 3</td>
+              </Row>
+            </tbody>
+            <tbody>
+              <Row>
+                <td>row 4</td>
+              </Row>
+              <Row hidden>
+                <td>row 5</td>
+              </Row>
+            </tbody>
+          </Table>
+        )
+
+        expect(
+          Array.from(
+            document.querySelectorAll(
+              'tbody > tr:not(.dnb-table__tr__accordion-content)'
+            )
+          ).map((row) => row.classList.contains('dnb-table__tr--last'))
+        ).toEqual([false, true, false, true, false])
+      }
+    )
   })
 
   describe('re-render loop', () => {
@@ -880,7 +1098,7 @@ describe('TableTr', () => {
           .mockImplementation(() => undefined)
 
         // Reproduces the infinity-scroll scenario: the content consumes the
-        // TableContext, so it re-renders whenever the internal totalCount state
+        // TableContext, so it re-renders whenever the internal row count state
         // changes, and it remounts its Tr on every render (fresh key). This
         // mirrors an observer-driven Pagination that mounts/unmounts marker
         // rows and mutates the shared row count on each render.
