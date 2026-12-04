@@ -34,6 +34,13 @@ export function useSliderEvents() {
   const onTrackMouseDownHandler = (
     event: MouseEvent | TouchEvent | ReactMouseEvent | ReactTouchEvent
   ) => {
+    if (
+      event.target instanceof Element &&
+      event.target.closest('.dnb-slider__marker')
+    ) {
+      return
+    }
+
     onThumbMouseDownHandler(event)
 
     const nativeEvent = 'nativeEvent' in event ? event.nativeEvent : event
@@ -125,34 +132,36 @@ export function useSliderEvents() {
     setShouldAnimate(false)
   }
 
-  const getLastFullStep = () =>
-    snapToStep(max, min, allProps.step, Math.floor)
+  const rangeStep = allProps.step > 0 ? allProps.step : 1
+  const getLastFullStep = () => snapToStep(max, min, rangeStep, Math.floor)
 
   const onHelperKeyDownHandler = (
     event: KeyboardEvent<HTMLInputElement>
   ) => {
     const { step, valueAsNumber } = event.currentTarget
+    const { key } = event
+    const decreases = key === 'ArrowLeft' || key === 'ArrowDown'
+    const increases = key === 'ArrowRight' || key === 'ArrowUp'
 
-    // The browser's increment for step="any" can be larger than one step.
-    if (
-      step === 'any' &&
-      (event.key === 'ArrowLeft' || event.key === 'ArrowDown')
-    ) {
+    // After selecting an off-step value, the next arrow press goes to the step grid.
+    if (step === 'any' && (decreases || increases)) {
+      const round = decreases ? Math.floor : Math.ceil
       event.preventDefault()
-      handleHelperValue(event, getLastFullStep())
-      return // stop here
+      handleHelperValue(
+        event,
+        Math.min(max, snapToStep(valueAsNumber, min, rangeStep, round))
+      )
+      return
     }
 
     // The browser stops at the last full step, below an off-step maximum.
     const lastFullStep = getLastFullStep()
     if (
+      allProps.step > 0 &&
       step !== 'any' &&
       lastFullStep < max &&
-      (event.key === 'End' ||
-        (valueAsNumber >= lastFullStep &&
-          (event.key === 'ArrowRight' ||
-            event.key === 'ArrowUp' ||
-            event.key === 'PageUp')))
+      (key === 'End' ||
+        (valueAsNumber >= lastFullStep && (increases || key === 'PageUp')))
     ) {
       event.preventDefault()
       handleHelperValue(event, max)
@@ -170,7 +179,7 @@ export function useSliderEvents() {
     const emitEvent = event as unknown
     const currentIndex = parseFloat(event.currentTarget.dataset.index)
 
-    // From an off-step maximum, return to the native grid on the first decrease.
+    // Keep the first move from an off-step value on the native grid.
     const upperLimit =
       event.currentTarget.step === 'any' && currentValue < max
         ? getLastFullStep()

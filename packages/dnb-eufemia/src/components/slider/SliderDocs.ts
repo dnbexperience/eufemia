@@ -163,8 +163,8 @@ export const SliderEvents: PropertiesTableProps = {
 
 export const SliderContextValueProperties: PropertiesTableProps = {
   emitChange: {
-    doc: 'Rounds `value` to the nearest `step`, updates the slider value and calls `onChange` when the value has changed. `emitEvent` is the event that caused the change, and is given to `onChange`. `value` is the new value before it is rounded, and is given to `onChange` as `rawValue`. `upperLimit` is the highest value the rounded value can get, so a value at or above it becomes `upperLimit`. It defaults to `max`. Use a lower `upperLimit`, such as the last full step below an off-step `max`, to keep the result on the step grid instead of snapping to `max`.',
-    type: '(emitEvent: MouseEvent | TouchEvent, value: number, upperLimit?: number) => void',
+    doc: 'Rounds `value` to the nearest `step`, updates the slider value and calls `onChange` when the value has changed. `emitEvent` is the event that caused the change, and is given to `onChange`. `value` is the new value before it is rounded, and is given to `onChange` as `rawValue`. `upperLimit` is the highest value the rounded value can get, so a value at or above it becomes `upperLimit`. It defaults to `max`. Use a lower `upperLimit`, such as the last full step below an off-step `max`, to keep the result on the step grid instead of snapping to `max`. Use `mode: "exact"` to select a marker value without rounding.',
+    type: "(emitEvent: MouseEvent | TouchEvent, value: number, upperLimit?: number, mode?: 'exact') => void",
     status: 'internal',
   },
 }

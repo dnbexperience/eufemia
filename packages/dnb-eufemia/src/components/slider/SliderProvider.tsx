@@ -15,6 +15,7 @@ import useId from '../../shared/helpers/useId'
 
 import Context from '../../shared/Context'
 import {
+  clamp,
   closestIndex,
   getFormattedNumber,
   getNumberFormatWithLocale,
@@ -135,18 +136,25 @@ export function SliderProvider(localProps: SliderAllProps) {
   const emitChange = (
     event: MouseEvent | TouchEvent,
     rawValue: number,
-    upperLimit = max
+    upperLimit = max,
+    mode?: 'exact'
   ) => {
     if (disabled || skeleton) {
       return
     }
 
-    let numberValue = roundValue(rawValue, { step, min, max: upperLimit })
+    let numberValue =
+      mode === 'exact'
+        ? clamp(rawValue, min, upperLimit)
+        : roundValue(rawValue, { step, min, max: upperLimit })
     let multiValues: SliderValue = numberValue
 
     if (numberValue >= min) {
       if (isMulti) {
-        const currentIndex = getAndUpdateCurrentIndex(numberValue)
+        const currentIndex =
+          mode === 'exact'
+            ? closestIndex(numberValue, realtimeValue.current as number[])
+            : getAndUpdateCurrentIndex(numberValue)
         const lower = realtimeValue.current[currentIndex - 1]
         const upper = realtimeValue.current[currentIndex + 1]
 

@@ -1375,28 +1375,42 @@ legend.dnb-form-label {
   margin: auto;
   width: var(--slider-marker-width);
   height: var(--slider-marker-length);
-  transform: translateX(-50%);
+  padding: 0;
   background-color: var(--slider-marker);
+  border: 0;
   border-radius: var(--slider-marker-width);
+  transform: translateX(-50%);
+  cursor: inherit;
 }
 @media (forced-colors: active) {
   .dnb-slider__marker {
     background-color: CanvasText;
   }
 }
+@media (any-hover: hover) {
+  html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-slider__marker:hover[disabled] {
+    cursor: not-allowed;
+  }
+  html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-slider__marker:hover:not([disabled]):where(:not([aria-disabled=true])) {
+    --slider-marker-width: 0.25rem;
+  }
+}
 html:not([data-whatinput=touch]) .dnb-slider__marker:focus-visible[disabled] {
   cursor: not-allowed;
 }
 html:not([data-whatinput=touch]) .dnb-slider__marker:focus-visible:not([disabled]) {
+  --slider-marker-width: 0.25rem;
   outline: var(--focus-outline-width) solid var(--token-color-stroke-action-focus);
   outline-offset: var(--focus-outline-offset);
 }
 .dnb-slider__marker::before {
   content: "";
   position: absolute;
-  width: 100%;
-  height: 100%;
-  transform: scale(10, 1);
+  top: 50%;
+  left: 50%;
+  width: max(1.75rem, 100%);
+  height: max(1.75rem, 100%);
+  transform: translate(-50%, -50%);
 }
 .dnb-slider--vertical .dnb-slider__marker {
   top: auto;
@@ -1405,9 +1419,6 @@ html:not([data-whatinput=touch]) .dnb-slider__marker:focus-visible:not([disabled
   height: var(--slider-marker-width);
   width: var(--slider-marker-length);
   transform: translate(-50%, -50%);
-}
-.dnb-slider--vertical .dnb-slider__marker::before {
-  transform: scale(1, 10);
 }
 .dnb-slider__track {
   touch-action: none;
