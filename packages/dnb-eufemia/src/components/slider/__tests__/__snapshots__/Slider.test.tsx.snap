@@ -1360,13 +1360,22 @@ legend.dnb-form-label {
   padding-top: 0.5rem;
 }
 .dnb-slider__marker {
+  --slider-marker-length: clamp(
+    var(--slider-marker-height),
+    calc(
+      var(--slider-thumb-size) *
+        1.75 - var(--slider-marker-offset, var(--slider-thumb-size))
+    ),
+    calc(var(--slider-thumb-size) * 1.25)
+  );
   position: absolute;
   top: 0;
   bottom: 0;
   z-index: 3;
   margin: auto;
   width: var(--slider-marker-width);
-  height: var(--slider-marker-height);
+  height: var(--slider-marker-length);
+  transform: translateX(-50%);
   background-color: var(--slider-marker);
 }
 @media (forced-colors: active) {
@@ -1390,11 +1399,11 @@ html:not([data-whatinput=touch]) .dnb-slider__marker:focus-visible:not([disabled
 }
 .dnb-slider--vertical .dnb-slider__marker {
   top: auto;
-  right: 0;
   bottom: auto;
-  left: 0;
+  left: 50%;
   height: var(--slider-marker-width);
-  width: var(--slider-marker-height);
+  width: var(--slider-marker-length);
+  transform: translate(-50%, -50%);
 }
 .dnb-slider--vertical .dnb-slider__marker::before {
   transform: scale(1, 10);
