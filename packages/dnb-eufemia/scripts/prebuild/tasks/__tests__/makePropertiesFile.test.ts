@@ -279,6 +279,35 @@ describe('makePropertiesFile', () => {
     )
   })
 
+  it('restores the written files when a run fails', async () => {
+    const fs = await import('fs')
+    const path = await import('path')
+    const outputPath = path.resolve(
+      'src/style/themes/ui/tokens-tailwind.css'
+    )
+    const original = fs.readFileSync(outputPath, 'utf-8')
+    // Fails after the token files are written, in the last step
+    const start = vi.spyOn(log, 'start').mockImplementation((message) => {
+      if (message.includes('transforming style modules')) {
+        throw new Error('Failing run')
+      }
+
+      return log
+    })
+
+    try {
+      fs.writeFileSync(outputPath, '/* before the run */\n')
+
+      await expect(makePropertiesFile()).rejects.toThrow('Failing run')
+      expect(fs.readFileSync(outputPath, 'utf-8')).toBe(
+        '/* before the run */\n'
+      )
+    } finally {
+      start.mockRestore()
+      fs.writeFileSync(outputPath, original)
+    }
+  })
+
   describe('Tokens snapshots for', () => {
     it('ui', () => {
       expect(global.uiTokens).toMatchSnapshot()

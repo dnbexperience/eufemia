@@ -87,9 +87,52 @@ const TOKEN_SETS = {
 
 const ROOT_DIR = path.resolve(__dirname, '../../..')
 
+// Backup of the original files touched during a run, with value `null` if the file did not exist before.
+let recoveryBackup: Map<string, string | null> | undefined
+
+const writeOutput = (
+  file: string,
+  content: string,
+  { append = false } = {}
+) => {
+  const absolutePath = path.resolve(file)
+
+  if (recoveryBackup && !recoveryBackup.has(absolutePath)) {
+    recoveryBackup.set(
+      absolutePath,
+      fs.existsSync(absolutePath)
+        ? fs.readFileSync(absolutePath, 'utf-8')
+        : null
+    )
+  }
+
+  if (append) {
+    fs.appendFileSync(absolutePath, content)
+  } else {
+    fs.writeFileSync(absolutePath, content)
+  }
+}
+
 export default async function makePropertiesFile() {
-  await runDesignTokenFactory()
-  await runFactory()
+  recoveryBackup = new Map()
+
+  try {
+    await runDesignTokenFactory()
+    await runFactory()
+  } catch (error) {
+    // Leave the files as they were, so a failed run does not affect the next one
+    for (const [file, content] of recoveryBackup) {
+      if (content === null) {
+        fs.rmSync(file, { force: true })
+      } else {
+        fs.writeFileSync(file, content)
+      }
+    }
+
+    throw error
+  } finally {
+    recoveryBackup = undefined
+  }
 
   log.succeed(
     '> PrePublish: "makePropertiesFile" creating properties file done'
@@ -176,13 +219,13 @@ export const runFactory = async ({
 
     const parsed = path.parse(absolutePath)
     const jsDestPath = path.resolve(parsed.dir, 'properties.ts')
-    fs.writeFileSync(jsDestPath, jsResult)
+    writeOutput(jsDestPath, jsResult)
 
     // Generate CSS Tailwind properties file
     const cssResult = await transformModulesContentCSS(cssContent)
 
     const cssDestPath = path.resolve(parsed.dir, 'properties-tailwind.css')
-    fs.writeFileSync(cssDestPath, cssResult)
+    writeOutput(cssDestPath, cssResult)
   }
 
   return undefined
@@ -782,7 +825,7 @@ ${themeBlock}${nativeRootBlock}${scopedSelectors ? `${scopedSelectors}\n` : ''}
         })
       ).trim() + '\n'
 
-    await promises.writeFile(outputPath, prettierResult)
+    writeOutput(outputPath, prettierResult)
 
     log.info(`Generated Tailwind CSS file: ${outputPath}`)
   } catch (e) {
@@ -916,11 +959,7 @@ const makeDesignTokenSCSS = async ({
     // `code` holds the autofixed output; `output` is deprecated in stylelint 16
     const fixedContent = stylelintResult.code ?? outputScssContent
 
-    if (appendToFile) {
-      await promises.appendFile(outputPath, fixedContent)
-    } else {
-      await promises.writeFile(outputPath, fixedContent)
-    }
+    writeOutput(outputPath, fixedContent, { append: appendToFile })
 
     log.info(`Generated SCSS file: ${outputPath}`)
   } catch (e) {
@@ -1225,8 +1264,8 @@ export const makeTypographyPropertiesSCSS = async ({
     '}',
     '',
   ].join('\n')
-  await promises.writeFile(
-    path.resolve(outputPath),
+  writeOutput(
+    outputPath,
     await prettier.format(content, { filepath: '*.scss', ...prettierrc })
   )
 
@@ -1235,7 +1274,7 @@ export const makeTypographyPropertiesSCSS = async ({
     'properties.scss'
   )
   const source = await promises.readFile(propertiesPath, 'utf-8')
-  await promises.writeFile(
+  writeOutput(
     propertiesPath,
     await prettier.format(
       syncTypographyProperties(source, {
@@ -1537,7 +1576,7 @@ const runDesignTokenFactory = async () => {
       }
     }
 
-    await promises.writeFile(
+    writeOutput(
       lockPath,
       await prettier.format(JSON.stringify(lockedTokens), {
         filepath: '*.json',
