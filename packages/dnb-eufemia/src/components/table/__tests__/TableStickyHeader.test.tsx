@@ -163,7 +163,7 @@ describe('useStickyHeader', () => {
 
     setSizes()
 
-    expect(trElem.style.getPropertyValue('--table-top')).toEqual('4rem')
+    expect(trElem.style.getPropertyValue('--table-top')).toEqual('64px')
 
     // stickyOffset should support pixels as well
     rerender(
@@ -174,7 +174,53 @@ describe('useStickyHeader', () => {
 
     setSizes()
 
-    expect(trElem.style.getPropertyValue('--table-top')).toEqual('4rem')
+    expect(trElem.style.getPropertyValue('--table-top')).toEqual('64px')
+  })
+
+  it('should use the root font size for a rem stickyOffset', () => {
+    // Like larger text in the browser settings or on iOS
+    document.documentElement.style.fontSize = '20px'
+
+    try {
+      mockScrollTimelineSupport()
+      const { rerender } = render(
+        <Table sticky stickyOffset="3.5rem">
+          <BasicTable />
+        </Table>
+      )
+
+      const trElem = document.querySelector('tr')
+
+      setSizes()
+
+      // 160 - 3.5 * 20 = 90
+      expect(
+        trElem.style.getPropertyValue('--table-scroll-start')
+      ).toEqual('90px')
+
+      rerender(
+        <Table sticky="css-position" stickyOffset="3.5rem">
+          <BasicTable />
+        </Table>
+      )
+
+      setSizes()
+
+      expect(trElem.style.getPropertyValue('--table-top')).toEqual('70px')
+
+      // Pixels do not depend on the root font size
+      rerender(
+        <Table sticky="css-position" stickyOffset={56}>
+          <BasicTable />
+        </Table>
+      )
+
+      setSizes()
+
+      expect(trElem.style.getPropertyValue('--table-top')).toEqual('56px')
+    } finally {
+      document.documentElement.style.removeProperty('font-size')
+    }
   })
 
   it('should set --table-offset on scroll', () => {
@@ -452,7 +498,7 @@ describe('useStickyHeader', () => {
     simulateScroll(0, scrollElem)
 
     expect(trElem.style.getPropertyValue('--table-offset')).toEqual('')
-    expect(trElem.style.getPropertyValue('--table-top')).toEqual('1rem')
+    expect(trElem.style.getPropertyValue('--table-top')).toEqual('16px')
     expect(trElem).not.toHaveAttribute('data-is-sticky')
 
     simulateScroll(32, scrollElem)
@@ -471,7 +517,7 @@ describe('useStickyHeader', () => {
     simulateScroll(46, scrollElem)
 
     expect(trElem.style.getPropertyValue('--table-offset')).toEqual('')
-    expect(trElem.style.getPropertyValue('--table-top')).toEqual('1rem')
+    expect(trElem.style.getPropertyValue('--table-top')).toEqual('16px')
   })
 
   it('should use Modal/Drawer .dnb-scroll-view', () => {
@@ -787,7 +833,7 @@ describe('useStickyHeader', () => {
     setSizes()
 
     expect(trElem).toHaveAttribute('data-sticky', 'css-position')
-    expect(trElem.style.getPropertyValue('--table-top')).toEqual('4rem')
+    expect(trElem.style.getPropertyValue('--table-top')).toEqual('64px')
 
     rerender(
       <Table sticky stickyOffset="4rem">
@@ -828,7 +874,7 @@ describe('useStickyHeader', () => {
 
     // the transform would otherwise stack on top of the "top" offset
     expect(trElem.style.getPropertyValue('--table-offset')).toEqual('')
-    expect(trElem.style.getPropertyValue('--table-top')).toEqual('4rem')
+    expect(trElem.style.getPropertyValue('--table-top')).toEqual('64px')
     expect(trElem).not.toHaveAttribute('data-page-scroll')
     expect(trElem).not.toHaveAttribute('style', /--table-scroll-/)
 

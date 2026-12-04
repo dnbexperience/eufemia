@@ -84,7 +84,11 @@ export const useStickyHeader = ({
           offsetTopPx = parseFloat(String(stickyOffset)) || 0
           if (offsetTopPx > 0) {
             if (String(stickyOffset).includes('rem')) {
-              offsetTopPx = Math.round(offsetTopPx * 16)
+              // The root font size grows with larger text settings, e.g. on iOS
+              offsetTopPx *=
+                parseFloat(
+                  getComputedStyle(document.documentElement).fontSize
+                ) || 16
             }
           }
 
@@ -126,10 +130,7 @@ export const useStickyHeader = ({
           setScrollRange()
 
           if (sticky === 'css-position') {
-            trElem.style.setProperty(
-              '--table-top',
-              `${offsetTopPx / 16}rem`
-            )
+            trElem.style.setProperty('--table-top', `${offsetTopPx}px`)
             // The sticky row always applies the transform, so a leftover offset would stack on top
             trElem.style.removeProperty('--table-offset')
           } else {
