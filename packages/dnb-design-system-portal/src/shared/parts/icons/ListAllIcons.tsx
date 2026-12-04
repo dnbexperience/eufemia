@@ -9,6 +9,7 @@ import {
   Flex,
   Grid,
   Icon,
+  Input,
   CopyOnClick,
   Chip,
 } from '@dnb/eufemia/src/components'
@@ -73,9 +74,16 @@ const groupByCategory = (sourceIcons) => {
   return categories
 }
 
+// Icon names use underscores: "arrow right" and "arrow-right" find "arrow_right"
+const normalizeSearchValue = (value: string) =>
+  value
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, '_')
+
 type Props = {
-  groupBy: string
-  variant: string
+  groupBy?: string
+  variant?: string
 }
 
 function IconList({ children, ...props }: HTMLAttributes<HTMLElement>) {
@@ -133,6 +141,7 @@ export default function ListAllIcons(props: Props) {
   const { groupBy, variant } = props
   const [showFilled, setShowFilled] = useState(false)
   const [showAnimated, setShowAnimated] = useState(false)
+  const [query, setQuery] = useState('')
 
   const iconsToRender = useMemo(() => {
     let icons: typeof PrimaryIcons | typeof SecondaryIcons
@@ -150,18 +159,26 @@ export default function ListAllIcons(props: Props) {
         break
     }
 
-    const all = getListOfIcons(icons)
+    let all = getListOfIcons(icons)
 
     if (showAnimated) {
-      return all.filter(({ iconName }) => isSupportedAnimated(iconName))
+      all = all.filter(({ iconName }) => isSupportedAnimated(iconName))
+    } else if (showFilled) {
+      all = all.filter(({ iconName }) => isSupportedFilled(iconName))
     }
 
-    if (showFilled) {
-      return all.filter(({ iconName }) => isSupportedFilled(iconName))
+    const searchTerm = normalizeSearchValue(query)
+
+    if (searchTerm) {
+      all = all.filter(({ iconName, tags }) =>
+        [iconName, ...tags].some((value) =>
+          normalizeSearchValue(value).includes(searchTerm)
+        )
+      )
     }
 
     return all
-  }, [variant, showAnimated, showFilled])
+  }, [variant, showAnimated, showFilled, query])
 
   const renderList = (icons) => (
     <Grid.Container
@@ -203,41 +220,62 @@ export default function ListAllIcons(props: Props) {
     </Grid.Container>
   )
 
-  if (iconsToRender.length === 0) {
-    return <></>
-  }
-
   const toggle = (
     <>
       <Hr bottom="medium" />
-      <Chip
-        checked={showFilled}
-        onChange={({ checked }) => {
-          setShowFilled(checked)
-          setShowAnimated(false)
-        }}
-        right="small"
-        bottom="medium"
-      >
-        Show filled
-      </Chip>
-      <Chip
-        checked={showAnimated}
-        onChange={({ checked }) => {
-          setShowAnimated(checked)
-          setShowFilled(false)
-        }}
-        bottom="medium"
-      >
-        Show animated
-      </Chip>
+      <Flex.Horizontal align="center" wrap bottom="medium">
+        <Flex.Item grow>
+          <Input
+            type="search"
+            label="Search icons"
+            labelSrOnly
+            placeholder="Search icons"
+            value={query}
+            onChange={({ value }) => setQuery(value)}
+            showClearButton
+            stretch
+          />
+        </Flex.Item>
+        <Chip
+          checked={showFilled}
+          onChange={({ checked }) => {
+            setShowFilled(checked)
+            setShowAnimated(false)
+          }}
+        >
+          Show filled
+        </Chip>
+        <Chip
+          checked={showAnimated}
+          onChange={({ checked }) => {
+            setShowAnimated(checked)
+            setShowFilled(false)
+          }}
+        >
+          Show animated
+        </Chip>
+      </Flex.Horizontal>
     </>
+  )
+
+  const hasNoResults = iconsToRender.length === 0
+
+  // Keep the live region in the page, so screen readers announce the message
+  const noResults = (
+    <div role="status">
+      {hasNoResults && (
+        <P>
+          No icons found{query.trim() ? ` for "${query.trim()}"` : ''}.
+        </P>
+      )}
+    </div>
   )
 
   if (groupBy === 'category') {
     return (
       <>
         {toggle}
+        {noResults}
         {groupByCategory(iconsToRender).map(([categoryName, icons]) => (
           <Fragment key={categoryName}>
             <AutoLinkHeader level={2} size="large" useSlug={categoryName}>
@@ -253,7 +291,8 @@ export default function ListAllIcons(props: Props) {
   return (
     <>
       {toggle}
-      {renderList(iconsToRender)}
+      {noResults}
+      {!hasNoResults && renderList(iconsToRender)}
     </>
   )
 }

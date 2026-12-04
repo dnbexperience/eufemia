@@ -8,12 +8,15 @@
 // Like `utilities.hover`, but keyed on `aria-disabled`: a disabled tab with a
 // tooltip has no native `disabled` attribute.
 @mixin tab-hover() {
-  html:not([data-whatintent='touch']) &:hover {
-    &[aria-disabled='true'] {
-      cursor: not-allowed;
-    }
-    &:not([aria-disabled='true']) {
-      @content;
+  @media (any-hover: hover) {
+    html:not([data-whatintent='touch'], [data-whatintent='keyboard'])
+      &:hover {
+      &[aria-disabled='true'] {
+        cursor: not-allowed;
+      }
+      &:not([aria-disabled='true']) {
+        @content;
+      }
     }
   }
 }
@@ -311,6 +314,12 @@
         height: 2px;
         border-radius: var(--token-radius-sm);
         background-color: var(--tab-title-border--selected);
+
+        // Mark the selected tab before the measured underline is ready.
+        @media (forced-colors: active) {
+          box-sizing: border-box;
+          border-bottom: 2px solid Highlight;
+        }
       }
 
       @include utilities.hover() {
@@ -362,9 +371,8 @@
 
         height: inherit;
         border-radius: var(--token-radius-xl);
-      }
 
-      &:not(:hover)::before {
+        // Keep the outline under the mouse, so keyboard focus stays visible.
         @include utilities.focusOutline();
       }
 
@@ -421,6 +429,13 @@
     background-color: var(--tab-title-border--selected);
     transform: translateX(var(--tabs-selection-x, 0));
 
+    // Forced colors mode removes background colors, which hides the
+    // underline that marks the selected tab. A border keeps it, also on hover.
+    @media (forced-colors: active) {
+      box-sizing: border-box;
+      border-bottom: 2px solid Highlight;
+    }
+
     &--visible {
       opacity: 1;
     }
@@ -441,6 +456,7 @@
 
     &::after {
       background-color: transparent;
+      border-bottom: none;
     }
   }
 

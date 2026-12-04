@@ -1,0 +1,114 @@
+---
+showTabs: true
+redirect_from:
+  - /uilib/components/form-status/info
+  - /web/components/form-status/demos
+  - /uilib/components/form-status/demos
+legacyFragments:
+  formstatus-messageboxes: /web/components/form-status/#form-status
+legacyDemosFragments:
+  formstatus-messageboxes: /web/components/form-status/#form-status
+---
+
+import FormStatusIcons from 'Docs/web/components/icon/_form-status.mdx'
+import {
+  FormStatusDefault,
+  FormStatusWithRefresh,
+  FormStatusWithInformation,
+  FormStatusWithStretch,
+  FormStatusWithWarning,
+  FormStatusWithButton,
+  FormStatusWithMarketing,
+  FormStatusInput,
+  FormStatusCustom,
+  FormStatusLarge,
+  FormStatusWithIcons,
+  FormStatusAllVariants,
+} from 'Docs/web/components/form-status/Examples'
+
+## Overview
+
+The FormStatus is a simple component meant for displaying the status of a form (displaying form errors, messages, etc.).
+The `FormStatus` component should be positioned relative to the form or form input to which it is referring.
+
+Also, the `FormStatus` is used inside of many other form components.
+
+The `FormStatus` component cooperates with the [GlobalStatus](/web/components/global-status) component to summarize and display several status messages in one place.
+
+### Import
+
+```tsx
+import { FormStatus } from '@dnb/eufemia'
+```
+
+### Relevant links
+
+- [Figma](https://www.figma.com/design/cdtwQD8IJ7pTeE45U148r1/%F0%9F%92%BB-Eufemia---Web?node-id=16838-6706)
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/form-status)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/form-status)
+
+<FormStatusIcons />
+
+### Usage
+
+Start with the documented patterns and the default icon for the selected `state`. Prefer plain text for the message. Inline links can help the user resolve the status, and [FieldBlock](/web/forms/create-component/FieldBlock) can combine messages from several fields into one status.
+
+The content and icon properties also provide flexibility for specific integrations. Custom content, actions, or icon changes beyond the documented patterns need a use case approved by DNB UX. The same guidance applies when FormStatus is configured through another component's `statusProps`.
+
+<RelatedComponents />
+
+## Demos
+
+Start with these patterns and the default state icons. For customization beyond these patterns, follow the [usage guidance](/web/components/form-status/#usage).
+
+### Displaying error status
+
+<FormStatusDefault />
+
+### With a refresh action
+
+<FormStatusWithRefresh />
+
+### Displaying information status
+
+<FormStatusWithInformation />
+
+### Displaying warning status
+
+<FormStatusWithWarning />
+
+### With a button as content
+
+Use an action that helps the user resolve the status. Other actions or custom layouts need a use case approved by DNB UX.
+
+<FormStatusWithButton />
+
+### Displaying marketing status
+
+<FormStatusWithMarketing />
+
+### Stretching the status message
+
+**NB:** The inner text has a max-width of `var(--prose-max-width)` (defaults to `60ch`) to ensure we do not exceed characters limit per line for accessibility reasons.
+
+<FormStatusWithStretch />
+
+### Used by the Input Component
+
+<FormStatusInput />
+
+### With an inline link in an input status
+
+<FormStatusCustom />
+
+### Large variant
+
+<FormStatusLarge />
+
+### In combination with the Icon component
+
+<FormStatusWithIcons />
+
+<VisibleWhenVisualTest>
+  <FormStatusAllVariants />
+</VisibleWhenVisualTest>

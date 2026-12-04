@@ -1,0 +1,31 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+`List.Item.Action` and `List.Item.Accordion` set the ARIA attributes that assistive technologies need to announce them correctly.
+
+### Do and don't
+
+**Do**
+
+- Add `aria-label` or other ARIA attributes to the container or items when screen readers need them.
+- Pass an `id` to `List.Item.Accordion` when you need stable ARIA references.
+- Pass secondary buttons or links in `List.Item.Action` through the `footer` prop, so each action has its own keyboard interaction.
+
+**Don't**
+
+- Place `List.Item.Action`, `List.Item.Accordion`, or a nested `List.Container` inside a `Dropdown` or `Autocomplete` option.
+- Set `variant` on a row inside a `Dropdown` or `Autocomplete` option, because the text of a selected option can become unreadable.
+- Render a row as an `<li>` inside markup that already provides the list item.
+
+### Action items
+
+**List.Item.Action** uses `role="button"` so assistive technologies announce it as a button. It is focusable (`tabIndex={0}`) and activates on Enter and Space. When `pending` is true, it is not focusable and has `aria-disabled="true"`. You can override the role via the `role` prop (for example `role="link"`).
+
+### Accordion items
+
+**List.Item.Accordion** exposes full ARIA for expand/collapse: the header has `id`, `aria-controls`, and `aria-expanded`; the content region has `id`, `aria-labelledby`, `aria-hidden`, and `aria-expanded`. Without an `id` prop, the id is auto-generated. When `pending` is true, the header is not focusable and has `aria-disabled="true"`.
+
+When `openOnFind` is enabled, find-in-page support is powered by [HeightAnimation](/web/components/height-animation/accessibility/); see its accessibility notes for behavior details and browser support.

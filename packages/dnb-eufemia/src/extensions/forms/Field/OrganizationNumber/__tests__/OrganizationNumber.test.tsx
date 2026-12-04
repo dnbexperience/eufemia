@@ -9,6 +9,15 @@ import nbNO from '../../../constants/locales/nb-NO'
 const nb = nbNO['nb-NO']
 
 describe('Field.OrganizationNumber', () => {
+  it('should keep the given className on the root', () => {
+    render(<Field.OrganizationNumber className="custom-class" />)
+
+    const root = document.querySelector(
+      '.dnb-forms-field-organization-number'
+    )
+    expect(root).toHaveClass('custom-class')
+  })
+
   it('should have Norwegian mask', async () => {
     render(<Field.OrganizationNumber />)
 

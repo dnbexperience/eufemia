@@ -52,19 +52,27 @@ const getUncoveredArea = (
 }
 
 // Scroll the dot row, not the page or the table, to reveal the dots.
-// The first dot wins when they do not fit.
-const revealDots = (row: HTMLElement, first: Element, last = first) => {
+// The focused dot wins when the active dots do not fit.
+const revealDots = (
+  row: HTMLElement,
+  first: Element,
+  last = first,
+  focused?: Element
+) => {
   const viewport = row.getBoundingClientRect()
   const getOffset = ({ left, right }: { left: number; right: number }) =>
     left < viewport.left
       ? left - viewport.left
       : Math.max(0, right - viewport.right)
-  const start = first.getBoundingClientRect()
   let offset = getOffset(last.getBoundingClientRect())
-  offset += getOffset({
-    left: start.left - offset,
-    right: start.right - offset,
-  })
+  const include = (dot: Element) => {
+    const { left, right } = dot.getBoundingClientRect()
+    offset += getOffset({ left: left - offset, right: right - offset })
+  }
+  include(first)
+  if (focused && focused !== first) {
+    include(focused)
+  }
 
   if (offset) {
     row.scrollBy({ left: offset, behavior: 'instant' })
@@ -123,15 +131,25 @@ export default function TableScrollView(
       const overflows =
         element.scrollWidth > element.clientWidth + 1 &&
         style.overflowX !== 'visible'
-      const rows = Array.from(table?.rows || [])
-      const row = rows.reduce<HTMLTableRowElement>(
-        (widest, current) =>
-          current.cells.length > (widest?.cells.length || 0)
-            ? current
-            : widest,
-        null
-      )
-      const cells = overflows ? Array.from(row?.cells || []) : []
+      let cells: HTMLTableCellElement[] = []
+      if (overflows) {
+        if (updateVisibility) {
+          const row = Array.from(
+            table?.rows || []
+          ).reduce<HTMLTableRowElement>(
+            (widest, current) =>
+              current.cells.length > (widest?.cells.length || 0)
+                ? current
+                : widest,
+            null
+          )
+          cells = Array.from(row?.cells || []).filter(
+            (cell) => cell.getClientRects().length > 0
+          )
+        } else {
+          cells = previousColumns.map(({ cell }) => cell)
+        }
+      }
       const area = getUncoveredArea(element, cells)
       const next = cells.map((cell, index) => {
         const rect = cell.getBoundingClientRect()
@@ -197,13 +215,32 @@ export default function TableScrollView(
     Array.from(element.children).forEach((child) =>
       observer?.observe(child)
     )
-    const mutationObserver = new MutationObserver(updateLayout)
+    const mutationObserver = new MutationObserver((mutations) => {
+      if (
+        mutations.some(
+          ({ type, target, attributeName }) =>
+            type !== 'attributes' ||
+            attributeName === 'data-table-sticky-column' ||
+            target === element ||
+            (target instanceof Element &&
+              target.matches(
+                'table, thead, tbody, tfoot, tr, th, td, colgroup, col'
+              ))
+        )
+      ) {
+        updateLayout()
+      }
+    })
     mutationObserver.observe(element, {
       childList: true,
       characterData: true,
       subtree: true,
-      // Is set while a sticky column sticks, e.g. on "Table" with "stickyColumn"
-      attributeFilter: ['data-table-sticky-column'],
+      attributeFilter: [
+        'class',
+        'style',
+        'hidden',
+        'data-table-sticky-column',
+      ],
     })
     if (!observer) {
       window.addEventListener('resize', updateLayout)
@@ -225,7 +262,13 @@ export default function TableScrollView(
     const dots = row?.querySelectorAll('[data-active="true"]')
 
     if (dots?.length) {
-      revealDots(row, dots[0], dots[dots.length - 1])
+      const focused = document.activeElement
+      revealDots(
+        row,
+        dots[0],
+        dots[dots.length - 1],
+        focused !== row && row.contains(focused) ? focused : undefined
+      )
     }
   }, [columns])
 

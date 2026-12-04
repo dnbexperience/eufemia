@@ -1,0 +1,138 @@
+---
+showTabs: true
+redirect_from:
+  - /uilib/extensions/forms/create-component/FieldBlock/info
+  - /web/extensions/forms/create-component/FieldBlock/info
+  - /web/forms/create-component/FieldBlock/demos
+  - /uilib/forms/create-component/FieldBlock/demos
+  - /uilib/extensions/forms/create-component/FieldBlock/demos
+  - /web/extensions/forms/create-component/FieldBlock/demos
+---
+
+import * as Examples from './Examples'
+
+## Overview
+
+`FieldBlock` is a reusable wrapper [for building](/web/forms/create-component/) interactive [Field](/web/forms/feature-fields) components.
+
+It shows surrounding elements through properties from `FieldProps` like `label` and `error`, and ensure that spacing between different fields work as required when put into surrounding components like [Flex.Container](/web/layout-and-typography/layout/flex/container/) or [Form.Card](/web/forms/Form/Card/).
+
+It can also be used to group multiple inner FieldBlock components, composing status (error) messages together as one component. Check out the [Field.Composition](/web/forms/base-fields/Composition/) docs for that.
+
+`FieldBlock` renders status messages after its contents in the DOM. This order lets grouped messages include nested fields in server-rendered HTML. The `statusPosition="above"` property changes only the visual position; it does not change the DOM order.
+
+### Import
+
+```tsx
+import { FieldBlock } from '@dnb/eufemia/extensions/forms'
+render(<FieldBlock />)
+```
+
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/FieldBlock)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/create-component/FieldBlock)
+
+### Usage
+
+```tsx
+import { FieldBlock } from '@dnb/eufemia/extensions/forms'
+
+const YourFieldComponent = () => {
+  return (
+    <FieldBlock
+      forId="unique-id"
+      label="A label"
+      info="Info at the bottom"
+    >
+      <Input id="unique-id" />
+    </FieldBlock>
+  )
+}
+```
+
+More information about the usage can be found in the [create your own component](/web/forms/create-component/) section.
+
+## Demos
+
+### Label only (default layout)
+
+<Examples.Default />
+
+### With info
+
+<Examples.WithInfo />
+
+### Label size
+
+<Examples.LabelSize />
+
+### Horizontal layout
+
+<Examples.Horizontal />
+
+### Horizontal layout with info
+
+<Examples.HorizontalWithInfo />
+
+### With label and label description (vertical only)
+
+<Examples.WithDescription />
+
+### With label description (vertical only)
+
+<Examples.WithDescriptionNoLabel />
+
+### Responsive forms
+
+<Examples.HorizontalAutoSize />
+
+### Combine error messages
+
+Error messages from all fields inside the FieldBlock are combined as one message below the whole block
+
+<Examples.CombineErrorMessages />
+
+### Status position above
+
+Shows warning and info visually above the field by using `statusPosition="above"`. The messages remain after the field contents in the DOM.
+
+<Examples.StatusPositionAbove />
+
+### Inline help button (vertical only)
+
+<Examples.InlineHelpButtonVerticalLabel />
+
+### Inline help button (with label and label description)
+
+<Examples.InlineHelpButtonLabelDescription />
+
+### Inline help button (with label description)
+
+<Examples.InlineHelpButtonLabelDescriptionNoLabel />
+
+### Inline help button (vertical label description)
+
+<Examples.InlineHelpButtonVerticalLabelDescription />
+
+### Inline help button (horizontal label)
+
+<Examples.InlineHelpButtonHorizontalLabel />
+
+### Inline help button (composition fields)
+
+<Examples.InlineHelpButtonCompositionFields />
+
+### Inline help button with HTML
+
+<Examples.InlineHelpButtonHTML />
+
+### Widths
+
+<Examples.Widths />
+
+<VisibleWhenVisualTest>
+  <Examples.HorizontalWrap />
+  <Examples.WrappingLabel />
+  <Examples.WrappingLabelDescription />
+</VisibleWhenVisualTest>

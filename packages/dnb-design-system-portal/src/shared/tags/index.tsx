@@ -23,6 +23,7 @@ import { TypographyBox } from '../parts/TypographyBox'
 import Details from './Details'
 import Summary from './Summary'
 import RelatedComponents from '../parts/RelatedComponents'
+import { DoAndDont, DoAndDontItem } from './DoAndDont'
 
 function ListItem({ children, ...props }) {
   const labelId = useId()
@@ -99,6 +100,8 @@ export default {
   Details,
   Summary,
   RelatedComponents,
+  DoAndDont,
+  DoAndDontItem,
   VisibleWhenVisualTest: ({ children }) => {
     if (typeof globalThis !== 'undefined' && globalThis.IS_TEST) {
       return children

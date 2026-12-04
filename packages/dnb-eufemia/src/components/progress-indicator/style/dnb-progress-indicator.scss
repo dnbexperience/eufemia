@@ -182,6 +182,11 @@
       animation-play-state: paused;
     }
 
+    // With a value, the busy animation would hold a paused frame after a switch from busy, and hide the value
+    &--has-progress-value &__line {
+      animation-name: none;
+    }
+
     // for static progress-indicator animation
     &--has-progress-value &__line.dark {
       transition: stroke-dashoffset 600ms var(--progress-indicator-timing);

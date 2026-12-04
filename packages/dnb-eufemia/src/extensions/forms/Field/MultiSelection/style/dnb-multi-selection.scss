@@ -154,11 +154,19 @@
       overflow: clip;
     }
 
-    &:hover:not(&--disabled) {
-      --item-outline-color: var(--token-color-stroke-action);
-      --item-outline-width: var(--item-outline-width--hover);
-      &::after {
-        z-index: 2;
+    // Touch browsers keep :hover on the last tapped element
+    @media (any-hover: hover) {
+      &:hover:not(
+          :where(
+            html[data-whatintent='touch'] *,
+            html[data-whatintent='keyboard'] *
+          )
+        ):not(&--disabled) {
+        --item-outline-color: var(--token-color-stroke-action);
+        --item-outline-width: var(--item-outline-width--hover);
+        &::after {
+          z-index: 2;
+        }
       }
     }
 
@@ -171,8 +179,9 @@
       padding-left: 1rem;
     }
 
+    // Keep the outline under the mouse, so keyboard focus stays visible.
     html[data-whatinput='keyboard']
-      &:not(:hover):not(:active):has(.dnb-checkbox__input:focus) {
+      &:not(:active):has(.dnb-checkbox__input:focus) {
       --item-outline-color: var(--token-color-stroke-action-focus);
       --item-outline-width: var(--item-outline-width--focus);
     }

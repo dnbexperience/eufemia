@@ -9,7 +9,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     setupPageScreenshot({
       themeName: 'ui',
       colorScheme,
-      url: '/web/patterns-and-extensions/chat/Response/demos/',
+      url: '/web/patterns-and-extensions/chat/Response/',
     })
     it('shows column indicators in a narrow table', async () => {
       await makeScreenshot({

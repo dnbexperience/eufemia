@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/slider/demos/',
+      url: '/web/components/slider/',
     })
 
     it('have to match default slider', async () => {

@@ -330,6 +330,11 @@ describe('Chat.Response', () => {
         configurable: true,
         value: 300,
       })
+      scroll.querySelectorAll('th').forEach((cell) => {
+        vi.spyOn(cell, 'getClientRects').mockReturnValue([
+          {},
+        ] as DOMRectList)
+      })
       act(() => updates.forEach((update) => update([], null)))
       const buttons = document.querySelectorAll(
         '.dnb-scroll-indicator__item'

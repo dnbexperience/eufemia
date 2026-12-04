@@ -7,6 +7,7 @@
  *   <fixture>   directory under smoke/ to build (e.g. "vite"); give several
  *               to build them in parallel (e.g. "vite nextjs")
  *   --tarball   path to a prebuilt .tgz; if omitted, packs packages/dnb-eufemia/build
+ *               with the npm from yarn.lock, which semantic-release publishes with
  *   --keep      keep the temporary consumer directory (for debugging)
  */
 import { execFileSync, spawn } from 'node:child_process'
@@ -22,6 +23,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
+import { getNpmCli } from '../packages/dnb-eufemia/scripts/postbuild/validatePackageContents.mjs'
 
 const smokeRoot = path.dirname(fileURLToPath(import.meta.url))
 const repoRoot = path.resolve(smokeRoot, '..')
@@ -41,8 +43,14 @@ function packLibrary() {
   // otherwise be swept into a subsequent pack). Small output = just the filename.
   const destination = mkdtempSync(path.join(tmpdir(), 'eufemia-pack-'))
   const output = execFileSync(
-    'npm',
-    ['pack', '--ignore-scripts', '--pack-destination', destination],
+    process.execPath,
+    [
+      getNpmCli(),
+      'pack',
+      '--ignore-scripts',
+      '--pack-destination',
+      destination,
+    ],
     {
       cwd: buildDir,
       encoding: 'utf8',

@@ -32,7 +32,7 @@ test.describe('Table.ScrollView', () => {
   test.beforeEach(async ({ page }) => {
     // Make the tables wider than the scroll view, so it gets focusable
     await page.setViewportSize({ width: 375, height: 1024 })
-    await page.goto('/web/components/table/demos/')
+    await page.goto('/web/components/table/')
     await expect(page.locator('html')).toHaveAttribute(
       'data-portal-ready',
       'true'
@@ -172,6 +172,11 @@ test.describe('Table.ScrollView', () => {
   test('keeps many column dots on one row and reveals keyboard focus', async ({
     page,
   }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.addStyleTag({
+      content:
+        '[data-visual-test="table-default"] .dnb-table > * > tr > :first-child { position: sticky; inset-inline-start: 0; z-index: 1 }',
+    })
     const example = page.locator('[data-visual-test="table-default"]')
     await example.locator('table').evaluate((table) => {
       for (const row of (table as HTMLTableElement).rows) {
@@ -204,6 +209,9 @@ test.describe('Table.ScrollView', () => {
         await page.keyboard.press('End')
         await expect(buttons.last()).toBeFocused()
         await expect.poll(() => withinRow(15)).toBe(true)
+        await page.keyboard.press('Space')
+        await expect(buttons.last()).toHaveAttribute('data-active', 'true')
+        await expect.poll(() => withinRow(15)).toBe(true)
         await page.keyboard.press('Home')
         await expect(buttons.first()).toBeFocused()
         await expect.poll(() => withinRow(0)).toBe(true)
@@ -223,6 +231,9 @@ test.describe('Table.ScrollView', () => {
     const indicator = container
       .locator('.dnb-scroll-indicator__item')
       .last()
+    await indicator.evaluate((element) =>
+      element.scrollIntoView({ block: 'center', behavior: 'instant' })
+    )
     await indicator.focus()
     const [movement] = await Promise.all([
       scrollView.evaluate(
@@ -449,6 +460,17 @@ test.describe('Table.ScrollView', () => {
         '[data-visual-test="table-horizontal-scroll"] .dnb-table > * > tr > :first-child { position: sticky; left: 0; z-index: 1 }',
     })
     await expect(headerCells.first()).toHaveCSS('position', 'sticky')
+
+    await test.step('only offers columns that take part in layout', async () => {
+      await headerCells.nth(1).evaluate((element) => {
+        element.style.display = 'none'
+      })
+      await expect(indicators).toHaveCount(4)
+      await headerCells.nth(1).evaluate((element) => {
+        element.style.display = ''
+      })
+      await expect(indicators).toHaveCount(5)
+    })
 
     await test.step('marks a covered column as hidden', async () => {
       await scrollView.evaluate((element) => {

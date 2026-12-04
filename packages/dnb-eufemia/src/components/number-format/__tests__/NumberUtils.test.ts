@@ -1682,3 +1682,25 @@ describe('resolveLocale', () => {
     globalThis.window = originalWindow
   })
 })
+
+describe('options', () => {
+  it('does not change the given options object', () => {
+    const options = { maximumFractionDigits: 1 }
+
+    expect(formatCurrency(1234.5, { locale, options })).toBe(
+      '1\u00A0234,50 kr'
+    )
+    expect(formatNumber(1234.5, { locale, options })).toBe('1\u00A0234,5')
+    expect(formatPercent(12.5, { locale, options })).toBe('12,5\u00A0%')
+    expect(options).toEqual({ maximumFractionDigits: 1 })
+  })
+
+  it('formats with a frozen options object', () => {
+    const options = Object.freeze({ maximumFractionDigits: 1 })
+
+    expect(formatCurrency(1234.5, { locale, options })).toBe(
+      '1\u00A0234,50 kr'
+    )
+    expect(formatPercent(12.5, { locale, options })).toBe('12,5\u00A0%')
+  })
+})

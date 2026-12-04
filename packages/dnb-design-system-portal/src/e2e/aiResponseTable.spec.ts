@@ -6,7 +6,7 @@ test('shows column indicators, retains keyboard scrolling and updates on resize'
   browserName,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/web/patterns-and-extensions/chat/Response/demos/')
+  await page.goto('/web/patterns-and-extensions/chat/Response/')
   await waitForApp(page)
   const demo = page.locator(
     '[data-visual-test="ai-response-overflow-table"]'

@@ -163,6 +163,7 @@ describe('Table.ScrollView', () => {
       right: 200,
     } as DOMRect)
     element.querySelectorAll('th').forEach((cell, index) => {
+      vi.spyOn(cell, 'getClientRects').mockReturnValue([{}] as DOMRectList)
       vi.spyOn(cell, 'getBoundingClientRect').mockImplementation(() => {
         // A sticky column stays at the start while the others scroll
         const scrollLeft =

@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 test('exposes the formatted trend percentage once before and after an update', async ({
   page,
 }) => {
-  await page.goto('/uilib/components/stat/demos/#percent-within-a-trend')
+  await page.goto('/uilib/components/stat/#percent-within-a-trend')
 
   const example = page.locator(
     '[data-visual-test="stat-percent-within-trend"]'
@@ -20,7 +20,7 @@ test('exposes the formatted trend percentage once before and after an update', a
 })
 
 test('preserves the currency trend label and unit', async ({ page }) => {
-  await page.goto('/uilib/components/stat/demos/#currency-within-a-trend')
+  await page.goto('/uilib/components/stat/#currency-within-a-trend')
 
   const currencyTrend = page.locator(
     '[data-visual-test="stat-currency-within-trend"] .dnb-stat__trend'

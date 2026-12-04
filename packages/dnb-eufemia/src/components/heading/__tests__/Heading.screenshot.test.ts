@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut', 'eiendom'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/heading/demos/',
+      url: '/web/components/heading/',
     })
 
     it('have to match default headings', async () => {

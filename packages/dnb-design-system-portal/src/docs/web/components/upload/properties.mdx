@@ -2,6 +2,8 @@
 showTabs: true
 redirect_from:
   - /uilib/components/upload/properties
+  - /web/components/upload/events
+  - /uilib/components/upload/events
 ---
 
 import TranslationsTable from 'dnb-design-system-portal/src/shared/parts/TranslationsTable'
@@ -10,6 +12,7 @@ import {
   UploadProperties,
   AcceptedFileTypeProperties,
   FileItemProperties,
+  UploadEvents,
 } from '@dnb/eufemia/src/components/upload/UploadDocs'
 
 ## Properties
@@ -26,11 +29,17 @@ The file item object is representing the files of the Upload component.
 
 The accepted file type object is used to define file max size for specific file types.
 
-When providing a list of AcceptedFileType to [Uploads](/web/components/upload/properties/#properties) `acceptedFileTypes`, the accepted file types will be presented in a table. Here is an [example](/web/components/upload/demos/#upload-with-file-max-size-based-on-file-type).
+When providing a list of AcceptedFileType to [Uploads](/web/components/upload/properties/#properties) `acceptedFileTypes`, the accepted file types will be presented in a table. Here is an [example](/web/components/upload/#upload-with-file-max-size-based-on-file-type).
 
 The table is sorted by `maxFileSize`, with the smallest first. File types without a max size come last. File types with the same `maxFileSize` are listed in the given order.
 
 <PropertiesTable props={AcceptedFileTypeProperties} />
+
+## Events
+
+<PropertiesTable props={UploadEvents} />
+
+Read more about `fileItem` in the properties docs section [FileItem](/web/components/upload/properties/#fileitem).
 
 ## Translations
 

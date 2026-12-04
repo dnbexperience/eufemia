@@ -1,0 +1,24 @@
+---
+showTabs: true
+---
+
+import * as Examples from './Examples'
+
+## Accessibility
+
+Stack uses a `section` element, which screen readers announce as a landmark when it has an accessible name.
+
+### Do and don't
+
+**Do**
+
+- Point `aria-labelledby` to the `id` of a heading inside the stack, so screen readers get a named landmark.
+- Use `aria-label` to name the landmark when there is no heading to point to.
+
+**Don't**
+
+- Leave the stack unlabeled when it should work as a landmark for screen readers.
+
+### Landmark example
+
+<Examples.WithHeadingsAndAriaLabel />

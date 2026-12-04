@@ -18,7 +18,7 @@ test('keeps Chat.Info and the AI overview on separate routes', async ({
   await page.goto('/web/patterns-and-extensions/chat/Info/info/')
   await waitForApp(page)
   await expect(page.locator('h1')).toContainText('Chat.Info')
-  await page.goto('/web/patterns-and-extensions/chat/Info/demos/')
+  await page.goto('/web/patterns-and-extensions/chat/Info/')
   await waitForApp(page)
   await expect(page.locator('.dnb-ai-info')).toBeVisible()
   await page.goto('/web/patterns-and-extensions/chat/Info/properties/')

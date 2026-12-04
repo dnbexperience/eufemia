@@ -177,6 +177,48 @@ describe('vite.config transform plugins', () => {
       expect(code(nested)).toContain('const value = 42')
     })
 
+    it('lays out the lists of a "Do and don\'t" section side by side', async () => {
+      const { transform } = portalMdxPlugin()
+      if (typeof transform !== 'function') {
+        throw new Error('Expected portal-mdx plugin to expose transform')
+      }
+      const code = (result: Awaited<ReturnType<typeof transform>>) =>
+        typeof result === 'string' ? result : result?.code
+
+      const section = await transform(
+        [
+          '## Accessibility',
+          '',
+          'Text.',
+          '',
+          "### Do and don't",
+          '',
+          '**Do**',
+          '',
+          '- Use a label.',
+          '',
+          "**Don't**",
+          '',
+          '- Rely on color alone.',
+          '',
+          '### Details',
+          '',
+          'More text.',
+        ].join('\n'),
+        '/virtual/accessibility.mdx'
+      )
+      const other = await transform(
+        "### Do and don't\n\n**Notes**\n\n- Text.\n",
+        '/virtual/other.mdx'
+      )
+
+      expect(code(section)).toMatch(
+        /DoAndDont,[\s\S]*DoAndDontItem,[\s\S]*variant: "do"[\s\S]*"Do"[\s\S]*Use a label[\s\S]*variant: "dont"[\s\S]*Rely on color alone/
+      )
+      expect(code(section)).toMatch(/Rely on color alone[\s\S]*"Details"/)
+      expect(code(other)).not.toContain('DoAndDont')
+    })
+
     it('does not export frontmatter from runtime MDX modules', async () => {
       const plugin = portalMdxPlugin()
       const transform = plugin.transform
