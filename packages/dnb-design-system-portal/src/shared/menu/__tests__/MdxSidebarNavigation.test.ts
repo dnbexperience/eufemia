@@ -106,7 +106,7 @@ describe('MDX-defined Portal navigation', () => {
         'Dialog',
         'Dropdown',
         'Input',
-        'Masked input (InputMasked)',
+        'Masked input',
         'Radio button',
         'Search',
         'Switch',
@@ -187,7 +187,7 @@ describe('MDX-defined Portal navigation', () => {
     for (const [slug, title, menuTitle = title] of [
       ['anchor', 'Text link', 'Text link (Anchor)'],
       ['date-picker', 'Date picker'],
-      ['input-masked', 'Masked input', 'Masked input (InputMasked)'],
+      ['input-masked', 'Masked input'],
       [
         'pagination/infinity-scroller',
         'Infinite scrolling',
@@ -497,7 +497,7 @@ describe('MDX-defined Portal navigation', () => {
       ({ path }) => path === 'web/get-started/design-for-web'
     )
     expect(design).toMatchObject({
-      title: 'Set up Eufemia Web in Figma',
+      title: 'Set up Eufemia in Figma',
       isMenuLink: true,
     })
     expect(design.subheadings).toBeUndefined()
@@ -610,7 +610,7 @@ describe('MDX-defined Portal navigation', () => {
     )
     for (const [path, title] of [
       ['web/get-started/quick-start', 'Quick start'],
-      ['web/get-started/design-for-web', 'Set up Eufemia Web in Figma'],
+      ['web/get-started/design-for-web', 'Set up Eufemia in Figma'],
       ['design-foundations/brand-guidelines', 'Brand guidelines'],
       ['collections/icons', 'Icons'],
       [
@@ -692,7 +692,7 @@ describe('MDX-defined Portal navigation', () => {
       'Quick start',
       'Guided introduction',
       'Requirements and browser support',
-      'Set up Eufemia Web in Figma',
+      'Set up Eufemia in Figma',
     ])
   })
 

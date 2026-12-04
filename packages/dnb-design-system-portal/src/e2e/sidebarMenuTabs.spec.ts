@@ -221,7 +221,7 @@ test.describe('Portal SidebarMenu', () => {
     )
     await expect(
       menu.getByRole('link', {
-        name: 'Set up Eufemia Web in Figma',
+        name: 'Set up Eufemia in Figma',
         exact: true,
       })
     ).toHaveAttribute('href', '/web/get-started/design-for-web/')

@@ -98,7 +98,7 @@ function ArraySelection(props: FieldArraySelectionProps) {
     setDisplayValue,
     children,
     label,
-  } = useFieldProps(props)
+  } = useFieldProps(props, { includeItemErrors: true })
 
   const { value: dataPathValue } = useDataValue(dataPath, undefined, {
     pathType: 'absolute',

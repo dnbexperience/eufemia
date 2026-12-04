@@ -1,4 +1,69 @@
 import { test, expect } from '@playwright/test'
+import type { Locator } from '@playwright/test'
+
+const activationMethods = {
+  click: {
+    moveAway: (link: Locator) => link.page().mouse.move(-1, -1),
+    showTooltip: (link: Locator) => link.hover(),
+    activate: (link: Locator) => link.click(),
+  },
+  Enter: {
+    moveAway: (link: Locator) =>
+      link.evaluate((element) => element.blur()),
+    showTooltip: (link: Locator) => link.focus(),
+    activate: (link: Locator) => link.press('Enter'),
+  },
+}
+
+for (const [key, { moveAway, showTooltip, activate }] of Object.entries(
+  activationMethods
+)) {
+  test(`dismisses the new-tab tooltip after activation with ${key}`, async ({
+    page,
+  }) => {
+    await page.clock.install()
+    await page.goto('/web/components/button/?fullscreen#anchor-button')
+    await page.waitForFunction(() =>
+      document.documentElement.hasAttribute('data-portal-ready')
+    )
+
+    const link = page.getByRole('link', { name: 'Open in a new tab' })
+    const otherLink = page.getByRole('link', { name: 'View accounts' })
+    const tooltip = page.getByRole('tooltip')
+
+    await moveAway(link)
+    await showTooltip(link)
+    await expect(tooltip).toBeVisible()
+    await expect(link).toHaveAttribute('aria-describedby', /.+/)
+
+    // The destination is only used to switch tabs. Its page scripts can steal focus.
+    await page.context().route('/web/components/button/', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: '<title>Link destination</title>',
+      })
+    )
+
+    const [newTab] = await Promise.all([
+      page.waitForEvent('popup'),
+      activate(link),
+    ])
+    await newTab.waitForLoadState()
+    await newTab.bringToFront()
+    await page.bringToFront()
+    await page.clock.runFor(250)
+
+    await expect(tooltip).toHaveCount(0)
+    await expect(link).toHaveAttribute('aria-describedby', /.+/)
+
+    await otherLink.hover()
+    await expect(tooltip).toHaveCount(0)
+
+    await moveAway(link)
+    await showTooltip(link)
+    await expect(tooltip).toBeVisible()
+  })
+}
 
 test('ARIA disabled buttons keep their appearance on hover and press', async ({
   page,

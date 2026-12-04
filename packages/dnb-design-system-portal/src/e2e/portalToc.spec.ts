@@ -92,6 +92,7 @@ test.describe('Portal table of contents', () => {
       bottom
     )
 
+    await page.setViewportSize({ width: 1440, height: 1100 })
     await page.goto('/web/components/tag/')
     await expect(scroll).toBeVisible()
     await expect(scroll).toHaveCSS('overscroll-behavior-y', 'auto')
@@ -1080,7 +1081,7 @@ test.describe('Portal table of contents', () => {
       })
     ).toBeVisible()
   })
-  for (const height of [1000, 2000]) {
+  for (const height of [1000, 2600]) {
     test(
       'keeps the clicked destination selected on a short page at height ' +
         height,
@@ -1092,7 +1093,7 @@ test.describe('Portal table of contents', () => {
           name: 'Default Icon with custom, but fixed size (64)',
           exact: true,
         })
-        if (height === 2000) {
+        if (height === 2600) {
           await link.focus()
           await page.keyboard.press('Enter')
         } else {
@@ -1136,7 +1137,7 @@ test.describe('Portal table of contents', () => {
             exact: true,
           })
         ).toBeFocused()
-        if (height === 2000) {
+        if (height === 2600) {
           expect(await page.evaluate(() => window.scrollY)).toBe(0)
         }
         await page.mouse.wheel(0, -500)

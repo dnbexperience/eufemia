@@ -103,10 +103,10 @@ const AvatarGroup = (localProps: AvatarGroupAllProps) => {
   } = extendPropsWithContext(
     localProps,
     avatarGroupDefaultProps,
-    context?.AvatarGroup,
     {
       skeleton: context?.skeleton,
-    }
+    },
+    context?.AvatarGroup
   )
 
   const maxElements =

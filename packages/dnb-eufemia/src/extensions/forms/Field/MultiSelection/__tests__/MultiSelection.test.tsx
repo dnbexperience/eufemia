@@ -8,7 +8,7 @@ import {
 import { afterAll, beforeEach, vi } from 'vitest'
 import { axeComponent } from '../../../../../core/test-utils/testSetup'
 import { Provider } from '../../../../../shared'
-import { Field, Form } from '../../..'
+import { Field, Form, makeAjvInstance } from '../../..'
 import { createMultiSelectionVirtualization } from '../Virtualization'
 
 const originalScrollIntoView = Object.getOwnPropertyDescriptor(
@@ -1925,6 +1925,47 @@ describe('MultiSelection', () => {
           document.querySelector('.dnb-form-status')
         ).toHaveTextContent('You cannot select more than 1 items.')
       })
+    })
+  })
+
+  describe('schema', () => {
+    it('shows and enforces schema errors for selected items', async () => {
+      const onSubmit = vi.fn()
+
+      render(
+        <Form.Handler
+          schema={{
+            type: 'object',
+            properties: {
+              items: {
+                type: 'array',
+                items: { type: 'string', enum: ['option1'] },
+              },
+            },
+          }}
+          ajvInstance={makeAjvInstance()}
+          defaultData={{ items: ['option2'] }}
+          onSubmit={onSubmit}
+        >
+          <Field.MultiSelection
+            path="/items"
+            minItems={1}
+            data={[
+              { value: 'option1', title: 'Option 1' },
+              { value: 'option2', title: 'Option 2' },
+            ]}
+          />
+        </Form.Handler>
+      )
+
+      fireEvent.submit(document.querySelector('form'))
+
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toHaveTextContent('must be equal to one of the allowed values')
+      })
+      expect(onSubmit).not.toHaveBeenCalled()
     })
   })
 
