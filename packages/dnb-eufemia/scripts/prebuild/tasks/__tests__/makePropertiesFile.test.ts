@@ -10,6 +10,7 @@ import makePropertiesFile, {
   getTypographyFontProperties,
   makeTypographyPropertiesSCSS,
   generateColorMixFallback,
+  readLockedTokens,
 } from '../makePropertiesFile'
 import { log } from '../../../lib'
 
@@ -253,6 +254,57 @@ describe('makePropertiesFile', () => {
           ratio: ratio >= 4.5,
         }).toEqual({ mode: name, background, ratio: true })
       }
+    }
+  })
+
+  it('rejects a lock entry without a declaration', async () => {
+    const { mkdtempSync, writeFileSync } = await import('fs')
+    const { tmpdir } = await import('os')
+    const path = await import('path')
+    const lockPath = path.join(
+      mkdtempSync(path.join(tmpdir(), 'lock-')),
+      'makeProperties.lock.json'
+    )
+
+    expect(readLockedTokens(lockPath)).toEqual([])
+
+    writeFileSync(
+      lockPath,
+      JSON.stringify([
+        { theme: 'DNB light', token: '--token-color-icon-info' },
+      ])
+    )
+    expect(() => readLockedTokens(lockPath)).toThrow(
+      'The lock entry for --token-color-icon-info in DNB light has no declaration'
+    )
+  })
+
+  it('restores the written files when a run fails', async () => {
+    const fs = await import('fs')
+    const path = await import('path')
+    const outputPath = path.resolve(
+      'src/style/themes/ui/tokens-tailwind.css'
+    )
+    const original = fs.readFileSync(outputPath, 'utf-8')
+    // Fails after the token files are written, in the last step
+    const start = vi.spyOn(log, 'start').mockImplementation((message) => {
+      if (message.includes('transforming style modules')) {
+        throw new Error('Failing run')
+      }
+
+      return log
+    })
+
+    try {
+      fs.writeFileSync(outputPath, '/* before the run */\n')
+
+      await expect(makePropertiesFile()).rejects.toThrow('Failing run')
+      expect(fs.readFileSync(outputPath, 'utf-8')).toBe(
+        '/* before the run */\n'
+      )
+    } finally {
+      start.mockRestore()
+      fs.writeFileSync(outputPath, original)
     }
   })
 
