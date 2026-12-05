@@ -2042,7 +2042,7 @@ describe('MultiSelection', () => {
     })
 
     it.each([false, true])(
-      'offers removal from a loaded empty inline list when read-only is %s',
+      'respects read-only state (%s) for removal from a loaded empty inline list',
       async (readOnly) => {
         const onChange = vi.fn()
 

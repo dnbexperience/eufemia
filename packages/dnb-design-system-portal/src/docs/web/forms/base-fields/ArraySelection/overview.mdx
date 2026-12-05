@@ -23,6 +23,8 @@ There is a corresponding [Value.ArraySelection](/web/forms/Value/ArraySelection)
 
 When validation shows an error for a saved choice that is no longer offered, use **Remove unavailable choices** to clear it and keep the remaining selections.
 
+When loading options asynchronously, leave `data` or the value at `dataPath` undefined until loading succeeds. Use `[]` only when loading succeeds with no options. This keeps saved choices from being offered for removal while options load.
+
 ```jsx
 import { Field } from '@dnb/eufemia/extensions/forms'
 
