@@ -5,6 +5,7 @@ export default {
      * General
      */
     Field: {
+      removeUnavailableChoices: 'Fjern utilgængelige valg',
       errorSummaryTitle: 'Felter der skal rettes',
       stateSummary: 'Oversigt:',
       errorSummary: 'Felter der skal rettes:',
