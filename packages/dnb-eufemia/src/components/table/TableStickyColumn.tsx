@@ -72,16 +72,22 @@ export const useStickyColumn = (
           ? rect.right > sticky.right
           : rect.left < sticky.left
 
-        // Without smooth scrolling, the browser has already scrolled, so an element underneath the sticky column stays there
         const isUnderneath = isFirst
           ? rect.right > sticky.left
           : rect.left < sticky.right
 
-        // The styles turn smooth scrolling off for the sticky column, but an app may turn it back on, and then the browser is still scrolling
-        const hasScrolled =
-          window.getComputedStyle(scrollElem).scrollBehavior !== 'smooth'
+        // Without the scroll padding, the browser takes an element underneath the sticky column as visible and leaves it there.
+        // With the padding, the browser scrolls it into view itself, unless the app asked it not to.
+        const style = window.getComputedStyle(scrollElem)
+        const hasNoPadding =
+          (parseFloat(
+            isFirst ? style.scrollPaddingLeft : style.scrollPaddingRight
+          ) || 0) < observedCell.offsetWidth
 
-        if (offset && (isPartlyVisible || (isUnderneath && hasScrolled))) {
+        if (
+          offset &&
+          (isPartlyVisible || (isUnderneath && hasNoPadding))
+        ) {
           // iOS Safari moves twice as far with an instant scrollBy
           scrollElem.scrollTo({ left: scrollElem.scrollLeft + offset })
         }

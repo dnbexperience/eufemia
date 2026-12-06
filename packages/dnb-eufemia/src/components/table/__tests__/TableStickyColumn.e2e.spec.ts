@@ -454,6 +454,36 @@ test.describe('Table sticky column', () => {
     })
   })
 
+  test('keeps the scroll position when an app focuses an element underneath the sticky column without scrolling', async ({
+    page,
+  }) => {
+    const scrollView = page.locator('.dnb-table__scroll-view')
+    const row = page.locator('.dnb-table tbody tr').nth(2)
+
+    await row.evaluate((tr: HTMLTableRowElement) => {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.textContent = 'Target'
+      tr.cells[5].replaceChildren(button)
+    })
+    // Puts the button underneath the sticky column
+    const scrollLeft = await scrollView.evaluate((element) => {
+      element.scrollTo({ left: element.scrollWidth, behavior: 'instant' })
+      return element.scrollLeft
+    })
+    await expect(scrollView).toHaveJSProperty('scrollLeft', scrollLeft)
+
+    // Like a keyboard user, so the button shows its focus ring
+    await page.keyboard.press('Shift')
+    await row
+      .getByRole('button', { name: 'Target' })
+      .evaluate((element) => element.focus({ preventScroll: true }))
+    await expect(row.getByRole('button', { name: 'Target' })).toBeFocused()
+    await waitForScrollEnd(scrollView)
+
+    await expect(scrollView).toHaveJSProperty('scrollLeft', scrollLeft)
+  })
+
   test('keeps the scroll position when an element in the sticky column gets focus', async ({
     page,
   }) => {
