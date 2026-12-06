@@ -339,7 +339,7 @@ test.describe('Table sticky column', () => {
     await expect(stickyCell).not.toHaveCSS('box-shadow', 'none')
   })
 
-  // Firefox then scrolls instantly with the scroll padding it used while the sticky column had focus
+  // The global reduced-motion styles give the scroll padding a short transition, and Firefox then scrolls with the padding it used while the sticky column had focus
   test('keeps elements clear of the sticky column when focus leaves it with reduced motion', async ({
     page,
     browserName,
@@ -347,12 +347,14 @@ test.describe('Table sticky column', () => {
     const row = page.locator('.dnb-table tbody tr').nth(2)
     const target = row.getByRole('button', { name: 'Target' })
     const focusTargetFromStickyColumn = async (
-      index: number,
-      { scrollToEnd = false } = {}
+      side: 'first' | 'last',
+      { wide = false } = {}
     ) => {
       await row.evaluate(
-        (tr: HTMLTableRowElement, { index, scrollToEnd }) => {
+        (tr: HTMLTableRowElement, { side, wide }) => {
           const scrollView = tr.closest('.dnb-table__scroll-view')
+          const lastIndex = tr.cells.length - 1
+          const stickyIndex = side === 'first' ? 0 : lastIndex
           const addButton = (cellIndex: number, text: string) => {
             const button = document.createElement('button')
             button.type = 'button'
@@ -364,51 +366,91 @@ test.describe('Table sticky column', () => {
           Array.from(tr.querySelectorAll('button')).forEach((button) => {
             button.remove()
           })
-          const stickyButton = addButton(0, 'Day')
-          addButton(index, 'Target')
+          const stickyButton = addButton(stickyIndex, 'Day')
+          const targetButton = addButton(
+            side === 'first' ? 5 : lastIndex - 5,
+            'Target'
+          )
 
+          if (wide) {
+            targetButton.style.width = `${
+              scrollView.clientWidth -
+              tr.cells[stickyIndex].offsetWidth +
+              64
+            }px`
+          }
+
+          // Puts the target underneath the sticky column
           scrollView.scrollTo({
-            left: scrollToEnd ? scrollView.scrollWidth : 0,
+            left: side === 'first' ? scrollView.scrollWidth : 0,
             behavior: 'instant',
           })
           stickyButton.focus()
         },
-        { index, scrollToEnd }
+        { side, wide }
       )
       // Like a user, press Tab once the scroll padding has been removed for the focused sticky column
       await expect
         .poll(() =>
-          row.evaluate(
-            (tr) =>
-              getComputedStyle(tr.closest('.dnb-table__scroll-view'))
-                .scrollPaddingLeft
-          )
+          row.evaluate((tr, side) => {
+            const style = getComputedStyle(
+              tr.closest('.dnb-table__scroll-view')
+            )
+            return side === 'first'
+              ? style.scrollPaddingLeft
+              : style.scrollPaddingRight
+          }, side)
         )
         .toBe('0px')
       await page.keyboard.press(
-        browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+        `${browserName === 'webkit' ? 'Alt+' : ''}${
+          side === 'first' ? '' : 'Shift+'
+        }Tab`
       )
       await expect(target).toBeFocused()
     }
-    const hiddenWidth = () =>
-      row.evaluate((tr: HTMLTableRowElement) => {
+    const hiddenWidth = (side: 'first' | 'last') =>
+      row.evaluate((tr: HTMLTableRowElement, side) => {
         const view = tr
           .closest('.dnb-table__scroll-view')
           .getBoundingClientRect()
-        const sticky = tr.cells[0].getBoundingClientRect()
+        const sticky = (
+          side === 'first' ? tr.cells[0] : tr.cells[tr.cells.length - 1]
+        ).getBoundingClientRect()
         const rect = Array.from(tr.querySelectorAll('button'))
           .find((button) => button.textContent === 'Target')
           .getBoundingClientRect()
 
         // Only measured once the element is scrolled into view
-        return rect.left < view.right ? sticky.right - rect.left : Infinity
-      })
+        if (side === 'first') {
+          return rect.left < view.right
+            ? sticky.right - rect.left
+            : Infinity
+        }
+        return rect.right > view.left ? rect.right - sticky.left : Infinity
+      }, side)
 
     await page.emulateMedia({ reducedMotion: 'reduce' })
 
     await test.step('with an element hidden underneath the sticky column', async () => {
-      await focusTargetFromStickyColumn(5, { scrollToEnd: true })
-      await expect.poll(hiddenWidth).toBeLessThanOrEqual(0)
+      await focusTargetFromStickyColumn('first')
+      await expect.poll(() => hiddenWidth('first')).toBeLessThanOrEqual(0)
+    })
+
+    await test.step('with a wide element hidden underneath the sticky column', async () => {
+      await focusTargetFromStickyColumn('first', { wide: true })
+      await expect.poll(() => hiddenWidth('first')).toBeLessThanOrEqual(0)
+    })
+
+    await test.step('with the last column, when tabbing backwards', async () => {
+      await page
+        .getByRole('button', { name: 'Sticky column: first' })
+        .click()
+      await expect(page.locator('table')).toHaveClass(
+        /dnb-table--sticky-column-last/
+      )
+      await focusTargetFromStickyColumn('last', { wide: true })
+      await expect.poll(() => hiddenWidth('last')).toBeLessThanOrEqual(0)
     })
   })
 
