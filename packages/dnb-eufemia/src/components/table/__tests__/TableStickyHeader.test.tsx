@@ -494,6 +494,7 @@ describe('useStickyHeader', () => {
       )
       scrollHeight.mockReturnValue(6000)
       triggerResize()
+      vi.advanceTimersByTime(100)
 
       const grownSync = getSync()
       expect(grownSync).not.toEqual(initialSync)
@@ -501,6 +502,7 @@ describe('useStickyHeader', () => {
       // The viewport gets taller, as when the toolbar of Safari on iOS collapses
       window.innerHeight = innerHeight + 80
       simulateScroll(360)
+      vi.advanceTimersByTime(100)
 
       expect(getSync()).not.toEqual(grownSync)
     } finally {
@@ -535,6 +537,7 @@ describe('useStickyHeader', () => {
     // The visual viewport can change without a resize event on the window, as when the keyboard of iOS opens
     visualViewport.height = 300
     visualViewport.dispatchEvent(new Event('resize'))
+    vi.advanceTimersByTime(100)
 
     expect(getSync()).not.toEqual(initialSync)
   })
@@ -568,11 +571,126 @@ describe('useStickyHeader', () => {
       scrollHeight.mockReturnValue(2900)
       simulateScroll(220)
       window.dispatchEvent(new Event('resize'))
+      vi.advanceTimersByTime(100)
 
       expect(getSync()).not.toEqual(initialSync)
     } finally {
       scrollHeight.mockRestore()
     }
+  })
+
+  it('should change --table-scroll-sync at most once per interval while the page keeps changing height', () => {
+    mockScrollTimelineSupport()
+    const scrollHeight = vi
+      .spyOn(document.documentElement, 'scrollHeight', 'get')
+      .mockReturnValue(3000)
+
+    try {
+      render(
+        <Table sticky stickyOffset="4rem">
+          <BasicTable />
+        </Table>
+      )
+
+      const trElem = document.querySelector('tr')
+      const setProperty = vi.spyOn(trElem.style, 'setProperty')
+      const getSyncWrites = () =>
+        setProperty.mock.calls.filter(
+          ([name]) => name === '--table-scroll-sync'
+        ).length
+
+      setSizes()
+      window.dispatchEvent(new Event('resize'))
+      vi.advanceTimersByTime(100)
+
+      setProperty.mockClear()
+
+      // The page grows a little on each frame, like during an animation
+      for (let frame = 1; frame <= 30; frame++) {
+        scrollHeight.mockReturnValue(3000 + frame * 5)
+        window.dispatchEvent(new Event('resize'))
+        vi.advanceTimersByTime(16)
+      }
+
+      expect(getSyncWrites()).toBeGreaterThan(0)
+      expect(getSyncWrites()).toBeLessThanOrEqual(5)
+
+      // The last height is applied once the page has settled
+      const writesBeforeSettled = getSyncWrites()
+      vi.advanceTimersByTime(100)
+
+      expect(getSyncWrites()).toEqual(writesBeforeSettled + 1)
+
+      // The applied value belongs to the last height, so the same height changes nothing
+      window.dispatchEvent(new Event('resize'))
+      vi.advanceTimersByTime(1000)
+
+      expect(getSyncWrites()).toEqual(writesBeforeSettled + 1)
+    } finally {
+      scrollHeight.mockRestore()
+    }
+  })
+
+  it('should observe the ancestors only with the scroll timeline', () => {
+    const observers: Array<{
+      observed: Element[]
+      disconnected: boolean
+    }> = []
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        state = { observed: [] as Element[], disconnected: false }
+        constructor() {
+          observers.push(this.state)
+        }
+        observe(element: Element) {
+          this.state.observed.push(element)
+        }
+        disconnect() {
+          this.state.disconnected = true
+        }
+      }
+    )
+    const getObserved = () =>
+      observers
+        .filter(({ disconnected }) => !disconnected)
+        .flatMap(({ observed }) => observed)
+
+    const { rerender } = render(
+      <Table sticky stickyOffset="4rem">
+        <BasicTable />
+      </Table>
+    )
+
+    setSizes()
+
+    // Without the scroll timeline, the page height does not change the header
+    expect(getObserved()).toEqual([document.querySelector('table')])
+
+    rerender(
+      <Table sticky="css-position" stickyOffset="4rem">
+        <BasicTable />
+      </Table>
+    )
+    setSizes()
+
+    expect(getObserved()).toEqual([document.querySelector('table')])
+
+    mockScrollTimelineSupport()
+    rerender(
+      <Table sticky stickyOffset="4rem">
+        <BasicTable />
+      </Table>
+    )
+    setSizes()
+
+    expect(getObserved()).toEqual(
+      expect.arrayContaining([
+        document.querySelector('table'),
+        document.querySelector('table').parentElement,
+        document.documentElement,
+      ])
+    )
   })
 
   it('should not read the page size while scrolling', () => {
