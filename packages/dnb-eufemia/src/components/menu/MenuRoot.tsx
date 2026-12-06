@@ -176,14 +176,20 @@ export default function MenuRoot(props: MenuRootProps) {
     // focus is done (for example with reduced motion). Only mark the item
     // as active once it really has focus, so the next arrow key does not
     // skip it.
+    // Stop retrying once the user has moved focus somewhere else.
     const item = itemRefsRef.current[index].current
+    const focusedBefore = document.activeElement
     const focusItem = (retries: number) => {
       focusMenuItem(item)
 
       if (document.activeElement === item) {
         setActiveIndex(index)
       } else if (retries > 0) {
-        requestAnimationFrame(() => focusItem(retries - 1))
+        requestAnimationFrame(() => {
+          if (document.activeElement === focusedBefore) {
+            focusItem(retries - 1)
+          }
+        })
       }
     }
 

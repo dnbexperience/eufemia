@@ -138,6 +138,97 @@ describe('Menu integration with real Popover', () => {
     }
   })
 
+  it('stops waiting for the first item when focus has left the menu', () => {
+    vi.useFakeTimers()
+    const focus = HTMLElement.prototype.focus
+    let isReady = false
+    const focusSpy = vi
+      .spyOn(HTMLElement.prototype, 'focus')
+      .mockImplementation(function (this: HTMLElement, options) {
+        if (this.getAttribute('role') !== 'menuitem' || isReady) {
+          focus.call(this, options)
+        }
+      })
+
+    try {
+      render(
+        <>
+          <Menu.Root>
+            <Menu.Button text="Edit" />
+            <Menu.List>
+              <Menu.Action text="Cut" />
+              <Menu.Action text="Copy" />
+            </Menu.List>
+          </Menu.Root>
+          <input id="elsewhere" />
+        </>
+      )
+
+      const trigger = document.querySelector<HTMLElement>('.dnb-button')
+      trigger.focus()
+      fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+      act(() => vi.advanceTimersByTime(100))
+      expect(document.querySelector('[role="menu"]')).toHaveFocus()
+
+      const elsewhere = document.getElementById('elsewhere')
+      elsewhere.focus()
+
+      isReady = true
+      act(() => vi.advanceTimersByTime(32))
+      expect(elsewhere).toHaveFocus()
+    } finally {
+      focusSpy.mockRestore()
+      vi.useRealTimers()
+    }
+  })
+
+  it('waits for the first item when ArrowDown is pressed on the trigger of an open menu', () => {
+    vi.useFakeTimers()
+    const focus = HTMLElement.prototype.focus
+    let isReady = true
+    const focusSpy = vi
+      .spyOn(HTMLElement.prototype, 'focus')
+      .mockImplementation(function (this: HTMLElement, options) {
+        if (this.getAttribute('role') !== 'menuitem' || isReady) {
+          focus.call(this, options)
+        }
+      })
+
+    try {
+      render(
+        <Menu.Root>
+          <Menu.Button text="Edit" />
+          <Menu.List>
+            <Menu.Action text="Cut" />
+            <Menu.Action text="Copy" />
+          </Menu.List>
+        </Menu.Root>
+      )
+
+      const trigger = document.querySelector<HTMLElement>('.dnb-button')
+      fireEvent.click(trigger)
+      act(() => vi.advanceTimersByTime(100))
+      expect(document.querySelector('[role="menu"]')).toBeInTheDocument()
+
+      isReady = false
+      trigger.focus()
+      expect(trigger).toHaveFocus()
+      fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+      expect(trigger).toHaveFocus()
+
+      isReady = true
+      act(() => vi.advanceTimersByTime(16))
+      const [cut, copy] = document.querySelectorAll('[role="menuitem"]')
+      expect(cut).toHaveFocus()
+
+      fireEvent.keyDown(cut, { key: 'ArrowDown' })
+      expect(copy).toHaveFocus()
+    } finally {
+      focusSpy.mockRestore()
+      vi.useRealTimers()
+    }
+  })
+
   it('opens nested menu on ArrowRight without closing parent', async () => {
     vi.useFakeTimers()
 
