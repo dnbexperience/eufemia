@@ -307,9 +307,9 @@ describe('Field.Name', () => {
   })
 
   it('applies an explicit product pattern when blur validation is disabled', () => {
-    // A product-specific policy without apostrophes
+    // The documented product policy: the default rules without apostrophes
     const policy = {
-      pattern: '^\\p{L}+(?:[\\p{Zs}-]\\p{L}+)*$',
+      pattern: '^\\p{L}\\p{M}*(?:[\\p{Zs}-]?\\p{L}\\p{M}*)*$',
       onBlurValidator: false as const,
       errorMessages: {
         'Field.errorPattern': 'Use the registered spelling.',
@@ -324,6 +324,17 @@ describe('Field.Name', () => {
 
     rerender(
       <Field.Name.Last {...policy} validateInitially value="Anne-Marie" />
+    )
+    expect(
+      document.querySelector('[role="alert"]')
+    ).not.toBeInTheDocument()
+
+    rerender(
+      <Field.Name.Last
+        {...policy}
+        validateInitially
+        value={'Jose\u0301'}
+      />
     )
     expect(
       document.querySelector('[role="alert"]')

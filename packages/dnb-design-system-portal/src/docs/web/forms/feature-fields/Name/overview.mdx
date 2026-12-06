@@ -75,7 +75,7 @@ A final `é` can be one character or an `e` followed by a combining accent. Both
 
 ### Validators
 
-The validation happens on blur and on submit, internally using the `onBlurValidator` [property](/web/forms/feature-fields/Name/properties/#field-specific-properties).
+The validation happens on blur and on submit, internally using the `onBlurValidator` [event](/web/forms/feature-fields/Name/properties/#field-specific-events).
 
 #### Internal validators exposed
 
@@ -84,24 +84,18 @@ The validation happens on blur and on submit, internally using the `onBlurValida
 - **`nameValidator`**: Validates names for `Field.Name`, `Field.Name.First`, and `Field.Name.Last`, using the [personal-name rules](#personal-names) and the exported `namePattern`.
 - **`companyValidator`**: Validates company names for `Field.Name.Company`, using the [company-name rules](#company-names) and the exported `companyPattern`.
 
-You can extend the validation by providing your own `onBlurValidator` function. The built-in validator always runs first, and your function only runs when it passes. So your function can reject a name that the built-in rules accept, but it cannot accept a name they reject. Access the internal validator through the `validators` parameter if you want to combine it with your custom validation.
+You can extend the validation by providing your own `onBlurValidator` function. The built-in validator always runs first, and your function only runs when it passes. So your function can reject a name that the built-in rules accept, but it cannot accept a name they reject. You do not need to return the internal validator from your function, because it has already passed. The `validators` parameter still gives you access to it (`nameValidator` or `companyValidator`).
 
 ```tsx
-import { Field, Validator } from '@dnb/eufemia/extensions/forms'
+import { Field } from '@dnb/eufemia/extensions/forms'
 import type { CompanyNameValidator } from '@dnb/eufemia/extensions/forms/Field/Name'
 
-// Extend validation to require company names to contain "Corp"
-const myValidator: CompanyNameValidator = (value, { validators }) => {
-  const { companyValidator } = validators
-
-  const customValidator: Validator<string> = (value) => {
-    if (value && !value.includes('Corp')) {
-      return new Error('Company name must contain "Corp"')
-    }
+// Extend validation to require company names to contain "Corp".
+// The built-in companyValidator has already passed when this runs.
+const myValidator: CompanyNameValidator = (value) => {
+  if (value && !value.includes('Corp')) {
+    return new Error('Company name must contain "Corp"')
   }
-
-  // Keep the built-in company validation along with the custom rule.
-  return [companyValidator, customValidator]
 }
 
 render(<Field.Name.Company onBlurValidator={myValidator} />)
@@ -111,7 +105,7 @@ render(<Field.Name.Company onBlurValidator={myValidator} />)
 
 The default is an input aid, not a test of someone's identity or of whether a name is legal. Confirm restrictions with the service that stores or matches the name. A narrower policy can reject someone's spelling. An untested wider policy can let someone complete the form only to be rejected by that service.
 
-If your service needs different rules, disable the built-in validator with `onBlurValidator={false}` and use the `pattern` property instead. For example, a service that does not accept apostrophes:
+If your service needs different rules, disable the built-in validator with `onBlurValidator={false}` and use the `pattern` property instead. For example, a service that does not accept apostrophes, but accepts the same letters and accents as the default:
 
 ```tsx
 import { Field } from '@dnb/eufemia/extensions/forms'
@@ -119,7 +113,7 @@ import { Field } from '@dnb/eufemia/extensions/forms'
 render(
   <Field.Name.Last
     required
-    pattern="^\p{L}+(?:[\p{Zs}-]\p{L}+)*$"
+    pattern="^\p{L}\p{M}*(?:[\p{Zs}-]?\p{L}\p{M}*)*$"
     onBlurValidator={false}
     errorMessages={{
       'Field.errorPattern':
