@@ -565,15 +565,20 @@ describe('useStickyHeader', () => {
       simulateScroll(320)
 
       const initialSync = getSync()
+      vi.advanceTimersByTime(1000)
 
       // Scroll anchoring scrolls before the resize is observed, so the value changes twice
       vi.spyOn(tableElem, 'offsetTop', 'get').mockReturnValue(60)
       scrollHeight.mockReturnValue(2900)
       simulateScroll(220)
+
+      const anchoredSync = getSync()
+      expect(anchoredSync).not.toEqual(initialSync)
+
       window.dispatchEvent(new Event('resize'))
       vi.advanceTimersByTime(100)
 
-      expect(getSync()).not.toEqual(initialSync)
+      expect(getSync()).not.toEqual(anchoredSync)
     } finally {
       scrollHeight.mockRestore()
     }
