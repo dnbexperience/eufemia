@@ -38,6 +38,10 @@ export const useStickyHeader = ({
       let timeout: NodeJS.Timeout = null
       let resizeObserver: ResizeObserver = null
       let resizeFrame = 0
+      let mutationObserver: MutationObserver = null
+      let contentFrame = 0
+      let fits = false
+      let measuredSizes = ''
       let usesScrollTimeline = false
 
       try {
@@ -120,7 +124,13 @@ export const useStickyHeader = ({
               // clientHeight leaves out a horizontal scrollbar, which could hide a few pixels of overflow
               const overflows =
                 scrollElem.scrollHeight - 1 > scrollElem.clientHeight
-              const fits = overflows && contentFits(scrollElem, tableElem)
+
+              // The check reads every element, so it only runs again when the sizes change, and not on every resize event
+              const sizes = getSizes(scrollElem)
+              if (sizes !== measuredSizes) {
+                measuredSizes = sizes
+                fits = overflows && contentFits(scrollElem, tableElem)
+              }
               hasScrollbar = overflows && !fits
 
               // Firefox would still scroll the overflow, e.g. with the mouse wheel, and move the table away from the header
@@ -128,6 +138,21 @@ export const useStickyHeader = ({
               if (fits) {
                 scrollElem.scrollTop = 0
                 contentFitsElem = scrollElem
+              }
+
+              // An inline menu can open without resizing the table, and must not stay hidden
+              if (
+                contentFitsElem &&
+                !mutationObserver &&
+                typeof MutationObserver !== 'undefined'
+              ) {
+                mutationObserver = new MutationObserver(onContentChange)
+                mutationObserver.observe(scrollElem, {
+                  childList: true,
+                  subtree: true,
+                  attributes: true,
+                  characterData: true,
+                })
               }
 
               // without a scrollbar the page scrolls, not the scroll view
@@ -228,6 +253,20 @@ export const useStickyHeader = ({
           onScroll()
         }
 
+        const onContentChange = (records: MutationRecord[]) => {
+          // The header row changes on every scroll
+          if (records.every(({ target }) => target === trElem)) {
+            return // stop here
+          }
+
+          cancelAnimationFrame(contentFrame)
+          contentFrame = requestAnimationFrame(() => {
+            if (getSizes(contentFitsElem) !== measuredSizes) {
+              onResize()
+            }
+          })
+        }
+
         const applyObservers = () => {
           try {
             // Unlike classes, data attributes are kept when React re-renders the row
@@ -267,6 +306,8 @@ export const useStickyHeader = ({
           clearTimeout(timeout)
           resizeObserver?.disconnect()
           cancelAnimationFrame(resizeFrame)
+          mutationObserver?.disconnect()
+          cancelAnimationFrame(contentFrame)
           contentFitsElem?.removeAttribute('data-table-content-fits')
           scrollTargetElem?.removeEventListener('scroll', onScroll)
           window.removeEventListener('resize', onResize)
@@ -328,14 +369,30 @@ const contentFits = (
 
   // The text of the last row can extend below the table, e.g. in cells without spacing. It must stay readable.
   const lastRow = tableElem.rows[tableElem.rows.length - 1]
-  if (!lastRow) {
-    return true // stop here
+  if (lastRow) {
+    const range = document.createRange()
+    range.selectNodeContents(lastRow)
+    if (range.getBoundingClientRect().bottom - top - 1 > visibleBottom) {
+      return false // stop here
+    }
   }
-  const range = document.createRange()
-  range.selectNodeContents(lastRow)
 
-  return range.getBoundingClientRect().bottom - top - 1 <= visibleBottom
+  // Positioned content, like an inline menu, can reach below the rows without resizing them. It must stay reachable.
+  const descendants = element.getElementsByTagName('*')
+  for (let i = 0; i < descendants.length; i++) {
+    if (
+      descendants[i].getBoundingClientRect().bottom - top - 1 >
+      visibleBottom
+    ) {
+      return false // stop here
+    }
+  }
+
+  return true
 }
+
+const getSizes = (element: HTMLElement) =>
+  `${element.scrollHeight} ${element.clientHeight}`
 
 const getThElement = (element: HTMLTableElement): HTMLTableCellElement => {
   return element.querySelector(

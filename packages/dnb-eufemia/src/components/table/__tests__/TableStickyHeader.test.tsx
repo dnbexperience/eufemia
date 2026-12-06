@@ -788,6 +788,113 @@ describe('useStickyHeader', () => {
     }
   )
 
+  describe('when the scroll view overflows with empty space', () => {
+    const mockOverflow = (scrollHeight: number) => {
+      const scrollElem: HTMLElement =
+        document.querySelector('.dnb-scroll-view')
+      vi.spyOn(scrollElem, 'scrollHeight', 'get').mockReturnValue(
+        scrollHeight
+      )
+      vi.spyOn(scrollElem, 'clientHeight', 'get').mockReturnValue(100)
+      vi.spyOn(
+        document.querySelector('table'),
+        'getBoundingClientRect'
+      ).mockReturnValue({ bottom: 90 } as DOMRect)
+
+      // the text of the last row
+      vi.spyOn(document, 'createRange').mockReturnValue({
+        selectNodeContents: () => null,
+        getBoundingClientRect: () => ({ bottom: 90 }),
+      } as unknown as Range)
+    }
+
+    const addMenu = () => {
+      const menu = document.createElement('span')
+      menu.style.position = 'absolute'
+      vi.spyOn(menu, 'getBoundingClientRect').mockReturnValue({
+        bottom: 200,
+      } as DOMRect)
+      document.querySelector('tbody tr:last-of-type td').append(menu)
+      return menu
+    }
+
+    it('should let the page scroll', () => {
+      render(
+        <Table.ScrollView>
+          <Table sticky>
+            <BasicTable />
+          </Table>
+        </Table.ScrollView>
+      )
+
+      mockOverflow(106)
+      setSizes()
+
+      expect(document.querySelector('.dnb-scroll-view')).toHaveAttribute(
+        'data-table-content-fits'
+      )
+      expect(document.querySelector('tr')).toHaveAttribute(
+        'data-page-scroll'
+      )
+    })
+
+    it('should keep positioned content below the rows reachable', () => {
+      render(
+        <Table.ScrollView>
+          <Table sticky>
+            <BasicTable />
+          </Table>
+        </Table.ScrollView>
+      )
+
+      mockOverflow(200)
+      addMenu()
+      setSizes()
+
+      expect(
+        document.querySelector('.dnb-scroll-view')
+      ).not.toHaveAttribute('data-table-content-fits')
+      expect(document.querySelector('tr')).not.toHaveAttribute(
+        'data-page-scroll'
+      )
+    })
+
+    it('should measure again when positioned content opens or closes later', async () => {
+      render(
+        <Table.ScrollView>
+          <Table sticky>
+            <BasicTable />
+          </Table>
+        </Table.ScrollView>
+      )
+
+      const scrollElem = document.querySelector('.dnb-scroll-view')
+      const trElem = document.querySelector('tr')
+
+      mockOverflow(106)
+      setSizes()
+      expect(scrollElem).toHaveAttribute('data-table-content-fits')
+
+      // An inline menu opens, without resizing the table
+      mockOverflow(200)
+      const menu = addMenu()
+      await Promise.resolve() // deliver the mutation records
+      vi.advanceTimersToNextFrame()
+
+      expect(scrollElem).not.toHaveAttribute('data-table-content-fits')
+      expect(trElem).not.toHaveAttribute('data-page-scroll')
+
+      // The menu closes again
+      mockOverflow(106)
+      menu.remove()
+      await Promise.resolve()
+      vi.advanceTimersToNextFrame()
+
+      expect(scrollElem).toHaveAttribute('data-table-content-fits')
+      expect(trElem).toHaveAttribute('data-page-scroll')
+    })
+  })
+
   it('should stop listening on the scroll view when unmounted', () => {
     const { unmount } = render(
       <div className="dnb-modal__content">

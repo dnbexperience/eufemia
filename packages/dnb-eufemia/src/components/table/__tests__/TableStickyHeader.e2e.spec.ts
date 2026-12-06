@@ -245,17 +245,7 @@ test.describe('Table sticky header with minified CSS', () => {
       element.style.removeProperty('display')
     })
 
-    // An empty element below the rows adds empty space, like Firefox does next to a logo
-    await page
-      .locator('tbody tr')
-      .last()
-      .evaluate((tr: HTMLTableRowElement) => {
-        const space = document.createElement('span')
-        space.style.cssText =
-          'position: absolute; bottom: -1rem; width: 1px; height: 1px'
-        tr.cells[2].style.position = 'relative'
-        tr.cells[2].append(space)
-      })
+    await addEmptySpaceBelowLastRow(page)
     await addLogoToLastRow(page, { size: '2rem' })
 
     // The empty space is smaller than the horizontal scrollbar
@@ -280,6 +270,58 @@ test.describe('Table sticky header with minified CSS', () => {
 
     await expectWheelToScrollThePage(page)
     await expect(page.locator('body')).not.toHaveAttribute('data-error')
+  })
+
+  // A menu that is not rendered in a portal can open in the last row, without resizing the table
+  test('keeps an inline menu in the last row reachable when the scroll view overflows with empty space', async ({
+    page,
+  }) => {
+    const header = page.locator('thead tr')
+    const scrollView = page.locator('.dnb-table__scroll-view')
+
+    await addEmptySpaceBelowLastRow(page)
+    await addLogoToLastRow(page, { size: '2rem' })
+    await expect(header).toHaveAttribute('data-page-scroll')
+
+    await page
+      .locator('tbody tr')
+      .last()
+      .evaluate((tr: HTMLTableRowElement) => {
+        tr.cells[1].insertAdjacentHTML(
+          'beforeend',
+          '<span style="position: relative"><span id="inline-menu" style="position: absolute; top: 1.5rem; left: 0; width: 10rem; height: 8rem">Menu</span></span>'
+        )
+      })
+    await expect(header).not.toHaveAttribute('data-page-scroll')
+
+    // The mouse wheel scrolls to the end of the menu. WebKit leaves part of an absolutely positioned box out of the overflow, also without a sticky header.
+    await page
+      .locator('tbody tr')
+      .last()
+      .evaluate((tr) => {
+        window.scrollTo({
+          top: window.scrollY + tr.getBoundingClientRect().top - 300,
+          behavior: 'instant',
+        })
+      })
+    const box = await page.locator('tbody tr').last().boundingBox()
+    await page.mouse.move(box.x + 20, box.y + 10)
+    await expect
+      .poll(async () => {
+        await page.mouse.wheel(0, 100)
+        return scrollView.evaluate(
+          (element) =>
+            element.scrollHeight - element.clientHeight - element.scrollTop
+        )
+      })
+      .toBeLessThanOrEqual(1)
+    expect(
+      await scrollView.evaluate((element) => element.scrollTop)
+    ).toBeGreaterThan(20)
+
+    // When the menu closes, the page scrolls again
+    await page.locator('#inline-menu').evaluate((menu) => menu.remove())
+    await expect(header).toHaveAttribute('data-page-scroll')
   })
 
   // In Firefox, the text next to a logo can extend below the table, e.g. in cells without spacing
@@ -443,6 +485,31 @@ async function addLogoToLastRow(
         )
       )
   )
+}
+
+// No element covers the empty space, like the space Firefox adds next to a logo
+async function addEmptySpaceBelowLastRow(page: Page) {
+  await page.addStyleTag({
+    content: `
+      .empty-space-cell { position: relative; }
+      .empty-space::after {
+        content: '';
+        position: absolute;
+        bottom: -1rem;
+        width: 1px;
+        height: 1px;
+      }
+    `,
+  })
+  await page
+    .locator('tbody tr')
+    .last()
+    .evaluate((tr: HTMLTableRowElement) => {
+      const space = document.createElement('span')
+      space.className = 'empty-space'
+      tr.cells[2].classList.add('empty-space-cell')
+      tr.cells[2].append(space)
+    })
 }
 
 async function expectWheelToScrollThePage(page: Page) {
