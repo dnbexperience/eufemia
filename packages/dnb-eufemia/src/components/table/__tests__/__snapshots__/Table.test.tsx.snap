@@ -1040,6 +1040,11 @@ caption:first-child + tbody) :is(tr, .dnb-table__tr):first-of-type > .dnb-table_
   scroll-padding-right: calc(var(--table-sticky-column-width) + 0.5rem);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  [data-table-sticky-column] {
+    transition-property: none;
+  }
+}
 .dnb-scroll-view[data-table-sticky-column],
 [data-table-sticky-column] {
   scroll-behavior: auto;
