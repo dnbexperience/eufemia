@@ -39,6 +39,7 @@ export const useStickyHeader = ({
       let usesScrollTimeline = false
       let scrollSyncMetrics = ''
       let scrollSyncToggle = false
+      let pageMetrics = ''
 
       try {
         const supportsScrollTimeline =
@@ -151,10 +152,8 @@ export const useStickyHeader = ({
             totalOffset,
             tableHeight,
             thHeight,
-            document.documentElement.scrollHeight,
-            document.documentElement.clientHeight,
+            pageMetrics,
             window.innerHeight,
-            window.visualViewport?.height,
           ].join()
 
           if (metrics !== scrollSyncMetrics) {
@@ -234,6 +233,13 @@ export const useStickyHeader = ({
         }
 
         const onResize = () => {
+          // Read on resize, not on scroll: in WebKit, these reads on scroll turn off scroll anchoring
+          pageMetrics = [
+            document.documentElement.scrollHeight,
+            document.documentElement.clientHeight,
+            window.visualViewport?.height,
+          ].join()
+
           setSizes()
           bindScroll()
           onScroll()
@@ -248,6 +254,7 @@ export const useStickyHeader = ({
 
             bindScroll()
             window.addEventListener('resize', onResize)
+            window.visualViewport?.addEventListener('resize', onResize)
 
             // Rows can be added or removed without a scroll or resize event,
             // and the page height can change, which changes the scroll range.
@@ -275,6 +282,7 @@ export const useStickyHeader = ({
           resizeObserver?.disconnect()
           scrollTargetElem?.removeEventListener('scroll', onScroll)
           window.removeEventListener('resize', onResize)
+          window.visualViewport?.removeEventListener('resize', onResize)
         }
       } catch (e) {
         stickyWarning(String(e))
