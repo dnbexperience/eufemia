@@ -215,6 +215,11 @@ export const useStickyHeader = ({
         const updateElements = () => {
           const nextTrElem = getTrElement(tableElem)
           if (nextTrElem && nextTrElem !== trElem) {
+            // e.g. a row was inserted above it
+            if (trElem.isConnected) {
+              resetStickyRow(trElem)
+            }
+
             trElem = nextTrElem
             trElem.setAttribute('data-sticky', String(sticky))
             isSticky = false
@@ -299,6 +304,10 @@ const resetStickyHeader = (tableElem: HTMLTableElement) => {
     return // stop here
   }
 
+  resetStickyRow(trElem)
+}
+
+const resetStickyRow = (trElem: HTMLTableRowElement) => {
   trElem.removeAttribute('data-sticky')
   trElem.removeAttribute('data-page-scroll')
   trElem.removeAttribute('data-is-sticky')

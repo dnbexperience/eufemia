@@ -593,6 +593,82 @@ describe('useStickyHeader', () => {
     )
   })
 
+  it('should reset the previous header row when a row is inserted above it', () => {
+    let triggerResize: () => void
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          triggerResize = callback
+        }
+        observe() {
+          /* noop */
+        }
+        disconnect() {
+          /* noop */
+        }
+      }
+    )
+
+    const GroupTable = ({ grouped }: { grouped: boolean }) => (
+      <Table sticky>
+        <thead>
+          {grouped && (
+            <Tr key="group">
+              <Th>Group</Th>
+            </Tr>
+          )}
+          <Tr key="header">
+            <Th>Name</Th>
+          </Tr>
+        </thead>
+        <tbody>
+          <Tr>
+            <Td>Row 1</Td>
+          </Tr>
+        </tbody>
+      </Table>
+    )
+
+    const { rerender } = render(<GroupTable grouped={false} />)
+
+    const previousTrElem = document.querySelector('tr')
+
+    setSizes()
+    simulateScroll(320)
+
+    expect(previousTrElem).toHaveAttribute('data-is-sticky')
+    expect(
+      previousTrElem.style.getPropertyValue('--table-offset')
+    ).toEqual('160px')
+
+    // A group row is added above the header row
+    rerender(<GroupTable grouped />)
+
+    vi.spyOn(
+      document.querySelector('th'),
+      'offsetHeight',
+      'get'
+    ).mockReturnValue(72)
+    triggerResize()
+
+    const trElem = document.querySelector('tr')
+    expect(trElem).not.toBe(previousTrElem)
+    expect(trElem).toHaveAttribute('data-sticky', 'true')
+    expect(trElem).toHaveAttribute('data-is-sticky')
+    expect(trElem.style.getPropertyValue('--table-offset')).toEqual(
+      '160px'
+    )
+
+    expect(previousTrElem.isConnected).toBe(true)
+    expect(previousTrElem).not.toHaveAttribute('data-sticky')
+    expect(previousTrElem).not.toHaveAttribute('data-page-scroll')
+    expect(previousTrElem).not.toHaveAttribute('data-is-sticky')
+    expect(
+      previousTrElem.style.getPropertyValue('--table-offset')
+    ).toEqual('')
+  })
+
   it('should check if .dnb-scroll-view has a vertical scrollbar and set shadow only, when css-position is used', () => {
     const { rerender } = render(
       <Table.ScrollView style={{ maxHeight: '4rem' }}>
