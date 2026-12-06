@@ -75,46 +75,51 @@ A final `é` can be one character or an `e` followed by a combining accent. Both
 
 ### Validators
 
-The built-in pattern runs on blur and on submit. By default, it runs **before** your `onBlurValidator`. A callback can reject a name that passes the pattern. It cannot accept a name the pattern rejects. For example, a company callback can require a particular suffix without having to check `companyValidator` again.
+The validation happens on blur and on submit, internally using the `onBlurValidator` [property](/web/forms/feature-fields/Name/properties/#field-specific-properties).
 
-For a personal-name field, set `onBlurValidatorMode="replace"` when the product needs a different pattern. The callback then decides which spellings to accept. It can still use `validators.nameValidator`. This example also accepts an initial followed by a period:
+#### Internal validators exposed
+
+`Field.Name` and `Field.Name.Company` expose validators through their `onBlurValidator` property:
+
+- **`nameValidator`**: Validates names for `Field.Name`, `Field.Name.First`, and `Field.Name.Last`, using the [personal-name rules](#personal-names) and the exported `namePattern`.
+- **`companyValidator`**: Validates company names for `Field.Name.Company`, using the [company-name rules](#company-names) and the exported `companyPattern`.
+
+You can extend the validation by providing your own `onBlurValidator` function. The built-in validator always runs first, and your function only runs when it passes. So your function can reject a name that the built-in rules accept, but it cannot accept a name they reject. Access the internal validator through the `validators` parameter if you want to combine it with your custom validation.
 
 ```tsx
-import { Field } from '@dnb/eufemia/extensions/forms'
-import type { NameValidator } from '@dnb/eufemia/extensions/forms/Field/Name'
+import { Field, Validator } from '@dnb/eufemia/extensions/forms'
+import type { CompanyNameValidator } from '@dnb/eufemia/extensions/forms/Field/Name'
 
-const allowInitial: NameValidator = (value, { validators }) => {
-  if (value && /^\p{L}\p{M}*\.$/u.test(value)) {
-    return
+// Extend validation to require company names to contain "Corp"
+const myValidator: CompanyNameValidator = (value, { validators }) => {
+  const { companyValidator } = validators
+
+  const customValidator: Validator<string> = (value) => {
+    if (value && !value.includes('Corp')) {
+      return new Error('Company name must contain "Corp"')
+    }
   }
-  return [validators.nameValidator]
+
+  // Keep the built-in company validation along with the custom rule.
+  return [companyValidator, customValidator]
 }
 
-render(
-  <Field.Name.First
-    required
-    onBlurValidatorMode="replace"
-    onBlurValidator={allowInitial}
-  />
-)
+render(<Field.Name.Company onBlurValidator={myValidator} />)
 ```
-
-Without a callback, `replace` keeps the built-in pattern. `onBlurValidator={false}` turns off the blur validator; it does not supply a replacement rule. Required and length checks are separate from the blur validator. `Field.Name.Company` keeps its built-in-first behavior and exposes `validators.companyValidator`.
 
 ### Choosing a product policy
 
 The default is an input aid, not a test of someone's identity or of whether a name is legal. Confirm restrictions with the service that stores or matches the name. A narrower policy can reject someone's spelling. An untested wider policy can let someone complete the form only to be rejected by that service.
 
-The exported `personalNamePattern` is the current default. If your product policy fits a regular expression, use the `pattern` prop with `onBlurValidator={false}`. This uses `Field.String` pattern validation instead of the built-in blur check. For example, a service that needs the exact previous rules can still use the unchanged `namePattern` export:
+If your service needs different rules, disable the built-in validator with `onBlurValidator={false}` and use the `pattern` property instead. For example, a service that does not accept apostrophes:
 
 ```tsx
 import { Field } from '@dnb/eufemia/extensions/forms'
-import { namePattern } from '@dnb/eufemia/extensions/forms/Field/Name'
 
 render(
   <Field.Name.Last
     required
-    pattern={namePattern}
+    pattern="^\p{L}+(?:[\p{Zs}-]\p{L}+)*$"
     onBlurValidator={false}
     errorMessages={{
       'Field.errorPattern':
@@ -124,7 +129,7 @@ render(
 )
 ```
 
-This preserves the old pattern's distinction between a final precomposed letter and a final combining mark. Use that policy only if the service requires it. Localize any product-specific instructions.
+Localize any product-specific instructions.
 
 ### Test your form
 

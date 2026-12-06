@@ -2,7 +2,7 @@ import { axeComponent } from '../../../../../core/test-utils/testSetup'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { CompanyNameValidator, FieldNameProps } from '../'
-import { companyPattern, namePattern, personalNamePattern } from '../'
+import { companyPattern, namePattern } from '../'
 import { Field, Form, FormError } from '../../..'
 import nbNO from '../../../constants/locales/nb-NO'
 
@@ -290,7 +290,7 @@ describe('Field.Name', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('keeps the built-in personal-name pattern ahead of a custom rule by default', () => {
+  it('runs the built-in personal-name pattern before a custom onBlurValidator', () => {
     const onBlurValidator = vi.fn()
     render(
       <Field.Name.Last
@@ -306,70 +306,10 @@ describe('Field.Name', () => {
     expect(onBlurValidator).not.toHaveBeenCalled()
   })
 
-  it('applies the replacement rule on submit and still requires a name', async () => {
-    const registeredName = 'St. John'
-    const onBlurValidator = vi.fn((value: string) =>
-      !value || value === registeredName
-        ? undefined
-        : new Error('Use the registered spelling.')
-    )
-    const onSubmit = vi.fn()
-    render(
-      <Form.Handler onSubmit={onSubmit}>
-        <Field.Name.Last
-          required
-          path="/surname"
-          onBlurValidator={onBlurValidator}
-          onBlurValidatorMode="replace"
-        />
-      </Form.Handler>
-    )
-    const input = document.querySelector('input')
-    const submit = () => fireEvent.submit(document.querySelector('form'))
-
-    await userEvent.type(input, registeredName)
-    submit()
-    expect(onBlurValidator).toHaveBeenCalledWith(
-      registeredName,
-      expect.objectContaining({
-        validators: { nameValidator: expect.any(Function) },
-      })
-    )
-    expect(onSubmit).toHaveBeenCalledWith(
-      { surname: registeredName },
-      expect.anything()
-    )
-
-    await userEvent.clear(input)
-    submit()
-    expect(document.querySelector('[role="alert"]')).toHaveTextContent(
-      nb.LastName.errorRequired
-    )
-
-    await userEvent.type(input, 'Other')
-    submit()
-    expect(document.querySelector('[role="alert"]')).toHaveTextContent(
-      'Use the registered spelling.'
-    )
-    expect(onSubmit).toHaveBeenCalledTimes(1)
-  })
-
-  it('keeps the built-in pattern in replace mode without a callback', () => {
-    render(
-      <Field.Name.First
-        onBlurValidatorMode="replace"
-        value="J."
-        validateInitially
-      />
-    )
-    expect(document.querySelector('[role="alert"]')).toHaveTextContent(
-      nb.FirstName.errorPattern
-    )
-  })
-
   it('applies an explicit product pattern when blur validation is disabled', () => {
+    // A product-specific policy without apostrophes
     const policy = {
-      pattern: namePattern,
+      pattern: '^\\p{L}+(?:[\\p{Zs}-]\\p{L}+)*$',
       onBlurValidator: false as const,
       errorMessages: {
         'Field.errorPattern': 'Use the registered spelling.',
@@ -678,17 +618,8 @@ describe('Field.Name', () => {
 })
 
 describe('Name field patterns', () => {
-  it('keeps the previous exported namePattern available for strict policies', () => {
+  describe('namePattern (for First and Last names)', () => {
     const pattern = new RegExp(namePattern, 'u')
-    expect(pattern.test('Anne-Marie')).toBe(true)
-    expect(pattern.test('José')).toBe(true)
-    expect(pattern.test('Jose\u0301')).toBe(false)
-    expect(pattern.test("O'Connor")).toBe(false)
-    expect(pattern.test('O’Connor')).toBe(false)
-  })
-
-  describe('personalNamePattern', () => {
-    const pattern = new RegExp(personalNamePattern, 'u')
 
     describe('valid names', () => {
       const validNames = [

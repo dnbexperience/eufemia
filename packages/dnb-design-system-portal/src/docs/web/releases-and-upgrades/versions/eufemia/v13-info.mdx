@@ -357,7 +357,7 @@ After:
 ### [Field.Name](/web/forms/feature-fields/Name/)
 
 - The default personal-name pattern accepts straight and curly apostrophes between letters. It accepts combining marks after a letter, including at the end of a name, but not immediately after a separator. The field does not normalize the submitted spelling. Check that your identity service accepts the same inputs before adopting this change.
-- If your service needs the previous pattern, the exported `namePattern` is unchanged. See [Choosing a product policy](/web/forms/feature-fields/Name/#choosing-a-product-policy) for how to apply it. Custom callbacks still run after the built-in pattern unless you choose `onBlurValidatorMode="replace"`.
+- The exported `namePattern` contains the new pattern. If your service needs different rules, see [Choosing a product policy](/web/forms/feature-fields/Name/#choosing-a-product-policy).
 - The `errorPattern` texts of `Field.Name.First` and `Field.Name.Last` changed in all locales. Tests that match the old text as a literal string must be updated. Tests that read the text from the locale object keep working.
 - These changes are released in v11, not in v13. They apply as soon as you upgrade to a v11 version that includes them.
 
