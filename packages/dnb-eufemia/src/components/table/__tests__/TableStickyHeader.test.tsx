@@ -509,6 +509,87 @@ describe('useStickyHeader', () => {
     }
   })
 
+  it('should change --table-scroll-sync when the visual viewport changes height', () => {
+    mockScrollTimelineSupport()
+    const visualViewport = Object.assign(new EventTarget(), {
+      height: 600,
+    })
+    vi.stubGlobal('visualViewport', visualViewport)
+
+    render(
+      <Table sticky stickyOffset="4rem">
+        <BasicTable />
+      </Table>
+    )
+
+    const trElem = document.querySelector('tr')
+    const getSync = () =>
+      trElem.style.getPropertyValue('--table-scroll-sync')
+
+    setSizes()
+    simulateScroll(320)
+
+    const initialSync = getSync()
+    expect(initialSync).not.toEqual('')
+
+    // The visual viewport can change without a resize event on the window, as when the keyboard of iOS opens
+    visualViewport.height = 300
+    visualViewport.dispatchEvent(new Event('resize'))
+
+    expect(getSync()).not.toEqual(initialSync)
+  })
+
+  it('should not read the page size while scrolling', () => {
+    mockScrollTimelineSupport()
+    const visualViewport = Object.assign(new EventTarget(), {
+      height: 600,
+    })
+    const visualViewportHeight = vi.spyOn(visualViewport, 'height', 'get')
+    vi.stubGlobal('visualViewport', visualViewport)
+    const scrollHeight = vi.spyOn(
+      document.documentElement,
+      'scrollHeight',
+      'get'
+    )
+    const clientHeight = vi.spyOn(
+      document.documentElement,
+      'clientHeight',
+      'get'
+    )
+
+    try {
+      render(
+        <Table sticky stickyOffset="4rem">
+          <BasicTable />
+        </Table>
+      )
+
+      setSizes()
+      window.dispatchEvent(new Event('resize'))
+      expect(scrollHeight).toHaveBeenCalled()
+
+      scrollHeight.mockClear()
+      clientHeight.mockClear()
+      visualViewportHeight.mockClear()
+
+      // In WebKit, these reads on scroll turn off scroll anchoring, so the rows jump when content above the table changes height
+      simulateScroll(320)
+      simulateScroll(340)
+
+      expect(
+        document
+          .querySelector('tr')
+          .style.getPropertyValue('--table-scroll-sync')
+      ).not.toEqual('')
+      expect(scrollHeight).not.toHaveBeenCalled()
+      expect(clientHeight).not.toHaveBeenCalled()
+      expect(visualViewportHeight).not.toHaveBeenCalled()
+    } finally {
+      scrollHeight.mockRestore()
+      clientHeight.mockRestore()
+    }
+  })
+
   it('should not set --table-scroll-sync without scroll timeline support', () => {
     render(
       <Table sticky stickyOffset="4rem">
