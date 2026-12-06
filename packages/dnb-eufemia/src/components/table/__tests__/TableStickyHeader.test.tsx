@@ -482,6 +482,42 @@ describe('useStickyHeader', () => {
     expect(getSync()).not.toEqual(initialSync)
   })
 
+  it('should change --table-scroll-sync when content above the table changes height', () => {
+    mockScrollTimelineSupport()
+    const scrollHeight = vi
+      .spyOn(document.documentElement, 'scrollHeight', 'get')
+      .mockReturnValue(3000)
+
+    try {
+      render(
+        <Table sticky stickyOffset="4rem">
+          <BasicTable />
+        </Table>
+      )
+
+      const tableElem = document.querySelector('table')
+      const trElem = document.querySelector('tr')
+      const getSync = () =>
+        trElem.style.getPropertyValue('--table-scroll-sync')
+
+      setSizes()
+      window.dispatchEvent(new Event('resize'))
+      simulateScroll(320)
+
+      const initialSync = getSync()
+
+      // Scroll anchoring scrolls before the resize is observed, so the value changes twice
+      vi.spyOn(tableElem, 'offsetTop', 'get').mockReturnValue(60)
+      scrollHeight.mockReturnValue(2900)
+      simulateScroll(220)
+      window.dispatchEvent(new Event('resize'))
+
+      expect(getSync()).not.toEqual(initialSync)
+    } finally {
+      scrollHeight.mockRestore()
+    }
+  })
+
   it('should not read the page size while scrolling', () => {
     mockScrollTimelineSupport()
     const visualViewport = Object.assign(new EventTarget(), {
