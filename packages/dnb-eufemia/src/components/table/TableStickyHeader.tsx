@@ -355,15 +355,18 @@ const contentFits = (
 ) => {
   const top = element.getBoundingClientRect().top - element.scrollTop
   const visibleBottom = element.clientTop + element.clientHeight
-  const bottom = Math.max(
-    0,
-    ...Array.from(
-      element.children,
-      (child) => child.getBoundingClientRect().bottom - top
-    )
-  )
+  const getBottom = (item: Element | Range) =>
+    item.getBoundingClientRect().bottom - top
 
-  if (bottom <= 0 || bottom - 1 > visibleBottom) {
+  // An element without a box, like a hidden input or a collapsed row, reports an all-zero rect, which says nothing about its position
+  const reachesBelow = (item: Element | Range) =>
+    getBottom(item) - 1 > visibleBottom && item.getClientRects().length > 0
+
+  const children = Array.from(element.children)
+  if (
+    !children.some((child) => getBottom(child) > 0) ||
+    children.some(reachesBelow)
+  ) {
     return false // stop here
   }
 
@@ -372,7 +375,7 @@ const contentFits = (
   if (lastRow) {
     const range = document.createRange()
     range.selectNodeContents(lastRow)
-    if (range.getBoundingClientRect().bottom - top - 1 > visibleBottom) {
+    if (reachesBelow(range)) {
       return false // stop here
     }
   }
@@ -380,10 +383,7 @@ const contentFits = (
   // Positioned content, like an inline menu, can reach below the rows without resizing them. It must stay reachable.
   const descendants = element.getElementsByTagName('*')
   for (let i = 0; i < descendants.length; i++) {
-    if (
-      descendants[i].getBoundingClientRect().bottom - top - 1 >
-      visibleBottom
-    ) {
+    if (reachesBelow(descendants[i])) {
       return false // stop here
     }
   }

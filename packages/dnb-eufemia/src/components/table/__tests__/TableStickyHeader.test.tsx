@@ -814,6 +814,9 @@ describe('useStickyHeader', () => {
       vi.spyOn(menu, 'getBoundingClientRect').mockReturnValue({
         bottom: 200,
       } as DOMRect)
+      vi.spyOn(menu, 'getClientRects').mockReturnValue([
+        {},
+      ] as unknown as DOMRectList)
       document.querySelector('tbody tr:last-of-type td').append(menu)
       return menu
     }
@@ -892,6 +895,101 @@ describe('useStickyHeader', () => {
 
       expect(scrollElem).toHaveAttribute('data-table-content-fits')
       expect(trElem).toHaveAttribute('data-page-scroll')
+    })
+
+    describe('above the viewport', () => {
+      const mockAboveViewport = ({ lastRowHasBox = true } = {}) => {
+        mockOverflow(106)
+
+        // The scroll view is 500px above the viewport
+        vi.spyOn(
+          document.querySelector('.dnb-scroll-view'),
+          'getBoundingClientRect'
+        ).mockReturnValue({ top: -500 } as DOMRect)
+        const table = document.querySelector('table')
+        vi.spyOn(table, 'getBoundingClientRect').mockReturnValue({
+          bottom: -410,
+        } as DOMRect)
+        vi.spyOn(table, 'getClientRects').mockReturnValue([
+          {},
+        ] as unknown as DOMRectList)
+
+        // A collapsed row has no box, and reports an all-zero rect
+        vi.spyOn(document, 'createRange').mockReturnValue({
+          selectNodeContents: () => null,
+          getBoundingClientRect: () =>
+            lastRowHasBox ? { bottom: -410 } : { bottom: 0 },
+          getClientRects: () => (lastRowHasBox ? [{}] : []),
+        } as unknown as Range)
+      }
+
+      it.each([
+        ['in a row', 'tbody tr td'],
+        ['next to the table', '.dnb-scroll-view'],
+      ])(
+        'should ignore an element without a box %s',
+        (_name, selector) => {
+          render(
+            <Table.ScrollView>
+              <Table sticky>
+                <BasicTable />
+              </Table>
+            </Table.ScrollView>
+          )
+
+          const input = document.createElement('input')
+          input.type = 'hidden'
+          document.querySelector(selector).append(input)
+
+          mockAboveViewport()
+          setSizes()
+
+          expect(
+            document.querySelector('.dnb-scroll-view')
+          ).toHaveAttribute('data-table-content-fits')
+          expect(document.querySelector('tr')).toHaveAttribute(
+            'data-page-scroll'
+          )
+        }
+      )
+
+      it('should ignore a last row without a box', () => {
+        render(
+          <Table.ScrollView>
+            <Table sticky>
+              <BasicTable />
+            </Table>
+          </Table.ScrollView>
+        )
+
+        mockAboveViewport({ lastRowHasBox: false })
+        setSizes()
+
+        expect(document.querySelector('.dnb-scroll-view')).toHaveAttribute(
+          'data-table-content-fits'
+        )
+      })
+
+      it('should keep positioned content below the rows reachable', () => {
+        render(
+          <Table.ScrollView>
+            <Table sticky>
+              <BasicTable />
+            </Table>
+          </Table.ScrollView>
+        )
+
+        mockAboveViewport()
+        const menu = addMenu()
+        vi.spyOn(menu, 'getBoundingClientRect').mockReturnValue({
+          bottom: -300,
+        } as DOMRect)
+        setSizes()
+
+        expect(
+          document.querySelector('.dnb-scroll-view')
+        ).not.toHaveAttribute('data-table-content-fits')
+      })
     })
   })
 
