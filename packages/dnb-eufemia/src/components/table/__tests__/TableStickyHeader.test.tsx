@@ -499,6 +499,65 @@ describe('useStickyHeader', () => {
       )
     })
 
+    it('should use the sticky offset when a table that was hidden from the start scrolls before the resize observer', () => {
+      mockScrollTimelineSupport()
+      render(
+        <Table sticky stickyOffset="4rem">
+          <BasicTable />
+        </Table>
+      )
+
+      vi.runAllTimers() // run applyObservers, while the table has no height
+
+      // Shown, and a scroll event comes before the resize observer
+      setSizes()
+      simulateScroll(320)
+
+      const trElem = document.querySelector('tr')
+      expect(trElem).toHaveAttribute('data-page-scroll')
+      expect(
+        trElem.style.getPropertyValue('--table-scroll-start')
+      ).toEqual('96px')
+    })
+
+    it('should read the sizes again when shown and scrolled before the resize observer', () => {
+      mockScrollTimelineSupport()
+      render(
+        <Table sticky stickyOffset="4rem">
+          <BasicTable />
+        </Table>
+      )
+
+      const tableElement = document.querySelector('table')
+      const trElem = document.querySelector('tr')
+
+      setSizes()
+      simulateScroll(320)
+
+      mockHiddenSizes()
+      triggerResize()
+
+      // Shown with a taller header and more content above, and a scroll event comes before the resize observer
+      setSizes()
+      vi.spyOn(tableElement, 'offsetTop', 'get').mockReturnValue(240)
+      vi.spyOn(
+        document.querySelector('th'),
+        'offsetHeight',
+        'get'
+      ).mockReturnValue(96)
+      simulateScroll(400)
+
+      expect(trElem).toHaveAttribute('data-page-scroll')
+      expect(
+        trElem.style.getPropertyValue('--table-scroll-start')
+      ).toEqual('176px')
+
+      // 176 + 480 - 96 (the new header height) = 560
+      expect(trElem.style.getPropertyValue('--table-scroll-end')).toEqual(
+        '560px'
+      )
+    })
+
     it('should warn and not observe the table when the header row has no header cell', () => {
       const log = vi.spyOn(console, 'log').mockImplementation(() => null)
 

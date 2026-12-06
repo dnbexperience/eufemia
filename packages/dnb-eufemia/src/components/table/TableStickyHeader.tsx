@@ -37,6 +37,7 @@ export const useStickyHeader = ({
       let timeout: NodeJS.Timeout = null
       let resizeObserver: ResizeObserver = null
       let usesScrollTimeline = false
+      let hasStaleSizes = false
 
       try {
         const supportsScrollTimeline =
@@ -84,7 +85,8 @@ export const useStickyHeader = ({
           // A hidden table has no sizes, so the last ones are kept until it is shown again.
           // The scroll animation is removed meanwhile, because Chromium keeps the scroll range
           // the animation had when the table was shown, even if it is updated right after.
-          if (!tableElem.offsetHeight) {
+          hasStaleSizes = !tableElem.offsetHeight
+          if (hasStaleSizes) {
             trElem.removeAttribute('data-page-scroll')
             return // stop here
           }
@@ -154,6 +156,11 @@ export const useStickyHeader = ({
         const onScroll = () => {
           if (!tableElem.offsetHeight) {
             return // stop here, the table is hidden
+          }
+
+          // A scroll can come before the resize observer when the table is shown
+          if (hasStaleSizes) {
+            setSizes()
           }
 
           if (scrollViewElem) {
