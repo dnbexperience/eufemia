@@ -841,6 +841,31 @@ describe('useStickyHeader', () => {
       )
     })
 
+    it('should reset the scroll position without a smooth scroll', () => {
+      render(
+        <Table.ScrollView>
+          <Table sticky>
+            <BasicTable />
+          </Table>
+        </Table.ScrollView>
+      )
+
+      // The scroll view scrolls smoothly, and a smooth scroll may never reach the top once the overflow is hidden
+      const scrollElem: HTMLElement =
+        document.querySelector('.dnb-scroll-view')
+      const scrollTo = vi.fn()
+      scrollElem.scrollTo = scrollTo
+
+      mockOverflow(106)
+      setSizes()
+
+      expect(scrollElem).toHaveAttribute('data-table-content-fits')
+      expect(scrollTo).toHaveBeenCalledWith({
+        top: 0,
+        behavior: 'instant',
+      })
+    })
+
     it('should keep positioned content below the rows reachable', () => {
       render(
         <Table.ScrollView>

@@ -38,7 +38,7 @@ export const useStickyHeader = ({
       let timeout: NodeJS.Timeout = null
       let resizeObserver: ResizeObserver = null
       let resizeFrame = 0
-      let mutationObserver: MutationObserver = null
+      let contentFitsObserver: MutationObserver = null
       let contentFrame = 0
       let fits = false
       let measuredSizes = ''
@@ -136,18 +136,19 @@ export const useStickyHeader = ({
               // Firefox would still scroll the overflow, e.g. with the mouse wheel, and move the table away from the header
               scrollElem.toggleAttribute('data-table-content-fits', fits)
               if (fits) {
-                scrollElem.scrollTop = 0
+                // The scroll view scrolls smoothly, and a smooth scroll may never reach the top once the overflow is hidden
+                scrollElem.scrollTo?.({ top: 0, behavior: 'instant' })
                 contentFitsElem = scrollElem
               }
 
               // An inline menu can open without resizing the table, and must not stay hidden
               if (
                 contentFitsElem &&
-                !mutationObserver &&
+                !contentFitsObserver &&
                 typeof MutationObserver !== 'undefined'
               ) {
-                mutationObserver = new MutationObserver(onContentChange)
-                mutationObserver.observe(scrollElem, {
+                contentFitsObserver = new MutationObserver(onContentChange)
+                contentFitsObserver.observe(scrollElem, {
                   childList: true,
                   subtree: true,
                   attributes: true,
@@ -306,7 +307,7 @@ export const useStickyHeader = ({
           clearTimeout(timeout)
           resizeObserver?.disconnect()
           cancelAnimationFrame(resizeFrame)
-          mutationObserver?.disconnect()
+          contentFitsObserver?.disconnect()
           cancelAnimationFrame(contentFrame)
           contentFitsElem?.removeAttribute('data-table-content-fits')
           scrollTargetElem?.removeEventListener('scroll', onScroll)
