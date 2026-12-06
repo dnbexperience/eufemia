@@ -39,7 +39,7 @@ export const useStickyHeader = ({
       let usesScrollTimeline = false
       let hasStaleSizes = false
       let scrollSyncMetrics = ''
-      let scrollSyncToggle = false
+      let scrollSyncStep = 0
       let pageMetrics = ''
 
       try {
@@ -173,10 +173,12 @@ export const useStickyHeader = ({
 
           if (metrics !== scrollSyncMetrics) {
             scrollSyncMetrics = metrics
-            scrollSyncToggle = !scrollSyncToggle
+
+            // Three steps, so two changes in a row still end on a new value
+            scrollSyncStep = (scrollSyncStep % 3) + 1
             trElem.style.setProperty(
               '--table-scroll-sync',
-              scrollSyncToggle ? '0.01px' : '0.02px'
+              `${scrollSyncStep / 100}px`
             )
           }
         }
