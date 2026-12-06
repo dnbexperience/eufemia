@@ -636,6 +636,63 @@ describe('useStickyHeader', () => {
     }
   })
 
+  it('should write the scroll range only when it changes', () => {
+    mockScrollTimelineSupport()
+    const scrollHeight = vi
+      .spyOn(document.documentElement, 'scrollHeight', 'get')
+      .mockReturnValue(3000)
+
+    try {
+      render(
+        <Table sticky stickyOffset="4rem">
+          <BasicTable />
+        </Table>
+      )
+
+      const tableElem = document.querySelector('table')
+      const trElem = document.querySelector('tr')
+      const setProperty = vi.spyOn(trElem.style, 'setProperty')
+      const getRangeWrites = () =>
+        setProperty.mock.calls.filter(([name]) =>
+          [
+            '--table-scroll-start',
+            '--table-scroll-end',
+            '--table-scroll-distance',
+          ].includes(name)
+        ).length
+
+      setSizes()
+      expect(
+        trElem.style.getPropertyValue('--table-scroll-start')
+      ).toEqual('96px')
+
+      setProperty.mockClear()
+
+      // The page grows below the table, so the scroll range stays the same
+      for (let frame = 1; frame <= 30; frame++) {
+        scrollHeight.mockReturnValue(3000 + frame * 5)
+        window.dispatchEvent(new Event('resize'))
+        vi.advanceTimersByTime(16)
+      }
+
+      expect(getRangeWrites()).toEqual(0)
+
+      // Content above the table changes height
+      vi.spyOn(tableElem, 'offsetTop', 'get').mockReturnValue(200)
+      window.dispatchEvent(new Event('resize'))
+
+      expect(getRangeWrites()).toEqual(3)
+      expect(
+        trElem.style.getPropertyValue('--table-scroll-start')
+      ).toEqual('136px')
+      expect(trElem.style.getPropertyValue('--table-scroll-end')).toEqual(
+        '544px'
+      )
+    } finally {
+      scrollHeight.mockRestore()
+    }
+  })
+
   it('should observe the ancestors only with the scroll timeline', () => {
     const observers: Array<{
       observed: Element[]

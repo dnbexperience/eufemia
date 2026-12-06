@@ -43,6 +43,7 @@ export const useStickyHeader = ({
       let scrollSyncTime = -Infinity
       let scrollSyncTimeout: NodeJS.Timeout = null
       let pageMetrics = ''
+      let scrollRange = ''
 
       try {
         const supportsScrollTimeline =
@@ -72,8 +73,16 @@ export const useStickyHeader = ({
             trElem.style.removeProperty('--table-scroll-start')
             trElem.style.removeProperty('--table-scroll-end')
             trElem.style.removeProperty('--table-scroll-distance')
+            scrollRange = ''
             return // stop here
           }
+
+          // Every resize of an ancestor ends here, so the range is written only when it changes
+          const range = [totalOffset, tableHeight, thHeight].join()
+          if (range === scrollRange) {
+            return // stop here
+          }
+          scrollRange = range
 
           trElem.style.setProperty(
             '--table-scroll-start',
