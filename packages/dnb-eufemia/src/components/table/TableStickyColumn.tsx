@@ -76,6 +76,8 @@ export const useStickyColumn = (
         const isUnderneath = isFirst
           ? rect.right > sticky.left
           : rect.left < sticky.right
+
+        // The styles turn smooth scrolling off for the sticky column, but an app may turn it back on, and then the browser is still scrolling
         const hasScrolled =
           window.getComputedStyle(scrollElem).scrollBehavior !== 'smooth'
 
