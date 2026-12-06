@@ -82,8 +82,10 @@ export const useStickyHeader = ({
 
         const setSizes = () => {
           offsetTopPx = parseFloat(String(stickyOffset)) || 0
+          let offsetTopRem: string = null
           if (offsetTopPx > 0) {
             if (String(stickyOffset).includes('rem')) {
+              offsetTopRem = `${offsetTopPx}rem`
               // The root font size grows with larger text settings, e.g. on iOS
               offsetTopPx *=
                 parseFloat(
@@ -130,7 +132,11 @@ export const useStickyHeader = ({
           setScrollRange()
 
           if (sticky === 'css-position') {
-            trElem.style.setProperty('--table-top', `${offsetTopPx}px`)
+            // A rem value keeps following the root font size without a new setSizes
+            trElem.style.setProperty(
+              '--table-top',
+              offsetTopRem || `${offsetTopPx}px`
+            )
             // The sticky row always applies the transform, so a leftover offset would stack on top
             trElem.style.removeProperty('--table-offset')
           } else {

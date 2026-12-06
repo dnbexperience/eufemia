@@ -163,7 +163,8 @@ describe('useStickyHeader', () => {
 
     setSizes()
 
-    expect(trElem.style.getPropertyValue('--table-top')).toEqual('64px')
+    // A rem value stays in rem, so it follows a later root font size change
+    expect(trElem.style.getPropertyValue('--table-top')).toEqual('4rem')
 
     // stickyOffset should support pixels as well
     rerender(
@@ -206,7 +207,9 @@ describe('useStickyHeader', () => {
 
       setSizes()
 
-      expect(trElem.style.getPropertyValue('--table-top')).toEqual('70px')
+      expect(trElem.style.getPropertyValue('--table-top')).toEqual(
+        '3.5rem'
+      )
 
       // Pixels do not depend on the root font size
       rerender(
@@ -498,7 +501,7 @@ describe('useStickyHeader', () => {
     simulateScroll(0, scrollElem)
 
     expect(trElem.style.getPropertyValue('--table-offset')).toEqual('')
-    expect(trElem.style.getPropertyValue('--table-top')).toEqual('16px')
+    expect(trElem.style.getPropertyValue('--table-top')).toEqual('1rem')
     expect(trElem).not.toHaveAttribute('data-is-sticky')
 
     simulateScroll(32, scrollElem)
@@ -517,7 +520,7 @@ describe('useStickyHeader', () => {
     simulateScroll(46, scrollElem)
 
     expect(trElem.style.getPropertyValue('--table-offset')).toEqual('')
-    expect(trElem.style.getPropertyValue('--table-top')).toEqual('16px')
+    expect(trElem.style.getPropertyValue('--table-top')).toEqual('1rem')
   })
 
   it('should use Modal/Drawer .dnb-scroll-view', () => {
@@ -833,7 +836,7 @@ describe('useStickyHeader', () => {
     setSizes()
 
     expect(trElem).toHaveAttribute('data-sticky', 'css-position')
-    expect(trElem.style.getPropertyValue('--table-top')).toEqual('64px')
+    expect(trElem.style.getPropertyValue('--table-top')).toEqual('4rem')
 
     rerender(
       <Table sticky stickyOffset="4rem">
@@ -874,7 +877,7 @@ describe('useStickyHeader', () => {
 
     // the transform would otherwise stack on top of the "top" offset
     expect(trElem.style.getPropertyValue('--table-offset')).toEqual('')
-    expect(trElem.style.getPropertyValue('--table-top')).toEqual('64px')
+    expect(trElem.style.getPropertyValue('--table-top')).toEqual('4rem')
     expect(trElem).not.toHaveAttribute('data-page-scroll')
     expect(trElem).not.toHaveAttribute('style', /--table-scroll-/)
 
