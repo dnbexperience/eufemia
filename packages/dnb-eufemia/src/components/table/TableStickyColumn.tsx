@@ -64,6 +64,11 @@ export const useStickyColumn = (
       }
 
       const keepClearOfStickyColumn = () => {
+        // The focus may have moved on before the element was scrolled into view
+        if (document.activeElement !== element) {
+          return // stop here
+        }
+
         const view = scrollElem.getBoundingClientRect()
         const rect = element.getBoundingClientRect()
 
