@@ -36,9 +36,12 @@ export const useStickyHeader = ({
       let scrollTargetElem: HTMLElement | Document = null
       let timeout: NodeJS.Timeout = null
       let resizeObserver: ResizeObserver = null
+      let pageResizeObserver: ResizeObserver = null
       let usesScrollTimeline = false
       let scrollSyncMetrics = ''
       let scrollSyncStep = 0
+      let scrollSyncTime = -Infinity
+      let scrollSyncTimeout: NodeJS.Timeout = null
       let pageMetrics = ''
 
       try {
@@ -156,15 +159,55 @@ export const useStickyHeader = ({
             window.innerHeight,
           ].join()
 
-          if (metrics !== scrollSyncMetrics) {
-            scrollSyncMetrics = metrics
+          if (metrics === scrollSyncMetrics) {
+            return // stop here
+          }
 
-            // Three steps, so two changes in a row still end on a new value
-            scrollSyncStep = (scrollSyncStep % 3) + 1
-            trElem.style.setProperty(
-              '--table-scroll-sync',
-              `${scrollSyncStep / 100}px`
-            )
+          // Each change restyles the header, so while the page keeps changing height
+          // (like during an animation), the value changes at most once per interval,
+          // and once more when the page has settled.
+          const wait = scrollSyncTime + SCROLL_SYNC_INTERVAL - Date.now()
+          if (wait > 0) {
+            if (!scrollSyncTimeout) {
+              scrollSyncTimeout = setTimeout(() => {
+                scrollSyncTimeout = null
+                if (usesScrollTimeline) {
+                  syncScrollTimeline()
+                }
+              }, wait)
+            }
+            return // stop here
+          }
+
+          scrollSyncMetrics = metrics
+          scrollSyncTime = Date.now()
+
+          // Three steps, so two changes in a row still end on a new value
+          scrollSyncStep = (scrollSyncStep % 3) + 1
+          trElem.style.setProperty(
+            '--table-scroll-sync',
+            `${scrollSyncStep / 100}px`
+          )
+        }
+
+        // Only the scroll timeline depends on the page height
+        const observePage = () => {
+          if (usesScrollTimeline && !pageResizeObserver) {
+            if (typeof ResizeObserver !== 'undefined') {
+              pageResizeObserver = new ResizeObserver(onResize)
+
+              // The root element may keep the height of the viewport, so all ancestors are observed
+              for (
+                let elem = tableElem.parentElement;
+                elem;
+                elem = elem.parentElement
+              ) {
+                pageResizeObserver.observe(elem)
+              }
+            }
+          } else if (!usesScrollTimeline && pageResizeObserver) {
+            pageResizeObserver.disconnect()
+            pageResizeObserver = null
           }
         }
 
@@ -245,6 +288,7 @@ export const useStickyHeader = ({
           setSizes()
           bindScroll()
           onScroll()
+          observePage()
         }
 
         const applyObservers = () => {
@@ -258,20 +302,14 @@ export const useStickyHeader = ({
             window.addEventListener('resize', onResize)
             window.visualViewport?.addEventListener('resize', onResize)
 
-            // Rows can be added or removed without a scroll or resize event,
-            // and the page height can change, which changes the scroll range.
-            // The root element may keep the height of the viewport, so all ancestors are observed.
+            // Rows can be added or removed without a scroll or resize event
             if (typeof ResizeObserver !== 'undefined') {
               resizeObserver = new ResizeObserver(onResize)
               resizeObserver.observe(tableElem)
-              for (
-                let elem = tableElem.parentElement;
-                elem;
-                elem = elem.parentElement
-              ) {
-                resizeObserver.observe(elem)
-              }
             }
+
+            // The page height can change without a scroll or resize event, which changes the scroll range
+            observePage()
           } catch (e) {
             stickyWarning(String(e))
           }
@@ -281,7 +319,9 @@ export const useStickyHeader = ({
 
         return () => {
           clearTimeout(timeout)
+          clearTimeout(scrollSyncTimeout)
           resizeObserver?.disconnect()
+          pageResizeObserver?.disconnect()
           scrollTargetElem?.removeEventListener('scroll', onScroll)
           window.removeEventListener('resize', onResize)
           window.visualViewport?.removeEventListener('resize', onResize)
@@ -299,6 +339,9 @@ export const useStickyHeader = ({
 
   return { elementRef }
 }
+
+// Long enough to skip most frames while the page height animates
+const SCROLL_SYNC_INTERVAL = 100
 
 const resetStickyHeader = (tableElem: HTMLTableElement) => {
   const trElem = getTrElement(tableElem)
