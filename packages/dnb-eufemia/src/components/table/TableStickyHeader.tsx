@@ -37,6 +37,7 @@ export const useStickyHeader = ({
       let timeout: NodeJS.Timeout = null
       let resizeObserver: ResizeObserver = null
       let pageResizeObserver: ResizeObserver = null
+      let pageResizeFrame = 0
       let usesScrollTimeline = false
       let scrollSyncMetrics = ''
       let scrollSyncStep = 0
@@ -296,7 +297,21 @@ export const useStickyHeader = ({
           setSizes()
           bindScroll()
           onScroll()
-          observePage()
+
+          if (usesScrollTimeline && !pageResizeObserver) {
+            // WebKit can report a resize loop when observing ancestors during resize delivery.
+            if (
+              !pageResizeFrame &&
+              typeof ResizeObserver !== 'undefined'
+            ) {
+              pageResizeFrame = window.requestAnimationFrame(() => {
+                pageResizeFrame = 0
+                observePage()
+              })
+            }
+          } else {
+            observePage()
+          }
         }
 
         const applyObservers = () => {
@@ -333,6 +348,7 @@ export const useStickyHeader = ({
         return () => {
           clearTimeout(timeout)
           clearTimeout(scrollSyncTimeout)
+          window.cancelAnimationFrame(pageResizeFrame)
           resizeObserver?.disconnect()
           pageResizeObserver?.disconnect()
           scrollTargetElem?.removeEventListener('scroll', onScroll)
