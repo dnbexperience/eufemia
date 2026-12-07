@@ -166,6 +166,13 @@ test.describe('Table sticky header with minified CSS', () => {
   test('updates the scroll range after layout changes and clears it when switching modes', async ({
     page,
   }) => {
+    const resizeErrors: string[] = []
+    page.on('pageerror', ({ message }) => {
+      if (message.includes('ResizeObserver loop')) {
+        resizeErrors.push(message)
+      }
+    })
+
     const header = page.locator('thead tr')
     await page.getByRole('button', { name: 'Toggle banner' }).click()
     await page.evaluate(() => window.scrollTo(0, 700))
@@ -195,6 +202,7 @@ test.describe('Table sticky header with minified CSS', () => {
     await page.getByRole('button', { name: 'Toggle sticky' }).click()
     await expect(header).not.toHaveAttribute('data-sticky')
     await expect(header).not.toHaveAttribute('style', /--table-/)
+    expect(resizeErrors).toEqual([])
   })
 
   // The outline of the header row must not add a column in the fixed table layout
