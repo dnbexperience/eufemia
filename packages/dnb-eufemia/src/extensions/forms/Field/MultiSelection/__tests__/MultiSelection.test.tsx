@@ -1970,6 +1970,8 @@ describe('MultiSelection', () => {
     it('only removes unavailable choices on confirmation, even when search hides available choices', async () => {
       const onChange = vi.fn()
       const onSubmit = vi.fn()
+      const recoveryHint =
+        'Open this field and choose “Remove unavailable choices”.'
       const removeButton = () =>
         screen.getByRole('button', { name: 'Remove unavailable choices' })
 
@@ -1997,6 +1999,7 @@ describe('MultiSelection', () => {
 
       const form = document.querySelector('form')
       const trigger = form.querySelector('button')
+      expect(screen.queryByText(recoveryHint)).not.toBeInTheDocument()
       fireEvent.submit(form)
       await waitFor(() => {
         expect(
@@ -2004,9 +2007,14 @@ describe('MultiSelection', () => {
         ).toHaveTextContent('must be equal to one of the allowed values')
       })
       expect(onSubmit).not.toHaveBeenCalled()
+      expect(screen.getByText(recoveryHint)).toBeVisible()
+      expect(trigger).toHaveAccessibleDescription(
+        expect.stringContaining(recoveryHint)
+      )
 
       fireEvent.click(trigger)
       fireEvent.click(await screen.findByText('Optional'))
+      expect(screen.queryByText(recoveryHint)).not.toBeInTheDocument()
       fireEvent.change(
         document.querySelector(
           '.dnb-forms-field-multi-selection__search input'
@@ -2026,6 +2034,7 @@ describe('MultiSelection', () => {
       )
       expect(onChange).not.toHaveBeenCalled()
       fireEvent.click(screen.getByText('Cancel'))
+      expect(screen.getByText(recoveryHint)).toBeVisible()
 
       fireEvent.click(trigger)
       await screen.findByText('Confirm (4 selected)')
@@ -2039,6 +2048,7 @@ describe('MultiSelection', () => {
 
       fireEvent.submit(form)
       await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+      expect(screen.queryByText(recoveryHint)).not.toBeInTheDocument()
     })
 
     it.each([false, true])(
