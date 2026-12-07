@@ -83,15 +83,13 @@ export const useStickyHeader = ({
         const setSizes = () => {
           offsetTopPx = parseFloat(String(stickyOffset)) || 0
           let offsetTopRem: string = null
-          if (offsetTopPx > 0) {
-            if (String(stickyOffset).includes('rem')) {
-              offsetTopRem = `${offsetTopPx}rem`
-              // The root font size grows with larger text settings, e.g. on iOS
-              offsetTopPx *=
-                parseFloat(
-                  getComputedStyle(document.documentElement).fontSize
-                ) || 16
-            }
+          if (offsetTopPx !== 0 && String(stickyOffset).includes('rem')) {
+            offsetTopRem = `${offsetTopPx}rem`
+            // The root font size grows with larger text settings, e.g. on iOS
+            offsetTopPx *=
+              parseFloat(
+                getComputedStyle(document.documentElement).fontSize
+              ) || 16
           }
 
           const modalElem = getClosestParent(

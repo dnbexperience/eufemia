@@ -178,53 +178,61 @@ describe('useStickyHeader', () => {
     expect(trElem.style.getPropertyValue('--table-top')).toEqual('64px')
   })
 
-  it('should use the root font size for a rem stickyOffset', () => {
-    // Like larger text in the browser settings or on iOS
-    document.documentElement.style.fontSize = '20px'
+  it.each([
+    ['3.5rem', '90px'],
+    ['-1rem', '180px'],
+  ])(
+    'should use the root font size for stickyOffset=%s',
+    (stickyOffset, scrollStart) => {
+      // Like larger text in the browser settings or on iOS
+      document.documentElement.style.fontSize = '20px'
 
-    try {
-      mockScrollTimelineSupport()
-      const { rerender } = render(
-        <Table sticky stickyOffset="3.5rem">
-          <BasicTable />
-        </Table>
-      )
+      try {
+        mockScrollTimelineSupport()
+        const { rerender } = render(
+          <Table sticky stickyOffset={stickyOffset}>
+            <BasicTable />
+          </Table>
+        )
 
-      const trElem = document.querySelector('tr')
+        const trElem = document.querySelector('tr')
 
-      setSizes()
+        setSizes()
 
-      // 160 - 3.5 * 20 = 90
-      expect(
-        trElem.style.getPropertyValue('--table-scroll-start')
-      ).toEqual('90px')
+        // Table top (160px) minus the offset at a 20px root font size
+        expect(
+          trElem.style.getPropertyValue('--table-scroll-start')
+        ).toEqual(scrollStart)
 
-      rerender(
-        <Table sticky="css-position" stickyOffset="3.5rem">
-          <BasicTable />
-        </Table>
-      )
+        rerender(
+          <Table sticky="css-position" stickyOffset={stickyOffset}>
+            <BasicTable />
+          </Table>
+        )
 
-      setSizes()
+        setSizes()
 
-      expect(trElem.style.getPropertyValue('--table-top')).toEqual(
-        '3.5rem'
-      )
+        expect(trElem.style.getPropertyValue('--table-top')).toEqual(
+          stickyOffset
+        )
 
-      // Pixels do not depend on the root font size
-      rerender(
-        <Table sticky="css-position" stickyOffset={56}>
-          <BasicTable />
-        </Table>
-      )
+        // Pixels do not depend on the root font size
+        rerender(
+          <Table sticky="css-position" stickyOffset={56}>
+            <BasicTable />
+          </Table>
+        )
 
-      setSizes()
+        setSizes()
 
-      expect(trElem.style.getPropertyValue('--table-top')).toEqual('56px')
-    } finally {
-      document.documentElement.style.removeProperty('font-size')
+        expect(trElem.style.getPropertyValue('--table-top')).toEqual(
+          '56px'
+        )
+      } finally {
+        document.documentElement.style.removeProperty('font-size')
+      }
     }
-  })
+  )
 
   it('should set --table-offset on scroll', () => {
     const { rerender } = render(
