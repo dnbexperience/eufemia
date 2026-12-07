@@ -453,6 +453,7 @@ button .dnb-form-status__text {
   text-decoration: underline;
   text-decoration-color: transparent;
   text-decoration-thickness: 0.095rem;
+  text-decoration-thickness: round(nearest, 0.095rem, 1px);
   text-underline-offset: 0.375em;
   transition: text-decoration-color 250ms ease-in-out;
 }
@@ -595,6 +596,9 @@ html:not([data-whatintent=touch]) .dnb-button--tertiary:active:not([disabled]):w
   overflow-wrap: break-word;
   white-space: normal;
 }
+.dnb-button.dnb-button--inherit-font, .dnb-h--xx-large .dnb-button, .dnb-h--x-large .dnb-button, .dnb-h--large .dnb-button, .dnb-h--medium .dnb-button, .dnb-h--basis .dnb-button, .dnb-h--small .dnb-button, .dnb-h--x-small .dnb-button {
+  font-family: inherit;
+}
 .dnb-button__icon {
   margin: var(--button-icon-margin-top) var(--button-icon-margin-right) 0 var(--button-icon-margin-left);
 }
@@ -607,6 +611,7 @@ html:not([data-whatintent=touch]) .dnb-button--tertiary:active:not([disabled]):w
   --button-color-text--focus: var(--token-color-text-action-focus);
   color: var(--button-color-text, var(--button-color-text--default));
   background-color: var(--button-color-bg, var(--button-color-bg--default));
+  font-family: var(--font-family-action);
 }
 .dnb-button--primary .dnb-button__icon, .dnb-button--secondary .dnb-button__icon, .dnb-button--tertiary .dnb-button__icon {
   color: var(--button-color-icon, var(--button-color-icon--default));
@@ -2146,6 +2151,11 @@ html:not([data-whatinput=touch]) .dnb-date-picker__container table.dnb-no-focus:
   border-radius: 50%;
   background-color: currentcolor;
 }
+@media (forced-colors: active) {
+  .dnb-date-picker__day--today .dnb-button::after {
+    forced-color-adjust: preserve-parent-color;
+  }
+}
 .dnb-date-picker__day--preview .dnb-button, .dnb-date-picker__day--inactive .dnb-button, .dnb-date-picker__day--outside-month .dnb-button {
   background-color: transparent;
 }
@@ -2223,6 +2233,32 @@ html:not([data-whatinput=touch]) .dnb-date-picker__day--selectable .dnb-button:f
   z-index: 2;
   outline: var(--focus-outline-width) solid var(--token-color-stroke-action-focus);
   outline-offset: var(--focus-outline-offset);
+}
+@media (forced-colors: active) {
+  html:not([data-whatinput=touch]) .dnb-date-picker__day--selectable .dnb-button:focus-visible:not([disabled]) {
+    outline-color: CanvasText;
+  }
+}
+@media (forced-colors: active) {
+  html .dnb-date-picker__day--start-date:not(.dnb-date-picker__day--inactive):not(.dnb-date-picker__day--outside-month) .dnb-button[aria-current]:not([disabled]), html .dnb-date-picker__day--end-date:not(.dnb-date-picker__day--inactive):not(.dnb-date-picker__day--outside-month) .dnb-button[aria-current]:not([disabled]) {
+    background-color: Highlight;
+    color: HighlightText;
+    outline-color: Highlight;
+  }
+  html .dnb-date-picker__day--start-date:not(.dnb-date-picker__day--inactive):not(.dnb-date-picker__day--outside-month) .dnb-button[aria-current]:not([disabled]) .dnb-button__text, html .dnb-date-picker__day--end-date:not(.dnb-date-picker__day--inactive):not(.dnb-date-picker__day--outside-month) .dnb-button[aria-current]:not([disabled]) .dnb-button__text {
+    forced-color-adjust: none;
+  }
+  html .dnb-date-picker__day--start-date:not(.dnb-date-picker__day--inactive):not(.dnb-date-picker__day--outside-month) .dnb-button[aria-current]:not([disabled]):focus-visible, html .dnb-date-picker__day--end-date:not(.dnb-date-picker__day--inactive):not(.dnb-date-picker__day--outside-month) .dnb-button[aria-current]:not([disabled]):focus-visible {
+    outline-color: CanvasText;
+  }
+  .dnb-date-picker__day--preview:not(.dnb-date-picker__day--inactive):not(.dnb-date-picker__day--outside-month):not(.dnb-date-picker__day--start-date):not(.dnb-date-picker__day--end-date) .dnb-button, .dnb-date-picker__day--within-selection:not(.dnb-date-picker__day--inactive):not(.dnb-date-picker__day--outside-month):not(.dnb-date-picker__day--start-date):not(.dnb-date-picker__day--end-date) .dnb-button {
+    padding: 0;
+    border: 0.1875rem solid Highlight;
+  }
+  .dnb-date-picker__day--preview:not(.dnb-date-picker__day--inactive):not(.dnb-date-picker__day--outside-month):not(.dnb-date-picker__day--start-date):not(.dnb-date-picker__day--end-date) .dnb-button .dnb-button__text, .dnb-date-picker__day--within-selection:not(.dnb-date-picker__day--inactive):not(.dnb-date-picker__day--outside-month):not(.dnb-date-picker__day--start-date):not(.dnb-date-picker__day--end-date) .dnb-button .dnb-button__text {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
 }
 html:not([data-whatintent=touch]) .dnb-date-picker__day--inactive .dnb-button[disabled] {
   cursor: default;

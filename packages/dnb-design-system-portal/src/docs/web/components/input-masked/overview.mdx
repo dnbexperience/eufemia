@@ -2,23 +2,39 @@
 showTabs: true
 redirect_from:
   - /uilib/components/input-masked/info
+  - /web/components/input-masked/demos
+  - /uilib/components/input-masked/demos
 legacyFragments:
+  inputmasked: /web/components/input-masked/#masked-input
+legacyDemosFragments:
   inputmasked: /web/components/input-masked/#masked-input
 ---
 
 import {
-  InputMaskedInfoInputMode,
   InputMaskedInfoCleanNumberValues,
   InputMaskedInfoCleanNumberValues2,
   InputMaskedInfoDecimalsCurrencyProvider,
   InputMaskedInfoDecimalsNumberProvider,
   InputMaskedInfoRemoveDecimalLimit,
+  InputMaskedExampleCurrencyLocale,
+  InputMaskedExampleCurrencyMask,
+  InputMaskedExampleNumberLocale,
+  InputMaskedExampleCustomNumberMask,
+  InputMaskedExampleNumberMask,
+  InputMaskedExamplePrefix,
 } from 'Docs/web/components/input-masked/Examples'
 import WhenToUseForms from 'Docs/web/forms/when-to-use-forms.mdx'
+import ChangeLocale from 'dnb-design-system-portal/src/core/ChangeLocale'
+
+import Preview from './Preview'
 
 ## Overview
 
 The InputMasked component uses the basic [Input](/web/components/input) component, but with input masking powered by [Maskito](https://maskito.dev/).
+
+### Preview
+
+<Preview />
 
 ### Import
 
@@ -47,24 +63,6 @@ Array masks define the expected input character-by-character. Each RegExp in the
 
 You can also use `allowOverflow` to let users type beyond the defined mask length, and `overwriteMode` to control how characters are overwritten (`shift` moves to the next slot, `replace` stays on the current slot).
 
-### Accessibility
-
-Screen readers will also read the mask before the user enters the content. Additionally, the user will hear the mask during typing. This behavior can have both positive and negative side effects for the user, but overall, it works well.
-
-Entering either a comma or a dot will act as a decimal separator if [decimals are enabled](/web/components/input-masked/#decimals) and one of the internal masks for numbers is used.
-
-**Note:** When pasting values that contain a dot (`.`) in a locale where the dot is not the native decimal or thousands separator (e.g. Norwegian), the component uses a heuristic to disambiguate: a dot followed by exactly three digits is treated as a thousands separator and removed, while any other dot is treated as a decimal separator. For example, pasting `20.500` in Norwegian locale produces 20 500 (twenty thousand five hundred), while pasting `20.5` produces 20,5 (twenty point five). Values with a leading zero (e.g. `0.500`) are always treated as decimals. Be aware that a dot-decimal value with exactly three fractional digits (e.g. `2.000` meaning 2.0) will be interpreted as thousands (2 000) — this is an inherent limitation of the heuristic. Commas are only treated as thousands separators when multiple comma-separated groups appear (e.g. `1,234,567`); a single trailing `,###` is kept as a decimal. When both dots and commas are present (e.g. `1,234.56` or `1.234,56`), the rightmost separator is always treated as the decimal and the others as thousands separators.
-
-#### InputMode
-
-**NB:** Please do not set `inputMode="numeric"` or `inputMode="decimal"` because devices may or may not show a minus key (`-`)!
-
-The InputMasked component handles soft keyboards (iOS and Android) by using either `inputMode="numeric"` or `inputMode="decimal"`, depending on `allowNegative` and `allowDecimal` (getSoftKeyboardAttributes).
-
-For iOS, it additionally sets `type="number"` during focus (InputModeNumber). This way, the correct numeric soft keyboard is shown.
-
-<InputMaskedInfoInputMode />
-
 ### Mask based on locale
 
 The InputMasked component supports masks based on a given locale. The locale will be inherited from the [Eufemia Provider](/web/styling-and-themes/configuration/provider) if not specified.
@@ -76,7 +74,7 @@ You can enable these masks by setting:
 
 You can still provide custom mask parameters to `currencyMask={{ ... }}` or `numberMask={{ ... }}`. Alternatively, you can use `maskOptions={{ ... }}` and provide your extra options there.
 
-More details in the [examples above](/web/components/input-masked/demos).
+More details in the [examples above](/web/components/input-masked/#demos).
 
 #### Clean number values
 
@@ -107,3 +105,37 @@ To remove a decimal limit, you can provide `null` and allow decimals with `allow
 <InputMaskedInfoRemoveDecimalLimit />
 
 <RelatedComponents />
+
+## Demos
+
+<ChangeLocale label="Locale used in the demos:" bottom />
+
+### Locale based numbers
+
+When you use `asNumber` or `asPercent` (and `asCurrency` see below) it will create a mask for you and inherit the locale from the [Eufemia Provider](/web/styling-and-themes/configuration/provider), if the locale property is not given.
+
+You can still define extra mask parameters with `numberMask` or `maskOptions`, as the second input example shows (e.g. `decimalLimit`).
+
+<InputMaskedExampleNumberLocale />
+
+### Locale based `asCurrency`
+
+When you use `asCurrency` it will create a mask for you and inherit the locale from the [Eufemia Provider](/web/styling-and-themes/configuration/provider), if the locale property is not given.
+
+<InputMaskedExampleCurrencyLocale />
+
+### Define the `currencyMask` manually
+
+<InputMaskedExampleCurrencyMask />
+
+### Customize the number mask
+
+<InputMaskedExampleCustomNumberMask />
+
+### Using the `numberMask` with a combined suffix
+
+<InputMaskedExampleNumberMask />
+
+### Using the `numberMask` and a prefix
+
+<InputMaskedExamplePrefix />

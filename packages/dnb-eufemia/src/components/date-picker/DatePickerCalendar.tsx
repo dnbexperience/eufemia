@@ -42,6 +42,7 @@ import {
   getWeek,
   dayOffset,
   getCalendar,
+  convertStringToDate,
 } from './DatePickerCalc'
 import type { ButtonProps } from '../button/Button'
 import Button from '../button/Button'
@@ -441,7 +442,9 @@ function DatePickerCalendar(restOfProps: DatePickerCalendarProps) {
         if (td && tableRef.current.contains(td)) {
           const dateStr = td.getAttribute('data-date')
           if (dateStr) {
-            focusedDateRef.current = startOfDay(new Date(dateStr))
+            // Read the yyyy-MM-dd value as a local date. new Date() reads
+            // it as UTC, which is the previous day west of UTC.
+            focusedDateRef.current = convertStringToDate(dateStr)
           }
         }
       }
@@ -483,6 +486,11 @@ function DatePickerCalendar(restOfProps: DatePickerCalendarProps) {
           if (!currentStart || (resetDate && currentEnd)) {
             // First selection: set start date, clear end date
             // Keep focusedDateRef so arrow keys continue from this date
+            if (currentEnd) {
+              // The hover date can still point at the previous end date
+              setHoverDate(startOfDay(focusedDate))
+            }
+
             updateDates(
               {
                 startDate: startOfDay(focusedDate),
@@ -670,6 +678,7 @@ function DatePickerCalendar(restOfProps: DatePickerCalendarProps) {
       onlyMonth,
       resetDate,
       setHasClickedCalendarDay,
+      setHoverDate,
       views,
       setViews,
       isLinkedCalendars,
@@ -935,6 +944,7 @@ function DatePickerCalendar(restOfProps: DatePickerCalendarProps) {
                                   resetDate,
                                   event,
                                   setHasClickedCalendarDay,
+                                  setHoverDate,
                                   onSelect: (state) => {
                                     updateDates(state, (dates) =>
                                       callOnSelect({
@@ -991,7 +1001,7 @@ export default DatePickerCalendar
 
 type SelectRangeEvent = Pick<
   DatePickerContextValue,
-  'setHasClickedCalendarDay'
+  'setHasClickedCalendarDay' | 'setHoverDate'
 > & {
   day: DatePickerCalendarDay
   event?: MouseEvent<HTMLButtonElement>
@@ -1011,6 +1021,7 @@ function onSelectRange({
   resetDate,
   event,
   setHasClickedCalendarDay,
+  setHoverDate,
 }: SelectRangeEvent) {
   if (!isRange) {
     // set only date
@@ -1029,6 +1040,11 @@ function onSelectRange({
   if (!startDate || (resetDate && endDate)) {
     // set startDate
     // user is selecting startDate
+    if (endDate) {
+      // The hover date can still point at the previous end date
+      setHoverDate(startOfDay(day.date))
+    }
+
     return onSelect({
       startDate: startOfDay(day.date),
       endDate: undefined,

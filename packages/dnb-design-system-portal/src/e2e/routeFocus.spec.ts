@@ -22,7 +22,7 @@ test.describe('Route Focus', () => {
       await page.emulateMedia({ reducedMotion })
 
       await page.goto(
-        '/web/patterns-and-extensions/sidebar-menu/demos/#responsive-navigation'
+        '/web/patterns-and-extensions/sidebar-menu/#responsive-navigation'
       )
       await page.waitForFunction(
         () =>
@@ -148,8 +148,8 @@ test.describe('Route Focus', () => {
       if (i === 0) {
         await page.reload()
       } else if (i === 1) {
-        await page.getByRole('tab', { name: 'Demos' }).click()
-        await expect(page).toHaveURL(/accordion.*demos/)
+        await page.getByRole('tab', { name: 'Properties' }).click()
+        await expect(page).toHaveURL(/accordion.*properties/)
         await expect(
           page.locator('.dnb-app-content h1').first()
         ).toBeFocused()
@@ -161,6 +161,35 @@ test.describe('Route Focus', () => {
         )
       }
     }
+  })
+
+  test('should keep the hash target in view when the table of contents mounts after a redirect', async ({
+    page,
+  }) => {
+    await page.goto('/web/components/accordion/')
+    await waitForApp(page)
+
+    // The redirect route has no headings, so the table of contents
+    // unmounts until the target page has rendered.
+    await page.evaluate(() => {
+      const link = document.createElement('a')
+      link.href =
+        '/uilib/components/autocomplete/properties#drawerlist-properties'
+      link.textContent = 'Old DrawerList link'
+      document.querySelector('main').prepend(link)
+    })
+    await page.getByRole('link', { name: 'Old DrawerList link' }).click()
+
+    await expect(page).toHaveURL(
+      '/web/components/autocomplete/properties/#drawerlist-properties'
+    )
+    await expect(page.locator('#portal-page-toc')).toBeVisible()
+
+    const target = page.locator('#drawerlist-properties')
+    const getTop = () =>
+      target.evaluate((element) => element.getBoundingClientRect().top)
+    await expect.poll(getTop).toBeLessThan(300)
+    expect(await getTop()).toBeGreaterThanOrEqual(0)
   })
 
   test('should keep the next tab stop near the linked section on direct hash load', async ({
@@ -249,41 +278,43 @@ test.describe('Route Focus', () => {
     await page.goto('/web/components/accordion#relevant-links')
     await waitForApp(page)
 
-    await page.getByRole('tab', { name: 'Demos' }).click()
+    await page.getByRole('tab', { name: 'Properties' }).click()
 
-    await expect(page).toHaveURL('/web/components/accordion/demos/')
+    await expect(page).toHaveURL('/web/components/accordion/properties/')
 
     const pageHeading = page.locator('.dnb-app-content h1').first()
 
     await expect(pageHeading).toBeFocused()
   })
 
-  test('should load the demos tab route directly', async ({ page }) => {
+  test('should open the demos section from the removed demos tab route', async ({
+    page,
+  }) => {
     await page.goto('/web/components/accordion/demos')
     await waitForApp(page)
 
-    await expect(page).toHaveURL('/web/components/accordion/demos/')
-    await expect(page.getByRole('tab', { name: 'Demos' })).toBeVisible()
+    await expect(page).toHaveURL('/web/components/accordion/#demos')
+    await expect(page.locator('#demos')).toBeInViewport()
   })
 
   test('should not focus the selected tab after refreshing a tab route', async ({
     page,
   }) => {
     // Keep both routes in the partial E2E build.
-    await page.goto('/web/components/list/demos/')
+    await page.goto('/web/components/list/properties/')
     await waitForApp(page)
 
     await page.goto('/web/components/list/')
     await waitForApp(page)
 
-    const demosTab = page.getByRole('tab', { name: 'Demos' })
-    await demosTab.click()
-    await expect(page).toHaveURL('/web/components/list/demos/')
+    const propertiesTab = page.getByRole('tab', { name: 'Properties' })
+    await propertiesTab.click()
+    await expect(page).toHaveURL('/web/components/list/properties/')
 
     await page.reload()
     await waitForApp(page)
 
-    await expect(demosTab).not.toBeFocused()
+    await expect(propertiesTab).not.toBeFocused()
     await page.keyboard.press('Tab')
     await expect(page.locator('.dnb-skip-link')).toBeFocused()
   })

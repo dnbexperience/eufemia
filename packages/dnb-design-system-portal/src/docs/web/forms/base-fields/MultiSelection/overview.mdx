@@ -3,13 +3,23 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/base-fields/MultiSelection/info
   - /web/extensions/forms/base-fields/MultiSelection/info
+  - /web/forms/base-fields/MultiSelection/demos
+  - /uilib/forms/base-fields/MultiSelection/demos
+  - /uilib/extensions/forms/base-fields/MultiSelection/demos
+  - /web/extensions/forms/base-fields/MultiSelection/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
 `Field.MultiSelection` is a component for selecting multiple items from a fixed set with a confirmation flow. The selection interface appears in a popover overlay, keeping your form layout clean.
 
 There is a corresponding [Value.MultiSelection](/web/forms/Value/MultiSelection) component.
+
+When validation shows an error for a saved choice that is no longer offered, use **Remove unavailable choices** to clear it and keep the remaining selections. In the popover variant, open the field to find the action.
+
+When loading options asynchronously, leave `data` or the value at `dataPath` undefined until loading succeeds. Use `[]` only when loading succeeds with no options. This keeps saved choices from being offered for removal while options load.
 
 This is ideal when users need to:
 
@@ -109,7 +119,7 @@ When `showSelectedTags` is enabled and the **total number of available items** e
 
 The tag list expands and collapses with a smooth height animation.
 
-Set `openOnFind` to let browser find-in-page expand matching selected tags. This uses [HeightAnimation](/web/components/height-animation/#accessibility); see its accessibility notes for behavior details and browser support.
+Set `openOnFind` to let browser find-in-page expand matching selected tags. This uses [HeightAnimation](/web/components/height-animation/accessibility/); see its accessibility notes for behavior details and browser support.
 
 Set `selectedItemsCollapsibleThreshold` to a custom number to control when the collapsible header kicks in:
 
@@ -143,35 +153,91 @@ When `showConfirmButton` is enabled, users must click "Confirm selection" to app
 
 When more than 20 enabled options are available, keyboard users are offered a `SkipContent` action after the optional search field. Activating it skips the option checkboxes and moves focus directly to the confirm button. Filtering the list hides the skip action once 20 or fewer enabled options remain.
 
-### Accessibility
+## Demos
 
-#### Keyboard interaction
+### Basic
 
-| Key               | Behavior                                                                                                                                                               |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Enter` / `Space` | Opens or closes the popover when the trigger button is focused. Toggles an item when a checkbox is focused.                                                            |
-| `ArrowDown`       | When the trigger is focused: opens the popover and moves focus to the first checkbox. When inside the popover: moves focus to the next checkbox.                       |
-| `ArrowUp`         | When the trigger is focused: opens the popover and moves focus to the last checkbox. When inside the popover: moves focus to the previous checkbox.                    |
-| `Escape`          | Closes the popover and discards any pending changes (same as Cancel).                                                                                                  |
-| `Tab`             | Moves focus through the interactive elements inside the popover. With confirmation and more than 20 enabled options, a skip action can move focus directly to Confirm. |
+<Examples.Basic />
 
-#### Screen reader announcements
+### With Select all
 
-- The trigger button exposes the current selection count via `aria-describedby`. Screen readers will read e.g. _"2 of 5 selected"_ when the button receives focus.
-- After each checkbox toggle (or tag removal), a live region (`aria-live="assertive"`) announces the updated count, e.g. _"3 of 5 selected"_. This announcement does not fire when the popover is closed via Cancel, since changes are discarded.
-- The trigger button uses `role="combobox"` with `aria-haspopup="listbox"` so assistive technologies describe it as a combobox that opens a list.
-- Each checkbox announces its own checked/unchecked state natively. No duplicate descriptions are added.
-- Nested item groups are rendered as sibling `<ul>` elements after their parent `<li>`, so assistive technologies announce them as a new list level (e.g. _"list, 3 items, level 2"_).
+This example uses field width `medium`.
 
-#### Focus management
+<Examples.WithSelectAll />
 
-- Opening the popover with the mouse moves focus to the popover content area so arrow-key navigation works immediately.
-- Opening the popover with `ArrowDown` moves focus directly to the first checkbox; `ArrowUp` moves focus to the last checkbox.
-- During keyboard navigation inside the popover, the focused item is automatically scrolled into view.
-- Closing the popover (confirm, cancel, or Escape) returns focus to the trigger button.
+### With search
 
-#### Semantic structure
+<Examples.WithSearch />
 
-- The item list is rendered as a `<ul>` with each option as an `<li>`, giving assistive technologies correct list semantics.
-- Nested item groups use a child `<ul>` inside the parent `<li>`.
-- The field label is linked to the trigger button via a `<label for="…">` relationship provided by `FieldBlock`.
+### With confirm and cancel
+
+<Examples.WithConfirmCancel />
+
+### With nested items
+
+<Examples.WithNestedItems />
+
+### With selected item tags
+
+<Examples.WithSelectedItems />
+
+### With many selected items
+
+When `showSelectedTags` is enabled and the number of items exceeds the `selectedItemsCollapsibleThreshold` (default: `10`), an accordion appears to collapse/expand the selected items. A "Clear all" button also appears to the right for quickly deselecting all items.
+
+<Examples.WithManySelectedItems />
+
+### With disabled items
+
+<Examples.WithDisabledItems />
+
+### With search options
+
+Use the `search` prop to configure search behavior. This example uses `numbers: true` so account numbers can be searched by typing digits.
+
+<Examples.WithSearchOptions />
+
+### Inline variant
+
+The `inline` variant renders the item list inline without a popover. This is useful when you want the options to be always visible.
+
+<Examples.VariantInline />
+
+### With a scrollable item list
+
+Set `maxHeight` to constrain the inline item list. Only the options scroll, while selected tags and the search field remain visible.
+
+<Examples.ScrollableInline />
+
+### Using dataPath from Form context
+
+<Examples.WithDataPath />
+
+### Disabled field
+
+<Examples.Disabled />
+
+### With minimum required items
+
+<Examples.WithError />
+
+### Large data sets
+
+Virtualization is opt-in. Install the optional peer dependency:
+
+```bash
+yarn add @tanstack/react-virtual
+```
+
+Import the driver separately so the default Forms bundle does not include the virtualization dependency:
+
+```tsx
+import { Field } from '@dnb/eufemia/extensions/forms'
+import { createMultiSelectionVirtualization } from '@dnb/eufemia/extensions/forms/Field/MultiSelection/Virtualization'
+
+const listDriver = createMultiSelectionVirtualization()
+
+<Field.MultiSelection data={items} listDriver={listDriver} />
+```
+
+<Examples.Virtualized />

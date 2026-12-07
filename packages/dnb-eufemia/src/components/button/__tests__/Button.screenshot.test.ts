@@ -14,7 +14,7 @@ describe.each(['light', 'dark'] as const)(
     setupPageScreenshot({
       themeName: 'birdhouse',
       colorScheme,
-      url: '/web/components/button/demos/',
+      url: '/web/components/button/',
     })
 
     describe.each(['primary', 'secondary', 'tertiary'])(
@@ -47,7 +47,7 @@ describe.each(['ui', 'sbanken', 'coconut', 'eiendom', 'carnegie'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/button/demos/',
+      url: '/web/components/button/',
     })
 
     describe('primary', () => {
@@ -333,7 +333,7 @@ describe.each(['dnb', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/button/demos/',
+      url: '/web/components/button/',
     })
 
     describe.each(['primary', 'secondary', 'tertiary', 'tertiary-icon'])(
@@ -419,7 +419,7 @@ describe.each(['ui', 'eiendom'])(
     setupPageScreenshot({
       themeName,
       colorScheme: 'dark',
-      url: '/uilib/components/button/demos/',
+      url: '/uilib/components/button/',
     })
 
     it('matches the pressed destructive primary button', async () => {

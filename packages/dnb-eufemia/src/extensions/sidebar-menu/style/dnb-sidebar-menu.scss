@@ -187,14 +187,13 @@
       outline: none;
 
       @include utilities.whatInput('keyboard') {
+        // Keep the outline under the mouse, so keyboard focus stays visible.
         &:focus:not([disabled], [aria-disabled='true']) {
-          &:not(:hover) {
-            @include utilities.focusOutline(
-              $offset: calc(-1 * var(--focus-outline-width))
-            );
+          @include utilities.focusOutline(
+            $offset: calc(-1 * var(--focus-outline-width))
+          );
 
-            box-shadow: none;
-          }
+          box-shadow: none;
 
           @media (forced-colors: active) {
             @include utilities.focusOutline(
@@ -208,18 +207,6 @@
             }
           }
         }
-      }
-
-      // An item under the mouse keeps :hover after switching to the keyboard.
-      html[data-whatinput='keyboard']:where(
-          :not([data-whatintent='mouse'])
-        )
-        &:focus:not([disabled], [aria-disabled='true']) {
-        @include utilities.focusOutline(
-          $offset: calc(-1 * var(--focus-outline-width))
-        );
-
-        box-shadow: none;
       }
 
       // Safari can keep the touched link :active beneath the drag shield.
@@ -599,9 +586,11 @@
 
     background-color: var(--token-color-background-neutral-bold);
 
-    // Show the selected background of the DrawerList in forced colors mode
+    // In forced colors mode, the DrawerList marks the selected option with
+    // a bar at its start edge. Reduce the padding by the bar width, so the
+    // text does not move.
     @media (forced-colors: active) {
-      background-color: Highlight;
+      padding-inline-start: 0.25rem;
     }
   }
 
@@ -656,10 +645,6 @@ html[data-whatinput='keyboard']
   @media (forced-colors: active) {
     .dnb-drawer-list__option__inner {
       @include utilities.focusOutline($color: CanvasText);
-    }
-
-    &.dnb-drawer-list__option--selected .dnb-drawer-list__option__inner {
-      outline-color: HighlightText;
     }
   }
 }
@@ -847,6 +832,14 @@ html.dnb-sidebar-menu-resize-handle--resizing
   min-width: 0;
 
   transition: width 240ms var(--easing-default);
+
+  &:where([data-sidebar-menu-responsive-compact='true']):where(
+      .dnb-sidebar-menu-responsive-inline--expanded,
+      .dnb-sidebar-menu-responsive-inline--closing
+    ) {
+    // Keep the compact overlay above content controls until it finishes closing.
+    z-index: calc(var(--z-index-dropdown) - 1);
+  }
 
   &[data-sidebar-menu-responsive-surface] {
     display: block;

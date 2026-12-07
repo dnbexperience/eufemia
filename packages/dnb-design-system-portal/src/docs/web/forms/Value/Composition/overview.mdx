@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/Value/Composition/info
   - /web/extensions/forms/Value/Composition/info
+  - /web/forms/Value/Composition/demos
+  - /uilib/forms/Value/Composition/demos
+  - /uilib/extensions/forms/Value/Composition/demos
+  - /web/extensions/forms/Value/Composition/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -36,6 +42,32 @@ render(<Value.Composition />)
 - [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Value/Composition)
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Value/Composition)
 
-### Accessibility
+## Demos
 
-When you combine multiple `Value.*` components together, consider enclosing them within the [SummaryList](/web/forms/Value/SummaryList/) component. This component offers a standardized approach for presenting labels and values within an accessible definition list structure.
+### Basic usage
+
+<Examples.Basic />
+
+### In SummaryList
+
+<Examples.CombineValuesInSummaryList />
+
+### Inside a plain SummaryList
+
+<Examples.WithSummaryList />
+
+### Inside a SummaryList with grid layout
+
+<Examples.WithSummaryListGridLayout />
+
+### Width comparison
+
+<Examples.WidthComparison />
+
+### With help
+
+<Examples.WithHelp />
+
+<VisibleWhenVisualTest>
+  <Examples.Wrapping />
+</VisibleWhenVisualTest>

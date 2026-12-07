@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/Form/useValidation/info
   - /web/extensions/forms/Form/useValidation/info
+  - /web/forms/Form/useValidation/demos
+  - /uilib/forms/Form/useValidation/demos
+  - /uilib/extensions/forms/Form/useValidation/demos
+  - /web/extensions/forms/Form/useValidation/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -165,6 +171,16 @@ function Component() {
 
 To remove the field status, you can use `setFieldStatus('/path/to/field', { error: undefined })`.
 
-### Accessibility
+## Demos
 
-The form error is connected with the [Form.Handler](/web/forms/Form/Handler/) itself via `aria-labelledby` for screen reader support.
+### Set field status
+
+<Examples.SetFieldStatus />
+
+### Check for errors with hasErrors
+
+<Examples.HasErrors />
+
+### Check a section and its fields with hasFieldError
+
+<Examples.HasFieldErrorWithDescendants />

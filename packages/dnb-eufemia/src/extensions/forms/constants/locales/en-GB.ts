@@ -5,6 +5,7 @@ export default {
      * General
      */
     Field: {
+      removeUnavailableChoices: 'Remove unavailable choices',
       errorSummaryTitle: 'Please correct the following errors',
       stateSummary: 'Summary:',
       errorSummary: 'Please correct the following errors:',
@@ -111,6 +112,8 @@ export default {
     },
     MultiSelectionField: {
       placeholder: 'Select one or more',
+      removeUnavailableChoicesHint:
+        'Open this field and choose “{action}”.',
       selectAll: 'Select all',
       searchPlaceholder: 'Search...',
       searchLabel: 'Search',

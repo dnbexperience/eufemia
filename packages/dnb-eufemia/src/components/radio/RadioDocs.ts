@@ -141,6 +141,11 @@ export const RadioGroupProperties: PropertiesTableProps = {
     type: 'boolean',
     status: 'optional',
   },
+  skeleton: {
+    doc: 'If set to `true`, an overlaying skeleton with animation will be shown on the label and all radio buttons. Set it to `false` to show them as normal, also when a surrounding `Provider` or `Skeleton` turns on the skeleton.',
+    type: 'boolean',
+    status: 'optional',
+  },
 }
 
 export const RadioEvents: PropertiesTableProps = {

@@ -1,6 +1,7 @@
 import { useContext } from 'react'
 import type {
   FormEvent,
+  KeyboardEvent,
   SyntheticEvent,
   MouseEvent as ReactMouseEvent,
   TouchEvent as ReactTouchEvent,
@@ -9,7 +10,11 @@ import {
   dispatchCustomElementEvent,
   warn,
 } from '../../../shared/component-helper'
-import { calculatePercent, percentToValue } from '../SliderHelpers'
+import {
+  calculatePercent,
+  percentToValue,
+  snapToStep,
+} from '../SliderHelpers'
 import { SliderContext } from '../SliderProvider'
 
 export function useSliderEvents() {
@@ -29,6 +34,13 @@ export function useSliderEvents() {
   const onTrackMouseDownHandler = (
     event: MouseEvent | TouchEvent | ReactMouseEvent | ReactTouchEvent
   ) => {
+    if (
+      event.target instanceof Element &&
+      event.target.closest('.dnb-slider__marker')
+    ) {
+      return
+    }
+
     onThumbMouseDownHandler(event)
 
     const nativeEvent = 'nativeEvent' in event ? event.nativeEvent : event
@@ -120,12 +132,59 @@ export function useSliderEvents() {
     setShouldAnimate(false)
   }
 
+  const rangeStep = allProps.step > 0 ? allProps.step : 1
+  const getLastFullStep = () => snapToStep(max, min, rangeStep, Math.floor)
+
+  const onHelperKeyDownHandler = (
+    event: KeyboardEvent<HTMLInputElement>
+  ) => {
+    const { step, valueAsNumber } = event.currentTarget
+    const { key } = event
+    const decreases = key === 'ArrowLeft' || key === 'ArrowDown'
+    const increases = key === 'ArrowRight' || key === 'ArrowUp'
+
+    // After selecting an off-step value, the next arrow press goes to the step grid.
+    if (step === 'any' && (decreases || increases)) {
+      const round = decreases ? Math.floor : Math.ceil
+      event.preventDefault()
+      handleHelperValue(
+        event,
+        Math.min(max, snapToStep(valueAsNumber, min, rangeStep, round))
+      )
+      return
+    }
+
+    // The browser stops at the last full step, below an off-step maximum.
+    const lastFullStep = getLastFullStep()
+    if (
+      allProps.step > 0 &&
+      step !== 'any' &&
+      lastFullStep < max &&
+      (key === 'End' ||
+        (valueAsNumber >= lastFullStep && (increases || key === 'PageUp')))
+    ) {
+      event.preventDefault()
+      handleHelperValue(event, max)
+    }
+  }
+
   const onHelperChangeHandler = (event: FormEvent<HTMLInputElement>) => {
+    handleHelperValue(event, parseFloat(event.currentTarget.value))
+  }
+
+  const handleHelperValue = (
+    event: SyntheticEvent<HTMLInputElement>,
+    currentValue: number
+  ) => {
     const emitEvent = event as unknown
-    const currentValue = parseFloat(event.currentTarget.value)
     const currentIndex = parseFloat(event.currentTarget.dataset.index)
 
-    emitChange(emitEvent as MouseEvent, currentValue)
+    // Keep the first move from an off-step value on the native grid.
+    const upperLimit =
+      event.currentTarget.step === 'any' && currentValue < max
+        ? getLastFullStep()
+        : max
+    emitChange(emitEvent as MouseEvent, currentValue, upperLimit)
 
     if (isMulti) {
       const thumbs: NodeListOf<HTMLInputElement> =
@@ -160,6 +219,7 @@ export function useSliderEvents() {
     onThumbMouseUpHandler,
     onTrackMouseDownHandler,
     onHelperChangeHandler,
+    onHelperKeyDownHandler,
     onHelperFocusHandler,
     removeEvents,
   }

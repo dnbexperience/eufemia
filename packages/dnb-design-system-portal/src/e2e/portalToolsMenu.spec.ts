@@ -11,7 +11,7 @@ test.afterEach(async ({ page }) => {
 
 test.describe('Settings', () => {
   async function gotoAndWait(page: Page) {
-    await page.goto('/web/components/button/demos/')
+    await page.goto('/web/components/button/')
     await waitForApp(page)
   }
 

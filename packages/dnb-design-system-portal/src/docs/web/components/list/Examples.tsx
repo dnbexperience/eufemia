@@ -483,7 +483,7 @@ export const WithAvatar = () => {
 
 export const SelectedState = () => {
   return (
-    <ComponentBox>
+    <ComponentBox data-visual-test="list-selected">
       <List.Container>
         <List.Item.Basic>Normal row</List.Item.Basic>
 
@@ -867,6 +867,79 @@ export const WithBadge = () => {
           </List.Item.Accordion.Content>
         </List.Item.Accordion>
       </List.Container>
+    </ComponentBox>
+  )
+}
+
+export const ResponsiveTaskCards = () => {
+  return (
+    <ComponentBox background="plain">
+      <Grid.Container rowGap="small" columnGap="small">
+        <Grid.Item span={{ small: 'full', medium: [1, 3], large: [1, 6] }}>
+          <List.Container aria-label="Payments">
+            <List.Item.Action onClick={() => console.log('Open payments')}>
+              <List.Cell.Start>
+                <Avatar hasLabel role="img" aria-label="One payment">
+                  {1}
+                </Avatar>
+              </List.Cell.Start>
+              <List.Cell.Title>
+                <Flex.Horizontal
+                  layoutEngine="css"
+                  gap="small"
+                  rowGap="x-small"
+                  align="center"
+                  justify="space-between"
+                >
+                  <Span>Payment awaiting approval</Span>
+                  <Flex.Horizontal
+                    layoutEngine="css"
+                    gap="small"
+                    rowGap="x-small"
+                    align="center"
+                  >
+                    <Badge
+                      content="Due today"
+                      status="warning"
+                      role="none"
+                    />
+                    <Span weight="medium">
+                      <NumberFormat.Currency value={12345} />
+                    </Span>
+                  </Flex.Horizontal>
+                </Flex.Horizontal>
+              </List.Cell.Title>
+            </List.Item.Action>
+          </List.Container>
+        </Grid.Item>
+        <Grid.Item
+          span={{ small: 'full', medium: [4, 6], large: [7, 12] }}
+        >
+          <List.Container aria-label="Agreements">
+            <List.Item.Action
+              onClick={() => console.log('Open agreements')}
+            >
+              <List.Cell.Start>
+                <Avatar hasLabel role="img" aria-label="Two agreements">
+                  {2}
+                </Avatar>
+              </List.Cell.Start>
+              <List.Cell.Title>
+                <Flex.Horizontal
+                  layoutEngine="css"
+                  gap="small"
+                  rowGap="x-small"
+                  align="center"
+                  justify="space-between"
+                >
+                  <Span>Agreements awaiting signature</Span>
+                  <Badge content="1 unread" status="neutral" role="none" />
+                </Flex.Horizontal>
+              </List.Cell.Title>
+            </List.Item.Action>
+          </List.Container>
+        </Grid.Item>
+      </Grid.Container>
     </ComponentBox>
   )
 }

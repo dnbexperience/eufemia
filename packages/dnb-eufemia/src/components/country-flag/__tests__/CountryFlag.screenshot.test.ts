@@ -6,7 +6,7 @@ import {
 
 describe('CountryFlag', () => {
   setupPageScreenshot({
-    url: '/web/components/country-flag/demos/',
+    url: '/web/components/country-flag/',
   })
 
   it('have to match sizes', async () => {

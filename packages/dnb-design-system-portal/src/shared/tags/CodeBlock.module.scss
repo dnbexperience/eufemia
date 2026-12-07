@@ -109,6 +109,47 @@ button.copyButtonStyle {
   }
 }
 
+.previewContainerStyle {
+  container-type: inline-size;
+}
+
+.previewLayoutStyle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  @container (min-width: 33rem) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.previewCanvasStyle {
+  display: flex;
+  min-block-size: 10rem;
+
+  > .exampleBoxStyle {
+    height: auto;
+    overflow: auto;
+  }
+
+  @container (min-width: 33rem) {
+    > .exampleBoxStyle,
+    > .exampleBoxStyle::after {
+      border-start-end-radius: 0;
+    }
+  }
+}
+
+.previewCodeStyle:global(.dnb-pre) {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  border-end-start-radius: var(--border-radius);
+  border-end-end-radius: var(--border-radius);
+
+  &:focus-visible {
+    @include utilities.focusRing();
+  }
+}
+
 .showFocusModePaddingStyle {
   :global(.focusmode) & {
     padding: var(--example-box-padding);
@@ -204,6 +245,10 @@ button.copyButtonStyle {
       position: relative;
       cursor: text;
 
+      .prism-code {
+        padding: 0 !important; // Use important because of inline styles
+      }
+
       // Touch browsers keep :hover on the last tapped element.
       @media (any-hover: hover) {
         &:hover:not(
@@ -242,7 +287,6 @@ button.copyButtonStyle {
     }
 
     .prism-code {
-      padding: 0 !important; // Use important because of inline styles
       white-space: pre-wrap !important; // Use important because of inline styles
     }
   }

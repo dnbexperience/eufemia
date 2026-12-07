@@ -59,7 +59,7 @@
   --color-background-positive: var(--dnb-green-700);
   --color-background-positive-subtle: var(--dnb-green-100);
   --color-background-warning: var(--dnb-yellow-500);
-  --color-background-warning-subtle: var(--dnb-yellow-50);
+  --color-background-warning-subtle: var(--dnb-yellow-200);
   --color-background-error: var(--dnb-red-600);
   --color-background-error-subtle: var(--dnb-red-100);
   --color-background-marketing: var(--birdhouse-emeraldgreen-700);
@@ -161,7 +161,7 @@
   --color-stroke-neutral-alternative: var(--birdhouse-beige-200);
   --color-stroke-info: var(--dnb-blue-700);
   --color-stroke-positive: var(--dnb-green-700);
-  --color-stroke-warning: var(--dnb-yellow-500);
+  --color-stroke-warning: var(--dnb-yellow-600);
   --color-stroke-error: var(--dnb-red-600);
   --color-stroke-marketing: var(--birdhouse-emeraldgreen-700);
   --color-decorative-first-muted: var(--birdhouse-emeraldgreen-50);
@@ -296,9 +296,11 @@
     var(--birdhouse-emeraldgreen-700) 40%,
     transparent
   );
+  --color-component-switch-selected: var(--birdhouse-emeraldgreen-700);
   --color-component-switch-action-disabled-ondark: var(
     --birdhouse-greyscale-800
   );
+  --color-component-switch-error-subtle: var(--dnb-red-100);
   --color-component-tooltip-background-neutral: var(
     --birdhouse-emeraldgreen-700
   );

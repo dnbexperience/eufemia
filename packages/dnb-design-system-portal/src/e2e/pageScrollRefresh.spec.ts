@@ -17,7 +17,7 @@ for (const width of [390, 1440]) {
           }
         }) as typeof window.scrollTo
       })
-      await page.goto('/web/components/button/demos/')
+      await page.goto('/web/components/button/')
       await waitForApp(page)
       await page.evaluate(() =>
         window.scrollTo({ top: 1200, behavior: 'instant' })
@@ -111,7 +111,7 @@ for (const resource of ['fonts', 'images']) {
         requestAnimationFrame(sample)
       })
       await page.route(
-        resource === 'fonts' ? /\.woff2?(?:\?|$)/ : /figma-.*[.]svg/,
+        resource === 'fonts' ? /\.woff2?(?:\?|$)/ : /figma-.*[.]png/,
         async (route) => {
           await new Promise((resolve) => setTimeout(resolve, 500))
           await route.continue()

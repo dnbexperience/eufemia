@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/Form/useSnapshot/info
   - /web/extensions/forms/Form/useSnapshot/info
+  - /web/forms/Form/useSnapshot/demos
+  - /uilib/forms/Form/useSnapshot/demos
+  - /uilib/extensions/forms/Form/useSnapshot/demos
+  - /web/extensions/forms/Form/useSnapshot/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -117,3 +123,15 @@ function Component() {
 ```
 
 This is beneficial when you need to utilize the form data in other places within your application.
+
+## Demos
+
+### Undo / Redo
+
+<Examples.UndoRedo />
+
+### Used in a Wizard
+
+This example reverts the form data to its previous state when the user navigates back to a previous step.
+
+<Examples.InWizard />

@@ -2,17 +2,25 @@
 showTabs: true
 redirect_from:
   - /uilib/components/fragments/text-counter/info
+  - /web/components/fragments/text-counter/demos
+  - /uilib/components/fragments/text-counter/demos
 legacyFragments:
+  textcounter: /web/components/fragments/text-counter/#text-counter
+legacyDemosFragments:
   textcounter: /web/components/fragments/text-counter/#text-counter
 ---
 
+import * as Examples from './Examples'
+
+import Preview from './Preview'
+
 ## Overview
 
-The `TextCounter` is a component designed to provide real-time character count feedback in text input fields.
+The `TextCounter` is a component designed to provide real-time character count feedback in text input fields. It displays the remaining characters with translated text and is used in the [Textarea](/web/components/textarea/) component.
 
-It provides the correct text translations and color and a visual indicator of the remaining characters.
+### Preview
 
-It is used in the [Textarea](/web/components/textarea/) component.
+<Preview />
 
 ### Import
 
@@ -26,3 +34,29 @@ import { TextCounter } from '@dnb/eufemia/fragments'
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/fragments/text-counter)
 
 <RelatedComponents />
+
+## Demos
+
+### Interactive
+
+<Examples.CountCharactersInteractive />
+
+### Count characters downwards
+
+<Examples.CountCharactersDown />
+
+### Count characters upwards
+
+<Examples.CountCharactersUp />
+
+### Show message as exceeded
+
+<Examples.CountCharactersExceeded />
+
+<VisibleWhenVisualTest>
+  <Examples.CountCharactersExceededWrapped />
+</VisibleWhenVisualTest>
+
+### Error on a filled surface
+
+<Examples.ErrorOnFilledSurface />

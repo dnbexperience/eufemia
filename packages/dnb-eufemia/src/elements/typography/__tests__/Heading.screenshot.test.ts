@@ -6,7 +6,7 @@ import {
 
 describe('Heading', () => {
   setupPageScreenshot({
-    url: '/web/layout-and-typography/elements/heading/demos/',
+    url: '/web/layout-and-typography/elements/heading/',
   })
 
   it('matches prose max width', async () => {
@@ -25,7 +25,7 @@ describe.each(['ui', 'sbanken', 'coconut', 'eiendom', 'carnegie'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/layout-and-typography/elements/heading/demos/',
+      url: '/web/layout-and-typography/elements/heading/',
     })
 
     it('have to match the default heading examples', async () => {

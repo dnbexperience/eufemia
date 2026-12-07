@@ -65,7 +65,10 @@ for (const width of [1440, 390]) {
         ).toBeVisible()
       }
       await menu
-        .getByRole('link', { name: 'Masked input', exact: true })
+        .getByRole('link', {
+          name: 'Masked input',
+          exact: true,
+        })
         .click()
       await expect(page).toHaveURL('/web/components/input-masked/')
       await expect(
@@ -78,7 +81,10 @@ for (const width of [1440, 390]) {
         await page.locator('#toggle-sidebar-menu').click()
       }
       await expect(
-        menu.getByRole('link', { name: 'Masked input', exact: true })
+        menu.getByRole('link', {
+          name: 'Masked input',
+          exact: true,
+        })
       ).toHaveAttribute('aria-current', 'page')
       await expect(
         menu.getByRole('button', { name: 'Graphics', exact: true })

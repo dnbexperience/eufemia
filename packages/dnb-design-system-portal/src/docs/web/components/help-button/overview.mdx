@@ -2,15 +2,35 @@
 showTabs: true
 redirect_from:
   - /uilib/components/help-button/info
+  - /web/components/help-button/demos
+  - /uilib/components/help-button/demos
 legacyFragments:
   helpbutton: /web/components/help-button/#help-button
+legacyDemosFragments:
+  helpbutton: /web/components/help-button/#help-button
 ---
+
+import {
+  HelpButtonModalSpacingExample,
+  HelpButtonDefaultExample,
+  HelpButtonSuffixExample,
+  HelpButtonFormHelpExample,
+  HelpButtonSizesExample,
+  HelpButtonInfoIconExample,
+  HelpButtonInsideTextExample,
+} from 'Docs/web/components/help-button/Examples'
+
+import Preview from './Preview'
 
 ## Overview
 
 A help button with custom semantics, helping screen readers determine the meaning of the button. Visually, it is a default [icon button](/web/components/button#icon-button) with the `question` icon as its basis.
 
-This button is used as the default [Modal trigger button](/web/components/modal/demos).
+This button is used as the default [Modal trigger button](/web/components/modal/#demos).
+
+### Preview
+
+<Preview />
 
 ### Import
 
@@ -25,3 +45,33 @@ import { HelpButton } from '@dnb/eufemia'
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/help-button)
 
 <RelatedComponents />
+
+## Demos
+
+### Default HelpButton
+
+<HelpButtonDefaultExample />
+
+### Help button used in form help (inline)
+
+<HelpButtonFormHelpExample />
+
+### Help button inside a suffix
+
+<HelpButtonSuffixExample />
+
+### Help button in different sizes
+
+<HelpButtonSizesExample />
+
+### Help button with an information icon
+
+<HelpButtonInfoIconExample />
+
+### Help button used inside text
+
+<HelpButtonInsideTextExample />
+
+<VisibleWhenVisualTest>
+  <HelpButtonModalSpacingExample />
+</VisibleWhenVisualTest>

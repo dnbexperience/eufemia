@@ -1,0 +1,52 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+`Field.MultiSelection` supports keyboard interaction and announces the selection count to screen readers.
+
+### Do and don't
+
+**Do**
+
+- Provide a `label`, so `FieldBlock` links it to the trigger button.
+- Use `children` on an item to group nested options, so assistive technologies announce them as a new list level.
+- Set `openOnFind` to let browser find-in-page expand matching selected tags.
+
+**Don't**
+
+- Add your own checked or unchecked descriptions to the options, because each checkbox announces its state natively.
+- Add your own selection count announcements, because the trigger and a live region already announce the count.
+
+### Keyboard interaction
+
+| Key               | Behavior                                                                                                                                                               |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Enter` / `Space` | Opens or closes the popover when the trigger button is focused. Toggles an item when a checkbox is focused.                                                            |
+| `ArrowDown`       | When the trigger is focused: opens the popover and moves focus to the first checkbox. When inside the popover: moves focus to the next checkbox.                       |
+| `ArrowUp`         | When the trigger is focused: opens the popover and moves focus to the last checkbox. When inside the popover: moves focus to the previous checkbox.                    |
+| `Escape`          | Closes the popover and discards any pending changes (same as Cancel).                                                                                                  |
+| `Tab`             | Moves focus through the interactive elements inside the popover. With confirmation and more than 20 enabled options, a skip action can move focus directly to Confirm. |
+
+### Screen reader announcements
+
+- The trigger button exposes the current selection count via `aria-describedby`. Screen readers will read e.g. _"2 of 5 selected"_ when the button receives focus.
+- After each checkbox toggle (or tag removal), a live region (`aria-live="assertive"`) announces the updated count, e.g. _"3 of 5 selected"_. This announcement does not fire when the popover is closed via Cancel, since changes are discarded.
+- The trigger button uses `role="combobox"` with `aria-haspopup="listbox"` so assistive technologies describe it as a combobox that opens a list.
+- Each checkbox announces its own checked/unchecked state natively. No duplicate descriptions are added.
+- Nested item groups are rendered as sibling `<ul>` elements after their parent `<li>`, so assistive technologies announce them as a new list level (e.g. _"list, 3 items, level 2"_).
+
+### Focus management
+
+- Opening the popover with the mouse moves focus to the popover content area so arrow-key navigation works immediately.
+- Opening the popover with `ArrowDown` moves focus directly to the first checkbox; `ArrowUp` moves focus to the last checkbox.
+- During keyboard navigation inside the popover, the focused item is automatically scrolled into view.
+- When `Tab` or `Shift+Tab` moves focus to a checkbox, its row shows the focus style, also under a resting mouse pointer. When the mouse moves, the checkbox shows its hover style again, and the row keeps the focus style.
+- Closing the popover (confirm, cancel, or Escape) returns focus to the trigger button.
+
+### Semantic structure
+
+- The item list is rendered as a `<ul>` with each option as an `<li>`, giving assistive technologies correct list semantics.
+- Nested item groups use a child `<ul>` inside the parent `<li>`.
+- The field label is linked to the trigger button via a `<label for="…">` relationship provided by `FieldBlock`.

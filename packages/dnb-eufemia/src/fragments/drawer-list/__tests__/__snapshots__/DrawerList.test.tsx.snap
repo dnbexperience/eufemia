@@ -133,6 +133,11 @@ exports[`DrawerList scss > has to match style dependencies css 1`] = `
   border-radius: inherit;
   box-shadow: 0 0 0 var(--drawer-list-list-border-width) var(--token-color-stroke-neutral-subtle);
 }
+@media (forced-colors: active) {
+  .dnb-drawer-list__options::before {
+    outline: var(--drawer-list-list-border-width) solid CanvasText;
+  }
+}
 .dnb-drawer-list--scroll .dnb-drawer-list__options {
   min-height: 2rem;
   max-height: 70vh;
@@ -277,12 +282,6 @@ exports[`DrawerList scss > has to match style dependencies css 1`] = `
 .dnb-drawer-list__option__item > .dnb-icon {
   vertical-align: initial;
 }
-.dnb-drawer-list__option__item .dnb-anchor {
-  display: inline-block;
-  margin-right: 0.5rem;
-  word-break: break-word;
-  font-size: inherit;
-}
 .dnb-drawer-list__option__item.item-nr-1 {
   font-weight: var(--font-weight-medium);
 }
@@ -408,12 +407,15 @@ html[data-whatinput=keyboard]:where(:not([data-whatintent=mouse])) .dnb-drawer-l
   }
 }
 @media (forced-colors: active) {
-  .dnb-drawer-list__option--selected {
-    color: HighlightText;
-    background-color: Highlight;
+  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner {
+    border-inline-start: 0.25rem solid Highlight;
+    padding-inline-start: 0.75rem;
   }
   .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner::after {
-    background-color: HighlightText;
+    forced-color-adjust: preserve-parent-color;
+  }
+  .dnb-drawer-list__option[disabled]:not(.dnb-drawer-list__option--selected) {
+    color: GrayText;
   }
 }
 .dnb-drawer-list__option.last-of-type:not(.dnb-drawer-list__option--focus) .dnb-drawer-list__option__inner::before {
@@ -749,6 +751,11 @@ exports[`DrawerList scss > have to match default theme snapshot 1`] = `
   border-radius: inherit;
   box-shadow: 0 0 0 var(--drawer-list-list-border-width) var(--token-color-stroke-neutral-subtle);
 }
+@media (forced-colors: active) {
+  .dnb-drawer-list__options::before {
+    outline: var(--drawer-list-list-border-width) solid CanvasText;
+  }
+}
 .dnb-drawer-list--scroll .dnb-drawer-list__options {
   min-height: 2rem;
   max-height: 70vh;
@@ -893,12 +900,6 @@ exports[`DrawerList scss > have to match default theme snapshot 1`] = `
 .dnb-drawer-list__option__item > .dnb-icon {
   vertical-align: initial;
 }
-.dnb-drawer-list__option__item .dnb-anchor {
-  display: inline-block;
-  margin-right: 0.5rem;
-  word-break: break-word;
-  font-size: inherit;
-}
 .dnb-drawer-list__option__item.item-nr-1 {
   font-weight: var(--font-weight-medium);
 }
@@ -1024,12 +1025,15 @@ html[data-whatinput=keyboard]:where(:not([data-whatintent=mouse])) .dnb-drawer-l
   }
 }
 @media (forced-colors: active) {
-  .dnb-drawer-list__option--selected {
-    color: HighlightText;
-    background-color: Highlight;
+  .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner {
+    border-inline-start: 0.25rem solid Highlight;
+    padding-inline-start: 0.75rem;
   }
   .dnb-drawer-list__option--selected .dnb-drawer-list__option__inner::after {
-    background-color: HighlightText;
+    forced-color-adjust: preserve-parent-color;
+  }
+  .dnb-drawer-list__option[disabled]:not(.dnb-drawer-list__option--selected) {
+    color: GrayText;
   }
 }
 .dnb-drawer-list__option.last-of-type:not(.dnb-drawer-list__option--focus) .dnb-drawer-list__option__inner::before {

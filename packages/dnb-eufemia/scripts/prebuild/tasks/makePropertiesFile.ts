@@ -11,12 +11,15 @@ import stylelint from 'stylelint'
 import { log } from '../../lib'
 import { transformSass } from './transformUtils'
 import { convertVariablesToTailwindFormat } from './tailwindTransform'
-import { formatNumberValue as transformNumberValue } from '../../../src/style/themes/figma/tokenValueUtils'
+import { foundationPrefixMap } from './foundationPrefixMap'
 import {
-  birdhouseDarkActionOverride,
-  birdhouseDarkErrorOverride,
-  birdhouseDarkFocusOverride,
-} from '../../../src/style/themes/figma/tokenOverrides'
+  makePropertiesLockFile,
+  holdBackContrastRegressions,
+  loadTokenModes,
+  tokenModes,
+  type LockedToken,
+} from '../../figma/tokenReview'
+import { formatNumberValue as transformNumberValue } from '../../../src/style/themes/figma/tokenValueUtils'
 
 const prettierrc = JSON.parse(
   fs.readFileSync(path.resolve(__dirname, '../../../.prettierrc'), 'utf-8')
@@ -84,9 +87,62 @@ const TOKEN_SETS = {
 
 const ROOT_DIR = path.resolve(__dirname, '../../..')
 
+// Backup of the original files touched during a run, with value `null` if the file did not exist before.
+let recoveryBackup: Map<string, string | null> | undefined
+
+const writeOutput = (
+  file: string,
+  content: string,
+  { append = false } = {}
+) => {
+  const absolutePath = path.resolve(file)
+
+  if (recoveryBackup && !recoveryBackup.has(absolutePath)) {
+    recoveryBackup.set(
+      absolutePath,
+      fs.existsSync(absolutePath)
+        ? fs.readFileSync(absolutePath, 'utf-8')
+        : null
+    )
+  }
+
+  if (append) {
+    fs.appendFileSync(absolutePath, content)
+  } else {
+    fs.writeFileSync(absolutePath, content)
+  }
+}
+
+const waitForTokenWrites = async (writes: Promise<void>[]) => {
+  // Let every writer finish before a failure triggers rollback.
+  const results = await Promise.allSettled(writes)
+  const rejected = results.find((result) => result.status === 'rejected')
+
+  if (rejected) {
+    throw rejected.reason
+  }
+}
+
 export default async function makePropertiesFile() {
-  await runDesignTokenFactory()
-  await runFactory()
+  recoveryBackup = new Map()
+
+  try {
+    await runDesignTokenFactory()
+    await runFactory()
+  } catch (error) {
+    // Leave the files as they were, so a failed run does not affect the next one
+    for (const [file, content] of recoveryBackup) {
+      if (content === null) {
+        fs.rmSync(file, { force: true })
+      } else {
+        fs.writeFileSync(file, content)
+      }
+    }
+
+    throw error
+  } finally {
+    recoveryBackup = undefined
+  }
 
   log.succeed(
     '> PrePublish: "makePropertiesFile" creating properties file done'
@@ -173,13 +229,13 @@ export const runFactory = async ({
 
     const parsed = path.parse(absolutePath)
     const jsDestPath = path.resolve(parsed.dir, 'properties.ts')
-    fs.writeFileSync(jsDestPath, jsResult)
+    writeOutput(jsDestPath, jsResult)
 
     // Generate CSS Tailwind properties file
     const cssResult = await transformModulesContentCSS(cssContent)
 
     const cssDestPath = path.resolve(parsed.dir, 'properties-tailwind.css')
-    fs.writeFileSync(cssDestPath, cssResult)
+    writeOutput(cssDestPath, cssResult)
   }
 
   return undefined
@@ -243,15 +299,11 @@ type TokenItem = {
   figmaSetId: FigmaSetId
 } & FigmaValue
 
-const foundationPrefixMap = {
-  ui: { css: 'dnb', figma: 'dnb' },
-  sbanken: { css: 'sbanken', figma: 'sbanken' },
-  // @deprecated Transitional "coconut" brand, removed later.
-  // The Figma set is still named after the brand it replaces.
-  coconut: { css: 'coconut', figma: 'sbanken-new' },
-  carnegie: { css: 'carnegie', figma: 'dnb-carnegie' },
-  birdhouse: { css: 'birdhouse', figma: 'dnb-eiendom' },
-}
+/** Previous declarations of tokens whose new Figma value is held back */
+type HeldBackDeclarations = Map<
+  string,
+  { value: string; fallback?: string }
+>
 
 export const transformFigmaAlias = (alias: FigmaAlias) => {
   const figmaAliasName = alias.targetVariableName
@@ -397,16 +449,88 @@ export const generateColorMixFallback = (
   selector: string,
   namespace?: string
 ) => {
-  const declarations = generateCSSVariablesFromTokenList(
+  const declarations = generateColorMixFallbackDeclarations(
+    tokenList,
+    namespace
+  )
+
+  return wrapColorMixFallback(declarations, selector)
+}
+
+const generateColorMixFallbackDeclarations = (
+  tokenList: TokenList,
+  namespace?: string
+) =>
+  generateCSSVariablesFromTokenList(
     tokenList
       .filter((token) => getComposedColor(token))
       .map((token) => ({ ...token, $extensions: undefined })),
     namespace
   )
 
-  return declarations
+const wrapColorMixFallback = (declarations: string, selector: string) =>
+  declarations
     ? `${COLOR_MIX_FALLBACK_CONDITION} {\n${selector} {\n${declarations}}\n}\n`
     : ''
+
+const replaceHeldBackDeclarations = (
+  declarations: string,
+  heldBack: HeldBackDeclarations,
+  pick: (declaration: { value: string; fallback?: string }) => string
+) => {
+  const remaining = new Map(heldBack)
+  const lines = declarations
+    .split('\n')
+    .filter(Boolean)
+    .flatMap((line) => {
+      const name = line.match(CSS_VARIABLE_DECLARATION_REGEX)?.[1]
+
+      if (!heldBack.has(name)) {
+        return [line]
+      }
+
+      remaining.delete(name)
+      const value = pick(heldBack.get(name))
+
+      return value ? [`${name}: ${value};`] : []
+    })
+
+  remaining.forEach((declaration, name) => {
+    const value = pick(declaration)
+
+    if (value) {
+      lines.push(`${name}: ${value};`)
+    }
+  })
+
+  return lines.length ? lines.join('\n') + '\n' : ''
+}
+
+/** Declarations of a generated SCSS file, split into the main block and the `color-mix()` fallback */
+const parseGeneratedDeclarations = (content: string) => {
+  const fallbackIndex = content.indexOf(COLOR_MIX_FALLBACK_CONDITION)
+  const parse = (css: string) =>
+    new Map(
+      Array.from(css.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)).map(
+        ([, name, value]) => [
+          name,
+          value
+            .replace(/\s+/g, ' ')
+            .replace(/\(\s/g, '(')
+            .replace(/\s\)/g, ')')
+            .trim(),
+        ]
+      )
+    )
+
+  return {
+    main: parse(
+      fallbackIndex === -1 ? content : content.slice(0, fallbackIndex)
+    ),
+    fallback: parse(
+      fallbackIndex === -1 ? '' : content.slice(fallbackIndex)
+    ),
+  }
 }
 
 const transformFigmaRawValue = (value: FigmaValue) => {
@@ -711,13 +835,35 @@ ${themeBlock}${nativeRootBlock}${scopedSelectors ? `${scopedSelectors}\n` : ''}
         })
       ).trim() + '\n'
 
-    await promises.writeFile(outputPath, prettierResult)
+    writeOutput(outputPath, prettierResult)
 
     log.info(`Generated Tailwind CSS file: ${outputPath}`)
   } catch (e) {
     log.fail(`Failed to generate Tailwind CSS file: ${outputPath}`)
     throw e
   }
+}
+
+/** Reads the lock file. A missing file means no tokens are held back. */
+export const readLockedTokens = (lockPath: string): LockedToken[] => {
+  let lockedTokens: LockedToken[] = []
+  try {
+    lockedTokens = JSON.parse(fs.readFileSync(lockPath, 'utf-8'))
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+      throw error
+    }
+  }
+
+  for (const { theme, token, declaration } of lockedTokens) {
+    if (!declaration) {
+      throw new Error(
+        `The lock entry for ${token} in ${theme} has no declaration. See scripts/figma/TOKEN_REVIEW.md.`
+      )
+    }
+  }
+
+  return lockedTokens
 }
 
 const makeDesignTokenSCSS = async ({
@@ -727,10 +873,9 @@ const makeDesignTokenSCSS = async ({
   namespace,
   scopeSelector = ':root',
   appendToFile = false,
-  referencePrefixOverride,
-  filter = (json) => json,
   referencedVariables,
   colorScheme,
+  heldBack,
 }: {
   /** Root path to Figma JSON export file */
   inputPath: string
@@ -744,18 +889,13 @@ const makeDesignTokenSCSS = async ({
   scopeSelector?: string
   /** append generated content to existing file */
   appendToFile?: boolean
-  /** force all foundation references to this prefix */
-  referencePrefixOverride?: string
-  /** Optional filter function that transforms the source before generating */
-  filter?: (json: FigmaExport) => FigmaNode
   referencedVariables?: Set<string>
   colorScheme?: 'light' | 'dark'
+  heldBack?: HeldBackDeclarations
 }) => {
   try {
     const tokenList = convertToTokenList(
-      filter(
-        JSON.parse(fs.readFileSync(path.resolve(inputPath), 'utf-8'))
-      ),
+      JSON.parse(fs.readFileSync(path.resolve(inputPath), 'utf-8')),
       figmaSetId
     )
 
@@ -772,25 +912,39 @@ const makeDesignTokenSCSS = async ({
       scssContent += `color-scheme: ${colorScheme};\n`
     }
 
-    scssContent += generateCSSVariablesFromTokenList(tokenList, namespace)
-    scssContent += '}\n'
-    scssContent += generateColorMixFallback(
+    let declarations = generateCSSVariablesFromTokenList(
       tokenList,
-      combinedSelector,
       namespace
+    )
+    let fallbackDeclarations = generateColorMixFallbackDeclarations(
+      tokenList,
+      namespace
+    )
+
+    if (heldBack) {
+      declarations = replaceHeldBackDeclarations(
+        declarations,
+        heldBack,
+        ({ value }) => value
+      )
+      fallbackDeclarations = replaceHeldBackDeclarations(
+        fallbackDeclarations,
+        heldBack,
+        ({ fallback }) => fallback
+      )
+    }
+
+    scssContent += declarations
+    scssContent += '}\n'
+    scssContent += wrapColorMixFallback(
+      fallbackDeclarations,
+      combinedSelector
     )
 
     if (referencedVariables) {
       scssContent = keepOnlyReferencedVariableDeclarations(
         scssContent,
         referencedVariables
-      )
-    }
-
-    if (referencePrefixOverride) {
-      scssContent = overrideFoundationReferencePrefix(
-        scssContent,
-        referencePrefixOverride
       )
     }
 
@@ -815,42 +969,13 @@ const makeDesignTokenSCSS = async ({
     // `code` holds the autofixed output; `output` is deprecated in stylelint 16
     const fixedContent = stylelintResult.code ?? outputScssContent
 
-    if (appendToFile) {
-      await promises.appendFile(outputPath, fixedContent)
-    } else {
-      await promises.writeFile(outputPath, fixedContent)
-    }
+    writeOutput(outputPath, fixedContent, { append: appendToFile })
 
     log.info(`Generated SCSS file: ${outputPath}`)
   } catch (e) {
     log.fail(`Failed to generate SCSS file: ${outputPath}`)
     throw e
   }
-}
-
-export const overrideFoundationReferencePrefix = (
-  scssContent: string,
-  referencePrefixOverride: string
-) => {
-  const prefixPattern = Object.values(foundationPrefixMap)
-    .map(({ css }) => css)
-    .join('|')
-
-  return scssContent.replace(
-    new RegExp(
-      `(var\\(\\s*--)(${prefixPattern})(-[a-z0-9-]+\\s*\\))`,
-      'gi'
-    ),
-    (match, $1, $2, $3) => {
-      if ($2 !== referencePrefixOverride) {
-        log.warn(
-          `Overriding reference "${$2}" to "${referencePrefixOverride}" in variable "${match}"`
-        )
-        return `${$1}${referencePrefixOverride}${$3}`
-      }
-      return match
-    }
-  )
 }
 
 export const convertToTokenList = (
@@ -1149,8 +1274,8 @@ export const makeTypographyPropertiesSCSS = async ({
     '}',
     '',
   ].join('\n')
-  await promises.writeFile(
-    path.resolve(outputPath),
+  writeOutput(
+    outputPath,
     await prettier.format(content, { filepath: '*.scss', ...prettierrc })
   )
 
@@ -1159,7 +1284,7 @@ export const makeTypographyPropertiesSCSS = async ({
     'properties.scss'
   )
   const source = await promises.readFile(propertiesPath, 'utf-8')
-  await promises.writeFile(
+  writeOutput(
     propertiesPath,
     await prettier.format(
       syncTypographyProperties(source, {
@@ -1182,8 +1307,6 @@ const runDesignTokenFactory = async () => {
     prefix: string
     scopeSelector?: string
     appendToFile?: boolean
-    referencePrefixOverride?: string
-    filter?: (json: FigmaExport) => FigmaNode
     colorScheme: 'light' | 'dark'
   }> = [
     {
@@ -1192,7 +1315,6 @@ const runDesignTokenFactory = async () => {
       out: './src/style/themes/ui/tokens.scss',
       figmaSetId: TOKEN_SETS.brand.targetVariableSetId,
       prefix: 'token',
-      referencePrefixOverride: foundationPrefixMap.ui.css,
       colorScheme: 'light',
     },
     {
@@ -1202,7 +1324,6 @@ const runDesignTokenFactory = async () => {
       figmaSetId: TOKEN_SETS.brand.targetVariableSetId,
       prefix: 'token',
       scopeSelector: '.eufemia-theme__color-scheme--dark',
-      referencePrefixOverride: foundationPrefixMap.ui.css,
       colorScheme: 'dark',
     },
 
@@ -1212,7 +1333,6 @@ const runDesignTokenFactory = async () => {
       out: './src/style/themes/sbanken/tokens.scss',
       figmaSetId: TOKEN_SETS.brand.targetVariableSetId,
       prefix: 'token',
-      referencePrefixOverride: foundationPrefixMap.sbanken.css,
       colorScheme: 'light',
     },
     {
@@ -1222,7 +1342,6 @@ const runDesignTokenFactory = async () => {
       figmaSetId: TOKEN_SETS.brand.targetVariableSetId,
       prefix: 'token',
       scopeSelector: '.eufemia-theme__color-scheme--dark',
-      referencePrefixOverride: foundationPrefixMap.sbanken.css,
       colorScheme: 'dark',
     },
     // @deprecated Transitional "coconut" brand, removed later
@@ -1232,8 +1351,6 @@ const runDesignTokenFactory = async () => {
       out: './src/style/themes/coconut/tokens.scss',
       figmaSetId: TOKEN_SETS.brand.targetVariableSetId,
       prefix: 'token',
-      // No referencePrefixOverride: this brand intentionally reuses a few
-      // Sbanken foundation colors alongside its own set
       colorScheme: 'light',
     },
     {
@@ -1251,7 +1368,6 @@ const runDesignTokenFactory = async () => {
       out: './src/style/themes/carnegie/tokens.scss',
       figmaSetId: TOKEN_SETS.brand.targetVariableSetId,
       prefix: 'token',
-      referencePrefixOverride: foundationPrefixMap.carnegie.css,
       colorScheme: 'light',
     },
     {
@@ -1269,24 +1385,6 @@ const runDesignTokenFactory = async () => {
       figmaSetId: TOKEN_SETS.brand.targetVariableSetId,
       prefix: 'token',
       scopeSelector: '.eufemia-theme__color-scheme--dark',
-      filter: (json) => {
-        const text = (json.color as FigmaGroup).text as FigmaGroup
-        const error = text.error as FigmaValueColor
-        text.error = {
-          ...error,
-          ...birdhouseDarkErrorOverride,
-        }
-        const stroke = (json.color as FigmaGroup).stroke as FigmaGroup
-        stroke.action = {
-          ...(stroke.action as FigmaValueColor),
-          ...birdhouseDarkActionOverride,
-        }
-        stroke['action-focus'] = {
-          ...(stroke['action-focus'] as FigmaValueColor),
-          ...birdhouseDarkFocusOverride,
-        }
-        return json
-      },
       colorScheme: 'dark',
     },
   ]
@@ -1296,26 +1394,18 @@ const runDesignTokenFactory = async () => {
     in: string
     out: string
     figmaSetId: FigmaSetId
-    filter: (json: FigmaExport) => FigmaNode
   }> = [
     {
       theme: 'ui',
       in: `./src/style/themes/figma/${TOKEN_SETS.colors.fileName}`,
       out: './src/style/themes/ui/foundation.scss',
       figmaSetId: TOKEN_SETS.colors.targetVariableSetId,
-      filter: (json) => ({
-        [foundationPrefixMap.ui.figma]: json[foundationPrefixMap.ui.figma],
-      }),
     },
     {
       theme: 'sbanken',
       in: `./src/style/themes/figma/${TOKEN_SETS.colors.fileName}`,
       out: './src/style/themes/sbanken/foundation.scss',
       figmaSetId: TOKEN_SETS.colors.targetVariableSetId,
-      filter: (json) => ({
-        [foundationPrefixMap.sbanken.figma]:
-          json[foundationPrefixMap.sbanken.figma],
-      }),
     },
     // @deprecated Transitional "coconut" brand, removed later
     {
@@ -1323,35 +1413,18 @@ const runDesignTokenFactory = async () => {
       in: `./src/style/themes/figma/${TOKEN_SETS.colors.fileName}`,
       out: './src/style/themes/coconut/foundation.scss',
       figmaSetId: TOKEN_SETS.colors.targetVariableSetId,
-      // A few tokens still reference the Sbanken set, so both are kept.
-      // Unreferenced variables are filtered out before the file is written.
-      filter: (json) => ({
-        [foundationPrefixMap.coconut.figma]:
-          json[foundationPrefixMap.coconut.figma],
-        [foundationPrefixMap.sbanken.figma]:
-          json[foundationPrefixMap.sbanken.figma],
-      }),
     },
     {
       theme: 'carnegie',
       in: `./src/style/themes/figma/${TOKEN_SETS.colors.fileName}`,
       out: './src/style/themes/carnegie/foundation.scss',
       figmaSetId: TOKEN_SETS.colors.targetVariableSetId,
-      filter: (json) => ({
-        [foundationPrefixMap.carnegie.figma]:
-          json[foundationPrefixMap.carnegie.figma],
-      }),
     },
     {
       theme: 'birdhouse',
       in: `./src/style/themes/figma/${TOKEN_SETS.colors.fileName}`,
       out: './src/style/themes/birdhouse/foundation.scss',
       figmaSetId: TOKEN_SETS.colors.targetVariableSetId,
-      filter: (json) => ({
-        [foundationPrefixMap['birdhouse'].figma]:
-          json[foundationPrefixMap['birdhouse'].figma],
-        [foundationPrefixMap.ui.figma]: json[foundationPrefixMap.ui.figma],
-      }),
     },
   ]
 
@@ -1359,18 +1432,40 @@ const runDesignTokenFactory = async () => {
     `> PrePublish: "makePropertiesFile" Generating Figma SCSS files:`
   )
 
-  for (const file of tokenFiles) {
-    await makeDesignTokenSCSS({
+  const repositoryRoot = path.resolve(ROOT_DIR, '../..')
+  const updateLock = process.argv.includes('--update-lock')
+  let lockedTokens = readLockedTokens(
+    path.join(repositoryRoot, makePropertiesLockFile)
+  )
+
+  // The generated files on disk hold the previous values, so read them before they are regenerated
+  const previousModes = updateLock ? loadTokenModes(repositoryRoot) : []
+  const previousContent = new Map(
+    updateLock
+      ? [...tokenFiles, ...foundationFiles].map(({ out }) => [
+          out,
+          fs.existsSync(out) ? fs.readFileSync(out, 'utf-8') : '',
+        ])
+      : []
+  )
+
+  const makeTokenSCSS = (
+    file: (typeof tokenFiles)[number],
+    heldBack?: HeldBackDeclarations
+  ) =>
+    makeDesignTokenSCSS({
       inputPath: file.in,
       outputPath: file.out,
       figmaSetId: file.figmaSetId,
       namespace: file.prefix,
       scopeSelector: file.scopeSelector,
       appendToFile: file.appendToFile,
-      referencePrefixOverride: file.referencePrefixOverride,
-      filter: file.filter,
       colorScheme: file.colorScheme,
+      heldBack,
     })
+
+  for (const file of tokenFiles) {
+    await makeTokenSCSS(file)
     if (file.colorScheme === 'light') {
       await makeTypographyPropertiesSCSS({
         inputPath: file.in,
@@ -1380,48 +1475,158 @@ const runDesignTokenFactory = async () => {
     }
   }
 
-  const referencedVariablesEntries: Array<[string, Set<string>]> =
-    await Promise.all(
-      tokenFiles.map(async (file) => {
-        const tokensContent = await promises.readFile(file.out, 'utf-8')
-        return [
-          file.theme,
-          extractReferencedCssVariables(tokensContent),
-        ] as [string, Set<string>]
-      })
+  const makeFoundationSCSS = async () => {
+    const referencedVariablesEntries: Array<[string, Set<string>]> =
+      await Promise.all(
+        tokenFiles.map(async (file) => {
+          const tokensContent = await promises.readFile(file.out, 'utf-8')
+          return [
+            file.theme,
+            extractReferencedCssVariables(tokensContent),
+          ] as [string, Set<string>]
+        })
+      )
+
+    const referencedVariablesByTheme = referencedVariablesEntries.reduce(
+      (acc, [theme, variables]) => {
+        const existingVariables = acc.get(theme) ?? new Set<string>()
+
+        for (const variable of Array.from(variables)) {
+          existingVariables.add(variable)
+        }
+
+        acc.set(theme, existingVariables)
+        return acc
+      },
+      new Map<string, Set<string>>()
     )
 
-  const referencedVariablesByTheme = referencedVariablesEntries.reduce(
-    (acc, [theme, variables]) => {
-      const existingVariables = acc.get(theme) ?? new Set<string>()
+    await waitForTokenWrites(
+      foundationFiles.map(async (file) =>
+        makeDesignTokenSCSS({
+          inputPath: file.in,
+          outputPath: file.out,
+          figmaSetId: file.figmaSetId,
+          referencedVariables: referencedVariablesByTheme.get(file.theme),
+        })
+      )
+    )
+  }
 
-      for (const variable of Array.from(variables)) {
-        existingVariables.add(variable)
+  await makeFoundationSCSS()
+
+  const lockPath = path.join(repositoryRoot, makePropertiesLockFile)
+  const modeName = (file: (typeof tokenFiles)[number]) =>
+    tokenModes.find(
+      (mode) => mode.brand === file.theme && mode.mode === file.colorScheme
+    )?.name
+
+  // Hold back tokens whose new Figma value lowers contrast compared with the previous generated files
+  if (updateLock) {
+    const readPrevious = (file: string) => previousContent.get(file) ?? ''
+    const currentModes = loadTokenModes(repositoryRoot)
+    const foundationColors = parseGeneratedDeclarations(
+      generateCSSVariablesFromTokenList(
+        convertToTokenList(
+          JSON.parse(fs.readFileSync(foundationFiles[0].in, 'utf-8')),
+          TOKEN_SETS.colors.targetVariableSetId
+        )
+      )
+    ).main
+    lockedTokens = []
+
+    for (const file of tokenFiles) {
+      const name = modeName(file)
+      const previous = previousModes.find((mode) => mode.name === name)
+      const current = currentModes.find((mode) => mode.name === name)
+
+      if (!previous || !current) {
+        continue
       }
 
-      acc.set(theme, existingVariables)
-      return acc
-    },
-    new Map<string, Set<string>>()
-  )
+      const { heldBack } = holdBackContrastRegressions(
+        name,
+        previous.tokens,
+        current.tokens
+      )
+      const previousFoundation = parseGeneratedDeclarations(
+        readPrevious(
+          foundationFiles.find(({ theme }) => theme === file.theme).out
+        )
+      ).main
+      // Dark files may inherit a token from the light file
+      const sources = [
+        file,
+        tokenFiles.find(
+          ({ theme, colorScheme }) =>
+            theme === file.theme && colorScheme === 'light'
+        ),
+      ].map(({ out }) => parseGeneratedDeclarations(readPrevious(out)))
 
-  await Promise.all(
-    foundationFiles.map(async (file) =>
-      makeDesignTokenSCSS({
-        inputPath: file.in,
-        outputPath: file.out,
-        figmaSetId: file.figmaSetId,
-        filter: file.filter,
-        referencedVariables: referencedVariablesByTheme.get(file.theme),
+      for (const heldBackToken of heldBack) {
+        const source = sources.find(({ main }) =>
+          main.has(heldBackToken.token)
+        )
+        const value = source?.main.get(heldBackToken.token)
+        // Foundation colors can change too, so only keep references that still resolve to the kept value
+        const keepsReferences =
+          value &&
+          Array.from(extractReferencedCssVariables(value)).every(
+            (variable) =>
+              previousFoundation.has(variable) &&
+              previousFoundation.get(variable) ===
+                foundationColors.get(variable)
+          )
+
+        lockedTokens.push({
+          ...heldBackToken,
+          declaration: keepsReferences ? value : heldBackToken.keptValue,
+          fallback: source?.fallback.get(heldBackToken.token),
+        })
+      }
+    }
+
+    writeOutput(
+      lockPath,
+      await prettier.format(JSON.stringify(lockedTokens), {
+        filepath: '*.json',
+        ...prettierrc,
       })
     )
-  )
+  }
+
+  for (const file of tokenFiles) {
+    const name = modeName(file)
+    const declarations: HeldBackDeclarations = new Map(
+      lockedTokens
+        .filter(({ theme }) => theme === name)
+        .map(({ token, declaration, fallback }) => [
+          token,
+          { value: declaration, fallback },
+        ])
+    )
+
+    if (!declarations.size) {
+      continue
+    }
+
+    log.info(
+      `Holding back ${declarations.size} token(s) in ${name}: ${Array.from(
+        declarations.keys()
+      ).join(', ')}`
+    )
+    await makeTokenSCSS(file, declarations)
+  }
+
+  if (lockedTokens.length) {
+    await makeFoundationSCSS()
+  }
 
   const uniqueTokenOutputs = Array.from(
     new Set(tokenFiles.map((file) => file.out))
   )
 
-  await Promise.all(
+  await waitForTokenWrites(
     uniqueTokenOutputs.map(async (tokensOutPath) => {
       const tailwindOutPath = tokensOutPath.replace(
         /tokens(-dark)?\.scss$/,

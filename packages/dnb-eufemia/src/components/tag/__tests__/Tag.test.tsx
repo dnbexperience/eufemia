@@ -678,3 +678,17 @@ describe('Tag scss', () => {
     expect(css).toMatchSnapshot()
   })
 })
+
+describe('Tag.Group with a scoped Provider skeleton', () => {
+  it('lets a scoped Provider skeleton={false} override the Provider skeleton', () => {
+    render(
+      <Provider skeleton TagGroup={{ skeleton: false }}>
+        <Tag.Group label="Group">
+          <Tag text="Tag" />
+        </Tag.Group>
+      </Provider>
+    )
+
+    expect(document.querySelectorAll('.dnb-skeleton')).toHaveLength(0)
+  })
+})

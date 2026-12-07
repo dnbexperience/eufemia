@@ -3,7 +3,13 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/Value/Number/info
   - /web/extensions/forms/Value/Number/info
+  - /web/forms/Value/Number/demos
+  - /uilib/forms/Value/Number/demos
+  - /uilib/extensions/forms/Value/Number/demos
+  - /web/extensions/forms/Value/Number/demos
 ---
+
+import * as Examples from './Examples'
 
 ## Overview
 
@@ -33,3 +39,25 @@ render(<Value.Number />)
 
 - [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Value/Number)
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Value/Number)
+
+## Demos
+
+### Label and value
+
+<Examples.LabelAndValue />
+
+### Value from path
+
+<Examples.ValueAndPath />
+
+### Label only
+
+<Examples.WithLabelAndEmpty />
+
+### Placeholder
+
+<Examples.Placeholder />
+
+### Inline
+
+<Examples.Inline />

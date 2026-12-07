@@ -3,6 +3,15 @@ import type { ConsoleMessage, Page } from '@playwright/test'
 import isDev from './shared/isDev'
 import waitForApp from './shared/waitForApp'
 
+async function openInApp(page: Page, href: string) {
+  await page.evaluate((href) => {
+    const link = document.createElement('a')
+    link.href = href
+    document.body.appendChild(link)
+    link.click()
+  }, href)
+}
+
 function captureConsoleErrors(page: Page) {
   const errors: Array<Promise<string[]>> = []
   page.on('console', (message) => {
@@ -107,20 +116,20 @@ test.describe('Page Navigation', () => {
       expect(heading).toContain('Button')
     })
 
-    test('should contain button demos page with tab name in title', async ({
+    test('should contain button properties page with tab name in title', async ({
       page,
     }) => {
       if (await isDev(page)) {
         return // stop here
       }
 
-      await page.goto('/web/components/button/demos/')
+      await page.goto('/web/components/button/properties/')
 
       const title = await page.title()
-      expect(title).toContain('Button → Demos | Eufemia')
+      expect(title).toContain('Button → Properties | Eufemia')
 
       const heading = await page.textContent('h2')
-      expect(heading).toContain('Demos')
+      expect(heading).toContain('Properties')
     })
 
     test.skip('components page should include summary list of components', async ({
@@ -195,6 +204,53 @@ test.describe('Page Navigation', () => {
         page.getByRole('heading', { name: 'Quick start', level: 1 })
       ).toBeVisible()
       await expectCurrentDocument(page)
+    })
+
+    test('marks the page content as a tab panel only on pages with tabs', async ({
+      page,
+    }) => {
+      await page.goto('/web/components/button/')
+      await waitForApp(page)
+
+      const content = page.locator('#tab-bar-content')
+      await expect(content).toHaveAttribute('role', 'tabpanel')
+      const labelledBy = await content.getAttribute('aria-labelledby')
+      await expect(page.locator(`[id="${labelledBy}"]`)).toHaveCount(1)
+
+      await markCurrentDocument(page)
+      await openInApp(page, '/web/get-started/quick-start/')
+      await expect(
+        page.getByRole('heading', { name: 'Quick start', level: 1 })
+      ).toBeVisible()
+      await expectCurrentDocument(page)
+
+      await expect(content).not.toHaveAttribute('role', 'tabpanel')
+      await expect(content).not.toHaveAttribute('aria-labelledby')
+
+      await openInApp(page, '/web/components/button/')
+      await expect(
+        page.getByRole('heading', { name: 'Button', level: 1 })
+      ).toBeVisible()
+      await expect(content).toHaveAttribute('role', 'tabpanel')
+      await expect(content).toHaveAttribute(
+        'aria-labelledby',
+        'tab-bar-tab-/web/components/button'
+      )
+      await expect(
+        page.locator('[id="tab-bar-tab-/web/components/button"]')
+      ).toHaveCount(1)
+    })
+
+    test('does not mark the content of a page with one tab as a tab panel', async ({
+      page,
+    }) => {
+      await page.goto('/web/forms/Form/getData/')
+      await waitForApp(page)
+
+      const content = page.locator('#tab-bar-content')
+      await expect(page.getByRole('tablist')).toHaveCount(0)
+      await expect(content).not.toHaveAttribute('role', 'tabpanel')
+      await expect(content).not.toHaveAttribute('aria-labelledby')
     })
 
     test('prerendered content should stay visible during JS hydration', async ({
@@ -275,7 +331,7 @@ test.describe('Page Navigation', () => {
       await expect(page).toHaveURL('/web/get-started/design-for-web/')
       await waitForApp(page)
       await expect(
-        page.getByRole('heading', { name: 'Set up Eufemia Web in Figma' })
+        page.getByRole('heading', { name: 'Set up Eufemia in Figma' })
       ).toBeVisible()
     })
 
@@ -302,29 +358,29 @@ test.describe('Page Navigation', () => {
       expect(heading).toContain('Button')
     })
 
-    test.skip('click on demos tab should open /web/components/button/demos and include tab name in title', async ({
+    test.skip('click on properties tab should open /web/components/button/properties/ and include tab name in title', async ({
       page,
     }) => {
       // Vite renders all component content on a single page without tabs.
 
       await page.goto('/web/components/button/')
       await waitForApp(page)
-      const demosLink = page.locator(
-        'a[href="/web/components/button/demos/"]'
+      const propertiesLink = page.locator(
+        'a[href="/web/components/button/properties/"]'
       )
-      await demosLink.first().waitFor({
+      await propertiesLink.first().waitFor({
         state: 'visible',
         timeout: 10000,
       })
-      await demosLink.first().click()
-      await page.waitForURL('**/web/components/button/demos/')
+      await propertiesLink.first().click()
+      await page.waitForURL('**/web/components/button/properties/')
       await waitForApp(page)
 
       const title = await page.title()
-      expect(title).toContain('Button → Demos | Eufemia')
+      expect(title).toContain('Button → Properties | Eufemia')
 
       const heading = await page.textContent('h2')
-      expect(heading).toContain('Demos')
+      expect(heading).toContain('Properties')
     })
 
     test.skip('components page should include summary list of components', async ({

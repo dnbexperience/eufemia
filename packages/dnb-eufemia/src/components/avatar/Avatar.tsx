@@ -111,7 +111,6 @@ export type AvatarAllProps = AvatarProps & SpacingProps
 const avatarDefaultProps: Partial<AvatarAllProps> = {
   size: 'medium',
   variant: 'primary',
-  skeleton: false,
 }
 
 const Avatar = (localProps: AvatarAllProps) => {
@@ -124,8 +123,8 @@ const Avatar = (localProps: AvatarAllProps) => {
   const allProps = extendPropsWithContext(
     localProps,
     avatarDefaultProps,
-    context?.Avatar,
     { skeleton: context?.skeleton },
+    context?.Avatar,
     avatarGroupContext
   )
 

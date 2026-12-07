@@ -8,7 +8,7 @@ import {
 describe.each(['ui', 'sbanken', 'coconut'])(`Logo for %s`, (themeName) => {
   setupPageScreenshot({
     themeName,
-    url: '/web/components/logo/demos/',
+    url: '/web/components/logo/',
   })
 
   it('have to match all logos', async () => {
@@ -38,6 +38,8 @@ describe.each(['ui', 'sbanken', 'coconut'])(`Logo for %s`, (themeName) => {
   it('have to match the inherited color', async () => {
     await makeScreenshot({
       selector: '[data-visual-test="logo-color"]',
+      // Keep the frame height independent of the demo's position on the page.
+      wrapperStyle: { height: '15rem' },
     })
   })
 
@@ -51,7 +53,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(`Logo for %s`, (themeName) => {
 describe.each(['ui', 'sbanken', 'coconut', 'eiendom', 'carnegie'])(
   `Logo for %s`,
   (themeName) => {
-    setupPageScreenshot({ themeName, url: '/web/components/logo/demos' })
+    setupPageScreenshot({ themeName, url: '/web/components/logo/' })
 
     it('have to match the theme', async () => {
       await makeScreenshot({
@@ -64,6 +66,8 @@ describe.each(['ui', 'sbanken', 'coconut', 'eiendom', 'carnegie'])(
     it('aligns with text', async () => {
       await makeScreenshot({
         selector: '[data-visual-test="logo-in-text"]',
+        // Keep the frame height independent of subpixel text measurements.
+        wrapperStyle: { height: '3.5rem' },
       })
     })
   }
@@ -75,7 +79,7 @@ describe.each(['light', 'dark'] as const)(
     setupPageScreenshot({
       themeName: 'birdhouse',
       colorScheme,
-      url: '/web/components/logo/demos/',
+      url: '/web/components/logo/',
     })
 
     it('matches the brand color', async () => {

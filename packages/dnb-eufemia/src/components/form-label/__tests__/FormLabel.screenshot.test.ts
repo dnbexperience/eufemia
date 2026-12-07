@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/form-label/demos/',
+      url: '/web/components/form-label/',
     })
 
     it('have to match default form-label', async () => {

@@ -3,7 +3,14 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/Form/info
   - /web/extensions/forms/Form/info
+  - /web/forms/Form/demos
+  - /uilib/forms/Form/demos
+  - /uilib/extensions/forms/Form/demos
+  - /web/extensions/forms/Form/demos
 ---
+
+import * as Examples from './Handler/Examples'
+import Components from 'Docs/web/forms/Form/components.mdx'
 
 ## Overview
 
@@ -50,3 +57,23 @@ import { Form } from '@dnb/eufemia/extensions/forms'
 - [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Form)
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Form)
 - [Form.Outlet](/web/forms/Form/Outlet/)
+
+<Components />
+
+## Demos
+
+### With a help button
+
+<Examples.WithHelp />
+
+### In combination with a SubmitButton
+
+<Examples.AsyncSubmit />
+
+### New location after async submit
+
+<Examples.AsyncSubmitComplete />
+
+### Filter your data
+
+<Examples.FilterData />
