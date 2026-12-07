@@ -179,14 +179,12 @@ test.describe('Table sticky header with minified CSS', () => {
     await page
       .getByRole('button', { name: 'Toggle internal scroll' })
       .click()
-    await page.setViewportSize({ width: 601, height: 720 })
     await expect(header).not.toHaveAttribute('data-page-scroll')
     await expect(header).not.toHaveAttribute('style', /--table-scroll-/)
 
     await page
       .getByRole('button', { name: 'Toggle internal scroll' })
       .click()
-    await page.setViewportSize({ width: 600, height: 720 })
     await expect(header).toHaveAttribute('data-page-scroll')
 
     await page.getByRole('button', { name: 'Use CSS position' }).click()
