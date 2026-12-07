@@ -5,6 +5,7 @@ export default {
      * General
      */
     Field: {
+      removeUnavailableChoices: 'Remove unavailable choices',
       errorSummaryTitle: 'Please correct the following errors',
       stateSummary: 'Summary:',
       errorSummary: 'Please correct the following errors:',

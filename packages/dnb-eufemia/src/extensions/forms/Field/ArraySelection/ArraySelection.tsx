@@ -1,4 +1,4 @@
-import { useCallback, useContext, useMemo } from 'react'
+import { useContext, useMemo } from 'react'
 import type { ComponentProps, JSX, ReactNode } from 'react'
 import { clsx } from 'clsx'
 import { Checkbox, HelpButton, Chip } from '../../../../components'
@@ -21,6 +21,10 @@ import type { ChipProps } from '../../../../components/Chip'
 import ChipGroupContext from '../../../../components/chip/ChipGroupContext'
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
 import splitGroupNameAttributes from '../../utils/splitGroupNameAttributes'
+import {
+  getUnavailableChoices,
+  RemoveUnavailableChoices,
+} from '../Selection/RemoveUnavailableChoices'
 
 type OptionProps = ComponentProps<
   (props: {
@@ -90,6 +94,7 @@ function ArraySelection(props: FieldArraySelectionProps) {
     info,
     warning,
     disabled,
+    readOnly,
     size,
     width,
     emptyValue,
@@ -98,11 +103,17 @@ function ArraySelection(props: FieldArraySelectionProps) {
     setDisplayValue,
     children,
     label,
+    fieldIdentifier,
+    dataContext,
   } = useFieldProps(props, { includeItemErrors: true })
 
-  const { value: dataPathValue } = useDataValue(dataPath, undefined, {
-    pathType: 'absolute',
-  })
+  const { value: dataPathValue } = useDataValue<Data>(
+    dataPath,
+    undefined,
+    {
+      pathType: 'absolute',
+    }
+  )
   const dataList = dataPath ? dataPathValue : data
   const hasRenderPropChildren = typeof children === 'function'
   const renderedChildren = useMemo(() => {
@@ -141,7 +152,7 @@ function ArraySelection(props: FieldArraySelectionProps) {
     fieldBlockProps.contentWidth = width
   }
 
-  const options = useCheckboxOrToggleOptions({
+  const { options, activeOptions } = useArraySelectionOptions({
     id,
     path,
     variant,
@@ -156,14 +167,42 @@ function ArraySelection(props: FieldArraySelectionProps) {
     size,
     hasError,
     handleChange,
-    handleActiveData: ({ labels }) => {
-      setDisplayValue(labels)
-    },
   })
+  setDisplayValue(getOptionLabels(activeOptions))
+
+  const optionsResolved =
+    (!dataPath && !('data' in props)) || Array.isArray(dataList)
+  const unavailableChoices =
+    hasError && !disabled && !readOnly && optionsResolved
+      ? getUnavailableChoices(
+          value,
+          dataContext,
+          fieldIdentifier,
+          (choice) =>
+            activeOptions.some((option) => option.value === choice) ||
+            (hasRenderPropChildren &&
+              dataList?.some((option) => option.value === choice))
+        )
+      : undefined
+
+  const canRemoveUnavailable = Boolean(unavailableChoices?.size)
 
   return (
     <ChipGroupContext value={undefined}>
-      <FieldBlock {...fieldBlockProps}>{options}</FieldBlock>
+      <FieldBlock {...fieldBlockProps}>
+        {options}
+        {unavailableChoices && canRemoveUnavailable && (
+          <RemoveUnavailableChoices
+            className="dnb-forms-field-array-selection__remove-unavailable"
+            onRemove={() => {
+              const next = value.filter(
+                (choice) => !unavailableChoices.has(choice)
+              )
+              handleChange(next.length > 0 ? next : emptyValue)
+            }}
+          />
+        )}
+      </FieldBlock>
     </ChipGroupContext>
   )
 }
@@ -181,6 +220,21 @@ function resolveChildren(
 }
 
 export function useCheckboxOrToggleOptions({
+  handleActiveData,
+  ...props
+}: Parameters<typeof useArraySelectionOptions>[0] & {
+  handleActiveData?: (item: { labels: ReactNode[] }) => void
+}) {
+  const { options, activeOptions } = useArraySelectionOptions(props)
+  handleActiveData?.({ labels: getOptionLabels(activeOptions) })
+  return options
+}
+
+function getOptionLabels(options: OptionProps[]) {
+  return options.map(({ title, children }) => title ?? children)
+}
+
+function useArraySelectionOptions({
   id,
   path,
   variant = 'checkbox',
@@ -195,7 +249,6 @@ export function useCheckboxOrToggleOptions({
   size,
   hasError,
   handleChange,
-  handleActiveData,
 }: {
   id: FieldArraySelectionProps['id']
   path?: FieldArraySelectionProps['path']
@@ -215,121 +268,97 @@ export function useCheckboxOrToggleOptions({
   handleChange?: ReturnAdditional<
     FieldArraySelectionProps['value']
   >['handleChange']
-  handleActiveData?: (item: { labels: ReactNode[] }) => void
 }) {
   const { setFieldInternals } = useContext(DataContext)
   const optionsCount = useMemo(
     () => countOptions(children) + (dataList?.length || 0),
     [dataList, children]
   )
-  const activeData: Array<OptionProps> = []
+  const activeOptions: Array<OptionProps> = []
 
-  const createOption = useCallback(
-    (props: OptionProps, i: number) => {
-      const {
-        value: active,
-        error,
-        title,
-        help,
-        className,
-        children,
-        ...rest
-      } = props
+  const createOption = (props: OptionProps, i: number) => {
+    const {
+      value: active,
+      error,
+      title,
+      help,
+      className,
+      children,
+      ...rest
+    } = props
 
-      if (value?.includes(active)) {
-        activeData.push(props)
-      }
+    if (value?.includes(active)) {
+      activeOptions.push(props)
+    }
 
-      const label = title ?? children
-      const suffix = help ? (
-        <HelpButton size="small" title={help.title} disabled={false}>
-          {help.content}
-        </HelpButton>
-      ) : undefined
+    const label = title ?? children
+    const suffix = help ? (
+      <HelpButton size="small" title={help.title} disabled={false}>
+        {help.content}
+      </HelpButton>
+    ) : undefined
 
-      const handleSelect = () => {
-        const newValue = value?.includes(active)
-          ? value.filter((value) => value !== active)
-          : [...(value ?? []), active]
+    const handleSelect = () => {
+      const newValue = value?.includes(active)
+        ? value.filter((value) => value !== active)
+        : [...(value ?? []), active]
 
-        handleChange?.(
-          newValue.length === 0 ? (emptyValue as typeof value) : newValue
-        )
-      }
-
-      const Component = (
-        variant === 'checkbox' ? Checkbox : Chip
-      ) as typeof Checkbox & typeof Chip
-
-      return (
-        <Component
-          id={optionsCount === 1 ? id : undefined}
-          key={`option-${i}`}
-          variant={variant === 'checkbox-button' ? 'checkbox' : undefined}
-          size={size}
-          {...(variant === 'checkbox' ? { label } : { text: label })}
-          value={active}
-          disabled={disabled}
-          checked={value?.includes(active)}
-          status={
-            hasError || checkForError([error, info, warning])
-              ? 'error'
-              : undefined
-          }
-          suffix={suffix}
-          {...mergeProps(
-            {
-              className: clsx(
-                `dnb-forms-field-array-selection__${
-                  variant === 'checkbox' ? 'checkbox' : 'button'
-                }`,
-                className
-              ),
-              onChange: handleSelect,
-            },
-            htmlAttributes
-          )}
-          {...rest}
-        />
+      handleChange?.(
+        newValue.length === 0 ? (emptyValue as typeof value) : newValue
       )
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [
-      disabled,
-      emptyValue,
-      handleChange,
-      hasError,
-      htmlAttributes,
-      id,
-      info,
-      optionsCount,
-      size,
-      value,
-      variant,
-      warning,
-    ]
-  )
+    }
 
-  const result = [
+    const Component = (
+      variant === 'checkbox' ? Checkbox : Chip
+    ) as typeof Checkbox & typeof Chip
+
+    return (
+      <Component
+        id={optionsCount === 1 ? id : undefined}
+        key={`option-${i}`}
+        variant={variant === 'checkbox-button' ? 'checkbox' : undefined}
+        size={size}
+        {...(variant === 'checkbox' ? { label } : { text: label })}
+        value={active}
+        disabled={disabled}
+        checked={value?.includes(active)}
+        status={
+          hasError || checkForError([error, info, warning])
+            ? 'error'
+            : undefined
+        }
+        suffix={suffix}
+        {...mergeProps(
+          {
+            className: clsx(
+              `dnb-forms-field-array-selection__${
+                variant === 'checkbox' ? 'checkbox' : 'button'
+              }`,
+              className
+            ),
+            onChange: handleSelect,
+          },
+          htmlAttributes
+        )}
+        {...rest}
+      />
+    )
+  }
+
+  const options = [
     ...(dataList || []).map((props, i) =>
       createOption(props as OptionProps, i)
     ),
     ...(mapOptions(children, { createOption }) || []).filter(Boolean),
   ]
 
-  if (handleActiveData) {
-    handleActiveData({
-      labels: activeData.map(({ title, children }) => title ?? children),
-    })
-  }
-
   if (path) {
     setFieldInternals?.(path + '/arraySelectionData', {
-      props: activeData,
+      props: activeOptions,
     })
   }
 
-  return result
+  return { options, activeOptions }
 }
 
 withComponentMarkers(ArraySelection, {

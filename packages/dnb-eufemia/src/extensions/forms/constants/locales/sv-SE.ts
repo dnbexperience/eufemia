@@ -5,6 +5,7 @@ export default {
      * General
      */
     Field: {
+      removeUnavailableChoices: 'Ta bort otillgängliga val',
       errorSummaryTitle: 'Fel som måste åtgärdas',
       stateSummary: 'Sammanfattning:',
       errorSummary: 'Fel som måste åtgärdas:',
