@@ -15,7 +15,6 @@ import {
   scissors,
 } from '@dnb/eufemia/src/icons'
 import { useState } from 'react'
-import '@dnb/eufemia/src/components/country-flag/style/dnb-country-flag-icons.scss'
 
 export function MenuExampleDefault() {
   return (
