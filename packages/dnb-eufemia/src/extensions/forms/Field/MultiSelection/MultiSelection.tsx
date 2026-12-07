@@ -9,6 +9,7 @@ import type {
 import * as z from 'zod'
 import { clsx } from 'clsx'
 import { AriaLive, Popover, SkipContent } from '../../../../components'
+import { P } from '../../../../elements'
 import type { FieldBlockProps, FieldBlockWidth } from '../../FieldBlock'
 import FieldBlock from '../../FieldBlock'
 import { useFieldProps } from '../../hooks'
@@ -232,8 +233,11 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     dataContext,
   } = useFieldProps({ ...props, schema }, { includeItemErrors: true })
 
-  const { MultiSelectionField: translation, formatMessage } =
-    useTranslation()
+  const {
+    Field: fieldTranslation,
+    MultiSelectionField: translation,
+    formatMessage,
+  } = useTranslation()
 
   const formatSelectionCount = useCallback(
     (count: number, total: number) =>
@@ -1038,6 +1042,9 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     )
   }
 
+  const recoveryHintId =
+    removeUnavailable && !isOpen ? `${id}-recovery-hint` : undefined
+
   return (
     <FieldBlock {...fieldBlockProps}>
       <div className="dnb-forms-field-multi-selection__container">
@@ -1065,6 +1072,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
           noInnerSpace={!hasFeature && !removeUnavailable}
           hideArrow
           className="dnb-forms-field-multi-selection__popover"
+          triggerProps={{ 'aria-describedby': recoveryHintId }}
           trigger={({ active, ...triggerProps }) => (
             <MultiSelectionTrigger
               id={id}
@@ -1115,6 +1123,14 @@ function MultiSelection(props: FieldMultiSelectionProps) {
             />
           </div>
         </Popover>
+        {recoveryHintId && (
+          <P id={recoveryHintId}>
+            {formatMessage(
+              'MultiSelectionField.removeUnavailableChoicesHint',
+              { action: fieldTranslation.removeUnavailableChoices }
+            )}
+          </P>
+        )}
       </div>
     </FieldBlock>
   )

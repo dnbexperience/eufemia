@@ -112,6 +112,8 @@ export default {
     },
     MultiSelectionField: {
       placeholder: 'Select one or more',
+      removeUnavailableChoicesHint:
+        'Open this field and choose “{action}”.',
       selectAll: 'Select all',
       searchPlaceholder: 'Search...',
       searchLabel: 'Search',

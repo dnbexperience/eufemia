@@ -114,6 +114,7 @@ export default {
     },
     MultiSelectionField: {
       placeholder: 'Vælg en eller flere',
+      removeUnavailableChoicesHint: 'Åbn feltet, og vælg »{action}«.',
       selectAll: 'Vælg alle',
       searchPlaceholder: 'Søg...',
       searchLabel: 'Søg',
