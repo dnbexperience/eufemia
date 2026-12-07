@@ -163,6 +163,7 @@ describe('useStickyHeader', () => {
 
     setSizes()
 
+    // A rem value stays in rem, so it follows a later root font size change
     expect(trElem.style.getPropertyValue('--table-top')).toEqual('4rem')
 
     // stickyOffset should support pixels as well
@@ -174,8 +175,64 @@ describe('useStickyHeader', () => {
 
     setSizes()
 
-    expect(trElem.style.getPropertyValue('--table-top')).toEqual('4rem')
+    expect(trElem.style.getPropertyValue('--table-top')).toEqual('64px')
   })
+
+  it.each([
+    ['3.5rem', '90px'],
+    ['-1rem', '180px'],
+  ])(
+    'should use the root font size for stickyOffset=%s',
+    (stickyOffset, scrollStart) => {
+      // Like larger text in the browser settings or on iOS
+      document.documentElement.style.fontSize = '20px'
+
+      try {
+        mockScrollTimelineSupport()
+        const { rerender } = render(
+          <Table sticky stickyOffset={stickyOffset}>
+            <BasicTable />
+          </Table>
+        )
+
+        const trElem = document.querySelector('tr')
+
+        setSizes()
+
+        // Table top (160px) minus the offset at a 20px root font size
+        expect(
+          trElem.style.getPropertyValue('--table-scroll-start')
+        ).toEqual(scrollStart)
+
+        rerender(
+          <Table sticky="css-position" stickyOffset={stickyOffset}>
+            <BasicTable />
+          </Table>
+        )
+
+        setSizes()
+
+        expect(trElem.style.getPropertyValue('--table-top')).toEqual(
+          stickyOffset
+        )
+
+        // Pixels do not depend on the root font size
+        rerender(
+          <Table sticky="css-position" stickyOffset={56}>
+            <BasicTable />
+          </Table>
+        )
+
+        setSizes()
+
+        expect(trElem.style.getPropertyValue('--table-top')).toEqual(
+          '56px'
+        )
+      } finally {
+        document.documentElement.style.removeProperty('font-size')
+      }
+    }
+  )
 
   it('should set --table-offset on scroll', () => {
     const { rerender } = render(

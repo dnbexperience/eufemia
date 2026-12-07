@@ -82,10 +82,14 @@ export const useStickyHeader = ({
 
         const setSizes = () => {
           offsetTopPx = parseFloat(String(stickyOffset)) || 0
-          if (offsetTopPx > 0) {
-            if (String(stickyOffset).includes('rem')) {
-              offsetTopPx = Math.round(offsetTopPx * 16)
-            }
+          let offsetTopRem: string = null
+          if (offsetTopPx !== 0 && String(stickyOffset).includes('rem')) {
+            offsetTopRem = `${offsetTopPx}rem`
+            // The root font size grows with larger text settings, e.g. on iOS
+            offsetTopPx *=
+              parseFloat(
+                getComputedStyle(document.documentElement).fontSize
+              ) || 16
           }
 
           const modalElem = getClosestParent(
@@ -126,9 +130,10 @@ export const useStickyHeader = ({
           setScrollRange()
 
           if (sticky === 'css-position') {
+            // A rem value keeps following the root font size without a new setSizes
             trElem.style.setProperty(
               '--table-top',
-              `${offsetTopPx / 16}rem`
+              offsetTopRem || `${offsetTopPx}px`
             )
             // The sticky row always applies the transform, so a leftover offset would stack on top
             trElem.style.removeProperty('--table-offset')
