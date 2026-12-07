@@ -113,6 +113,16 @@ const writeOutput = (
   }
 }
 
+const waitForTokenWrites = async (writes: Promise<void>[]) => {
+  // Let every writer finish before a failure triggers rollback.
+  const results = await Promise.allSettled(writes)
+  const rejected = results.find((result) => result.status === 'rejected')
+
+  if (rejected) {
+    throw rejected.reason
+  }
+}
+
 export default async function makePropertiesFile() {
   recoveryBackup = new Map()
 
@@ -1491,7 +1501,7 @@ const runDesignTokenFactory = async () => {
       new Map<string, Set<string>>()
     )
 
-    await Promise.all(
+    await waitForTokenWrites(
       foundationFiles.map(async (file) =>
         makeDesignTokenSCSS({
           inputPath: file.in,
@@ -1616,7 +1626,7 @@ const runDesignTokenFactory = async () => {
     new Set(tokenFiles.map((file) => file.out))
   )
 
-  await Promise.all(
+  await waitForTokenWrites(
     uniqueTokenOutputs.map(async (tokensOutPath) => {
       const tailwindOutPath = tokensOutPath.replace(
         /tokens(-dark)?\.scss$/,

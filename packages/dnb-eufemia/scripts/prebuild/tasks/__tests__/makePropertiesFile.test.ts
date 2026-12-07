@@ -308,6 +308,63 @@ describe('makePropertiesFile', () => {
     }
   })
 
+  it('restores foundation files when a parallel writer fails', async () => {
+    const fs = await import('fs')
+    const path = await import('path')
+    const { default: stylelint } = await import('stylelint')
+    const { setImmediate } = await import('node:timers/promises')
+    const outputPath = path.resolve(
+      'src/style/themes/sbanken/foundation.scss'
+    )
+    const original = fs.readFileSync(outputPath, 'utf-8')
+    const beforeRun = '/* before the run */\n'
+    const error = new Error('Failing foundation writer')
+    const lint = stylelint.lint.bind(stylelint)
+
+    let startPendingLint: () => void
+    const pendingLintStarted = new Promise<void>((resolve) => {
+      startPendingLint = resolve
+    })
+    let failLint: () => void
+    const lintFailed = new Promise<void>((resolve) => {
+      failLint = resolve
+    })
+    let pendingLint: ReturnType<typeof lint>
+
+    const lintSpy = vi
+      .spyOn(stylelint, 'lint')
+      .mockImplementation(async (options) => {
+        if (options.code?.includes('--dnb-coldgreen-100:')) {
+          await pendingLintStarted
+          failLint()
+          throw error
+        }
+
+        if (options.code?.includes('--sbanken-purple-50:')) {
+          startPendingLint()
+          // Let the failure propagate before this writer resumes.
+          pendingLint = lintFailed
+            .then(() => setImmediate())
+            .then(() => lint(options))
+          return pendingLint
+        }
+
+        return lint(options)
+      })
+
+    try {
+      fs.writeFileSync(outputPath, beforeRun)
+
+      await expect(makePropertiesFile()).rejects.toBe(error)
+      await pendingLint
+      await setImmediate()
+      expect(fs.readFileSync(outputPath, 'utf-8')).toBe(beforeRun)
+    } finally {
+      lintSpy.mockRestore()
+      fs.writeFileSync(outputPath, original)
+    }
+  })
+
   describe('Tokens snapshots for', () => {
     it('ui', () => {
       expect(global.uiTokens).toMatchSnapshot()
