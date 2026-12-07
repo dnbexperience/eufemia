@@ -52,6 +52,10 @@ export const useStickyHeader = ({
           CSS.supports('animation-timeline: scroll(root block)') &&
           CSS.supports('animation-range: 0 1px')
         const tableElem = elementRef.current
+        const scrollElem = getClosestParent(
+          '.dnb-scroll-view',
+          tableElem
+        ) as HTMLElement
 
         const trElem = getTrElement(tableElem)
         const thElem = getThElement(tableElem)
@@ -126,19 +130,12 @@ export const useStickyHeader = ({
                   ) as HTMLElement
                 ).offsetHeight || 0
             }
-          } else {
-            const scrollElem = getClosestParent(
-              '.dnb-scroll-view',
-              tableElem
-            ) as HTMLElement
+          } else if (scrollElem) {
+            hasScrollbar =
+              scrollElem.scrollHeight - 1 > scrollElem.offsetHeight
 
-            if (scrollElem) {
-              hasScrollbar =
-                scrollElem.scrollHeight - 1 > scrollElem.offsetHeight
-
-              // without a scrollbar the page scrolls, not the scroll view
-              scrollViewElem = hasScrollbar ? scrollElem : null
-            }
+            // without a scrollbar the page scrolls, not the scroll view
+            scrollViewElem = hasScrollbar ? scrollElem : null
           }
 
           thHeight = thElem.offsetHeight
@@ -216,7 +213,9 @@ export const useStickyHeader = ({
                 elem;
                 elem = elem.parentElement
               ) {
-                pageResizeObserver.observe(elem)
+                if (elem !== scrollElem) {
+                  pageResizeObserver.observe(elem)
+                }
               }
             }
           } else if (!usesScrollTimeline && pageResizeObserver) {
@@ -326,6 +325,11 @@ export const useStickyHeader = ({
             if (typeof ResizeObserver !== 'undefined') {
               resizeObserver = new ResizeObserver(onResize)
               resizeObserver.observe(tableElem)
+
+              // The scroll view can switch scroll modes without resizing the table
+              if (scrollElem) {
+                resizeObserver.observe(scrollElem)
+              }
             }
 
             // The page height can change without a scroll or resize event, which changes the scroll range
