@@ -16010,6 +16010,25 @@ __metadata:
   languageName: node
   linkType: hard
 
+"prettier-package-json@patch:prettier-package-json@npm%3A2.8.0#~/.yarn/patches/prettier-package-json-npm-2.8.0-b798af3ef6.patch":
+  version: 2.8.0
+  resolution: "prettier-package-json@patch:prettier-package-json@npm%3A2.8.0#~/.yarn/patches/prettier-package-json-npm-2.8.0-b798af3ef6.patch::version=2.8.0&hash=eaae7b"
+  dependencies:
+    "@types/parse-author": "npm:^2.0.0"
+    commander: "npm:^4.0.1"
+    cosmiconfig: "npm:^7.0.0"
+    fs-extra: "npm:^10.0.0"
+    glob: "npm:^7.1.6"
+    minimatch: "npm:^3.0.4"
+    parse-author: "npm:^2.0.0"
+    sort-object-keys: "npm:^1.1.3"
+    sort-order: "npm:^1.0.1"
+  bin:
+    prettier-package-json: bin/prettier-package-json
+  checksum: 10/5a5a64037ee24ca5587726c624bb4b0817d88e82c01b5f33b926a4be9834d9296ce5fe18b08ad93dc81f2de9a003a58c4aeee43df643108db805c32ddec1020d
+  languageName: node
+  linkType: hard
+
 "prettier@npm:2.8.0":
   version: 2.8.0
   resolution: "prettier@npm:2.8.0"
