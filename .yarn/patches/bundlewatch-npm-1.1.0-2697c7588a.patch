@@ -1,0 +1,22 @@
+diff --git a/dist/src.js b/dist/src.js
+index 2ed93bda7622be04421df298186079ce8df0a938..0086b7b834c0ce359c87938e2e668bf50feca96c 100644
+--- a/dist/src.js
++++ b/dist/src.js
+@@ -2,7 +2,7 @@ import jsonpack from "jsonpack/main.js";
+ import { readFileSync } from "node:fs";
+ import { styleText } from "node:util";
+ import { brotliCompressSync, constants, gzipSync } from "node:zlib";
+-import glob from "glob";
++import { globSync } from "glob";
+ //#region ../core/src/bytes.ts
+ const UNITS = {
+ 	b: 1,
+@@ -638,7 +638,7 @@ const resolveConfig = (customConfig = {}) => {
+ };
+ //#endregion
+ //#region src/measure.ts
+-const globFiles = (pattern, cwd = process.cwd()) => glob.sync(pattern, { cwd });
++const globFiles = (pattern, cwd = process.cwd()) => globSync(pattern, { cwd });
+ /** Same settings as gzip-size@6 and brotli-size@4, which 0.x used. */
+ const compressedSize = (data, compression) => {
+ 	switch (compression) {
