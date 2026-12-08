@@ -133,7 +133,7 @@ export type TextareaProps = Omit<
      */
     hideResizeHandle?: boolean
     /**
-     * Use a number to define the displayed max length. You can also use an object defining the [TextCounter](/web/components/fragments/text-counter/) `variant` or properties. When the max length is exceeded, the Textarea shows the error state, together with the counter message. Only an error `status` takes precedence. A `status` of `false`, or a `warning` or `information` status, does not hide it. Please avoid using `maxLength` for accessibility reasons.
+     * Use a number to define the displayed max length. You can also use an object defining the [TextCounter](/web/components/fragments/text-counter/) `variant` or properties. When the max length is exceeded, the Textarea shows the error state, together with the counter message. Only an error `status` takes precedence. A `status` of `false`, or a `status` with another `statusState`, like `warning` or `information`, does not hide it. Please avoid using `maxLength` for accessibility reasons.
      */
     characterCounter?: Omit<TextCounterProps, 'text'> | number
     /**

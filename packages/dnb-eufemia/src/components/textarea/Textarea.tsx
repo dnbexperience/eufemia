@@ -398,7 +398,7 @@ export function TextareaComponent({ ref, ...ownProps }: TextareaProps) {
     (typeof characterCounter === 'object' && characterCounter?.id) ||
     id + '-counter'
   // An exceeded counter is an error. Only a shown error status replaces it,
-  // so `false` or a warning/information status do not hide it.
+  // so `false` or a status with another statusState do not hide it.
   const hasErrorStatus = Boolean(status) && statusState === 'error'
   const characterCounterExceeded =
     !hasErrorStatus &&

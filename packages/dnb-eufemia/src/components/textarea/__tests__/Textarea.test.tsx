@@ -1070,8 +1070,8 @@ describe('Textarea component', () => {
     )
   })
 
-  it.each(['warning', 'information'] as const)(
-    'should show the error state of an exceeded characterCounter together with a %s status',
+  it.each(['warning', 'information', 'success', 'marketing'] as const)(
+    'should show the error state of an exceeded characterCounter together with statusState="%s"',
     (statusState) => {
       render(
         <Textarea
