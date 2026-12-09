@@ -140,8 +140,18 @@ exports[`PaymentCard scss > has to match style dependencies css 1`] = `
 .dnb-payment-card__card__wrapper {
   position: relative;
   width: 343px;
+  max-width: 100%;
   height: 216px;
+  container-type: inline-size;
   border-radius: inherit;
+}
+@supports (aspect-ratio: 1) {
+  .dnb-payment-card__card__wrapper {
+    height: auto;
+    aspect-ratio: 343/216;
+  }
+}
+.dnb-payment-card__card__wrapper {
   border: 1px solid rgba(0, 0, 0, 0.08);
 }
 .dnb-payment-card__card__wrapper::after {
@@ -341,12 +351,28 @@ exports[`PaymentCard scss > has to match style dependencies css 1`] = `
    * The compact variant is designed to be more concise, with reduced height and adjusted layouts.
    */
 }
+@container (max-width: 19rem) {
+  .dnb-payment-card:not(.dnb-payment-card--compact) .dnb-payment-card__card__numbers.dnb-p {
+    font-size: 1.125rem;
+  }
+  .dnb-payment-card:not(.dnb-payment-card--compact) .dnb-payment-card__card__providers {
+    column-gap: 0.5rem;
+  }
+  .dnb-payment-card:not(.dnb-payment-card--compact) .dnb-payment-card__card__providers svg {
+    width: auto;
+    height: 1.25rem;
+  }
+  .dnb-payment-card:not(.dnb-payment-card--compact) .dnb-payment-card__card__providers .dnb-payment-card__provider-separator {
+    height: 1.25rem;
+  }
+}
 .dnb-payment-card--compact .dnb-payment-card__card {
   height: 62px;
   border-radius: var(--dnb-payment-border-radius) var(--dnb-payment-border-radius) 0 0;
 }
 .dnb-payment-card--compact .dnb-payment-card__card__wrapper {
   height: auto;
+  aspect-ratio: auto;
 }
 .dnb-payment-card--compact .dnb-payment-card__card__providers {
   margin-top: 5px;
