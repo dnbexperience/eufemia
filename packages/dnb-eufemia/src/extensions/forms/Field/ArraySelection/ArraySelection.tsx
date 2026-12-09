@@ -53,7 +53,7 @@ export type FieldArraySelectionProps = FieldProps<
   optionsLayout?: 'horizontal' | 'vertical'
 
   /**
-   * The width of the component.
+   * Will set the width of the options. Use `small`, `medium` or `large` for predefined standard widths, `stretch` to fill available width. You can also set a custom width `{number}rem`.
    */
   width?: FieldBlockWidth
 
@@ -63,12 +63,13 @@ export type FieldArraySelectionProps = FieldProps<
   dataPath?: Path
 
   /**
-   * Data to be used for the component. The object needs to have a `value` and a `title` property. Provide the Dropdown or Autocomplete data in the format documented here: [Dropdown](/web/components/dropdown) and [Autocomplete](/web/components/autocomplete) documentation.
+   * Data to be used for the component. The object needs to have a `value` and a `title` property.
    */
   data?: Data
 
   /**
-   * The sizes you can choose are `small` (1.5rem), `default` (2rem), `medium` (2.5rem) and `large` (3rem). Defaults to `default` / `null`. Also, if you define a number like `size="2"` then it will be forwarded as the input element attribute. Consider rather setting field sizes with [Form.Appearance](/web/forms/Form/Appearance/).
+   * The size of the options. Can be `default`, `medium` or `large`. The button variants also support `small`. Consider rather setting field sizes with [Form.Appearance](/web/forms/Form/Appearance/).
+   * Default: `"default"`
    */
   size?: ChipProps['size'] | CheckboxProps['size']
 

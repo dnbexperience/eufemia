@@ -595,7 +595,7 @@ describe('convertMdxToMd', () => {
       '## [Block.ChildrenWithAge](/web/forms/blocks/ChildrenWithAge/)'
     )
     expect(output).toContain(
-      '`ChildrenWithAge` is a block for displaying children with age.'
+      '`ChildrenWithAge` is a block for entering or displaying children with age.'
     )
   })
 

@@ -4,7 +4,6 @@ export const MultiSelectionProperties: PropertiesTableProps = {
   variant: {
     doc: 'Defines the variant of the component. `popover` renders a trigger button that opens a popover with the item list. `inline` renders the item list inline as checkboxes.',
     type: ['"popover"', '"inline"'],
-    defaultValue: '"popover"',
     status: 'optional',
   },
   data: {
