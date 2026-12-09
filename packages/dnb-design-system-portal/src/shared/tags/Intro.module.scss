@@ -1,6 +1,10 @@
+@use '@dnb/eufemia/src/style/core/utilities.scss';
+
 .footerStyle {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
+  gap: 1rem;
 }
 
 .wrapperStyle {
@@ -15,4 +19,8 @@
   margin-bottom: 4rem;
   width: 70vw;
   min-height: 50vh;
+
+  @include utilities.allBelow(small) {
+    width: auto;
+  }
 }

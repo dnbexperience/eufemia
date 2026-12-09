@@ -70,8 +70,14 @@ type IntroFooterProps = {
 
 export const IntroFooter = ({ href, text }: IntroFooterProps) => (
   <Space top noCollapse className={footerStyle}>
-    {/* @ts-expect-error -- strictFunctionTypes */}
-    <Button href={href} text={text} icon="chevron_right" element={Link} />
+    <Button
+      href={href}
+      text={text}
+      icon="chevron_right"
+      wrap
+      // @ts-expect-error -- strictFunctionTypes
+      element={Link}
+    />
     <Button
       href="/web/get-started/quick-start"
       variant="secondary"
