@@ -1,5 +1,5 @@
 diff --git a/dist/src.js b/dist/src.js
-index 2ed93bda7622be04421df298186079ce8df0a938..0086b7b834c0ce359c87938e2e668bf50feca96c 100644
+index 2ed93bda7622be04421df298186079ce8df0a938..21481f9a6900fdf3baf9a3ad9dfe9472d5e9f982 100644
 --- a/dist/src.js
 +++ b/dist/src.js
 @@ -2,7 +2,7 @@ import jsonpack from "jsonpack/main.js";
@@ -11,12 +11,18 @@ index 2ed93bda7622be04421df298186079ce8df0a938..0086b7b834c0ce359c87938e2e668bf5
  //#region ../core/src/bytes.ts
  const UNITS = {
  	b: 1,
-@@ -638,7 +638,7 @@ const resolveConfig = (customConfig = {}) => {
+@@ -638,7 +638,13 @@ const resolveConfig = (customConfig = {}) => {
  };
  //#endregion
  //#region src/measure.ts
 -const globFiles = (pattern, cwd = process.cwd()) => glob.sync(pattern, { cwd });
-+const globFiles = (pattern, cwd = process.cwd()) => globSync(pattern, { cwd });
++// Eufemia patch: glob 14 has no default export, so use globSync. Matched paths
++// are baseline keys, so keep glob 7's output: its "./" spelling and its
++// localeCompare("en") sort. glob 14 still normalises a leading "../".
++const globFiles = (pattern, cwd = process.cwd()) => globSync(pattern, {
++	cwd,
++	dotRelative: pattern.startsWith("./")
++}).sort((a, b) => a.localeCompare(b, "en"));
  /** Same settings as gzip-size@6 and brotli-size@4, which 0.x used. */
  const compressedSize = (data, compression) => {
  	switch (compression) {
