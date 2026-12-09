@@ -367,4 +367,31 @@
       display: none;
     }
   }
+
+  // Scale the logos and side padding with the card when it is narrower than
+  // its 341px design width (inside the border), so they do not overlap
+  @container (max-width: 340px) {
+    &__card {
+      padding-inline: 4.7cqi;
+
+      &__bank-logo {
+        width: auto;
+        height: 8.8cqi;
+      }
+
+      &__product-type {
+        width: auto;
+        height: 7.92cqi;
+      }
+    }
+
+    &--compact &__card__providers {
+      height: 6.46cqi;
+
+      &--multiple {
+        height: 4.7cqi;
+        column-gap: 2.35cqi;
+      }
+    }
+  }
 }
