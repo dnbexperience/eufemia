@@ -144,25 +144,51 @@ describe('Stat.Number', () => {
     expect(currency.classList).toContain('dnb-t__size--x-large')
   })
 
-  it('lets mainSize and auxiliarySize override fontSize', () => {
+  it('lets the amount and its affixes inherit their size and line height', () => {
     render(
       <Stat.Number
         value={12345.67}
         currency="NOK"
-        fontSize="x-large"
-        mainSize="xx-large"
-        auxiliarySize="basis"
+        prefix="From"
+        suffix="per month"
+        signDisplay="always"
+        fontSize="inherit"
       />
     )
 
-    const amount = document.querySelector('.dnb-stat__amount')
-    const currency = document.querySelector('.dnb-stat__currency')
+    const content = document.querySelector('.dnb-stat__content')
 
-    expect(amount.classList).toContain('dnb-t__size--xx-large')
-    expect(amount.classList).not.toContain('dnb-t__size--x-large')
-    expect(currency.classList).toContain('dnb-t__size--basis')
-    expect(currency.classList).not.toContain('dnb-t__size--x-large')
+    expect(content).toHaveClass('dnb-stat__content--inherit-line-height')
+    expect(content.children).toHaveLength(5)
+    expect(
+      content.querySelector(
+        '[class*="dnb-t__size--"], [class*="dnb-t__line-height--"]'
+      )
+    ).not.toBeInTheDocument()
   })
+
+  it.each(['x-large', 'inherit'] as const)(
+    'lets mainSize and auxiliarySize override fontSize="%s"',
+    (fontSize) => {
+      render(
+        <Stat.Number
+          value={12345.67}
+          currency="NOK"
+          fontSize={fontSize}
+          mainSize="xx-large"
+          auxiliarySize="basis"
+        />
+      )
+
+      const amount = document.querySelector('.dnb-stat__amount')
+      const currency = document.querySelector('.dnb-stat__currency')
+
+      expect(amount.classList).toContain('dnb-t__size--xx-large')
+      expect(amount.classList).not.toContain(`dnb-t__size--${fontSize}`)
+      expect(currency.classList).toContain('dnb-t__size--basis')
+      expect(currency.classList).not.toContain(`dnb-t__size--${fontSize}`)
+    }
+  )
 
   it('defaults to large size', () => {
     render(<Stat.Number value={1234} />)
