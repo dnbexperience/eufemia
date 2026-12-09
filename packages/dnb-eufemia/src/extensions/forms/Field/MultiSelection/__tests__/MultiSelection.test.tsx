@@ -4,6 +4,7 @@ import {
   fireEvent,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react'
 import { afterAll, beforeEach, vi } from 'vitest'
 import { axeComponent } from '../../../../../core/test-utils/testSetup'
@@ -2264,12 +2265,92 @@ describe('MultiSelection', () => {
       expect(list.querySelector('button')).toHaveAccessibleName(
         'Bruk «789»'
       )
+      await waitFor(() => {
+        expect(
+          document.querySelector('[aria-live="polite"]')
+        ).toHaveTextContent('Bruk «789»')
+      })
       fireEvent.click(list.querySelector('button'))
       expect(input).toHaveFocus()
+      await waitFor(() => {
+        expect(
+          document.querySelector('[aria-live="assertive"]')
+        ).toHaveTextContent('1 av 4 valgt')
+      })
 
       fireEvent.change(input, { target: { value: '789' } })
       expect(list.querySelector('button')).not.toBeInTheDocument()
       expect(list.querySelector('input[type="checkbox"]')).toBeChecked()
+    })
+
+    it('shows saved custom items and preserves their stored values when submitted', async () => {
+      const onSubmit = vi.fn()
+      const getCustomItem = vi.fn((query: string) => {
+        if (query === '123') {
+          return { value: query, title: 'Custom account' }
+        }
+        return undefined
+      })
+
+      render(
+        <Form.Handler
+          locale="en-GB"
+          defaultData={{ accounts: [123, 'current', 'unavailable'] }}
+          onSubmit={onSubmit}
+        >
+          <Field.MultiSelection
+            path="/accounts"
+            data={[{ value: 'current', title: 'Current account' }]}
+            getCustomItem={getCustomItem}
+            showSearchField
+            showSelectedTags
+          />
+          <Value.MultiSelection path="/accounts" />
+        </Form.Handler>
+      )
+
+      const trigger = document.querySelector('.dnb-dropdown__trigger')
+      const output = document.querySelector(
+        '.dnb-forms-value-multi-selection'
+      )
+      expect(trigger).toHaveAccessibleDescription(
+        expect.stringContaining('2 of 2 selected')
+      )
+      expect(output).toHaveTextContent('Custom account')
+      expect(getCustomItem).not.toHaveBeenCalledWith('current')
+
+      const form = document.querySelector('form')
+      fireEvent.submit(form)
+      await waitFor(() => {
+        expect(onSubmit).toHaveBeenLastCalledWith(
+          { accounts: [123, 'current', 'unavailable'] },
+          expect.anything()
+        )
+      })
+
+      fireEvent.click(trigger)
+      const tags = await waitFor(() => {
+        const element = document.querySelector(
+          '.dnb-forms-field-multi-selection__selected-items'
+        )
+        expect(element).toHaveTextContent('Custom account')
+        return element
+      })
+      const checkbox = within(
+        document.querySelector('.dnb-forms-field-multi-selection__list')
+      ).getByRole('checkbox', { name: 'Custom account' })
+      expect(checkbox).toBeChecked()
+      fireEvent.click(checkbox)
+      expect(checkbox).not.toBeInTheDocument()
+      expect(tags).not.toHaveTextContent('Custom account')
+
+      fireEvent.submit(form)
+      await waitFor(() => {
+        expect(onSubmit).toHaveBeenLastCalledWith(
+          { accounts: ['current', 'unavailable'] },
+          expect.anything()
+        )
+      })
     })
 
     it('commits custom titles on confirmation and restores removed items on cancel', async () => {
@@ -3032,214 +3113,6 @@ describe('MultiSelection', () => {
       // Collapse
       fireEvent.click(toggleButton)
       expect(toggleButton).toHaveAttribute('aria-expanded', 'false')
-    })
-  })
-
-  describe('adaptive popover max-height', () => {
-    const mockLayout = ({
-      popoverTop,
-      popoverBottom = popoverTop + 200,
-      viewportHeight = 800,
-    }: {
-      popoverTop: number
-      popoverBottom?: number
-      viewportHeight?: number
-    }) => {
-      const originalInnerHeight = window.innerHeight
-
-      Object.defineProperty(window, 'innerHeight', {
-        configurable: true,
-        value: viewportHeight,
-      })
-
-      const getBoundingClientRectMock = vi
-        .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
-        .mockImplementation(function (this: HTMLElement) {
-          if (
-            this.classList.contains(
-              'dnb-forms-field-multi-selection__popover-content'
-            )
-          ) {
-            return {
-              top: popoverTop,
-              left: 0,
-              width: 320,
-              height: popoverBottom - popoverTop,
-              bottom: popoverBottom,
-              right: 320,
-              x: 0,
-              y: popoverTop,
-              toJSON: () => null,
-            } as DOMRect
-          }
-
-          if (this.classList.contains('dnb-dropdown__trigger')) {
-            return {
-              top: 100,
-              left: 0,
-              width: 200,
-              height: 40,
-              bottom: 140,
-              right: 200,
-              x: 0,
-              y: 100,
-              toJSON: () => null,
-            } as DOMRect
-          }
-
-          return {
-            top: 0,
-            left: 0,
-            width: 1024,
-            height: 768,
-            bottom: 768,
-            right: 1024,
-            x: 0,
-            y: 0,
-            toJSON: () => null,
-          } as DOMRect
-        })
-
-      return () => {
-        getBoundingClientRectMock.mockRestore()
-
-        Object.defineProperty(window, 'innerHeight', {
-          configurable: true,
-          value: originalInnerHeight,
-        })
-      }
-    }
-
-    it('sets --popover-max-height CSS variable when popover opens', async () => {
-      const data = [
-        { value: 'option1', title: 'Option 1' },
-        { value: 'option2', title: 'Option 2' },
-      ]
-
-      const cleanup = mockLayout({ popoverTop: 200 })
-
-      try {
-        render(
-          <Provider locale="en-GB">
-            <Field.MultiSelection data={data} />
-          </Provider>
-        )
-
-        const trigger = document.querySelector('button')
-        fireEvent.click(trigger)
-
-        await waitFor(
-          () => {
-            const popoverContent = document.querySelector(
-              '.dnb-forms-field-multi-selection__popover-content'
-            ) as HTMLElement
-            expect(popoverContent).toBeInTheDocument()
-          },
-          { timeout: 3000 }
-        )
-
-        await waitFor(
-          () => {
-            const popoverContent = document.querySelector(
-              '.dnb-forms-field-multi-selection__popover-content'
-            ) as HTMLElement
-            const maxHeightValue = popoverContent?.style.getPropertyValue(
-              '--popover-max-height'
-            )
-            expect(maxHeightValue).toBe(`${800 - 200 - 16}px`)
-          },
-          { timeout: 3000 }
-        )
-
-        return
-      } finally {
-        cleanup()
-      }
-    })
-
-    it('only sets max-height if calculated value is greater than 100px', async () => {
-      const data = [
-        { value: 'option1', title: 'Option 1' },
-        { value: 'option2', title: 'Option 2' },
-      ]
-
-      const cleanup = mockLayout({ popoverTop: 200 })
-
-      try {
-        render(
-          <Provider locale="en-GB">
-            <Field.MultiSelection data={data} />
-          </Provider>
-        )
-
-        const trigger = document.querySelector('button')
-        fireEvent.click(trigger)
-
-        await waitFor(
-          () => {
-            const popoverContent = document.querySelector(
-              '.dnb-forms-field-multi-selection__popover-content'
-            ) as HTMLElement
-            expect(popoverContent).toBeInTheDocument()
-          },
-          { timeout: 3000 }
-        )
-
-        await waitFor(
-          () => {
-            const popoverContent = document.querySelector(
-              '.dnb-forms-field-multi-selection__popover-content'
-            ) as HTMLElement
-            const maxHeightValue = popoverContent?.style.getPropertyValue(
-              '--popover-max-height'
-            )
-
-            expect(parseInt(maxHeightValue, 10)).toBeGreaterThan(100)
-          },
-          { timeout: 3000 }
-        )
-
-        return
-      } finally {
-        cleanup()
-      }
-    })
-
-    it('keeps --popover-max-height unset when the calculated value is 100px or less', async () => {
-      const data = [
-        { value: 'option1', title: 'Option 1' },
-        { value: 'option2', title: 'Option 2' },
-      ]
-
-      const cleanup = mockLayout({ popoverTop: 700 })
-
-      try {
-        render(
-          <Provider locale="en-GB">
-            <Field.MultiSelection data={data} />
-          </Provider>
-        )
-
-        fireEvent.click(document.querySelector('button'))
-
-        await waitFor(
-          () => {
-            const popoverContent = document.querySelector(
-              '.dnb-forms-field-multi-selection__popover-content'
-            ) as HTMLElement
-
-            expect(popoverContent).toBeInTheDocument()
-            expect(
-              popoverContent.style.getPropertyValue('--popover-max-height')
-            ).toBe('')
-          },
-          { timeout: 3000 }
-        )
-
-        return
-      } finally {
-        cleanup()
-      }
     })
   })
 

@@ -201,9 +201,9 @@ Use the `search` prop to configure search behavior. This example uses `numbers: 
 
 Set `getCustomItem` to let users add an item when a search has no results. The function receives the trimmed query and returns a unique `value` and a display `title`, or `undefined` to keep the empty state. Enable `showSearchField` and leave search filtering on.
 
-Clicking the action or pressing Enter in the search field selects the item and clears the search. Unticking a custom item removes it from the list. When confirmation is enabled, custom items follow the same Confirm and Cancel flow as the other options.
+Clicking the action or pressing Enter in the search field selects the item at the top of the list and clears the search. Unticking a custom item removes it from the list. When confirmation is enabled, custom items follow the same Confirm and Cancel flow as the other options.
 
-Custom items are kept while the field is mounted. To display saved selections when the field mounts again, include their values and titles in `data` or at `dataPath`.
+For saved selections missing from the list, the field calls `getCustomItem` with each saved value as a string and uses the returned title. The original saved value is preserved. Supply a title in `data` or at `dataPath` if the function cannot resolve it.
 
 This example accepts 11 digits and allows pasted spaces. Use your own validation and formatting for the values your application supports.
 

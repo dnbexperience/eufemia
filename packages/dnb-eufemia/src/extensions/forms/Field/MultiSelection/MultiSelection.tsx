@@ -169,7 +169,7 @@ export type FieldMultiSelectionProps = FieldProps<
   search?: Omit<SearchOptions, 'highlight'>
 
   /**
-   * Return a custom item for a non-empty search with no results, or undefined to keep the empty state. Requires a visible search field with filtering enabled.
+   * Return a custom item for a non-empty search with no results, or undefined to keep the empty state. Adding items requires a visible search field with filtering enabled. Also receives saved values missing from the list as strings to resolve their titles.
    */
   getCustomItem?: (query: string) => MultiSelectionCustomItem | undefined
 
@@ -305,46 +305,6 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     focusIndex: (index: number, direction?: -1 | 1) => void
     itemCount: number
   } | null>(null)
-  const triggerRef = useRef<HTMLElement | null>(null)
-
-  // Calculate max height of popover content to prevent it from growing too large and going off-screen
-  const handlePopoverContentRef = useCallback(
-    (el: HTMLDivElement | null) => {
-      contentRef.current = el
-
-      if (!el || !isOpen) {
-        return
-      }
-
-      // Defer until after browser paints and positions the element
-      requestAnimationFrame(() => {
-        const trigger =
-          triggerRef.current ??
-          (document.getElementById(id) as HTMLElement)
-        triggerRef.current = trigger
-
-        const contentRect = el.getBoundingClientRect()
-        const triggerRect = trigger?.getBoundingClientRect()
-        const margin = 16
-
-        // Determine placement from the rendered geometry so max-height matches the resolved popover position.
-        const isBottomPlacement =
-          !triggerRect || contentRect.top >= triggerRect.bottom
-
-        const maxHeight = isBottomPlacement
-          ? window.innerHeight - contentRect.top - margin
-          : contentRect.bottom - margin
-
-        if (maxHeight > 100) {
-          el.style.setProperty(
-            '--popover-max-height',
-            `${Math.max(0, maxHeight)}px`
-          )
-        }
-      })
-    },
-    [id, isOpen]
-  )
   const pendingTriggerNavigationRef = useRef<-1 | 1 | null>(null)
   const pendingCheckedCountAnnouncementRef = useRef(false)
   const previousTempValueRef = useRef<Array<number | string>>(value || [])
@@ -384,10 +344,25 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     }
   }, [customItems, selectedValueSet, valueSet])
 
-  const availableCustomItems = useMemo(
-    () => customItems.filter((item) => !allItemsByValue.has(item.value)),
-    [customItems, allItemsByValue]
-  )
+  const availableCustomItems = useMemo(() => {
+    const items = customItems.filter(
+      (item) => !allItemsByValue.has(item.value)
+    )
+    if (getCustomItem) {
+      for (const value of valueSet) {
+        if (
+          !allItemsByValue.has(value) &&
+          !items.some((item) => item.value === value)
+        ) {
+          const item = getCustomItem(String(value))
+          if (item) {
+            items.push({ value, title: item.title })
+          }
+        }
+      }
+    }
+    return items
+  }, [customItems, allItemsByValue, getCustomItem, valueSet])
   const allKnownItems = useMemo(
     () =>
       availableCustomItems.length > 0
@@ -402,7 +377,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     )
     return {
       items: activeItems.length
-        ? [...(dataList || []), ...activeItems]
+        ? [...activeItems, ...(dataList || [])]
         : dataList,
       activeCustomCount: activeItems.length,
     }
@@ -825,17 +800,18 @@ function MultiSelection(props: FieldMultiSelectionProps) {
           }),
           onClick: () => {
             const { value, title } = customItem
-            const item = { value, title }
-            const alreadyKnown = availableCustomItems.some(
+            const knownItem = availableCustomItems.find(
               (item) => item.value === value
             )
-            if (!alreadyKnown) {
-              setCustomItems([...customItems, item])
-            }
+            const item = knownItem ?? { value, title }
+            setCustomItems([
+              item,
+              ...customItems.filter((item) => item.value !== value),
+            ])
             updateSelection(
               [...tempValue, value],
               false,
-              alreadyKnown ? undefined : item
+              knownItem ? undefined : item
             )
             setSearchValue('')
             getSearchInput()?.focus()
@@ -1113,11 +1089,18 @@ function MultiSelection(props: FieldMultiSelectionProps) {
       />
     ) : null
 
+  const announcements = (
+    <>
+      <AriaLive priority="high">{ariaLiveCheckedCount}</AriaLive>
+      {getCustomItem && <AriaLive>{customAction?.label}</AriaLive>}
+    </>
+  )
+
   if (isInline) {
     return (
       <FieldBlock {...fieldBlockProps}>
         <div className="dnb-forms-field-multi-selection__container">
-          <AriaLive priority="high">{ariaLiveCheckedCount}</AriaLive>
+          {announcements}
 
           <div
             className="dnb-forms-field-multi-selection__inline-content"
@@ -1139,7 +1122,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
   return (
     <FieldBlock {...fieldBlockProps}>
       <div className="dnb-forms-field-multi-selection__container">
-        <AriaLive priority="high">{ariaLiveCheckedCount}</AriaLive>
+        {announcements}
         <Popover
           open={isOpen}
           focusOnOpen
@@ -1157,7 +1140,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
           }}
           placement="bottom"
           triggerOffset={8}
-          autoAlignViewportThreshold={getCustomItem ? undefined : 0.75}
+          autoAlignViewportThreshold={0.75}
           horizontalOffset={width === 'medium' ? 40 : 0}
           hideCloseButton
           noInnerSpace={!hasFeature && !removeUnavailable}
@@ -1179,7 +1162,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
         >
           <div
             className="dnb-forms-field-multi-selection__popover-content"
-            ref={handlePopoverContentRef}
+            ref={contentRef}
             tabIndex={-1}
             onKeyDownCapture={handlePopoverKeyDown}
           >

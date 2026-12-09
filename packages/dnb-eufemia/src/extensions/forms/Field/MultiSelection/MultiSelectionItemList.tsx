@@ -2,6 +2,7 @@ import { Fragment, useCallback, useRef } from 'react'
 import type { ReactNode, MouseEvent } from 'react'
 import { clsx } from 'clsx'
 import { Button, Checkbox } from '../../../../components'
+import add from '../../../../icons/add'
 import mergeProps from '../../../../shared/helpers/mergeProps'
 import ScrollView from '../../../../components/scroll-view/ScrollView'
 import { P } from '../../../../elements'
@@ -258,6 +259,7 @@ export function MultiSelectionItemList({
               variant="tertiary"
               type="button"
               stretch
+              icon={add}
               text={customAction.label}
               onClick={customAction.onClick}
             />

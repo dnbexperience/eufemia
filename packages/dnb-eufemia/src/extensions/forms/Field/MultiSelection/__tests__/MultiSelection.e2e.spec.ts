@@ -31,6 +31,7 @@ test('keeps focus in the field after removing the last unavailable choice', asyn
 test('adds multiple unmatched account numbers from the search field', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 900, height: 520 })
   await page.goto(
     '/web/forms/base-fields/MultiSelection/#with-custom-items'
   )
@@ -43,6 +44,9 @@ test('adds multiple unmatched account numbers from the search field', async ({
     name: 'Accounts',
     exact: true,
   })
+  await trigger.evaluate((element) => {
+    element.scrollIntoView({ block: 'center', behavior: 'instant' })
+  })
   await trigger.click()
   const popover = page.locator(
     '.dnb-forms-field-multi-selection__popover-content'
@@ -51,6 +55,16 @@ test('adds multiple unmatched account numbers from the search field', async ({
   const first = popover.getByRole('checkbox', { name: '1234 56 78901' })
   const second = popover.getByRole('checkbox', { name: '0123 45 67890' })
 
+  await expect
+    .poll(async () => {
+      const [{ y, height }, popoverBox] = await Promise.all([
+        trigger.boundingBox(),
+        popover.boundingBox(),
+      ])
+      return popoverBox?.y >= y + height
+    })
+    .toBe(true)
+
   await search.fill('12345678901')
   await popover
     .getByRole('button', { name: 'Bruk «1234 56 78901»' })
@@ -58,6 +72,9 @@ test('adds multiple unmatched account numbers from the search field', async ({
   await expect(search).toHaveValue('')
   await expect(search).toBeFocused()
   await expect(first).toBeChecked()
+  await expect(
+    popover.getByText('1234 56 78901', { exact: true })
+  ).toBeInViewport()
 
   await search.fill('0123 45 67890')
   await search.press('Enter')
@@ -65,6 +82,9 @@ test('adds multiple unmatched account numbers from the search field', async ({
   await expect(search).toBeFocused()
   await expect(first).toBeChecked()
   await expect(second).toBeChecked()
+  await expect(
+    popover.getByText('0123 45 67890', { exact: true })
+  ).toBeInViewport()
   await expect(
     popover.getByRole('checkbox', { name: 'Current account' })
   ).toBeVisible()

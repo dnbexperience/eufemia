@@ -30,7 +30,7 @@ export const MultiSelectionProperties: PropertiesTableProps = {
     status: 'optional',
   },
   getCustomItem: {
-    doc: 'Return a custom item for a non-empty search with no results, or undefined to keep the empty state. Requires a visible search field with filtering enabled.',
+    doc: 'Return a custom item for a non-empty search with no results, or undefined to keep the empty state. Adding items requires a visible search field with filtering enabled. Also receives saved values missing from the list as strings to resolve their titles.',
     type: '(query: string) => { value: string | number, title: string } | undefined',
     status: 'optional',
   },
