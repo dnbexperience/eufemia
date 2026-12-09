@@ -1,4 +1,5 @@
 import {
+  convertExpressiveColors,
   convertVariablesToTokens,
   extractTokens,
   TOKEN_EXPORTS,
@@ -127,6 +128,44 @@ const meta: FigmaLocalVariables = {
     },
   },
 }
+
+const expressiveCollectionId = 'VariableCollectionId:3:0'
+const expressiveModeId = '3:1'
+const publishedColorId = 'VariableID:3:2'
+const expressiveColor = {
+  id: publishedColorId,
+  name: 'DNB/Saga Gold/expressive/deep-umber',
+  variableCollectionId: expressiveCollectionId,
+  resolvedType: 'COLOR',
+  valuesByMode: {
+    [expressiveModeId]: {
+      type: 'VARIABLE_ALIAS',
+      id: 'VariableID:def/5552:1667',
+    },
+  },
+  codeSyntax: { WEB: '--expressive-dnb-saga-gold-deep-umber' },
+} satisfies FigmaLocalVariables['variables'][string]
+
+const expressiveMeta = (
+  ...variables: FigmaLocalVariables['variables'][string][]
+): FigmaLocalVariables => ({
+  variableCollections: {
+    ...meta.variableCollections,
+    [expressiveCollectionId]: {
+      id: expressiveCollectionId,
+      name: 'Expressive colors',
+      modes: [{ modeId: expressiveModeId, name: 'Default' }],
+      defaultModeId: expressiveModeId,
+      variableIds: variables.map(({ id }) => id),
+    },
+  },
+  variables: {
+    ...meta.variables,
+    ...Object.fromEntries(
+      variables.map((variable) => [variable.id, variable])
+    ),
+  },
+})
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -518,6 +557,50 @@ describe('convertVariablesToTokens', () => {
   })
 })
 
+describe('convertExpressiveColors', () => {
+  it.each([
+    ['DNB/deep-umber', 'Invalid Expressive color name'],
+    ['DNB/Saga/expressive/Deep Umber', 'Invalid Expressive color name'],
+    ['DNB/expressive/deep-umber', 'must use WEB code syntax'],
+  ])('rejects %s when its naming is inconsistent', (name, message) => {
+    expect(() =>
+      convertExpressiveColors(
+        expressiveMeta({ ...expressiveColor, name }),
+        new Set([publishedColorId])
+      )
+    ).toThrow(message)
+  })
+
+  it('rejects names that flatten to the same CSS property', () => {
+    const anotherColor = {
+      ...expressiveColor,
+      id: 'VariableID:3:3',
+      name: 'DNB Saga/Gold/expressive/deep-umber',
+    }
+
+    expect(() =>
+      convertExpressiveColors(
+        expressiveMeta(expressiveColor, anotherColor),
+        new Set([publishedColorId, anotherColor.id])
+      )
+    ).toThrow(
+      'Multiple Expressive colors map to "--expressive-dnb-saga-gold-deep-umber"'
+    )
+  })
+
+  it('requires a single mode', () => {
+    const local = expressiveMeta(expressiveColor)
+    local.variableCollections[expressiveCollectionId].modes.push({
+      modeId: '3:4',
+      name: 'Dark',
+    })
+
+    expect(() =>
+      convertExpressiveColors(local, new Set([publishedColorId]))
+    ).toThrow('must have a single Figma mode')
+  })
+})
+
 describe('warnAboutSkippedModes', () => {
   it('stays quiet when Figma has no mode beyond the exported ones', () => {
     warnAboutSkippedModes(meta)
@@ -670,6 +753,126 @@ describe('extractTokens', () => {
       'Failed to convert the Figma collection "brand" (mode "dnb-dark")'
     )
 
+    expect(fs.outputFile).not.toHaveBeenCalled()
+  })
+
+  const mockExpressiveFetch = (
+    local: FigmaLocalVariables,
+    publishedIds: string[]
+  ) => {
+    const get = vi.fn(async (endpoint: string) => {
+      switch (endpoint) {
+        case 'files/webFile/variables/local':
+          return { data: { meta } }
+        case 'files/expressiveFile/variables/local':
+          return { data: { meta: local } }
+        case 'files/expressiveFile/variables/published':
+          return {
+            data: {
+              meta: {
+                variables: Object.fromEntries(
+                  publishedIds.map((id, index) => {
+                    const subscribed_id = 'VariableID:4:' + index
+                    return [subscribed_id, { id, subscribed_id }]
+                  })
+                ),
+              },
+            },
+          }
+        default:
+          throw new Error('Unexpected request: ' + endpoint)
+      }
+    })
+    vi.mocked(createFigmaClient).mockReturnValue({
+      client: { get },
+    } as unknown as ReturnType<typeof createFigmaClient>)
+  }
+
+  const withExpressive = {
+    figmaFile: 'webFile',
+    expressiveFile: 'expressiveFile',
+    tokensDir: '/tokens',
+  }
+
+  it('matches published colors by stable ID and skips unpublished, hidden and deleted variables', async () => {
+    const hidden = {
+      ...expressiveColor,
+      id: 'VariableID:3:3',
+      hiddenFromPublishing: true,
+    }
+    const deleted = {
+      ...expressiveColor,
+      id: 'VariableID:3:4',
+      deletedButReferenced: true,
+    }
+    const draft = { ...expressiveColor, id: 'VariableID:3:5' }
+    mockExpressiveFetch(
+      expressiveMeta(expressiveColor, hidden, deleted, draft),
+      [publishedColorId, hidden.id, deleted.id]
+    )
+
+    const files = await extractTokens(withExpressive)
+    const expressiveFile = '/tokens/expressive.tokens.json'
+    expect(files).toHaveLength(TOKEN_EXPORTS.length + 1)
+    expect(files).toContain(expressiveFile)
+    const call = vi
+      .mocked(fs.outputFile)
+      .mock.calls.find(([file]) => file === expressiveFile)
+    expect(JSON.parse(String(call?.[1]))).toEqual({
+      dnb: {
+        'saga-gold': {
+          'deep-umber': {
+            $type: 'color',
+            $value: {
+              colorSpace: 'srgb',
+              components: [1, 1, 1],
+              alpha: 0.4,
+              hex: '#FFFFFF',
+            },
+            $extensions: {
+              'com.figma.variableId': publishedColorId,
+              'com.figma.codeSyntax': expressiveColor.codeSyntax,
+              'com.figma.aliasData': {
+                targetVariableId: 'VariableID:def/5552:1667',
+                targetVariableName: 'dnb/greyscale/0/40',
+                targetVariableSetId: 'VariableCollectionId:abc/5552:1080',
+                targetVariableSetName: 'colors',
+              },
+            },
+          },
+        },
+      },
+      $extensions: { 'com.figma.modeName': 'Default' },
+    })
+  })
+
+  it.each([
+    white,
+    { type: 'VARIABLE_ALIAS', id: 'VariableID:1:2' },
+  ] as const)(
+    'writes no exports when an Expressive color does not directly alias Foundation (%j)',
+    async (value) => {
+      mockExpressiveFetch(
+        expressiveMeta({
+          ...expressiveColor,
+          valuesByMode: { [expressiveModeId]: value },
+        }),
+        [publishedColorId]
+      )
+
+      await expect(extractTokens(withExpressive)).rejects.toThrow(
+        'must directly alias a Foundation color'
+      )
+      expect(fs.outputFile).not.toHaveBeenCalled()
+    }
+  )
+
+  it('writes no exports when Figma returns no published Expressive colors', async () => {
+    mockExpressiveFetch(expressiveMeta(expressiveColor), [])
+
+    await expect(extractTokens(withExpressive)).rejects.toThrow(
+      'has no exportable variables'
+    )
     expect(fs.outputFile).not.toHaveBeenCalled()
   })
 })

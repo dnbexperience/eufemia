@@ -40,6 +40,7 @@ describe('makePropertiesFile', () => {
     birdhouseTokens: null,
     birdhouseTokensDark: null,
     birdhouseFoundation: null,
+    expressiveColors: null,
     uiFoundation: null,
     sbankenFoundation: null,
     // @deprecated Transitional "coconut" brand, removed later
@@ -61,6 +62,13 @@ describe('makePropertiesFile', () => {
 
     const fs = await import('fs')
     const path = await import('path')
+
+    global.expressiveColors = fs.readFileSync(
+      path.resolve(
+        'src/style/themes/expressive/expressive-theme-colors.scss'
+      ),
+      'utf-8'
+    )
 
     global.ui = fs.readFileSync(
       path.resolve('src/style/themes/ui/properties.ts'),
@@ -366,6 +374,10 @@ describe('makePropertiesFile', () => {
   })
 
   describe('Tokens snapshots for', () => {
+    it('Expressive colors', () => {
+      expect(global.expressiveColors).toMatchSnapshot()
+    })
+
     it('ui', () => {
       expect(global.uiTokens).toMatchSnapshot()
       expect(global.uiTokensDark).toMatchSnapshot()

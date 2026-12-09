@@ -19,8 +19,8 @@ it('reviews uncommitted values against the merge base and returns a failing exit
   const themePath = 'packages/dnb-eufemia/src/style/themes'
   const git = (...args: string[]) =>
     execFileSync('git', args, { cwd: temporaryRoot, stdio: 'pipe' })
-  const commit = () => {
-    git('add', '.')
+  const commit = (...files: string[]) => {
+    git('add', ...(files.length ? files : ['.']))
     git(
       '-c',
       'user.name=Token test',
@@ -77,7 +77,6 @@ it('reviews uncommitted values against the merge base and returns a failing exit
     git('init', '--initial-branch=main')
     commit()
     git('branch', 'feature')
-
     const tokenFile = path.join(temporaryRoot, themePath, 'ui/tokens.scss')
     const source = readFileSync(tokenFile, 'utf8')
     writeFileSync(
@@ -90,6 +89,21 @@ it('reviews uncommitted values against the merge base and returns a failing exit
     commit()
     git('switch', 'feature')
 
+    const expressiveDirectory = path.join(
+      temporaryRoot,
+      themePath,
+      'expressive'
+    )
+    mkdirSync(expressiveDirectory)
+    const expressiveFile = path.join(
+      expressiveDirectory,
+      'expressive-theme-colors.scss'
+    )
+    const writeExpressiveColors = (declarations: string) =>
+      writeFileSync(expressiveFile, ':root {\n' + declarations + '\n}')
+    writeExpressiveColors(
+      '--expressive-dnb-gold: #222; --expressive-dnb-seafoam: #eee;'
+    )
     // The preview did not exist in the base revision. It is built from the DNB files with
     // one known change, so the fixture does not depend on the current Birdhouse values.
     const birdhouseDirectory = path.join(
@@ -145,13 +159,37 @@ it('reviews uncommitted values against the merge base and returns a failing exit
     const regressions = () =>
       readFileSync(output, 'utf8').split('## Contrast regressions')[1] ??
       ''
-    expect(review('main', output).status).toBe(0)
+    const initialReview = review('main', output)
+    expect(initialReview).toMatchObject({ status: 0 })
     expect(regressions()).toBe('')
     expect(readFileSync(output, 'utf8')).toContain(
       '| DNB dark | --token-color-stroke-action-focus | #dae8ff | #276ace | --token-color-background-neutral | 12.26:1 | 2.92:1 | 3:1 | – |'
     )
     expect(readFileSync(output, 'utf8')).toContain(
       '| Birdhouse light | --token-color-background-page-background | #fff | #f6f1e8 |'
+    )
+
+    expect(readFileSync(output, 'utf8')).toContain(
+      '| --expressive-dnb-gold | Not present | #222 |'
+    )
+
+    commit(expressiveFile)
+    writeExpressiveColors(
+      '--expressive-dnb-gold: #eee; --expressive-dnb-plum: #4a2a3c;'
+    )
+    const updateReview = review('HEAD', output)
+    expect(updateReview).toMatchObject({ status: 0 })
+    const paletteReport = readFileSync(output, 'utf8').split(
+      '## Expressive color changes'
+    )[1]
+    expect(paletteReport).toContain(
+      '| --expressive-dnb-gold | #222 | #eee |'
+    )
+    expect(paletteReport).toContain(
+      '| --expressive-dnb-plum | Not present | #4a2a3c |'
+    )
+    expect(paletteReport).toContain(
+      '| --expressive-dnb-seafoam | #eee | Removed |'
     )
 
     writeFileSync(

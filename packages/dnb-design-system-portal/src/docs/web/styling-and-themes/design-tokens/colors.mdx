@@ -124,6 +124,26 @@ If you use decorative tokens, the `First`, `Second`, and `Third` sets are intend
 
 <TokenSectionTable section="decorative" />
 
+## Expressive colors
+
+Use Expressive colors for brand or program artwork, illustrations, and accents where the color itself is part of the design. Use semantic tokens for text, controls, status, and focus. If an Expressive color appears behind content, check the contrast of the actual foreground and background in every supported mode.
+
+Import the palette once alongside your theme.
+
+```js
+import '@dnb/eufemia/style/themes/expressive/expressive-theme-colors.min.css'
+```
+
+```css
+.saga-illustration {
+  fill: var(--expressive-dnb-saga-deep-umber);
+}
+```
+
+Names follow `--expressive-<brand>[-<program>]-<color-name>`. Name the color by its visual identity, such as `deep-umber`, and use the brand and optional program to show where it belongs. Each color has a fixed value across themes and modes.
+
+Use the Figma library to browse the palette. Share the intended use and brand or program when requesting a new color. The Design Tokens workflow surfaces palette updates for review and treats removals as breaking changes. See the [Figma sync and naming rules](/web/contribute/deploy/tokens/#expressive-colors).
+
 ## Component
 
 **NB:** Do not use. These tokens are reserved for internal use only.

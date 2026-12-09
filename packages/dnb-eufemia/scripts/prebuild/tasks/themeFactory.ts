@@ -9,6 +9,7 @@ import path, { basename } from 'path'
 import prettier from 'prettier'
 import { ErrorHandler, log } from '../../lib'
 import { asyncForEach } from '../../tools'
+import { expressiveStylePath } from '../../figma/expressiveColors'
 
 type ThemePackageFiles = Array<string>
 type ThemeSources = Record<string, Array<{ source: string }>>
@@ -44,7 +45,10 @@ export const insertBelowAdvice = `
  */
 `
 
-const baseGlob = '**/src/style/themes/**/*.scss'
+const baseGlob = [
+  '**/src/style/themes/**/*.scss',
+  '!**/src/style/themes/' + expressiveStylePath,
+]
 const baseMatch = /\/themes\/(.*)\//
 const processToNamesIgnoreList = [
   '!**/__tests__/',

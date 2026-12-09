@@ -13,6 +13,11 @@ import { transformSass } from './transformUtils'
 import { convertVariablesToTailwindFormat } from './tailwindTransform'
 import { foundationPrefixMap } from './foundationPrefixMap'
 import {
+  expressiveNamespace,
+  expressiveStylePath,
+  expressiveTokenFileName,
+} from '../../figma/expressiveColors'
+import {
   makePropertiesLockFile,
   holdBackContrastRegressions,
   loadTokenModes,
@@ -289,7 +294,8 @@ type FigmaExport = {
 }
 
 type FigmaSetId =
-  (typeof TOKEN_SETS)[keyof typeof TOKEN_SETS]['targetVariableSetId']
+  | typeof expressiveNamespace
+  | (typeof TOKEN_SETS)[keyof typeof TOKEN_SETS]['targetVariableSetId']
 
 // Types for converted Figma export files for internal use in token generation
 type TokenList = TokenItem[]
@@ -634,21 +640,24 @@ const keepOnlyReferencedVariableDeclarations = (
 }
 
 const shouldGenerateCSSVariable = (value: TokenItem) =>
-  value.$type !== 'string' && value.figmaPath[0] !== 'font'
+  value.$type !== 'string' &&
+  (value.figmaSetId === expressiveNamespace ||
+    value.figmaPath[0] !== 'font')
 
 /** Generates CSS variables as a SCSS string from a token list */
 export const generateCSSVariablesFromTokenList = (
   /** An exported figma collection converted to a token list */
   tokenList: TokenList,
   /** string placed first in the css variable: `--namespace-color-blue-500` */
-  namespace?: string
+  namespace?: string,
+  transformValue = transformFigmaValue
 ) => {
   let returnValue = ''
 
   tokenList.forEach((value) => {
     try {
       if (shouldGenerateCSSVariable(value)) {
-        const valuePart = transformFigmaValue(value)
+        const valuePart = transformValue(value)
 
         if (valuePart) {
           const namespacePart = transformNamespace(namespace)
@@ -899,10 +908,14 @@ const makeDesignTokenSCSS = async ({
       figmaSetId
     )
 
-    // When scoping to :root, also add .eufemia-theme__color-scheme--light
-    // so that light tokens can override dark tokens in nested contexts.
+    const isExpressive = figmaSetId === expressiveNamespace
+    if (isExpressive && tokenList.some(({ $type }) => $type !== 'color')) {
+      throw new Error('Expressive tokens must be colors')
+    }
+
+    // Light brand tokens also override dark tokens in nested contexts.
     const combinedSelector =
-      scopeSelector === ':root'
+      scopeSelector === ':root' && !isExpressive
         ? ':root,\n.eufemia-theme__color-scheme--light'
         : scopeSelector
 
@@ -914,12 +927,12 @@ const makeDesignTokenSCSS = async ({
 
     let declarations = generateCSSVariablesFromTokenList(
       tokenList,
-      namespace
+      namespace,
+      isExpressive ? transformFigmaRawValue : transformFigmaValue
     )
-    let fallbackDeclarations = generateColorMixFallbackDeclarations(
-      tokenList,
-      namespace
-    )
+    let fallbackDeclarations = isExpressive
+      ? ''
+      : generateColorMixFallbackDeclarations(tokenList, namespace)
 
     if (heldBack) {
       declarations = replaceHeldBackDeclarations(
@@ -1625,6 +1638,13 @@ const runDesignTokenFactory = async () => {
   const uniqueTokenOutputs = Array.from(
     new Set(tokenFiles.map((file) => file.out))
   )
+
+  await makeDesignTokenSCSS({
+    inputPath: './src/style/themes/figma/' + expressiveTokenFileName,
+    outputPath: './src/style/themes/' + expressiveStylePath,
+    figmaSetId: expressiveNamespace,
+    namespace: expressiveNamespace,
+  })
 
   await waitForTokenWrites(
     uniqueTokenOutputs.map(async (tokensOutPath) => {

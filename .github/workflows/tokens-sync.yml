@@ -144,6 +144,7 @@ jobs:
         env:
           FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
           FIGMA_TOKENS_FILE: ${{ vars.FIGMA_TOKENS_FILE }}
+          FIGMA_EXPRESSIVE_FILE: ${{ vars.FIGMA_EXPRESSIVE_FILE }}
 
       - name: Design tokens fetch only (debug)
         if: inputs.skip_make_properties
@@ -154,6 +155,7 @@ jobs:
         env:
           FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
           FIGMA_TOKENS_FILE: ${{ vars.FIGMA_TOKENS_FILE }}
+          FIGMA_EXPRESSIVE_FILE: ${{ vars.FIGMA_EXPRESSIVE_FILE }}
 
       - name: Detect design token changes
         id: changes
@@ -298,11 +300,12 @@ jobs:
         run: |
           token_scss='packages/dnb-eufemia/src/style/themes/*/tokens*.scss'
           foundation_scss='packages/dnb-eufemia/src/style/themes/*/foundation.scss'
+          expressive_scss='packages/dnb-eufemia/src/style/themes/expressive/expressive-theme-colors.scss'
 
           # Declarations on the added (+) or removed (-) side of the diff
           token_names() {
-            git diff -U0 "$BASE_SHA..HEAD" -- "$token_scss" |
-              sed -n "s/^$1[[:space:]]*\(--token-[a-z0-9-]*\):.*/\1/p" |
+            git diff -U0 "$BASE_SHA..HEAD" -- "$token_scss" "$expressive_scss" |
+              sed -nE "s/^[$1][[:space:]]*(--(token|expressive)-[a-z0-9-]+):.*/\1/p" |
               sort -u
           }
 
@@ -317,9 +320,9 @@ jobs:
           added=$(comm -23 <(token_names '+') <(token_names '-'))
           removed=$(comm -13 <(token_names '+') <(token_names '-'))
           themes=$(git diff --name-only "$BASE_SHA..HEAD" \
-            -- "$token_scss" "$foundation_scss" |
+            -- "$token_scss" "$foundation_scss" "$expressive_scss" |
             cut -d/ -f6 |
-            sed 's/^ui$/DNB/; s/^sbanken$/Sbanken/; s/^carnegie$/Carnegie/' |
+            sed 's/^ui$/DNB/; s/^sbanken$/Sbanken/; s/^carnegie$/Carnegie/; s/^expressive$/Expressive/' |
             sort -u | paste -sd, - | sed 's/,/, /g')
 
           if [ -n "$themes" ]; then

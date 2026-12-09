@@ -5,6 +5,8 @@ import {
   type HeldBackToken,
   makePropertiesLockFile,
   loadTokenModes,
+  loadExpressiveColors,
+  changedTokens,
   reviewTokenChanges,
 } from './tokenReview.ts'
 
@@ -25,7 +27,11 @@ const heldBackTokens: HeldBackToken[] = existsSync(lockPath)
 const result = reviewTokenChanges(
   loadTokenModes(repositoryRoot, mergeBase),
   loadTokenModes(repositoryRoot),
-  heldBackTokens
+  heldBackTokens,
+  changedTokens(
+    loadExpressiveColors(repositoryRoot, mergeBase),
+    loadExpressiveColors(repositoryRoot)
+  )
 )
 
 if (output) {
