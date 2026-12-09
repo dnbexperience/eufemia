@@ -563,11 +563,23 @@ describe('useStickyHeader', () => {
     expect(getSync()).toEqual(nearSync)
   })
 
-  it('should not change --table-scroll-sync in browsers that update the scroll animation themselves', () => {
+  it('should neither observe the ancestors nor change --table-scroll-sync in browsers that update the scroll animation themselves', () => {
     mockScrollTimelineSupport()
     const vendor = vi
       .spyOn(navigator, 'vendor', 'get')
       .mockReturnValue('Google Inc.')
+    const observed: Element[] = []
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe(element: Element) {
+          observed.push(element)
+        }
+        disconnect() {
+          /* noop */
+        }
+      }
+    )
 
     try {
       render(
@@ -586,6 +598,10 @@ describe('useStickyHeader', () => {
       expect(trElem.style.getPropertyValue('--table-scroll-sync')).toEqual(
         ''
       )
+
+      // These browsers adjust the scroll position when content above changes height,
+      // and an observer on the ancestors would report a resize loop when other code changes the page height
+      expect(observed).toEqual([document.querySelector('table')])
     } finally {
       vendor.mockRestore()
     }
