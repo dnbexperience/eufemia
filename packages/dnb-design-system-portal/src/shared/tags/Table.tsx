@@ -201,14 +201,18 @@ function isLongIdentifier(text: string) {
   )
 }
 
+// Splits after each match. Regex lookbehind would be simpler, but older
+// Safari versions the portal supports cannot parse it.
+function splitAfter(text: string, pattern: RegExp) {
+  return text.replace(pattern, '$&\u0000').split('\u0000').filter(Boolean)
+}
+
 function addIdentifierBreaks(text: string) {
   return (
     <>
-      {text
-        .split(/(?<=[a-z0-9])(?=[A-Z])|(?<=\.)/)
-        .flatMap((part, i) =>
-          i > 0 ? [<wbr key={`wbr${i}`} />, part] : [part]
-        )}
+      {splitAfter(text, /[a-z0-9](?=[A-Z])|\./g).flatMap((part, i) =>
+        i > 0 ? [<wbr key={`wbr${i}`} />, part] : [part]
+      )}
     </>
   )
 }
@@ -216,7 +220,7 @@ function addIdentifierBreaks(text: string) {
 function addPathBreaks(text: string, { keepSegments = false } = {}) {
   return (
     <>
-      {text.split(/(?<=\/)/).flatMap((part, i) => {
+      {splitAfter(text, /\//g).flatMap((part, i) => {
         const segment = keepSegments ? (
           <span key={i} style={noWrapStyle}>
             {part}
