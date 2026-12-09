@@ -18,6 +18,11 @@ export const SelectCountryProperties: PropertiesTableProps = {
     type: 'function',
     status: 'optional',
   },
+  placeholder: {
+    doc: 'Text shown in the input when no country is selected. Defaults to the translated text from `SelectCountry.placeholder`.',
+    type: 'string',
+    status: 'optional',
+  },
   size: {
     ...AutocompleteProperties.size,
     doc: `${AutocompleteProperties.size.doc} Consider rather setting field sizes with [Form.Appearance](/web/forms/Form/Appearance/).`,

@@ -44,13 +44,13 @@ export const PhoneNumberProperties: PropertiesTableProps = {
     status: 'optional',
   },
   countryCodeLabel: {
-    doc: 'Label to show above / before the country code field.',
-    type: 'React.ReactNode',
+    doc: 'Label to show above / before the country code field. Use `false` to only show the default label to screen readers.',
+    type: ['React.ReactNode', 'false'],
     status: 'optional',
   },
   numberLabel: {
-    doc: 'Label to show above / before the number field. Defaults to the translated label from `PhoneNumber.label`.',
-    type: 'React.ReactNode',
+    doc: 'Label to show above / before the number field. Defaults to the translated label from `PhoneNumber.label`. Use `false` to only show the default label to screen readers.',
+    type: ['React.ReactNode', 'false'],
     status: 'optional',
   },
   numberMask: {

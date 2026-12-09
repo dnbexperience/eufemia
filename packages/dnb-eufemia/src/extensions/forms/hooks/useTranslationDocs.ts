@@ -32,8 +32,8 @@ export const useTranslationReturns: PropertiesTableProps = {
     status: 'required',
   },
   renderMessage: {
-    doc: 'Like formatMessage but returns React.ReactNode, allowing React elements in interpolated values.',
-    type: '(id: string, values?: Record<string, React.ReactNode>) => React.ReactNode',
+    doc: 'Renders a string with line breaks. It converts `{br}` to a JSX line break.',
+    type: '(message: string | Array<React.ReactNode>) => React.ReactNode',
     status: 'required',
   },
   countries: {
@@ -46,18 +46,23 @@ export const useTranslationReturns: PropertiesTableProps = {
     type: 'object',
     status: 'required',
   },
-  Section: {
-    doc: 'Translation string object for Form.Section components.',
+  SectionViewContainer: {
+    doc: 'Translation string object for Form.Section.ViewContainer, such as `editButton`.',
     type: 'object',
     status: 'required',
   },
-  Wizard: {
-    doc: 'Translation string object for Wizard components (step labels, navigation).',
+  SectionEditContainer: {
+    doc: 'Translation string object for Form.Section.EditContainer, such as `doneButton` and `cancelButton`.',
     type: 'object',
     status: 'required',
   },
-  Iterate: {
-    doc: 'Translation string object for Iterate components (add/remove buttons).',
+  Step: {
+    doc: 'Translation string object for Wizard steps, such as `summaryTitle`. The Wizard buttons use `WizardEditButton`, `WizardPreviousButton` and `WizardNextButton`.',
+    type: 'object',
+    status: 'required',
+  },
+  IterateArray: {
+    doc: 'Translation string object for Iterate.Array, such as `errorMinItems`. The Iterate containers use `IterateViewContainer`, `IterateEditContainer` and `IteratePushContainer`.',
     type: 'object',
     status: 'required',
   },

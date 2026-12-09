@@ -27,6 +27,11 @@ export const SelectionProperties: PropertiesTableProps = {
     type: ['number', 'string'],
     status: 'optional',
   },
+  placeholder: {
+    doc: 'Text shown in the Dropdown or Autocomplete when no option is selected.',
+    type: 'React.ReactNode',
+    status: 'optional',
+  },
   transformSelection: {
     doc: 'Transform the displayed selection for Dropdown and Autocomplete variant. Use it to display a different value than the one in the data set. The first parameter is the properties of the Option component or data item. You can return a `React.ReactNode` that will be displayed in the selection.',
     type: 'function',

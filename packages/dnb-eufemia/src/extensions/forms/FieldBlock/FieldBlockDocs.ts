@@ -3,12 +3,12 @@ import type { PropertiesTableProps } from '../../../shared/types'
 export const FieldBlockSharedProperties: PropertiesTableProps = {
   label: {
     doc: 'Label text displayed above the field. Most fields already have a default label, so check the field translations for an existing label entry. Only set `label` when you need to override the default.',
-    type: 'string',
+    type: 'React.ReactNode',
     status: 'optional',
   },
   labelDescription: {
     doc: 'Supporting text displayed below the label by default. Set `labelDescriptionInline` to `true` to display it on the same line as the label.',
-    type: 'string',
+    type: 'React.ReactNode',
     status: 'optional',
   },
   labelDescriptionInline: {

@@ -60,7 +60,14 @@ export const useFieldPropsParameters: PropertiesTableProps = {
   },
   error: {
     doc: 'Error message or Error object to display. Can be a function receiving the current value.',
-    type: ['Error', 'FormError', 'Array<Error | FormError>', 'function'],
+    type: [
+      'string',
+      'React.Element',
+      'Error',
+      'FormError',
+      'Array<string | React.Element | Error | FormError>',
+      'function',
+    ],
     status: 'optional',
   },
   errorMessages: {
@@ -104,7 +111,7 @@ export const useFieldPropsParameters: PropertiesTableProps = {
     status: 'optional',
   },
   validateRequired: {
-    doc: 'Custom logic for required validation. Receives `{ value, emptyValue, required, error }`.',
+    doc: 'Custom logic for required validation. Receives the value as the first parameter, and `{ emptyValue, required, isChanged, error }` as the second parameter.',
     type: 'function',
     status: 'optional',
   },
@@ -134,13 +141,13 @@ export const useFieldPropsParameters: PropertiesTableProps = {
     status: 'optional',
   },
   fromExternal: {
-    doc: 'Transforms external data value when reading from DataContext.',
+    doc: 'Transforms the given `value`, or the value from DataContext, before any other step.',
     type: '(value: Value) => Value',
     status: 'optional',
   },
   transformValue: {
-    doc: 'Transforms the value during processing.',
-    type: '(value: Value) => Value',
+    doc: 'Transforms the value given to `handleChange` (after `fromInput`) or `updateValue`, before it is stored. The second parameter is the current value.',
+    type: '(value: Value, currentValue?: Value) => Value',
     status: 'optional',
   },
   provideAdditionalArgs: {
@@ -164,7 +171,7 @@ export const useFieldPropsParameters: PropertiesTableProps = {
     status: 'optional',
   },
   onStatusChange: {
-    doc: 'Callback called when the field status changes (e.g., error, pending).',
+    doc: 'Callback called when the status messages (`info`, `warning` or `error`) change. Receives the current `{ info, warning, error }` object.',
     type: '(status: FieldStatus) => void',
     status: 'optional',
   },
@@ -220,7 +227,7 @@ export const useFieldPropsReturns: PropertiesTableProps = {
     status: 'required',
   },
   updateValue: {
-    doc: 'Programmatically update the field value without triggering change events.',
+    doc: 'Programmatically update the field value without calling the `onChange` event of the field.',
     type: '(value: Value) => void',
     status: 'required',
   },
