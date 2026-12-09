@@ -193,7 +193,7 @@ test.describe('Portal table of contents', () => {
 
     await page.keyboard.press('Enter')
     await expect(lastLink).toHaveAttribute('aria-current', 'location')
-    await expect(page).toHaveURL(/#duration-with-different-styles$/)
+    await expect(page).toHaveURL(/#duration-styles$/)
     await expect(async () => {
       await footer.scrollIntoViewIfNeeded({ timeout: 1000 })
       const finalScroll = await scroll.boundingBox()
