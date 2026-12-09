@@ -24,7 +24,7 @@ export const mainSizeProperty: PropertiesTableProps[string] = {
   status: 'optional',
 }
 
-export const fontSizeProperty: PropertiesTableProps[string] = {
+export const fontSizeProperty = {
   doc: 'Typography size fallback used for both main and auxiliary content. `mainSize` and `auxiliarySize` override this value. If omitted, default is `large` (`basis` when nested inside `Stat.Trend` or `Stat.Info`, unless any size prop is set).',
   type: [
     '"x-small"',
@@ -36,6 +36,12 @@ export const fontSizeProperty: PropertiesTableProps[string] = {
     '"xx-large"',
   ],
   status: 'optional',
+} satisfies PropertiesTableProps[string]
+
+export const amountFontSizeProperty: PropertiesTableProps[string] = {
+  ...fontSizeProperty,
+  doc: 'Typography size fallback used for both main and auxiliary content. Use `inherit` to match the font size and line height of the parent element. `mainSize` and `auxiliarySize` override this value. If omitted, default is `large` (`basis` when nested inside `Stat.Trend` or `Stat.Info`, unless any size prop is set).',
+  type: [...fontSizeProperty.type, '"inherit"'],
 }
 
 export const mainWeightProperty: PropertiesTableProps[string] = {
@@ -100,7 +106,7 @@ export const SharedValueProperties: PropertiesTableProps = {
     'skeleton',
     'options',
   ]),
-  fontSize: fontSizeProperty,
+  fontSize: amountFontSizeProperty,
   mainSize: mainSizeProperty,
   mainWeight: mainWeightProperty,
   auxiliaryWeight: auxiliaryWeightProperty,
