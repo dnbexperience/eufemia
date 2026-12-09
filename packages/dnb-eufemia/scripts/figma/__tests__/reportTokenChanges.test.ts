@@ -89,20 +89,25 @@ it('reviews uncommitted values against the merge base and returns a failing exit
     commit()
     git('switch', 'feature')
 
-    const expressiveDirectory = path.join(
+    const dnbExpressiveFile = path.join(
       temporaryRoot,
       themePath,
-      'expressive'
+      'ui/ui-theme-expressive-colors.scss'
     )
-    mkdirSync(expressiveDirectory)
-    const expressiveFile = path.join(
-      expressiveDirectory,
-      'expressive-theme-colors.scss'
+    const sbankenExpressiveFile = path.join(
+      temporaryRoot,
+      themePath,
+      'sbanken/sbanken-theme-expressive-colors.scss'
     )
-    const writeExpressiveColors = (declarations: string) =>
-      writeFileSync(expressiveFile, ':root {\n' + declarations + '\n}')
+    const writeExpressiveColors = (file: string, declarations: string) =>
+      writeFileSync(file, ':root {\n' + declarations + '\n}')
     writeExpressiveColors(
+      dnbExpressiveFile,
       '--expressive-dnb-gold: #222; --expressive-dnb-seafoam: #eee;'
+    )
+    writeExpressiveColors(
+      sbankenExpressiveFile,
+      '--expressive-sbanken-dew: #ccf4cc;'
     )
     // The preview did not exist in the base revision. It is built from the DNB files with
     // one known change, so the fixture does not depend on the current Birdhouse values.
@@ -172,10 +177,18 @@ it('reviews uncommitted values against the merge base and returns a failing exit
     expect(readFileSync(output, 'utf8')).toContain(
       '| --expressive-dnb-gold | Not present | #222 |'
     )
+    expect(readFileSync(output, 'utf8')).toContain(
+      '| --expressive-sbanken-dew | Not present | #ccf4cc |'
+    )
 
-    commit(expressiveFile)
+    commit(dnbExpressiveFile, sbankenExpressiveFile)
     writeExpressiveColors(
-      '--expressive-dnb-gold: #eee; --expressive-dnb-plum: #4a2a3c;'
+      dnbExpressiveFile,
+      '--expressive-dnb-gold: #eee;'
+    )
+    writeExpressiveColors(
+      sbankenExpressiveFile,
+      '--expressive-sbanken-plum: #4a2a3c;'
     )
     const updateReview = review('HEAD', output)
     expect(updateReview).toMatchObject({ status: 0 })
@@ -186,10 +199,13 @@ it('reviews uncommitted values against the merge base and returns a failing exit
       '| --expressive-dnb-gold | #222 | #eee |'
     )
     expect(paletteReport).toContain(
-      '| --expressive-dnb-plum | Not present | #4a2a3c |'
+      '| --expressive-sbanken-plum | Not present | #4a2a3c |'
     )
     expect(paletteReport).toContain(
       '| --expressive-dnb-seafoam | #eee | Removed |'
+    )
+    expect(paletteReport).toContain(
+      '| --expressive-sbanken-dew | #ccf4cc | Removed |'
     )
 
     writeFileSync(
