@@ -32,8 +32,8 @@ export const TableProperties: PropertiesTableProps = {
     status: 'optional',
   },
   sticky: {
-    doc: "Use `true` to enable a sticky Table header. Or use `'css-position'` to enable the CSS based scroll behavior.",
-    type: ['boolean', '"css-position"'],
+    doc: "Import and pass `pageStickyHeader` to include the sticky header behavior with your table. Use `true` to load the same behavior on demand, or `'css-position'` for CSS sticky positioning.",
+    type: ['boolean', '"css-position"', 'TableStickyHeaderSetup'],
     defaultValue: 'false',
     status: 'optional',
   },

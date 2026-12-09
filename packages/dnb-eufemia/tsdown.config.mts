@@ -136,8 +136,9 @@ function makeBundleConfig(
       return format === 'esm' ? { js: '.mjs' } : { js: '.js' }
     },
 
-    // Enforce [name].min.* and set UMD globals/name
+    // Keep each standalone bundle in a single file
     outputOptions(options) {
+      options.codeSplitting = false
       options.entryFileNames =
         format === 'esm' ? '[name].min.mjs' : '[name].min.js'
 

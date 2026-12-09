@@ -8,13 +8,16 @@ import { createSkeletonClass } from '../skeleton/SkeletonHelper'
 import {
   extendPropsWithContext,
   validateDOMAttributes,
+  warn,
 } from '../../shared/component-helper'
 import ScrollView from './TableScrollView'
 import { TableContext } from './TableContext'
-import { useStickyHeader } from './TableStickyHeader'
 import { useStickyColumn } from './TableStickyColumn'
 
-import type { TableStickyHeaderProps } from './TableStickyHeader'
+import type {
+  TableStickyHeaderProps,
+  TableStickyHeaderSetup,
+} from './TableStickyHeader'
 import type { TableStickyColumnProps } from './TableStickyColumn'
 import type { SkeletonShow } from '../skeleton/Skeleton'
 import type { LocaleProps, SpacingProps } from '../../shared/types'
@@ -143,7 +146,70 @@ const Table = (componentProps: TableAllProps) => {
     ...props
   } = allProps
 
-  const { elementRef } = useStickyHeader(allProps)
+  const elementRef = useRef<HTMLTableElement>(undefined)
+  const stickyOffsetRef = useRef(stickyOffset)
+  const updateStickyOffset =
+    useRef<(offset: TableStickyHeaderProps['stickyOffset']) => void>(
+      undefined
+    )
+
+  useEffect(() => {
+    stickyOffsetRef.current = stickyOffset
+    updateStickyOffset.current?.(stickyOffset)
+  }, [stickyOffset])
+
+  useEffect(() => {
+    const table = elementRef.current
+    if (!sticky || !table) {
+      return undefined
+    }
+
+    let canceled = false
+    let cleanup: ReturnType<TableStickyHeaderSetup>
+
+    const start = (setup: TableStickyHeaderSetup) => {
+      const apply = (offset: typeof stickyOffset) => {
+        if (cleanup) {
+          if (cleanup.setOffset?.(offset)) {
+            return
+          }
+          cleanup()
+        }
+        cleanup = setup(table, offset)
+      }
+
+      apply(stickyOffsetRef.current)
+      updateStickyOffset.current = apply
+    }
+
+    if (typeof sticky === 'function') {
+      start(sticky)
+    } else {
+      import('./TableStickyHeader.js').then(
+        ({ setupStickyHeader }) => {
+          if (!canceled) {
+            start((table, offset) =>
+              setupStickyHeader(table, offset, sticky)
+            )
+          }
+        },
+        (error) => {
+          if (!canceled) {
+            warn('Could not enable Sticky mode in table:', String(error))
+          }
+        }
+      )
+    }
+
+    return () => {
+      canceled = true
+      updateStickyOffset.current = undefined
+      if (cleanup) {
+        cleanup()
+      }
+    }
+  }, [sticky])
+
   useStickyColumn(elementRef, allProps)
   const mergedRef = useCombinedRef(elementRef, ref)
 

@@ -39,6 +39,7 @@ import {
   VisuallyHidden,
 } from '@dnb/eufemia/src/components'
 import TableContainer from '@dnb/eufemia/src/components/table/TableContainer'
+import { pageStickyHeader } from '@dnb/eufemia/src/components/table/TableStickyHeader'
 import useHandleSortState from '@dnb/eufemia/src/components/table/useHandleSortState'
 import Table, {
   Th,
@@ -1337,10 +1338,10 @@ export const Sticky = () => {
     globalThis?.location?.href
   )
   return (
-    <ComponentBox hideCode scope={{ isFullscreen }}>
+    <ComponentBox hideCode scope={{ isFullscreen, pageStickyHeader }}>
       <Table.ScrollView>
         <Table
-          sticky
+          sticky={pageStickyHeader}
           stickyOffset={isFullscreen ? 0 : '3.5rem'}
           style={{ minWidth: '60rem' }}
         >
