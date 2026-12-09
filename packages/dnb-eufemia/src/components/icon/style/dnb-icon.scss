@@ -170,6 +170,14 @@
   }
   p > & {
     vertical-align: inherit;
+
+    // Keeps the baseline of the icon in HTML v4 (limited-quirks),
+    // where a line box with only the SVG would otherwise collapse
+    @include utilities.alignmentHelper();
+
+    &::before {
+      font-size: inherit; // keep the line box of the icon size
+    }
   }
 
   &.dnb-skeleton {
