@@ -100,11 +100,13 @@ const schema = z.object({
   birthyear: z.number().min(1900).max(2023),
 })
 
-<Form.Handler data={user} schema={schema}>
-  <Field.Name path="/name" />
-  <Field.Email path="/email" label="E-mail" />
-  <Field.Number path="/birthyear" label="Birth year" />
-</Form.Handler>
+render(
+  <Form.Handler data={user} schema={schema}>
+    <Field.Name path="/name" />
+    <Field.Email path="/email" label="E-mail" />
+    <Field.Number path="/birthyear" label="Birth year" />
+  </Form.Handler>
+)
 ```
 
 **Using JSON Schema (Ajv)**
@@ -127,11 +129,13 @@ const schema: JSONSchema = {
   required: ['name', 'email', 'birthyear'],
 }
 
-<Form.Handler data={user} schema={schema} ajvInstance={ajv}>
-  <Field.Name path="/name" />
-  <Field.Email path="/email" label="E-mail" />
-  <Field.Number path="/birthyear" label="Birth year" />
-</Form.Handler>
+render(
+  <Form.Handler data={user} schema={schema} ajvInstance={ajv}>
+    <Field.Name path="/name" />
+    <Field.Email path="/email" label="E-mail" />
+    <Field.Number path="/birthyear" label="Birth year" />
+  </Form.Handler>
+)
 ```
 
 This makes it possible to create a uniform, testable description and requirements specification for the data, which can be tested independently of frontend code, and used across systems, e.g. frontend and backend.
@@ -407,7 +411,7 @@ Or by using the `generateRef` property on the `Tools.GenerateSchema` component. 
 import { Form, Field, Tools } from '@dnb/eufemia/extensions/forms'
 
 it('should match generated schema snapshot', () => {
-  const generateRef = React.createRef<>()
+  const generateRef = React.createRef()
 
   render(
     <Form.Handler>

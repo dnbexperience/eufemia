@@ -26,7 +26,7 @@ function MyForm() {
   return (
     <Form.Handler
       defaultData={existingData}
-      onSubmit={...}
+      onSubmit={(data) => console.log('onSubmit', data)}
     >
       Your Form
     </Form.Handler>
@@ -78,7 +78,7 @@ function MyForm() {
 const existingData: MyData = {
   firstName: 'Nora',
 }
-function MyForm() {
+function MyFormWithData() {
   return (
     <Form.Handler
       defaultData={existingData}
@@ -96,12 +96,12 @@ import type { OnSubmit } from '@dnb/eufemia/extensions/forms'
 const submitHandler: OnSubmit<MyData> = (data) => {
   console.log(data.firstName satisfies string)
 }
-function MyForm() {
+function MyFormWithSubmitHandler() {
   return <Form.Handler onSubmit={submitHandler}>...</Form.Handler>
 }
 
 // Method #4 – type definition on the event parameter
-function MyForm() {
+function MyFormWithTypedParameter() {
   return (
     <Form.Handler
       onSubmit={(data: MyData) => {

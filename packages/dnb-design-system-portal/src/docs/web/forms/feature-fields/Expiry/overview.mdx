@@ -73,10 +73,18 @@ The locale is what determines the component's `placeholder` format, e.g. `mm/Ã¥Ã
 English (US) is not included in Eufemia by default. You can include it like:
 
 ```jsx
+import { Provider, mergeTranslations } from '@dnb/eufemia/shared'
 import enUS from '@dnb/eufemia/shared/locales/en-US'
-<EufemiaProvider locale={enUS} ...>
-	App
-</EufemiaProvider>
+import enUS_forms from '@dnb/eufemia/extensions/forms/constants/locales/en-US'
+
+render(
+  <Provider
+    translations={mergeTranslations(enUS, enUS_forms)}
+    locale="en-US"
+  >
+    App
+  </Provider>
+)
 ```
 
 ### Empty
