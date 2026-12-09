@@ -27,7 +27,10 @@ test('prints an empty Textarea with a frame but without its placeholder, and res
   page,
 }) => {
   await page.goto('/uilib/components/textarea/')
-  const textarea = page.getByLabel('Placeholder', { exact: true })
+  const textarea = page.getByRole('textbox', {
+    name: 'Placeholder',
+    exact: true,
+  })
   const placeholder = page
     .locator('.dnb-textarea')
     .filter({ has: textarea })
