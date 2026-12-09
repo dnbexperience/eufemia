@@ -129,12 +129,14 @@ jobs:
         uses: ./.github/actions/setup
         with:
           cache-version: ${{ secrets.CACHE_VERSION }}
+          cache: false
 
       - name: Setup Playwright
         uses: ./.github/actions/setup-playwright
         with:
           browsers: firefox
           cache-version: ${{ secrets.CACHE_VERSION }}
+          cache: false
 
       - name: Design tokens fetch and generate
         if: ${{ !inputs.skip_make_properties }}
