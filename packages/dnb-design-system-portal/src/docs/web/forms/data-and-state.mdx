@@ -318,7 +318,7 @@ Suppose you want to store a country object instead of just a country code like `
 You can achieve this by using the `transformIn` and `transformOut` functions:
 
 ```tsx
-import { Field } from '@dnb/eufemia/extensions/forms'
+import { Form, Field, Value } from '@dnb/eufemia/extensions/forms'
 import type { CountryType } from '@dnb/eufemia/extensions/forms/Field/SelectCountry'
 
 // From the Field (internal value) to the data context or event parameter
