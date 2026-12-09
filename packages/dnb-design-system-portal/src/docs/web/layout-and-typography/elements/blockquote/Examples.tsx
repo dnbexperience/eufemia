@@ -20,7 +20,7 @@ export const BlockquoteGraphicsExample = () => (
   <ComponentBox hideCode>
     <Blockquote data-visual-test="blockquote-top" direction="vertical">
       Dis leo aliquam neque aptent nascetur metus ad ut eu Choro{' '}
-      <Anchor href="/web/layout-and-typography/elements#blockquote">
+      <Anchor href="/web/layout-and-typography/elements/blockquote/">
         vivendum tractatos
       </Anchor>{' '}
       ei quo.
@@ -36,7 +36,7 @@ export const BlockquoteTransparentExample = () => (
       est dis curabitur sit.
       <cite>
         <Anchor
-          href="/web/layout-and-typography/elements#blockquote"
+          href="/web/layout-and-typography/elements/blockquote/"
           target="_blank"
         >
           Cite Reference
@@ -54,7 +54,7 @@ export const BlockquoteTransparentOnTopExample = () => (
       direction="vertical"
     >
       Dis leo aliquam neque aptent nascetur metus ad ut eu Choro{' '}
-      <Anchor href="/web/layout-and-typography/elements#blockquote">
+      <Anchor href="/web/layout-and-typography/elements/blockquote/">
         vivendum tractatos
       </Anchor>{' '}
       ei quo.
