@@ -170,6 +170,16 @@ button.copyButtonStyle {
   margin: 0 0.0625rem; // So the border of the example box is not covered by the toolbar
   padding: 0.5rem 1rem;
 
+  // Fit the code toggle and the controls on one row on phones
+  @include utilities.allBelow(small) {
+    gap: 0.5rem;
+    padding-inline: 0.5rem;
+
+    > :global(.dnb-flex-container) > :global(.dnb-space__right--small) {
+      margin-right: 0.5rem;
+    }
+  }
+
   :global(.focusmode) & {
     justify-content: space-between;
     padding: 1rem 0.5rem;
