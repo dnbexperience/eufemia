@@ -65,6 +65,40 @@ Use `icon-*` for an icon's role, even when its SVG uses `stroke`. Choose it agai
 - **Focus:** Use the shared focus outline and keep text, icons, and backgrounds unchanged. Input uses its own border treatment. Follow the [focus guidance](/web/accessibility/focus/#keyboard-focus-styling) for surface variants and exceptions.
 - **Selection:** Keep selected separate from pressed. ToggleButton retains its selected pair during hover and press. Selected Dropdown options retain inverse text as their fill changes.
 
+## Expressive colors
+
+Use Expressive colors when a specific color is part of the design, such as a brand illustration or a program accent. Use semantic color tokens for text, controls, status, and focus. Expressive colors keep the same values in light and dark mode. If you place content over one, check contrast in every supported mode.
+
+### Import a palette
+
+Expressive palettes are available for DNB and Sbanken. Import your brand's palette once alongside your theme. The DNB palette includes Saga (`--expressive-dnb-saga-*`) and Private Banking (`--expressive-dnb-pb-*`).
+
+For DNB, use the `ui` theme path.
+
+```js
+import '@dnb/eufemia/style/themes/ui/ui-theme-expressive-colors.min.css'
+```
+
+For Sbanken, use the `sbanken` theme path.
+
+```js
+import '@dnb/eufemia/style/themes/sbanken/sbanken-theme-expressive-colors.min.css'
+```
+
+Use Deep Umber as the fill for a Saga illustration.
+
+```css
+.saga-illustration {
+  fill: var(--expressive-dnb-saga-deep-umber);
+}
+```
+
+### Find or request a color
+
+Browse the [Expressive palette in Figma](https://www.figma.com/design/kHiGvNhQnWzHx2GTVv6Xa5/Eufemia-Expressive?node-id=3-9). CSS names follow `--expressive-<brand>[-<program>]-<color-name>`. The color name describes its appearance, such as `deep-umber`.
+
+When requesting a color, share where you intend to use it and which brand or program it belongs to. See the [Figma sync and naming rules](/web/contribute/deploy/tokens/#expressive-colors).
+
 ## Check the result
 
 Token names are not a contrast guarantee. In particular:
