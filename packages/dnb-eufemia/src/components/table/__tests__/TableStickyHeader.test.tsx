@@ -982,7 +982,7 @@ describe('useStickyHeader', () => {
     )
   })
 
-  it('should keep following the page while the scroll view is hidden without height', () => {
+  it('should keep the scroll mode while the scroll view is hidden without height', () => {
     mockScrollTimelineSupport()
     render(
       <Table.ScrollView>
@@ -997,7 +997,9 @@ describe('useStickyHeader', () => {
       document.querySelector('.dnb-scroll-view')
 
     vi.spyOn(scrollElem, 'scrollHeight', 'get').mockReturnValue(480)
-    vi.spyOn(scrollElem, 'offsetHeight', 'get').mockReturnValue(480)
+    const offsetHeight = vi
+      .spyOn(scrollElem, 'offsetHeight', 'get')
+      .mockReturnValue(480)
 
     setSizes()
 
@@ -1005,13 +1007,24 @@ describe('useStickyHeader', () => {
 
     // Like a closed tab of Tabs with keepInDOM, which has no height, while its rows keep theirs.
     // Observers inside a closed tab do not report when it opens again, so nothing would switch back.
-    vi.spyOn(scrollElem, 'offsetHeight', 'get').mockReturnValue(0)
+    offsetHeight.mockReturnValue(0)
     fireEvent.resize(window)
 
     expect(trElem).toHaveAttribute('data-page-scroll')
     expect(trElem.style.getPropertyValue('--table-scroll-start')).toEqual(
       '160px'
     )
+
+    // A scroll view with a scrollbar, like one with a max-height, keeps scrolling itself
+    offsetHeight.mockReturnValue(100)
+    fireEvent.resize(window)
+
+    expect(trElem).not.toHaveAttribute('data-page-scroll')
+
+    offsetHeight.mockReturnValue(0)
+    fireEvent.resize(window)
+
+    expect(trElem).not.toHaveAttribute('data-page-scroll')
   })
 
   it('should keep the header inside the table when the rows shrink while scrolled', () => {
