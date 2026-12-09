@@ -6,6 +6,14 @@ redirect_from:
   - /uilib/components/number-format/demos
 legacyFragments:
   numberformat: /web/components/number-format/#number-format
+  default-numbers: /web/components/number-format/overview/#default
+  compact-shorten-numbers: /web/components/number-format/overview/#compact-numbers
+  bank-account-number-kontonummer: /web/components/number-format/overview/#bank-account-number
+  national-identification-number-fødselsnummer: /web/components/number-format/overview/#national-identification-number
+  organization-number-organisasjonsnummer: /web/components/number-format/overview/#organization-number
+  numbers-and-currencies-in-different-locales: /web/components/number-format/overview/#locales
+  numberformat-and-spacing: /web/components/number-format/overview/#spacing
+  using-the-provider-with-numberformat: /web/components/number-format/overview/#with-provider
 legacyDemosFragments:
   numberformat: /web/components/number-format/#number-format
 ---
@@ -315,7 +323,7 @@ You can disable this behavior:
 
 <ChangeLocale label="Locale used in the demos:" />
 
-### Default numbers
+### Default
 
 <NumberDefault />
 
@@ -329,7 +337,7 @@ For prominent values, use [Stat](/web/components/stat/) with `Stat.Currency` and
 
 <NumberHeroStyleAmount />
 
-### Compact (shorten) numbers
+### Compact numbers
 
 Shorten numbers should only be used for numbers above 100 000. A small `k` for thousand is not a Norwegian standard, and should not be used in formal contexts.
 
@@ -345,19 +353,25 @@ By using `selectAll={false}` you disable the auto-select all feature.
 
 <NumberPhone />
 
-### Bank Account number (Kontonummer)
+### Bank account number
+
+Norwegian bank account number (kontonummer).
 
 <NumberBankAccount />
 
-### National Identification number (Fødselsnummer)
+### National identification number
+
+Norwegian national identification number (fødselsnummer).
 
 <NumberNationalIdentification />
 
-### Organization number (Organisasjonsnummer)
+### Organization number
+
+Norwegian organization number (organisasjonsnummer).
 
 <NumberOrganization />
 
-### Numbers and currencies in different locales
+### Locales
 
 <NumberLocales />
 
@@ -367,7 +381,7 @@ With `locale="auto"`, the value is formatted with the locale of the browser. A s
 
 <NumberBrowserLocale />
 
-### NumberFormat and spacing
+### Spacing
 
 The NumberFormat uses `display: inline-block;` in order to make the [spacing system](/web/layout-and-typography/layout/space) to work.
 
@@ -379,7 +393,7 @@ Control when to display the sign for numbers using the `signDisplay` property. O
 
 <NumberSignDisplay />
 
-### Using the Provider with NumberFormat
+### With Provider
 
 In this example every NumberFormat will receive the Provider defined properties, including `cleanCopyValue`.
 

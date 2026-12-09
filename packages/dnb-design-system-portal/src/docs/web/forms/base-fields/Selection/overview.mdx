@@ -9,15 +9,15 @@ redirect_from:
   - /web/extensions/forms/base-fields/Selection/demos
 legacyDemosFragments:
   toggle-buttons: /web/forms/base-fields/Selection/#chips
-  togglebutton-empty: /web/forms/base-fields/Selection/#chip-empty
-  togglebutton-option-selected: /web/forms/base-fields/Selection/#chip-option-selected
-  togglebutton-horizontal-options-layout: /web/forms/base-fields/Selection/#chip-horizontal-options-layout
-  togglebutton-disabled: /web/forms/base-fields/Selection/#chip-disabled
-  togglebutton-option-disabled: /web/forms/base-fields/Selection/#chip-option-disabled
-  togglebutton-error: /web/forms/base-fields/Selection/#chip-error
-  togglebutton-nesting-other-fields-with-logic: /web/forms/base-fields/Selection/#chip-nesting-other-fields-with-logic
-  togglebutton-with-a-path-to-populate-the-data: /web/forms/base-fields/Selection/#chip-with-a-path-to-populate-the-data
-  togglebutton-with-the-data-property: /web/forms/base-fields/Selection/#chip-with-the-data-property
+  togglebutton-empty: /web/forms/base-fields/Selection/#button-variant-empty
+  togglebutton-option-selected: /web/forms/base-fields/Selection/#button-variant-option-selected
+  togglebutton-horizontal-options-layout: /web/forms/base-fields/Selection/#button-variant-horizontal-options-layout
+  togglebutton-disabled: /web/forms/base-fields/Selection/#button-variant-disabled
+  togglebutton-option-disabled: /web/forms/base-fields/Selection/#button-variant-disabled-options
+  togglebutton-error: /web/forms/base-fields/Selection/#button-variant-error
+  togglebutton-nesting-other-fields-with-logic: /web/forms/base-fields/Selection/#button-variant-with-nested-fields
+  togglebutton-with-a-path-to-populate-the-data: /web/forms/base-fields/Selection/#button-variant-options-from-a-data-path
+  togglebutton-with-the-data-property: /web/forms/base-fields/Selection/#button-variant-options-from-data
 ---
 
 import * as Examples from './Examples'
@@ -111,7 +111,7 @@ The [Autocomplete](/web/components/autocomplete/) by itself can be customized an
 
 ## Demos
 
-### Variants summary
+### Variants
 
 As there are many variants, they are split into separate sections. Here is a summary of the variants:
 
@@ -133,69 +133,71 @@ As there are many variants, they are split into separate sections. Here is a sum
 
 ---
 
-### Dropdown variant (default)
+### Dropdown variant
 
-#### Dropdown empty
+The default variant.
+
+#### Empty \{#dropdown-variant-empty\}
 
 <Examples.DropdownEmpty />
 
-#### Dropdown placeholder
+#### Placeholder
 
 <Examples.DropdownPlaceholder />
 
-#### Dropdown with a transformed selection text
+#### Transformed selection text
 
 <Examples.DropdownTransformSelection />
 
-#### Dropdown label and option selected
+#### Label and option selected
 
 <Examples.DropdownLabelAndOptionSelected />
 
-#### Dropdown with help
+#### With help
 
 <Examples.WithHelp />
 
-### Horizontal layout
+#### Horizontal layout \{#dropdown-variant-horizontal-layout\}
 
 <Examples.HorizontalLayout />
 
-#### Dropdown disabled
+#### Disabled \{#dropdown-variant-disabled\}
 
 <Examples.DropdownDisabled />
 
-#### Dropdown option disabled
+#### Disabled options \{#dropdown-variant-disabled-options\}
 
 <Examples.DropdownDisabledOptions />
 
-#### Dropdown error
+#### Error \{#dropdown-variant-error\}
 
 <Examples.DropdownError />
 
-#### Dropdown dynamic options
+#### Dynamic options
 
 <Examples.DropdownDynamicOptions />
 
-#### Dropdown high number of options
+#### High number of options
 
 <Examples.DropdownHighNumberOfOptions />
 
-#### Dropdown validation - Required
+#### Required
 
 <Examples.DropdownValidationRequired />
 
-#### Dropdown button with a path to populate the data
+#### Options from a data path \{#dropdown-variant-options-from-a-data-path\}
 
 <Examples.DropdownWithAPath />
 
-#### Dropdown with the data property
+#### Options from data \{#dropdown-variant-options-from-data\}
 
 <Examples.DropdownWithData />
 
-### Dropdown widths
+#### Widths
 
 <Examples.DropdownWidths />
 
-### Dropdown groups
+#### Groups \{#dropdown-variant-groups\}
 
 <Examples.DropdownGroups />
 
@@ -205,7 +207,7 @@ As there are many variants, they are split into separate sections. Here is a sum
 
 <Examples.AutocompleteValidationRequired />
 
-### Autocomplete groups
+#### Groups \{#autocomplete-variant-groups\}
 
 <Examples.AutocompleteGroups />
 
@@ -213,101 +215,101 @@ As there are many variants, they are split into separate sections. Here is a sum
 
 ### Radio variant
 
-#### Radio empty
+#### Empty \{#radio-variant-empty\}
 
 <Examples.RadioEmpty />
 
-#### Radio option selected
+#### Option selected \{#radio-variant-option-selected\}
 
 <Examples.RadioOptionSelected />
 
-#### Radio horizontal layout
+#### Horizontal layout \{#radio-variant-horizontal-layout\}
 
 <Examples.RadioHorizontalLayout />
 
-#### Radio horizontal options-layout
+#### Horizontal options layout \{#radio-variant-horizontal-options-layout\}
 
 <Examples.RadioHorizontalOptionsLayout />
 
-#### Radio horizontal layout and horizontal options-layout
+#### Horizontal layout and options
 
 <Examples.RadioHorizontalLayoutAndHorizontalOptionsLayout />
 
-#### Radio disabled
+#### Disabled \{#radio-variant-disabled\}
 
 <Examples.RadioDisabled />
 
-#### Radio option disabled
+#### Disabled options \{#radio-variant-disabled-options\}
 
 <Examples.RadioDisabledOptions />
 
-#### Radio error
+#### Error \{#radio-variant-error\}
 
 <Examples.RadioError />
 
-#### Radio button with a path to populate the data
+#### Options from a data path \{#radio-variant-options-from-a-data-path\}
 
 <Examples.RadioWithAPath />
 
-#### Radio with the data property
+#### Options from data \{#radio-variant-options-from-data\}
 
 <Examples.RadioWithData />
 
-#### Radio with List composition
+#### With List composition
 
 Use render prop children to compose each option with [List](/web/components/list) and set selected state from the current field value.
 
 <Examples.RadioWithListComposition />
 
-#### Radio nesting other fields with logic
+#### With nested fields \{#radio-variant-with-nested-fields\}
 
 You can nest other fields and show them based on your desired logic.
 
 <Examples.RadioNestingWithLogic />
 
-#### Radio nesting advanced
+#### Advanced nesting
 
 <Examples.RadioNestingAdvanced />
 
 ---
 
-### Buttons variant
+### Button variant
 
-#### Chip empty
+#### Empty \{#button-variant-empty\}
 
 <Examples.ButtonEmpty />
 
-#### Chip option selected
+#### Option selected \{#button-variant-option-selected\}
 
 <Examples.ButtonOptionSelected />
 
-#### Chip horizontal options-layout
+#### Horizontal options layout \{#button-variant-horizontal-options-layout\}
 
 <Examples.ButtonHorizontalOptionsLayout />
 
-#### Chip disabled
+#### Disabled \{#button-variant-disabled\}
 
 <Examples.ButtonDisabled />
 
-#### Chip option disabled
+#### Disabled options \{#button-variant-disabled-options\}
 
 <Examples.ButtonDisabledOptions />
 
-#### Chip error
+#### Error \{#button-variant-error\}
 
 <Examples.ButtonError />
 
-#### Chip nesting other fields with logic
+#### With nested fields \{#button-variant-with-nested-fields\}
 
 You can nest other fields and show them based on your desired logic.
 
 <Examples.ButtonNestingWithLogic />
 
-#### Chip with a path to populate the data
+#### Options from a data path \{#button-variant-options-from-a-data-path\}
 
 <Examples.ButtonWithAPath />
 
-#### Chip with the data property
+#### Options from data \{#button-variant-options-from-data\}
 
 <Examples.ButtonWithData />
 
@@ -315,27 +317,27 @@ You can nest other fields and show them based on your desired logic.
 
 ### Radio button variant
 
-#### Radio button empty
+#### Empty \{#radio-button-variant-empty\}
 
 <Examples.RadioButtonEmpty />
 
-#### Radio button option selected
+#### Option selected \{#radio-button-variant-option-selected\}
 
 <Examples.RadioButtonOptionSelected />
 
-#### Radio button horizontal options-layout
+#### Horizontal options layout \{#radio-button-variant-horizontal-options-layout\}
 
 <Examples.RadioButtonHorizontalOptionsLayout />
 
-#### Radio button disabled
+#### Disabled \{#radio-button-variant-disabled\}
 
 <Examples.RadioButtonDisabled />
 
-#### Radio button error
+#### Error \{#radio-button-variant-error\}
 
 <Examples.RadioButtonError />
 
-#### Radio button with the data property
+#### Options from data \{#radio-button-variant-options-from-data\}
 
 <Examples.RadioButtonWithData />
 

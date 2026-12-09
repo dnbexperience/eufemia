@@ -81,7 +81,7 @@ The best solution is to only use one direction of margins, e.g. `bottom`. Or you
 
 ### Margin collapsing
 
-In order to help handle unwanted margin collapsing in typography elements, see [this example](/web/layout-and-typography/elements/heading#example-of-margin-collapsing).
+In order to help handle unwanted margin collapsing in typography elements, see [this example](/web/layout-and-typography/elements/heading#margin-collapsing).
 
 ### Conditional Reset
 
@@ -133,19 +133,19 @@ All `--responsive-spacing-*` CSS variables are scoped to the `.dnb-space` class 
 
 ## Demos
 
-### Spacing method #1
+### Wrapper component
 
 `Space` component. The RedBox is only to visualize the result.
 
 <Examples.Method1 />
 
-### Spacing method #2
+### Spacing properties
 
 Define the space directly.
 
 <Examples.Method2 />
 
-### Spacing method #3
+### useSpacing hook
 
 Using the `useSpacing` hook.
 
@@ -163,7 +163,7 @@ The `innerSpace` property controls padding inside the Space component. It shares
 
 <Examples.InnerSpace />
 
-### `inline` and `block` shorthand
+### Inline and block shorthand
 
 Both `space` and `innerSpace` properties support `inline` and `block` shorthand properties for more semantic spacing control.
 
@@ -184,11 +184,15 @@ In this example, `gap` and `space` values adjust automatically based on the view
 
 <Examples.ResponsiveSpacing />
 
-### Spacing with no margin collapse, due to the flex usage
+### Without margin collapse
+
+The margins don't collapse, because the elements are in a flex container.
 
 <Examples.MarginCollapse />
 
-### All four values will result in an equivalent margin
+### Equivalent margins
+
+All four values result in an equivalent margin.
 
 <Examples.Margins />
 

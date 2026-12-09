@@ -30,9 +30,7 @@ test('moves existing messages smoothly from short to overflowing human chat hist
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.goto(
-    '/web/patterns-and-extensions/chat/demos/#human-support-chat'
-  )
+  await page.goto('/web/patterns-and-extensions/chat/demos/#human-support')
   await waitForApp(page)
   const demo = page.locator('[data-visual-test="chat-human-support"]')
   const first = demo.locator('.dnb-ai-message').first()

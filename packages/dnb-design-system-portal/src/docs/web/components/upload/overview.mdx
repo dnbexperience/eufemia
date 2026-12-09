@@ -68,7 +68,7 @@ The Eufemia Forms equivalent of `Upload` is [Field.Upload](/web/forms/base-field
 - Files selected by the user should be uploaded immediately to a temporary location.
 - The user should be able to remove files during the session.
 - The Upload component connects to the [GlobalStatus](/web/components/global-status) and displays file error messages there.
-- Validation messages from the backend should be displayed for each file via the `useUpload` hook. See the [example](/web/components/upload/#upload-error-message) below.
+- Validation messages from the backend should be displayed for each file via the `useUpload` hook. See the [example](/web/components/upload/#error) below.
 - The `useUpload` hook can be placed in any location in your application, and does not need to be where the `Upload` component is used.
 
 ```jsx
@@ -143,11 +143,11 @@ By default, the Upload component prevents uploading duplicate files. It determin
 
 ## Demos
 
-### Upload (default)
+### Default
 
 <UploadBasic />
 
-### Upload `compact` variant
+### Compact variant
 
 The `compact` variant shows the accepted file types and sizes when the user expands them.
 
@@ -157,7 +157,7 @@ With a file max size based on file type, the expanded content shows a table.
 
 <UploadCompactVariantFileMaxSizeBasedOnFileType />
 
-### `useUpload` React Hook
+### useUpload hook \{#useupload-hook-demo\}
 
 By using the `Upload.useUpload` you can remove or add files or the status displayed in the component.
 
@@ -165,33 +165,35 @@ You can also use the file blob in combination with the [FileReader](https://deve
 
 <UploadRemoveFile />
 
-### Upload single file/fixed amount of files
+### Single file
+
+Use `filesAmountLimit` to limit the upload to a single file or a fixed number of files.
 
 <UploadSingleFile />
 
-### Upload loading state
+### Loading
 
 When uploading the file you can set the loading state of the request using the `Upload.useUpload` hook and passing `isLoading` to the file that is being uploaded.
 
 <UploadIsLoading />
 
-### Upload error message
+### Error
 
 The only file verification the Upload component does is for the file size and the file type. These errors are handled by the HTML element `input` so they are not selectable. If you want any other error messages you can use the `Upload.useUpload` hook the same way as with the loading state.
 
 <UploadErrorMessage />
 
-### Upload specific accepted file formats
+### Accepted file formats
 
 You can pass the file formats as a string array. This will restrict which files that can be selected.
 
 <UploadAcceptedFormats />
 
-### Upload with prefilled error
+### Prefilled error
 
 <UploadPrefilledFileList />
 
-### Upload with file max size based on file type
+### Max size per file type
 
 The table of accepted file types is sorted by `maxFileSize`, with the smallest first. File types without a max size come last. File types with the same `maxFileSize` are listed in the given order.
 
@@ -203,34 +205,38 @@ To disable `maxFileSize` Use either `0` or `false`. If `maxFileSize` is not prov
   <UploadFileMaxSizeBasedOnFileTypeDisabled />
 </VisibleWhenNotVisualTest>
 
-### Upload without file max size
+### Without max size
 
 You can disable the file max size, which will deactivate all file size verifications in the Upload component.
 This can also be used to manually implement more complex file max size verifications.
 
 <UploadDisabledFileMaxSize />
 
-### Upload without title and text
+### Without title and text
 
 <UploadNoTitleNoText />
 
-### Upload with async `onFileDelete`
+### Async file delete
+
+Use an async `onFileDelete` handler, e.g. to delete the file on a server.
 
 <UploadOnFileDeleteAsync />
 
-### Upload with `onFileClick`
+### Handle file click
+
+Use `onFileClick` to handle clicks on a file.
 
 <UploadOnFileClick />
 
-### Upload programmatically clearing files using `clearFiles `
+### Clear files programmatically
 
 <UploadClearFiles />
 
-### Upload with file description
+### With file description
 
 <UploadDescription />
 
-### Upload with file without delete button
+### Without delete button
 
 <UploadRemoveDeleteButton />
 

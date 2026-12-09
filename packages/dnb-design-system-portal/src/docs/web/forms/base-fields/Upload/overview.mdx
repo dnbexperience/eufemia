@@ -262,11 +262,11 @@ But the persisted files only render the file name, and not the file itself. The 
 
 Consider taking a look at the demos for the [Upload component](/web/components/upload/#demos) as well.
 
-### Basic usage
+### Default
 
 <Examples.BasicUsage />
 
-### Variant `compact`
+### Compact variant
 
 <Examples.CompactVariant />
 
@@ -274,7 +274,7 @@ Consider taking a look at the demos for the [Upload component](/web/components/u
 
 <Examples.Required />
 
-### Path usage
+### With path
 
 <Examples.WithPath />
 
@@ -286,33 +286,37 @@ Consider taking a look at the demos for the [Upload component](/web/components/u
 
 <Examples.Customized />
 
-### Session storage support
+### Session storage
 
 The `sessionStorageId` property can be used to store the files in the session storage so they persist between page reloads.
 
 <Examples.SessionStorage />
 
-### With asynchronous file handler
+### With async file handler
 
 The `fileHandler` property supports an asynchronous function, and can be used for handling/validating files asynchronously, like to upload files to a virus checker and display errors based on the outcome:
 
 <Examples.WithAsyncFileHandler />
 
-### With synchronous file handler
+### With sync file handler
 
 The `fileHandler` property supports a synchronous function, and can be used for handling/validating files synchronously, like to check for file names that's too long:
 
 <Examples.WithSyncFileHandler />
 
-### With asynchronous `onFileDelete`
+### Async file delete
+
+Use an async `onFileDelete` handler.
 
 <Examples.WithAsyncOnFileDelete />
 
-### With asynchronous `onFileClick`
+### Async file click
+
+Use an async `onFileClick` handler.
 
 <Examples.WithAsyncOnFileClick />
 
-### With [FileItem](/web/components/upload/properties/#fileitem) options
+### With FileItem options
 
 <Examples.WithFileItemOptions />
 

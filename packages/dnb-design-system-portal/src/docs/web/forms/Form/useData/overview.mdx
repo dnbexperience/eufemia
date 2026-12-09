@@ -231,7 +231,7 @@ function MyForm() {
 
 ### Visible data
 
-You can use the `reduceToVisibleFields` function to get only the data of visible (mounted) fields. Check out the [example](/web/forms/Form/Handler/#reduce-your-data-to-visible-fields) in the demo section.
+You can use the `reduceToVisibleFields` function to get only the data of visible (mounted) fields. Check out the [example](/web/forms/Form/Handler/#reduce-to-visible-fields) in the demo section.
 
 ```tsx
 import { Form } from '@dnb/eufemia/extensions/forms'
@@ -265,9 +265,9 @@ reduceToVisibleFields(data, {
 
 ### Filter data
 
-You can use the `filterData` function to filter your data. Check out [the example below](#filter-your-data).
+You can use the `filterData` function to filter your data. Check out [the example below](#filter-data-demo).
 
-You simply give it the [same kind of filter](/web/forms/Form/Handler/#filter-your-data) as you would within the `onSubmit` event callback.
+You simply give it the [same kind of filter](/web/forms/Form/Handler/#filter-data-demo) as you would within the `onSubmit` event callback.
 
 The callback function receives the following properties in an object:
 
@@ -359,27 +359,27 @@ During server rendering, `Form.useData(id)` and `Form.useDataWithoutSubscription
 
 ## Demos
 
-### Set data outside of the form
+### Set data outside the form
 
 <Examples.Default />
 
-### Update the data outside of the form
+### Update data outside the form
 
 The update function `update('/count', (count) => count + 1)` has TypeScript support and returns the correct type for `count` (number).
 
 <Examples.Update />
 
-### Shared state without a Form.Handler
+### Shared state without Form.Handler
 
 <Examples.WithoutFormHandler />
 
-### Get only data of visible fields
+### Reduce to visible fields
 
 You can use the `reduceToVisibleFields` function to get only the data of visible (mounted) fields.
 
 <Examples.VisibleData />
 
-### Filter your data
+### Filter data \{#filter-data-demo\}
 
 This example uses the `keepInDOM` property to keep the field in the DOM.
 

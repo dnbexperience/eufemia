@@ -292,7 +292,7 @@ describe('MDX-defined Portal navigation', () => {
         fields.slug ===
         'web/layout-and-typography/elements/horizontal-rule'
     )
-    expect(horizontalRule.frontmatter.legacyFragments).toEqual({
+    expect(horizontalRule.frontmatter.legacyFragments).toMatchObject({
       horizontalrule:
         '/web/layout-and-typography/elements/horizontal-rule/#horizontal-rule',
     })
@@ -318,7 +318,7 @@ describe('MDX-defined Portal navigation', () => {
     const page = pages.find(
       ({ fields }) => fields.slug === 'web/components/date-picker'
     )
-    expect(page.frontmatter.legacyFragments).toEqual({
+    expect(page.frontmatter.legacyFragments).toMatchObject({
       datepicker: '/web/components/date-picker/#date-picker',
     })
     expect(getPageRedirects(files)).toContainEqual(

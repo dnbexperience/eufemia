@@ -420,7 +420,7 @@ const MyForm = () => {
 
 ## Demos
 
-### Required and Optional Fields
+### Required and optional fields
 
 To make all fields required, set the `required` property on the `Form.Handler` component.
 
@@ -428,7 +428,7 @@ For fields that should remain optional, use `required={false}` property on the s
 
 <Examples.RequiredAndOptionalFields />
 
-### In combination with a SubmitButton
+### Async submit
 
 This example uses an async `onSubmit` event handler. It will disable all fields and show an indicator on the [Form.SubmitButton](/web/forms/Form/SubmitButton/) while the form is pending.
 
@@ -458,13 +458,13 @@ This example is only for demo purpose and will NOT redirect to a new location. I
 
 <Examples.AsyncSubmitComplete />
 
-### Async onSubmitRequest with error message
+### Async onSubmitRequest error
 
 This example demonstrates returning an error message from `onSubmitRequest`. When the form has validation errors and the user tries to submit, the `onSubmitRequest` handler is called. It can return an error, warning, or info message that will be displayed at the form level.
 
 <Examples.AsyncOnSubmitRequest />
 
-### Reduce your data to visible fields
+### Reduce to visible fields
 
 You can use the `reduceToVisibleFields` function to get only the data of visible (mounted) fields.
 
@@ -481,11 +481,11 @@ when the browser reloads. The data is stored until the session storage is invali
 
 <Examples.Locale />
 
-### Autocomplete (autofill) user data
+### Autofill user data
 
 <Examples.Autofill />
 
-### Complex async (autosave) example
+### Async autosave and validation
 
 This example demonstrates how to use async validation with an async `onSubmit` and async `onChange` event for both the `Form.Handler` and a field itself.
 
@@ -505,7 +505,7 @@ This example demonstrates how to use async validation with an async `onSubmit` a
 
 <Examples.AsyncChangeAndValidation />
 
-### Filter your data
+### Filter data \{#filter-data-demo\}
 
 By using the `filterData` method from the `onSubmit` event callback you can filter out data that you do not want to send to your server.
 

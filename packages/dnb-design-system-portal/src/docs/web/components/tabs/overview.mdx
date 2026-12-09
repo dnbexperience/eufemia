@@ -51,7 +51,7 @@ import { Tabs } from '@dnb/eufemia'
 
 ## Demos
 
-### Tabs where content is provided from outside
+### Content provided from outside
 
 As this may be a more common use case, we still have to ensure our tabs content is linked together with the tabs – because of accessibility.
 
@@ -63,29 +63,29 @@ When you render on the server, put both components inside the same Eufemia [Prov
 
 <TabsExampleContentOutside />
 
-### Tabs using 'data' property and content object
+### Data and content object
 
 <TabsExampleContentObject />
 
-### Tabs using 'data' property only
+### Data property only
 
 <TabsExampleUsingData />
 
-### Tabs using React Components only
+### React components only
 
 Also, this is an example of how to define a different content background color, by providing `contentStyle`.
 
 <TabsExampleLeftAligned />
 
-### Tabs without bottom border
+### Without bottom border
 
 <TabsNoBorder />
 
-### Tabs without breakout
+### Without breakout
 
 <TabsNoBreakout />
 
-### Tabs and `keepInDOM`
+### `keepInDOM`
 
 By using `keepInDOM={true}` the content is kept inside the DOM.
 
@@ -93,23 +93,23 @@ Also, when switching the tabs, the height is animated.
 
 <TabsExampleKeepInDOM />
 
-### Disabled tabs with a tooltip
+### Disabled with tooltip
 
 Use `tooltip` together with `disabled` to explain why a tab is unavailable. The tab stays hoverable, but it cannot be selected by clicking, the scroll navigation buttons or the keyboard.
 
 <TabsExampleDisabledWithTooltip />
 
-### Tabs optimized for narrow screens
+### Narrow screens
 
 Navigation buttons will be shown and the tabs-list will be scrollable.
 
 <TabsExampleScrollable />
 
-### Horizontal aligned tabs
+### Horizontally aligned
 
 <TabsExampleHorizontallyAligned />
 
-### max-width usage
+### Max width
 
 <TabsExampleMaxWidth />
 
@@ -119,7 +119,7 @@ This demo uses a Reach Router compatible API for tab navigation.
 
 <TabsExampleReachRouterNavigation />
 
-### Example Content
+### Example content
 
 ```jsx
 const exampleContent = {
@@ -135,7 +135,7 @@ const exampleContent = {
 }
 ```
 
-### Tabs with badge notification
+### With Badge notification
 
 <TabsExampleWithBadgeNotification />
 

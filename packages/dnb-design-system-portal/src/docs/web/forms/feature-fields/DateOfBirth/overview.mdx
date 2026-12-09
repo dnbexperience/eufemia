@@ -36,7 +36,7 @@ render(<Field.DateOfBirth />)
 
 #### Internal validators exposed
 
-`Field.DateOfBirth` exposes the `dateOfBirthValidator` validator through its `onChangeValidator` and `onBlurValidator` property, take a look at [this demo](/web/forms/feature-fields/DateOfBirth/#extend-validation-with-custom-validation-function).
+`Field.DateOfBirth` exposes the `dateOfBirthValidator` validator through its `onChangeValidator` and `onBlurValidator` property, take a look at [this demo](/web/forms/feature-fields/DateOfBirth/#custom-validation).
 The `dateOfBirthValidator` validator, validates if the date provided is a valid date or not.
 
 #### Extending validators
@@ -94,11 +94,11 @@ render(<Field.DateOfBirth onBlurValidator={myValidator} />)
 
 <Examples.WithError />
 
-### Validation - Required
+### Required
 
 <Examples.ValidationRequired />
 
-### Extend validation with custom validation function
+### Custom validation
 
 You can [extend the existing validation](/web/forms/create-component/useFieldProps/#validators) (`dateOfBirthValidator`) with your own validation function.
 
@@ -108,7 +108,7 @@ You can [extend the existing validation](/web/forms/create-component/useFieldPro
   <Examples.Width />
 </VisibleWhenVisualTest>
 
-### Path usage
+### With path
 
 <Examples.InForm />
 
