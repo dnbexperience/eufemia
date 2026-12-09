@@ -1,5 +1,4 @@
-import { getClosestParent, warn } from '../../shared/component-helper'
-import { getOffsetTop } from '../../shared/helpers'
+import { getOffsetTop, warn } from '../../shared/helpers'
 
 export type TableStickyHeaderSetup = (
   table: HTMLTableElement,
@@ -59,10 +58,7 @@ export function setupStickyHeader(
       typeof navigator !== 'undefined' &&
       navigator.vendor === 'Apple Computer, Inc.'
 
-    const scrollElem = getClosestParent(
-      '.dnb-scroll-view',
-      tableElem
-    ) as HTMLElement
+    const scrollElem = tableElem.closest<HTMLElement>('.dnb-scroll-view')
 
     const trElem = getTrElement(tableElem)
     const thElem = getThElement(tableElem)
@@ -107,7 +103,7 @@ export function setupStickyHeader(
         }
       }
 
-      const modalElem = getClosestParent('.dnb-modal__content', tableElem)
+      const modalElem = tableElem.closest('.dnb-modal__content')
 
       if (modalElem) {
         scrollViewElem = modalElem.querySelector('.dnb-scroll-view')
