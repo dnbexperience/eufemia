@@ -39,11 +39,7 @@ export const useStickyHeader = ({
       let pageResizeObserver: ResizeObserver = null
       let pageResizeFrame = 0
       let usesScrollTimeline = false
-      let scrollSyncMetrics = ''
       let scrollSyncStep = 0
-      let scrollSyncTime = -Infinity
-      let scrollSyncTimeout: NodeJS.Timeout = null
-      let pageMetrics = ''
       let scrollRange = ''
 
       try {
@@ -52,6 +48,12 @@ export const useStickyHeader = ({
           typeof CSS.supports === 'function' &&
           CSS.supports('animation-timeline: scroll(root block)') &&
           CSS.supports('animation-range: 0 1px')
+
+        // Only WebKit, which every browser on iOS uses, needs the copy of the scroll animation refreshed
+        const syncsScrollTimeline =
+          typeof navigator !== 'undefined' &&
+          navigator.vendor === 'Apple Computer, Inc.'
+
         const tableElem = elementRef.current
         const scrollElem = getClosestParent(
           '.dnb-scroll-view',
@@ -71,7 +73,6 @@ export const useStickyHeader = ({
             trElem.style.removeProperty('--table-offset')
           } else {
             trElem.style.removeProperty('--table-scroll-sync')
-            scrollSyncMetrics = ''
           }
 
           if (!usesPageScroll) {
@@ -154,46 +155,18 @@ export const useStickyHeader = ({
         }
 
         // WebKit keeps a copy of the scroll animation to move the header while scrolling.
-        // It does not update the copy when the page or the viewport changes height,
-        // like when the toolbar of Safari on iOS collapses, so the header would be drawn too high or too low.
-        // A change to the transform underneath the animation makes WebKit copy it again.
+        // It does not update the copy when it changes the scroll range, like on many frames
+        // while the toolbar of Safari on iOS collapses, so the header would jump.
+        // A change to the transform underneath the animation makes WebKit copy it again in the same frame.
+        // Each scroll or resize can change the scroll range without a change that JavaScript can see,
+        // so the value changes on every one of them.
         const syncScrollTimeline = () => {
-          const metrics = [
-            totalOffset,
-            tableHeight,
-            thHeight,
-            pageMetrics,
-            window.innerHeight,
-          ].join()
-
-          if (metrics === scrollSyncMetrics) {
-            return // stop here
-          }
-
-          // Each change restyles the header, so while the page keeps changing height
-          // (like during an animation), the value changes at most once per interval,
-          // and once more when the page has settled.
-          const wait = scrollSyncTime + SCROLL_SYNC_INTERVAL - Date.now()
-          if (wait > 0) {
-            if (!scrollSyncTimeout) {
-              scrollSyncTimeout = setTimeout(() => {
-                scrollSyncTimeout = null
-                if (usesScrollTimeline) {
-                  syncScrollTimeline()
-                }
-              }, wait)
-            }
-            return // stop here
-          }
-
-          scrollSyncMetrics = metrics
-          scrollSyncTime = Date.now()
-
-          // Three steps, so two changes in a row still end on a new value
-          scrollSyncStep = (scrollSyncStep % 3) + 1
+          // Several handlers can run in one frame. With ten steps, the value still differs
+          // from the one at the start of the frame, which is what WebKit compares.
+          scrollSyncStep = (scrollSyncStep % 10) + 1
           trElem.style.setProperty(
             '--table-scroll-sync',
-            `${scrollSyncStep / 100}px`
+            `${scrollSyncStep / 1000}px`
           )
         }
 
@@ -271,7 +244,13 @@ export const useStickyHeader = ({
             trElem.toggleAttribute('data-is-at-end', isAtEnd)
           }
 
-          if (usesScrollTimeline) {
+          // Only a header within a viewport height of where it moves can be in view
+          if (
+            usesScrollTimeline &&
+            syncsScrollTimeline &&
+            offset > -window.innerHeight &&
+            offset < maxOffset + window.innerHeight
+          ) {
             syncScrollTimeline()
           }
         }
@@ -287,13 +266,6 @@ export const useStickyHeader = ({
         }
 
         const onResize = () => {
-          // Read on resize, not on scroll: in WebKit, these reads on scroll turn off scroll anchoring
-          pageMetrics = [
-            document.documentElement.scrollHeight,
-            document.documentElement.clientHeight,
-            window.visualViewport?.height,
-          ].join()
-
           setSizes()
           bindScroll()
           onScroll()
@@ -347,7 +319,6 @@ export const useStickyHeader = ({
 
         return () => {
           clearTimeout(timeout)
-          clearTimeout(scrollSyncTimeout)
           window.cancelAnimationFrame(pageResizeFrame)
           resizeObserver?.disconnect()
           pageResizeObserver?.disconnect()
@@ -368,9 +339,6 @@ export const useStickyHeader = ({
 
   return { elementRef }
 }
-
-// Long enough to skip most frames while the page height animates
-const SCROLL_SYNC_INTERVAL = 100
 
 const resetStickyHeader = (tableElem: HTMLTableElement) => {
   const trElem = getTrElement(tableElem)
