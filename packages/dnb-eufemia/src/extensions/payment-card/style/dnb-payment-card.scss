@@ -4,6 +4,7 @@
  * and variations for different card types (e.g., default, pluss, gold, etc.).
  */
 
+@use 'sass:math';
 @use '../../../style/themes/sbanken/properties.scss';
 
 .dnb-payment-card {
@@ -374,14 +375,13 @@
     &__card {
       padding-inline: 4.7cqi;
 
-      &__bank-logo {
-        width: auto;
-        height: 8.8cqi;
-      }
-
-      &__product-type {
-        width: auto;
-        height: 7.92cqi;
+      // Each logo keeps the height it was designed with, relative to the card
+      @each $height in (27, 29, 30, 36) {
+        &__bank-logo[height='#{$height}'],
+        &__product-type[height='#{$height}'] {
+          width: auto;
+          height: math.div($height * 100cqi, 341);
+        }
       }
     }
 

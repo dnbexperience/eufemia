@@ -400,13 +400,21 @@ exports[`PaymentCard scss > has to match style dependencies css 1`] = `
   .dnb-payment-card__card {
     padding-inline: 4.7cqi;
   }
-  .dnb-payment-card__card__bank-logo {
+  .dnb-payment-card__card__bank-logo[height="27"], .dnb-payment-card__card__product-type[height="27"] {
     width: auto;
-    height: 8.8cqi;
+    height: 7.917888563cqi;
   }
-  .dnb-payment-card__card__product-type {
+  .dnb-payment-card__card__bank-logo[height="29"], .dnb-payment-card__card__product-type[height="29"] {
     width: auto;
-    height: 7.92cqi;
+    height: 8.504398827cqi;
+  }
+  .dnb-payment-card__card__bank-logo[height="30"], .dnb-payment-card__card__product-type[height="30"] {
+    width: auto;
+    height: 8.7976539589cqi;
+  }
+  .dnb-payment-card__card__bank-logo[height="36"], .dnb-payment-card__card__product-type[height="36"] {
+    width: auto;
+    height: 10.5571847507cqi;
   }
   .dnb-payment-card--compact .dnb-payment-card__card__providers {
     height: 6.46cqi;
