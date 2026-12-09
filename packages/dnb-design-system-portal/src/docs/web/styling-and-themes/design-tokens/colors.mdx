@@ -23,6 +23,8 @@ import {
 
 <TokenSectionOverview />
 
+For brand and program palettes, see [Expressive colors](/web/styling-and-themes/color-guidance/#expressive-colors).
+
 ### Tips
 
 - Hover over the value of a token in the tables below to see its **Eufemia Foundation** name.
@@ -123,34 +125,6 @@ Decorative tokens are colors to use for advanced custom decorative needs where t
 If you use decorative tokens, the `First`, `Second`, and `Third` sets are intended to be used one at a time, because the colors inside each set are designed to match each other.
 
 <TokenSectionTable section="decorative" />
-
-## Expressive colors
-
-Use Expressive colors for brand or program artwork, illustrations, and accents where the color itself is part of the design. Use semantic tokens for text, controls, status, and focus. If an Expressive color appears behind content, check the contrast of the actual foreground and background in every supported mode.
-
-Import your brand's palette once alongside your theme. The DNB palette includes Saga and Private Banking.
-
-For DNB, use the `ui` theme path.
-
-```js
-import '@dnb/eufemia/style/themes/ui/ui-theme-expressive-colors.min.css'
-```
-
-For Sbanken, use the `sbanken` theme path.
-
-```js
-import '@dnb/eufemia/style/themes/sbanken/sbanken-theme-expressive-colors.min.css'
-```
-
-```css
-.saga-illustration {
-  fill: var(--expressive-dnb-saga-deep-umber);
-}
-```
-
-Names follow `--expressive-<brand>[-<program>]-<color-name>`. Name the color by its visual identity, such as `deep-umber`, and use the brand and optional program to show where it belongs. Each color has a fixed value across themes and modes.
-
-Use the Figma library to browse the palette. Share the intended use and brand or program when requesting a new color. The Design Tokens workflow surfaces palette updates for review and treats removals as breaking changes. See the [Figma sync and naming rules](/web/contribute/deploy/tokens/#expressive-colors).
 
 ## Component
 
