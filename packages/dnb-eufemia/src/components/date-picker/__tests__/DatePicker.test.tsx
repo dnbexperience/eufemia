@@ -119,6 +119,28 @@ describe('DatePicker component', () => {
     expect(day).toHaveAttribute('aria-disabled', 'false')
   })
 
+  it('closes the calendar when the Provider enables skeleton', () => {
+    const { rerender } = render(
+      <Provider skeleton={false}>
+        <DatePicker showInput noAnimation />
+      </Provider>
+    )
+
+    const button = document.querySelector(
+      'button.dnb-input__submit-button__button'
+    )
+    fireEvent.click(button)
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+
+    rerender(
+      <Provider skeleton>
+        <DatePicker showInput noAnimation />
+      </Provider>
+    )
+
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+  })
+
   it('has correct state after "click" trigger', () => {
     render(<DatePicker {...defaultProps} />)
 
