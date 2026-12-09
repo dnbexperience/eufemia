@@ -81,6 +81,7 @@ for (const theme of ['ui', 'sbanken']) {
                 <button class="dnb-sidebar-menu__item__action" hidden>Hidden</button>
                 <button class="dnb-sidebar-menu__item__action" aria-busy="true">Busy</button>
                 <button class="dnb-sidebar-menu__item__action" disabled>Disabled</button>
+                <form id="reset-test-form"></form>
               </div>
             </div>
           `,
@@ -156,6 +157,19 @@ for (const theme of ['ui', 'sbanken']) {
         await expect(page.locator('[disabled]')).toHaveCSS(
           'cursor',
           'not-allowed'
+        )
+      })
+
+      test('removes the bottom margin of forms in Quirks mode', async ({
+        page,
+      }) => {
+        // The content has no doctype, so browsers apply their quirks styles
+        expect(await page.evaluate(() => document.compatMode)).toBe(
+          'BackCompat'
+        )
+        await expect(page.locator('#reset-test-form')).toHaveCSS(
+          'margin-bottom',
+          '0px'
         )
       })
     })

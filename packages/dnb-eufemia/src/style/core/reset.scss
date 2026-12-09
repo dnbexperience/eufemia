@@ -204,6 +204,14 @@
   }
 
   /**
+   * Remove the bottom margin browsers add in Quirks mode.
+   */
+
+  form {
+    margin-block-end: 0;
+  }
+
+  /**
    * Remove the inheritance of text transform in Firefox.
    */
 
