@@ -60,7 +60,12 @@ describe('section search records', () => {
       const { hits } = searchRecords(records, 'button', platform)
       expect(hits).toHaveLength(20)
       expect(
-        hits.every((hit) => hit.slug.startsWith(platform + '/'))
+        hits.every(({ platform: platforms }) =>
+          platforms.includes(platform)
+        )
+      ).toBe(true)
+      expect(
+        hits.some(({ slug }) => slug.startsWith(platform + '/'))
       ).toBe(true)
       const shared = searchRecords(
         records.filter(({ slug }) => slug.startsWith('design-system/')),
@@ -209,6 +214,40 @@ describe('section search records', () => {
       ['', 'Use Button to start an action.'],
       ['demos', 'A button demo.'],
     ])
+  })
+
+  it('ranks an exact page title above matching section titles', () => {
+    const records = [
+      ...['Toggle', 'Boolean'].flatMap((field) =>
+        buildSearchRecords({
+          slug: `web/forms/base-fields/${field}`,
+          title: `Field.${field}`,
+          markdown: '## Button\nButton variant.',
+        })
+      ),
+      ...buildSearchRecords({
+        ...page,
+        markdown:
+          '## Button variants\n### Primary button\nButton example.',
+      }),
+    ]
+
+    const { hits } = searchRecords(records, ' BUTTON ')
+    expect(hits[0].url).toBe('/web/components/button/')
+    expect(hits.map(({ url }) => url)).toEqual(
+      expect.arrayContaining([
+        '/web/forms/base-fields/Toggle/#button',
+        '/web/forms/base-fields/Boolean/#button',
+      ])
+    )
+    expect(searchRecords(records, 'primary button').hits[0].url).toBe(
+      '/web/components/button/#primary-button'
+    )
+    expect(searchIndexSettings.customRanking).toEqual(['desc(isPage)'])
+    expect(hits[0].isPage).toBe(true)
+    expect(
+      hits.filter(({ hash }) => hash).every(({ isPage }) => !isPage)
+    ).toBe(true)
   })
 
   it('keeps complete words around a local snippet match', () => {
