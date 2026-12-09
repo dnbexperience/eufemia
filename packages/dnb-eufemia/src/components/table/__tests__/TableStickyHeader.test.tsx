@@ -637,7 +637,7 @@ describe('useStickyHeader', () => {
     expect(getSync()).not.toEqual(initialSync)
   })
 
-  it('should write the scroll range only when it changes', () => {
+  it('should write the scroll range only when the row does not have it', () => {
     mockScrollTimelineSupport()
     render(
       <Table sticky stickyOffset="4rem">
@@ -671,17 +671,36 @@ describe('useStickyHeader', () => {
 
     expect(getRangeWrites()).toEqual(0)
 
-    // Content above the table changes height
+    // Content above the table changes height, which moves the range, but keeps its distance
     vi.spyOn(tableElem, 'offsetTop', 'get').mockReturnValue(200)
     window.dispatchEvent(new Event('resize'))
 
-    expect(getRangeWrites()).toEqual(3)
+    expect(getRangeWrites()).toEqual(2)
     expect(trElem.style.getPropertyValue('--table-scroll-start')).toEqual(
       '136px'
     )
     expect(trElem.style.getPropertyValue('--table-scroll-end')).toEqual(
       '544px'
     )
+    expect(
+      trElem.style.getPropertyValue('--table-scroll-distance')
+    ).toEqual('408px')
+
+    // A row without the range gets it, as a header row that React replaces has none
+    trElem.style.removeProperty('--table-scroll-start')
+    trElem.style.removeProperty('--table-scroll-end')
+    trElem.style.removeProperty('--table-scroll-distance')
+    window.dispatchEvent(new Event('resize'))
+
+    expect(trElem.style.getPropertyValue('--table-scroll-start')).toEqual(
+      '136px'
+    )
+    expect(trElem.style.getPropertyValue('--table-scroll-end')).toEqual(
+      '544px'
+    )
+    expect(
+      trElem.style.getPropertyValue('--table-scroll-distance')
+    ).toEqual('408px')
   })
 
   it('should observe the ancestors only with the scroll timeline', () => {
