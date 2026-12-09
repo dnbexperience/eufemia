@@ -24,6 +24,11 @@ export const ArraySelectionProperties: PropertiesTableProps = {
     defaultValue: '"default"',
     status: 'optional',
   },
+  width: {
+    doc: 'Will set the width of the options. Use `small`, `medium` or `large` for predefined standard widths, `stretch` to fill available width. You can also set a custom width `{number}rem`.',
+    type: ['string', 'false'],
+    status: 'optional',
+  },
   data: {
     doc: 'Data to be used for the component. The object needs to have a `value` and a `title` property.',
     type: 'array',

@@ -47,6 +47,11 @@ export const DateProperties: PropertiesTableProps = {
     ...DatePickerProperties.size,
     doc: `${DatePickerProperties.size.doc} Consider rather setting field sizes with [Form.Appearance](/web/forms/Form/Appearance/).`,
   },
+  pattern: {
+    doc: 'Validation based on regex pattern. It is tested against the date value, such as `2024-09-01` (or `2024-09-01|2024-09-30` when `range` is `true`). Ignored when `schema` is given.',
+    type: 'string',
+    status: 'optional',
+  },
   onBlurValidator: {
     doc: 'Custom validator function that is triggered when the user leaves a field (e.g., blurring a text input or closing a dropdown). The function can be either asynchronous or synchronous. The first parameter is the value, and the second parameter returns an object containing { errorMessages, connectWithPath, validators }. Defaults to validating invalid dates, and dates against `minDate` and `maxDate`, using `dateValidator`. Can be disabled using `false`.',
     type: 'function',

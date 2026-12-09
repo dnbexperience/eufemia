@@ -99,6 +99,11 @@ export const ArrayProperties: PropertiesTableProps = {
     status: 'optional',
   },
   onChangeValidator: DataValueWritePropsProperties.onChangeValidator,
+  schema: {
+    doc: 'Custom JSON Schema or Zod schema for validating the array value. It is replaced by an internal schema when `minItems` or `maxItems` is given.',
+    type: ['object', 'ZodSchema'],
+    status: 'optional',
+  },
   validateInitially: DataValueWritePropsProperties.validateInitially,
   validateContinuously: DataValueWritePropsProperties.validateContinuously,
   children: {

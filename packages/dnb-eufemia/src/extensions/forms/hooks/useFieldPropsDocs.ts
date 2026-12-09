@@ -186,6 +186,11 @@ export const useFieldPropsReturns: PropertiesTableProps = {
     type: 'FieldBlockProps',
     status: 'required',
   },
+  id: {
+    doc: 'The id of the field. Uses the given `id`, or a generated unique id.',
+    type: 'string',
+    status: 'required',
+  },
   value: {
     doc: 'The current transformed field value, ready for display.',
     type: '{valueType}',

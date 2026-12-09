@@ -73,7 +73,7 @@ export const SelectionProperties: PropertiesTableProps = {
     status: 'optional',
   },
   size: {
-    doc: 'The sizes you can choose are `small` (1.5rem), `default` (2rem), `medium` (2.5rem) and `large` (3rem). Defaults to `default` / `null`. Also, if you define a number like `size="2"` then it will be forwarded as the input element attribute. Consider rather setting field sizes with [Form.Appearance](/web/forms/Form/Appearance/).',
+    doc: 'The size of the options, or of the Dropdown and Autocomplete. Can be `default`, `medium` or `large`. All variants except `radio` also support `small`. Consider rather setting field sizes with [Form.Appearance](/web/forms/Form/Appearance/).',
     type: ['"small"', '"default"', '"medium"', '"large"'],
     status: 'optional',
   },

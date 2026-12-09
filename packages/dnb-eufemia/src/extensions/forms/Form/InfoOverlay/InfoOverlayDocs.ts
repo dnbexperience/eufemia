@@ -38,22 +38,22 @@ export const InfoOverlayEvents: PropertiesTableProps = {
 
 export const InfoOverlaySuccessProperties: PropertiesTableProps = {
   title: {
-    doc: 'The title of the component.',
+    doc: 'The title of the `success` content. Defaults to a translated text.',
     type: 'React.ReactNode',
     status: 'optional',
   },
   description: {
-    doc: 'The description of the component.',
+    doc: 'The description of the `success` content. Defaults to a translated text.',
     type: 'React.ReactNode',
     status: 'optional',
   },
   buttonText: {
-    doc: 'The text of the button.',
+    doc: 'The text of the button. Defaults to a translated text.',
     type: 'React.ReactNode',
     status: 'optional',
   },
   buttonHref: {
-    doc: 'The href of the button.',
+    doc: 'The href of the button. Defaults to `/`. Not used when `buttonClickHandler` is given.',
     type: 'string',
     status: 'optional',
   },
@@ -66,22 +66,22 @@ export const InfoOverlaySuccessProperties: PropertiesTableProps = {
 
 export const InfoOverlayErrorProperties: PropertiesTableProps = {
   title: {
-    doc: 'The title of the component.',
+    doc: 'The title of the `error` content. Defaults to a translated text.',
     type: 'React.ReactNode',
     status: 'optional',
   },
   description: {
-    doc: 'The description of the component.',
+    doc: 'The description of the `error` content. Defaults to a translated text.',
     type: 'React.ReactNode',
     status: 'optional',
   },
   cancelButton: {
-    doc: 'The text of the cancel button.',
+    doc: 'The text of the cancel button. Defaults to a translated text.',
     type: 'React.ReactNode',
     status: 'optional',
   },
   retryButton: {
-    doc: 'The text of the retry button.',
+    doc: 'The text of the retry (submit) button. Defaults to a translated text.',
     type: 'React.ReactNode',
     status: 'optional',
   },
