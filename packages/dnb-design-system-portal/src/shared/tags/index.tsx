@@ -17,6 +17,7 @@ import {
 } from '@dnb/eufemia/src'
 import Table from './Table'
 import Anchor from './Anchor'
+import enGB from '@dnb/eufemia/src/shared/locales/en-GB'
 import Header from './AutoLinkHeader'
 import VisibilityByTheme from '@dnb/eufemia/src/shared/VisibilityByTheme'
 import { TypographyBox } from '../parts/TypographyBox'
@@ -72,7 +73,11 @@ export const basicComponents = {
     }
     return (
       <Code {...rest}>
-        <CopyOnClick>{children}</CopyOnClick>
+        <CopyOnClick
+          tooltipContent={enGB['en-GB'].CopyOnClick.clipboardCopy}
+        >
+          {children}
+        </CopyOnClick>
       </Code>
     )
   },

@@ -16,6 +16,7 @@ import {
 import { isSupportedFilled } from '@dnb/eufemia/src/components/icon/filledIconSet'
 import { isSupportedAnimated } from '@dnb/eufemia/src/icons/animated/animatedIconSet'
 import { P } from '@dnb/eufemia/src'
+import { Provider } from '@dnb/eufemia/src/shared'
 import { Hr } from '@dnb/eufemia/src/elements'
 import * as PrimaryIcons from '@dnb/eufemia/src/icons/dnb/primary_icons'
 import * as SecondaryIcons from '@dnb/eufemia/src/icons/dnb/secondary_icons'
@@ -273,7 +274,7 @@ export default function ListAllIcons(props: Props) {
 
   if (groupBy === 'category') {
     return (
-      <>
+      <Provider locale="en-GB">
         {toggle}
         {noResults}
         {groupByCategory(iconsToRender).map(([categoryName, icons]) => (
@@ -284,15 +285,15 @@ export default function ListAllIcons(props: Props) {
             {renderList(icons)}
           </Fragment>
         ))}
-      </>
+      </Provider>
     )
   }
 
   return (
-    <>
+    <Provider locale="en-GB">
       {toggle}
       {noResults}
       {!hasNoResults && renderList(iconsToRender)}
-    </>
+    </Provider>
   )
 }

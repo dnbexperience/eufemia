@@ -473,7 +473,7 @@ describe('SearchBarInput', () => {
     )
   })
 
-  it('shows no options when every result is marked search: false', async () => {
+  it('shows no options in English when every result is marked search: false, also with the Norwegian component locale', async () => {
     search.mockResolvedValueOnce({
       hits: [
         {
@@ -484,7 +484,7 @@ describe('SearchBarInput', () => {
       ],
     })
     render(
-      <Provider locale="en-GB">
+      <Provider locale="nb-NO">
         <SearchBarInput />
       </Provider>
     )
