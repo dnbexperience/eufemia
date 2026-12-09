@@ -170,9 +170,15 @@ export const useStickyHeader = ({
           )
         }
 
-        // Only the scroll timeline depends on the page height
+        // When the page height changes, the copy of the scroll animation in Safari keeps the old scroll range.
+        // And older versions do not anchor the scroll position, so no scroll event follows when content above the table changes height.
+        // Other browsers need no observer, which would report a "ResizeObserver loop"
+        // when another observer on the page changes the page height.
+        const needsPageObserver = () =>
+          usesScrollTimeline && syncsScrollTimeline
+
         const observePage = () => {
-          if (usesScrollTimeline && !pageResizeObserver) {
+          if (needsPageObserver() && !pageResizeObserver) {
             if (typeof ResizeObserver !== 'undefined') {
               pageResizeObserver = new ResizeObserver(onResize)
 
@@ -187,7 +193,7 @@ export const useStickyHeader = ({
                 }
               }
             }
-          } else if (!usesScrollTimeline && pageResizeObserver) {
+          } else if (!needsPageObserver() && pageResizeObserver) {
             pageResizeObserver.disconnect()
             pageResizeObserver = null
           }
@@ -270,7 +276,7 @@ export const useStickyHeader = ({
           bindScroll()
           onScroll()
 
-          if (usesScrollTimeline && !pageResizeObserver) {
+          if (needsPageObserver() && !pageResizeObserver) {
             // WebKit can report a resize loop when observing ancestors during resize delivery.
             if (
               !pageResizeFrame &&
