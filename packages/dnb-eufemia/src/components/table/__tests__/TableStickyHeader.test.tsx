@@ -577,13 +577,36 @@ describe('useStickyHeader', () => {
     // The first column is removed, e.g. when leaving a selection mode
     rerender(<SelectableTable selectable={false} />)
 
-    // Like in browsers, the removed cell has no height
+    // Like in browsers, the removed cell has no height, while the row keeps its height
     vi.spyOn(previousThElem, 'offsetHeight', 'get').mockReturnValue(0)
+    vi.spyOn(trElem, 'offsetHeight', 'get').mockReturnValue(72)
+    fireEvent.resize(window)
+    simulateScroll(700)
+
+    // 480 - 72 (the header height) = 408
+    expect(trElem.style.getPropertyValue('--table-offset')).toEqual(
+      '408px'
+    )
+  })
+
+  it('should stop the header at the last row when its first cell is hidden', () => {
+    render(
+      <Table sticky>
+        <BasicTable />
+      </Table>
+    )
+
+    const trElem = document.querySelector('tr')
+
+    setSizes()
+
+    // Like in browsers, a first column hidden with CSS, e.g. on small screens, has no height, unlike the row
     vi.spyOn(
       document.querySelector('th'),
       'offsetHeight',
       'get'
-    ).mockReturnValue(72)
+    ).mockReturnValue(0)
+    vi.spyOn(trElem, 'offsetHeight', 'get').mockReturnValue(72)
     fireEvent.resize(window)
     simulateScroll(700)
 
@@ -645,11 +668,17 @@ describe('useStickyHeader', () => {
     // A group row is added above the header row
     rerender(<GroupTable grouped />)
 
+    // The group row is lower than the header row, which keeps its height
     vi.spyOn(
       document.querySelector('th'),
       'offsetHeight',
       'get'
-    ).mockReturnValue(72)
+    ).mockReturnValue(40)
+    vi.spyOn(
+      document.querySelector('tr'),
+      'offsetHeight',
+      'get'
+    ).mockReturnValue(40)
     triggerResize()
 
     const trElem = document.querySelector('tr')
@@ -667,6 +696,12 @@ describe('useStickyHeader', () => {
     expect(
       previousTrElem.style.getPropertyValue('--table-offset')
     ).toEqual('')
+
+    // The new header row stops at the last row with its own height: 480 - 40 = 440
+    simulateScroll(700)
+    expect(trElem.style.getPropertyValue('--table-offset')).toEqual(
+      '440px'
+    )
   })
 
   it('should check if .dnb-scroll-view has a vertical scrollbar and set shadow only, when css-position is used', () => {

@@ -124,7 +124,8 @@ export const useStickyHeader = ({
             }
           }
 
-          thHeight = thElem.offsetHeight
+          // The first cell can be hidden, e.g. on small screens, or replaced by React. A cell that spans several rows is taller.
+          thHeight = Math.max(thElem.offsetHeight, trElem.offsetHeight)
           tableHeight = tableElem.offsetHeight
           tableOffset = getOffsetTop(tableElem)
           totalOffset = tableOffset - offsetTopPx
@@ -211,7 +212,7 @@ export const useStickyHeader = ({
           }
         }
 
-        // React replaces the header row or its first cell, e.g. when the columns change
+        // React replaces the header row, e.g. when its key changes
         const updateElements = () => {
           const nextTrElem = getTrElement(tableElem)
           if (nextTrElem && nextTrElem !== trElem) {
@@ -221,11 +222,11 @@ export const useStickyHeader = ({
             }
 
             trElem = nextTrElem
+            thElem = getThElement(tableElem) || thElem
             trElem.setAttribute('data-sticky', String(sticky))
             isSticky = false
             isAtEnd = false
           }
-          thElem = getThElement(tableElem) || thElem
         }
 
         const onResize = () => {
@@ -263,7 +264,7 @@ export const useStickyHeader = ({
               }
             }
             mutationObserver = new MutationObserver(() => {
-              if (!trElem.isConnected || !thElem.isConnected) {
+              if (!trElem.isConnected) {
                 onResize()
                 observeHeader()
               }
