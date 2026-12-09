@@ -261,11 +261,6 @@ export const useFieldPropsReturns: PropertiesTableProps = {
     type: 'ContextState',
     status: 'required',
   },
-  fieldState: {
-    doc: 'Current submit state of the field (pending, error, complete, etc.).',
-    type: 'SubmitState',
-    status: 'required',
-  },
   additionalArgs: {
     doc: 'Additional arguments passed through event handlers.',
     type: 'ReceiveAdditionalEventArgs',
