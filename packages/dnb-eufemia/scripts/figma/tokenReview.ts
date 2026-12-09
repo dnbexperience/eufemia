@@ -5,7 +5,7 @@ import * as sass from 'sass'
 import postcss from 'postcss'
 import {
   expressiveNamespace,
-  expressiveStylePath,
+  expressiveStylePaths,
 } from './expressiveColors.ts'
 import { foundationPrefixMap } from '../prebuild/tasks/foundationPrefixMap.ts'
 
@@ -235,24 +235,28 @@ export const loadExpressiveColors = (
   repositoryRoot: string,
   revision?: string
 ) => {
-  const file = themeRoot + expressiveStylePath
-  const exists = revision
+  const files = Object.values(expressiveStylePaths).map(
+    (file) => themeRoot + file
+  )
+  const existingFiles = revision
     ? execFileSync(
         'git',
-        ['ls-tree', '--name-only', revision, '--', file],
+        ['ls-tree', '--name-only', revision, '--', ...files],
         {
           cwd: repositoryRoot,
           encoding: 'utf8',
         }
-      ).trim()
-    : existsSync(path.join(repositoryRoot, file))
-
-  return exists
-    ? resolveTokenValues(
-        readThemeFile(repositoryRoot, file, revision),
-        '--' + expressiveNamespace + '-'
       )
-    : {}
+        .split('\n')
+        .filter(Boolean)
+    : files.filter((file) => existsSync(path.join(repositoryRoot, file)))
+
+  return resolveTokenValues(
+    existingFiles
+      .map((file) => readThemeFile(repositoryRoot, file, revision))
+      .join('\n'),
+    '--' + expressiveNamespace + '-'
+  )
 }
 
 export const loadTokenModes = (

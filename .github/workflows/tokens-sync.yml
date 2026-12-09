@@ -306,7 +306,7 @@ jobs:
         run: |
           token_scss='packages/dnb-eufemia/src/style/themes/*/tokens*.scss'
           foundation_scss='packages/dnb-eufemia/src/style/themes/*/foundation.scss'
-          expressive_scss='packages/dnb-eufemia/src/style/themes/expressive/expressive-theme-colors.scss'
+          expressive_scss='packages/dnb-eufemia/src/style/themes/*/*-theme-expressive-colors.scss'
 
           # Declarations on the added (+) or removed (-) side of the diff
           token_names() {
@@ -328,7 +328,7 @@ jobs:
           themes=$(git diff --name-only "$BASE_SHA..HEAD" \
             -- "$token_scss" "$foundation_scss" "$expressive_scss" |
             cut -d/ -f6 |
-            sed 's/^ui$/DNB/; s/^sbanken$/Sbanken/; s/^carnegie$/Carnegie/; s/^expressive$/Expressive/' |
+            sed 's/^ui$/DNB/; s/^sbanken$/Sbanken/; s/^carnegie$/Carnegie/' |
             sort -u | paste -sd, - | sed 's/,/, /g')
 
           if [ -n "$themes" ]; then
