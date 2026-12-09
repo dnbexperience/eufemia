@@ -166,6 +166,7 @@ function UploadFileItem(
         text={text}
         href={imageUrl}
         download={download || !canOpenInBrowser(file)}
+        fileName={file.name}
         onClick={onFileClick && onFileClickHandler}
       />
     </span>

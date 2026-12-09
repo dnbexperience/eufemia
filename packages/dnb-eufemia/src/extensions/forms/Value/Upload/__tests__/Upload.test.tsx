@@ -638,6 +638,27 @@ describe('Value.Upload', () => {
       )
     })
 
+    it('uses the file name, not the size, as the download name', () => {
+      render(
+        <Value.Upload
+          download
+          displaySize
+          value={[
+            {
+              file: createMockFile('file.png', 100, 'image/png'),
+              exists: false,
+              id: '1',
+            },
+          ]}
+        />
+      )
+
+      expect(document.querySelector('a')).toHaveAttribute(
+        'download',
+        'file.png'
+      )
+    })
+
     it('renders the file size', () => {
       const fileName = 'file.png'
 
