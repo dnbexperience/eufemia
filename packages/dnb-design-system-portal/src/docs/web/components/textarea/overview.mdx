@@ -77,7 +77,7 @@ Internally, the [TextCounter](/web/components/fragments/text-counter/) fragment 
 
 ### Character counter limit exceeded
 
-When the text is longer than the limit, the Textarea shows the error state together with the counter message. Set `status` to control the state yourself.
+When the text is longer than the limit, the Textarea shows the error state together with the counter message. This also works together with your own validation: only an error `status` replaces it. A `status` of `false`, or a `status` with another `statusState`, like `warning` or `information`, keeps the counter error.
 
 <Examples.CharacterCounterExceeded />
 
