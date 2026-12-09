@@ -18,11 +18,12 @@ export async function preResolveCurrentRoute(
         (route.path.replace(/\/+$/, '') || '/') === currentPath
 
   let matchingRoutes = routes.filter(matchesCurrentPath)
+  let isNotFound = false
 
-  // Unknown paths render the catch-all 404 route. Without resolving it,
-  // there is nothing to hydrate the prerendered 404 page with.
+  // Unknown paths render the catch-all 404 route, so resolve it up front
   if (matchingRoutes.length === 0) {
     matchingRoutes = routes.filter((route) => route.path === '*')
+    isNotFound = matchingRoutes.length > 0
   }
 
   await Promise.all(
@@ -38,4 +39,6 @@ export async function preResolveCurrentRoute(
         }
       })
   )
+
+  return { isNotFound }
 }
