@@ -33,10 +33,9 @@ function applyPreHydrationState() {
         if (nonce) {
           style.nonce = nonce
         }
+        // As an attribute, the query can only limit when the rules apply
+        style.media = query
         style.textContent =
-          '@media ' +
-          query +
-          '{' +
           scope +
           ' .dnb-table-of-content__list-wrapper{display:' +
           (open ? 'block' : 'none') +
@@ -52,8 +51,7 @@ function applyPreHydrationState() {
           scope +
           ' .dnb-table-of-content__toggle svg[data-icon-state="expanded"]{opacity:' +
           (open ? '1' : '0') +
-          '!important}' +
-          '}'
+          '!important}'
         document.head.appendChild(style)
       } catch {
         // Storage may be unavailable.
