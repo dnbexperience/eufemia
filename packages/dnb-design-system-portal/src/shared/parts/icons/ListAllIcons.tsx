@@ -184,7 +184,7 @@ export default function ListAllIcons(props: Props) {
   const renderList = (icons) => (
     <Grid.Container
       element={IconList}
-      columns={{ small: 1, medium: 2, large: 3 }}
+      columns={{ small: 2, medium: 2, large: 3 }}
       rowGap="small"
       columnGap="small"
     >
