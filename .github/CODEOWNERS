@@ -1,1 +1,7 @@
-
+# Workflows, dependency installation and infrastructure decide what CI runs
+# with its tokens and what gets deployed, so a core maintainer reviews them.
+/.github/ @dnbexperience/core-team
+/.yarnrc.yml @dnbexperience/core-team
+/.yarn/ @dnbexperience/core-team
+/tools/*/infra/ @dnbexperience/core-team
+/tools/*/ghe-*.yml @dnbexperience/core-team
