@@ -47,35 +47,37 @@ function toSlug(file: string): string {
   return `web/components/${relative}`
 }
 
-describe('Related components coverage', () => {
-  // Mirrors the ListComponentsOverview GraphQL selection so this fails if a
-  // component shown on the overview is missing its <RelatedComponents />.
-  it('adds <RelatedComponents /> to every component shown on the overview', () => {
-    const parentPages = findMdxFiles(componentsDir).filter(
-      (file) => !tabPagePattern.test(file)
+// Mirrors the ListComponentsOverview GraphQL selection.
+function findOverviewComponents(): string[] {
+  const parentPages = findMdxFiles(componentsDir).filter(
+    (file) => !tabPagePattern.test(file)
+  )
+
+  return parentPages.filter((file) => {
+    const content = readFileSync(file, 'utf-8')
+
+    const hasTitle = readFrontmatterValue(content, 'title') !== undefined
+    const isDraft = readFrontmatterValue(content, 'draft') === 'true'
+    const isMenuDefinition =
+      readFrontmatterValue(content, 'route') === 'false'
+    const isHidden = readFrontmatterValue(content, 'hideInMenu') === 'true'
+
+    if (!hasTitle || isDraft || isHidden || isMenuDefinition) {
+      return false
+    }
+
+    const rawCategory = readFrontmatterValue(content, 'category')
+    const category = getCategoryId(
+      rawCategory === 'false' ? false : rawCategory
     )
 
-    const overviewComponents = parentPages.filter((file) => {
-      const content = readFileSync(file, 'utf-8')
+    return Boolean(category) && !excludedSlugs.has(toSlug(file))
+  })
+}
 
-      const hasTitle = readFrontmatterValue(content, 'title') !== undefined
-      const isDraft = readFrontmatterValue(content, 'draft') === 'true'
-      const isMenuDefinition =
-        readFrontmatterValue(content, 'route') === 'false'
-      const isHidden =
-        readFrontmatterValue(content, 'hideInMenu') === 'true'
-
-      if (!hasTitle || isDraft || isHidden || isMenuDefinition) {
-        return false
-      }
-
-      const rawCategory = readFrontmatterValue(content, 'category')
-      const category = getCategoryId(
-        rawCategory === 'false' ? false : rawCategory
-      )
-
-      return Boolean(category) && !excludedSlugs.has(toSlug(file))
-    })
+describe('Related components coverage', () => {
+  it('adds <RelatedComponents /> to every component shown on the overview', () => {
+    const overviewComponents = findOverviewComponents()
 
     // Guard against the rule itself silently matching nothing.
     expect(overviewComponents.length).toBeGreaterThan(40)
@@ -94,6 +96,21 @@ describe('Related components coverage', () => {
     expect(
       missing,
       `These overview components are missing <RelatedComponents />: ${missing.join(', ')}`
+    ).toEqual([])
+  })
+  it('has an illustration for every component shown on the overview', () => {
+    const illustrations = readFileSync(
+      path.resolve(currentDir, '../component-illustrations.svg'),
+      'utf-8'
+    )
+
+    const missing = findOverviewComponents()
+      .map((file) => path.basename(file, '.mdx'))
+      .filter((name) => !illustrations.includes(`<symbol id="${name}"`))
+
+    expect(
+      missing,
+      `These overview components are missing an illustration: ${missing.join(', ')}`
     ).toEqual([])
   })
 })
