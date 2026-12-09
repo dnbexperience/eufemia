@@ -265,29 +265,12 @@ reduceToVisibleFields(data, {
 
 ### Filter data
 
-You can use the `filterData` function to filter your data. Check out [the example below](#filter-your-data).
-
-You simply give it the [same kind of filter](/web/forms/Form/Handler/#filter-your-data) as you would within the `onSubmit` event callback.
-
-The callback function receives the following properties in an object:
-
-- `path` The path of the field.
-- `value` The value of the field.
-- `displayValue` The displayed value of the field.
-- `label` The label of the field.
-- `props` The given field properties.
-- `error` The error of the field. Is `undefined` if there is no error.
-
-The callback function should return a `boolean` or `undefined`. Return `false` to exclude an entry.
-
-It returns the filtered form data.
-
-**Tip:** Depending on your use case – and instead of `disabled` – you may rather use a `data-*` attribute on your field (e.g. `data-exclude-field`) to filter the field out of the data set.
+You can use the `filterData` function to filter your data. It takes the [same kind of filter](/web/forms/data-and-state/#filter-data) as the `onSubmit` event callback of [Form.Handler](/web/forms/Form/Handler/#filter-data). Read more about how to [write a filter](/web/forms/data-and-state/#how-do-i-use-it), including the properties the callback receives. Check out [the example below](#filter-your-data).
 
 ```tsx
 import { Form, Field } from '@dnb/eufemia/extensions/forms'
 
-const filterDataHandler = ({ path, value, data, props, error }) => {
+const filterDataHandler = ({ props }) => {
   if (props['data-exclude-field']) {
     return false
   }
@@ -304,12 +287,6 @@ const MyForm = () => {
       <Field.String path="/foo" data-exclude-field />
     </Form.Handler>
   )
-}
-```
-
-```tsx
-const filterDataHandler = ({ path, value, data, props, error }) => {
-  return !(error instanceof Error)
 }
 ```
 
