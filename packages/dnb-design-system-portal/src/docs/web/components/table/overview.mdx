@@ -85,6 +85,8 @@ You have two options:
 
 Import `pageStickyHeader` to include the sticky header code with your table. In an app that uses React Server Components, pass it to the table from a Client Component. Existing `sticky={true}` usage still works and loads the same behavior on demand when your app bundles with code splitting.
 
+If you pass a custom setup function to `sticky`, keep its reference stable across renders so the header does not reinitialize.
+
 ```jsx
 import { Table } from '@dnb/eufemia'
 import { pageStickyHeader } from '@dnb/eufemia/components/table/TableStickyHeader'

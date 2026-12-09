@@ -892,10 +892,12 @@ describe('Table sticky header', () => {
       </Table.ScrollView>
     )
 
+    expect(trElem.style.getPropertyValue('--table-top')).toEqual('0rem')
+
     simulateScroll(46, scrollElem)
 
     expect(trElem.style.getPropertyValue('--table-offset')).toEqual('')
-    expect(trElem.style.getPropertyValue('--table-top')).toEqual('1rem')
+    expect(trElem).toHaveAttribute('data-is-sticky')
   })
 
   it('should use Modal/Drawer .dnb-scroll-view', async () => {
