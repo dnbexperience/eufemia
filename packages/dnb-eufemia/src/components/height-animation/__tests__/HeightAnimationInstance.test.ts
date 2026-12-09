@@ -925,6 +925,23 @@ describe('HeightAnimationInstance', () => {
 
       expect(result).toBe(false)
     })
+
+    it('reads the transition duration on first use instead of on setElement', () => {
+      const getComputedStyle = vi.spyOn(window, 'getComputedStyle')
+      element.style.transitionDuration = '0.02s'
+
+      const inst = new HeightAnimationInstance()
+      inst.setElement(element)
+
+      expect(getComputedStyle).not.toHaveBeenCalled()
+
+      inst.startTime = Date.now() - 10
+      expect(inst.canFinish()).toBe(false)
+      expect(inst.duration).toBe(20)
+      expect(getComputedStyle).toHaveBeenCalledTimes(1)
+
+      getComputedStyle.mockRestore()
+    })
   })
 
   describe('shouldBypassAnimation', () => {
