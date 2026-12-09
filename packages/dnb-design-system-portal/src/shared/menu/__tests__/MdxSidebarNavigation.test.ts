@@ -240,6 +240,32 @@ describe('MDX-defined Portal navigation', () => {
     )
     expect(codeCasedLeaves).toEqual([])
   })
+
+  it('ends the breadcrumb of every navigable page at the page itself', () => {
+    const bySlug = new Map(pages.map((page) => [page.fields.slug, page]))
+    const findParent = (slug: string) => {
+      const parts = slug.split('/')
+      for (let i = parts.length - 1; i > 0; i--) {
+        const parent = bySlug.get(parts.slice(0, i).join('/'))
+        if (parent) {
+          return parent
+        }
+      }
+    }
+
+    const wrongLeaves = pages.flatMap(({ fields, frontmatter: fm }) => {
+      if (!fm.title || fm.hideInMenu || fm.navigation?.hidden) {
+        return []
+      }
+      const breadcrumb =
+        fm.breadcrumb ?? findParent(fields.slug)?.frontmatter.breadcrumb
+      const leaf = breadcrumb?.at(-1)?.href.replace(/^\/|\/$/g, '')
+      return leaf && leaf !== fields.slug
+        ? [`${fields.slug}: ${leaf}`]
+        : []
+    })
+    expect(wrongLeaves).toEqual([])
+  })
   it('aligns extension headings and keeps the Vipps button under Extensions', () => {
     const links = flatten(tree().sections[0].items).filter(
       ({ isMenuLink }) => isMenuLink
