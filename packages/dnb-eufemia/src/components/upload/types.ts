@@ -71,7 +71,7 @@ export type UploadProps = {
   }) => void | Promise<void>
 
   /**
-   * Causes the browser to treat all listed files as downloadable instead of opening them in a new browser tab or window. Defaults to `false`.
+   * Causes the browser to treat all listed files as downloadable instead of opening them in a new browser tab or window. Files that a browser cannot display safely, such as HTML or SVG, are always downloaded. Defaults to `false`.
    */
   download?: boolean
 
