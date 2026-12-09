@@ -29,6 +29,33 @@ describe('preResolveCurrentRoute', () => {
     expect(routes[0].lazy).toBe(lazy)
   })
 
+  it('pre-resolves the catch-all route when no route matches', async () => {
+    const lazy = vi.fn(async () => ({ Component: () => null }))
+    const notFoundLazy = vi.fn(async () => ({ Component: () => null }))
+    const routes = [
+      { path: '/button', lazy },
+      { path: '*', lazy: notFoundLazy },
+    ]
+
+    await preResolveCurrentRoute(routes, '/does-not-exist/')
+
+    expect(notFoundLazy).toHaveBeenCalledTimes(1)
+    expect(routes[1].lazy).toBeUndefined()
+    expect(lazy).not.toHaveBeenCalled()
+  })
+
+  it('does not pre-resolve the catch-all route when a route matches', async () => {
+    const notFoundLazy = vi.fn(async () => ({ Component: () => null }))
+    const routes = [
+      { path: '/old-page', loader: () => null },
+      { path: '*', lazy: notFoundLazy },
+    ]
+
+    await preResolveCurrentRoute(routes, '/old-page/')
+
+    expect(notFoundLazy).not.toHaveBeenCalled()
+  })
+
   it('swallows lazy resolution failures', async () => {
     const lazy = vi.fn(async () => {
       throw new Error('boom')
