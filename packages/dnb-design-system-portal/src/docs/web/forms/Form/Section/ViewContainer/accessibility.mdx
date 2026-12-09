@@ -14,8 +14,8 @@ The `ViewContainer` component uses a section element to wrap the content, which 
 
 **Don't**
 
-- Move focus yourself when an item is removed, since the container sets focus on the previous item.
+- Move focus yourself when switching between the view and edit containers, since the component moves focus to the active container.
 
 ### Focus management
 
-When the item (view and edit) container gets removed, the active element focus will be set on the previous item.
+When the view container becomes active, it will automatically receive the active element focus.

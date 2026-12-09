@@ -202,7 +202,10 @@ export function PizzaDemo() {
                       required
                     >
                       <Field.Option value="pepperoni" title="Pepperoni" />
-                      <Field.Option value="margarita" title="Margarita" />
+                      <Field.Option
+                        value="margherita"
+                        title="Margherita"
+                      />
                       <Field.Option value="parma" title="Parma" />
                     </Field.Selection>
                   </Form.Card>

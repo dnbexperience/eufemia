@@ -22,7 +22,7 @@ You may use the `errorMessages` property for two purposes:
 
 Both can be done on a global level or on a field level.
 
-However, for when overwriting the default error messages on a global level, you can also use [internationalization (i18n)](#localization-of-error-messages).
+However, when overwriting the default error messages on a global level, you can also use [internationalization (i18n)](#localization-of-error-messages).
 
 ### Error object
 
@@ -178,7 +178,7 @@ render(
         'Field.errorRequired': 'Display this error message instead',
 
         // - Custom keys
-        MyCustom: { key: 'Your custom error message' },
+        MyCustom: { message: 'Your custom error message' },
         'MyCustom.message': 'Your custom error message',
       },
     }}
@@ -337,7 +337,7 @@ render(
 
 ### Levels of `errorMessages`
 
-You can provide custom error message different levels with the `errorMessages` property:
+You can provide custom error messages on different levels with the `errorMessages` property:
 
 1. On the Form.Handler (Provider) level.
 2. On the Form.Handler (Provider) level with a JSON Pointer path.
@@ -345,7 +345,7 @@ You can provide custom error message different levels with the `errorMessages` p
 
 The levels are prioritized in the order above, so the field level error message will overwrite all other levels.
 
-Here is an example of how to do expose a custom error message for the `Field.errorRequired` validation rule on all levels:
+Here is an example of how to expose a custom error message for the `Field.errorRequired` validation rule on all levels:
 
 ```tsx
 import {
@@ -370,6 +370,7 @@ render(
   >
     <Field.String
       path="/myKey"
+      required
       errorMessages={{
         // Level 3
         'Field.errorRequired': 'Or on a single Field itself',

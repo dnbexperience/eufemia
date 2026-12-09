@@ -72,7 +72,7 @@ function Component() {
   // Report a form error
   setFormError(new Error('This is a global form error'))
 
-  // Clear the form error with a undefined value
+  // Clear the form error with an undefined value
   setFormError(undefined)
 
   // Show a field error
@@ -132,7 +132,7 @@ function MyForm() {
   const { setFormError } = Form.useValidation(myFormId)
 
   useEffect(() => {
-    setFormError('This is a global form error')
+    setFormError(new Error('This is a global form error'))
   }, [])
 
   return <Form.Handler id={myFormId}>...</Form.Handler>

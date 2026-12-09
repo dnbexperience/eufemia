@@ -45,7 +45,7 @@ function MyForm() {
 }
 ```
 
-**Note:** The hook must be used either inside a [Form.Handler](/web/forms/Form/Handler/) or called with an `id` that matches a Form.Handler on the page. It throws if no handler with that `id` is found.
+**Note:** The hook must be used either inside a [Form.Handler](/web/forms/Form/Handler/) or called with an `id` that matches a Form.Handler on the page. It throws when used outside a Form.Handler without an `id`. When the `id` does not match a Form.Handler, the Promise returned by `submit()` is rejected.
 
 ### Import
 

@@ -15,32 +15,32 @@ export const EditContainerWithError = () => {
         data={{
           outsideOfCard: [
             {
-              name: undefined, // // <- Trigger an error
+              name: undefined, // <- Trigger an error
             },
           ],
           insideOfCard: [
             {
-              name: undefined, // // <- Trigger an error
+              name: undefined, // <- Trigger an error
             },
           ],
           withFilledVariant: [
             {
-              name: undefined, // // <- Trigger an error
+              name: undefined, // <- Trigger an error
             },
           ],
           withFilledVariantInsideOfCard: [
             {
-              name: undefined, // // <- Trigger an error
+              name: undefined, // <- Trigger an error
             },
           ],
           withBasicVariant: [
             {
-              name: '', // // <- Trigger an error
+              name: '', // <- Trigger an error
             },
           ],
           withBasicVariantInsideOfCard: [
             {
-              name: '', // // <- Trigger an error
+              name: '', // <- Trigger an error
             },
           ],
         }}

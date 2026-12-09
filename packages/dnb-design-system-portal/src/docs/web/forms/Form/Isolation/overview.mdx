@@ -69,7 +69,7 @@ import { Form, Field } from '@dnb/eufemia/extensions/forms'
 
 type IsolationData = {
   persons: Array<{ name: string }>
-  newPerson: Array<{ name: string }>
+  newPerson: { name: string }
 }
 
 function MyForm() {
@@ -96,7 +96,8 @@ function MyForm() {
 You can either use the `Form.Isolation.CommitButton` or provide a custom ref handler you can use (call) when you want to commit the data to the `Form.Handler` context:
 
 ```tsx
-import { Form, Field, JSONSchema } from '@dnb/eufemia/extensions/forms'
+import { Button } from '@dnb/eufemia'
+import { Form, Field } from '@dnb/eufemia/extensions/forms'
 
 function MyForm() {
   const commitHandleRef = React.useRef<(() => void) | undefined>(undefined)
@@ -105,7 +106,10 @@ function MyForm() {
     <Form.Handler>
       <Form.Isolation commitHandleRef={commitHandleRef}>
         <Field.PhoneNumber path="/phoneNumber" />
-        <Button text="Submit" onClick={commitHandleRef.current} />
+        <Button
+          text="Submit"
+          onClick={() => commitHandleRef.current?.()}
+        />
       </Form.Isolation>
     </Form.Handler>
   )
@@ -139,14 +143,6 @@ You can also use a `schema` to define the properties of the nested fields.
 
 ```tsx
 import { Form, Field, z } from '@dnb/eufemia/extensions/forms'
-
-const MySection = (props) => {
-  return (
-    <Form.Section {...props}>
-      <Field.PhoneNumber path="/phoneNumber" />
-    </Form.Section>
-  )
-}
 
 const schema = z.object({
   phoneNumber: z.string().regex(/^[0-9]{10}$/),
@@ -249,7 +245,7 @@ const dataReference = Form.Isolation.createDataReference()
 
 function MyForm() {
   useEffect(() => {
-    // When ever you want to refresh the "reset data"
+    // Whenever you want to refresh the "reset data"
     dataReference.refresh()
   }, [])
 
@@ -302,9 +298,9 @@ The `showWhen="uncommittedChangeDetected"` property ensures that the reset butto
 
 ### Inside a section
 
-This example has a `defaultValue` both on the Form.Handler and the Form.Isolation.
+This example has a `defaultData` both on the Form.Handler and the Form.Isolation.
 
-When no `defaultValue` is set on the Form.Isolation (inner context), the default value from Form.Handler (outer context) is used for the initial value.
+When no `defaultData` is set on the Form.Isolation (inner context), the default value from Form.Handler (outer context) is used for the initial value.
 
 When pressing the "Legg til / Add"-button, the default value from Form.Isolation is inserted again, because `resetDataAfterCommit` is set to `true`.
 
