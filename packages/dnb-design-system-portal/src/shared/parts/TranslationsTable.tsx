@@ -131,7 +131,7 @@ export default function TranslationsTable({
           general localization
         </Anchor>{' '}
         and{' '}
-        <Anchor href="/web/forms/localization/#localization-and-translation">
+        <Anchor href="/web/forms/localization/">
           Eufemia Forms localization
         </Anchor>{' '}
         docs.

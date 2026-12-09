@@ -11,9 +11,7 @@ import * as Examples from './Examples'
 
 ## State management
 
-While you can use a controlled approach to handle field or form state, we recommend a declarative approach where you keep the form state inside the data context instead of managing it with your own `useState` hooks (imperative).
-
-- You do not need React **useState** to handle your form data.
+While you can use a controlled approach to handle field or form state, we recommend a declarative approach where you keep the form state inside the data context instead of managing it with your own `useState` hooks (imperative). You do not need React `useState` to handle your form data.
 
 How does this work?
 
@@ -47,7 +45,7 @@ This is called a [JSON Pointer](/web/forms/data-and-state/#what-is-a-json-pointe
 
 These JSON pointers are used to both read and write data and to validate form data.
 
-### What is a JSON Pointer?
+## What is a JSON Pointer?
 
 A [JSON Pointer](https://datatracker.ietf.org/doc/html/draft-ietf-appsawg-json-pointer-03) is a string of tokens separated by `/` characters, these tokens either specify keys in objects or indexes in arrays.
 
@@ -66,11 +64,7 @@ const pointer = '/foo/bar/0/baz' // points to 'value'
 
 You can make these paths type-safe with autocomplete and compile-time checking — see [Type-checked paths](/web/forms/typed-paths/).
 
-### Data handling
-
-How do I handle complex data logic?
-
-You can show or hide parts of your form based on your own logic. This is done by using the [Form.Visibility](/web/forms/Form/Visibility/) component (yes, it can even animate the visibility).
+## Data handling
 
 You can access and modify your form data with [Form.useData](/web/forms/Form/useData/), [Form.useDataValue](/web/forms/Form/useDataValue/), [Form.useDataWithoutSubscription](/web/forms/Form/useData/#formusedata), [Form.getData](/web/forms/Form/getData/), or [Form.setData](/web/forms/Form/setData/).
 
@@ -128,9 +122,11 @@ const { getValue, data, filterData, reduceToVisibleFields } =
 
 As you can see in the code above, you can even handle the state outside the `Form.Handler` context. You find more details on this topic in the [Form.useData](/web/forms/Form/useData/) documentation.
 
+To show or hide parts of your form based on the data, see [Conditional fields and values](/web/forms/conditional-content/).
+
 <Examples.GettingStarted />
 
-#### Server-side rendering (SSR)
+### Server-side rendering (SSR)
 
 When forms are rendered on a server, the form data of each render is kept separate, so it never reaches another request.
 
@@ -148,11 +144,11 @@ render(
 
 On the server, give the initial data to `Form.Handler` with `data` or `defaultData`. Data set with `Form.setData` is not used during server rendering, `Form.getData` returns `undefined` as `data` there, and `Form.clearData` and `Form.InfoOverlay.setContent` have no effect. To read form data while a component renders, use `Form.useData`.
 
-### Filter data
+## Filter data
 
 In this section we will show how to filter out some data based on your own logic. You can filter data by any given criteria.
 
-#### Concepts of filtering data
+### Concepts of filtering data
 
 There are many ways to utilize `filterData`, here are some concepts to exclude a data entry:
 
@@ -188,7 +184,7 @@ render(
 )
 ```
 
-#### How do I use it?
+### How do I use it?
 
 You can utilize the `filterData` method in:
 
@@ -205,8 +201,8 @@ Here is an example of how to filter data outlining the different ways to filter 
 ```tsx
 // 1. Method – by using paths (JSON Pointer)
 const filterDataPaths = {
-  '/foo': ({ value, data, props, error }) => value !== 'bar',
-  '/foo': false, // Will exclude the field with the path "/foo"
+  '/foo': ({ value, data, props, error }) => value !== 'bar', // Will exclude "/foo" when its value is "bar"
+  '/bar': false, // Will exclude the field with the path "/bar"
   '/array/0': false, // Will exclude the first item of the array
   '/array/*/objectKey': false, // Will exclude all objects inside the array with a key of "objectKey"
 }
@@ -239,17 +235,17 @@ render(
 
 You may check out an [interactive example](/web/forms/Form/useData/#formusedata) of how to filter data.
 
-#### Filter data during submit
+### Filter data during submit
 
-When submitting data to the server, you might want to exclude data that has been hidden (unmounted) by the user. You have two built-in options to achieve this:
+User-entered data is always stored in the data context, even when a [Field](/web/forms/all-fields/) is temporarily hidden (unmounted).
 
-User entered data will always be stored internally in the data context, even if a [Field](/web/forms/all-fields/) is temporarily shown (mounted/unmounted).
+When submitting data to the server, you might want to exclude data from fields that are hidden. You have two built-in options to achieve this:
 
-##### The `reduceToVisibleFields` method
+#### The `reduceToVisibleFields` method
 
 You can use the `reduceToVisibleFields` function to get only the data of visible (mounted) fields. Check out the [example](/web/forms/Form/Handler/#reduce-your-data-to-visible-fields) in the demo section.
 
-##### The `filterData` method
+#### The `filterData` method
 
 For filtering data during form submit you can use the `filterData` method given as a parameter to the `onSubmit` ([Form.Handler](/web/forms/Form/Handler/)) event callback:
 
@@ -271,7 +267,7 @@ render(
 
 You may check out an [interactive example](/web/forms/Form/Handler/#filter-your-data) of how to filter data during the submit event.
 
-### Transforming data
+## Transforming data
 
 Each [Field.\*](/web/forms/all-fields/) and [Value.\*](/web/forms/Value/) component supports transformer functions.
 
@@ -290,7 +286,7 @@ These functions allow you to transform the field value to a different format tha
 
 <Examples.Transformers />
 
-#### Complex objects in the data context
+### Complex objects in the data context
 
 If you need to store complex objects in the data context instead of simple values like strings, numbers, or booleans, you can use transformer functions.
 
