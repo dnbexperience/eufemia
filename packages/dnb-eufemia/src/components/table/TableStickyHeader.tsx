@@ -41,7 +41,6 @@ export const useStickyHeader = ({
       let usesScrollTimeline = false
       let hasStaleSizes = false
       let scrollSyncStep = 0
-      let scrollRange = ''
 
       try {
         const supportsScrollTimeline =
@@ -80,29 +79,21 @@ export const useStickyHeader = ({
             trElem.style.removeProperty('--table-scroll-start')
             trElem.style.removeProperty('--table-scroll-end')
             trElem.style.removeProperty('--table-scroll-distance')
-            scrollRange = ''
             return // stop here
           }
 
-          // Every resize of an ancestor ends here, so the range is written only when it changes
-          const range = [totalOffset, tableHeight, thHeight].join()
-          if (range === scrollRange) {
-            return // stop here
+          const range = {
+            '--table-scroll-start': `${totalOffset}px`,
+            '--table-scroll-end': `${totalOffset + tableHeight - thHeight}px`,
+            '--table-scroll-distance': `${tableHeight - thHeight}px`,
           }
-          scrollRange = range
 
-          trElem.style.setProperty(
-            '--table-scroll-start',
-            `${totalOffset}px`
-          )
-          trElem.style.setProperty(
-            '--table-scroll-end',
-            `${totalOffset + tableHeight - thHeight}px`
-          )
-          trElem.style.setProperty(
-            '--table-scroll-distance',
-            `${tableHeight - thHeight}px`
-          )
+          // Every resize of an ancestor ends here, so only values the row does not have yet are written
+          for (const [name, value] of Object.entries(range)) {
+            if (trElem.style.getPropertyValue(name) !== value) {
+              trElem.style.setProperty(name, value)
+            }
+          }
         }
 
         const setSizes = () => {
