@@ -129,7 +129,9 @@ export const useStickyHeader = ({
                 ).offsetHeight || 0
             }
           } else if (scrollElem) {
+            // A scroll view without height is hidden, like in a closed tab of Tabs with keepInDOM, so it does not scroll
             hasScrollbar =
+              scrollElem.offsetHeight > 0 &&
               scrollElem.scrollHeight - 1 > scrollElem.offsetHeight
 
             // without a scrollbar the page scrolls, not the scroll view

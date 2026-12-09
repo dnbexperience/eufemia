@@ -982,6 +982,38 @@ describe('useStickyHeader', () => {
     )
   })
 
+  it('should keep following the page while the scroll view is hidden without height', () => {
+    mockScrollTimelineSupport()
+    render(
+      <Table.ScrollView>
+        <Table sticky>
+          <BasicTable />
+        </Table>
+      </Table.ScrollView>
+    )
+
+    const trElem: HTMLElement = document.querySelector('tr')
+    const scrollElem: HTMLElement =
+      document.querySelector('.dnb-scroll-view')
+
+    vi.spyOn(scrollElem, 'scrollHeight', 'get').mockReturnValue(480)
+    vi.spyOn(scrollElem, 'offsetHeight', 'get').mockReturnValue(480)
+
+    setSizes()
+
+    expect(trElem).toHaveAttribute('data-page-scroll')
+
+    // Like a closed tab of Tabs with keepInDOM, which has no height, while its rows keep theirs.
+    // Observers inside a closed tab do not report when it opens again, so nothing would switch back.
+    vi.spyOn(scrollElem, 'offsetHeight', 'get').mockReturnValue(0)
+    fireEvent.resize(window)
+
+    expect(trElem).toHaveAttribute('data-page-scroll')
+    expect(trElem.style.getPropertyValue('--table-scroll-start')).toEqual(
+      '160px'
+    )
+  })
+
   it('should keep the header inside the table when the rows shrink while scrolled', () => {
     let triggerResize: () => void
     vi.stubGlobal(
