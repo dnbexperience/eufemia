@@ -8,6 +8,7 @@ redirect_from:
 
 import PropertiesTable from 'dnb-design-system-portal/src/shared/parts/PropertiesTable'
 import { ChatMessageProperties } from '@dnb/eufemia/src/extensions/chat/ChatDocs'
+import ChatTranslationsTable from '../ChatTranslationsTable'
 
 ## Properties
 
@@ -15,6 +16,4 @@ import { ChatMessageProperties } from '@dnb/eufemia/src/extensions/chat/ChatDocs
 
 ## Translations
 
-| Key           | nb-NO       | en-GB        | sv-SE        | da-DK        |
-| ------------- | ----------- | ------------ | ------------ | ------------ |
-| `aiGenerated` | KI-generert | AI-generated | AI-genererat | AI-genereret |
+<ChatTranslationsTable keys={['aiGenerated']} />

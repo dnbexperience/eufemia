@@ -8,6 +8,7 @@ redirect_from:
 
 import PropertiesTable from 'dnb-design-system-portal/src/shared/parts/PropertiesTable'
 import { ChatResponseProperties } from '@dnb/eufemia/src/extensions/chat/ChatDocs'
+import ChatTranslationsTable from '../ChatTranslationsTable'
 
 ## Properties
 
@@ -15,7 +16,4 @@ import { ChatResponseProperties } from '@dnb/eufemia/src/extensions/chat/ChatDoc
 
 ## Translations
 
-| Key          | nb-NO       | en-GB     | sv-SE       | da-DK       |
-| ------------ | ----------- | --------- | ----------- | ----------- |
-| `copyCode`   | Kopier kode | Copy code | Kopiera kod | Kopiér kode |
-| `codeCopied` | Kopiert     | Copied    | Kopierat    | Kopieret    |
+<ChatTranslationsTable keys={['copyCode', 'codeCopied']} />

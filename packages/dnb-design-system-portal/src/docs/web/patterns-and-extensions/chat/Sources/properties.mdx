@@ -8,6 +8,7 @@ redirect_from:
 
 import PropertiesTable from 'dnb-design-system-portal/src/shared/parts/PropertiesTable'
 import { ChatSourcesProperties } from '@dnb/eufemia/src/extensions/chat/ChatDocs'
+import ChatTranslationsTable from '../ChatTranslationsTable'
 
 ## Properties
 
@@ -15,6 +16,4 @@ import { ChatSourcesProperties } from '@dnb/eufemia/src/extensions/chat/ChatDocs
 
 ## Translations
 
-| Key       | nb-NO           | en-GB            | sv-SE           | da-DK           |
-| --------- | --------------- | ---------------- | --------------- | --------------- |
-| `sources` | Kilder (%count) | Sources (%count) | Källor (%count) | Kilder (%count) |
+<ChatTranslationsTable keys={['sources']} />
