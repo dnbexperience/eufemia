@@ -1,7 +1,8 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`Pagination scss > has to match style dependencies css 1`] = `
-"/*
+"@charset "UTF-8";
+/*
 * Used for snapshot testing
 *
 */
@@ -1651,6 +1652,21 @@ html[data-visual-test] .dnb-progress-indicator {
 .dnb-pagination__bar__inner:has(.dnb-anchor) .dnb-pagination__button--current {
   margin-inline: -0.25rem;
   padding-inline: 0.25rem;
+}
+.dnb-pagination__bar__inner:has(.dnb-anchor) .dnb-anchor:is(.dnb-pagination__button--prev,
+.dnb-pagination__button--next)::before {
+  content: "⁠";
+  display: inline-block;
+  width: 0;
+  height: 0;
+  font-size: var(--font-size-small);
+  speak: none;
+  height: 100%;
+  opacity: 0;
+}
+.dnb-pagination__bar__inner:has(.dnb-anchor) .dnb-anchor:is(.dnb-pagination__button--prev,
+.dnb-pagination__button--next)::before {
+  font-size: inherit;
 }
 .dnb-pagination__bar__inner:has(.dnb-anchor) .dnb-pagination__button--current {
   color: var(--token-color-text-neutral);

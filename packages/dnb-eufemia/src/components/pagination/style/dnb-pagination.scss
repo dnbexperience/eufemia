@@ -78,6 +78,19 @@
       padding-inline: 0.25rem;
     }
 
+    // Gives the icon-only links a line box, so their focus and hover area
+    // keeps its size also in HTML v4 (limited-quirks)
+    .dnb-anchor:is(
+      .dnb-pagination__button--prev,
+      .dnb-pagination__button--next
+    ) {
+      @include utilities.alignmentHelper();
+
+      &::before {
+        font-size: inherit;
+      }
+    }
+
     .dnb-pagination__button--current {
       color: var(--token-color-text-neutral);
       text-decoration: none;
