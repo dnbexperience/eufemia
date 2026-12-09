@@ -604,6 +604,54 @@ describe('portal page sections', () => {
     ).toEqual([])
   })
 
+  it('names demos after what makes them different', () => {
+    const offenders = tabPages.flatMap(
+      ({ file, title, tabFile, headings }) => {
+        if (title !== 'Overview') {
+          return []
+        }
+
+        const pageTitle = String(pagesByFile.get(file)?.data.title ?? '')
+        const demosStart = headings.indexOf('## Demos')
+        if (demosStart === -1) {
+          return []
+        }
+
+        return headings
+          .slice(demosStart + 1)
+          .filter((heading) => /^#{3,6}\s/.test(heading))
+          .flatMap((heading) => {
+            const text = heading
+              .replace(/^#+\s+/, '')
+              .replace(/\s*\\?\{#[^}]*\\?\}\s*$/, '')
+            const plain = text.replace(/`/g, '')
+            const problems = [
+              /\]\(/.test(text) && 'has a link',
+              plain.length > 40 && 'is longer than 40 characters',
+              /^(Basic usage|Basic example|Example|Demo|To showcase)\b/i.test(
+                plain
+              ) && 'starts with a word that only says it is a demo',
+              pageTitle &&
+                (plain === pageTitle ||
+                  plain.startsWith(`${pageTitle} `)) &&
+                `starts with the page title "${pageTitle}"`,
+            ].filter(Boolean)
+
+            return problems.length
+              ? [`${tabFile}: "${text}" ${problems.join(', ')}`]
+              : []
+          })
+      }
+    )
+
+    expect(
+      offenders,
+      `These demo headings don't follow the naming guidelines ` +
+        `(/web/contribute/guidelines/documentation/#demo-headings):\n` +
+        offenders.join('\n')
+    ).toEqual([])
+  })
+
   it('only lists links in "Relevant links"', () => {
     const offenders: string[] = []
 
