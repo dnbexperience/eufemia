@@ -66,6 +66,10 @@
   &__td#{&}__td__button-icon {
     &.dnb-table__td {
       padding: 0;
+
+      // The cell has no text to align on its baseline,
+      // so we center the icon in the row instead
+      vertical-align: middle;
     }
     user-select: none; // prevent selection on double-click
   }

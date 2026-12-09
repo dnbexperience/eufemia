@@ -1319,6 +1319,7 @@ caption:first-child + tbody) > tr:first-of-type {
 
 .dnb-table__td.dnb-table__td__button-icon.dnb-table__td {
   padding: 0;
+  vertical-align: middle;
 }
 
 .dnb-table__td.dnb-table__td__button-icon {
