@@ -4930,17 +4930,22 @@ describe('Autocomplete component', () => {
         document.querySelector(
           'button.dnb-input__submit-button__button:not(.dnb-input__clear-button)'
         )
+      const { submitButtonTitle } = locales['nb-NO'].Autocomplete
+
+      expect(submitElement()).toHaveAccessibleName(submitButtonTitle)
 
       fireEvent.focus(inputElement())
       keyDownOnInput('Enter')
 
       expect(mainElement().classList).toContain('dnb-autocomplete--open')
+      expect(submitElement()).toHaveAccessibleName(submitButtonTitle)
 
       fireEvent.click(submitElement())
 
       expect(mainElement().classList).not.toContain(
         'dnb-autocomplete--open'
       )
+      expect(submitElement()).toHaveAccessibleName(submitButtonTitle)
       expect(inputComponent()).toHaveAttribute('data-input-state', 'focus')
 
       fireEvent.click(submitElement())
