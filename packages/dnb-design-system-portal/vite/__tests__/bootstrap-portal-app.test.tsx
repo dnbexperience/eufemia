@@ -9,11 +9,11 @@ describe('bootstrapPortalApp', () => {
 
     const preResolveCurrentRouteFn = vi.fn(
       () =>
-        new Promise<void>((resolve) => {
+        new Promise<{ isNotFound: boolean }>((resolve) => {
           calls.push('pre-resolve:start')
           resolvePreResolve = () => {
             calls.push('pre-resolve:end')
-            resolve()
+            resolve({ isNotFound: false })
           }
         })
     )
@@ -69,6 +69,33 @@ describe('bootstrapPortalApp', () => {
     expect(preResolveCurrentRouteFn).not.toHaveBeenCalled()
     expect(renderPortalAppFn).toHaveBeenCalledWith(App, {
       props: { routes },
+      hydrate: true,
+    })
+  })
+
+  it('renders the 404 page without hydrating the prerendered markup', async () => {
+    const routes = [{ path: '*' }]
+    const preResolveCurrentRouteFn = vi.fn(async () => ({
+      isNotFound: true,
+    }))
+    const renderPortalAppFn = vi.fn(() => {
+      return {} as ReturnType<typeof renderPortalAppFn>
+    })
+
+    function App() {
+      return <div>App</div>
+    }
+
+    await bootstrapPortalApp(App, routes, {
+      pathname: '/does-not-exist/',
+      hasWindow: true,
+      preResolveCurrentRouteFn,
+      renderPortalAppFn,
+    })
+
+    expect(renderPortalAppFn).toHaveBeenCalledWith(App, {
+      props: { routes },
+      hydrate: false,
     })
   })
 })
