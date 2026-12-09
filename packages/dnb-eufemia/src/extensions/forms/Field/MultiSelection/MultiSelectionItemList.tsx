@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useMemo, useRef } from 'react'
 import type { ReactNode, MouseEvent } from 'react'
 import { clsx } from 'clsx'
-import { Checkbox } from '../../../../components'
+import { Button, Checkbox } from '../../../../components'
 import mergeProps from '../../../../shared/helpers/mergeProps'
 import ScrollView from '../../../../components/scroll-view/ScrollView'
 import { P } from '../../../../elements'
@@ -25,6 +25,7 @@ export type MultiSelectionItemInternal = MultiSelectionItem & {
 export type MultiSelectionItemListProps = {
   disabled?: boolean
   filteredItems: MultiSelectionItem[]
+  customAction?: { label: string; onClick: () => void }
   tempValue: Array<number | string>
   searchValue: string
   showSelectAll: boolean
@@ -52,6 +53,7 @@ export type MultiSelectionItemListProps = {
 export function MultiSelectionItemList({
   disabled,
   filteredItems,
+  customAction,
   tempValue,
   searchValue,
   showSelectAll,
@@ -270,7 +272,17 @@ export function MultiSelectionItemList({
           selectableFilteredFlat.length > 0 &&
           renderSelectAll()}
 
-        {filteredItems.length === 0 && searchValue ? (
+        {customAction ? (
+          <li>
+            <Button
+              variant="tertiary"
+              type="button"
+              stretch
+              text={customAction.label}
+              onClick={customAction.onClick}
+            />
+          </li>
+        ) : filteredItems.length === 0 && searchValue ? (
           <li className="dnb-forms-field-multi-selection__no-options">
             <P className="dnb-forms-field-multi-selection__no-options-text">
               {translation.noOptions}

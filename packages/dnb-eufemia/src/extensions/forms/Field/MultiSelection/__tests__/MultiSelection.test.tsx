@@ -8,7 +8,7 @@ import {
 import { afterAll, beforeEach, vi } from 'vitest'
 import { axeComponent } from '../../../../../core/test-utils/testSetup'
 import { Provider } from '../../../../../shared'
-import { Field, Form, makeAjvInstance } from '../../..'
+import { Field, Form, Value, makeAjvInstance } from '../../..'
 import { createMultiSelectionVirtualization } from '../Virtualization'
 
 const originalScrollIntoView = Object.getOwnPropertyDescriptor(
@@ -2213,6 +2213,143 @@ describe('MultiSelection', () => {
     )
 
     expect(screen.queryByText('Option 1')).not.toBeInTheDocument()
+  })
+
+  describe('getCustomItem', () => {
+    it('only offers valid, unique values when no options match', async () => {
+      const getCustomItem = vi.fn((query: string) => {
+        return /^\d+$/.test(query)
+          ? { value: query, title: query }
+          : undefined
+      })
+      render(
+        <Field.MultiSelection
+          variant="inline"
+          showSearchField
+          showSelectAll
+          getCustomItem={getCustomItem}
+          data={[
+            {
+              value: 'parent',
+              title: 'Group',
+              children: [
+                { value: '123', title: 'Existing', disabled: true },
+              ],
+            },
+            { value: '456', title: '456' },
+          ]}
+        />
+      )
+
+      const input = document.querySelector('input[type="search"]')
+      expect(getCustomItem).not.toHaveBeenCalled()
+      fireEvent.change(input, { target: { value: '456' } })
+      expect(getCustomItem).not.toHaveBeenCalled()
+      expect(
+        document.querySelector('input[type="checkbox"]')
+      ).toBeInTheDocument()
+
+      fireEvent.change(input, { target: { value: 'word' } })
+      const list = document.querySelector(
+        '.dnb-forms-field-multi-selection__list'
+      )
+      expect(list).toHaveTextContent('Ingen alternativer')
+
+      fireEvent.change(input, { target: { value: '123' } })
+      expect(list).toHaveTextContent('Ingen alternativer')
+
+      fireEvent.change(input, { target: { value: ' 789 ' } })
+      expect(getCustomItem).toHaveBeenLastCalledWith('789')
+      expect(list.children).toHaveLength(1)
+      expect(list.querySelector('button')).toHaveAccessibleName(
+        'Bruk «789»'
+      )
+      fireEvent.click(list.querySelector('button'))
+      expect(input).toHaveFocus()
+
+      fireEvent.change(input, { target: { value: '789' } })
+      expect(list.querySelector('button')).not.toBeInTheDocument()
+      expect(list.querySelector('input[type="checkbox"]')).toBeChecked()
+    })
+
+    it('commits custom titles on confirmation and restores removed items on cancel', async () => {
+      const onChange = vi.fn()
+      render(
+        <Form.Handler locale="en-GB">
+          <Field.MultiSelection
+            label="Accounts"
+            path="/accounts"
+            showSearchField
+            showConfirmButton
+            showSelectedTags
+            getCustomItem={(query) => ({
+              value: query,
+              title: 'Custom account',
+            })}
+            onChange={onChange}
+          />
+          <Value.MultiSelection path="/accounts" />
+        </Form.Handler>
+      )
+
+      const trigger = document.querySelector('.dnb-dropdown__trigger')
+      const search = () => document.querySelector('input[type="search"]')
+      const output = () =>
+        document.querySelector('.dnb-forms-value-multi-selection')
+
+      fireEvent.click(trigger)
+      await waitFor(() => expect(search()).toBeInTheDocument())
+      fireEvent.change(search(), { target: { value: '123' } })
+      expect(fireEvent.keyDown(search(), { key: 'Enter' })).toBe(false)
+      expect(search()).toHaveValue('')
+      expect(trigger).toHaveAccessibleDescription(
+        expect.stringContaining('0 of 0 selected')
+      )
+      expect(document.querySelector('.dnb-tag')).toHaveTextContent(
+        'Custom account'
+      )
+      expect(onChange).not.toHaveBeenCalled()
+
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Cancel' })
+      )
+      fireEvent.click(trigger)
+      await waitFor(() => expect(search()).toBeInTheDocument())
+      expect(
+        document.querySelector('input[type="checkbox"]')
+      ).not.toBeInTheDocument()
+      expect(onChange).not.toHaveBeenCalled()
+
+      fireEvent.change(search(), { target: { value: '123' } })
+      fireEvent.keyDown(search(), { key: 'Enter' })
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Confirm (1 selected)' })
+      )
+      expect(onChange).toHaveBeenCalledWith(['123'], expect.any(Object))
+      expect(output()).toHaveTextContent('Custom account')
+      expect(trigger).toHaveAccessibleDescription(
+        expect.stringContaining('1 of 1 selected')
+      )
+
+      fireEvent.click(trigger)
+      const checkbox = await screen.findByRole('checkbox', {
+        name: 'Custom account',
+      })
+      fireEvent.click(checkbox)
+      expect(
+        document.querySelector('input[type="checkbox"]')
+      ).not.toBeInTheDocument()
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Cancel' })
+      )
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(output()).toHaveTextContent('Custom account')
+
+      fireEvent.click(trigger)
+      expect(
+        await screen.findByRole('checkbox', { name: 'Custom account' })
+      ).toBeChecked()
+    })
   })
 
   it('displays accessible no options message with proper structure', async () => {

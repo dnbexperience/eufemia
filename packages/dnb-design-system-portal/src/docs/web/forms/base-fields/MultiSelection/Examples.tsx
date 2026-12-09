@@ -552,6 +552,31 @@ export const WithSearchOptions = () => (
   </ComponentBox>
 )
 
+export const WithCustomItems = () => (
+  <ComponentBox>
+    <Field.MultiSelection
+      label="Accounts"
+      data={[
+        {
+          value: '00000000000',
+          title: 'Current account',
+          text: '0000 00 00000',
+        },
+      ]}
+      showSearchField
+      search={{ numbers: true }}
+      showConfirmButton
+      getCustomItem={(query) => {
+        const value = query.replace(/\s/g, '')
+        const match = /^(\d{4})(\d{2})(\d{5})$/.exec(value)
+        if (match) {
+          return { value, title: match.slice(1).join(' ') }
+        }
+      }}
+    />
+  </ComponentBox>
+)
+
 export const VariantInline = () => (
   <ComponentBox data-visual-test="multi-selection-variant-inline">
     {() => {

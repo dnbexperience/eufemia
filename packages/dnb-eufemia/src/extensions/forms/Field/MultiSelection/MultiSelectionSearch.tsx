@@ -7,6 +7,7 @@ export type MultiSelectionSearchProps = {
   value: string
   disabled?: boolean
   onSearchChange: (value: string) => void
+  onAddCustomItem?: () => void
 }
 
 export function MultiSelectionSearch({
@@ -16,6 +17,7 @@ export function MultiSelectionSearch({
   value,
   disabled,
   onSearchChange,
+  onAddCustomItem,
 }: MultiSelectionSearchProps) {
   if (!show) {
     return null
@@ -31,6 +33,19 @@ export function MultiSelectionSearch({
       placeholder={placeholder}
       value={value}
       onChange={(e) => onSearchChange(e.value)}
+      onKeyDown={
+        onAddCustomItem &&
+        (({ event }) => {
+          if (
+            event.key === 'Enter' &&
+            !event.nativeEvent.isComposing &&
+            !event.defaultPrevented
+          ) {
+            event.preventDefault()
+            onAddCustomItem()
+          }
+        })
+      }
       disabled={disabled}
       stretch
       showClearButton

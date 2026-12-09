@@ -32,6 +32,8 @@ legacyFragments:
 | `Escape`          | Closes the popover and discards any pending changes (same as Cancel).                                                                                                  |
 | `Tab`             | Moves focus through the interactive elements inside the popover. With confirmation and more than 20 enabled options, a skip action can move focus directly to Confirm. |
 
+When the custom item action is available, pressing Enter in the search field selects the item. Focus returns to the search field after activating the action, so users can continue typing.
+
 ### Screen readers
 
 - The trigger button exposes the current selection count via `aria-describedby`. Screen readers will read e.g. _"2 of 5 selected"_ when the button receives focus.

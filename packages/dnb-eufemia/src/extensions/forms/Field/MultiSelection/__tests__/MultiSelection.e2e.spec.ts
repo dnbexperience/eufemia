@@ -28,6 +28,53 @@ test('keeps focus in the field after removing the last unavailable choice', asyn
   await expect(field).not.toHaveAttribute('tabindex')
 })
 
+test('adds multiple unmatched account numbers from the search field', async ({
+  page,
+}) => {
+  await page.goto(
+    '/web/forms/base-fields/MultiSelection/#with-custom-items'
+  )
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-portal-ready',
+    'true'
+  )
+
+  const trigger = page.getByRole('button', {
+    name: 'Accounts',
+    exact: true,
+  })
+  await trigger.click()
+  const popover = page.locator(
+    '.dnb-forms-field-multi-selection__popover-content'
+  )
+  const search = popover.getByRole('searchbox')
+  const first = popover.getByRole('checkbox', { name: '1234 56 78901' })
+  const second = popover.getByRole('checkbox', { name: '0123 45 67890' })
+
+  await search.fill('12345678901')
+  await popover
+    .getByRole('button', { name: 'Bruk «1234 56 78901»' })
+    .click()
+  await expect(search).toHaveValue('')
+  await expect(search).toBeFocused()
+  await expect(first).toBeChecked()
+
+  await search.fill('0123 45 67890')
+  await search.press('Enter')
+  await expect(search).toHaveValue('')
+  await expect(search).toBeFocused()
+  await expect(first).toBeChecked()
+  await expect(second).toBeChecked()
+  await expect(
+    popover.getByRole('checkbox', { name: 'Current account' })
+  ).toBeVisible()
+
+  await first.press('Space')
+  await expect(first).toHaveCount(0)
+  await expect(search).toBeFocused()
+  await expect(second).toBeChecked()
+})
+
 test('shows the clear search tooltip above the popover on keyboard focus', async ({
   page,
 }) => {

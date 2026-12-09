@@ -118,6 +118,7 @@ export default {
       searchPlaceholder: 'Search...',
       searchLabel: 'Search',
       noOptions: 'No options',
+      useCustomItem: 'Use “{title}”',
       skipToActions: 'Skip options and go to actions',
       confirmButton: 'Confirm ({count} selected)',
       cancelButton: 'Cancel',

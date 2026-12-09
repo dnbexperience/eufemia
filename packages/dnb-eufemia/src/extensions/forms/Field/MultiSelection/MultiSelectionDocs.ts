@@ -29,6 +29,11 @@ export const MultiSelectionProperties: PropertiesTableProps = {
     type: 'SearchOptions',
     status: 'optional',
   },
+  getCustomItem: {
+    doc: 'Return a custom item for a non-empty search with no results, or undefined to keep the empty state. Requires a visible search field with filtering enabled.',
+    type: '(query: string) => { value: string | number, title: string } | undefined',
+    status: 'optional',
+  },
   showSelectAll: {
     doc: 'Show a "Select all" checkbox at the top of the list.',
     type: ['boolean'],
