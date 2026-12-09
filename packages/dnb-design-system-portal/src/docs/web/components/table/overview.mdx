@@ -79,11 +79,22 @@ If you place a `Table.ScrollView` at the bottom of your own element with rounded
 
 You have two options:
 
-1. Use `sticky={true}`. It works even when using a `Table.ScrollView` or when `overflow: hidden;` is used on any parent elements. It also works inside a [Drawer](/web/components/drawer). During page scrolling, browsers that support CSS scroll timelines position the header in sync with scrolling. Older browsers and vertically scrolling containers use JavaScript positioning, which may drop frames and cause flickering during scrolling.
+1. Use `sticky={pageStickyHeader}`. It works even when using a `Table.ScrollView` or when `overflow: hidden;` is used on any parent elements. It also works inside a [Drawer](/web/components/drawer). During page scrolling, browsers that support CSS scroll timelines position the header in sync with scrolling. Older browsers and vertically scrolling containers use JavaScript positioning, which may drop frames and cause flickering during scrolling.
 
 2. Use `sticky="css-position"` for using the CSS `position: sticky;` method. It follows scrolling smoothly within its nearest scroll container. For page scrolling, avoid `overflow: hidden;` or `overflow: auto;` on parent elements because they change which container the header sticks to.
 
-Method no. 2 should be used when a `max-height` is set to the wrapping `Table.ScrollView` e.g.:
+Import `pageStickyHeader` where you need it to include the sticky header code with your table. Existing `sticky={true}` usage loads the same behavior on demand. Tables without a sticky header skip loading the implementation through the Table component.
+
+```jsx
+import { Table } from '@dnb/eufemia'
+import { pageStickyHeader } from '@dnb/eufemia/components/table/TableStickyHeader'
+
+function StickyTable() {
+  return <Table sticky={pageStickyHeader} />
+}
+```
+
+Use `sticky="css-position"` when you set a `max-height` on the wrapping `Table.ScrollView`.
 
 ```jsx
 <Table.ScrollView style={{ maxHeight: '20rem' }}>

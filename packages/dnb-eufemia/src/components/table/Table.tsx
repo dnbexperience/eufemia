@@ -8,10 +8,10 @@ import { createSkeletonClass } from '../skeleton/SkeletonHelper'
 import {
   extendPropsWithContext,
   validateDOMAttributes,
+  warn,
 } from '../../shared/component-helper'
 import ScrollView from './TableScrollView'
 import { TableContext } from './TableContext'
-import { useStickyHeader } from './TableStickyHeader'
 import { useStickyColumn } from './TableStickyColumn'
 
 import type { TableStickyHeaderProps } from './TableStickyHeader'
@@ -143,7 +143,42 @@ const Table = (componentProps: TableAllProps) => {
     ...props
   } = allProps
 
-  const { elementRef } = useStickyHeader(allProps)
+  const elementRef = useRef<HTMLTableElement>(undefined)
+
+  useEffect(() => {
+    const table = elementRef.current
+    if (!sticky || !table) {
+      return undefined
+    }
+
+    if (typeof sticky === 'function') {
+      return sticky(table, stickyOffset)
+    }
+
+    let canceled = false
+    let cleanup: void | (() => void)
+
+    import('./TableStickyHeader.js').then(
+      ({ setupStickyHeader }) => {
+        if (!canceled) {
+          cleanup = setupStickyHeader(table, stickyOffset, sticky)
+        }
+      },
+      (error) => {
+        if (!canceled) {
+          warn('Could not enable Sticky mode in table:', String(error))
+        }
+      }
+    )
+
+    return () => {
+      canceled = true
+      if (typeof cleanup === 'function') {
+        cleanup()
+      }
+    }
+  }, [sticky, stickyOffset])
+
   useStickyColumn(elementRef, allProps)
   const mergedRef = useCombinedRef(elementRef, ref)
 

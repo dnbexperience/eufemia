@@ -1,10 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { axeComponent } from '../../../core/test-utils/testSetup'
 import Table, { Td, Th, Tr } from '../Table'
+import { pageStickyHeader } from '../TableStickyHeader'
 import { BasicTable } from './TableMocks'
 
-describe('useStickyHeader', () => {
-  const setSizes = () => {
+describe('Table sticky header', () => {
+  const setSizes = async () => {
     const tableElement = document.querySelector('table')
     vi.spyOn(tableElement, 'offsetHeight', 'get').mockReturnValue(480)
     vi.spyOn(tableElement, 'offsetTop', 'get').mockReturnValue(160)
@@ -12,6 +13,7 @@ describe('useStickyHeader', () => {
     const thElement = document.querySelector('th')
     vi.spyOn(thElement, 'offsetHeight', 'get').mockReturnValue(72)
 
+    await vi.dynamicImportSettled()
     vi.runAllTimers() // run applyObservers
   }
 
@@ -61,14 +63,14 @@ describe('useStickyHeader', () => {
     )
   })
 
-  it('should set the css-position mode', () => {
+  it('should set the css-position mode', async () => {
     render(
       <Table sticky="css-position">
         <BasicTable />
       </Table>
     )
 
-    setSizes()
+    await setSizes()
 
     expect(document.querySelector('tr')).toHaveAttribute(
       'data-sticky',
@@ -76,14 +78,14 @@ describe('useStickyHeader', () => {
     )
   })
 
-  it('should set/remove data-is-sticky when interacting', () => {
+  it('should set/remove data-is-sticky when interacting', async () => {
     render(
       <Table sticky>
         <BasicTable />
       </Table>
     )
 
-    setSizes()
+    await setSizes()
 
     const trElem = document.querySelector('tr')
 
@@ -101,14 +103,14 @@ describe('useStickyHeader', () => {
     expect(trElem).not.toHaveAttribute('data-is-sticky')
   })
 
-  it('should set data-is-at-end while the header stays at the last row', () => {
+  it('should set data-is-at-end while the header stays at the last row', async () => {
     render(
       <Table sticky>
         <BasicTable />
       </Table>
     )
 
-    setSizes()
+    await setSizes()
 
     const trElem = document.querySelector('tr')
 
@@ -127,14 +129,14 @@ describe('useStickyHeader', () => {
     expect(trElem).not.toHaveAttribute('data-is-at-end')
   })
 
-  it('should not set data-is-at-end when the header is the only row', () => {
+  it('should not set data-is-at-end when the header is the only row', async () => {
     render(
       <Table sticky>
         <BasicTable />
       </Table>
     )
 
-    setSizes()
+    await setSizes()
     vi.spyOn(
       document.querySelector('table'),
       'offsetHeight',
@@ -149,7 +151,7 @@ describe('useStickyHeader', () => {
     )
   })
 
-  it('should set --table-top with given stickyOffset when sticky="css-position"', () => {
+  it('should set --table-top with given stickyOffset when sticky="css-position"', async () => {
     const { rerender } = render(
       <Table sticky="css-position" stickyOffset="4rem">
         <BasicTable />
@@ -161,7 +163,7 @@ describe('useStickyHeader', () => {
 
     vi.spyOn(thElement, 'offsetHeight', 'get').mockReturnValue(72)
 
-    setSizes()
+    await setSizes()
 
     expect(trElem.style.getPropertyValue('--table-top')).toEqual('4rem')
 
@@ -172,12 +174,12 @@ describe('useStickyHeader', () => {
       </Table>
     )
 
-    setSizes()
+    await setSizes()
 
     expect(trElem.style.getPropertyValue('--table-top')).toEqual('4rem')
   })
 
-  it('should set --table-offset on scroll', () => {
+  it('should set --table-offset on scroll', async () => {
     const { rerender } = render(
       <Table sticky stickyOffset="4rem">
         <BasicTable />
@@ -187,7 +189,7 @@ describe('useStickyHeader', () => {
     const tableElement = document.querySelector('table')
     const trElem = document.querySelector('tr')
 
-    setSizes()
+    await setSizes()
 
     expect(trElem.style.getPropertyValue('--table-offset')).toEqual('')
     expect(trElem).toHaveAttribute('data-page-scroll')
@@ -241,7 +243,7 @@ describe('useStickyHeader', () => {
       </Table>
     )
 
-    setSizes()
+    await setSizes()
 
     // Should set correct value (320-160=160)
     simulateScroll(320)
@@ -256,7 +258,7 @@ describe('useStickyHeader', () => {
     [false, true, '224px'],
   ])(
     'should skip offset writes only with timeline=%s and range=%s support',
-    (timeline, range, expectedOffset) => {
+    async (timeline, range, expectedOffset) => {
       mockScrollTimelineSupport(timeline, range)
       render(
         <Table sticky stickyOffset="4rem">
@@ -265,7 +267,7 @@ describe('useStickyHeader', () => {
       )
 
       const trElem = document.querySelector('tr')
-      setSizes()
+      await setSizes()
 
       const setProperty = vi.spyOn(trElem.style, 'setProperty')
       simulateScroll(320)
@@ -287,7 +289,7 @@ describe('useStickyHeader', () => {
 
   it.each([false, true])(
     'should recalculate table offset on scroll when layout changes dynamically with timeline support=%s',
-    (supportsTimeline) => {
+    async (supportsTimeline) => {
       mockScrollTimelineSupport(supportsTimeline)
       render(
         <Table sticky stickyOffset="4rem">
@@ -298,7 +300,7 @@ describe('useStickyHeader', () => {
       const tableElement = document.querySelector('table')
       const trElem = document.querySelector('tr')
 
-      setSizes()
+      await setSizes()
 
       // Initial scroll: offset = 320 - (160 - 64) = 224
       simulateScroll(320)
@@ -331,7 +333,7 @@ describe('useStickyHeader', () => {
     }
   )
 
-  it('should update the scroll range when the rows change without scrolling', () => {
+  it('should update the scroll range when the rows change without scrolling', async () => {
     mockScrollTimelineSupport()
     let triggerResize: () => void
     vi.stubGlobal(
@@ -358,7 +360,7 @@ describe('useStickyHeader', () => {
     const tableElement = document.querySelector('table')
     const trElem = document.querySelector('tr')
 
-    setSizes()
+    await setSizes()
     simulateScroll(320)
 
     expect(trElem.style.getPropertyValue('--table-scroll-end')).toEqual(
@@ -384,7 +386,7 @@ describe('useStickyHeader', () => {
     expect(trElem).toHaveAttribute('data-is-sticky')
   })
 
-  it('should change --table-scroll-sync on every scroll and resize while the header can be in view', () => {
+  it('should change --table-scroll-sync on every scroll and resize while the header can be in view', async () => {
     mockScrollTimelineSupport()
     let triggerResize: () => void
     const observed: Element[] = []
@@ -414,7 +416,7 @@ describe('useStickyHeader', () => {
     const getSync = () =>
       trElem.style.getPropertyValue('--table-scroll-sync')
 
-    setSizes()
+    await setSizes()
     simulateScroll(320)
 
     const initialSync = getSync()
@@ -443,7 +445,7 @@ describe('useStickyHeader', () => {
     expect(getSync()).not.toEqual(grownSync)
   })
 
-  it('should end on a new --table-scroll-sync value after several changes in one frame', () => {
+  it('should end on a new --table-scroll-sync value after several changes in one frame', async () => {
     mockScrollTimelineSupport()
     render(
       <Table sticky stickyOffset="4rem">
@@ -454,7 +456,7 @@ describe('useStickyHeader', () => {
     const trElem = document.querySelector('tr')
     const values = new Set<string>()
 
-    setSizes()
+    await setSizes()
 
     // Like a resize of the window and of the visual viewport, a scroll and resize observers in the same frame
     for (let change = 0; change < 9; change++) {
@@ -471,7 +473,7 @@ describe('useStickyHeader', () => {
     )
   })
 
-  it('should not change --table-scroll-sync while the header is far from the viewport', () => {
+  it('should not change --table-scroll-sync while the header is far from the viewport', async () => {
     mockScrollTimelineSupport()
     render(
       <Table sticky stickyOffset="4rem">
@@ -483,7 +485,7 @@ describe('useStickyHeader', () => {
     const getSync = () =>
       trElem.style.getPropertyValue('--table-scroll-sync')
 
-    setSizes()
+    await setSizes()
 
     // The table starts 3000px down the page, more than a viewport height away
     vi.spyOn(
@@ -506,7 +508,7 @@ describe('useStickyHeader', () => {
     expect(getSync()).toEqual(nearSync)
   })
 
-  it('should neither observe the ancestors nor change --table-scroll-sync in browsers that update the scroll animation themselves', () => {
+  it('should neither observe the ancestors nor change --table-scroll-sync in browsers that update the scroll animation themselves', async () => {
     mockScrollTimelineSupport()
     const vendor = vi
       .spyOn(navigator, 'vendor', 'get')
@@ -533,7 +535,7 @@ describe('useStickyHeader', () => {
 
       const trElem = document.querySelector('tr')
 
-      setSizes()
+      await setSizes()
       simulateScroll(320)
       window.dispatchEvent(new Event('resize'))
 
@@ -550,7 +552,7 @@ describe('useStickyHeader', () => {
     }
   })
 
-  it('should change --table-scroll-sync when the visual viewport changes height', () => {
+  it('should change --table-scroll-sync when the visual viewport changes height', async () => {
     mockScrollTimelineSupport()
     const visualViewport = Object.assign(new EventTarget(), {
       height: 600,
@@ -567,7 +569,7 @@ describe('useStickyHeader', () => {
     const getSync = () =>
       trElem.style.getPropertyValue('--table-scroll-sync')
 
-    setSizes()
+    await setSizes()
     simulateScroll(320)
 
     const initialSync = getSync()
@@ -580,7 +582,7 @@ describe('useStickyHeader', () => {
     expect(getSync()).not.toEqual(initialSync)
   })
 
-  it('should write the scroll range only when the row does not have it', () => {
+  it('should write the scroll range only when the row does not have it', async () => {
     mockScrollTimelineSupport()
     render(
       <Table sticky stickyOffset="4rem">
@@ -600,7 +602,7 @@ describe('useStickyHeader', () => {
         ].includes(name)
       ).length
 
-    setSizes()
+    await setSizes()
     expect(trElem.style.getPropertyValue('--table-scroll-start')).toEqual(
       '96px'
     )
@@ -646,7 +648,7 @@ describe('useStickyHeader', () => {
     ).toEqual('408px')
   })
 
-  it('should observe the ancestors only with the scroll timeline', () => {
+  it('should observe the ancestors only with the scroll timeline', async () => {
     const observers: Array<{
       observed: Element[]
       disconnected: boolean
@@ -677,7 +679,7 @@ describe('useStickyHeader', () => {
       </Table>
     )
 
-    setSizes()
+    await setSizes()
 
     // Without the scroll timeline, the page height does not change the header
     expect(getObserved()).toEqual([document.querySelector('table')])
@@ -687,7 +689,7 @@ describe('useStickyHeader', () => {
         <BasicTable />
       </Table>
     )
-    setSizes()
+    await setSizes()
 
     expect(getObserved()).toEqual([document.querySelector('table')])
 
@@ -697,7 +699,7 @@ describe('useStickyHeader', () => {
         <BasicTable />
       </Table>
     )
-    setSizes()
+    await setSizes()
 
     expect(getObserved()).toEqual(
       expect.arrayContaining([
@@ -708,7 +710,7 @@ describe('useStickyHeader', () => {
     )
   })
 
-  it('should not read the page size while scrolling', () => {
+  it('should not read the page size while scrolling', async () => {
     mockScrollTimelineSupport()
     const visualViewport = Object.assign(new EventTarget(), {
       height: 600,
@@ -733,7 +735,7 @@ describe('useStickyHeader', () => {
         </Table>
       )
 
-      setSizes()
+      await setSizes()
       window.dispatchEvent(new Event('resize'))
 
       scrollHeight.mockClear()
@@ -758,7 +760,7 @@ describe('useStickyHeader', () => {
     }
   })
 
-  it('should not set --table-scroll-sync without scroll timeline support', () => {
+  it('should not set --table-scroll-sync without scroll timeline support', async () => {
     render(
       <Table sticky stickyOffset="4rem">
         <BasicTable />
@@ -767,7 +769,7 @@ describe('useStickyHeader', () => {
 
     const trElem = document.querySelector('tr')
 
-    setSizes()
+    await setSizes()
     simulateScroll(320)
     window.dispatchEvent(new Event('resize'))
 
@@ -779,7 +781,7 @@ describe('useStickyHeader', () => {
     )
   })
 
-  it('should keep the sticky state when the header row re-renders after the rows are reloaded', () => {
+  it('should keep the sticky state when the header row re-renders after the rows are reloaded', async () => {
     mockScrollTimelineSupport()
     const ReloadTable = ({ rows }: { rows: Array<string> }) => (
       <Table sticky>
@@ -808,7 +810,7 @@ describe('useStickyHeader', () => {
       expect(trElem).toHaveAttribute('data-is-sticky')
     }
 
-    setSizes()
+    await setSizes()
     simulateScroll(320)
 
     expectStickyState()
@@ -825,7 +827,7 @@ describe('useStickyHeader', () => {
     expectStickyState()
   })
 
-  it('should check if .dnb-scroll-view has a vertical scrollbar and set shadow only, when css-position is used', () => {
+  it('should check if .dnb-scroll-view has a vertical scrollbar and set shadow only, when css-position is used', async () => {
     const { rerender } = render(
       <Table.ScrollView style={{ maxHeight: '4rem' }}>
         <Table sticky="css-position" stickyOffset="1rem">
@@ -842,7 +844,7 @@ describe('useStickyHeader', () => {
     vi.spyOn(scrollElem, 'scrollHeight', 'get').mockReturnValue(120)
     vi.spyOn(scrollElem, 'offsetHeight', 'get').mockReturnValue(80)
 
-    setSizes()
+    await setSizes()
 
     simulateScroll(0, scrollElem)
 
@@ -869,7 +871,7 @@ describe('useStickyHeader', () => {
     expect(trElem.style.getPropertyValue('--table-top')).toEqual('1rem')
   })
 
-  it('should use Modal/Drawer .dnb-scroll-view', () => {
+  it('should use Modal/Drawer .dnb-scroll-view', async () => {
     mockScrollTimelineSupport()
     const { rerender } = render(
       <div className="dnb-modal__content">
@@ -892,7 +894,7 @@ describe('useStickyHeader', () => {
 
     vi.spyOn(barElem, 'offsetHeight', 'get').mockReturnValue(40)
 
-    setSizes()
+    await setSizes()
 
     expect(trElem.style.getPropertyValue('--table-offset')).toEqual('')
 
@@ -941,7 +943,7 @@ describe('useStickyHeader', () => {
       </div>
     )
 
-    setSizes()
+    await setSizes()
 
     // Should set correct value (320-(160-64)=224)
     simulateScroll(320, scrollElem)
@@ -960,7 +962,7 @@ describe('useStickyHeader', () => {
       </div>
     )
 
-    setSizes()
+    await setSizes()
 
     // Should set correct value (320-(160-40)=200)
     simulateScroll(320, scrollElem)
@@ -969,7 +971,7 @@ describe('useStickyHeader', () => {
     )
   })
 
-  it('should follow the scroll view when a scrollbar appears on resize', () => {
+  it('should follow the scroll view when a scrollbar appears on resize', async () => {
     mockScrollTimelineSupport()
     render(
       <Table.ScrollView>
@@ -986,7 +988,7 @@ describe('useStickyHeader', () => {
     vi.spyOn(scrollElem, 'scrollHeight', 'get').mockReturnValue(100)
     vi.spyOn(scrollElem, 'offsetHeight', 'get').mockReturnValue(100)
 
-    setSizes()
+    await setSizes()
 
     // the scroll view overflows first after a resize
     expect(trElem).toHaveAttribute('data-page-scroll')
@@ -1001,7 +1003,7 @@ describe('useStickyHeader', () => {
     )
   })
 
-  it('should keep the scroll mode while the scroll view is hidden without height', () => {
+  it('should keep the scroll mode while the scroll view is hidden without height', async () => {
     mockScrollTimelineSupport()
     render(
       <Table.ScrollView>
@@ -1020,7 +1022,7 @@ describe('useStickyHeader', () => {
       .spyOn(scrollElem, 'offsetHeight', 'get')
       .mockReturnValue(480)
 
-    setSizes()
+    await setSizes()
 
     expect(trElem).toHaveAttribute('data-page-scroll')
 
@@ -1046,7 +1048,7 @@ describe('useStickyHeader', () => {
     expect(trElem).not.toHaveAttribute('data-page-scroll')
   })
 
-  it('should keep the header inside the table when the rows shrink while scrolled', () => {
+  it('should keep the header inside the table when the rows shrink while scrolled', async () => {
     let triggerResize: () => void
     vi.stubGlobal(
       'ResizeObserver',
@@ -1079,7 +1081,7 @@ describe('useStickyHeader', () => {
     vi.spyOn(scrollElem, 'scrollHeight', 'get').mockReturnValue(1000)
     vi.spyOn(scrollElem, 'offsetHeight', 'get').mockReturnValue(100)
 
-    setSizes()
+    await setSizes()
     simulateScroll(320, scrollElem)
 
     expect(trElem.style.getPropertyValue('--table-offset')).toEqual(
@@ -1104,7 +1106,7 @@ describe('useStickyHeader', () => {
 
   it.each([false, true])(
     'should use document scrolling when the scrollbar disappears with timeline support=%s',
-    (supportsTimeline) => {
+    async (supportsTimeline) => {
       mockScrollTimelineSupport(supportsTimeline)
       render(
         <Table.ScrollView>
@@ -1121,7 +1123,7 @@ describe('useStickyHeader', () => {
       vi.spyOn(scrollElem, 'scrollHeight', 'get').mockReturnValue(1000)
       vi.spyOn(scrollElem, 'offsetHeight', 'get').mockReturnValue(100)
 
-      setSizes()
+      await setSizes()
 
       simulateScroll(320, scrollElem)
       expect(trElem.style.getPropertyValue('--table-offset')).toEqual(
@@ -1144,7 +1146,7 @@ describe('useStickyHeader', () => {
     }
   )
 
-  it('should stop listening on the scroll view when unmounted', () => {
+  it('should stop listening on the scroll view when unmounted', async () => {
     const { unmount } = render(
       <div className="dnb-modal__content">
         <div className="dnb-modal__header__bar">bar</div>
@@ -1165,7 +1167,7 @@ describe('useStickyHeader', () => {
 
     vi.spyOn(barElem, 'offsetHeight', 'get').mockReturnValue(40)
 
-    setSizes()
+    await setSizes()
 
     simulateScroll(320, scrollElem)
     expect(trElem.style.getPropertyValue('--table-offset')).toEqual(
@@ -1179,43 +1181,71 @@ describe('useStickyHeader', () => {
     expect(trElem.style.getPropertyValue('--table-offset')).toEqual('')
   })
 
-  it('should reset the header row when sticky is disabled', () => {
+  it.each([true, pageStickyHeader])(
+    'resets the header row when sticky=%s is disabled',
+    async (sticky) => {
+      const { rerender } = render(
+        <Table sticky={sticky}>
+          <BasicTable />
+        </Table>
+      )
+
+      const trElem: HTMLElement = document.querySelector('tr')
+
+      await setSizes()
+
+      simulateScroll(320)
+
+      expect(trElem).toHaveAttribute('data-sticky', 'true')
+      expect(trElem).toHaveAttribute('data-is-sticky')
+      expect(trElem.style.getPropertyValue('--table-offset')).toEqual(
+        '160px'
+      )
+
+      rerender(
+        <Table>
+          <BasicTable />
+        </Table>
+      )
+
+      expect(trElem).not.toHaveAttribute('data-sticky')
+      expect(trElem).not.toHaveAttribute('data-is-sticky')
+      expect(trElem.style.getPropertyValue('--table-offset')).toEqual('')
+      expect(trElem).not.toHaveAttribute('data-page-scroll')
+      expect(trElem).not.toHaveAttribute('style', /--table-scroll-/)
+
+      // the header should no longer follow the scroll
+      simulateScroll(480)
+      expect(trElem.style.getPropertyValue('--table-offset')).toEqual('')
+    }
+  )
+
+  it('does not initialize the legacy mode after switching to the imported setup', async () => {
     const { rerender } = render(
-      <Table sticky>
+      <Table sticky="css-position">
         <BasicTable />
       </Table>
     )
-
-    const trElem: HTMLElement = document.querySelector('tr')
-
-    setSizes()
-
-    simulateScroll(320)
-
-    expect(trElem).toHaveAttribute('data-sticky', 'true')
-    expect(trElem).toHaveAttribute('data-is-sticky')
-    expect(trElem.style.getPropertyValue('--table-offset')).toEqual(
-      '160px'
-    )
+    const table = document.querySelector('table')
 
     rerender(
-      <Table>
+      <Table sticky={pageStickyHeader} stickyOffset="4rem">
         <BasicTable />
       </Table>
     )
 
-    expect(trElem).not.toHaveAttribute('data-sticky')
-    expect(trElem).not.toHaveAttribute('data-is-sticky')
-    expect(trElem.style.getPropertyValue('--table-offset')).toEqual('')
-    expect(trElem).not.toHaveAttribute('data-page-scroll')
-    expect(trElem).not.toHaveAttribute('style', /--table-scroll-/)
+    await setSizes()
 
-    // the header should no longer follow the scroll
-    simulateScroll(480)
-    expect(trElem.style.getPropertyValue('--table-offset')).toEqual('')
+    expect(document.querySelector('table')).toBe(table)
+    const header = table.querySelector<HTMLTableRowElement>('thead tr')
+    expect(header).toHaveAttribute('data-sticky', 'true')
+    expect(header.style.getPropertyValue('--table-scroll-start')).toBe(
+      '96px'
+    )
+    expect(header.style.getPropertyValue('--table-top')).toBe('')
   })
 
-  it('should remove the css-position state when switching to the transform mode', () => {
+  it('should remove the css-position state when switching to the transform mode', async () => {
     const { rerender } = render(
       <Table sticky="css-position" stickyOffset="4rem">
         <BasicTable />
@@ -1224,7 +1254,7 @@ describe('useStickyHeader', () => {
 
     const trElem: HTMLElement = document.querySelector('tr')
 
-    setSizes()
+    await setSizes()
 
     expect(trElem).toHaveAttribute('data-sticky', 'css-position')
     expect(trElem.style.getPropertyValue('--table-top')).toEqual('4rem')
@@ -1235,13 +1265,13 @@ describe('useStickyHeader', () => {
       </Table>
     )
 
-    setSizes()
+    await setSizes()
 
     expect(trElem).toHaveAttribute('data-sticky', 'true')
     expect(trElem.style.getPropertyValue('--table-top')).toEqual('')
   })
 
-  it('should remove the transform state when switching to the css-position mode', () => {
+  it('should remove the transform state when switching to the css-position mode', async () => {
     const { rerender } = render(
       <Table sticky stickyOffset="4rem">
         <BasicTable />
@@ -1250,7 +1280,7 @@ describe('useStickyHeader', () => {
 
     const trElem: HTMLElement = document.querySelector('tr')
 
-    setSizes()
+    await setSizes()
 
     simulateScroll(320)
 
@@ -1264,7 +1294,7 @@ describe('useStickyHeader', () => {
       </Table>
     )
 
-    setSizes()
+    await setSizes()
 
     // the transform would otherwise stack on top of the "top" offset
     expect(trElem.style.getPropertyValue('--table-offset')).toEqual('')

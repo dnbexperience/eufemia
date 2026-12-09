@@ -4,13 +4,12 @@
 */
 
 .dnb-table {
-  // The state is set by "useStickyHeader"
   tr[data-sticky] {
     position: sticky;
     z-index: 7; // above focused body cells
 
     // With the scroll timeline, the animation overrides this transform.
-    // Then --table-scroll-sync only changes it, so WebKit updates its copy of the animation (see useStickyHeader).
+    // Then --table-scroll-sync only changes it, so WebKit updates its copy of the animation.
     transform: translate3d(
       var(--table-scroll-sync, 0),
       var(--table-offset, 0),
