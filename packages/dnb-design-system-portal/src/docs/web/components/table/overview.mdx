@@ -83,14 +83,27 @@ You have two options:
 
 2. Use `sticky="css-position"` for using the CSS `position: sticky;` method. It follows scrolling smoothly within its nearest scroll container. For page scrolling, avoid `overflow: hidden;` or `overflow: auto;` on parent elements because they change which container the header sticks to.
 
-Import `pageStickyHeader` where you need it to include the sticky header code with your table. Existing `sticky={true}` usage loads the same behavior on demand. Tables without a sticky header skip loading the implementation through the Table component.
+Import `pageStickyHeader` to include the sticky header code with your table. In an app that uses React Server Components, pass it to the table from a Client Component. Existing `sticky={true}` usage still works and loads the same behavior on demand when your app bundles with code splitting.
 
 ```jsx
 import { Table } from '@dnb/eufemia'
 import { pageStickyHeader } from '@dnb/eufemia/components/table/TableStickyHeader'
 
 function StickyTable() {
-  return <Table sticky={pageStickyHeader} />
+  return (
+    <Table sticky={pageStickyHeader}>
+      <thead>
+        <tr>
+          <th scope="col">Currency</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>NOK</td>
+        </tr>
+      </tbody>
+    </Table>
+  )
 }
 ```
 

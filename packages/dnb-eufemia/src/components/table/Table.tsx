@@ -14,7 +14,10 @@ import ScrollView from './TableScrollView'
 import { TableContext } from './TableContext'
 import { useStickyColumn } from './TableStickyColumn'
 
-import type { TableStickyHeaderProps } from './TableStickyHeader'
+import type {
+  TableStickyHeaderProps,
+  TableStickyHeaderSetup,
+} from './TableStickyHeader'
 import type { TableStickyColumnProps } from './TableStickyColumn'
 import type { SkeletonShow } from '../skeleton/Skeleton'
 import type { LocaleProps, SpacingProps } from '../../shared/types'
@@ -144,6 +147,16 @@ const Table = (componentProps: TableAllProps) => {
   } = allProps
 
   const elementRef = useRef<HTMLTableElement>(undefined)
+  const stickyOffsetRef = useRef(stickyOffset)
+  const updateStickyOffset =
+    useRef<(offset: TableStickyHeaderProps['stickyOffset']) => void>(
+      undefined
+    )
+
+  useEffect(() => {
+    stickyOffsetRef.current = stickyOffset
+    updateStickyOffset.current?.(stickyOffset)
+  }, [stickyOffset])
 
   useEffect(() => {
     const table = elementRef.current
@@ -151,33 +164,51 @@ const Table = (componentProps: TableAllProps) => {
       return undefined
     }
 
-    if (typeof sticky === 'function') {
-      return sticky(table, stickyOffset)
+    let canceled = false
+    let cleanup: ReturnType<TableStickyHeaderSetup>
+
+    const start = (setup: TableStickyHeaderSetup) => {
+      const apply = (offset: typeof stickyOffset) => {
+        if (cleanup) {
+          if (cleanup.setOffset?.(offset)) {
+            return
+          }
+          cleanup()
+        }
+        cleanup = setup(table, offset)
+      }
+
+      apply(stickyOffsetRef.current)
+      updateStickyOffset.current = apply
     }
 
-    let canceled = false
-    let cleanup: void | (() => void)
-
-    import('./TableStickyHeader.js').then(
-      ({ setupStickyHeader }) => {
-        if (!canceled) {
-          cleanup = setupStickyHeader(table, stickyOffset, sticky)
+    if (typeof sticky === 'function') {
+      start(sticky)
+    } else {
+      import('./TableStickyHeader.js').then(
+        ({ setupStickyHeader }) => {
+          if (!canceled) {
+            start((table, offset) =>
+              setupStickyHeader(table, offset, sticky)
+            )
+          }
+        },
+        (error) => {
+          if (!canceled) {
+            warn('Could not enable Sticky mode in table:', String(error))
+          }
         }
-      },
-      (error) => {
-        if (!canceled) {
-          warn('Could not enable Sticky mode in table:', String(error))
-        }
-      }
-    )
+      )
+    }
 
     return () => {
       canceled = true
-      if (typeof cleanup === 'function') {
+      updateStickyOffset.current = undefined
+      if (cleanup) {
         cleanup()
       }
     }
-  }, [sticky, stickyOffset])
+  }, [sticky])
 
   useStickyColumn(elementRef, allProps)
   const mergedRef = useCombinedRef(elementRef, ref)

@@ -3,7 +3,13 @@ import { getOffsetTop, warn } from '../../shared/helpers'
 export type TableStickyHeaderSetup = (
   table: HTMLTableElement,
   stickyOffset?: string | number
-) => void | (() => void)
+) =>
+  | void
+  | ((() => void) & {
+      setOffset?: (
+        offset: TableStickyHeaderProps['stickyOffset']
+      ) => boolean
+    })
 
 export type TableStickyHeaderProps = {
   /**
@@ -309,7 +315,7 @@ export function setupStickyHeader(
 
     timeout = setTimeout(applyObservers, 100) // to get a more precise offset/sizes, we delay the initialization
 
-    return () => {
+    const cleanup = () => {
       clearTimeout(timeout)
       window.cancelAnimationFrame(pageResizeFrame)
       resizeObserver?.disconnect()
@@ -319,6 +325,23 @@ export function setupStickyHeader(
       window.visualViewport?.removeEventListener('resize', onResize)
       resetStickyHeader(trElem)
     }
+
+    return Object.assign(cleanup, {
+      setOffset(offset: TableStickyHeaderProps['stickyOffset']) {
+        if (
+          trElem !== getTrElement(tableElem) ||
+          thElem !== getThElement(tableElem)
+        ) {
+          return false
+        }
+
+        stickyOffset = offset
+        if (scrollTargetElem) {
+          onResize()
+        }
+        return true
+      },
+    })
   } catch (e) {
     stickyWarning(String(e))
   }

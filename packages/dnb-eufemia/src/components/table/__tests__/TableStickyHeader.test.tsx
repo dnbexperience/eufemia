@@ -252,6 +252,33 @@ describe('Table sticky header', () => {
     )
   })
 
+  it.each([true, pageStickyHeader])(
+    'keeps the header stuck when the offset changes with sticky=%s',
+    async (sticky) => {
+      const { rerender } = render(
+        <Table sticky={sticky} stickyOffset="4rem">
+          <BasicTable />
+        </Table>
+      )
+
+      await setSizes()
+      simulateScroll(320)
+
+      const header =
+        document.querySelector<HTMLTableRowElement>('thead tr')
+      expect(header.style.getPropertyValue('--table-offset')).toBe('224px')
+
+      rerender(
+        <Table sticky={sticky} stickyOffset="2rem">
+          <BasicTable />
+        </Table>
+      )
+
+      expect(header).toHaveAttribute('data-is-sticky')
+      expect(header.style.getPropertyValue('--table-offset')).toBe('192px')
+    }
+  )
+
   it.each([
     [true, true, ''],
     [true, false, '224px'],
@@ -943,12 +970,9 @@ describe('Table sticky header', () => {
       </div>
     )
 
-    await setSizes()
-
-    // Should set correct value (320-(160-64)=224)
-    simulateScroll(320, scrollElem)
+    // The table is still at 80px and the scroll view is still at 320px.
     expect(trElem.style.getPropertyValue('--table-offset')).toEqual(
-      '224px'
+      '304px'
     )
 
     rerender(
@@ -962,12 +986,9 @@ describe('Table sticky header', () => {
       </div>
     )
 
-    await setSizes()
-
-    // Should set correct value (320-(160-40)=200)
-    simulateScroll(320, scrollElem)
+    // Removing the explicit offset restores the modal header height.
     expect(trElem.style.getPropertyValue('--table-offset')).toEqual(
-      '200px'
+      '280px'
     )
   })
 
