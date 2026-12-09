@@ -102,7 +102,7 @@ it('applies Card layout controls to the interactive card and its example code', 
   await selectOption(user, properties, 'Direction', 'Horizontal')
   await selectOption(user, properties, 'Gap', 'Large')
 
-  const link = preview.getByRole('link', { name: /Card title/ })
+  const link = preview.getByRole('link', { name: /Related content/ })
   expect(link.getAttribute('href')).toBe('#demos')
   expect(
     link.querySelector('.dnb-flex-container--direction-horizontal')
