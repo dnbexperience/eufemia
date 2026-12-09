@@ -563,11 +563,9 @@ describe('convertExpressiveColors', () => {
     ['DNB/Saga/expressive/Deep Umber', 'Invalid Expressive color name'],
     ['DNB/expressive/deep-umber', 'must use WEB code syntax'],
   ])('rejects %s when its naming is inconsistent', (name, message) => {
+    const variable = { ...expressiveColor, name }
     expect(() =>
-      convertExpressiveColors(
-        expressiveMeta({ ...expressiveColor, name }),
-        new Set([publishedColorId])
-      )
+      convertExpressiveColors(expressiveMeta(variable), [variable])
     ).toThrow(message)
   })
 
@@ -581,7 +579,7 @@ describe('convertExpressiveColors', () => {
     expect(() =>
       convertExpressiveColors(
         expressiveMeta(expressiveColor, anotherColor),
-        new Set([publishedColorId, anotherColor.id])
+        [expressiveColor, anotherColor]
       )
     ).toThrow(
       'Multiple Expressive colors map to "--expressive-dnb-saga-gold-deep-umber"'
@@ -596,7 +594,7 @@ describe('convertExpressiveColors', () => {
     })
 
     expect(() =>
-      convertExpressiveColors(local, new Set([publishedColorId]))
+      convertExpressiveColors(local, [expressiveColor])
     ).toThrow('must have a single Figma mode')
   })
 })
@@ -758,7 +756,10 @@ describe('extractTokens', () => {
 
   const mockExpressiveFetch = (
     local: FigmaLocalVariables,
-    publishedIds: string[]
+    published: Pick<
+      FigmaLocalVariables['variables'][string],
+      'id' | 'name' | 'variableCollectionId'
+    >[]
   ) => {
     const get = vi.fn(async (endpoint: string) => {
       switch (endpoint) {
@@ -771,9 +772,9 @@ describe('extractTokens', () => {
             data: {
               meta: {
                 variables: Object.fromEntries(
-                  publishedIds.map((id, index) => {
+                  published.map((variable, index) => {
                     const subscribed_id = 'VariableID:4:' + index
-                    return [subscribed_id, { id, subscribed_id }]
+                    return [subscribed_id, { ...variable, subscribed_id }]
                   })
                 ),
               },
@@ -794,7 +795,7 @@ describe('extractTokens', () => {
     tokensDir: '/tokens',
   }
 
-  it('matches published colors by stable ID and skips unpublished, hidden and deleted variables', async () => {
+  it('matches published colors by stable ID and skips unpublished variables and published removals', async () => {
     const hidden = {
       ...expressiveColor,
       id: 'VariableID:3:3',
@@ -808,7 +809,7 @@ describe('extractTokens', () => {
     const draft = { ...expressiveColor, id: 'VariableID:3:5' }
     mockExpressiveFetch(
       expressiveMeta(expressiveColor, hidden, deleted, draft),
-      [publishedColorId, hidden.id, deleted.id]
+      [expressiveColor, meta.variables['VariableID:1:2']]
     )
 
     const files = await extractTokens(withExpressive)
@@ -847,6 +848,39 @@ describe('extractTokens', () => {
   })
 
   it.each([
+    [
+      'renamed',
+      {
+        ...expressiveColor,
+        name: 'DNB/Saga Gold/expressive/new-name',
+        codeSyntax: {},
+      },
+    ],
+    ['hidden', { ...expressiveColor, hiddenFromPublishing: true }],
+    ['deleted', { ...expressiveColor, deletedButReferenced: true }],
+    ['missing', undefined],
+  ] as const)(
+    'writes no exports when a published Expressive color is %s locally',
+    async (_, localColor) => {
+      const otherColor = {
+        ...expressiveColor,
+        id: 'VariableID:3:6',
+        name: 'DNB/expressive/amber',
+        codeSyntax: { WEB: '--expressive-dnb-amber' },
+      }
+      mockExpressiveFetch(
+        expressiveMeta(otherColor, ...(localColor ? [localColor] : [])),
+        [expressiveColor, otherColor]
+      )
+
+      await expect(extractTokens(withExpressive)).rejects.toThrow(
+        'Publish the latest Expressive color changes in Figma before syncing.'
+      )
+      expect(fs.outputFile).not.toHaveBeenCalled()
+    }
+  )
+
+  it.each([
     white,
     { type: 'VARIABLE_ALIAS', id: 'VariableID:1:2' },
   ] as const)(
@@ -857,7 +891,7 @@ describe('extractTokens', () => {
           ...expressiveColor,
           valuesByMode: { [expressiveModeId]: value },
         }),
-        [publishedColorId]
+        [expressiveColor]
       )
 
       await expect(extractTokens(withExpressive)).rejects.toThrow(

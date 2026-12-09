@@ -56,7 +56,7 @@ Set the repository variable `FIGMA_EXPRESSIVE_FILE` to the main file key of Eufe
 
 In the `Expressive colors` collection, use one mode and alias each variable directly to a Foundation color in the `colors` collection. Use `Brand/expressive/color-name` or `Brand/Program/expressive/color-name`. The color name describes its visual identity in lowercase kebab case. For brand and program names, the sync lowercases letters and replaces spaces with hyphens. When providing Web code syntax, use the generated CSS name. For example, `DNB/Saga/expressive/deep-umber` becomes `--expressive-dnb-saga-deep-umber`.
 
-Publish new variables in Figma before syncing. The workflow selects published variables and resolves their current values from the main file. Publish edits before running it to keep Figma consumers and the web palette aligned. Review Expressive additions, value changes, and removals in the same pull request as the brand token updates. Expressive colors have no predefined foreground and background pairs.
+Publish Expressive changes in Figma before syncing. The workflow exports only published colors and stops if a published color has been renamed, hidden, or deleted in the main file. Figma's REST API supplies current values from the main file, so publish value edits before running the workflow too. Review Expressive additions, value changes, and removals in the same pull request as the brand token updates. Expressive colors have no predefined foreground and background pairs.
 
 ### 2. Exporting design tokens manually
 

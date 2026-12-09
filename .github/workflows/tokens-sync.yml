@@ -68,6 +68,7 @@ jobs:
           CONTINUE_ON_TOKEN_REVIEW_FAILURE: ${{ inputs.continue_on_token_review_failure }}
           SKIP_SNAPSHOT_UPDATE: ${{ inputs.skip_snapshot_update }}
           SKIP_MAKE_PROPERTIES: ${{ inputs.skip_make_properties }}
+          FIGMA_EXPRESSIVE_FILE: ${{ vars.FIGMA_EXPRESSIVE_FILE }}
         run: |
           if [ -n "$OUTPUT_BRANCH" ]; then
             branch=$OUTPUT_BRANCH
@@ -98,6 +99,11 @@ jobs:
             echo "- Continue on token review failure: $CONTINUE_ON_TOKEN_REVIEW_FAILURE"
             echo "- Skip snapshot update: $SKIP_SNAPSHOT_UPDATE"
             echo "- Skip make-properties and lock file generation: $SKIP_MAKE_PROPERTIES"
+            if [ -n "$FIGMA_EXPRESSIVE_FILE" ]; then
+              echo "- Expressive colors: included in the Figma sync"
+            else
+              echo "- Expressive colors: using the committed export. Set FIGMA_EXPRESSIVE_FILE to include them in the sync."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Check if branch has PR
@@ -421,7 +427,7 @@ jobs:
             synced_branch=$GITHUB_REF_NAME
           fi
 
-          message="Design tokens are already synchronized with Figma on branch \`$synced_branch\`. Nothing was committed to \`$BRANCH\`."
+          message="No changes from the configured Figma files on branch \`$synced_branch\`. Nothing was committed to \`$BRANCH\`."
 
           if [ "$BRANCH_EXISTS" != true ] && [ "$BRANCH_CREATED" != true ]; then
             message="$message Branch \`$BRANCH\` was not created."

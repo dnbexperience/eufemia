@@ -66,6 +66,11 @@ type FigmaVariable = {
   codeSyntax?: Record<string, string>
 }
 
+type FigmaPublishedVariable = Pick<
+  FigmaVariable,
+  'id' | 'name' | 'variableCollectionId'
+>
+
 type FigmaVariableCollection = {
   id: string
   name: string
@@ -612,7 +617,7 @@ const isKebabCase = (name: string) =>
 
 export const convertExpressiveColors = (
   meta: FigmaLocalVariables,
-  publishedIds: ReadonlySet<string>
+  published: readonly FigmaPublishedVariable[]
 ): TokenExport => {
   const collection = findCollection(meta, 'Expressive colors')
   const [mode] = collection.modes
@@ -623,31 +628,39 @@ export const convertExpressiveColors = (
     throw new Error('Expressive colors must have a single Figma mode')
   }
 
+  const localIds = new Set(collection.variableIds)
+  const variableIds = published
+    .filter(
+      ({ variableCollectionId }) => variableCollectionId === collection.id
+    )
+    .sort((a, b) => a.name.localeCompare(b.name, 'en'))
+    .map(({ id, name }) => {
+      const local = meta.variables[id]
+      if (
+        !local ||
+        !localIds.has(id) ||
+        local.name !== name ||
+        local.variableCollectionId !== collection.id ||
+        local.hiddenFromPublishing ||
+        local.deletedButReferenced
+      ) {
+        throw new Error(
+          `The published Expressive color "${name}" differs from the main file. Publish the latest Expressive color changes in Figma before syncing.`
+        )
+      }
+
+      return id
+    })
+
   const { modeId } = mode
   const foundation = findCollection(meta, 'colors')
   const cssNames = new Set<string>()
-  const sortedCollection = {
-    ...collection,
-    variableIds: [...collection.variableIds].sort((a, b) =>
-      (meta.variables[a]?.name ?? '').localeCompare(
-        meta.variables[b]?.name ?? '',
-        'en'
-      )
-    ),
-  }
 
   return convertCollectionToTokens(
     meta,
-    sortedCollection,
+    { ...collection, variableIds },
     modeId,
     (variable) => {
-      if (
-        variable.hiddenFromPublishing ||
-        !publishedIds.has(variable.id)
-      ) {
-        return undefined
-      }
-
       const parts = variable.name.split('/')
       const namespace = parts
         .slice(0, -2)
@@ -719,19 +732,19 @@ const fetchLocalVariables = async (
   return data.meta
 }
 
-const fetchPublishedVariableIds = async (
+const fetchPublishedVariables = async (
   { client }: ReturnType<typeof createFigmaClient>,
   figmaFile: string
 ) => {
   const { data } = await client.get<{
-    meta: { variables: Record<string, { id: string }> }
+    meta: { variables: Record<string, FigmaPublishedVariable> }
   }>(`files/${figmaFile}/variables/published`)
 
   if (!data?.meta?.variables) {
     throw new Error('The published Figma variables response was empty')
   }
 
-  return new Set(Object.values(data.meta.variables).map(({ id }) => id))
+  return Object.values(data.meta.variables)
 }
 
 /**
@@ -799,13 +812,13 @@ export const extractTokens = async ({
   )
 
   if (expressiveFile) {
-    const [expressiveMeta, publishedIds] = await Promise.all([
+    const [expressiveMeta, published] = await Promise.all([
       expressiveFile === figmaFile
         ? meta
         : fetchLocalVariables(figma, expressiveFile),
-      fetchPublishedVariableIds(figma, expressiveFile),
+      fetchPublishedVariables(figma, expressiveFile),
     ])
-    const tokens = convertExpressiveColors(expressiveMeta, publishedIds)
+    const tokens = convertExpressiveColors(expressiveMeta, published)
     exports.push({
       file: path.resolve(tokensDir, expressiveTokenFileName),
       fileName: expressiveTokenFileName,
