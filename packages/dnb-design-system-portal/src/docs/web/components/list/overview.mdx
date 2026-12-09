@@ -41,7 +41,7 @@ import { List } from '@dnb/eufemia'
 
 All item components support [Space](/web/layout-and-typography/layout/space/properties) props (`top`, `bottom`, etc.) and forward standard HTML attributes.
 
-For secondary buttons or links in `List.Item.Action`, pass a `List.Cell.Footer` through its `footer` prop. The footer shares the item's border and rounded corners, but sits outside its primary button or link. See [Action item with an independent footer](/web/components/list/#action-item-with-an-independent-footer).
+For secondary buttons or links in `List.Item.Action`, pass a `List.Cell.Footer` through its `footer` prop. The footer shares the item's border and rounded corners, but sits outside its primary button or link. See [Action item with an independent footer](/web/components/list/#action-with-independent-footer).
 
 ### Basic usage
 
@@ -170,7 +170,7 @@ A title keeps its right padding when preceded by an icon or `List.Cell.Start`. O
 
 <Examples.CustomTitleSpacing />
 
-### Rows with cells like Start, Center, End, Title
+### Cell layouts
 
 This example demonstrates different cell layouts and their placement.
 
@@ -186,13 +186,13 @@ Use the `href` property on `List.Item.Action` to render a native link. Use `targ
 
 <Examples.NavigableItemWithHref />
 
-### Navigable item with custom element
+### Navigable custom element
 
 Use the `element` prop to render a custom link component such as React Router's `Link`. Pass the route via the `to` prop directly on `List.Item.Action` — the entire row will be clickable.
 
 <Examples.NavigableItemWithCustomElement />
 
-### With anchor
+### With Anchor
 
 List items containing [Anchor](/web/components/anchor) links.
 
@@ -226,7 +226,7 @@ Use `List.Cell.Footer` to place actions such as [Button](/web/components/button)
 
 <Examples.FooterWithButtons />
 
-### Action item with an independent footer
+### Action with independent footer
 
 Pass `List.Cell.Footer` through the `footer` prop on `List.Item.Action` when the footer contains buttons or links. It stays inside the item's border and rounded corners, outside the primary button or link. Each action has its own keyboard interaction. Eufemia buttons and links inherit the item's disabled state. Footer controls remain available while pending, so focus stays on the action that started the operation. Manage each footer control's loading and disabled state individually.
 
@@ -234,7 +234,7 @@ Keep non-interactive footer content in `children` when it should activate the pr
 
 <Examples.ActionWithFooter />
 
-### Responsive Grid Layout
+### Responsive Grid layout
 
 Using [Grid.Container](/web/layout-and-typography/layout/grid/container) with [Grid.Item](/web/layout-and-typography/layout/grid/item) for a 12-column responsive grid.
 
@@ -276,35 +276,35 @@ Place them inside `List.Cell.Start` to align them to the left side of the list r
 
 <Examples.WithFormElements />
 
-### With avatar
+### With Avatar
 
 Use [Avatar](/web/components/avatar) in `List.Cell.Start` as the left content.
 
 <Examples.WithAvatar />
 
-### Selected state
+### Selected
 
 Provide the `selected` property on `List.Item.Basic` for selectable rows. When a **checkbox** or **radio** is nested inside the row, this also enables the full-row hit area behavior.
 
 <Examples.SelectedState />
 
-### With custom background color
+### Custom background color
 
 <Examples.BackgroundColor />
 
-### Pending state
+### Pending
 
 Use the `pending` property on `List.Item.Basic` or `List.Item.Action` to show a skeleton overlay. Click and keyboard are disabled while pending.
 
 <Examples.PendingState />
 
-### Disabled state
+### Disabled
 
 Use the `disabled` property on `List.Item.Action` to dim the row and prevent interaction. Set it on `List.Container` to disable every item at once.
 
 <Examples.DisabledState />
 
-### Progress indicator
+### With ProgressIndicator
 
 A single list item with a circular progress indicator in `List.Cell.Start`.
 
@@ -316,19 +316,19 @@ Use the `skeleton` property on `List.Item.Basic`, `List.Item.Action` or `List.It
 
 <Examples.SkeletonState />
 
-### Inside a Card
+### In a Card
 
 Use `List.Card` to wrap a list inside a [Card](/web/components/card) with built-in styling. Add `List.ScrollView` for a scrollable area with a `maxVisibleListItems` property.
 
 <Examples.InsideCard />
 
-#### Inside a Card without ScrollView
+#### Without ScrollView
 
 `List.Card` also works without `List.ScrollView`. Side borders and redundant top/bottom borders on the first and last items are automatically removed.
 
 <Examples.InsideCardWithoutScrollView />
 
-#### With ShowMoreButton and visibleCount
+#### With ShowMoreButton
 
 Use `List.ShowMoreButton` to add a "Show more" / "Show less" toggle outside the list. Link it to `List.Container` by giving both the same `id`. Set `visibleCount` on the container to limit how many items are visible when collapsed.
 

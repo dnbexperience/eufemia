@@ -26,7 +26,7 @@ export type UploadProps = {
   variant?: 'default' | 'compact'
 
   /**
-   * List of accepted file types. Either as a string or an [AcceptedFileType](/web/components/upload/properties/#acceptedfiletype). When providing a list of [AcceptedFileType](/web/components/upload/properties/#acceptedfiletype), the accepted file types will be presented in a table (see [example](/web/components/upload/#upload-with-file-max-size-based-on-file-type)).
+   * List of accepted file types. Either as a string or an [AcceptedFileType](/web/components/upload/properties/#acceptedfiletype). When providing a list of [AcceptedFileType](/web/components/upload/properties/#acceptedfiletype), the accepted file types will be presented in a table (see [example](/web/components/upload/#max-size-per-file-type)).
    */
   acceptedFileTypes:
     | UploadAcceptedFiles

@@ -6,6 +6,11 @@ redirect_from:
   - /uilib/components/date-format/demos
 legacyFragments:
   dateformat: /web/components/date-format/#date-format
+  hide-year-when-in-current-year: /web/components/date-format/overview/#hide-year
+  inline: /web/components/date-format/overview/#in-text
+  relative-time-with-different-styles: /web/components/date-format/overview/#relative-time-styles
+  duration-formatting: /web/components/date-format/overview/#duration
+  duration-with-different-styles: /web/components/date-format/overview/#duration-styles
 legacyDemosFragments:
   dateformat: /web/components/date-format/#date-format
 ---
@@ -122,7 +127,7 @@ This is helpful when you are comparing "today" against backend data or applying 
 
 <Examples.DateStyles />
 
-### Hide year when in current year
+### Hide year
 
 Use `hideCurrentYear` to hide the year when the date is in the
 current year. Works with any `dateStyle`.
@@ -131,7 +136,7 @@ Use `hideYear` to always hide the year from the formatted date,
 
 <Examples.HideCurrentYear />
 
-### Inline
+### In text
 
 <Examples.DateFormatInline />
 
@@ -150,13 +155,13 @@ Use the `timeStyle` property to include a time value alongside the date. Add
 
 <Examples.RelativeTime />
 
-### Relative time with different styles
+### Relative time styles
 
 Use `relativeTimeStyle` to control the relative time formatting without affecting `dateStyle`.
 
 <Examples.RelativeTimeWithStyles />
 
-### Duration formatting
+### Duration
 
 The DateFormat component automatically detects and formats ISO
 8601 duration strings. No additional properties are needed.
@@ -171,7 +176,7 @@ The DateFormat component automatically detects and formats ISO
 
 <Examples.DurationFormatting />
 
-### Duration with different styles
+### Duration styles
 
 The `dateStyle` property affects how durations are formatted using the browser's built-in `Intl.DurationFormat` API.
 

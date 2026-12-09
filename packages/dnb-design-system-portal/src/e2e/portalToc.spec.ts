@@ -166,7 +166,7 @@ test.describe('Portal table of contents', () => {
     const lastLink = links.last()
     const footer = page.getByRole('contentinfo')
 
-    await expect(lastLink).toHaveText('Duration with different styles')
+    await expect(lastLink).toHaveText('Duration styles')
     const initialToc = await toc.boundingBox()
     const initialScroll = await scroll.boundingBox()
 
@@ -232,7 +232,7 @@ test.describe('Portal table of contents', () => {
   }) => {
     await page.setViewportSize({ width: 1153, height: 900 })
     await page.goto(
-      '/web/forms/Form/schema-validation/#dependent-schema-across-sections'
+      '/web/forms/Form/schema-validation/#dependent-sections'
     )
     const example = page.locator(
       '#DependentSchemaValidation .dnb-live-preview'
@@ -1092,7 +1092,7 @@ test.describe('Portal table of contents', () => {
         await page.goto('/web/components/icon-primary/')
         const toc = page.locator('#content-grid-sidebar nav')
         const link = toc.getByRole('link', {
-          name: 'Default Icon with custom, but fixed size (64)',
+          name: 'Custom fixed size',
           exact: true,
         })
         if (height === 2600) {
@@ -1120,9 +1120,7 @@ test.describe('Portal table of contents', () => {
           })
           return [...result]
         })
-        expect(selected).toEqual([
-          'Default Icon with custom, but fixed size (64)',
-        ])
+        expect(selected).toEqual(['Custom fixed size'])
         expect(
           await page.evaluate(
             () =>
@@ -1135,7 +1133,7 @@ test.describe('Portal table of contents', () => {
         ).toBe(true)
         await expect(
           page.getByRole('heading', {
-            name: 'Default Icon with custom, but fixed size (64)',
+            name: 'Custom fixed size',
             exact: true,
           })
         ).toBeFocused()
@@ -1307,19 +1305,17 @@ test.describe('Portal table of contents', () => {
   })
   test('follows headings with non-ASCII ids', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
-    await page.goto('/web/components/number-format/')
+    await page.goto('/web/forms/feature-fields/NationalIdentityNumber/')
     const link = page.locator('#content-grid-sidebar').getByRole('link', {
-      name: 'National Identification number (Fødselsnummer)',
+      name: 'Fødselsnummer validation',
       exact: true,
     })
     await link.click()
-    await expect(page).toHaveURL(
-      /national-identification-number-f%C3%B8dselsnummer$/
-    )
+    await expect(page).toHaveURL(/f%C3%B8dselsnummer-validation$/)
     await expect(link).toHaveAttribute('aria-current', 'location')
     await expect(
       page.getByRole('heading', {
-        name: 'National Identification number (Fødselsnummer)',
+        name: 'Fødselsnummer validation',
         exact: true,
       })
     ).toBeFocused()

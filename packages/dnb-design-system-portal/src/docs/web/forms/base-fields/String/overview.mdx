@@ -79,7 +79,7 @@ The `path` property will be used to set the `name` attribute.
 
 <Examples.LabelAndDescription />
 
-### With a horizontal layout
+### Horizontal layout
 
 This example uses [Field.Provider](/web/forms/feature-fields/Provider/) to set the `layout` to `horizontal` and `layoutOptions` to `{ width: 'medium' }` for all nested fields.
 
@@ -91,7 +91,7 @@ The `width` of the horizontal label can be set to `small`, `medium`, `large` or 
 
 <Examples.Placeholder />
 
-### With a status
+### Status messages
 
 This example demonstrates how the status message width adjusts according to the field width.
 
@@ -109,7 +109,7 @@ This example demonstrates how the status message width adjusts according to the 
 
 <Examples.Icons />
 
-### Clear
+### With clear button
 
 <Examples.Clear />
 
@@ -117,55 +117,63 @@ This example demonstrates how the status message width adjusts according to the 
 
 <Examples.Disabled />
 
-### Validation - Required
+### Required
 
 <Examples.ValidateRequired />
 
-### Validation - Minimum length
+### Minimum length
 
 <Examples.ValidateMinimumLength />
 
-### Validation - Maximum length and custom error message
+### Maximum length with custom error
 
 <Examples.ValidateMaximumLengthCustomError />
 
-### Validation - Maximum length with [TextCounter](/web/components/fragments/text-counter/)
+### Maximum length with TextCounter
 
 <Examples.MaximumLengthWithTextCounter />
 
-### Validation - Pattern
+### Pattern validation
 
 <Examples.ValidatePattern />
 
-### Validation - Multiple Errors
+### Multiple errors
 
 <Examples.WithMultipleError />
 
-### Synchronous external validator (called on every change)
+### Sync validator on change
+
+An `onChangeValidator` is called on every change.
 
 <Examples.SynchronousExternalChangeValidator />
 
-### Asynchronous external validator (called on every change)
+### Async validator on change
+
+An async `onChangeValidator` is called on every change.
 
 <Examples.AsynchronousExternalChangeValidator />
 
-### Synchronous external validator (called on blur)
+### Sync validator on blur
+
+An `onBlurValidator` is called on blur.
 
 <Examples.SynchronousExternalBlurValidator />
 
-### Asynchronous external validator (called on blur)
+### Async validator on blur
+
+An async `onBlurValidator` is called on blur.
 
 <Examples.AsynchronousExternalBlurValidator />
 
-### Multiline, empty
+### Multiline empty
 
 <Examples.MultipleEmpty />
 
-### Multiline, placeholder
+### Multiline placeholder
 
 <Examples.MultiplePlaceholder />
 
-### Multiline, label & value
+### Multiline label and value
 
 <Examples.MultipleLabelAndValue />
 
@@ -175,15 +183,15 @@ Multiline fields show a vertical resize handle by default, including when `autoR
 
 <Examples.MultipleResizeHandle />
 
-### Multiline, with help
+### Multiline with help
 
 <Examples.MultipleWithHelp />
 
-### TransformIn and TransformOut
+### Transform in and out
 
 <Examples.TransformInAndOut />
 
-### Prevent typing of invalid characters
+### Prevent invalid characters
 
 You can use the `onInput` property together with the `htmlAttributes` property to prevent typing of invalid characters. Read more about [how given attributes are merged](/web/forms/about-fields/#how-given-attributes-are-merged).
 

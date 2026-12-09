@@ -97,11 +97,11 @@ Give meaningful images descriptive alternative text. Use `alt=""` for decorative
 
 For decorative video, keep all information in the text, mute the video, and hide it from assistive technology. Provide a keyboard-accessible play/pause control and a poster matching the first video frame. Respect `prefers-reduced-motion`: disable autoplay and pause playback when the preference is enabled, while allowing playback on request. Keep text readable against every frame with a sufficiently dark overlay. For video that conveys information, use native `controls`, captions, and an accessible transcript instead of hiding it or using it as a background.
 
-See the [image](/web/components/card/#image-beside-content), [centered image](/web/components/card/#centered-image-card), and [video compositions](/web/components/card/#full-media-with-video).
+See the [image](/web/components/card/#image-beside-content), [centered image](/web/components/card/#centered-image), and [video compositions](/web/components/card/#full-media-with-video).
 
 #### Interactive information cards
 
-Set `href` or `to` for a whole-card link, or `onClick` for a whole-card action. Card.Info uses [Card.Action](/web/components/card/#interactive-cards) for hover, focus, and keyboard behavior. Pass a router Link through `element` when using `to`.
+Set `href` or `to` for a whole-card link, or `onClick` for a whole-card action. Card.Info uses [Card.Action](/web/components/card/#interactive) for hover, focus, and keyboard behavior. Pass a router Link through `element` when using `to`.
 
 ```tsx
 <Card.Info href="/savings">
@@ -229,7 +229,7 @@ Card.Info includes CloseButton, MediaButton, and Overlay as compound components.
 
 ## Demos
 
-### Default border
+### Default
 
 <Examples.Default />
 
@@ -249,7 +249,7 @@ When using Eufemia Forms, you may want to use [Form.Card](/web/forms/Form/Card/)
 
 <Examples.WithFormFields />
 
-### Nested Cards
+### Nested
 
 Nested cards have `responsive={false}` by default and will not behave responsive.
 
@@ -259,7 +259,7 @@ Nested cards have `responsive={false}` by default and will not behave responsive
 
 <Examples.WithDropShadow />
 
-### With `outset`
+### With outset
 
 When using `outset`, the Card will break out of the layout container.
 On small screens (mobile) the outset is removed.
@@ -297,11 +297,11 @@ While Flex has the horizontal direction, it uses rowGap when wrapping. So it's t
   <Examples.InColoredSection />
 </VisibleWhenVisualTest>
 
-### With `backgroundColor` and `outline`
+### Background color and outline
 
 <Examples.CustomBackgroundColorAndOutline />
 
-### Interactive Cards
+### Interactive
 
 Use `Card.Action` to make a Card clickable or a link. Pass `onClick` for a button-like card, or `href`/`to` for a link card. Both variants get hover, focus, and keyboard styles automatically.
 
@@ -337,7 +337,7 @@ Set `innerSpace={0}` on Card.Info for edge-to-edge media and add padding around 
 
 <MediaExamples.ImageCard />
 
-### Centered image card
+### Centered image
 
 Set `maxWidth` directly on Card.Info and use Flex to center the content. Round the image's top corners without clipping the card, so keyboard focus outlines remain visible.
 

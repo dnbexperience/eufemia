@@ -86,7 +86,7 @@ Use the `show` prop to control when the indicator appears and disappears. When `
 
 ## Demos
 
-### Indeterminate (unknown progress)
+### Indeterminate
 
 When the duration is unknown, omit the `progress` prop to show a continuous animation. The default type is `circular`.
 
@@ -96,7 +96,7 @@ The `linear` type works well for wider layouts, such as the top of a page or sec
 
 <ProgressIndicatorLinearDefaultExample />
 
-### Determinate (known progress)
+### Determinate
 
 Set the `progress` prop (0–100) when you know how far along the process is. This gives the user a clear expectation of remaining time.
 
@@ -108,13 +108,13 @@ Set the `progress` prop (0–100) when you know how far along the process is. Th
 
 Labels help users understand what is loading. Use `showDefaultLabel` for the built-in "In progress..." text, or provide a custom `label`.
 
-#### Horizontal label
+#### Horizontal
 
 <ProgressIndicatorCircularLabelHorizontalExample />
 
 <ProgressIndicatorLinearLabelHorizontalExample />
 
-#### Vertical label
+#### Vertical
 
 The default label direction is vertical.
 
@@ -122,13 +122,13 @@ The default label direction is vertical.
 
 <ProgressIndicatorLinearLabelVerticalExample />
 
-#### Inside label (circular only)
+#### Inside
 
 Inside labels are placed in the center of the circle. Use sparingly — they work best for short content like an icon or a number.
 
 <ProgressIndicatorCircularLabelInsideExample />
 
-### Animated progress transitions
+### Animated transitions
 
 When the `progress` value changes, the indicator animates smoothly between values.
 
@@ -136,13 +136,13 @@ When the `progress` value changes, the indicator animates smoothly between value
 
 <ProgressIndicatorLinearRandomTransitionExample />
 
-### Controlling visibility with `show`
+### Toggle visibility
 
 Use the `show` prop to toggle the indicator. The `onComplete` callback fires after the exit animation finishes, which is useful for sequencing UI updates.
 
 <ProgressIndicatorCircularRandomOnCompleteExample />
 
-### Inside a Dialog
+### In a Dialog
 
 A ProgressIndicator can be placed inside a Dialog to block interaction while a process completes.
 
@@ -154,7 +154,7 @@ The `countdown` type animates counterclockwise and is suited for timers, session
 
 <ProgressIndicatorCountdownExample />
 
-### Style customization
+### Custom styles
 
 The sizes and colors can be customized with the properties `size`, `customColors`, and `customCircleWidth` if needed. The types `circular` and `countdown` have a few more options than `linear`.
 

@@ -447,19 +447,19 @@ it('should match generated schema snapshot', () => {
 
 ## Demos
 
-### Schema for single field
+### Single field
 
 <Examples.SingleFieldSchema />
 
-### Schema for a whole data set
+### Whole data set
 
 <Examples.DataSetSchema />
 
-### Schema with if-rule
+### With if-rule
 
 <Examples.IfRuleSchema />
 
-### Dependent list schema
+### Dependent list
 
 Becoming a new customer, this form requires at least one normal account
 to be added, unless the customer opens a BSU account, then normal
@@ -467,14 +467,14 @@ accounts can still be added, but are optional.
 
 <Examples.DependentListSchema />
 
-### Dependent schema across sections
+### Dependent sections
 
 This schema validates fields across different sections based on the value of
 another field.
 
 <Examples.DependentSchemaValidation />
 
-### Dependent schema using Zod
+### Dependent sections with Zod
 
 This schema is using `Zod` for validation, and validates fields across different sections based on the value of another field.
 

@@ -231,7 +231,7 @@ function MyForm() {
 
 ### Visible data
 
-You can use the `reduceToVisibleFields` function to get only the data of visible (mounted) fields. Check out the [example](/web/forms/Form/Handler/#reduce-your-data-to-visible-fields) in the demo section.
+You can use the `reduceToVisibleFields` function to get only the data of visible (mounted) fields. Check out the [example](/web/forms/Form/Handler/#reduce-to-visible-fields) in the demo section.
 
 ```tsx
 import { Form } from '@dnb/eufemia/extensions/forms'
@@ -265,7 +265,7 @@ reduceToVisibleFields(data, {
 
 ### Filter data
 
-You can use the `filterData` function to filter your data. It takes the [same kind of filter](/web/forms/data-and-state/#filter-data) as the `onSubmit` event callback of [Form.Handler](/web/forms/Form/Handler/#filter-data). Read more about how to [write a filter](/web/forms/data-and-state/#how-do-i-use-it), including the properties the callback receives. Check out [the example below](#filter-your-data).
+You can use the `filterData` function to filter your data. It takes the [same kind of filter](/web/forms/data-and-state/#filter-data) as the `onSubmit` event callback of [Form.Handler](/web/forms/Form/Handler/#filter-data). Read more about how to [write a filter](/web/forms/data-and-state/#how-do-i-use-it), including the properties the callback receives. Check out [the example below](#filter-data-demo).
 
 ```tsx
 import { Form, Field } from '@dnb/eufemia/extensions/forms'
@@ -336,27 +336,27 @@ During server rendering, `Form.useData(id)` and `Form.useDataWithoutSubscription
 
 ## Demos
 
-### Set data outside of the form
+### Set data outside the form
 
 <Examples.Default />
 
-### Update the data outside of the form
+### Update data outside the form
 
 The update function `update('/count', (count) => count + 1)` has TypeScript support and returns the correct type for `count` (number).
 
 <Examples.Update />
 
-### Shared state without a Form.Handler
+### Shared state without Form.Handler
 
 <Examples.WithoutFormHandler />
 
-### Get only data of visible fields
+### Reduce to visible fields
 
 You can use the `reduceToVisibleFields` function to get only the data of visible (mounted) fields.
 
 <Examples.VisibleData />
 
-### Filter your data
+### Filter data \{#filter-data-demo\}
 
 With the `filterData` method, you can filter the data by path. In this demo, `/isVisible` is always removed, while `/mySelection` and `/myString` are only included when their fields are visible.
 

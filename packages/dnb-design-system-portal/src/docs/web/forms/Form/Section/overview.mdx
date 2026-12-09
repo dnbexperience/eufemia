@@ -540,25 +540,25 @@ it('MySection should match snapshot', () => {
 
 <Examples.WithoutDataContext />
 
-### With a nested path
+### With nested path
 
 This lets you reuse the same section of fields in multiple places in your forms.
 
 <Examples.NestedPathSection />
 
-### With an Edit and View container
+### View and edit containers
 
 This example uses the [Form.Section.EditContainer](/web/forms/Form/Section/EditContainer/) and [Form.Section.ViewContainer](/web/forms/Form/Section/ViewContainer/) containers with the default `variant="outline"`.
 
 <Examples.ViewAndEditContainer />
 
-### Show errors on the whole section
+### Show errors on whole section
 
 When a field in the section has an error and the section has `containerMode` set to `auto` (default), the whole section will switch to edit mode. The errors will be shown when `validateInitially` is set to `true`.
 
 <Examples.ViewAndEditContainerValidation />
 
-### Using `variant="basic"`
+### Basic variant
 
 Using `variant="basic"` will render the view and edit container without the additional Card `outline`.
 
@@ -576,13 +576,13 @@ This feature lets you extend the requirements of the fields in the section with 
 
 <Examples.SchemaSupport />
 
-### Section level Zod schema
+### Zod schema
 
 You can also use a Zod schema to validate the data in the section.
 
 <Examples.SectionLevelZodSchema />
 
-### Required support
+### Required
 
 You can easily make a section of fields required by setting the `required` property on the section itself.
 
@@ -594,7 +594,7 @@ You can nest sections inside each other.
 
 <Examples.NestedSections />
 
-### With Visibility logic
+### With Form.Visibility
 
 The [Form.Visibility](/web/forms/Form/Visibility/) component lets you show or hide parts of your form based on the data given in the section itself.
 

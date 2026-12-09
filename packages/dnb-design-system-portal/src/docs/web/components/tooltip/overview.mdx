@@ -66,7 +66,7 @@ import { Tooltip } from '@dnb/eufemia'
 
 Use tooltips for short, supplementary information. Keep essential instructions and information needed to understand an action visible.
 
-A tooltip does not replace a visible label or provide an accessible name for its trigger. For icon-only buttons, set `aria-label` or `title` on the Button and follow the [icon-only button guidance](/web/components/button/#icon-button).
+A tooltip does not replace a visible label or provide an accessible name for its trigger. For icon-only buttons, set `aria-label` or `title` on the Button and follow the [icon-only button guidance](/web/components/button/#icon-only).
 
 ### Links (anchor) with target blank
 
@@ -89,17 +89,17 @@ The Tooltip component uses [PortalRoot](/web/components/portal-root) internally 
 
 ## Demos
 
-### Button with hover Tooltip
+### Default
 
 <TooltipExampleDefault />
 
-### Button with open Tooltip
+### Open
 
 <VisibleWhenNotVisualTest>
   <TooltipExampleOpen />
 </VisibleWhenNotVisualTest>
 
-### NumberFormat with a tooltip
+### With NumberFormat
 
 <TooltipExampleNumberFormat />
 
@@ -107,11 +107,11 @@ The Tooltip component uses [PortalRoot](/web/components/portal-root) internally 
 
 <TooltipExampleNumberFormatWrapped />
 
-### Tooltip with delay
+### With delay
 
 <TooltipExampleDelay />
 
-### Tooltip linked to a vanilla button
+### Linked to a native button
 
 <VisibleWhenNotVisualTest>
   <TooltipExampleLinked />

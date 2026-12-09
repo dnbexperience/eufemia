@@ -37,7 +37,7 @@ render(<Field.OrganizationNumber />)
 
 #### Internal validators exposed
 
-`Field.OrganizationNumber` exposes the `organizationNumberValidator` validator through its `onChangeValidator` and `onBlurValidator` properties. Take a look at [this demo](/web/forms/feature-fields/OrganizationNumber/#extend-validation-with-custom-validation-function).
+`Field.OrganizationNumber` exposes the `organizationNumberValidator` validator through its `onChangeValidator` and `onBlurValidator` properties. Take a look at [this demo](/web/forms/feature-fields/OrganizationNumber/#custom-validation).
 The `organizationNumberValidator` validator validates whether the organization number provided is a [Norwegian organization number](https://www.brreg.no/om-oss/registrene-vare/om-enhetsregisteret/organisasjonsnummeret/) or not.
 
 #### Extending validators
@@ -100,11 +100,11 @@ render(<Field.OrganizationNumber onBlurValidator={myValidator} />)
 
 <Examples.WithError />
 
-### Validation - Required
+### Required
 
 <Examples.ValidationRequired />
 
-### Extend validation with custom validation function
+### Custom validation
 
 You can [extend the existing validation](/web/forms/create-component/useFieldProps/#validators) (`organizationNumberValidator`) with your own validation function.
 

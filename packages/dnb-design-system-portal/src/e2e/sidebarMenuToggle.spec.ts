@@ -930,7 +930,7 @@ test.describe('SidebarMenu toggle', () => {
   }) => {
     await page.setViewportSize({ width: 1600, height: 1000 })
     await page.goto(
-      '/web/patterns-and-extensions/sidebar-menu/#toggle-outside-the-provider'
+      '/web/patterns-and-extensions/sidebar-menu/#toggle-outside-provider'
     )
     await waitForApp(page)
     const example = page.locator(
