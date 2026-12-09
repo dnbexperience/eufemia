@@ -53,6 +53,32 @@ Please use the properties instead of overwriting the styles. If you miss a featu
 
 Use e.g. `align="right"` on a `<Th>`, `<Td>` or `<Tr>` to align a table header or a table data element.
 
+### Numeric cells
+
+Right-align numeric values and their column headers with `align="right"`. Use `NumberFormat.Number`, `NumberFormat.Percent` or `NumberFormat.Currency` to format values with the table's typography. See [NumberFormat](/web/components/number-format/).
+
+For columns that show an increase or decrease, use `colorizeBySign` on the matching `Stat` formatter. Show the sign as well as color so readers can tell the direction without relying on color. Set `fontSize="inherit"` to use the cell's font size and line height. See [Stat](/web/components/stat/).
+
+```tsx
+import { Stat } from '@dnb/eufemia'
+import { Td } from '@dnb/eufemia/components/Table'
+
+const ChangeCell = ({ value }: { value: number }) => (
+  <Td align="right">
+    <Stat.Percent
+      value={value}
+      decimals={1}
+      fontSize="inherit"
+      mainWeight="regular"
+      colorizeBySign
+      signDisplay="exceptZero"
+    />
+  </Td>
+)
+```
+
+Use the same font weight for plain and colored values. For currency symbols and other affixes, use `auxiliaryWeight` to match the weight of the value.
+
 ### Fixed layout
 
 You may consider using `table-layout: fixed;`. You can use the modifier property `fixed` for doing so and combine it with CSS e.g. `width: 40%` on specific table headers.
