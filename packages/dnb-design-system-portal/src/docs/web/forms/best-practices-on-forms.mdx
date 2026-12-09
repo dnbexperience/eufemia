@@ -33,8 +33,8 @@ This document provides a set of best practices to follow when creating forms for
 
 ## Workflow and browser features
 
-- Ensure to let browser autofill personal data if applicable, based on HTML [autocomplete attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete). By using the `path` property with semantic names (e.g. `path="/firstName"`), browser can provide a correct autofill integration.
-- In some cases, it is appreciated to temporary store user entered input data. Use the `sessionStorageId` feature provided by [Form.Handler](/web/forms/Form/Handler/) for that.
+- Let the browser autofill personal data if applicable, based on HTML [autocomplete attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete). By using the `path` property with semantic names (e.g. `path="/firstName"`), the browser can provide a correct autofill integration.
+- In some cases, it is appreciated to temporarily store user entered input data. Use the `sessionStorageId` feature provided by [Form.Handler](/web/forms/Form/Handler/) for that.
 
 ```jsx
 <Form.Handler sessionStorageId="my-form">
@@ -83,7 +83,7 @@ This document provides a set of best practices to follow when creating forms for
 
 ## Semantics
 
-- When several form elements do share the same label, a `fieldset` and `legend` element should be used to group them together. Use the [FieldBlock](/web/forms/create-component/FieldBlock) for that.
+- When several form elements share the same label, a `fieldset` and `legend` element should be used to group them together. Use the [FieldBlock](/web/forms/create-component/FieldBlock) for that.
 
 ```jsx
 <FieldBlock label="My legend">
@@ -107,9 +107,13 @@ This document provides a set of best practices to follow when creating forms for
 - The [Form.Section](/web/forms/Form/Section/) component also has focus management by default like `Iterate` does.
 
 ```jsx
-<Wizard.Container>
-  <Iterate.Array>
-    <Iterate.AnimatedContainer>...</Iterate.AnimatedContainer>
-  </Iterate.Array>
-</Wizard.Container>
+<Iterate.Array path="/accounts">
+  <Iterate.ViewContainer>...</Iterate.ViewContainer>
+  <Iterate.EditContainer>...</Iterate.EditContainer>
+</Iterate.Array>
+
+<Form.Section path="/contactPerson">
+  <Form.Section.ViewContainer>...</Form.Section.ViewContainer>
+  <Form.Section.EditContainer>...</Form.Section.EditContainer>
+</Form.Section>
 ```
