@@ -5,6 +5,8 @@ import {
   type LockedToken,
   makePropertiesLockFile,
   loadTokenModes,
+  loadExpressiveColors,
+  changedTokens,
   reviewTokenChanges,
 } from './tokenReview.ts'
 
@@ -25,7 +27,11 @@ const lockedTokens: LockedToken[] = existsSync(lockPath)
 const result = reviewTokenChanges(
   loadTokenModes(repositoryRoot, mergeBase),
   loadTokenModes(repositoryRoot),
-  lockedTokens
+  lockedTokens,
+  changedTokens(
+    loadExpressiveColors(repositoryRoot, mergeBase),
+    loadExpressiveColors(repositoryRoot)
+  )
 )
 
 if (output) {
