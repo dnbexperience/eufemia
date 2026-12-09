@@ -144,15 +144,13 @@ exports[`PaymentCard scss > has to match style dependencies css 1`] = `
   height: 216px;
   container-type: inline-size;
   border-radius: inherit;
+  border: 1px solid rgba(0, 0, 0, 0.08);
 }
 @supports (aspect-ratio: 1) {
   .dnb-payment-card__card__wrapper {
     height: auto;
     aspect-ratio: 343/216;
   }
-}
-.dnb-payment-card__card__wrapper {
-  border: 1px solid rgba(0, 0, 0, 0.08);
 }
 .dnb-payment-card__card__wrapper::after {
   content: "";
@@ -345,12 +343,6 @@ exports[`PaymentCard scss > has to match style dependencies css 1`] = `
 .dnb-payment-card__overlay__content .dnb-p {
   color: inherit;
 }
-.dnb-payment-card {
-  /* Compact mode styling for PaymentCard component
-   * This defines the styles and visual appearance of the card in its compact variant.
-   * The compact variant is designed to be more concise, with reduced height and adjusted layouts.
-   */
-}
 @container (max-width: 19rem) {
   .dnb-payment-card:not(.dnb-payment-card--compact) .dnb-payment-card__card__numbers.dnb-p {
     font-size: 1.125rem;
@@ -365,6 +357,12 @@ exports[`PaymentCard scss > has to match style dependencies css 1`] = `
   .dnb-payment-card:not(.dnb-payment-card--compact) .dnb-payment-card__card__providers .dnb-payment-card__provider-separator {
     height: 1.25rem;
   }
+}
+.dnb-payment-card {
+  /* Compact mode styling for PaymentCard component
+   * This defines the styles and visual appearance of the card in its compact variant.
+   * The compact variant is designed to be more concise, with reduced height and adjusted layouts.
+   */
 }
 .dnb-payment-card--compact .dnb-payment-card__card {
   height: 62px;

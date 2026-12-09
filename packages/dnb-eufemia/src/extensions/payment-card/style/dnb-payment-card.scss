@@ -53,12 +53,12 @@
       height: 216px;
       container-type: inline-size;
       border-radius: inherit;
+      border: 1px solid rgba(0 0 0 / 8%);
 
       @supports (aspect-ratio: 1) {
         height: auto;
         aspect-ratio: 343 / 216;
       }
-      border: 1px solid rgba(0 0 0 / 8%);
 
       // Creates a transparent overlay to prevent user selection
       &::after {
@@ -298,10 +298,6 @@
     }
   }
 
-  /* Compact mode styling for PaymentCard component
-   * This defines the styles and visual appearance of the card in its compact variant.
-   * The compact variant is designed to be more concise, with reduced height and adjusted layouts.
-   */
   // Make room for the card number and provider logos on narrow cards
   @container (max-width: 19rem) {
     &:not(&--compact) &__card {
@@ -324,6 +320,10 @@
     }
   }
 
+  /* Compact mode styling for PaymentCard component
+   * This defines the styles and visual appearance of the card in its compact variant.
+   * The compact variant is designed to be more concise, with reduced height and adjusted layouts.
+   */
   &--compact &__card {
     height: 62px;
     border-radius: var(--dnb-payment-border-radius)
