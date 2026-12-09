@@ -27,4 +27,25 @@ describe('PropertiesTable', () => {
     ).toHaveLength(2)
     expect(container.querySelectorAll('[node]')).toHaveLength(0)
   })
+
+  it('sizes the property column by the longest visible property name', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <PropertiesTable
+          showDefaultValue={false}
+          props={{
+            id: { doc: 'The ID.', type: 'string', status: 'optional' },
+            '[Space](/uilib/layout/space/properties)': {
+              doc: 'Spacing properties.',
+              type: 'Various',
+              status: 'optional',
+            },
+          }}
+        />
+      </MemoryRouter>
+    )
+
+    const table = container.querySelector('table')
+    expect(table.style.getPropertyValue('--property-chars')).toBe('5')
+  })
 })
