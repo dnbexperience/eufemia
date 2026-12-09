@@ -53,6 +53,10 @@ button.copyButtonStyle {
 .exampleBoxStyle {
   --example-box-padding: 2rem;
 
+  @include utilities.allBelow(small) {
+    --example-box-padding: 1rem;
+  }
+
   position: relative;
   flex: 1;
   height: 100%;
