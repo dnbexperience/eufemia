@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useMemo, useRef } from 'react'
+import { Fragment, useCallback, useRef } from 'react'
 import type { ReactNode, MouseEvent } from 'react'
 import { clsx } from 'clsx'
 import { Button, Checkbox } from '../../../../components'
@@ -26,7 +26,6 @@ export type MultiSelectionItemListProps = {
   disabled?: boolean
   filteredItems: MultiSelectionItem[]
   customAction?: { label: string; onClick: () => void }
-  tempValue: Array<number | string>
   searchValue: string
   showSelectAll: boolean
   htmlAttributes?: FieldMultiSelectionProps['htmlAttributes']
@@ -34,14 +33,13 @@ export type MultiSelectionItemListProps = {
     selectAll: string
     noOptions: string
   }
-  getParentState: (item: MultiSelectionItemInternal) => {
+  getItemState: (item: MultiSelectionItemInternal) => {
     checked: boolean
     indeterminate: boolean
   }
   onToggleItem: (value: number | string) => void
   onToggleParent: (item: MultiSelectionItemInternal) => void
   onToggleSelectAll: () => void
-  selectableFilteredFlat: MultiSelectionItem[]
   allFilteredSelected: boolean
   someFilteredSelected: boolean
   maxHeight?: string | number
@@ -54,16 +52,14 @@ export function MultiSelectionItemList({
   disabled,
   filteredItems,
   customAction,
-  tempValue,
   searchValue,
   showSelectAll,
   htmlAttributes,
   translation,
-  getParentState,
+  getItemState,
   onToggleItem,
   onToggleParent,
   onToggleSelectAll,
-  selectableFilteredFlat,
   allFilteredSelected,
   someFilteredSelected,
   maxHeight,
@@ -72,7 +68,6 @@ export function MultiSelectionItemList({
   registerListDriver,
 }: MultiSelectionItemListProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
-  const selectedValueSet = useMemo(() => new Set(tempValue), [tempValue])
   const highlight = useHighlightText({
     search: searchValue,
     className: 'dnb-forms-field-multi-selection__highlighting',
@@ -111,82 +106,70 @@ export function MultiSelectionItemList({
     item: MultiSelectionItemInternal,
     depth: number,
     itemProps: MultiSelectionListDriverRowProps = {}
-  ) => (
-    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events
-    <li
-      {...itemProps}
-      className={clsx(
-        'dnb-forms-field-multi-selection__item',
-        item.children && 'dnb-forms-field-multi-selection__item--parent',
-        (item.children
-          ? getParentState(item).checked
-          : selectedValueSet.has(item.value)) &&
-          'dnb-forms-field-multi-selection__item--selected',
-        item.disabled && 'dnb-forms-field-multi-selection__item--disabled',
-        depth > 0 &&
-          `dnb-forms-field-multi-selection__item--level-${depth}`,
-        itemProps.className
-      )}
-      onClick={(event) => handleItemClick(event, item)}
-    >
-      <Checkbox
-        checked={
-          item.children
-            ? getParentState(item).checked
-            : selectedValueSet.has(item.value)
-        }
-        indeterminate={
-          item.children ? getParentState(item).indeterminate : false
-        }
-        disabled={disabled || item.disabled}
-        label={highlight(item.title)}
-        {...mergeProps(
-          {
-            className: 'dnb-forms-field-multi-selection__checkbox',
-            onChange: () =>
-              item.children
-                ? onToggleParent(item)
-                : onToggleItem(item.value),
-          },
-          htmlAttributes
-        )}
-      />
-      {(item.text || item.description) && (
-        <div className="dnb-forms-field-multi-selection__item-details">
-          {item.text && (
-            <span className="dnb-t__size--small dnb-forms-field-multi-selection__item-text">
-              {highlight(item.text)}
-            </span>
-          )}
-          {item.description && (
-            <span className="dnb-t__size--small dnb-forms-field-multi-selection__item-description">
-              {highlight(item.description)}
-            </span>
-          )}
-        </div>
-      )}
-    </li>
-  )
-
-  const renderItems = (
-    items: MultiSelectionItem[],
-    depth = 0,
-    parentPath = ''
   ) => {
-    return items.map((item: MultiSelectionItemInternal, index) => {
-      const itemPath = parentPath ? `${parentPath}-${index}` : `${index}`
+    const { checked, indeterminate } = getItemState(item)
 
-      return (
-        <Fragment key={item.value}>
-          {renderItem(item, depth)}
-          {item.children && item.children.length > 0 && (
-            <ul className="dnb-forms-field-multi-selection__nested-items">
-              {renderItems(item.children, depth + 1, itemPath)}
-            </ul>
+    return (
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events
+      <li
+        {...itemProps}
+        className={clsx(
+          'dnb-forms-field-multi-selection__item',
+          item.children && 'dnb-forms-field-multi-selection__item--parent',
+          checked && 'dnb-forms-field-multi-selection__item--selected',
+          item.disabled &&
+            'dnb-forms-field-multi-selection__item--disabled',
+          depth > 0 &&
+            `dnb-forms-field-multi-selection__item--level-${depth}`,
+          itemProps.className
+        )}
+        onClick={(event) => handleItemClick(event, item)}
+      >
+        <Checkbox
+          checked={checked}
+          indeterminate={indeterminate}
+          disabled={disabled || item.disabled}
+          label={highlight(item.title)}
+          {...mergeProps(
+            {
+              className: 'dnb-forms-field-multi-selection__checkbox',
+              onChange: () =>
+                item.children
+                  ? onToggleParent(item)
+                  : onToggleItem(item.value),
+            },
+            htmlAttributes
           )}
-        </Fragment>
-      )
-    })
+        />
+        {(item.text || item.description) && (
+          <div className="dnb-forms-field-multi-selection__item-details">
+            {item.text && (
+              <span className="dnb-t__size--small dnb-forms-field-multi-selection__item-text">
+                {highlight(item.text)}
+              </span>
+            )}
+            {item.description && (
+              <span className="dnb-t__size--small dnb-forms-field-multi-selection__item-description">
+                {highlight(item.description)}
+              </span>
+            )}
+          </div>
+        )}
+      </li>
+    )
+  }
+
+  const renderItems = (items: MultiSelectionItem[], depth = 0) => {
+    return items.map((item) => (
+      <Fragment key={item.value}>
+        {renderItem(item, depth)}
+        {item.children && item.children.length > 0 && (
+          <ul className="dnb-forms-field-multi-selection__nested-items">
+            {renderItems(item.children, depth + 1)}
+          </ul>
+        )}
+      </Fragment>
+    ))
   }
 
   const renderSelectAll = (
@@ -211,11 +194,11 @@ export function MultiSelectionItemList({
     </li>
   )
 
-  const driverRows = (() => {
+  const getDriverRows = () => {
     let index = 0
     const rows: MultiSelectionListDriverRow[] = []
 
-    if (showSelectAll && selectableFilteredFlat.length > 0) {
+    if (showSelectAll) {
       const itemIndex = index++
       rows.push({
         key: 'select-all',
@@ -248,7 +231,7 @@ export function MultiSelectionItemList({
 
     addItems(filteredItems)
     return rows
-  })()
+  }
 
   return (
     <ScrollView
@@ -267,10 +250,7 @@ export function MultiSelectionItemList({
       }
     >
       <ul className="dnb-forms-field-multi-selection__list">
-        {!listDriver &&
-          showSelectAll &&
-          selectableFilteredFlat.length > 0 &&
-          renderSelectAll()}
+        {!listDriver && showSelectAll && renderSelectAll()}
 
         {customAction ? (
           <li>
@@ -290,7 +270,7 @@ export function MultiSelectionItemList({
           </li>
         ) : listDriver ? (
           <listDriver.Renderer
-            rows={driverRows}
+            rows={getDriverRows()}
             open={open}
             scrollRef={scrollRef}
             registerListDriver={registerListDriver}

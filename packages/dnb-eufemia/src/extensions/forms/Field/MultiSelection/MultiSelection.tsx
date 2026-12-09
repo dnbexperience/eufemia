@@ -82,6 +82,24 @@ export type MultiSelectionListDriver = {
 
 type MultiSelectionData = Array<MultiSelectionItem>
 
+function flattenItems(
+  items: MultiSelectionData | undefined
+): MultiSelectionData {
+  return (
+    items?.flatMap((item) => [
+      item,
+      ...(item.children ? flattenItems(item.children) : []),
+    ]) ?? []
+  )
+}
+
+function getSelectedItems<T extends MultiSelectionItem>(
+  items: T[],
+  values: Set<MultiSelectionItem['value']>
+) {
+  return items.filter((item) => values.has(item.value))
+}
+
 type MultiSelectionFieldBlockWidth = Exclude<
   FieldBlockWidth,
   'small' | 'stretch'
@@ -347,24 +365,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     []
   )
 
-  // Flatten nested items to a single array for searching and counting
-  const flattenItems = useCallback(
-    (items: MultiSelectionData | undefined): MultiSelectionData => {
-      if (!items) {
-        return []
-      }
-      return items.flatMap((item: MultiSelectionItemInternal) => [
-        item,
-        ...(item.children ? flattenItems(item.children) : []),
-      ])
-    },
-    []
-  )
-
-  const allFlatItems = useMemo(
-    () => flattenItems(dataList),
-    [dataList, flattenItems]
-  )
+  const allFlatItems = useMemo(() => flattenItems(dataList), [dataList])
   const allItemsByValue = useMemo(
     () => new Map(allFlatItems.map((item) => [item.value, item])),
     [allFlatItems]
@@ -387,13 +388,6 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     () => customItems.filter((item) => !allItemsByValue.has(item.value)),
     [customItems, allItemsByValue]
   )
-  const activeCustomItems = useMemo(
-    () =>
-      availableCustomItems.filter((item) =>
-        selectedValueSet.has(item.value)
-      ),
-    [availableCustomItems, selectedValueSet]
-  )
   const allKnownItems = useMemo(
     () =>
       availableCustomItems.length > 0
@@ -401,22 +395,28 @@ function MultiSelection(props: FieldMultiSelectionProps) {
         : allFlatItems,
     [allFlatItems, availableCustomItems]
   )
-  const items = useMemo(
-    () =>
-      activeCustomItems.length > 0
-        ? [...(dataList || []), ...activeCustomItems]
+  const { items, activeCustomCount } = useMemo(() => {
+    const activeItems = getSelectedItems(
+      availableCustomItems,
+      selectedValueSet
+    )
+    return {
+      items: activeItems.length
+        ? [...(dataList || []), ...activeItems]
         : dataList,
-    [dataList, activeCustomItems]
+      activeCustomCount: activeItems.length,
+    }
+  }, [dataList, availableCustomItems, selectedValueSet])
+  const confirmedItems = useMemo(
+    () => getSelectedItems(allKnownItems, valueSet),
+    [allKnownItems, valueSet]
   )
 
   // Sync field internals during render so Value.MultiSelection can resolve
   // titles before any user interaction has occurred.
   if (path && allKnownItems.length > 0 && value) {
-    const selectedItems = allKnownItems.filter((item) =>
-      valueSet.has(item.value)
-    )
     setFieldInternals?.(path + '/multiSelectionData', {
-      props: selectedItems,
+      props: confirmedItems,
     })
   }
 
@@ -539,32 +539,23 @@ function MultiSelection(props: FieldMultiSelectionProps) {
       ? getCustomItem?.(customQuery)
       : undefined
 
-  // Get items of selected values (based on tempValue)
-  const selectedItems = useMemo(() => {
-    return allKnownItems.filter((item) => selectedValueSet.has(item.value))
-  }, [allKnownItems, selectedValueSet])
+  const selectedItems = useMemo(
+    () => getSelectedItems(allKnownItems, selectedValueSet),
+    [allKnownItems, selectedValueSet]
+  )
 
-  const totalCount = allFlatItems.length + activeCustomItems.length
-  const selectedCount = selectedItems.length
+  const totalCount = allFlatItems.length + activeCustomCount
   const isCollapsible = totalCount > selectedItemsCollapsibleThreshold
 
   // When showConfirmButton is enabled, show the confirmed value count in the
   // trigger, not the temporary count. This prevents the trigger from updating
   // live as the user makes selections.
-  const confirmedItems = useMemo(() => {
-    if (!value) {
-      return []
-    }
-    return allKnownItems.filter((item) => valueSet.has(item.value))
-  }, [allKnownItems, value, valueSet])
   const triggerTotalCount = showConfirmButton
     ? allFlatItems.length +
-      availableCustomItems.filter((item) => valueSet.has(item.value))
-        .length
+      getSelectedItems(availableCustomItems, valueSet).length
     : totalCount
-  const displayCount = showConfirmButton
-    ? confirmedItems.length
-    : selectedCount
+  const displayCount = (showConfirmButton ? confirmedItems : selectedItems)
+    .length
 
   useEffect(() => {
     const previousValue = previousTempValueRef.current
@@ -589,8 +580,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     )
   }, [tempValue, totalCount, formatSelectionCount])
 
-  // Calculate indeterminate state for a parent item based on its children
-  const getParentState = useCallback(
+  const getItemState = useCallback(
     (item: MultiSelectionItemInternal) => {
       if (!item.children || item.children.length === 0) {
         return {
@@ -610,7 +600,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
           checkedChildren > 0 && checkedChildren < children.length,
       }
     },
-    [selectedValueSet, flattenItems]
+    [selectedValueSet]
   )
 
   // Normalize value to remove parent items when not all children are selected
@@ -649,21 +639,27 @@ function MultiSelection(props: FieldMultiSelectionProps) {
 
       return Array.from(normalized)
     },
-    [allFlatItems, allItemsByValue, flattenItems]
+    [allFlatItems, allItemsByValue]
   )
 
   const applyChange = useCallback(
-    (nextValue: Array<number | string>, items = allKnownItems) => {
+    (
+      nextValue: Array<number | string>,
+      newItem?: MultiSelectionCustomItem
+    ) => {
       const normalizedValue = normalizeValue(nextValue)
       const finalValue =
         normalizedValue.length === 0
           ? (emptyValue as typeof value)
           : normalizedValue
       handleChange?.(finalValue)
-      const normalizedValueSet = new Set(normalizedValue)
-      const nextSelectedItems = items.filter((item) =>
-        normalizedValueSet.has(item.value)
+      const nextSelectedItems = getSelectedItems(
+        allKnownItems,
+        new Set(normalizedValue)
       )
+      if (newItem) {
+        nextSelectedItems.push(newItem)
+      }
       setDisplayValue(nextSelectedItems.map((item) => item.title))
       if (path) {
         setFieldInternals?.(path + '/multiSelectionData', {
@@ -685,18 +681,13 @@ function MultiSelection(props: FieldMultiSelectionProps) {
   const updateSelection = useCallback(
     (
       next: Array<number | string>,
-      {
-        applyImmediately,
-        items,
-      }: {
-        applyImmediately?: boolean
-        items?: MultiSelectionItem[]
-      } = {}
+      applyImmediately = false,
+      newItem?: MultiSelectionCustomItem
     ) => {
       pendingCheckedCountAnnouncementRef.current = true
       setTempValue(next)
       if (applyImmediately || !showConfirmButton) {
-        applyChange(next, items)
+        applyChange(next, newItem)
       }
     },
     [applyChange, showConfirmButton]
@@ -716,7 +707,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
         ? tempValue.filter((v) => v !== itemValue)
         : [...tempValue, itemValue]
       updateSelection(next)
-      if (activeCustomItems.some((item) => item.value === itemValue)) {
+      if (!allItemsByValue.has(itemValue)) {
         // Move focus after Checkbox finishes handling the change.
         queueMicrotask(() => getSearchInput()?.focus())
       }
@@ -725,7 +716,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
       tempValue,
       selectedValueSet,
       updateSelection,
-      activeCustomItems,
+      allItemsByValue,
       getSearchInput,
     ]
   )
@@ -754,37 +745,36 @@ function MultiSelection(props: FieldMultiSelectionProps) {
 
       updateSelection(next)
     },
-    [tempValue, selectedValueSet, updateSelection, flattenItems]
+    [tempValue, selectedValueSet, updateSelection]
   )
 
-  const handleSelectAll = useCallback(() => {
-    const allFilteredFlat = flattenItems(filteredItems)
-    const selectableItems = allFilteredFlat.filter(
-      (item) => !item.disabled
-    )
-    const selectableValueSet = new Set(
-      selectableItems.map((item) => item.value)
-    )
-    const allSelectableChecked = selectableItems.every((item) =>
+  const selectableFilteredFlat = useMemo(
+    () => flattenItems(filteredItems).filter((item) => !item.disabled),
+    [filteredItems]
+  )
+  const allFilteredSelected =
+    selectableFilteredFlat.length > 0 &&
+    selectableFilteredFlat.every((item) =>
       selectedValueSet.has(item.value)
     )
+  const someFilteredSelected =
+    !allFilteredSelected &&
+    selectableFilteredFlat.some((item) => selectedValueSet.has(item.value))
 
-    const next = allSelectableChecked
-      ? tempValue.filter((value) => !selectableValueSet.has(value))
-      : Array.from(
-          new Set([
-            ...tempValue,
-            ...selectableItems.map((item) => item.value),
-          ])
-        )
+  const handleSelectAll = useCallback(() => {
+    const selectableValues = new Set(
+      selectableFilteredFlat.map((item) => item.value)
+    )
+    const next = allFilteredSelected
+      ? tempValue.filter((value) => !selectableValues.has(value))
+      : Array.from(new Set([...tempValue, ...selectableValues]))
 
     updateSelection(next)
   }, [
-    filteredItems,
+    selectableFilteredFlat,
+    allFilteredSelected,
     tempValue,
-    selectedValueSet,
     updateSelection,
-    flattenItems,
   ])
 
   const handleRemoveTag = useCallback(
@@ -811,23 +801,6 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     setIsOpen(false)
   }, [value])
 
-  // Calculate select-all state based on filtered items (excluding disabled)
-  const allFilteredFlat = useMemo(
-    () => flattenItems(filteredItems),
-    [filteredItems, flattenItems]
-  )
-  const selectableFilteredFlat = useMemo(
-    () => allFilteredFlat.filter((item) => !item.disabled),
-    [allFilteredFlat]
-  )
-  const allFilteredSelected =
-    selectableFilteredFlat.length > 0 &&
-    selectableFilteredFlat.every((item) =>
-      selectedValueSet.has(item.value)
-    )
-  const someFilteredSelected =
-    !allFilteredSelected &&
-    selectableFilteredFlat.some((item) => selectedValueSet.has(item.value))
   const confirmButtonId = `${id}-confirm-button`
   const showSkipToActions =
     showConfirmButton && selectableFilteredFlat.length > 20
@@ -853,15 +826,17 @@ function MultiSelection(props: FieldMultiSelectionProps) {
           onClick: () => {
             const { value, title } = customItem
             const item = { value, title }
-            const exists = availableCustomItems.some(
+            const alreadyKnown = availableCustomItems.some(
               (item) => item.value === value
             )
-            if (!exists) {
-              setCustomItems((items) => [...items, item])
+            if (!alreadyKnown) {
+              setCustomItems([...customItems, item])
             }
-            updateSelection([...tempValue, value], {
-              items: exists ? allKnownItems : [...allKnownItems, item],
-            })
+            updateSelection(
+              [...tempValue, value],
+              false,
+              alreadyKnown ? undefined : item
+            )
             setSearchValue('')
             getSearchInput()?.focus()
           },
@@ -1048,19 +1023,17 @@ function MultiSelection(props: FieldMultiSelectionProps) {
       disabled={disabled}
       filteredItems={filteredItems}
       customAction={customAction}
-      tempValue={tempValue}
       searchValue={searchValue}
-      showSelectAll={showSelectAll}
+      showSelectAll={showSelectAll && selectableFilteredFlat.length > 0}
       htmlAttributes={htmlAttributes}
       translation={{
         selectAll: translation.selectAll,
         noOptions: translation.noOptions,
       }}
-      getParentState={getParentState}
+      getItemState={getItemState}
       onToggleItem={handleToggleItem}
       onToggleParent={handleToggleParent}
       onToggleSelectAll={handleSelectAll}
-      selectableFilteredFlat={selectableFilteredFlat}
       allFilteredSelected={allFilteredSelected}
       someFilteredSelected={someFilteredSelected}
       maxHeight={
@@ -1135,7 +1108,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
           const next = tempValue.filter(
             (choice) => !unavailableChoices.has(choice)
           )
-          updateSelection(next, { applyImmediately: isInline })
+          updateSelection(next, isInline)
         }}
       />
     ) : null
