@@ -519,7 +519,7 @@ export const HelpButton = () => {
                 open: true,
                 title: 'Registreringspliktig',
                 content:
-                  'Driver virksomhet innenfor eiendomsmegling, inkasso, finans eller regnskapstjenester kan foretaket være regnskapspliktig.',
+                  'Driver foretaket virksomhet innenfor eiendomsmegling, inkasso, finans eller regnskapstjenester, kan det være registreringspliktig.',
               }}
               value={true}
             />

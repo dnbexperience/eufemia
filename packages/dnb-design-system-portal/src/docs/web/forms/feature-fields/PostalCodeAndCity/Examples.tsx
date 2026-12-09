@@ -38,11 +38,11 @@ export const Label = () => {
     <ComponentBox>
       <Field.PostalCodeAndCity
         postalCode={{
-          label: 'PNR',
+          label: 'Postnummer',
           onChange: (value) => console.log('postalCode onChange', value),
         }}
         city={{
-          label: 'CTY',
+          label: 'Poststed',
           onChange: (value) => console.log('city onChange', value),
         }}
       />
