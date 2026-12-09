@@ -633,7 +633,7 @@ export const convertExpressiveColors = (
   const cssNames = new Set<string>()
   const sortedCollection = {
     ...collection,
-    variableIds: collection.variableIds.toSorted((a, b) =>
+    variableIds: [...collection.variableIds].sort((a, b) =>
       (meta.variables[a]?.name ?? '').localeCompare(
         meta.variables[b]?.name ?? '',
         'en'
@@ -650,7 +650,7 @@ export const convertExpressiveColors = (
         variable.hiddenFromPublishing ||
         !publishedIds.has(variable.id)
       ) {
-        return
+        return undefined
       }
 
       const parts = variable.name.split('/')
