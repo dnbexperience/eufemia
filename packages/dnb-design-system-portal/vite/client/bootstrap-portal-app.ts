@@ -24,9 +24,15 @@ export async function bootstrapPortalApp(
     renderPortalAppFn = renderPortalApp,
   }: BootstrapPortalAppOptions = {}
 ) {
+  let hydrate = true
+
   if (hasWindow) {
-    await preResolveCurrentRouteFn(routes, pathname)
+    const result = await preResolveCurrentRouteFn(routes, pathname)
+
+    // The prerendered 404 page is served for any unknown path, so its
+    // markup cannot match what the client renders for the visited path
+    hydrate = !result?.isNotFound
   }
 
-  renderPortalAppFn(AppComponent, { props: { routes } })
+  renderPortalAppFn(AppComponent, { props: { routes }, hydrate })
 }

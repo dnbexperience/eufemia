@@ -37,7 +37,9 @@ describe('preResolveCurrentRoute', () => {
       { path: '*', lazy: notFoundLazy },
     ]
 
-    await preResolveCurrentRoute(routes, '/does-not-exist/')
+    await expect(
+      preResolveCurrentRoute(routes, '/does-not-exist/')
+    ).resolves.toEqual({ isNotFound: true })
 
     expect(notFoundLazy).toHaveBeenCalledTimes(1)
     expect(routes[1].lazy).toBeUndefined()
@@ -51,7 +53,9 @@ describe('preResolveCurrentRoute', () => {
       { path: '*', lazy: notFoundLazy },
     ]
 
-    await preResolveCurrentRoute(routes, '/old-page/')
+    await expect(
+      preResolveCurrentRoute(routes, '/old-page/')
+    ).resolves.toEqual({ isNotFound: false })
 
     expect(notFoundLazy).not.toHaveBeenCalled()
   })
@@ -64,7 +68,7 @@ describe('preResolveCurrentRoute', () => {
 
     await expect(
       preResolveCurrentRoute(routes, '/button/')
-    ).resolves.toBeUndefined()
+    ).resolves.toEqual({ isNotFound: false })
     expect(routes[0].lazy).toBe(lazy)
   })
 
