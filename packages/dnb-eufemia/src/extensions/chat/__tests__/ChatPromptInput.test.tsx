@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { fireEvent, render } from '@testing-library/react'
+import { act, fireEvent, render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axeComponent } from '../../../core/test-utils/testSetup'
 import Provider from '../../../shared/Provider'
@@ -375,7 +375,9 @@ describe('PromptInput', () => {
     const stop = document.querySelector<HTMLButtonElement>(
       '.dnb-ai-prompt-input__stop'
     )
-    stop.focus()
+    act(() => {
+      stop.focus()
+    })
     await userEvent.keyboard('{Enter}')
     expect(document.querySelector('.dnb-ai-prompt-input__stop')).toBeNull()
     expect(getTextarea()).toHaveFocus()
@@ -555,9 +557,11 @@ describe('PromptInput', () => {
       cancelable: true,
       button: 0,
     })
-    document
-      .querySelector('.dnb-ai-prompt-input__toolbar')
-      .dispatchEvent(event)
+    act(() => {
+      document
+        .querySelector('.dnb-ai-prompt-input__toolbar')
+        .dispatchEvent(event)
+    })
     expect(onMouseDown).toHaveBeenCalledOnce()
     expect(event.defaultPrevented).toBe(true)
     expect(getTextarea()).toHaveFocus()

@@ -28,6 +28,7 @@ import userEvent from '@testing-library/user-event'
 import {
   mockImplementationForDirectionObserver,
   testDirectionObserver,
+  waitForAnimationFrame,
 } from '../../../fragments/drawer-list/__tests__/DrawerListTestMocks'
 import {
   fireEvent,
@@ -245,7 +246,7 @@ describe('Autocomplete component', () => {
     )
 
     const input = document.querySelector('input') as HTMLInputElement
-    input.focus()
+    act(() => input.focus())
 
     await userEvent.keyboard('{Escape}')
 
@@ -280,7 +281,7 @@ describe('Autocomplete component', () => {
     })
 
     const input = document.querySelector('input') as HTMLInputElement
-    input.focus()
+    act(() => input.focus())
     fireEvent.focus(input)
     fireEvent.change(input, { target: { value: 'cc' } })
     expect(input).toHaveAttribute('aria-expanded', 'true')
@@ -522,7 +523,7 @@ describe('Autocomplete component', () => {
       expect(input.value).toBe('Nor')
 
       rerender(<Autocomplete value="se" data={english} />)
-      await wait(50)
+      await act(() => wait(50))
       expect(input.value).toBe('Nor')
     })
   })
@@ -2533,13 +2534,13 @@ describe('Autocomplete component', () => {
 
     const inputElement = document.querySelector('input')
 
-    inputElement.focus()
+    act(() => inputElement.focus())
     expect(onFocus).toHaveBeenCalledTimes(1)
     expect(onFocus.mock.calls[0][0].attributes).toMatchObject(params)
     expect(document.activeElement.tagName).toBe('INPUT')
 
     // ensure we focus only once
-    inputElement.focus()
+    act(() => inputElement.focus())
     expect(onFocus).toHaveBeenCalledTimes(1)
 
     fireEvent.blur(inputElement)
@@ -3290,11 +3291,11 @@ describe('Autocomplete component', () => {
       await userEvent.type(inputElement, 'cc')
 
       keyDownOnInput('ArrowDown')
-      dispatchKeyDown('Enter')
+      await userEvent.keyboard('{Enter}')
+
+      expect(inputElement.value).toBe('CC cc')
 
       fireEvent.blur(inputElement)
-
-      expect(inputElement.value).toBe('cc')
 
       await waitFor(() => {
         expect(inputElement.value).toBe('CC cc')
@@ -3398,7 +3399,7 @@ describe('Autocomplete component', () => {
 
       fireEvent.blur(inputElement)
 
-      await wait(1) // because the implementation has a delay here of 1ms
+      await act(() => wait(1)) // because the implementation has a delay here of 1ms
 
       expect(inputElement.value).toBe('CC cc')
       expect(onChange).toHaveBeenCalledTimes(1)
@@ -3498,7 +3499,7 @@ describe('Autocomplete component', () => {
 
       fireEvent.blur(inputElement)
 
-      await wait(1) // because the implementation has a delay here of 1ms
+      await act(() => wait(1)) // because the implementation has a delay here of 1ms
 
       expect(inputElement.value).toBe('CC cc')
 
@@ -3591,7 +3592,7 @@ describe('Autocomplete component', () => {
 
       fireEvent.blur(inputElement)
 
-      await wait(1) // because the implementation has a delay here of 1ms
+      await act(() => wait(1)) // because the implementation has a delay here of 1ms
 
       expect(inputElement.value).toBe('CC cc')
 
@@ -3657,7 +3658,7 @@ describe('Autocomplete component', () => {
       key: 'Enter',
     })
 
-    inputElement.focus()
+    act(() => inputElement.focus())
     fireEvent.change(inputElement, {
       target: { value: 'cc' },
     })
@@ -3671,7 +3672,7 @@ describe('Autocomplete component', () => {
       ).length
     ).toBe(mockData.length - 1)
 
-    inputElement.focus()
+    act(() => inputElement.focus())
 
     expect(Array.from(document.activeElement.classList)).toContain(
       'dnb-input__input'
@@ -4472,7 +4473,7 @@ describe('Autocomplete component', () => {
     )
 
     const input = document.querySelector('input')
-    input.focus()
+    act(() => input.focus())
     keyDownOnInput('ArrowDown')
     keyDownOnInput('ArrowDown')
     keyDownOnInput('ArrowDown')
@@ -4498,7 +4499,7 @@ describe('Autocomplete component', () => {
 
     render(<Autocomplete data={mockData} {...mockProps} />)
 
-    document.querySelector('input').focus()
+    act(() => document.querySelector('input').focus())
 
     // open
     keyDownOnInput('ArrowDown')
@@ -5069,7 +5070,7 @@ describe('Autocomplete component', () => {
       expect(onBlur).toHaveBeenCalledTimes(0)
       expect(onBlur).toHaveBeenCalledTimes(0)
 
-      await wait(1) // wait for reserveActivityHandler to stop blocking blur events
+      await act(() => wait(1)) // wait for reserveActivityHandler to stop blocking blur events
       fireEvent.blur(inputElement())
 
       expect(onBlur).toHaveBeenCalledTimes(1)
@@ -5127,7 +5128,7 @@ describe('Autocomplete component', () => {
       )
       expect(inputComponent()).toHaveAttribute('data-input-state', 'focus')
 
-      await wait(1)
+      await act(() => wait(1))
 
       expect(onBlur).toHaveBeenCalledTimes(0)
       expect(onBlur).toHaveBeenCalledTimes(0)
@@ -5188,7 +5189,7 @@ describe('Autocomplete component', () => {
 
       keyDownOnInput('Enter')
 
-      await wait(1)
+      await act(() => wait(1))
 
       expect(mainElement().classList).not.toContain(
         'dnb-autocomplete--open'
@@ -6238,7 +6239,7 @@ describe('Autocomplete inline', () => {
     const input = document.querySelector(
       '.dnb-input__input'
     ) as HTMLInputElement
-    input.focus()
+    act(() => input.focus())
 
     keyDownOnInput('ArrowDown')
 
@@ -6265,6 +6266,8 @@ describe('Autocomplete inline', () => {
         data={mockData}
       />
     )
+
+    await waitForAnimationFrame()
 
     expect(await axeComponent(result)).toHaveNoViolations()
   })
@@ -6299,6 +6302,8 @@ describe('Autocomplete inline', () => {
     const activeDescendant = input.getAttribute('aria-activedescendant')
     expect(activeDescendant).toBe(`option-${inlineProps.id}-noOptions`)
     expect(document.getElementById(activeDescendant)).toBeTruthy()
+
+    await waitForAriaLiveAnnouncement('Ingen alternativer')
 
     expect(await axeComponent(result)).toHaveNoViolations()
   })
@@ -6381,6 +6386,8 @@ describe('Autocomplete markup', () => {
     const result = render(
       <Autocomplete {...snapshotProps} data={mockData} />
     )
+
+    await waitForAriaLiveAnnouncement('3 alternativer')
 
     expect(await axeComponent(result)).toHaveNoViolations()
   })
@@ -6575,6 +6582,8 @@ describe('Autocomplete with List item content', () => {
       />
     )
 
+    await waitForAriaLiveAnnouncement('2 alternativer')
+
     expect(await axeComponent(Comp)).toHaveNoViolations()
   })
 })
@@ -6740,12 +6749,32 @@ const keyDownOnInput = (key) => {
   })
 }
 
+/**
+ * AriaLive announces the text after a timeout and clears it after another
+ * one. Wait for both, so they do not update the component outside of act.
+ */
+const waitForAriaLiveAnnouncement = async (text: string) => {
+  const getAriaLive = () =>
+    document.querySelector(
+      '.dnb-aria-live[aria-live="assertive"]:not([hidden])'
+    )
+
+  await waitFor(() => {
+    expect(getAriaLive()).toHaveTextContent(text)
+  })
+  await waitFor(() => {
+    expect(getAriaLive()).toBeEmptyDOMElement()
+  })
+}
+
 const dispatchKeyDown = (key) => {
-  document.dispatchEvent(
-    new KeyboardEvent('keydown', {
-      key,
-    })
-  )
+  act(() => {
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key,
+      })
+    )
+  })
 }
 
 const toggle = () => {

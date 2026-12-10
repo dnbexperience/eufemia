@@ -1497,7 +1497,9 @@ describe('Field.Date', () => {
 
     const getData = vi.fn(() => '04.03.2028')
 
-    day.focus()
+    act(() => {
+      day.focus()
+    })
     fireEvent.paste(day, { clipboardData: { getData } })
     await userEvent.click(document.querySelector('button[type="submit"]'))
 
@@ -4811,7 +4813,9 @@ describe('Field.Date', () => {
           document.querySelector('.dnb-form-status')
         ).not.toBeInTheDocument()
 
-        input.focus()
+        act(() => {
+          input.focus()
+        })
         fireEvent.blur(input, { relatedTarget: document.body })
 
         await waitFor(() => {

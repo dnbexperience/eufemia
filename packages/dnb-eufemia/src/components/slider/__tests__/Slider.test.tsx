@@ -637,7 +637,9 @@ describe('Slider component', () => {
 
       simulateMouseMove({ pageX: 80, width: 100, height: 10 })
 
-      await wait(100)
+      await waitFor(() => {
+        expect(getTooltipElements(0)).toHaveClass('dnb-tooltip--active')
+      })
 
       const tooltipElement = getTooltipElements(0)
       expect(tooltipElement.classList).toContain('dnb-tooltip')
@@ -668,7 +670,9 @@ describe('Slider component', () => {
 
       simulateMouseMove({ pageX: 80, width: 100, height: 10 })
 
-      await wait(100)
+      await waitFor(() => {
+        expect(getTooltipElements(0)).toHaveClass('dnb-tooltip--active')
+      })
 
       const tooltipElement = getTooltipElements(0)
       expect(tooltipElement.classList).toContain('dnb-tooltip')
@@ -709,7 +713,9 @@ describe('Slider component', () => {
 
       simulateMouseMove({ pageX: 80.5, width: 100, height: 10 })
 
-      await wait(100)
+      await waitFor(() => {
+        expect(getTooltipElements(0)).toHaveClass('dnb-tooltip--active')
+      })
 
       const tooltipElement = getTooltipElements(0)
       expect(tooltipElement.classList).toContain('dnb-tooltip')
@@ -741,7 +747,9 @@ describe('Slider component', () => {
 
       fireEvent.mouseEnter(thumbElem)
 
-      await wait(100)
+      await waitFor(() => {
+        expect(getTooltipElements(0)).toHaveClass('dnb-tooltip--active')
+      })
 
       fireEvent.mouseLeave(thumbElem)
 

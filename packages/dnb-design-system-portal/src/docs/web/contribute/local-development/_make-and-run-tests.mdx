@@ -49,6 +49,8 @@ Integration tests use this naming convention: `/__tests__/{ComponentName}.test.t
 
 Vitest already loads [@testing-library/jest-dom](https://github.com/testing-library/jest-dom#with-vitest) through `packages/dnb-eufemia/src/core/vitest/setupVitest.ts`, which imports `@testing-library/jest-dom/vitest`. DOM matchers such as `toBeInTheDocument`, `toBeVisible`, and `toHaveTextContent` are therefore available in tests without extra per-test setup.
 
+A test also fails when React logs an `act()` warning, which means a state update happened outside `act()`. Wait for the result with `waitFor` or a `findBy` query, or wrap the code that triggers the update in `act()`, for example direct `focus()` calls, observer callbacks or timers.
+
 A test fails when it logs an Eufemia warning it does not expect, such as a missing label or a deprecated property. Fix the cause in the test, or, when the test is meant to trigger the warning, catch and assert it:
 
 ```tsx

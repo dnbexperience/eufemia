@@ -9,7 +9,13 @@ import Popover from '../../popover/Popover'
 import Tooltip from '../../tooltip/Tooltip'
 import Provider from '../../../shared/Provider'
 import { loadScss, axeComponent } from '../../../core/test-utils/testSetup'
-import { fireEvent, render, waitFor, screen } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  waitFor,
+  screen,
+} from '@testing-library/react'
 import { Form } from '../../../extensions/forms'
 import Translation from '../../../shared/Translation'
 import userEvent from '@testing-library/user-event'
@@ -611,7 +617,11 @@ describe('Dialog', () => {
     render(<Dialog {...props} id="modal-dialog" onClose={onClose} />)
 
     fireEvent.click(document.querySelector('button#modal-dialog'))
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    act(() => {
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape' })
+      )
+    })
     await waitFor(() => {
       expect(onClose).toHaveBeenCalledTimes(1)
     })
@@ -672,7 +682,9 @@ describe('Dialog', () => {
       expect(document.activeElement).toBe(field)
     })
     // Let the initial focus timer run (0 ms with noAnimation)
-    await new Promise((resolve) => setTimeout(resolve, 50))
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    })
     expect(document.activeElement).toBe(field)
   })
 
@@ -698,7 +710,9 @@ describe('Dialog', () => {
     // Opening the nested dialog re-renders the outer dialog content
     fireEvent.click(document.getElementById('open-nested'))
     // Let the focus timers of both dialogs run (0 ms with noAnimation)
-    await new Promise((resolve) => setTimeout(resolve, 50))
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    })
 
     expect(document.activeElement).toBe(
       screen.getByRole('dialog', { name: 'Nested' })
@@ -726,8 +740,18 @@ describe('Dialog', () => {
     })
 
     fireEvent.click(document.querySelector('button.dnb-dropdown__trigger'))
+
+    // The list enables its position transition one frame after it opens
+    await waitFor(() => {
+      expect(
+        document.querySelector('.dnb-drawer-list__portal__style')
+      ).not.toHaveClass('dnb-drawer-list__portal__style--no-transition')
+    })
+
     // Let the focus timer run (0 ms with noAnimation)
-    await new Promise((resolve) => setTimeout(resolve, 50))
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    })
 
     expect(document.activeElement).toBe(
       document.querySelector('.dnb-drawer-list__options')
@@ -780,7 +804,9 @@ describe('Dialog', () => {
       // The Popover focuses its content when it opens, and again after
       // 10 ms if focus is outside it. Let that run first, so that it does
       // not take focus back from the Dialog.
-      await new Promise((resolve) => setTimeout(resolve, 50))
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50))
+      })
 
       action.focus()
       expect(document.activeElement).toBe(action)
@@ -789,7 +815,9 @@ describe('Dialog', () => {
 
       fireEvent.click(action)
       // Let the focus timer run (0 ms with noAnimation)
-      await new Promise((resolve) => setTimeout(resolve, 50))
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50))
+      })
     }
 
     it('moves focus to the dialog', async () => {
@@ -1002,7 +1030,11 @@ describe('Dialog', () => {
     ).not.toHaveAttribute('aria-hidden')
 
     // Close the third one
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    act(() => {
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape' })
+      )
+    })
     await waitFor(() => {
       expect(onClose.first).toHaveBeenCalledTimes(0)
       expect(onClose.second).toHaveBeenCalledTimes(0)
@@ -1030,7 +1062,11 @@ describe('Dialog', () => {
     ).not.toHaveAttribute('aria-hidden')
 
     // Close the second one
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    act(() => {
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape' })
+      )
+    })
     await waitFor(() => {
       expect(onClose.first).toHaveBeenCalledTimes(0)
       expect(onClose.second).toHaveBeenCalledTimes(1)
@@ -1051,7 +1087,11 @@ describe('Dialog', () => {
     ).not.toHaveAttribute('aria-hidden')
 
     // Close the first one
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    act(() => {
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape' })
+      )
+    })
     await waitFor(() => {
       expect(onClose.first).toHaveBeenCalledTimes(1)
       expect(onClose.second).toHaveBeenCalledTimes(1)
@@ -1174,7 +1214,11 @@ describe('Dialog', () => {
       document.querySelector('.dnb-dialog__inner')
     ).toBeInTheDocument()
 
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    act(() => {
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape' })
+      )
+    })
     await waitFor(() => {
       expect(
         document.querySelector('.dnb-dialog__inner')
@@ -1288,7 +1332,9 @@ describe('Dialog', () => {
       // Reopen while the close animation is still in progress.
       await userEvent.click(triggerButton)
 
-      await new Promise((resolve) => setTimeout(resolve, 350))
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 350))
+      })
 
       expect(document.querySelector('.dnb-dialog')).toBeInTheDocument()
     } finally {

@@ -2903,10 +2903,18 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
         )
 
         await userEvent.type(document.querySelector('input'), 'value')
-        await wait(10)
+        await waitFor(() => {
+          expect(window.sessionStorage.getItem(sessionStorageId)).toBe(
+            JSON.stringify({ foo: 'value' })
+          )
+        })
 
         fireEvent.submit(document.querySelector('form'))
-        await wait(10)
+        await waitFor(() => {
+          expect(
+            document.querySelector('.dnb-form-status')
+          ).toHaveTextContent('Failed')
+        })
 
         expect(window.sessionStorage.getItem(sessionStorageId)).toBe(
           JSON.stringify({ foo: 'value' })
@@ -2938,10 +2946,19 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
       )
 
       await userEvent.type(document.querySelector('input'), 'value')
-      await wait(10)
+      await waitFor(() => {
+        expect(window.sessionStorage.getItem(sessionStorageId)).toBe(
+          JSON.stringify({ foo: 'value' })
+        )
+      })
 
       fireEvent.submit(document.querySelector('form'))
-      await wait(10)
+      await waitFor(() => {
+        expect(document.querySelector('.dnb-forms-step')).toHaveAttribute(
+          'aria-label',
+          'Step 2'
+        )
+      })
 
       expect(onSubmit).not.toHaveBeenCalled()
       expect(window.sessionStorage.getItem(sessionStorageId)).toBe(

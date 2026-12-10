@@ -446,7 +446,9 @@ describe('InputMasked component', () => {
 
     expect(input).toHaveValue('123-45')
 
-    input.blur()
+    act(() => {
+      input.blur()
+    })
     fireEvent.blur(input)
   })
 
@@ -464,7 +466,9 @@ describe('InputMasked component', () => {
 
     expect(input).toHaveValue('123-456789')
 
-    input.blur()
+    act(() => {
+      input.blur()
+    })
     fireEvent.blur(input)
   })
 
@@ -584,7 +588,9 @@ describe('InputMasked component', () => {
       input.value = value1
       const suffixStart1 = value1.indexOf(' kr')
 
-      input.focus()
+      act(() => {
+        input.focus()
+      })
       fireEvent.focus(input, {
         target: {
           value: value1,
@@ -619,7 +625,9 @@ describe('InputMasked component', () => {
       input.value = value2
       const suffixStart2 = value2.indexOf(' kr')
 
-      input.focus()
+      act(() => {
+        input.focus()
+      })
       fireEvent.focus(input, {
         target: {
           value: value2,

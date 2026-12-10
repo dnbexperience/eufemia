@@ -5,11 +5,7 @@
 
 import { StrictMode, useEffect, useReducer, useState } from 'react'
 import { vi } from 'vitest'
-import {
-  axeComponent,
-  loadScss,
-  wait,
-} from '../../../core/test-utils/testSetup'
+import { axeComponent, loadScss } from '../../../core/test-utils/testSetup'
 import {
   act,
   createEvent,
@@ -828,9 +824,7 @@ describe('Infinity scroller', () => {
     <div className="page-item">{children}</div>
   )
 
-  const waitForComponent = async () => {
-    await wait(20)
-  }
+  const getPageItems = () => document.querySelectorAll('div.page-item')
 
   it('should show custom loading text', async () => {
     render(
@@ -911,17 +905,17 @@ describe('Infinity scroller', () => {
       })
 
     const intersect = async () => {
-      // Ensure the observer callback is initialized before calling it
-      let attempts = 0
-      while (!callObserver && attempts < 50) {
-        await wait(10)
-        attempts++
-      }
-      if (!callObserver) {
-        throw new Error('IntersectionObserver was not initialized')
-      }
-      callObserver([{ isIntersecting: true }])
-      await waitForComponent()
+      // Wait for the next marker to observe
+      await waitFor(() => {
+        expect(callObserver).toBeDefined()
+      })
+
+      const callback = callObserver
+      callObserver = undefined
+
+      act(() => {
+        callback([{ isIntersecting: true }])
+      })
     }
 
     render(
@@ -935,10 +929,16 @@ describe('Infinity scroller', () => {
       />
     )
 
-    await waitForComponent()
+    await waitFor(() => {
+      expect(getPageItems()).toHaveLength(1)
+    })
 
     await intersect()
-    expect(observe).toHaveBeenCalledTimes(2)
+
+    await waitFor(() => {
+      expect(observe).toHaveBeenCalledTimes(2)
+      expect(getPageItems()).toHaveLength(2)
+    })
 
     expect(document.querySelectorAll('div.page-item').length).toBe(2)
     expect(document.querySelectorAll('div.page-item')[0].textContent).toBe(
@@ -949,7 +949,11 @@ describe('Infinity scroller', () => {
     )
 
     await intersect()
-    expect(observe).toHaveBeenCalledTimes(3)
+
+    await waitFor(() => {
+      expect(observe).toHaveBeenCalledTimes(3)
+      expect(getPageItems()).toHaveLength(3)
+    })
 
     expect(document.querySelectorAll('div.page-item').length).toBe(3)
     expect(document.querySelectorAll('div.page-item')[0].textContent).toBe(
@@ -965,6 +969,10 @@ describe('Infinity scroller', () => {
     expect(disconnect).toHaveBeenCalledTimes(2)
 
     await intersect()
+
+    await waitFor(() => {
+      expect(onEnd).toHaveBeenCalledTimes(1)
+    })
 
     expect(onStartup).toHaveBeenCalledTimes(1)
     expect(onChange).toHaveBeenCalledTimes(2)
@@ -990,8 +998,17 @@ describe('Infinity scroller', () => {
       })
 
     const intersect = async () => {
-      callObserver([{ isIntersecting: true }])
-      await waitForComponent()
+      // Wait for the next marker to observe
+      await waitFor(() => {
+        expect(callObserver).toBeDefined()
+      })
+
+      const callback = callObserver
+      callObserver = undefined
+
+      act(() => {
+        callback([{ isIntersecting: true }])
+      })
     }
 
     const startupPage = 2
@@ -1054,7 +1071,9 @@ describe('Infinity scroller', () => {
 
     render(<MyComponent />)
 
-    await waitForComponent()
+    await waitFor(() => {
+      expect(getPageItems()).toHaveLength(20)
+    })
 
     expect(document.querySelectorAll('div.page-item').length).toBe(20)
     expect(document.querySelectorAll('div.page-item')[0].textContent).toBe(
@@ -1068,6 +1087,10 @@ describe('Infinity scroller', () => {
 
     await intersect()
 
+    await waitFor(() => {
+      expect(getPageItems()).toHaveLength(30)
+    })
+
     expect(document.querySelectorAll('div.page-item').length).toBe(30)
     expect(document.querySelectorAll('div.page-item')[0].textContent).toBe(
       'page-11'
@@ -1078,8 +1101,11 @@ describe('Infinity scroller', () => {
       ].textContent
     ).toBe('page-40')
 
-    await waitForComponent()
     await intersect()
+
+    await waitFor(() => {
+      expect(getPageItems()).toHaveLength(40)
+    })
 
     expect(document.querySelectorAll('div.page-item').length).toBe(40)
     expect(document.querySelectorAll('div.page-item')[0].textContent).toBe(
@@ -1092,9 +1118,13 @@ describe('Infinity scroller', () => {
     ).toBe('page-50')
 
     localStack.current = {}
-    resetInfinityHandler()
+    act(() => {
+      resetInfinityHandler()
+    })
 
-    await waitForComponent()
+    await waitFor(() => {
+      expect(getPageItems()).toHaveLength(10)
+    })
 
     expect(document.querySelectorAll('div.page-item').length).toBe(10)
     expect(document.querySelectorAll('div.page-item')[0].textContent).toBe(
@@ -1151,7 +1181,9 @@ describe('Infinity scroller', () => {
 
     render(<MyComponent />)
 
-    await waitForComponent()
+    await waitFor(() => {
+      expect(getPageItems()).toHaveLength(20)
+    })
 
     expect(document.querySelectorAll('div.page-item').length).toBe(20)
     expect(document.querySelectorAll('div.page-item')[0].textContent).toBe(
@@ -1176,12 +1208,14 @@ describe('Infinity scroller', () => {
     const onChange = vi.fn(action)
     const onLoad = vi.fn()
 
-    const clickOnLoadMore = async () => {
+    const clickOnLoadMore = async (expectedPageCount: number) => {
       fireEvent.click(
         document.querySelector('div.dnb-pagination__loadbar button')
       )
 
-      await waitForComponent()
+      await waitFor(() => {
+        expect(getPageItems()).toHaveLength(expectedPageCount)
+      })
     }
 
     render(
@@ -1194,18 +1228,23 @@ describe('Infinity scroller', () => {
       />
     )
 
-    await waitForComponent()
+    await waitFor(() => {
+      expect(getPageItems()).toHaveLength(1)
+      expect(
+        document.querySelector('div.dnb-pagination__loadbar button')
+      ).toBeInTheDocument()
+    })
 
     expect(document.querySelectorAll('div.page-item').length).toBe(1)
 
-    await clickOnLoadMore()
+    await clickOnLoadMore(2)
 
     expect(document.querySelectorAll('div.page-item').length).toBe(2)
     expect(document.querySelectorAll('div.page-item')[0].textContent).toBe(
       '2'
     )
 
-    await clickOnLoadMore()
+    await clickOnLoadMore(3)
 
     expect(document.querySelectorAll('div.page-item').length).toBe(3)
     expect(document.querySelectorAll('div.page-item')[0].textContent).toBe(
@@ -1309,20 +1348,22 @@ describe('Infinity scroller', () => {
       </Pagination>
     )
 
-    await waitForComponent()
-
-    expect(document.querySelector('.page-item')?.textContent).toBe(
-      'page-1'
-    )
+    await waitFor(() => {
+      expect(document.querySelector('.page-item')?.textContent).toBe(
+        'page-1'
+      )
+    })
 
     // External setContent via createPagination should also work
-    setContent(2, <PageItem>page-2-external</PageItem>)
+    act(() => {
+      setContent(2, <PageItem>page-2-external</PageItem>)
+    })
 
-    await waitForComponent()
-
-    const items = document.querySelectorAll('.page-item')
-    const texts = Array.from(items).map((el) => el.textContent)
-    expect(texts).toContain('page-2-external')
+    await waitFor(() => {
+      const items = document.querySelectorAll('.page-item')
+      const texts = Array.from(items).map((el) => el.textContent)
+      expect(texts).toContain('page-2-external')
+    })
   })
 
   it('should support InfinityMarker from createPagination', async () => {
@@ -1371,40 +1412,59 @@ describe('Infinity scroller', () => {
 
     render(<MyComponent />)
 
-    await waitForComponent()
+    const getPageContent = () =>
+      document.querySelector('div#page-content').textContent
 
-    const clickOnLoadMore = async () => {
+    const clickOnLoadMore = async (expectedPageContent: string) => {
       fireEvent.click(
         document.querySelector('div.dnb-pagination__loadbar button')
       )
 
-      await waitForComponent()
+      await waitFor(() => {
+        expect(getPageContent()).toBe(expectedPageContent)
+      })
     }
+
+    await waitFor(() => {
+      expect(onStartup).toHaveBeenCalledTimes(1)
+      expect(
+        document.querySelector('div.dnb-pagination__loadbar button')
+      ).toBeInTheDocument()
+    })
 
     expect(document.querySelector('div#page-content').textContent).toBe(
       'page-3'
     )
 
-    await clickOnLoadMore()
+    await clickOnLoadMore('page-2')
 
     expect(document.querySelector('div#page-content').textContent).toBe(
       'page-2'
     )
 
-    await clickOnLoadMore()
+    await clickOnLoadMore('page-1')
 
     expect(document.querySelector('div#page-content').textContent).toBe(
       'page-1'
     )
+
+    await waitFor(() => {
+      expect(onEnd).toHaveBeenCalledTimes(1)
+    })
 
     expect(onStartup).toHaveBeenCalledTimes(1)
     expect(onChange).toHaveBeenCalledTimes(2)
     expect(onLoad).toHaveBeenCalledTimes(3)
     expect(onEnd).toHaveBeenCalledTimes(1)
 
-    resetInfinityHandler()
+    act(() => {
+      resetInfinityHandler()
+    })
 
-    await waitForComponent()
+    await waitFor(() => {
+      expect(getPageContent()).toBe('page-3')
+      expect(onStartup).toHaveBeenCalledTimes(2)
+    })
 
     expect(document.querySelector('div#page-content').textContent).toBe(
       'page-3'
@@ -1444,7 +1504,9 @@ describe('Infinity scroller', () => {
       />
     )
 
-    await waitForComponent()
+    await waitFor(() => {
+      expect(getPageItems()).toHaveLength(1)
+    })
 
     const loadButton = await waitFor(() => {
       const element = document.querySelector('.dnb-button--secondary')
@@ -1477,7 +1539,10 @@ describe('Infinity scroller', () => {
       />
     )
 
-    await waitForComponent()
+    await waitFor(() => {
+      expect(getPageItems()).toHaveLength(1)
+      expect(document.querySelector('.my-cool-button')).toBeInTheDocument()
+    })
 
     const loadButton = document.querySelector(
       '.my-cool-button'
@@ -1508,7 +1573,13 @@ describe('Pagination ARIA', () => {
         minWaitTime={0}
       />
     )
-    await wait(1)
+
+    await waitFor(() => {
+      expect(
+        document.querySelector('.dnb-pagination__indicator')
+      ).toBeInTheDocument()
+    })
+
     expect(await axeComponent(result)).toHaveNoViolations()
   })
 })

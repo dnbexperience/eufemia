@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import '../../../../../core/vitest/mockMatchMediaSetup'
 import {
   spyOnEufemiaWarn,
@@ -277,11 +283,21 @@ describe('Form.SubmitButton', () => {
       ).toBeNull()
     })
 
-    submit()
+    act(() => {
+      submit()
+    })
 
     await waitFor(() => {
       expect(isPending(firstButton)).toBe(true)
       expect(isPending(secondButton)).toBe(true)
+    })
+
+    await waitFor(() => {
+      expect(
+        document.querySelector(
+          '.dnb-forms-submit-indicator[class*="--state-"]'
+        )
+      ).toBeNull()
     })
   })
 
@@ -318,11 +334,21 @@ describe('Form.SubmitButton', () => {
     fireEvent.change(document.querySelector('input'), {
       target: { value: 'value' },
     })
-    submit()
+    act(() => {
+      submit()
+    })
 
     await waitFor(() => {
       expect(isPending(firstButton)).toBe(true)
       expect(isPending(secondButton)).toBe(true)
+    })
+
+    await waitFor(() => {
+      expect(
+        document.querySelector(
+          '.dnb-forms-submit-indicator[class*="--state-"]'
+        )
+      ).toBeNull()
     })
   })
 
@@ -434,6 +460,10 @@ describe('Form.SubmitButton', () => {
     })
 
     resolveStepChange()
+
+    await waitFor(() => {
+      expect(document.querySelector('output')).toHaveTextContent('Step 2')
+    })
   })
 
   it('should show the indicator on the Next button when going back after a submit', async () => {
@@ -497,6 +527,14 @@ describe('Form.SubmitButton', () => {
       expect(nextIndicator()).toBeInTheDocument()
     })
     resolveStepChange()
+
+    await waitFor(
+      () => {
+        expect(output()).toHaveTextContent('Step 2')
+        expect(document.querySelector('button[disabled]')).toBeNull()
+      },
+      { timeout: 2000 }
+    )
   })
 
   it('should contain submit indicator and its aria features', () => {

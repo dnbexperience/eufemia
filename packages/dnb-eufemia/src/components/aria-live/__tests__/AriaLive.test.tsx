@@ -201,7 +201,19 @@ describe('AriaLive', () => {
 
 describe('AriaLive aria', () => {
   it('should validate', async () => {
-    const Component = render(<AriaLive>Announcement content</AriaLive>)
-    expect(await axeComponent(Component)).toHaveNoViolations()
+    const { container } = render(<AriaLive>Announcement content</AriaLive>)
+
+    await waitFor(() => {
+      expect(container).toHaveTextContent('Announcement content')
+    })
+
+    // Check the announcement, but let the reset update land before the slow check
+    const snapshot = container.cloneNode(true) as HTMLElement
+
+    await waitFor(() => {
+      expect(container).not.toHaveTextContent('Announcement content')
+    })
+
+    expect(await axeComponent(snapshot)).toHaveNoViolations()
   })
 })

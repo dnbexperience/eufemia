@@ -1,5 +1,5 @@
 import { useReducer } from 'react'
-import { render, waitFor } from '@testing-library/react'
+import { act, render, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Form } from '../../..'
 import { axeComponent } from '../../../../../core/test-utils/testSetup'
@@ -299,7 +299,9 @@ describe('Form.SubmitIndicator', () => {
       'dnb-forms-submit-indicator--inline-wrap'
     )
 
-    window.dispatchEvent(new Event('resize'))
+    act(() => {
+      window.dispatchEvent(new Event('resize'))
+    })
 
     await waitFor(() => {
       expect(element).toHaveClass(

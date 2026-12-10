@@ -7,11 +7,7 @@ import { useState } from 'react'
 import type { PropsWithChildren, ReactNode, Ref } from 'react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
-import {
-  axeComponent,
-  loadScss,
-  wait,
-} from '../../../core/test-utils/testSetup'
+import { axeComponent, loadScss } from '../../../core/test-utils/testSetup'
 import { clickLink } from '../../../core/test-utils/clickLink'
 import type { GlobalStatusProps } from '../GlobalStatus'
 import GlobalStatus from '../GlobalStatus'
@@ -535,7 +531,11 @@ describe('GlobalStatus component', () => {
 
     fireEvent.click(document.querySelector('input#switch-no-scroll'))
 
-    await refresh()
+    await waitFor(() => {
+      expect(
+        document.querySelector('.dnb-global-status__message p')
+      ).toHaveTextContent('error-message')
+    })
 
     expect(scrollTo).not.toHaveBeenCalled()
   })
@@ -569,7 +569,11 @@ describe('GlobalStatus component', () => {
 
     fireEvent.click(document.querySelector('input#switch-scroll'))
 
-    await refresh()
+    await waitFor(() => {
+      expect(
+        document.querySelector('.dnb-global-status__message p')
+      ).toHaveTextContent('error-message')
+    })
 
     await waitFor(() => {
       expect(scrollTo).toHaveBeenCalled()
@@ -715,7 +719,12 @@ describe('GlobalStatus component', () => {
     )
 
     fireEvent.click(document.querySelector('input#switch'))
-    await refresh()
+
+    await waitFor(() => {
+      expect(
+        document.querySelector('.dnb-global-status__message p')
+      ).toHaveTextContent('error-message')
+    })
 
     simulateAnimationEnd()
 
@@ -753,7 +762,12 @@ describe('GlobalStatus component', () => {
     )
 
     fireEvent.click(document.querySelector('input#switch'))
-    await refresh()
+
+    await waitFor(() => {
+      expect(
+        document.querySelector('.dnb-global-status__message p')
+      ).toHaveTextContent('error-message')
+    })
 
     expect(
       document.querySelector('.dnb-form-status__text').textContent
@@ -769,7 +783,13 @@ describe('GlobalStatus component', () => {
     })
 
     fireEvent.click(document.querySelector('input#switch'))
-    await refresh()
+
+    // Wait for the GlobalStatus to start closing
+    await waitFor(() => {
+      expect(
+        document.querySelector('.dnb-global-status__shell')
+      ).not.toHaveClass('dnb-height-animation--parallax')
+    })
 
     expect(
       document.querySelector('.dnb-form-status__text')
@@ -800,26 +820,32 @@ describe('GlobalStatus component', () => {
 
     render(<GlobalStatus autoScroll={false} id="custom-status-element" />)
 
-    const provider = new GlobalStatusInterceptor({
-      id: 'custom-status-element',
-    })
+    act(() => {
+      const provider = new GlobalStatusInterceptor({
+        id: 'custom-status-element',
+      })
 
-    provider.add({
-      statusId: 'status-1',
-      item: {
-        text: <StatusAsComponent>error-message--a</StatusAsComponent>,
-        statusAnchorLabel: <StatusAsComponent>label--a</StatusAsComponent>,
-        statusAnchorUrl: true,
-      },
-    })
+      provider.add({
+        statusId: 'status-1',
+        item: {
+          text: <StatusAsComponent>error-message--a</StatusAsComponent>,
+          statusAnchorLabel: (
+            <StatusAsComponent>label--a</StatusAsComponent>
+          ),
+          statusAnchorUrl: true,
+        },
+      })
 
-    provider.add({
-      statusId: 'status-2',
-      item: {
-        text: <StatusAsComponent>error-message--b</StatusAsComponent>,
-        statusAnchorLabel: <StatusAsComponent>label--b</StatusAsComponent>,
-        statusAnchorUrl: true,
-      },
+      provider.add({
+        statusId: 'status-2',
+        item: {
+          text: <StatusAsComponent>error-message--b</StatusAsComponent>,
+          statusAnchorLabel: (
+            <StatusAsComponent>label--b</StatusAsComponent>
+          ),
+          statusAnchorUrl: true,
+        },
+      })
     })
 
     await waitFor(() => {
@@ -1809,10 +1835,6 @@ describe('GlobalStatus scss', () => {
     }).not.toThrow()
   })
 })
-
-const refresh = async () => {
-  await wait(10)
-}
 
 const keydown = (key: string) => {
   const eventInit = { key }
