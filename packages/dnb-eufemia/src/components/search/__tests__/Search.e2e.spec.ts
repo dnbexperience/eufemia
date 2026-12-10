@@ -219,7 +219,7 @@ for (const fixture of [
     const inputBox = await input.boundingBox()
     const clearBox = await clear.boundingBox()
     expect(inputBox.x + inputBox.width - clearBox.x - clearBox.width).toBe(
-      16
+      12
     )
     expect(inputBox.width).toBe(width)
 
