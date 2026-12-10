@@ -3538,6 +3538,68 @@ describe('PushContainer', () => {
       expect(onChange).toHaveBeenCalledTimes(0)
     })
 
+    it('should not copy existing section data to the root on commit', async () => {
+      const onSubmit = vi.fn()
+
+      render(
+        <Form.Handler
+          defaultData={{ s: { items: [{ a: 'one' }] } }}
+          onSubmit={onSubmit}
+        >
+          <Form.Section path="/s">
+            <Iterate.Array path="/items">
+              <Value.String itemPath="/a" />
+            </Iterate.Array>
+
+            <Iterate.PushContainer path="/items">
+              <Field.String itemPath="/a" />
+            </Iterate.PushContainer>
+          </Form.Section>
+        </Form.Handler>
+      )
+
+      await userEvent.type(document.querySelector('input'), 'two')
+      await userEvent.click(
+        document.querySelector('.dnb-forms-iterate__done-button')
+      )
+
+      fireEvent.submit(document.querySelector('form'))
+      expect(onSubmit).toHaveBeenLastCalledWith(
+        { s: { items: [{ a: 'one' }, { a: 'two' }] } },
+        expect.anything()
+      )
+    })
+
+    it('should inherit "limit" prop from Array', async () => {
+      render(
+        <Form.Handler>
+          <Form.Section path="/s">
+            <Iterate.Array path="/items" limit={1}>
+              <i />
+            </Iterate.Array>
+
+            <Iterate.PushContainer path="/items">
+              content
+            </Iterate.PushContainer>
+          </Form.Section>
+        </Form.Handler>
+      )
+
+      const doneButton = document.querySelector(
+        '.dnb-forms-iterate__done-button'
+      )
+
+      await userEvent.click(doneButton)
+      await userEvent.click(doneButton)
+
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toHaveTextContent('Du har nådd grensen på: 1')
+        expect(document.querySelectorAll('i')).toHaveLength(1)
+      })
+    })
+
     it('should handle root-relative path //items under Form.Section', async () => {
       const onSubmit = vi.fn()
 

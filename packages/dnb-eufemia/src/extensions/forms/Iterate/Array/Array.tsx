@@ -11,7 +11,7 @@ import type { ReactNode, RefObject } from 'react'
 import * as z from 'zod'
 import { clsx } from 'clsx'
 import pointer from '../../utils/json-pointer'
-import { useFieldProps } from '../../hooks'
+import { useFieldProps, usePath } from '../../hooks'
 import { makeUniqueId } from '../../../../shared/component-helper'
 import { Flex, FormStatus, HeightAnimation } from '../../../../components'
 import { Span } from '../../../../elements'
@@ -70,8 +70,12 @@ function ArrayComponent(props: IterateArrayProps) {
   const summaryListContext = useContext(SummaryListContext)
   const valueBlockContext = useContext(ValueBlockContext)
   const { absolutePath } = useItemPath(itemPathProp)
+  const { path: resolvedPath } = usePath({
+    path: pathProp,
+    omitSectionPath,
+  })
   const { setLimitProps, error: limitWarning } = useArrayLimit(
-    pathProp || absolutePath
+    resolvedPath || absolutePath
   )
 
   const { value: countPathValue, getValueByPath } = useDataValue(countPath)
