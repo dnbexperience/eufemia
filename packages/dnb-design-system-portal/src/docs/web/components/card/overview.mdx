@@ -101,7 +101,7 @@ See the [image](/web/components/card/#image-beside-content), [centered image](/w
 
 #### Interactive information cards
 
-Set `href` or `to` for a whole-card link, or `onClick` for a whole-card action. Card.Info uses [Card.Action](/web/components/card/#interactive) for hover, focus, and keyboard behavior. Pass a router Link through `element` when using `to`.
+Set `href` or `to` for a whole-card link, or `onClick` for a whole-card action. Card.Info uses [Card.Action](/web/components/card/#clickable) for hover, focus, and keyboard behavior. Pass a router Link through `element` when using `to`.
 
 ```tsx
 <Card.Info href="/savings">
@@ -301,7 +301,7 @@ While Flex has the horizontal direction, it uses rowGap when wrapping. So it's t
 
 <Examples.CustomBackgroundColorAndOutline />
 
-### Interactive
+### Clickable
 
 Use `Card.Action` to make a Card clickable or a link. Pass `onClick` for a button-like card, or `href`/`to` for a link card. Both variants get hover, focus, and keyboard styles automatically.
 
