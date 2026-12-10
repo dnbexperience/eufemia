@@ -677,5 +677,60 @@ describe('Value.Upload', () => {
 
       expect(screen.queryByText(`${fileName} (1 MB)`)).toBeInTheDocument()
     })
+
+    it('renders the file size of small and empty files', () => {
+      render(
+        <Value.Upload
+          displaySize
+          value={[
+            {
+              file: createMockFile('small.png', 400 * 1024, 'image/png'),
+              exists: false,
+              id: '1',
+            },
+            {
+              file: createMockFile('tiny.png', 100, 'image/png'),
+              exists: false,
+              id: '2',
+            },
+            {
+              file: new File([], 'empty.png', { type: 'image/png' }),
+              exists: false,
+              id: '3',
+            },
+          ]}
+        />
+      )
+
+      const texts = Array.from(
+        document.querySelectorAll('.dnb-forms-value-upload__item')
+      ).map((element) => element.textContent)
+
+      expect(texts).toEqual([
+        'small.png (0,4 MB)',
+        'tiny.png (0,1 MB)',
+        'empty.png',
+      ])
+    })
+
+    it('formats the file size with the given locale', () => {
+      render(
+        <Value.Upload
+          displaySize
+          locale="en-GB"
+          value={[
+            {
+              file: createMockFile('small.png', 400 * 1024, 'image/png'),
+              exists: false,
+              id: '1',
+            },
+          ]}
+        />
+      )
+
+      expect(document.querySelector('a')).toHaveTextContent(
+        'small.png (0.4 MB)'
+      )
+    })
   })
 })
