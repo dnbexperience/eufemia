@@ -167,9 +167,9 @@ data "aws_iam_policy_document" "stack_key" {
     }
 
     condition {
-      test     = "StringLike"
+      test     = "StringEquals"
       variable = "kms:ViaService"
-      values   = ["dynamodb.*.amazonaws.com"]
+      values   = ["dynamodb.${var.aws_region}.amazonaws.com"]
     }
   }
 

@@ -12,15 +12,13 @@
 # trying. The role's own IAM policy also denies deleting or disabling keys.
 # Account admin roles keep access through IAM.
 
-# Roles from the OIDC federation repo live under the /tooling/ path. A caller
-# that is not an assumed role gives an invalid principal, so only the deploy
-# role can apply the key policy.
-locals {
-  key_admin_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/tooling/${regex(":assumed-role/([^/]+)/", data.aws_caller_identity.current.arn)[0]}"
-}
-
 locals {
   key_stack = "eufemia-${var.environment}-analytics"
+
+  # Roles from the OIDC federation repo live under the /tooling/ path. A caller
+  # that is not an assumed role gives an invalid principal, so only the deploy
+  # role can apply the key policy.
+  key_admin_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/tooling/${regex(":assumed-role/([^/]+)/", data.aws_caller_identity.current.arn)[0]}"
 }
 
 resource "aws_kms_key" "stack" {
