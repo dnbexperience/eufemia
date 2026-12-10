@@ -159,16 +159,7 @@ export function getBirthDateByFnrOrDnr(value: string) {
         ? 1800
         : 2000
 
-  // H-numbers add 40 to the month and synthetic test numbers add 80, see
-  // Skatteetaten's reference validator for the synthetic numbers:
-  // https://skatteetaten.github.io/folkeregisteret-api-dokumentasjon/dokumenter/foedselsEllerDNummerValidator.js
-  const monthPart = Number.parseInt(value.substring(2, 4), 10)
-  const month =
-    monthPart > 80
-      ? monthPart - 80
-      : monthPart > 40
-        ? monthPart - 40
-        : monthPart
+  const month = Number.parseInt(value.substring(2, 4), 10)
 
   const differentiatorValue =
     value.length > 0

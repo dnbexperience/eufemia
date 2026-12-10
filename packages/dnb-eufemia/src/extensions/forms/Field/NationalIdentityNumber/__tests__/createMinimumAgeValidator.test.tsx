@@ -228,8 +228,6 @@ describe('createMinimumAgeValidator', () => {
         ['15068590091', 'individual number 900 and birth year 85 (1985)'],
         ['1506859', 'only the first individual digit 9 and birth year 85'],
         ['15067550002', 'individual number 500 and birth year 75 (1875)'],
-        ['10430650000', 'an H-number, with 40 added to the month'],
-        ['10830650000', 'a synthetic number, with 80 added to the month'],
       ])('accepts the adult %s with %s', (value) => {
         expect(minimum18YearsValidator(value)).toBeUndefined()
       })
