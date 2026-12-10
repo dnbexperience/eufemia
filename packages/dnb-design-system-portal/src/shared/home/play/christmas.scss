@@ -1,15 +1,23 @@
+.dnb-home-christmas,
+.dnb-home-christmas__burst {
+  --christmas-light-color: #f7bf16;
+}
+
 .dnb-home-christmas {
   [data-hanging-item] > span:first-child {
     background: none;
 
     svg {
-      color: var(--token-color-background-warning);
-      filter: drop-shadow(0 0 0.25rem currentcolor);
+      color: var(--christmas-light-color);
+      filter: drop-shadow(0 0 0.1875rem currentcolor)
+        drop-shadow(
+          0 0 0.375rem color-mix(in srgb, currentcolor 65%, transparent)
+        );
       opacity: 1;
     }
 
     path {
-      stroke-width: 3;
+      stroke-width: 3.5;
       stroke-linecap: round;
       stroke-dasharray: 0 20;
     }
@@ -27,6 +35,140 @@
       7rem 9rem;
     opacity: 0.65;
     animation: dnb-home-snowfall 12s linear infinite;
+  }
+}
+
+.dnb-home-christmas__burst {
+  --glow-x: 50%;
+  --glow-y: 50%;
+  --burst-duration: 1.4s;
+  --burst-glow-inner: var(--christmas-light-color);
+  --burst-glow-outer: var(--christmas-light-color);
+  --burst-glow-edge: var(--christmas-light-color);
+
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 24rem 19rem at var(--glow-x) var(--glow-y),
+      color-mix(in srgb, var(--burst-glow-inner) 48%, transparent),
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse max(62rem, 95vw) max(37rem, 72vh) at var(--glow-x)
+        var(--glow-y),
+      color-mix(in srgb, var(--burst-glow-outer) 47%, transparent),
+      color-mix(in srgb, var(--burst-glow-edge) 26%, transparent) 44%,
+      transparent 95%
+    );
+  animation:
+    dnb-home-christmas-glow var(--burst-duration) ease-out both,
+    dnb-home-christmas-fade 0.9s ease-out var(--burst-duration) forwards;
+
+  .eufemia-theme__color-scheme--light & {
+    --burst-glow-inner: #ffcb7c;
+    --burst-glow-outer: #ffa441;
+    --burst-glow-edge: #ea4f30;
+  }
+}
+
+.dnb-home-christmas__spark {
+  --spark-color: var(--christmas-light-color);
+  --spark-x: 0;
+  --spark-y: 0;
+  --burst-stagger: 0s;
+
+  position: absolute;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--spark-color);
+  box-shadow: 0 0 1rem 0.125rem var(--spark-color);
+  animation: dnb-home-christmas-spark 2.15s
+    cubic-bezier(0.12, 0.72, 0.28, 1) var(--burst-stagger) both;
+
+  &:nth-child(4n) {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .eufemia-theme__color-scheme--light & {
+    --spark-color: #ffce82;
+
+    &:nth-child(3n + 2) {
+      --spark-color: #fff3cc;
+    }
+
+    &:nth-child(3n) {
+      --spark-color: #a9ffdb;
+    }
+
+    &:nth-child(5n) {
+      --spark-color: #ff8873;
+    }
+  }
+}
+
+@keyframes dnb-home-christmas-glow {
+  0% {
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  42% {
+    opacity: 0.82;
+  }
+
+  100% {
+    opacity: 0.3;
+  }
+}
+
+@keyframes dnb-home-christmas-fade {
+  from {
+    opacity: 0.3;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes dnb-home-christmas-spark {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+    scale: 0.5;
+  }
+
+  10% {
+    opacity: 1;
+    scale: 1.15;
+  }
+
+  43% {
+    opacity: 0.85;
+    scale: 0.85;
+    animation-timing-function: ease-in-out;
+  }
+
+  72% {
+    opacity: 0.58;
+  }
+
+  78% {
+    scale: 2.25;
+  }
+
+  100% {
+    opacity: 0;
+    translate: calc(var(--spark-x) * 0.85) calc(var(--spark-y) * 0.85);
+    scale: 2.25;
   }
 }
 

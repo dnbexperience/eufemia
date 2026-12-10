@@ -1,6 +1,10 @@
 import { useCallback, useLayoutEffect, useRef } from 'react'
 import type mountHangingMotion from './hangingMotion'
-import { loadHomePlay } from './play/homePlay'
+import {
+  isChristmasSeason,
+  isHomePlay,
+  loadHomePlay,
+} from './play/homePlay'
 
 export default function useHangingMotion() {
   const ref = useRef<HTMLDivElement>(null)
@@ -29,6 +33,7 @@ export default function useHangingMotion() {
     let disposed = false
     let pending: Promise<void> | undefined
     let playRevision = 0
+    let requestedPlay: string | undefined
     let physics: ReturnType<typeof mountHangingMotion> | undefined
     let pointer: PointerEvent | undefined
     let latest: PointerEvent | undefined
@@ -79,12 +84,21 @@ export default function useHangingMotion() {
       return pending
     }
     query.current = (value) => {
+      const command = value.trim().toLowerCase()
+      const next = isHomePlay(command)
+        ? command
+        : isChristmasSeason()
+          ? 'christmas'
+          : ''
+      if (reduced.matches || next === requestedPlay) {
+        return
+      }
+      requestedPlay = next
       const revision = ++playRevision
-      const module = reduced.matches ? undefined : loadHomePlay(value)
+      const module = loadHomePlay(next)
       if (!module) {
         physics?.setPlay()
-      }
-      if (module) {
+      } else {
         void Promise.all([module, load()])
           .then(([effect]) => {
             if (
@@ -92,15 +106,27 @@ export default function useHangingMotion() {
               revision === playRevision &&
               !reduced.matches
             ) {
-              physics?.setPlay(effect.default)
+              if (physics) {
+                physics.setPlay(effect.default, next === 'christmas')
+              } else {
+                requestedPlay = undefined
+              }
             }
           })
-          .catch(() => undefined)
+          .catch(() => {
+            if (revision === playRevision) {
+              requestedPlay = undefined
+            }
+          })
       }
     }
     const onMotionChange = () => {
       if (!reduced.matches) {
         void load()
+        query.current('')
+      } else {
+        requestedPlay = undefined
+        playRevision++
       }
     }
     reduced.addEventListener('change', onMotionChange)
@@ -112,6 +138,7 @@ export default function useHangingMotion() {
       )
     }
     void load()
+    query.current('')
     const move = (event: PointerEvent) => {
       if (pointer?.pointerId === event.pointerId) {
         latest = event

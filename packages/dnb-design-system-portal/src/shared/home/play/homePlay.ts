@@ -10,7 +10,7 @@ export type HomePlay = {
   space?: 'page'
   fixedAnchors?: boolean
   overflow?: boolean
-  pose: (
+  pose?: (
     time: number,
     index: number,
     length: number,
@@ -18,6 +18,7 @@ export type HomePlay = {
     height: number,
     room: { left: number; right: number }
   ) => Pose
+  onPullReturn?: (rope: SVGPathElement) => void
   dispose?: () => void
 }
 
@@ -37,6 +38,11 @@ const commands = {
 }
 
 export const homePlayCommands = Object.keys(commands)
+
+export function isChristmasSeason(date = new Date()) {
+  const month = date.getMonth()
+  return month === 11 || (month === 0 && date.getDate() <= 6)
+}
 
 export function isHomePlay(value: string) {
   const command = value.trim().toLowerCase()
