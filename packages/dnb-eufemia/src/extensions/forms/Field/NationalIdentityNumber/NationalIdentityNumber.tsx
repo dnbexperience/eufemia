@@ -143,9 +143,15 @@ export function getBirthDateByFnrOrDnr(value: string) {
   const year = Number.parseInt(yearPart, 10)
   const individualDigit = Number.parseInt(value.substring(6, 7), 10)
 
-  // Skatteetaten's ranges for the individual number (digits 7–9). Only its
-  // first digit is needed: 000–499 → 1900s, 900–999 with year 40–99 → 1900s,
-  // 500–749 with year 54–99 → 1800s, and otherwise 2000s.
+  // Skatteetaten's ranges for the individual number (digits 7–9), see
+  // § 2-2-1 and § 2-2-2 in Folkeregisterhåndboken:
+  // https://www.skatteetaten.no/rettskilder/type/handboker/folkeregisterhandboken/gjeldende/kapittel2-registreringspliktige-personer-identifikasjonsnummer/ID-2-2.001/ID-2-2.006/
+  // Only its first digit is needed: 000–499 → 1900s, 900–999 with year
+  // 40–99 → 1900s, 500–749 with year 54–99 → 1800s, and otherwise 2000s.
+  // D-numbers (§ 2-2-2) use 000–499 before 2000 and 500–999 after, which
+  // gives the same century for every D-number issued so far.
+  // Numbers issued from 2032 no longer indicate the century:
+  // https://skatteetaten.github.io/folkeregisteret-api-dokumentasjon/nytt-fodselsnummer-fra-2032/
   const century =
     individualDigit < 5 || (individualDigit === 9 && year >= 40)
       ? 1900
@@ -153,7 +159,9 @@ export function getBirthDateByFnrOrDnr(value: string) {
         ? 1800
         : 2000
 
-  // H-numbers add 40 to the month and synthetic test numbers add 80
+  // H-numbers add 40 to the month and synthetic test numbers add 80, see
+  // Skatteetaten's reference validator for the synthetic numbers:
+  // https://skatteetaten.github.io/folkeregisteret-api-dokumentasjon/dokumenter/foedselsEllerDNummerValidator.js
   const monthPart = Number.parseInt(value.substring(2, 4), 10)
   const month =
     monthPart > 80
@@ -168,6 +176,7 @@ export function getBirthDateByFnrOrDnr(value: string) {
       : undefined
   const isDnr = differentiatorValue && differentiatorValue > 3
 
+  // D-numbers add 40 to the day: https://lovdata.no/forskrift/1995-02-14-125
   const day = isDnr
     ? Number.parseInt(value.substring(0, 2), 10) - 40
     : Number.parseInt(value.substring(0, 2), 10)
