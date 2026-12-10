@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react'
 import Translation, { mergeTranslations } from '../Translation'
+import { spyOnEufemiaWarn } from '../../core/test-utils/testSetup'
 
 import Context from '../Context'
 import Provider from '../Provider'
@@ -49,6 +50,7 @@ describe('flatten translations', () => {
   })
 
   it('should return given id if nothing found', () => {
+    const log = spyOnEufemiaWarn()
     const id = 'invalid.id'
     render(
       <Provider translations={translations}>
@@ -59,6 +61,14 @@ describe('flatten translations', () => {
     )
 
     expect(document.querySelector('.invalid').textContent).toBe(id)
+    expect(log).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.stringContaining(
+        'Could not resolve translation key "invalid.id"'
+      )
+    )
+
+    log.mockRestore()
   })
 })
 

@@ -4,6 +4,7 @@ import Translation from '../Translation'
 import useTranslation from '../useTranslation'
 import { LOCALE as defaultLocale } from '../defaults'
 import { icu } from '../icuFormatMessage'
+import { spyOnEufemiaWarn } from '../../core/test-utils/testSetup'
 
 import Context from '../Context'
 import Provider from '../Provider'
@@ -383,15 +384,23 @@ describe('useTranslation without an ID', () => {
       })
 
       it('should treat regex characters in placeholder names literally', () => {
+        const log = spyOnEufemiaWarn()
         const { result } = renderHook(useTranslation)
         const { formatMessage } = result.current
 
         expect(
           formatMessage('Hi {user_name}', { 'user.name': 'Ada' })
         ).toBe('Hi {user_name}')
+        expect(log).toHaveBeenCalledWith(
+          expect.anything(),
+          expect.stringContaining('Unreplaced placeholder(s) {user_name}')
+        )
+
         expect(
           formatMessage('Hi {user.name}', { 'user.name': 'Ada' })
         ).toBe('Hi Ada')
+
+        log.mockRestore()
       })
     })
   })
