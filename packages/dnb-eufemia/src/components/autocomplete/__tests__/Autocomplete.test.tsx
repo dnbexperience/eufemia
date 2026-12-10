@@ -6734,4 +6734,36 @@ describe('Autocomplete skeleton', () => {
       document.querySelector('.dnb-input__submit-button__button')
     ).toHaveClass('dnb-skeleton')
   })
+
+  it('closes the open list when skeleton is enabled', () => {
+    const { rerender } = render(
+      <Autocomplete {...props} data={mockData} />
+    )
+
+    toggle()
+    expect(document.querySelector('.dnb-autocomplete')).toHaveClass(
+      'dnb-autocomplete--open'
+    )
+
+    rerender(<Autocomplete {...props} data={mockData} skeleton />)
+
+    expect(document.querySelector('.dnb-autocomplete')).not.toHaveClass(
+      'dnb-autocomplete--open'
+    )
+  })
+
+  it('keeps the inline list open when skeleton is enabled', () => {
+    const { rerender } = render(
+      <Autocomplete inline noAnimation data={mockData} />
+    )
+
+    rerender(<Autocomplete inline noAnimation data={mockData} skeleton />)
+
+    expect(document.querySelector('.dnb-autocomplete')).toHaveClass(
+      'dnb-autocomplete--open'
+    )
+    expect(
+      document.querySelector('ul.dnb-drawer-list__options')
+    ).toHaveClass('dnb-skeleton')
+  })
 })

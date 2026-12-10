@@ -2855,4 +2855,27 @@ describe('Dropdown skeleton', () => {
       document.querySelector('.dnb-dropdown__icon .dnb-icon')
     ).toHaveClass('dnb-skeleton')
   })
+
+  it('closes the open list when the Provider enables skeleton', () => {
+    const { rerender } = render(
+      <Provider skeleton={false}>
+        <Dropdown {...mockProps} data={mockData} />
+      </Provider>
+    )
+
+    fireEvent.click(document.querySelector('.dnb-dropdown__trigger'))
+    expect(document.querySelector('.dnb-dropdown')).toHaveClass(
+      'dnb-dropdown--open'
+    )
+
+    rerender(
+      <Provider skeleton>
+        <Dropdown {...mockProps} data={mockData} />
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-dropdown')).not.toHaveClass(
+      'dnb-dropdown--open'
+    )
+  })
 })
