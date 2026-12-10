@@ -89,6 +89,10 @@ function splitTopLevelUnion(value) {
     } else if ('<([{'.includes(character)) {
       depth += 1
     } else if ('>)]}'.includes(character)) {
+      // The `>` in an arrow (`() => void`) does not close a generic.
+      if (character === '>' && value[index - 1] === '=') {
+        continue
+      }
       depth = Math.max(0, depth - 1)
     } else if (character === '|' && depth === 0) {
       parts.push(value.slice(start, index).trim())

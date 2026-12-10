@@ -11,12 +11,16 @@ export type ListAllPropsReturn<Data> = {
 }
 export type ListAllPropsProps<Data> = {
   log?: boolean
-  generateRef?: RefObject<() => ListAllPropsReturn<Data>>
+  generateRef?: RefObject<
+    (() => ListAllPropsReturn<Data>) | null | undefined
+  >
   filterData?: FilterData
   children: ReactNode
 }
 export type GenerateRef<Data extends JsonObject = JsonObject> =
-  NonNullable<ListAllPropsProps<Data>['generateRef']>['current']
+  NonNullable<
+    NonNullable<ListAllPropsProps<Data>['generateRef']>['current']
+  >
 
 export default function ListAllProps<Data extends JsonObject = JsonObject>(
   props: ListAllPropsProps<Data>
@@ -108,10 +112,7 @@ export default function ListAllProps<Data extends JsonObject = JsonObject>(
     }
 
     if (generateRef) {
-      const mutableGenerateRef = generateRef as RefObject<
-        () => ListAllPropsReturn<Data>
-      >
-      mutableGenerateRef.current = generate
+      generateRef.current = generate
     }
   }
 

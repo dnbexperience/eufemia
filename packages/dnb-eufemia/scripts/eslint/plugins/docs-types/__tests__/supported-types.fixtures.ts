@@ -195,6 +195,9 @@ export const warningValidCases = [
         selection: {
           type: 'Record<string, Alpha | Beta>',
         },
+        handleRef: {
+          type: 'React.RefObject<(() => void) | null | undefined>',
+        },
       }
     `,
     filename: 'ButtonDocs.ts',
