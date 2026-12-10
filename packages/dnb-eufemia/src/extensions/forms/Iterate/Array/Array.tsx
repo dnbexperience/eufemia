@@ -11,7 +11,7 @@ import type { ReactNode, RefObject } from 'react'
 import * as z from 'zod'
 import { clsx } from 'clsx'
 import pointer from '../../utils/json-pointer'
-import { useFieldProps, usePath } from '../../hooks'
+import { useFieldProps } from '../../hooks'
 import { makeUniqueId } from '../../../../shared/component-helper'
 import { Flex, FormStatus, HeightAnimation } from '../../../../components'
 import { Span } from '../../../../elements'
@@ -70,13 +70,6 @@ function ArrayComponent(props: IterateArrayProps) {
   const summaryListContext = useContext(SummaryListContext)
   const valueBlockContext = useContext(ValueBlockContext)
   const { absolutePath } = useItemPath(itemPathProp)
-  const { path: resolvedPath } = usePath({
-    path: pathProp,
-    omitSectionPath,
-  })
-  const { setLimitProps, error: limitWarning } = useArrayLimit(
-    resolvedPath || absolutePath
-  )
 
   const { value: countPathValue, getValueByPath } = useDataValue(countPath)
   const { value: contextArrayValue } = useDataValue(
@@ -179,6 +172,7 @@ function ArrayComponent(props: IterateArrayProps) {
     onChange,
     validateValue,
     children,
+    fieldIdentifier,
   } = useFieldProps(preparedProps, {
     // To ensure the defaultValue set on the Iterate.Array is set in the data context,
     // and will not overwrite defaultValues set by fields inside the Iterate.Array.
@@ -188,6 +182,11 @@ function ArrayComponent(props: IterateArrayProps) {
     omitSectionPath,
     getExternalValueSnapshot: getArrayShapeSnapshot,
   })
+
+  // The resolved path, so a PushContainer inside a Form.Section finds the same limit
+  const { setLimitProps, error: limitWarning } = useArrayLimit(
+    (pathProp && fieldIdentifier) || absolutePath
+  )
 
   // Ensure the path exists as an array before children try to set values at numeric paths
   useMountEffect(() => {
