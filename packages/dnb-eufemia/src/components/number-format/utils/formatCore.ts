@@ -49,7 +49,7 @@ export function getReturnValueParts(
 }
 
 /**
- * Normalises locale (handles `null` + `auto`).
+ * Normalizes locale (handles `null` + `auto`).
  */
 export function resolveLocale(locale: string | null): string {
   if (!locale) {
