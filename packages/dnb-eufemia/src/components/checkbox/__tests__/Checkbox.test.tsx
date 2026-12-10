@@ -981,7 +981,34 @@ describe('Checkbox with server-rendered markup', () => {
       expect(args.nativeEvent).toBe(args.event.nativeEvent)
       expect(args.isDefaultPrevented()).toBe(false)
       expect(args.isPropagationStopped()).toBe(false)
+      expect(args.button).toBe(0)
+      expect(args.shiftKey).toBe(false)
+      expect(args.getModifierState('Shift')).toBe(false)
     }
+
+    unmount()
+  })
+
+  it('should let onClick veto a primary button click, before and after hydration', async () => {
+    const onClick = vi.fn(({ button, preventDefault }) => {
+      if (button === 0) {
+        preventDefault()
+      }
+    })
+    const onChange = vi.fn()
+    const { input, unmount } = hydrateAfterChange(
+      <Checkbox label="Label" onClick={onClick} onChange={onChange} />
+    )
+
+    expect(input.checked).toBe(false)
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(onChange).not.toHaveBeenCalled()
+
+    await userEvent.click(input)
+
+    expect(input.checked).toBe(false)
+    expect(onClick).toHaveBeenCalledTimes(2)
+    expect(onChange).not.toHaveBeenCalled()
 
     unmount()
   })

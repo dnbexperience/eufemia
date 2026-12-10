@@ -73,6 +73,25 @@ export default function useCheckedBeforeHydration({
   }, [])
 }
 
+// The MouseEvent getters that React's click event has as own fields
+const mouseEventKeys = [
+  'button',
+  'buttons',
+  'altKey',
+  'ctrlKey',
+  'metaKey',
+  'shiftKey',
+  'clientX',
+  'clientY',
+  'pageX',
+  'pageY',
+  'screenX',
+  'screenY',
+  'movementX',
+  'movementY',
+  'relatedTarget',
+] as const
+
 // Like React's event: the input as target and currentTarget, and own fields that can be spread
 function createEvent(type: 'click' | 'change', input: HTMLInputElement) {
   const event =
@@ -81,6 +100,12 @@ function createEvent(type: 'click' | 'change', input: HTMLInputElement) {
       : new Event(type, { bubbles: true })
   let isPropagationStopped = false
   const fields = {
+    ...(event instanceof MouseEvent && {
+      ...Object.fromEntries(
+        mouseEventKeys.map((key) => [key, event[key]])
+      ),
+      getModifierState: event.getModifierState.bind(event),
+    }),
     type,
     timeStamp: event.timeStamp,
     target: input,
