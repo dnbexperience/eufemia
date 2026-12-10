@@ -14,6 +14,13 @@ inputs:
     description: Optional npm registry URL to configure (needed for publishing).
     required: false
     default: ''
+  cache:
+    description: >-
+      Set to "false" in jobs that hold deploy or write tokens. Any run on the
+      default branch can save cache entries, and an exact hit skips the install,
+      so those jobs install from the lockfile instead.
+    required: false
+    default: 'true'
 
 runs:
   using: composite
@@ -30,6 +37,7 @@ runs:
       # narrower `path:` would give the others an exact hit with directories
       # missing, and they would skip the install below and fail. Use this action
       # rather than hand-rolling actions/cache.
+      if: inputs.cache == 'true'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       id: modules-cache
       with:
@@ -44,7 +52,7 @@ runs:
     # about to install, so a yarn.lock change installs from disk rather than
     # re-downloading every package from the network.
     - name: Use yarn download cache
-      if: steps.modules-cache.outputs.cache-hit != 'true'
+      if: inputs.cache == 'true' && steps.modules-cache.outputs.cache-hit != 'true'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: .yarn/cache

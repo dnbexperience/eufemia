@@ -53,6 +53,8 @@ jobs:
         uses: ./.github/actions/setup
         with:
           cache-version: ${{ secrets.CACHE_VERSION }}
+          # The deploy job pushes what this job builds
+          cache: false
 
       - name: Verify monitoring code
         run: |

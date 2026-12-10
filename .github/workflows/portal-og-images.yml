@@ -79,6 +79,7 @@ jobs:
         with:
           browsers: chromium
           cache-version: ${{ secrets.CACHE_VERSION }}
+          cache: false
       - name: Render changed images
         if: steps.plan.outputs.changed == 'true'
         run: node packages/dnb-design-system-portal/scripts/og-images/generate.mts render
