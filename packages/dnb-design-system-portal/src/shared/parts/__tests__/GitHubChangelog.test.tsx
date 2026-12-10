@@ -1,5 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { cleanup, fireEvent, render } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  waitFor,
+} from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { resetLevels } from '@dnb/eufemia/src/components/Heading'
 import GitHubChangelog, {
@@ -61,6 +66,51 @@ describe('GitHubChangelog', () => {
     ).toEqual([])
 
     expect(document.querySelector('h3 a[id]').id).toBe('v1100-features')
+  })
+
+  it('reveals and scrolls to the release a link points to', async () => {
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+
+    render(
+      <MemoryRouter initialEntries={['/releases/#v11100-features']}>
+        <GitHubChangelog releases={releases} />
+      </MemoryRouter>
+    )
+
+    await waitFor(() => {
+      expect(scrollIntoView).toHaveBeenCalledTimes(1)
+    })
+    expect(document.querySelectorAll('article')).toHaveLength(11)
+    expect(document.getElementById('v11100-features')).not.toBeNull()
+
+    delete Element.prototype.scrollIntoView
+  })
+
+  it('does not reveal more releases for unrelated links', () => {
+    render(
+      <MemoryRouter initialEntries={['/releases/#v110-features']}>
+        <GitHubChangelog releases={releases} />
+      </MemoryRouter>
+    )
+
+    expect(document.querySelectorAll('article')).toHaveLength(10)
+  })
+
+  it('removes color codes listed as closed issues', () => {
+    const issue = (ref: string) =>
+      `[#${ref}](https://github.com/dnbexperience/eufemia/issues/${ref})`
+
+    expect(
+      prepareReleaseNotes(
+        `* **DrawerList:** use token background (${issue('10042')}), closes ${issue('EBEBEB')} ${issue('333')}`
+      )
+    ).toBe(`* **DrawerList:** use token background (${issue('10042')})`)
+    expect(
+      prepareReleaseNotes(
+        `* **Button:** fix focus, closes ${issue('1234')}`
+      )
+    ).toBe(`* **Button:** fix focus, closes ${issue('1234')}`)
   })
 
   it('prepares GitHub release notes for the portal', () => {
