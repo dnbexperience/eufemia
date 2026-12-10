@@ -139,13 +139,15 @@ You can collapse all expanded accordions by sending a ref to the `collapseAllHan
 const myCollapseAllRef = React.useRef<(() => void) | undefined>(undefined)
 
 return (
-  <button onClick={() => myCloseAllRef.current?.()}>
-    Close all accordions
-  </button>
+  <>
+    <button onClick={() => myCollapseAllRef.current?.()}>
+      Close all accordions
+    </button>
 
-  <Accordion.Group collapseAllHandleRef={myCollapseAllRef}>
-    {/* ... your accordions */}
-  </Accordion.Group>
+    <Accordion.Group collapseAllHandleRef={myCollapseAllRef}>
+      {/* ... your accordions */}
+    </Accordion.Group>
+  </>
 )
 ```
 
