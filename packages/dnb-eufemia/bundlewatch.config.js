@@ -16,7 +16,7 @@ const jsBundles = [
 const cssBundles = [
   { path: 'build/style/dnb-ui-basis.min.css', maxSize: '5kB' },
   { path: 'build/style/dnb-ui-body.min.css', maxSize: '5kB' },
-  { path: 'build/style/dnb-ui-components.min.css', maxSize: '62kB' },
+  { path: 'build/style/dnb-ui-components.min.css', maxSize: '65kB' },
   { path: 'build/style/dnb-ui-core.min.css', maxSize: '5kB' },
   { path: 'build/style/dnb-ui-document.min.css', maxSize: '2kB' },
   { path: 'build/style/dnb-ui-elements.min.css', maxSize: '10kB' },
@@ -34,7 +34,7 @@ const cssBundles = [
   },
   {
     path: 'build/style/themes/carnegie/carnegie-theme-components.min.css',
-    maxSize: '68kB',
+    maxSize: '71kB',
   },
   {
     path: 'build/style/themes/carnegie/carnegie-theme-elements.min.css',
@@ -54,7 +54,7 @@ const cssBundles = [
   },
   {
     path: 'build/style/themes/eiendom/eiendom-theme-components.min.css',
-    maxSize: '68kB',
+    maxSize: '71kB',
   },
   {
     path: 'build/style/themes/eiendom/eiendom-theme-elements.min.css',
@@ -74,7 +74,7 @@ const cssBundles = [
   },
   {
     path: 'build/style/themes/sbanken/sbanken-theme-components.min.css',
-    maxSize: '68kB',
+    maxSize: '71kB',
   },
   {
     path: 'build/style/themes/sbanken/sbanken-theme-elements.min.css',
@@ -96,7 +96,7 @@ const cssBundles = [
   // @deprecated Transitional "coconut" brand, removed later
   {
     path: 'build/style/themes/coconut/coconut-theme-components.min.css',
-    maxSize: '68kB',
+    maxSize: '71kB',
   },
   // @deprecated Transitional "coconut" brand, removed later
   {
@@ -119,7 +119,7 @@ const cssBundles = [
   },
   {
     path: 'build/style/themes/ui/ui-theme-components.min.css',
-    maxSize: '68kB',
+    maxSize: '71kB',
   },
   {
     path: 'build/style/themes/ui/ui-theme-elements.min.css',
@@ -136,6 +136,26 @@ const cssBundles = [
   {
     path: 'build/style/themes/ui/ui-theme-properties.min.css',
     maxSize: '5kB',
+  },
+  {
+    path: 'build/style/themes/birdhouse/birdhouse-theme-basis.min.css',
+    maxSize: '10kB',
+  },
+  {
+    path: 'build/style/themes/birdhouse/birdhouse-theme-components.min.css',
+    maxSize: '71kB',
+  },
+  {
+    path: 'build/style/themes/birdhouse/birdhouse-theme-elements.min.css',
+    maxSize: '10kB',
+  },
+  {
+    path: 'build/style/themes/birdhouse/birdhouse-theme-extensions.min.css',
+    maxSize: '17kB',
+  },
+  {
+    path: 'build/style/themes/birdhouse/birdhouse-theme-forms.min.css',
+    maxSize: '10kB',
   },
 ]
 

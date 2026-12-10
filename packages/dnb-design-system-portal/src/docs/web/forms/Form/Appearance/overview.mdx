@@ -1,0 +1,56 @@
+---
+showTabs: true
+redirect_from:
+  - /uilib/extensions/forms/Form/Appearance/info
+  - /web/extensions/forms/Form/Appearance/info
+  - /web/forms/Form/Appearance/demos
+  - /uilib/forms/Form/Appearance/demos
+  - /uilib/extensions/forms/Form/Appearance/demos
+  - /web/extensions/forms/Form/Appearance/demos
+---
+
+import * as Examples from './Examples'
+
+## Overview
+
+`Form.Appearance` is a provider for theming form fields.
+
+For now, it only provides theming of sizes for [base fields](/web/forms/base-fields/) and all [feature fields](/web/forms/feature-fields/) that utilize them. See example below.
+
+You can nest `Form.Appearance` to provide different themes for different parts of the form.
+
+### Import
+
+```tsx
+import { Form } from '@dnb/eufemia/extensions/forms'
+render(<Form.Appearance />)
+```
+
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Form/Appearance)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Form/Appearance)
+
+### Usage
+
+```tsx
+import { Form, Field } from '@dnb/eufemia/extensions/forms'
+render(
+  <Form.Appearance size="medium">
+    <Field.String />
+    <Form.Appearance size="large">
+      <Field.String />
+    </Form.Appearance>
+  </Form.Appearance>
+)
+```
+
+## Demos
+
+### Sizes
+
+<Examples.Size />
+
+### Nested sizing
+
+<Examples.NestedSize />

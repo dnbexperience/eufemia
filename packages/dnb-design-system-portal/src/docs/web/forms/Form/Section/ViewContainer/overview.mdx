@@ -1,0 +1,69 @@
+---
+showTabs: true
+hideInMenu: true
+redirect_from:
+  - /uilib/extensions/forms/Form/Section/ViewContainer/info
+  - /web/extensions/forms/Form/Section/ViewContainer/info
+  - /web/forms/Form/Section/ViewContainer/demos
+  - /uilib/forms/Form/Section/ViewContainer/demos
+  - /uilib/extensions/forms/Form/Section/ViewContainer/demos
+  - /web/extensions/forms/Form/Section/ViewContainer/demos
+---
+
+import * as Examples from './Examples'
+
+## Overview
+
+`Form.Section.ViewContainer` enables users to toggle (with animation) the content of a section between this view and the [Form.Section.EditContainer](/web/forms/Form/Section/EditContainer/) container.
+
+By default, it features the toolbar containing an "Edit" button.
+
+```tsx
+import { Form, Field, Value } from '@dnb/eufemia/extensions/forms'
+
+render(
+  <Form.Section>
+    <Form.Section.EditContainer title="Edit account holder">
+      <Field.Name.Last path="/name" />
+    </Form.Section.EditContainer>
+
+    <Form.Section.ViewContainer title="Account holder">
+      <Value.Name.Last path="/name" />
+    </Form.Section.ViewContainer>
+  </Form.Section>
+)
+```
+
+### Import
+
+```tsx
+import { Form } from '@dnb/eufemia/extensions/forms'
+render(<Form.Section.ViewContainer />)
+```
+
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Form/Section/ViewContainer)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Form/Section/ViewContainer)
+
+### Customize the Toolbar
+
+```tsx
+import { Form, Value } from '@dnb/eufemia/extensions/forms'
+
+render(
+  <Form.Section>
+    <Form.Section.ViewContainer>
+      <Value.Name.Last path="/name" />
+
+      <Form.Section.Toolbar>
+        <Form.Section.ViewContainer.EditButton />
+      </Form.Section.Toolbar>
+    </Form.Section.ViewContainer>
+  </Form.Section>
+)
+```
+
+## Demos
+
+<Examples.ViewAndEditContainer />

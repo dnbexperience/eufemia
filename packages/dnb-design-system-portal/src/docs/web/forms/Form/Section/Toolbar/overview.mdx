@@ -1,0 +1,62 @@
+---
+showTabs: true
+hideInMenu: true
+redirect_from:
+  - /uilib/extensions/forms/Form/Section/Toolbar/info
+  - /web/extensions/forms/Form/Section/Toolbar/info
+  - /web/forms/Form/Section/Toolbar/demos
+  - /uilib/forms/Form/Section/Toolbar/demos
+  - /uilib/extensions/forms/Form/Section/Toolbar/demos
+  - /web/extensions/forms/Form/Section/Toolbar/demos
+---
+
+import * as Examples from './Examples'
+
+## Overview
+
+`Form.Section.Toolbar` is a helper component to be used within the [Form.Section.ViewContainer](/web/forms/Form/Section/ViewContainer/) and the [Form.Section.EditContainer](/web/forms/Form/Section/EditContainer/).
+
+### Import
+
+```tsx
+import { Form } from '@dnb/eufemia/extensions/forms'
+render(<Form.Section.Toolbar />)
+```
+
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Form/Section/Toolbar)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Form/Section/Toolbar)
+
+### Customize the Toolbar
+
+You can customize the toolbar by passing your own elements as children:
+
+```tsx
+import { Form } from '@dnb/eufemia/extensions/forms'
+
+render(
+  <Form.Section>
+    <Form.Section.ViewContainer>
+      View content
+      <Form.Section.Toolbar>
+        <Form.Section.ViewContainer.EditButton />
+      </Form.Section.Toolbar>
+    </Form.Section.ViewContainer>
+
+    <Form.Section.EditContainer>
+      Edit content
+      <Form.Section.Toolbar>
+        <Form.Section.EditContainer.DoneButton />
+        <Form.Section.EditContainer.CancelButton />
+      </Form.Section.Toolbar>
+    </Form.Section.EditContainer>
+  </Form.Section>
+)
+```
+
+## Demos
+
+### Using ViewContainer and EditContainer
+
+<Examples.ViewAndEditContainer />

@@ -1,0 +1,266 @@
+---
+showTabs: true
+redirect_from:
+  - /uilib/extensions/forms/base-fields/Boolean/info
+  - /web/extensions/forms/base-fields/Boolean/info
+  - /web/forms/base-fields/Boolean/demos
+  - /uilib/forms/base-fields/Boolean/demos
+  - /uilib/extensions/forms/base-fields/Boolean/demos
+  - /web/extensions/forms/base-fields/Boolean/demos
+---
+
+import * as Examples from './Examples'
+
+## Overview
+
+`Field.Boolean` is the base component for receiving user input where the target data is of type `boolean`.
+
+Before using this component, ensure there is not a more specific [field component](/web/forms/feature-fields/) available that better suits your needs.
+
+There is a corresponding [Value.Boolean](/web/forms/Value/Boolean) component.
+
+```tsx
+import { Field } from '@dnb/eufemia/extensions/forms'
+render(<Field.Boolean path="/myState" />)
+```
+
+### Import
+
+```tsx
+import { Field } from '@dnb/eufemia/extensions/forms'
+render(<Field.Boolean />)
+```
+
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Field/Boolean)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/base-fields/Boolean)
+
+### Indeterminate checkbox
+
+Here is an indeterminate state (partially checked) [working example](/web/forms/base-fields/Indeterminate/).
+
+### Schema validation
+
+You can use a schema to validate the value with either `const` or `enum`.
+
+**Using Zod schemas**
+
+```tsx
+import { Form, Field, z } from '@dnb/eufemia/extensions/forms'
+
+const schema = z.object({
+  myField: z.literal(true), // or z.enum([true])
+})
+
+render(
+  <Form.Handler schema={schema} data={{ myField: false }}>
+    <Field.Boolean path="/myField" />
+  </Form.Handler>
+)
+```
+
+**Using JSON Schema (Ajv)**
+
+```tsx
+import {
+  Form,
+  Field,
+  makeAjvInstance,
+} from '@dnb/eufemia/extensions/forms'
+
+const ajv = makeAjvInstance()
+const schema = {
+  type: 'object',
+  properties: {
+    myField: {
+      type: 'boolean',
+      const: true, // or enum: [true]
+    },
+  },
+}
+
+render(
+  <Form.Handler
+    schema={schema}
+    ajvInstance={ajv}
+    data={{ myField: false }}
+  >
+    <Field.Boolean path="/myField" />
+  </Form.Handler>
+)
+```
+
+## Demos
+
+### No label or value
+
+<Examples.Default />
+
+### Checkbox
+
+#### Checkbox - Value true
+
+<Examples.CheckboxTrue />
+
+#### Checkbox - Value false
+
+<Examples.CheckboxFalse />
+
+#### Checkbox - Required
+
+<Examples.CheckboxRequired />
+
+#### Checkbox - Disabled
+
+<Examples.CheckboxDisabled />
+
+#### Checkbox - prevent changing the state of the checkbox
+
+You can prevent the state of the checkbox from changing by calling `preventDefault` on the `onClick` event.
+
+<Examples.CheckboxPreventDefault />
+
+#### Checkbox - Error
+
+<Examples.CheckboxError />
+
+#### Checkbox - With Help
+
+<Examples.VariantCheckboxWithHelp />
+
+### Button
+
+#### Button - Value true
+
+<Examples.ButtonTrue />
+
+#### Button - Value false
+
+<Examples.ButtonFalse />
+
+#### Button - Required
+
+<Examples.ButtonRequired />
+
+#### Button - Disabled
+
+<Examples.ButtonDisabled />
+
+#### Button - Error
+
+<Examples.ButtonError />
+
+### Checkbox button
+
+#### Checkbox button - Value true
+
+<Examples.CheckboxButtonTrue />
+
+#### Checkbox button - Value false
+
+<Examples.CheckboxButtonFalse />
+
+#### Checkbox button - Required
+
+<Examples.CheckboxButtonRequired />
+
+#### Checkbox button - Disabled
+
+<Examples.CheckboxButtonDisabled />
+
+#### Checkbox button - Error
+
+<Examples.CheckboxButtonError />
+
+### Radio button
+
+#### Radio button - Value true
+
+<Examples.RadioButtonTrue />
+
+#### Radio button - Value false
+
+<Examples.RadioButtonFalse />
+
+#### Radio button - Value undefined (no option selected)
+
+<Examples.RadioButtonUndefined />
+
+#### Radio button - Required
+
+<Examples.RadioButtonRequired />
+
+#### Radio button - Disabled
+
+<Examples.RadioButtonDisabled />
+
+#### Radio button - Error
+
+<Examples.RadioButtonError />
+
+### Buttons
+
+#### Buttons - Value true
+
+<Examples.ButtonsTrue />
+
+#### Buttons - Value false
+
+<Examples.ButtonsFalse />
+
+#### Buttons - Value undefined (no option selected)
+
+<Examples.ButtonsUndefined />
+
+#### Buttons - Required
+
+<Examples.ButtonsRequired />
+
+#### Buttons - With Help
+
+<Examples.VariantButtonsWithHelp />
+
+#### Buttons - Disabled
+
+<Examples.ButtonsDisabled />
+
+#### Buttons - Error
+
+<Examples.ButtonsError />
+
+### Radio
+
+#### Radio - Value true
+
+<Examples.RadioTrue />
+
+#### Radio - Value false
+
+<Examples.RadioFalse />
+
+#### Radio - Value undefined (no option selected)
+
+<Examples.RadioUndefined />
+
+#### Radio - Required
+
+<Examples.RadioRequired />
+
+#### Radio - With Help
+
+<Examples.VariantRadioWithHelp />
+
+#### Radio - Disabled
+
+<Examples.RadioDisabled />
+
+#### Radio - Error
+
+<Examples.RadioError />
+
+### Switch
+
+#### Switch - With Help
+
+<Examples.VariantSwitchWithHelp />

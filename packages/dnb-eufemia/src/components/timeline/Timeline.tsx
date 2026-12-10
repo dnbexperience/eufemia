@@ -45,9 +45,7 @@ export type TimelineAllProps = TimelineProps &
     ref?: Ref<HTMLOListElement>
   }
 
-const timelineDefaultProps: Partial<TimelineAllProps> = {
-  skeleton: false,
-}
+const timelineDefaultProps: Partial<TimelineAllProps> = {}
 
 const Timeline = (localProps: TimelineAllProps) => {
   // Every component should have a context
@@ -57,10 +55,10 @@ const Timeline = (localProps: TimelineAllProps) => {
   const allProps = extendPropsWithContext(
     localProps,
     timelineDefaultProps,
-    context?.Timeline,
     {
       skeleton: context?.skeleton,
-    }
+    },
+    context?.Timeline
   )
   const {
     className,

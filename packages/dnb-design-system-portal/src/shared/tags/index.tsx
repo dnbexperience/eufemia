@@ -17,12 +17,14 @@ import {
 } from '@dnb/eufemia/src'
 import Table from './Table'
 import Anchor from './Anchor'
+import enGB from '@dnb/eufemia/src/shared/locales/en-GB'
 import Header from './AutoLinkHeader'
 import VisibilityByTheme from '@dnb/eufemia/src/shared/VisibilityByTheme'
 import { TypographyBox } from '../parts/TypographyBox'
 import Details from './Details'
 import Summary from './Summary'
 import RelatedComponents from '../parts/RelatedComponents'
+import { DoAndDont, DoAndDontItem } from './DoAndDont'
 
 function ListItem({ children, ...props }) {
   const labelId = useId()
@@ -71,7 +73,11 @@ export const basicComponents = {
     }
     return (
       <Code {...rest}>
-        <CopyOnClick>{children}</CopyOnClick>
+        <CopyOnClick
+          tooltipContent={enGB['en-GB'].CopyOnClick.clipboardCopy}
+        >
+          {children}
+        </CopyOnClick>
       </Code>
     )
   },
@@ -99,6 +105,8 @@ export default {
   Details,
   Summary,
   RelatedComponents,
+  DoAndDont,
+  DoAndDontItem,
   VisibleWhenVisualTest: ({ children }) => {
     if (typeof globalThis !== 'undefined' && globalThis.IS_TEST) {
       return children

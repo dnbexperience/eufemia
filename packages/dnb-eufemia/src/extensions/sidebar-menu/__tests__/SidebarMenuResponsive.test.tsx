@@ -146,6 +146,11 @@ describe('SidebarMenu responsive parts', () => {
     localStorage.clear()
   })
 
+  const touchAt = (clientX: number, clientY: number) => {
+    const touches = [{ clientX, clientY }]
+    return { touches, changedTouches: touches }
+  }
+
   it.each(['session', 'local'] as const)(
     'persists inline dismissal in %s storage across remounts',
     (storageType) => {
@@ -1128,6 +1133,109 @@ describe('SidebarMenu responsive parts', () => {
     )
   })
 
+  it('contains ResponsiveAside scrolling only while its content overflows', () => {
+    setMedia({ width: '100em' })
+    const observers: {
+      callback: ResizeObserverCallback
+      observe: ReturnType<typeof vi.fn>
+      disconnect: ReturnType<typeof vi.fn>
+    }[] = []
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn()
+        disconnect = vi.fn()
+        unobserve = vi.fn()
+        constructor(callback: ResizeObserverCallback) {
+          observers.push({ callback, ...this })
+        }
+      }
+    )
+
+    try {
+      const ref = vi.fn()
+      const { rerender, unmount } = render(
+        <SidebarMenu.ResponsiveProvider drawerAt="medium">
+          <SidebarMenu.ResponsiveAside scrollViewProps={{ ref }}>
+            Menu
+          </SidebarMenu.ResponsiveAside>
+        </SidebarMenu.ResponsiveProvider>
+      )
+      const getScroll = () =>
+        document.querySelector<HTMLDivElement>(
+          '.dnb-sidebar-menu-responsive-aside__scroll-view'
+        )
+      const update = () =>
+        act(() => observers.forEach(({ callback }) => callback([], null)))
+      const scroll = getScroll()
+      expect(ref).toHaveBeenLastCalledWith(scroll)
+      Object.defineProperty(scroll, 'clientHeight', { value: 100 })
+      Object.defineProperty(scroll, 'scrollHeight', {
+        configurable: true,
+        value: 300,
+      })
+      update()
+      expect(scroll).toHaveAttribute(
+        'data-scroll-view-contain-overscroll-y'
+      )
+      const observer = observers.find(
+        ({ observe }) =>
+          observe.mock.calls.some(([element]) => element === scroll) &&
+          observe.mock.calls.some(
+            ([element]) => element === scroll.firstElementChild
+          )
+      )
+      expect(observer).toBeDefined()
+
+      Object.defineProperty(scroll, 'scrollHeight', { value: 100 })
+      update()
+      expect(scroll).not.toHaveAttribute(
+        'data-scroll-view-contain-overscroll-y'
+      )
+
+      act(() => setMedia({ width: '30em' }))
+      expect(getScroll()).toBeNull()
+      expect(ref).toHaveBeenLastCalledWith(null)
+      expect(observer.disconnect).toHaveBeenCalledOnce()
+
+      act(() => setMedia({ width: '100em' }))
+      const remountedScroll = getScroll()
+      expect(remountedScroll).not.toBe(scroll)
+      expect(ref).toHaveBeenLastCalledWith(remountedScroll)
+      Object.defineProperty(remountedScroll, 'scrollHeight', {
+        value: 300,
+      })
+      update()
+      expect(remountedScroll).toHaveAttribute(
+        'data-scroll-view-contain-overscroll-y'
+      )
+
+      rerender(
+        <SidebarMenu.ResponsiveProvider drawerAt="medium">
+          <SidebarMenu.ResponsiveAside
+            scrollViewProps={{
+              ref,
+              style: { overscrollBehaviorY: 'none', color: 'red' },
+            }}
+          >
+            Menu
+          </SidebarMenu.ResponsiveAside>
+        </SidebarMenu.ResponsiveProvider>
+      )
+      update()
+      expect(remountedScroll).toHaveStyle({
+        overscrollBehaviorY: 'none',
+        color: 'rgb(255, 0, 0)',
+      })
+      unmount()
+      expect(
+        observers.every(({ disconnect }) => disconnect.mock.calls.length)
+      ).toBe(true)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('reports the width reserved by ResponsiveAside', () => {
     const originalResizeObserver = globalThis.ResizeObserver
     globalThis.ResizeObserver = class {
@@ -1604,8 +1712,86 @@ describe('SidebarMenu responsive parts', () => {
     )
     fireEvent.click(toggle)
     fireEvent.pointerDown(document.body, { pointerType: 'touch' })
+    fireEvent.touchStart(document.body)
+    fireEvent.touchEnd(document.body)
 
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('closes a toggled compact menu on a tap outside where the finger moves a few pixels', () => {
+    setMedia({ width: '80em', hover: 'none', pointer: 'coarse' })
+
+    render(
+      <SidebarMenu.ResponsiveProvider
+        compactAt="large"
+        compactOffset="24em"
+      >
+        <SidebarMenu.ResponsiveInline>Menu</SidebarMenu.ResponsiveInline>
+      </SidebarMenu.ResponsiveProvider>
+    )
+
+    const toggle = document.querySelector(
+      '.dnb-sidebar-menu-responsive-inline__toggle'
+    )
+    fireEvent.click(toggle)
+    // Safari sends touchmove for this, but still counts it as a tap
+    fireEvent.pointerDown(document.body, { pointerType: 'touch' })
+    fireEvent.touchStart(document.body, touchAt(100, 100))
+    fireEvent.touchMove(document.body, touchAt(103, 104))
+    fireEvent.pointerUp(document.body, { pointerType: 'touch' })
+    fireEvent.touchEnd(document.body)
+    fireEvent.mouseDown(document.body)
+    fireEvent.mouseUp(document.body)
+    fireEvent.click(document.body)
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('closes a toggled compact menu on a mouse pointerdown outside', () => {
+    setMedia({ width: '80em', hover: 'none', pointer: 'coarse' })
+
+    render(
+      <SidebarMenu.ResponsiveProvider
+        compactAt="large"
+        compactOffset="24em"
+      >
+        <SidebarMenu.ResponsiveInline>Menu</SidebarMenu.ResponsiveInline>
+      </SidebarMenu.ResponsiveProvider>
+    )
+
+    const toggle = document.querySelector(
+      '.dnb-sidebar-menu-responsive-inline__toggle'
+    )
+    fireEvent.click(toggle)
+    // No mousedown follows when the pointerdown is canceled
+    fireEvent.pointerDown(document.body, { pointerType: 'mouse' })
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('keeps a toggled compact menu open when a touch scrolls outside', () => {
+    setMedia({ width: '80em', hover: 'none', pointer: 'coarse' })
+
+    render(
+      <SidebarMenu.ResponsiveProvider
+        compactAt="large"
+        compactOffset="24em"
+      >
+        <SidebarMenu.ResponsiveInline>Menu</SidebarMenu.ResponsiveInline>
+      </SidebarMenu.ResponsiveProvider>
+    )
+
+    const toggle = document.querySelector(
+      '.dnb-sidebar-menu-responsive-inline__toggle'
+    )
+    fireEvent.click(toggle)
+    fireEvent.pointerDown(document.body, { pointerType: 'touch' })
+    fireEvent.touchStart(document.body, touchAt(100, 100))
+    fireEvent.touchMove(document.body, touchAt(100, 160))
+    fireEvent.pointerCancel(document.body, { pointerType: 'touch' })
+    fireEvent.touchEnd(document.body)
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
   })
 
   it('closes a toggled compact menu with Escape', () => {

@@ -1,0 +1,73 @@
+---
+showTabs: true
+redirect_from:
+  - /uilib/extensions/forms/Value/Composition/info
+  - /web/extensions/forms/Value/Composition/info
+  - /web/forms/Value/Composition/demos
+  - /uilib/forms/Value/Composition/demos
+  - /uilib/extensions/forms/Value/Composition/demos
+  - /web/extensions/forms/Value/Composition/demos
+---
+
+import * as Examples from './Examples'
+
+## Overview
+
+`Value.Composition` combines two or more `Value.*` components into one.
+
+By default, they will be placed in a horizontal layout. When rendered on a small screen and the Composition contains Values with labels, they will be placed in a vertical layout.
+
+There is a corresponding [Field.Composition](/web/forms/base-fields/Composition/) component that can be used for [field](/web/forms/all-fields/) components.
+
+```jsx
+import { Value } from '@dnb/eufemia/extensions/forms'
+
+render(
+  <Value.Composition label="Label">
+    <Value.String label="First" path="/first" />
+    <Value.String label="Second" path="/second" />
+  </Value.Composition>
+)
+```
+
+### Import
+
+```tsx
+import { Value } from '@dnb/eufemia/extensions/forms'
+render(<Value.Composition />)
+```
+
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Value/Composition)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Value/Composition)
+
+## Demos
+
+### Basic usage
+
+<Examples.Basic />
+
+### In SummaryList
+
+<Examples.CombineValuesInSummaryList />
+
+### Inside a plain SummaryList
+
+<Examples.WithSummaryList />
+
+### Inside a SummaryList with grid layout
+
+<Examples.WithSummaryListGridLayout />
+
+### Width comparison
+
+<Examples.WidthComparison />
+
+### With help
+
+<Examples.WithHelp />
+
+<VisibleWhenVisualTest>
+  <Examples.Wrapping />
+</VisibleWhenVisualTest>

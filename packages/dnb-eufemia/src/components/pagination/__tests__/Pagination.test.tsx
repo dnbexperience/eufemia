@@ -3,7 +3,7 @@
  *
  */
 
-import { useEffect, useReducer, useState } from 'react'
+import { StrictMode, useEffect, useReducer, useState } from 'react'
 import { vi } from 'vitest'
 import {
   axeComponent,
@@ -11,6 +11,7 @@ import {
   wait,
 } from '../../../core/test-utils/testSetup'
 import {
+  act,
   createEvent,
   fireEvent,
   render,
@@ -46,6 +47,532 @@ describe('Pagination bar', () => {
       innerElem.querySelectorAll('button.dnb-button--primary').length
     ).toBe(1)
   })
+
+  it.each([{}, { currentPage: 1 }])(
+    'renders page 1 on the first content request with %j',
+    (initialProps) => {
+      const renderPage = vi.fn(({ pageNumber }) => (
+        <p>Page {pageNumber}</p>
+      ))
+      render(
+        <Pagination pageCount={5} {...initialProps}>
+          {renderPage}
+        </Pagination>
+      )
+
+      expect(
+        renderPage.mock.calls.map(([{ pageNumber }]) => pageNumber)
+      ).toEqual([1])
+      expect(
+        document.querySelector('.dnb-pagination__content')
+      ).toHaveTextContent('Page 1')
+      expect(
+        document.querySelector('[aria-current="page"]')
+      ).toHaveTextContent('1')
+    }
+  )
+
+  it('starts the bar on page 1 without a content callback', () => {
+    const { getByRole } = render(<Pagination pageCount={5} />)
+
+    expect(
+      document.querySelector('[aria-current="page"]')
+    ).toHaveTextContent('1')
+    expect(getByRole('button', { name: nb.prevTitle })).toBeDisabled()
+    expect(getByRole('button', { name: nb.nextTitle })).toBeEnabled()
+  })
+
+  it('uses the last remaining page when the page count shrinks', () => {
+    const onChange = vi.fn()
+    const renderPage = vi.fn(({ pageNumber }) => <p>Page {pageNumber}</p>)
+    const pagination = (pageCount: number) => (
+      <Pagination
+        pageCount={pageCount}
+        startupPage={1}
+        onChange={onChange}
+      >
+        {renderPage}
+      </Pagination>
+    )
+    const { getByRole, rerender } = render(pagination(5))
+    const next = getByRole('button', { name: nb.nextTitle })
+
+    fireEvent.click(
+      getByRole('button', { name: nb.buttonTitle.replace('%s', '5') })
+    )
+    expect(next).toBeDisabled()
+    expect(
+      document.querySelector('.dnb-pagination__content')
+    ).toHaveTextContent('Page 5')
+
+    rerender(pagination(2))
+    fireEvent.click(next)
+
+    expect(
+      onChange.mock.calls.map(([{ pageNumber }]) => pageNumber)
+    ).toEqual([5])
+    expect(
+      renderPage.mock.calls.map(([{ pageNumber }]) => pageNumber)
+    ).toEqual([1, 5, 2])
+    expect(
+      document.querySelector('.dnb-pagination__content')
+    ).toHaveTextContent('Page 2')
+    expect(
+      document.querySelector('[aria-current="page"]')
+    ).toHaveTextContent('2')
+    expect(next).toBeDisabled()
+  })
+
+  it('does not restore a removed page when its content arrives late', () => {
+    let finishRequest: () => void
+    const { rerender } = render(
+      <Pagination pageCount={5} startupPage={5}>
+        {({ pageNumber, setContent }) => {
+          finishRequest = () =>
+            setContent(pageNumber, <p>Old page {pageNumber}</p>)
+        }}
+      </Pagination>
+    )
+    const renderPage = vi.fn(({ pageNumber }) => (
+      <p>New page {pageNumber}</p>
+    ))
+    rerender(
+      <Pagination pageCount={2} startupPage={5}>
+        {renderPage}
+      </Pagination>
+    )
+
+    act(finishRequest)
+
+    expect(
+      renderPage.mock.calls.map(([{ pageNumber }]) => pageNumber)
+    ).toEqual([2])
+    expect(
+      document.querySelector('.dnb-pagination__content')
+    ).toHaveTextContent('New page 2')
+    expect(
+      document.querySelector('[aria-current="page"]')
+    ).toHaveTextContent('2')
+  })
+
+  it.each([
+    { name: 'a newer selection', filter: false },
+    { name: 'a filter and a newer selection', filter: true },
+  ])(
+    'keeps the selection when a late page arrives after $name',
+    ({ filter }) => {
+      const requests: Record<number, () => void> = {}
+      const pagination = (pageCount: number) => (
+        <Pagination pageCount={pageCount}>
+          {({ pageNumber, setContent }) => {
+            requests[pageNumber] = () =>
+              setContent(pageNumber, <p>Page {pageNumber}</p>)
+          }}
+        </Pagination>
+      )
+      const { getByRole, rerender } = render(pagination(5))
+      const pageButton = (page: number) =>
+        getByRole('button', {
+          name: nb.buttonTitle.replace('%s', String(page)),
+        })
+
+      fireEvent.click(pageButton(4))
+      if (filter) {
+        rerender(pagination(2))
+      }
+      fireEvent.click(pageButton(1))
+      act(requests[1])
+      if (filter) {
+        rerender(pagination(5))
+      }
+      act(requests[4])
+
+      expect(
+        document.querySelector('.dnb-pagination__content')
+      ).toHaveTextContent('Page 1')
+      expect(
+        document.querySelector('[aria-current="page"]')
+      ).toHaveTextContent('1')
+
+      fireEvent.click(pageButton(4))
+
+      expect(
+        document.querySelector('.dnb-pagination__content')
+      ).toHaveTextContent('Page 4')
+    }
+  )
+
+  it('requests the content of a page that the bar selects after the page count changes', () => {
+    const requests: Record<number, () => void> = {}
+    const onChange = vi.fn(({ pageNumber, setContent }) => {
+      requests[pageNumber] = () =>
+        setContent(pageNumber, <p>Page {pageNumber}</p>)
+    })
+    const pagination = (pageCount: number) => (
+      <Pagination pageCount={pageCount} onChange={onChange} />
+    )
+    const { getByRole, rerender } = render(pagination(5))
+    const content = () =>
+      document.querySelector('.dnb-pagination__content')
+
+    fireEvent.click(
+      getByRole('button', { name: nb.buttonTitle.replace('%s', '3') })
+    )
+    rerender(pagination(2))
+    act(requests[3])
+
+    expect(
+      onChange.mock.calls.map(([{ pageNumber }]) => pageNumber)
+    ).toEqual([3, 2])
+    expect(document.body).not.toHaveTextContent('Page 3')
+
+    act(requests[2])
+
+    expect(content()).toHaveTextContent('Page 2')
+    expect(
+      document.querySelector('[aria-current="page"]')
+    ).toHaveTextContent('2')
+
+    rerender(pagination(5))
+
+    expect(
+      onChange.mock.calls.map(([{ pageNumber }]) => pageNumber)
+    ).toEqual([3, 2, 3])
+
+    act(requests[3])
+
+    expect(content()).toHaveTextContent('Page 3')
+    expect(
+      document.querySelector('[aria-current="page"]')
+    ).toHaveTextContent('3')
+  })
+
+  it('does not call onChange when the currentPage prop changes', () => {
+    const onChange = vi.fn()
+    const pagination = (currentPage: number) => (
+      <Pagination
+        pageCount={5}
+        currentPage={currentPage}
+        onChange={onChange}
+      >
+        {({ pageNumber }) => <p>Page {pageNumber}</p>}
+      </Pagination>
+    )
+    const { rerender } = render(pagination(2))
+
+    rerender(pagination(4))
+
+    expect(
+      document.querySelector('.dnb-pagination__content')
+    ).toHaveTextContent('Page 4')
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('keeps the selection when a late page arrives through onChange', () => {
+    const requests: Record<number, () => void> = {}
+    const { getByRole } = render(
+      <Pagination
+        pageCount={5}
+        onChange={({ pageNumber, setContent }) => {
+          requests[pageNumber] = () =>
+            setContent(pageNumber, <p>Page {pageNumber}</p>)
+        }}
+      />
+    )
+    const pageButton = (page: number) =>
+      getByRole('button', {
+        name: nb.buttonTitle.replace('%s', String(page)),
+      })
+
+    fireEvent.click(pageButton(4))
+    fireEvent.click(pageButton(1))
+    act(requests[1])
+    act(requests[4])
+
+    expect(
+      document.querySelector('.dnb-pagination__content')
+    ).toHaveTextContent('Page 1')
+    expect(
+      document.querySelector('[aria-current="page"]')
+    ).toHaveTextContent('1')
+
+    fireEvent.click(pageButton(4))
+
+    expect(
+      document.querySelector('.dnb-pagination__content')
+    ).toHaveTextContent('Page 4')
+  })
+
+  it('ignores an older reply for a page that was requested again', () => {
+    const requests: Array<() => void> = []
+    const { getByRole } = render(
+      <Pagination
+        pageCount={5}
+        onChange={({ pageNumber, setContent }) => {
+          const request = requests.length + 1
+          requests.push(() =>
+            setContent(
+              pageNumber,
+              <p>
+                Page {pageNumber} request {request}
+              </p>
+            )
+          )
+        }}
+      />
+    )
+    const pageButton = (page: number) =>
+      getByRole('button', {
+        name: nb.buttonTitle.replace('%s', String(page)),
+      })
+
+    fireEvent.click(pageButton(3))
+    fireEvent.click(pageButton(4))
+    fireEvent.click(pageButton(3))
+    expect(requests).toHaveLength(3)
+
+    act(requests[2])
+    act(requests[0])
+
+    expect(
+      document.querySelector('.dnb-pagination__content')
+    ).toHaveTextContent('Page 3 request 3')
+    expect(
+      document.querySelector('[aria-current="page"]')
+    ).toHaveTextContent('3')
+
+    act(requests[1])
+    fireEvent.click(pageButton(4))
+
+    expect(
+      document.querySelector('.dnb-pagination__content')
+    ).toHaveTextContent('Page 4 request 2')
+  })
+
+  it('shows an older reply when the newer request for its page gets no reply', () => {
+    const loading: Record<number, () => void> = {}
+    const { getByRole } = render(
+      <Pagination
+        pageCount={5}
+        onChange={({ pageNumber, setContent }) => {
+          if (loading[pageNumber]) {
+            return // stop here
+          }
+          loading[pageNumber] = () =>
+            setContent(pageNumber, <p>Page {pageNumber} loaded</p>)
+        }}
+      />
+    )
+    const pageButton = (page: number) =>
+      getByRole('button', {
+        name: nb.buttonTitle.replace('%s', String(page)),
+      })
+
+    fireEvent.click(pageButton(3))
+    fireEvent.click(pageButton(4))
+    fireEvent.click(pageButton(3))
+
+    act(loading[4])
+    act(loading[3])
+
+    expect(
+      document.querySelector('.dnb-pagination__content')
+    ).toHaveTextContent('Page 3 loaded')
+    expect(
+      document.querySelector('.dnb-pagination__indicator')
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows the reply of a loading page when a re-render requests it again', () => {
+    const loading: Record<number, () => void> = {}
+    let rerender: () => void
+    const App = () => {
+      const [, setCount] = useState(0)
+      rerender = () => setCount((count) => count + 1)
+
+      return (
+        <Pagination pageCount={5}>
+          {({ pageNumber, setContent }) => {
+            if (loading[pageNumber]) {
+              return // stop here
+            }
+            loading[pageNumber] = () =>
+              setContent(pageNumber, <p>Page {pageNumber} loaded</p>)
+          }}
+        </Pagination>
+      )
+    }
+    const { getByRole } = render(<App />)
+
+    act(loading[1])
+    fireEvent.click(
+      getByRole('button', {
+        name: nb.buttonTitle.replace('%s', '3'),
+      })
+    )
+    act(() => rerender())
+    act(loading[3])
+
+    expect(
+      document.querySelector('.dnb-pagination__content')
+    ).toHaveTextContent('Page 3 loaded')
+    expect(
+      document.querySelector('.dnb-pagination__indicator')
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows the startup page in StrictMode when its second request is skipped', () => {
+    const loading: Record<number, () => void> = {}
+    render(
+      <StrictMode>
+        <Pagination pageCount={5}>
+          {({ pageNumber, setContent }) => {
+            if (loading[pageNumber]) {
+              return // stop here
+            }
+            loading[pageNumber] = () =>
+              setContent(pageNumber, <p>Page {pageNumber} loaded</p>)
+          }}
+        </Pagination>
+      </StrictMode>
+    )
+
+    act(loading[1])
+
+    expect(
+      document.querySelector('.dnb-pagination__content')
+    ).toHaveTextContent('Page 1 loaded')
+  })
+
+  it('keeps the selected page content when a late page arrives in the same update', () => {
+    const requests: Record<number, () => void> = {}
+    const { getByRole } = render(
+      <Pagination pageCount={5}>
+        {({ pageNumber, setContent }) => {
+          requests[pageNumber] = () =>
+            setContent(pageNumber, <p>Page {pageNumber}</p>)
+        }}
+      </Pagination>
+    )
+    const pageButton = (page: number) =>
+      getByRole('button', {
+        name: nb.buttonTitle.replace('%s', String(page)),
+      })
+
+    fireEvent.click(pageButton(4))
+    fireEvent.click(pageButton(2))
+    act(() => {
+      requests[2]()
+      requests[4]()
+    })
+
+    expect(
+      document.querySelector('.dnb-pagination__content')
+    ).toHaveTextContent('Page 2')
+    expect(
+      document.querySelector('[aria-current="page"]')
+    ).toHaveTextContent('2')
+  })
+
+  it('updates the controlled page without a known count', () => {
+    const renderPage = vi.fn(({ pageNumber }) => <p>Page {pageNumber}</p>)
+    const { rerender } = render(
+      <Pagination currentPage={3}>{renderPage}</Pagination>
+    )
+
+    rerender(<Pagination currentPage={4}>{renderPage}</Pagination>)
+    rerender(
+      <Pagination currentPage={1} pageCount={2}>
+        {renderPage}
+      </Pagination>
+    )
+
+    expect(
+      renderPage.mock.calls.map(([{ pageNumber }]) => pageNumber)
+    ).toEqual([3, 4, 1])
+    expect(
+      document.querySelector('.dnb-pagination__content')
+    ).toHaveTextContent('Page 1')
+  })
+
+  it('uses startupPage first and restores currentPage when the count grows', () => {
+    const renderPage = vi.fn(({ pageNumber }) => <p>Page {pageNumber}</p>)
+    const pagination = (pageCount: number) => (
+      <Pagination startupPage={4} currentPage={5} pageCount={pageCount}>
+        {renderPage}
+      </Pagination>
+    )
+    const { rerender } = render(pagination(5))
+    expect(
+      document.querySelector('[aria-current="page"]')
+    ).toHaveTextContent('4')
+
+    rerender(pagination(2))
+    rerender(pagination(5))
+
+    expect(
+      renderPage.mock.calls.map(([{ pageNumber }]) => pageNumber)
+    ).toEqual([4, 2, 5])
+    expect(
+      document.querySelector('[aria-current="page"]')
+    ).toHaveTextContent('5')
+  })
+
+  it.each([0, 1])(
+    'restores startupPage after an initial count of %i',
+    (count) => {
+      const renderPage = vi.fn(({ pageNumber }) => (
+        <p>Page {pageNumber}</p>
+      ))
+      const pagination = (pageCount: number) => (
+        <Pagination startupPage={3} pageCount={pageCount}>
+          {renderPage}
+        </Pagination>
+      )
+      const { rerender } = render(pagination(count))
+      rerender(pagination(10))
+
+      expect(
+        renderPage.mock.calls.map(([{ pageNumber }]) => pageNumber)
+      ).toEqual([1, 3])
+      expect(
+        document.querySelector('[aria-current="page"]')
+      ).toHaveTextContent('3')
+    }
+  )
+
+  it.each([
+    { currentPage: 1, count: 10, selected: 3, requests: [1, 2, 3] },
+    { currentPage: 5, count: 2, selected: 1, requests: [2, 1] },
+  ])(
+    'keeps a user selection when the count grows from $count',
+    ({ currentPage, count, selected, requests }) => {
+      const renderPage = vi.fn(({ pageNumber }) => (
+        <p>Page {pageNumber}</p>
+      ))
+      const pagination = (pageCount: number) => (
+        <Pagination currentPage={currentPage} pageCount={pageCount}>
+          {renderPage}
+        </Pagination>
+      )
+      const { getByRole, rerender } = render(pagination(count))
+      if (selected === 3) {
+        const next = getByRole('button', { name: nb.nextTitle })
+        fireEvent.click(next)
+        fireEvent.click(next)
+      } else {
+        fireEvent.click(getByRole('button', { name: nb.prevTitle }))
+      }
+      rerender(pagination(20))
+
+      expect(
+        renderPage.mock.calls.map(([{ pageNumber }]) => pageNumber)
+      ).toEqual(requests)
+      expect(
+        document.querySelector('[aria-current="page"]')
+      ).toHaveTextContent(String(selected))
+    }
+  )
 
   it('reacts to prop changes with valid button attributes', () => {
     const { rerender } = render(
@@ -1278,5 +1805,41 @@ describe('Pagination scss', () => {
     expect(css).toMatch(
       /\.dnb-pagination__button\.dnb-button\[aria-current=page\]:focus-visible:not\(\[disabled\]\) \{\s*outline-color: CanvasText;/
     )
+  })
+})
+
+describe('Pagination skeleton', () => {
+  it('lets skeleton={false} override a skeleton Provider', () => {
+    render(
+      <Provider skeleton>
+        <Pagination skeleton={false} pageCount={20} currentPage={10} />
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-skeleton')).toBeNull()
+  })
+
+  it('inherits the skeleton from the Provider', () => {
+    render(
+      <Provider skeleton>
+        <Pagination pageCount={20} currentPage={10} />
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-pagination__dots')).toHaveClass(
+      'dnb-skeleton'
+    )
+  })
+})
+
+describe('Pagination with a scoped Provider skeleton', () => {
+  it('lets a scoped Provider skeleton={false} override the Provider skeleton', () => {
+    render(
+      <Provider skeleton Pagination={{ skeleton: false }}>
+        <Pagination pageCount={5} />
+      </Provider>
+    )
+
+    expect(document.querySelectorAll('.dnb-skeleton')).toHaveLength(0)
   })
 })

@@ -38,11 +38,11 @@ export const Label = () => {
     <ComponentBox>
       <Field.PostalCodeAndCity
         postalCode={{
-          label: 'PNR',
+          label: 'Postnummer',
           onChange: (value) => console.log('postalCode onChange', value),
         }}
         city={{
-          label: 'CTY',
+          label: 'Poststed',
           onChange: (value) => console.log('city onChange', value),
         }}
       />
@@ -81,7 +81,7 @@ export const WithHelp = () => {
         help={{
           title: 'Help is available',
           content:
-            'Helping others, encouraging others, are often acts of being kind that have more meaning that you may realize.',
+            'Helping others, encouraging others, are often acts of being kind that have more meaning than you may realize.',
         }}
       />
     </ComponentBox>
@@ -159,7 +159,7 @@ export const IterateArray = () => {
             city: 'Oslo',
           },
           {
-            postalCode: '0789',
+            postalCode: '5003',
             city: 'Bergen',
           },
         ]}
@@ -197,7 +197,7 @@ export const NonNorwegianPostalCode = () => {
           },
           'en-GB': {
             'PostalCode.errorPattern':
-              'This is not a valid postal code (five-digits).',
+              'This is not a valid postal code (five digits).',
           },
         }}
       >
@@ -205,7 +205,6 @@ export const NonNorwegianPostalCode = () => {
           countryCode="DE"
           postalCode={{
             pattern: '^[0-9]{5}$',
-            onBlurValidator: undefined,
             mask: [/\d/, /\d/, /\d/, /\d/, /\d/],
             placeholder: '00000',
             width: '5.4rem',

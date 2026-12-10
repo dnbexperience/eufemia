@@ -453,33 +453,36 @@ button .dnb-form-status__text {
   text-decoration: underline;
   text-decoration-color: transparent;
   text-decoration-thickness: 0.095rem;
+  text-decoration-thickness: round(nearest, 0.095rem, 1px);
   text-underline-offset: 0.375em;
   transition: text-decoration-color 250ms ease-in-out;
 }
 .dnb-button--tertiary .dnb-skeleton .dnb-button__text {
   text-decoration: none;
 }
-html:not([data-whatintent=touch]) .dnb-button--tertiary:where(:not([aria-disabled=true])):hover[disabled] {
+@media (any-hover: hover) {
+  html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-button--tertiary:hover[disabled] {
+    cursor: not-allowed;
+  }
+  html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-button--tertiary:hover:not([disabled]):where(:not([aria-disabled=true])) .dnb-button__text {
+    text-decoration-color: var(--button-color-underline, var(--button-color-underline--default));
+  }
+}
+.dnb-button--tertiary:active[disabled], html:not([data-whatintent=touch]) .dnb-button--tertiary:active[disabled] {
   cursor: not-allowed;
 }
-html:not([data-whatintent=touch]) .dnb-button--tertiary:where(:not([aria-disabled=true])):hover:not([disabled]) .dnb-button__text {
-  text-decoration-color: var(--button-color-underline, var(--button-color-underline--default));
-}
-.dnb-button--tertiary:where(:not([aria-disabled=true])):active[disabled], html:not([data-whatintent=touch]) .dnb-button--tertiary:where(:not([aria-disabled=true])):active[disabled] {
-  cursor: not-allowed;
-}
-.dnb-button--tertiary:where(:not([aria-disabled=true])):active:not([disabled]), html:not([data-whatintent=touch]) .dnb-button--tertiary:where(:not([aria-disabled=true])):active:not([disabled]) {
+.dnb-button--tertiary:active:not([disabled]):where(:not([aria-disabled=true])), html:not([data-whatintent=touch]) .dnb-button--tertiary:active:not([disabled]):where(:not([aria-disabled=true])) {
   outline: initial;
 }
-html[data-whatinput=keyboard] .dnb-button--tertiary:where(:not([aria-disabled=true])):active:not([disabled]), html[data-whatinput=keyboard] html:not([data-whatintent=touch]) .dnb-button--tertiary:where(:not([aria-disabled=true])):active:not([disabled]) {
+html[data-whatinput=keyboard] .dnb-button--tertiary:active:not([disabled]):where(:not([aria-disabled=true])), html[data-whatinput=keyboard] html:not([data-whatintent=touch]) .dnb-button--tertiary:active:not([disabled]):where(:not([aria-disabled=true])) {
   box-shadow: none;
 }
-html[data-whatintent=touch] .dnb-button--tertiary:where(:not([aria-disabled=true])):active:not([disabled]) .dnb-button__text, html[data-whatintent=touch] html:not([data-whatintent=touch]) .dnb-button--tertiary:where(:not([aria-disabled=true])):active:not([disabled]) .dnb-button__text {
+html[data-whatintent=touch] .dnb-button--tertiary:active:not([disabled]):where(:not([aria-disabled=true])) .dnb-button__text, html[data-whatintent=touch] html:not([data-whatintent=touch]) .dnb-button--tertiary:active:not([disabled]):where(:not([aria-disabled=true])) .dnb-button__text {
   --button-color-underline: var(--button-color-underline--hover);
   transition: none;
   text-decoration-color: var(--button-color-underline, var(--button-color-underline--default));
 }
-html:not([data-whatintent=touch]) .dnb-button--tertiary:where(:not([aria-disabled=true])):active:not([disabled]) .dnb-button__text, html:not([data-whatintent=touch]) html:not([data-whatintent=touch]) .dnb-button--tertiary:where(:not([aria-disabled=true])):active:not([disabled]) .dnb-button__text {
+html:not([data-whatintent=touch]) .dnb-button--tertiary:active:not([disabled]):where(:not([aria-disabled=true])) .dnb-button__text, html:not([data-whatintent=touch]) html:not([data-whatintent=touch]) .dnb-button--tertiary:active:not([disabled]):where(:not([aria-disabled=true])) .dnb-button__text {
   text-decoration: none;
 }
 .dnb-button--tertiary.dnb-button--has-text {
@@ -593,6 +596,9 @@ html:not([data-whatintent=touch]) .dnb-button--tertiary:where(:not([aria-disable
   overflow-wrap: break-word;
   white-space: normal;
 }
+.dnb-button.dnb-button--inherit-font, .dnb-h--xx-large .dnb-button, .dnb-h--x-large .dnb-button, .dnb-h--large .dnb-button, .dnb-h--medium .dnb-button, .dnb-h--basis .dnb-button, .dnb-h--small .dnb-button, .dnb-h--x-small .dnb-button {
+  font-family: inherit;
+}
 .dnb-button__icon {
   margin: var(--button-icon-margin-top) var(--button-icon-margin-right) 0 var(--button-icon-margin-left);
 }
@@ -605,29 +611,32 @@ html:not([data-whatintent=touch]) .dnb-button--tertiary:where(:not([aria-disable
   --button-color-text--focus: var(--token-color-text-action-focus);
   color: var(--button-color-text, var(--button-color-text--default));
   background-color: var(--button-color-bg, var(--button-color-bg--default));
+  font-family: var(--font-family-action);
 }
 .dnb-button--primary .dnb-button__icon, .dnb-button--secondary .dnb-button__icon, .dnb-button--tertiary .dnb-button__icon {
   color: var(--button-color-icon, var(--button-color-icon--default));
 }
-html:not([data-whatintent=touch]) .dnb-button--primary:where(:not([aria-disabled=true])):hover[disabled], html:not([data-whatintent=touch]) .dnb-button--secondary:where(:not([aria-disabled=true])):hover[disabled], html:not([data-whatintent=touch]) .dnb-button--tertiary:where(:not([aria-disabled=true])):hover[disabled] {
+@media (any-hover: hover) {
+  html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-button--primary:hover[disabled], html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-button--secondary:hover[disabled], html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-button--tertiary:hover[disabled] {
+    cursor: not-allowed;
+  }
+  html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-button--primary:hover:not([disabled]):where(:not([aria-disabled=true])), html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-button--secondary:hover:not([disabled]):where(:not([aria-disabled=true])), html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-button--tertiary:hover:not([disabled]):where(:not([aria-disabled=true])) {
+    --button-color-bg: var(--button-color-bg--hover);
+    --button-color-border: var(--button-color-border--hover);
+    --button-color-icon: var(--button-color-icon--hover);
+    --button-color-text: var(--button-color-text--hover);
+    --button-color-underline: var(--button-color-underline--hover);
+    --button-border-inset: var(--button-border-inset--hover);
+    --button-border-width: var(--button-border-width--hover);
+    --button-input-separator-color: var(
+      --button-input-separator-color--hover
+    );
+  }
+}
+.dnb-button--primary:active[disabled], html:not([data-whatintent=touch]) .dnb-button--primary:active[disabled], .dnb-button--secondary:active[disabled], html:not([data-whatintent=touch]) .dnb-button--secondary:active[disabled], .dnb-button--tertiary:active[disabled], html:not([data-whatintent=touch]) .dnb-button--tertiary:active[disabled] {
   cursor: not-allowed;
 }
-html:not([data-whatintent=touch]) .dnb-button--primary:where(:not([aria-disabled=true])):hover:not([disabled]), html:not([data-whatintent=touch]) .dnb-button--secondary:where(:not([aria-disabled=true])):hover:not([disabled]), html:not([data-whatintent=touch]) .dnb-button--tertiary:where(:not([aria-disabled=true])):hover:not([disabled]) {
-  --button-color-bg: var(--button-color-bg--hover);
-  --button-color-border: var(--button-color-border--hover);
-  --button-color-icon: var(--button-color-icon--hover);
-  --button-color-text: var(--button-color-text--hover);
-  --button-color-underline: var(--button-color-underline--hover);
-  --button-border-inset: var(--button-border-inset--hover);
-  --button-border-width: var(--button-border-width--hover);
-  --button-input-separator-color: var(
-    --button-input-separator-color--hover
-  );
-}
-.dnb-button--primary:where(:not([aria-disabled=true])):active[disabled], html:not([data-whatintent=touch]) .dnb-button--primary:where(:not([aria-disabled=true])):active[disabled], .dnb-button--secondary:where(:not([aria-disabled=true])):active[disabled], html:not([data-whatintent=touch]) .dnb-button--secondary:where(:not([aria-disabled=true])):active[disabled], .dnb-button--tertiary:where(:not([aria-disabled=true])):active[disabled], html:not([data-whatintent=touch]) .dnb-button--tertiary:where(:not([aria-disabled=true])):active[disabled] {
-  cursor: not-allowed;
-}
-.dnb-button--primary:where(:not([aria-disabled=true])):active:not([disabled]), html:not([data-whatintent=touch]) .dnb-button--primary:where(:not([aria-disabled=true])):active:not([disabled]), .dnb-button--secondary:where(:not([aria-disabled=true])):active:not([disabled]), html:not([data-whatintent=touch]) .dnb-button--secondary:where(:not([aria-disabled=true])):active:not([disabled]), .dnb-button--tertiary:where(:not([aria-disabled=true])):active:not([disabled]), html:not([data-whatintent=touch]) .dnb-button--tertiary:where(:not([aria-disabled=true])):active:not([disabled]) {
+.dnb-button--primary:active:not([disabled]):where(:not([aria-disabled=true])), html:not([data-whatintent=touch]) .dnb-button--primary:active:not([disabled]):where(:not([aria-disabled=true])), .dnb-button--secondary:active:not([disabled]):where(:not([aria-disabled=true])), html:not([data-whatintent=touch]) .dnb-button--secondary:active:not([disabled]):where(:not([aria-disabled=true])), .dnb-button--tertiary:active:not([disabled]):where(:not([aria-disabled=true])), html:not([data-whatintent=touch]) .dnb-button--tertiary:active:not([disabled]):where(:not([aria-disabled=true])) {
   --button-color-bg: var(--button-color-bg--active);
   --button-color-border: var(--button-color-border--active);
   --button-color-icon: var(--button-color-icon--active);
@@ -1066,10 +1075,10 @@ html:not([data-whatinput=touch]) .dnb-button--tertiary:focus-visible:not([disabl
   width: var(--input-border-width);
   background-color: var(--button-input-separator-color, var(--button-input-separator-color--default));
 }
-.dnb-button--icon-only.dnb-button--input-button:where(:not([aria-disabled=true])):active[disabled], html:not([data-whatintent=touch]) .dnb-button--icon-only.dnb-button--input-button:where(:not([aria-disabled=true])):active[disabled] {
+.dnb-button--icon-only.dnb-button--input-button:active[disabled], html:not([data-whatintent=touch]) .dnb-button--icon-only.dnb-button--input-button:active[disabled] {
   cursor: not-allowed;
 }
-.dnb-button--icon-only.dnb-button--input-button:where(:not([aria-disabled=true])):active:not([disabled])::after, html:not([data-whatintent=touch]) .dnb-button--icon-only.dnb-button--input-button:where(:not([aria-disabled=true])):active:not([disabled])::after {
+.dnb-button--icon-only.dnb-button--input-button:active:not([disabled]):where(:not([aria-disabled=true]))::after, html:not([data-whatintent=touch]) .dnb-button--icon-only.dnb-button--input-button:active:not([disabled]):where(:not([aria-disabled=true]))::after {
   top: var(--input-border-width);
   bottom: var(--input-border-width);
 }
@@ -1212,12 +1221,14 @@ html:not([data-whatinput=touch]) .dnb-button--tertiary:focus-visible:not([disabl
   box-shadow: none;
   border: none;
 }
-html:not([data-whatintent=touch]) .dnb-button--secondary:not(.dnb-button--has-text).dnb-button--control-before:hover[disabled], html:not([data-whatintent=touch]) .dnb-button--secondary:not(.dnb-button--has-text).dnb-button--control-after:hover[disabled] {
-  cursor: not-allowed;
-}
-html:not([data-whatintent=touch]) .dnb-button--secondary:not(.dnb-button--has-text).dnb-button--control-before:hover:not([disabled]), html:not([data-whatintent=touch]) .dnb-button--secondary:not(.dnb-button--has-text).dnb-button--control-after:hover:not([disabled]) {
-  box-shadow: none;
-  border: none;
+@media (any-hover: hover) {
+  html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-button--secondary:not(.dnb-button--has-text).dnb-button--control-before:hover[disabled], html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-button--secondary:not(.dnb-button--has-text).dnb-button--control-after:hover[disabled] {
+    cursor: not-allowed;
+  }
+  html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-button--secondary:not(.dnb-button--has-text).dnb-button--control-before:hover:not([disabled]):where(:not([aria-disabled=true])), html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-button--secondary:not(.dnb-button--has-text).dnb-button--control-after:hover:not([disabled]):where(:not([aria-disabled=true])) {
+    box-shadow: none;
+    border: none;
+  }
 }
 .dnb-button[type=button], .dnb-button[type=reset], .dnb-button[type=submit] {
   appearance: none;
@@ -1400,9 +1411,12 @@ legend.dnb-form-label {
   color: var(--token-color-component-button-text-action);
   cursor: pointer;
 }
-.dnb-input__input:not([disabled])::-webkit-file-upload-button:hover {
-  background-color: var(--token-color-background-action-hover-subtle);
-  color: var(--token-color-component-button-text-action-hover);
+@media (any-hover: hover) {
+  .dnb-input__input:not([disabled])::-webkit-file-upload-button:hover:not(:where(html[data-whatintent=touch] *,
+  html[data-whatintent=keyboard] *)) {
+    background-color: var(--token-color-background-action-hover-subtle);
+    color: var(--token-color-component-button-text-action-hover);
+  }
 }
 .dnb-input__input:not([disabled])::-webkit-file-upload-button:active {
   background-color: var(--token-color-background-action-pressed-subtle);
@@ -1477,10 +1491,14 @@ legend.dnb-form-label {
     outline-offset: calc(var(--focus-ring-width) * -1);
   }
 }
-.dnb-input__border:hover, .dnb-input__border.hover {
-  --b-color: var(--input-border-color--hover);
-  --b-width: var(--input-border-width--hover);
-  --b-inset: var(--input-border-inset--hover);
+@media (any-hover: hover) {
+  .dnb-input__border:hover:not(:where(html[data-whatintent=touch] *,
+  html[data-whatintent=keyboard] *)), .dnb-input__border.hover:not(:where(html[data-whatintent=touch] *,
+  html[data-whatintent=keyboard] *)) {
+    --b-color: var(--input-border-color--hover);
+    --b-width: var(--input-border-width--hover);
+    --b-inset: var(--input-border-inset--hover);
+  }
 }
 .dnb-input__border:has(.dnb-input__input:autofill) {
   --b-color: var(--input-border-color);
@@ -1498,10 +1516,15 @@ legend.dnb-form-label {
   --b-width: var(--input-border-width__error--active);
   --b-inset: var(--input-border-inset--active);
 }
-.dnb-input__status--error .dnb-input__border:hover, .dnb-input__status--error .dnb-input__border:hover:has(.dnb-input__input:autofill), .dnb-input__status--error .dnb-input__border.hover {
-  --b-color: var(--input-border-color__error);
-  --b-width: var(--input-border-width__error--hover);
-  --b-inset: var(--input-border-inset--hover);
+@media (any-hover: hover) {
+  .dnb-input__status--error .dnb-input__border:hover:not(:where(html[data-whatintent=touch] *,
+  html[data-whatintent=keyboard] *)), .dnb-input__status--error .dnb-input__border:hover:not(:where(html[data-whatintent=touch] *,
+  html[data-whatintent=keyboard] *)):has(.dnb-input__input:autofill), .dnb-input__status--error:not(:where(html[data-whatintent=touch] *,
+  html[data-whatintent=keyboard] *)) .dnb-input__border.hover {
+    --b-color: var(--input-border-color__error);
+    --b-width: var(--input-border-width__error--hover);
+    --b-inset: var(--input-border-inset--hover);
+  }
 }
 html[data-whatinput=keyboard] .dnb-input__border:focus-within {
   --b-color: var(--input-border-color--focus);
@@ -1568,6 +1591,7 @@ html[data-whatinput=keyboard] .dnb-input__status--error .dnb-input__border:focus
 }
 .dnb-input--small {
   --input-height-current: var(--input-height--small);
+  --input-font-size: var(--input-font-size--small);
   line-height: var(--input-height--small);
 }
 .dnb-input--small .dnb-input__shell,
@@ -1578,7 +1602,6 @@ html[data-whatinput=keyboard] .dnb-input__status--error .dnb-input__border:focus
 .dnb-input--small .dnb-input__input {
   padding-left: var(--input-padding--small);
   padding-right: var(--input-padding--small);
-  font-size: var(--input-font-size--small);
 }
 .dnb-input--small .dnb-input__submit-element {
   margin-left: calc(var(--input-height--small) * -1);
@@ -1593,6 +1616,7 @@ html[data-whatinput=keyboard] .dnb-input__status--error .dnb-input__border:focus
 }
 .dnb-input--medium {
   --input-height-current: var(--input-height--medium);
+  --input-font-size: var(--input-font-size--medium);
   line-height: var(--input-height--medium);
 }
 .dnb-input--medium .dnb-input__shell,
@@ -1603,7 +1627,6 @@ html[data-whatinput=keyboard] .dnb-input__status--error .dnb-input__border:focus
 .dnb-input--medium .dnb-input__input {
   padding-left: var(--input-padding--medium);
   padding-right: var(--input-padding--medium);
-  font-size: var(--input-font-size--medium);
 }
 .dnb-input--medium .dnb-input__submit-element {
   margin-left: calc(var(--input-height--medium) * -1);
@@ -1618,6 +1641,7 @@ html[data-whatinput=keyboard] .dnb-input__status--error .dnb-input__border:focus
 }
 .dnb-input--large {
   --input-height-current: var(--input-height--large);
+  --input-font-size: var(--input-font-size--large);
   --input-submit-button-width: 3.5rem;
   line-height: var(--input-height--large);
 }
@@ -1629,7 +1653,6 @@ html[data-whatinput=keyboard] .dnb-input__status--error .dnb-input__border:focus
 .dnb-input--large .dnb-input__input {
   padding-left: var(--input-padding--large);
   padding-right: var(--input-padding--large);
-  font-size: var(--input-font-size--large);
 }
 .dnb-input--large .dnb-input__submit-element {
   margin-left: calc(var(--input-submit-button-width) * -1);
@@ -1673,8 +1696,10 @@ html[data-whatinput=keyboard] .dnb-input__status--error .dnb-input__border:focus
 .dnb-input--clear.dnb-input__submit-element .dnb-button .dnb-button__icon {
   margin: auto;
 }
-html:not([data-whatintent=touch]) .dnb-input--clear.dnb-input__submit-element .dnb-button:not(.dnb-button--has-text):hover[disabled] {
-  cursor: default;
+@media (any-hover: hover) {
+  html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-input--clear.dnb-input__submit-element .dnb-button:not(.dnb-button--has-text):hover[disabled] {
+    cursor: default;
+  }
 }
 .dnb-input--small .dnb-input--clear.dnb-input__submit-element .dnb-button {
   width: 1rem;
@@ -2126,6 +2151,11 @@ html:not([data-whatinput=touch]) .dnb-date-picker__container table.dnb-no-focus:
   border-radius: 50%;
   background-color: currentcolor;
 }
+@media (forced-colors: active) {
+  .dnb-date-picker__day--today .dnb-button::after {
+    forced-color-adjust: preserve-parent-color;
+  }
+}
 .dnb-date-picker__day--preview .dnb-button, .dnb-date-picker__day--inactive .dnb-button, .dnb-date-picker__day--outside-month .dnb-button {
   background-color: transparent;
 }
@@ -2135,6 +2165,24 @@ html:not([data-whatinput=touch]) .dnb-date-picker__container table.dnb-no-focus:
 @supports not (selector(:focus-visible)) {
   .dnb-date-picker__day--within-selection:not(.dnb-date-picker__day--start-date):not(.dnb-date-picker__day--end-date) .dnb-button:not(:hover) {
     background-color: transparent;
+  }
+}
+html:is([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-date-picker__day--within-selection:not(.dnb-date-picker__day--start-date):not(.dnb-date-picker__day--end-date) .dnb-button:not(:active):not(:focus-visible) {
+  background-color: transparent;
+}
+@supports not (selector(:focus-visible)) {
+  html:is([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-date-picker__day--within-selection:not(.dnb-date-picker__day--start-date):not(.dnb-date-picker__day--end-date) .dnb-button:not(:active) {
+    background-color: transparent;
+  }
+}
+@media (any-hover: none) {
+  html:not([data-whatintent=mouse]) .dnb-date-picker__day--within-selection:not(.dnb-date-picker__day--start-date):not(.dnb-date-picker__day--end-date) .dnb-button:not(:active):not(:focus-visible) {
+    background-color: transparent;
+  }
+  @supports not (selector(:focus-visible)) {
+    html:not([data-whatintent=mouse]) .dnb-date-picker__day--within-selection:not(.dnb-date-picker__day--start-date):not(.dnb-date-picker__day--end-date) .dnb-button:not(:active) {
+      background-color: transparent;
+    }
   }
 }
 .dnb-date-picker__day--preview:not(.dnb-date-picker__day--inactive):not(.dnb-date-picker__day--outside-month):not(.dnb-date-picker__day--start-date):not(.dnb-date-picker__day--end-date), .dnb-date-picker__day--within-selection:not(.dnb-date-picker__day--inactive):not(.dnb-date-picker__day--outside-month):not(.dnb-date-picker__day--start-date):not(.dnb-date-picker__day--end-date) {
@@ -2150,13 +2198,15 @@ html:not([data-whatinput=touch]) .dnb-date-picker__container table.dnb-no-focus:
 .dnb-date-picker__day--start-date:not(.dnb-date-picker__day--inactive):not(.dnb-date-picker__day--outside-month):not(.dnb-date-picker__day--preview) .dnb-button:hover, .dnb-date-picker__day--end-date:not(.dnb-date-picker__day--inactive):not(.dnb-date-picker__day--outside-month):not(.dnb-date-picker__day--preview) .dnb-button:hover {
   box-shadow: none;
 }
-html:not([data-whatintent=touch]) .dnb-date-picker__day--within-selection:not(.dnb-date-picker__day--start-date):not(.dnb-date-picker__day--end-date) .dnb-button:hover:not([disabled]), html:not([data-whatintent=touch]) .dnb-date-picker__day--start-date.dnb-date-picker__day--within-selection .dnb-button:hover:not([disabled]), html:not([data-whatintent=touch]) .dnb-date-picker__day--end-date.dnb-date-picker__day--within-selection .dnb-button:hover:not([disabled]) {
-  color: var(--token-color-text-action);
-  background-color: var(--token-color-background-neutral);
-  --border-color: var(--token-color-stroke-action-pressed);
-  --border-width: 0.125rem;
-  box-shadow: 0 0 0 var(--border-width) var(--border-color);
-  border-color: transparent;
+@media (any-hover: hover) {
+  html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-date-picker__day--within-selection:not(.dnb-date-picker__day--start-date):not(.dnb-date-picker__day--end-date) .dnb-button:hover:not([disabled]), html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-date-picker__day--start-date.dnb-date-picker__day--within-selection .dnb-button:hover:not([disabled]), html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-date-picker__day--end-date.dnb-date-picker__day--within-selection .dnb-button:hover:not([disabled]) {
+    color: var(--token-color-text-action);
+    background-color: var(--token-color-background-neutral);
+    --border-color: var(--token-color-stroke-action-pressed);
+    --border-width: 0.125rem;
+    box-shadow: 0 0 0 var(--border-width) var(--border-color);
+    border-color: transparent;
+  }
 }
 html:not([data-whatintent=touch]) .dnb-date-picker__day--within-selection:not(.dnb-date-picker__day--start-date):not(.dnb-date-picker__day--end-date) .dnb-button:active:not([disabled]), html:not([data-whatintent=touch]) .dnb-date-picker__day--start-date.dnb-date-picker__day--within-selection .dnb-button:active:not([disabled]), html:not([data-whatintent=touch]) .dnb-date-picker__day--end-date.dnb-date-picker__day--within-selection .dnb-button:active:not([disabled]) {
   color: var(--token-color-text-action-pressed);
@@ -2184,6 +2234,32 @@ html:not([data-whatinput=touch]) .dnb-date-picker__day--selectable .dnb-button:f
   outline: var(--focus-outline-width) solid var(--token-color-stroke-action-focus);
   outline-offset: var(--focus-outline-offset);
 }
+@media (forced-colors: active) {
+  html:not([data-whatinput=touch]) .dnb-date-picker__day--selectable .dnb-button:focus-visible:not([disabled]) {
+    outline-color: CanvasText;
+  }
+}
+@media (forced-colors: active) {
+  html .dnb-date-picker__day--start-date:not(.dnb-date-picker__day--inactive):not(.dnb-date-picker__day--outside-month) .dnb-button[aria-current]:not([disabled]), html .dnb-date-picker__day--end-date:not(.dnb-date-picker__day--inactive):not(.dnb-date-picker__day--outside-month) .dnb-button[aria-current]:not([disabled]) {
+    background-color: Highlight;
+    color: HighlightText;
+    outline-color: Highlight;
+  }
+  html .dnb-date-picker__day--start-date:not(.dnb-date-picker__day--inactive):not(.dnb-date-picker__day--outside-month) .dnb-button[aria-current]:not([disabled]) .dnb-button__text, html .dnb-date-picker__day--end-date:not(.dnb-date-picker__day--inactive):not(.dnb-date-picker__day--outside-month) .dnb-button[aria-current]:not([disabled]) .dnb-button__text {
+    forced-color-adjust: none;
+  }
+  html .dnb-date-picker__day--start-date:not(.dnb-date-picker__day--inactive):not(.dnb-date-picker__day--outside-month) .dnb-button[aria-current]:not([disabled]):focus-visible, html .dnb-date-picker__day--end-date:not(.dnb-date-picker__day--inactive):not(.dnb-date-picker__day--outside-month) .dnb-button[aria-current]:not([disabled]):focus-visible {
+    outline-color: CanvasText;
+  }
+  .dnb-date-picker__day--preview:not(.dnb-date-picker__day--inactive):not(.dnb-date-picker__day--outside-month):not(.dnb-date-picker__day--start-date):not(.dnb-date-picker__day--end-date) .dnb-button, .dnb-date-picker__day--within-selection:not(.dnb-date-picker__day--inactive):not(.dnb-date-picker__day--outside-month):not(.dnb-date-picker__day--start-date):not(.dnb-date-picker__day--end-date) .dnb-button {
+    padding: 0;
+    border: 0.1875rem solid Highlight;
+  }
+  .dnb-date-picker__day--preview:not(.dnb-date-picker__day--inactive):not(.dnb-date-picker__day--outside-month):not(.dnb-date-picker__day--start-date):not(.dnb-date-picker__day--end-date) .dnb-button .dnb-button__text, .dnb-date-picker__day--within-selection:not(.dnb-date-picker__day--inactive):not(.dnb-date-picker__day--outside-month):not(.dnb-date-picker__day--start-date):not(.dnb-date-picker__day--end-date) .dnb-button .dnb-button__text {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+}
 html:not([data-whatintent=touch]) .dnb-date-picker__day--inactive .dnb-button[disabled] {
   cursor: default;
 }
@@ -2197,12 +2273,34 @@ html:not([data-whatintent=touch]) .dnb-date-picker__day--inactive .dnb-button[di
     box-shadow: none;
   }
 }
-.dnb-date-picker__header__nav .dnb-button:hover:not(:active):not(:focus-visible) {
-  background-color: var(--token-color-background-neutral);
+html:is([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-date-picker__header__nav .dnb-button:not(:active):not(:focus-visible) {
+  box-shadow: none;
 }
 @supports not (selector(:focus-visible)) {
-  .dnb-date-picker__header__nav .dnb-button:hover:not(:active) {
+  html:is([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-date-picker__header__nav .dnb-button:not(:active) {
+    box-shadow: none;
+  }
+}
+@media (any-hover: none) {
+  html:not([data-whatintent=mouse]) .dnb-date-picker__header__nav .dnb-button:not(:active):not(:focus-visible) {
+    box-shadow: none;
+  }
+  @supports not (selector(:focus-visible)) {
+    html:not([data-whatintent=mouse]) .dnb-date-picker__header__nav .dnb-button:not(:active) {
+      box-shadow: none;
+    }
+  }
+}
+@media (any-hover: hover) {
+  .dnb-date-picker__header__nav .dnb-button:hover:not(:where(html[data-whatintent=touch] *,
+  html[data-whatintent=keyboard] *)):not(:active):not(:focus-visible) {
     background-color: var(--token-color-background-neutral);
+  }
+  @supports not (selector(:focus-visible)) {
+    .dnb-date-picker__header__nav .dnb-button:hover:not(:where(html[data-whatintent=touch] *,
+    html[data-whatintent=keyboard] *)):not(:active) {
+      background-color: var(--token-color-background-neutral);
+    }
   }
 }
 .dnb-date-picker .rtl {

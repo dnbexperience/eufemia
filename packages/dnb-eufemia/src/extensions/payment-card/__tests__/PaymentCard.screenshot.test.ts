@@ -6,7 +6,7 @@ import {
 
 describe('PaymentCard', () => {
   setupPageScreenshot({
-    url: '/web/patterns-and-extensions/payment-card/demos/',
+    url: '/web/patterns-and-extensions/payment-card/',
   })
 
   it('have to match a basic card', async () => {
@@ -24,6 +24,17 @@ describe('PaymentCard', () => {
   it('have to match a compact card variant', async () => {
     await makeScreenshot({
       selector: '[data-visual-test="payment-card-compact"]',
+    })
+  })
+
+  it('have to match a basic card on a small screen', async () => {
+    await makeScreenshot({
+      url: '/web/patterns-and-extensions/payment-card/',
+      pageViewport: {
+        width: 320,
+      },
+      withWrapper: false,
+      selector: '[data-visual-test="payment-card-basic"]',
     })
   })
 

@@ -4,7 +4,7 @@
  */
 
 import { LOCALE } from '../../../shared/defaults'
-import { warn } from '../../../shared/component-helper'
+import { warn, escapeRegexChars } from '../../../shared/component-helper'
 import {
   ABSENT_VALUE_FORMAT,
   NUMBER_MINUS_SIGN,
@@ -12,6 +12,7 @@ import {
 } from './constants'
 import { cleanNumber } from './cleanNumber'
 import { formatDecimals } from './decimals'
+import { percentToFraction } from './decimalValue'
 import {
   formatNumberCore,
   formatNumberCoreParts,
@@ -48,7 +49,7 @@ export function getReturnValueParts(
 }
 
 /**
- * Normalises locale (handles `null` + `auto`).
+ * Normalizes locale (handles `null` + `auto`).
  */
 export function resolveLocale(locale: string | null): string {
   if (!locale) {
@@ -78,10 +79,13 @@ export function prepareFormatOptions({
   options: string | InternalNumberFormatOptions | null
   signDisplay: NumberFormatOptionParams['signDisplay'] | null
 }): InternalNumberFormatOptions {
+  // Copy the given object, because the formatters write to it.
   const opts: InternalNumberFormatOptions =
-    (typeof options === 'string' && options[0] === '{'
+    typeof options === 'string' && options[0] === '{'
       ? JSON.parse(options)
-      : options) || {}
+      : typeof options === 'object' && options !== null
+        ? { ...options }
+        : options || {}
 
   if (signDisplay) {
     opts.signDisplay = signDisplay
@@ -100,6 +104,7 @@ export { ABSENT_VALUE_FORMAT, isAbsent }
  */
 export function buildReturn({
   value,
+  percentValue = value,
   locale,
   display,
   aria,
@@ -110,6 +115,7 @@ export function buildReturn({
   parts,
 }: {
   value: NumberFormatValue
+  percentValue?: NumberFormatValue
   locale: string
   display: string
   aria: string
@@ -123,7 +129,7 @@ export function buildReturn({
 
   if (cleanCopyValue) {
     cleanedValue = formatNumberCore(
-      opts.style === 'percent' ? Number(value) / 100 : value,
+      opts.style === 'percent' ? percentToFraction(percentValue) : value,
       locale,
       opts,
       (item: FormatPartItem) => {
@@ -145,7 +151,7 @@ export function buildReturn({
   } else {
     const thousandsSeparator = getThousandsSeparator(locale)
     cleanedValue = String(display).replace(
-      new RegExp(`${thousandsSeparator}(?=\\d{3})`, 'g'),
+      new RegExp(`${escapeRegexChars(thousandsSeparator)}(?=\\d{3})`, 'g'),
       ''
     )
     cleanedValue = cleanedValue.replace(NUMBER_MINUS_SIGN, '-')

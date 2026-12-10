@@ -8,7 +8,7 @@ on:
       - 'tools/mcp-lambda/src/check-http.ts'
       - 'tools/analytics/src/monitor/check-analytics.ts'
       - 'tools/monitoring/**'
-      - '.github/workflows/service-monitoring.yml'
+      - '.github/workflows/**'
       - 'package.json'
       - 'yarn.lock'
       - '.yarnrc.yml'
@@ -20,7 +20,7 @@ on:
       - 'tools/mcp-lambda/src/check-http.ts'
       - 'tools/analytics/src/monitor/check-analytics.ts'
       - 'tools/monitoring/**'
-      - '.github/workflows/service-monitoring.yml'
+      - '.github/workflows/**'
       - 'package.json'
       - 'yarn.lock'
       - '.yarnrc.yml'
@@ -53,6 +53,8 @@ jobs:
         uses: ./.github/actions/setup
         with:
           cache-version: ${{ secrets.CACHE_VERSION }}
+          # The deploy job pushes what this job builds
+          cache: false
 
       - name: Verify monitoring code
         run: |

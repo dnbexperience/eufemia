@@ -9,7 +9,7 @@ navigation:
 
 Every field component has a built-in validation that is based on the type of data it handles. This validation is automatically applied to the field when the user interacts with it. The validation is also applied when the user submits the form.
 
-In addition, you can add your own validation to a field component. This is done by adding a `required`, `pattern`, `schema`, `onChangeValidator` or `onBlurValidation` property.
+In addition, you can add your own validation to a field component. This is done by adding a `required`, `pattern`, `schema`, `onChangeValidator` or `onBlurValidator` property.
 
 Fields which have the `disabled` property or the `readOnly` property, will skip validation.
 
@@ -17,15 +17,11 @@ For monitoring and setting your form errors, you can use the [useValidation](/we
 
 ## Validation and the user experience (UX)
 
-Eufemia Forms provides a built-in validation system that is based on the type of data it handles. This validation is automatically applied to the field when the user interacts with it. The validation is also applied when the user submits the form.
-
-In general, the validation is based on the following principles:
+The built-in validation is based on the following principles:
 
 - Trust the user and assume they are doing their best.
 - Avoid interrupting the user while they are entering data.
 - Provide clear and concise error messages ending with a period.
-
-The validation system is flexible and can be customized to fit your specific needs. You can add your own validation to a field component by using the `required`, `pattern`, `schema`, `onChangeValidator` or `onBlurValidation` property.
 
 ## Validation order
 
@@ -50,7 +46,7 @@ You may use the `errorMessages` property for two purposes:
 
 Both can be done on a global level or on a field level.
 
-However, for overwriting the default error messages on a global level, you can also use [internationalization (i18n)](/web/forms/localization/#localization-and-translation).
+However, for overwriting the default error messages on a global level, you can also use [internationalization (i18n)](/web/forms/localization/).
 
 Read more about [error messages](/web/forms/Form/error-messages/).
 
@@ -105,7 +101,7 @@ The `required` property is a boolean that indicates whether the field is require
 <Field.PhoneNumber required />
 ```
 
-**Note:** You can use the `required` property on the [Form.Handler](/web/forms/Form/Handler/) or [Wizard.Step](/web/forms/Wizard/Step/) components ([example](/web/forms/Form/Handler/demos/#required-and-optional-fields)). Additionally, the [Form.Section](/web/forms/Form/Section/) component as well as the [Field.Provider](/web/forms/feature-fields/Provider/) provider has a `required` property, which will make all nested fields within that section required.
+**Note:** You can use the `required` property on the [Form.Handler](/web/forms/Form/Handler/) or [Wizard.Step](/web/forms/Wizard/Step/) components ([example](/web/forms/Form/Handler/#required-and-optional-fields)). Additionally, the [Form.Section](/web/forms/Form/Section/) component as well as the [Field.Provider](/web/forms/feature-fields/Provider/) provider has a `required` property, which will make all nested fields within that section required.
 
 ```tsx
 <Form.Handler required>
@@ -114,7 +110,7 @@ The `required` property is a boolean that indicates whether the field is require
 </Form.Handler>
 ```
 
-When you need to opt-out of the required field validation, you can use the `required={false}` property. This will also add a "(optional)" suffix to the field label(`labelSuffix`). Optional fields are labeled instead of required ones because, in a required form, most fields should be required — labeling the exceptions reduces visual noise and makes the form easier to scan.
+When you need to opt-out of the required field validation, you can use the `required={false}` property. This will also add a "(optional)" suffix to the field label (`labelSuffix`). Optional fields are labeled instead of required ones because, in a required form, most fields should be required — labeling the exceptions reduces visual noise and makes the form easier to scan.
 The suffix is displayed in a secondary text color to distinguish it from the label while keeping it inside the label.
 
 Using a consistent suffix convention across all forms helps users build a reliable mental model: "if there's no suffix, I need to fill this in." If a form has mostly optional fields and only a few required ones, consider whether the form could be simplified — for example, by moving optional fields to a separate step or section.
@@ -204,7 +200,7 @@ render(
 
 ## onBlurValidator and onChangeValidator
 
-The `onBlurValidator` and `onChangeValidator` properties accepts a function that takes the current value of the field as an argument and returns an error message if the value is invalid:
+The `onBlurValidator` and `onChangeValidator` properties accept a function that takes the current value of the field as an argument and returns an error message if the value is invalid:
 
 ```tsx
 const onChangeValidator = (value) => {
@@ -261,7 +257,7 @@ Async validation is also supported. The validator function can return a promise 
 In this example we use `onBlurValidator` to only validate the field when the user leaves the field:
 
 ```tsx
-const onChangeValidator = async (value) => {
+const validator = async (value) => {
   try {
     const isInvalid = await makeRequest(value)
     if (isInvalid) {
@@ -271,7 +267,7 @@ const onChangeValidator = async (value) => {
     return error
   }
 }
-render(<Field.PhoneNumber onBlurValidator={onChangeValidator} />)
+render(<Field.PhoneNumber onBlurValidator={validator} />)
 ```
 
 By default, `onChangeValidator` and `onBlurValidator` also run during form submit. For request-backed validators that should only run from field interaction, wrap the validator with `withValidatorOptions`:

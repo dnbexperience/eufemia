@@ -9,7 +9,12 @@ export const ArrayProperties: PropertiesTableProps = {
     status: 'optional',
   },
   value: {
-    doc: 'The data to iterate over. Alternative you can use the `path` property.',
+    doc: 'The data to iterate over. Alternatively, you can use the `path` property.',
+    type: 'array',
+    status: 'optional',
+  },
+  defaultValue: {
+    doc: 'The default data to iterate over. Will not take precedence over the path value given in the data context.',
     type: 'array',
     status: 'optional',
   },
@@ -59,7 +64,7 @@ export const ArrayProperties: PropertiesTableProps = {
     status: 'optional',
   },
   countPathTransform: {
-    doc: 'Will transform the current value before it is displayed.',
+    doc: 'Transforms each item value when the array is created from `countPath`. Receives an object with the item `value` and `index`, and the returned value is used as the item value.',
     type: 'function',
     status: 'optional',
   },
@@ -94,12 +99,17 @@ export const ArrayProperties: PropertiesTableProps = {
     status: 'optional',
   },
   onChangeValidator: DataValueWritePropsProperties.onChangeValidator,
+  schema: {
+    doc: 'Custom JSON Schema or Zod schema for validating the array value. It is replaced by an internal schema when `minItems` or `maxItems` is given.',
+    type: ['object', 'ZodSchema'],
+    status: 'optional',
+  },
   validateInitially: DataValueWritePropsProperties.validateInitially,
   validateContinuously: DataValueWritePropsProperties.validateContinuously,
   children: {
     doc: '`React.ReactNode` or a function so you can get the current value as the first function parameter, and the index as the second parameter as well as the array of internal items as the third parameter.',
     type: ['React.ReactNode', 'function'],
-    status: 'optional',
+    status: 'required',
   },
   '[Flex.Stack](/web/layout-and-typography/layout/flex/stack/properties)':
     {
@@ -111,7 +121,7 @@ export const ArrayProperties: PropertiesTableProps = {
 
 export const ArrayEvents: PropertiesTableProps = {
   onChange: {
-    doc: 'Will be called when a value of a field was changed by the user, with the data set (including the changed value) as argument.',
+    doc: 'Will be called when the array value changes, e.g. when a nested field was changed by the user or an item was added or removed, with the new array value as the first argument.',
     type: 'function',
     status: 'optional',
   },

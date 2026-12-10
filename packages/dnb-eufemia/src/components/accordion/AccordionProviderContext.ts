@@ -7,6 +7,7 @@ import { createContext } from 'react'
 import type { RefObject } from 'react'
 import type { AccordionGroupProps } from './AccordionGroup'
 import type { AccordionInstance } from './types'
+import type { SkeletonShow } from '../skeleton/Skeleton'
 
 type AccordionGroupContextProps = {
   expanded?: boolean
@@ -18,8 +19,9 @@ type AccordionGroupContextProps = {
   onChange?: (...params: unknown[]) => void
   onInit?: (accordion: AccordionInstance) => void
   collapseAccordionCallbacks?: RefObject<(() => void)[]>
-  collapseAllHandleRef?: RefObject<() => void>
+  collapseAllHandleRef?: AccordionGroupProps['collapseAllHandleRef']
   expandBehavior?: AccordionGroupProps['expandBehavior']
+  skeleton?: SkeletonShow
 }
 
 const AccordionGroupContext = createContext<AccordionGroupContextProps>({

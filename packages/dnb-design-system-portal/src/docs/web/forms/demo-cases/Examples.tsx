@@ -1,4 +1,3 @@
-import { Flex } from '@dnb/eufemia/src'
 import {
   Form,
   Field,
@@ -102,51 +101,75 @@ export const BecomeCorporateCustomer = () => {
                 </Wizard.Step>
 
                 <Wizard.Step title="Kontaktperson">
-                  <Form.MainHeading>Profile</Form.MainHeading>
+                  <Form.MainHeading>Kontaktperson</Form.MainHeading>
 
                   <Form.Card>
-                    <Form.SubHeading>More information</Form.SubHeading>
-
-                    <Field.NationalIdentityNumber path="/ssn" />
-                    <Field.Email path="/email" />
-                    <Field.PhoneNumber path="/phone" />
+                    <Field.Name.First
+                      path="/contactPerson/firstName"
+                      required
+                    />
+                    <Field.Name.Last
+                      path="/contactPerson/lastName"
+                      required
+                    />
+                    <Field.NationalIdentityNumber
+                      path="/contactPerson/ssn"
+                      required
+                    />
+                    <Field.Email path="/contactPerson/email" required />
+                    <Field.PhoneNumber
+                      path="/contactPerson/phoneNumber"
+                      required
+                    />
                   </Form.Card>
 
                   <Wizard.Buttons />
                 </Wizard.Step>
 
-                <Wizard.Step title="Bedriftens virksomhet">
-                  <em>Bedriftens virksomhet</em>
-                </Wizard.Step>
-
-                <Wizard.Step title="Bruk av DNBs tjenester">
-                  <em>Bruk av DNBs tjenester</em>
-                </Wizard.Step>
-
-                <Wizard.Step title="Inntekt og egenkapital">
-                  <em>Inntekt og egenkapital</em>
-                </Wizard.Step>
-
-                <Wizard.Step title="Skatterapportering">
-                  <em>Skatterapportering</em>
-                </Wizard.Step>
-
-                <Wizard.Step title="Eierskap og kontroll">...</Wizard.Step>
-
-                <Wizard.Step title="Roller i bedriften">...</Wizard.Step>
-
                 <Wizard.Step title="Oppsummering">
-                  <Form.MainHeading>Profile</Form.MainHeading>
+                  <Form.MainHeading>Oppsummering</Form.MainHeading>
 
                   <Form.Card>
-                    <Flex.Container>
-                      <Value.Name.First path="/firstName" />
-                      <Value.Name.Last path="/lastName" />
-                    </Flex.Container>
+                    <Form.SubHeading>Bedriftsopplysninger</Form.SubHeading>
 
-                    <Value.NationalIdentityNumber path="/ssn" />
-                    <Value.Email path="/email" />
-                    <Value.PhoneNumber path="/phone" />
+                    <Value.SummaryList>
+                      <Value.OrganizationNumber path="/companyOrganizationNumber" />
+                      <Value.Name.Company path="/companyName" />
+                      <Value.String
+                        path="/companyAddress"
+                        label="Forretningsadresse"
+                      />
+                      <Value.PostalCodeAndCity
+                        postalCode={{ path: '/companyPostalCode' }}
+                        city={{ path: '/companyCity' }}
+                      />
+                      <Value.SelectCountry
+                        path="/countryOfEstablishment"
+                        label="Etableringsland"
+                      />
+                      <Value.PhoneNumber path="/phoneNumber" />
+                      <Value.Email path="/email" />
+                      <Value.String
+                        path="/website"
+                        label="Nettstedsadresse"
+                      />
+                    </Value.SummaryList>
+
+                    <Wizard.EditButton toStep={0} />
+                  </Form.Card>
+
+                  <Form.Card>
+                    <Form.SubHeading>Kontaktperson</Form.SubHeading>
+
+                    <Value.SummaryList>
+                      <Value.Name.First path="/contactPerson/firstName" />
+                      <Value.Name.Last path="/contactPerson/lastName" />
+                      <Value.NationalIdentityNumber path="/contactPerson/ssn" />
+                      <Value.Email path="/contactPerson/email" />
+                      <Value.PhoneNumber path="/contactPerson/phoneNumber" />
+                    </Value.SummaryList>
+
+                    <Wizard.EditButton toStep={1} />
                   </Form.Card>
 
                   <Form.ButtonRow>
@@ -154,8 +177,6 @@ export const BecomeCorporateCustomer = () => {
                     <Form.SubmitButton />
                   </Form.ButtonRow>
                 </Wizard.Step>
-
-                <Wizard.Step title="Kvittering">Kvittering...</Wizard.Step>
               </Wizard.Container>
             </Form.Handler>
           )
@@ -202,7 +223,10 @@ export function PizzaDemo() {
                       required
                     >
                       <Field.Option value="pepperoni" title="Pepperoni" />
-                      <Field.Option value="margarita" title="Margarita" />
+                      <Field.Option
+                        value="margherita"
+                        title="Margherita"
+                      />
                       <Field.Option value="parma" title="Parma" />
                     </Field.Selection>
                   </Form.Card>

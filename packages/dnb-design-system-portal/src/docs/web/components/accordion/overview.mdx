@@ -1,0 +1,154 @@
+---
+showTabs: true
+redirect_from:
+  - /uilib/components/accordion/info
+  - /web/components/accordion/demos
+  - /uilib/components/accordion/demos
+---
+
+import {
+  AccordionDefaultExample,
+  AccordionLargeContentExample,
+  AccordionCustomisationExample,
+  AccordionGroupExample,
+  AccordionNestedExample,
+  AccordionPlainVariant,
+  AccordionDisabledExample,
+  AccordionDescriptionExample,
+  AccordionFilledExample,
+  AccordionInColumns,
+  AccordionCloseAllInGroup,
+  AccordionTertiarySplitExample,
+  AccordionOpenOnFindExample,
+} from 'Docs/web/components/accordion/Examples'
+
+import Preview from './Preview'
+
+## Overview
+
+The Accordion component is a combination of an accessible button (header area) and a content container.
+
+### Preview
+
+<Preview />
+
+### Import
+
+```tsx
+import { Accordion } from '@dnb/eufemia'
+```
+
+### Relevant links
+
+- [Figma](https://www.figma.com/design/cdtwQD8IJ7pTeE45U148r1/%F0%9F%92%BB-Eufemia---Web?node-id=4314-722)
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/accordion)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/accordion)
+
+### Usage
+
+The component is designed to let you compose different parts according to your technical needs.
+
+By default, the Accordion component animates user events, resulting in a final height of `auto`. This keeps the content responsive after the animation ends.
+
+#### Accordion provider
+
+Use the `Accordion.Provider` to pass accordion properties to all nested accordions.
+
+#### Accordion groups
+
+Both `Accordion.Provider` and `Accordion.Group` are available. They're technically the same, except that `Accordion.Group` automatically provides a unique `group` id, making all nested accordions work together and close each other when one opens.
+
+##### Unexpected behavior
+
+**Note:** Please avoid using a group when possible, as it creates unexpected behavior from an accessibility perspective. When a user interacts with one accordion, it triggers an action elsewhere, outside the current context—something users may not expect. It's an automated, out-of-context UI execution.
+
+<RelatedComponents />
+
+## Demos
+
+### Single Accordion
+
+<AccordionDefaultExample />
+
+### Accordion with large title and content
+
+<AccordionLargeContentExample />
+
+### Grouped Accordion
+
+**NB:** Please have a read on the [unexpected behavior](/web/components/accordion#unexpected-behavior) thoughts.
+
+<AccordionGroupExample />
+
+### Customized Accordion
+
+<AccordionCustomisationExample />
+
+### In two columns
+
+This is a demo of how to use a set of accordions in two [Grid](/web/layout-and-typography/layout/grid/) columns, including the correct tab order.
+Tab order follows the order of the elements in the markup, just as a screen readers will read it.
+
+<AccordionInColumns />
+
+### Nested Accordions
+
+<AccordionNestedExample />
+
+### Find collapsed content
+
+The `openOnFind` prop keeps collapsed content in the DOM and available to the browser's find-in-page feature using `hidden="until-found"`. Search this page for **“Findable banking content”** and the accordion expands to reveal the match.
+
+<AccordionOpenOnFindExample />
+
+<VisibleWhenVisualTest>
+  <AccordionPlainVariant />
+</VisibleWhenVisualTest>
+
+### Disabled
+
+Accordion can be disabled, though it is not exactly defined what the use case is.
+
+<AccordionDisabledExample />
+
+### Variant `filled`
+
+<VisibilityByTheme visible="sbanken">
+  This variant does not have any different styling in the Sbanken theme.
+</VisibilityByTheme>
+
+<AccordionFilledExample />
+
+### Variant `tertiary`
+
+A lightweight variant that renders a tertiary button with a chevron icon. The button and content can be placed separately in the tree by sharing the same `connectedTo` identifier. The button automatically sets `aria-expanded` and `aria-controls` to link it with the content panel. When activated by keyboard or screen reader style input, focus moves to the content region. Pointer clicks do not move focus.
+
+When you render on the server, put the button and the content inside the same Eufemia [Provider](/web/styling-and-themes/configuration/provider/). Without it, the server does not render the content of an open button, while the browser does, so React reports a hydration mismatch.
+
+<AccordionTertiarySplitExample />
+
+<VisibleWhenVisualTest>
+  <AccordionDescriptionExample />
+</VisibleWhenVisualTest>
+
+### Close All Accordions In A Group
+
+You can collapse all expanded accordions by sending a ref to the `collapseAllHandleRef` property and calling the `.current()` function on your ref.
+
+```tsx
+const myCollapseAllRef = React.useRef<(() => void) | undefined>(undefined)
+
+return (
+  <>
+    <button onClick={() => myCollapseAllRef.current?.()}>
+      Close all accordions
+    </button>
+
+    <Accordion.Group collapseAllHandleRef={myCollapseAllRef}>
+      {/* ... your accordions */}
+    </Accordion.Group>
+  </>
+)
+```
+
+<AccordionCloseAllInGroup />

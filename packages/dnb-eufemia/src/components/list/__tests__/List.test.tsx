@@ -4,8 +4,11 @@
  * and accessibility (axe) for the most used list patterns.
  */
 
-import { render } from '@testing-library/react'
+import type { ReactNode } from 'react'
+import { useContext } from 'react'
+import { fireEvent, render } from '@testing-library/react'
 import List from '../List'
+import Context from '../../../shared/Context'
 import { axeComponent } from '../../../core/test-utils/testSetup'
 import { fish_medium } from '../../../icons'
 
@@ -204,6 +207,138 @@ describe('List', () => {
     expect(document.body.textContent).toContain('Action')
     expect(document.body.textContent).toContain('Accordion')
   })
+
+  it('keeps the content of every part when skeleton changes', () => {
+    const field = (name: string) => <input aria-label={name} />
+    const renderList = (skeleton: boolean): ReactNode => (
+      <List.Container skeleton={skeleton}>
+        <List.Item.Basic>
+          {field('item')}
+          <List.Cell.Start>{field('start')}</List.Cell.Start>
+          <List.Cell.Center>{field('center')}</List.Cell.Center>
+          <List.Cell.Title>
+            <List.Cell.Title.Overline>
+              {field('overline')}
+            </List.Cell.Title.Overline>
+            {field('title')}
+            <List.Cell.Title.Subline>
+              {field('subline')}
+            </List.Cell.Title.Subline>
+          </List.Cell.Title>
+          <List.Cell.End>{field('end')}</List.Cell.End>
+        </List.Item.Basic>
+        <List.Item.Action
+          footer={<List.Cell.Footer>{field('footer')}</List.Cell.Footer>}
+        >
+          Action
+        </List.Item.Action>
+        <List.Item.Accordion open>
+          <List.Item.Accordion.Header>
+            {field('header')}
+          </List.Item.Accordion.Header>
+          <List.Item.Accordion.Content>
+            {field('content')}
+          </List.Item.Accordion.Content>
+        </List.Item.Accordion>
+      </List.Container>
+    )
+
+    const { rerender } = render(renderList(false))
+    const inputs = Array.from(document.querySelectorAll('input'))
+    expect(inputs).toHaveLength(10)
+    inputs.forEach((input) => {
+      fireEvent.change(input, { target: { value: input.ariaLabel } })
+    })
+
+    rerender(renderList(true))
+    rerender(renderList(false))
+
+    const after = Array.from(document.querySelectorAll('input'))
+    after.forEach((input, index) => {
+      expect(input).toBe(inputs[index])
+      expect(input).toHaveValue(input.ariaLabel)
+    })
+  })
+
+  it.each([
+    [
+      'List.Item.Basic',
+      (c: ReactNode) => <List.Item.Basic>{c}</List.Item.Basic>,
+    ],
+    [
+      'List.Cell.Start',
+      (c: ReactNode) => <List.Cell.Start>{c}</List.Cell.Start>,
+    ],
+    [
+      'List.Cell.Center',
+      (c: ReactNode) => <List.Cell.Center>{c}</List.Cell.Center>,
+    ],
+    [
+      'List.Cell.End',
+      (c: ReactNode) => <List.Cell.End>{c}</List.Cell.End>,
+    ],
+    [
+      'List.Cell.Title',
+      (c: ReactNode) => <List.Cell.Title>{c}</List.Cell.Title>,
+    ],
+    [
+      'List.Cell.Title.Overline',
+      (c: ReactNode) => (
+        <List.Cell.Title.Overline>{c}</List.Cell.Title.Overline>
+      ),
+    ],
+    [
+      'List.Cell.Title.Subline',
+      (c: ReactNode) => (
+        <List.Cell.Title.Subline>{c}</List.Cell.Title.Subline>
+      ),
+    ],
+    [
+      'List.Cell.Footer',
+      (c: ReactNode) => <List.Cell.Footer>{c}</List.Cell.Footer>,
+    ],
+    [
+      'List.Item.Accordion.Header',
+      (c: ReactNode) => (
+        <List.Item.Accordion>
+          <List.Item.Accordion.Header>{c}</List.Item.Accordion.Header>
+        </List.Item.Accordion>
+      ),
+    ],
+    [
+      'List.Item.Accordion.Content',
+      (c: ReactNode) => (
+        <List.Item.Accordion open>
+          <List.Item.Accordion.Content>{c}</List.Item.Accordion.Content>
+        </List.Item.Accordion>
+      ),
+    ],
+  ])(
+    'does not re-render the content of %s with skeleton when its parent re-renders',
+    (_name, renderPart) => {
+      let renders = 0
+      const ReadContext = () => {
+        useContext(Context)
+        renders++
+        return null
+      }
+
+      // The same element on every render, so it only re-renders
+      // when the shared context changes
+      const content = <ReadContext />
+      const renderList = (className: string) => (
+        <List.Container skeleton className={className}>
+          {renderPart(content)}
+        </List.Container>
+      )
+
+      const { rerender } = render(renderList('first'))
+      expect(renders).toBe(1)
+
+      rerender(renderList('second'))
+      expect(renders).toBe(1)
+    }
+  )
 
   describe('Accessibility', () => {
     it('basic list has no axe violations', async () => {

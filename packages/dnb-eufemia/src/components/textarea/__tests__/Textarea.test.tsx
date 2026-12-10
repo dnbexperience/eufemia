@@ -4,7 +4,7 @@
  */
 
 import { fireEvent, render, waitFor } from '@testing-library/react'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import { axeComponent, loadScss } from '../../../core/test-utils/testSetup'
 import type { TextareaProps } from '../Textarea'
@@ -873,6 +873,234 @@ describe('Textarea component', () => {
         .replace('%max', '8')
     )
   })
+
+  it('should disable characterCounter when it is null', () => {
+    const { rerender } = render(
+      <Textarea characterCounter={{ max: 2 }} value="foo" />
+    )
+
+    expect(document.querySelector('.dnb-text-counter')).toBeInTheDocument()
+    expect(document.querySelector('.dnb-textarea')).toHaveClass(
+      'dnb-textarea__status--error'
+    )
+
+    rerender(<Textarea characterCounter={null} value="foo" />)
+
+    expect(document.querySelector('.dnb-text-counter')).toBeNull()
+    expect(document.querySelector('.dnb-textarea')).not.toHaveClass(
+      'dnb-textarea__status--error'
+    )
+    expect(document.querySelector('textarea')).not.toHaveAttribute(
+      'aria-invalid'
+    )
+    expect(document.querySelector('textarea')).not.toHaveAttribute(
+      'aria-describedby'
+    )
+  })
+
+  it('should show the error state when characterCounter is exceeded', async () => {
+    render(<Textarea characterCounter={4} value="foo" lang="en-GB" />)
+
+    const element = document.querySelector('.dnb-textarea')
+    const textarea = document.querySelector('textarea')
+
+    expect(element).not.toHaveClass('dnb-textarea__status--error')
+    expect(textarea).not.toHaveAttribute('aria-invalid')
+    expect(textarea).not.toHaveAttribute('aria-describedby')
+
+    await userEvent.type(textarea, 'bar')
+
+    expect(element).toHaveClass('dnb-textarea__status--error')
+    expect(textarea).toHaveAttribute('aria-invalid', 'true')
+
+    const counter = document.querySelector('.dnb-text-counter')
+    expect(textarea).toHaveAttribute(
+      'aria-describedby',
+      counter.id + '-message'
+    )
+    expect(counter).toHaveTextContent(
+      gb.TextCounter.characterExceeded
+        .replace('%count', '2')
+        .replace('%max', '4')
+    )
+
+    await userEvent.type(textarea, '{Backspace}{Backspace}')
+
+    expect(element).not.toHaveClass('dnb-textarea__status--error')
+    expect(textarea).not.toHaveAttribute('aria-invalid')
+    expect(textarea).not.toHaveAttribute('aria-describedby')
+  })
+
+  it('should describe the textarea with the counter message only, not with its live region', async () => {
+    render(<Textarea characterCounter={4} value="foo" lang="en-GB" />)
+
+    const textarea = document.querySelector('textarea')
+    await userEvent.type(textarea, 'bar')
+
+    const description = document.getElementById(
+      textarea.getAttribute('aria-describedby')
+    )
+    expect(description).toBeInTheDocument()
+    expect(description.querySelector('[aria-live]')).toBeNull()
+    expect(description.textContent).toBe(
+      gb.TextCounter.characterExceeded
+        .replace('%count', '2')
+        .replace('%max', '4')
+    )
+  })
+
+  it('should link an exceeded counter that has a custom id', () => {
+    render(
+      <Textarea
+        id="textarea-id"
+        characterCounter={{ max: 2, id: 'custom-counter' }}
+        value="foo"
+      />
+    )
+
+    const textarea = document.querySelector('textarea')
+    const counter = document.querySelector('.dnb-text-counter')
+
+    expect(counter.id).toBe('custom-counter')
+
+    const description = document.getElementById(
+      textarea.getAttribute('aria-describedby')
+    )
+    expect(description).toBeInTheDocument()
+    expect(counter).toContainElement(description)
+  })
+
+  it('should let an error status take precedence over an exceeded characterCounter', () => {
+    render(
+      <Textarea
+        id="textarea"
+        characterCounter={{ max: 2 }}
+        value="foo"
+        status="Message to the user"
+      />
+    )
+
+    const element = document.querySelector('.dnb-textarea')
+    const textarea = document.querySelector('textarea')
+
+    expect(element).toHaveClass('dnb-textarea__status--error')
+    expect(textarea).toHaveAttribute('aria-invalid', 'true')
+    // Only the status message describes the error, not the counter too
+    expect(textarea).toHaveAttribute('aria-describedby', 'textarea-status')
+  })
+
+  it('should show the error state of an exceeded characterCounter when status is false', () => {
+    const { rerender } = render(
+      <Textarea
+        id="textarea"
+        characterCounter={{ max: 2 }}
+        value="foo"
+        status={false}
+      />
+    )
+
+    const element = document.querySelector('.dnb-textarea')
+    const textarea = document.querySelector('textarea')
+
+    expect(element).toHaveClass('dnb-textarea__status--error')
+    expect(textarea).toHaveAttribute('aria-invalid', 'true')
+    expect(textarea).toHaveAttribute(
+      'aria-describedby',
+      'textarea-counter-message'
+    )
+
+    // Back within the limit, the default state returns
+    rerender(
+      <Textarea
+        id="textarea"
+        characterCounter={{ max: 2 }}
+        value="fo"
+        status={false}
+      />
+    )
+
+    expect(element).not.toHaveClass('dnb-textarea__status--error')
+    expect(textarea).not.toHaveAttribute('aria-invalid')
+    expect(textarea).not.toHaveAttribute('aria-describedby')
+  })
+
+  it('should show the error state of an exceeded characterCounter together with own validation', () => {
+    // Own validation, like "the message must not be empty" on send
+    const MockComponent = () => {
+      const [value, setValue] = useState('')
+      const [submitted, setSubmitted] = useState(false)
+      const isEmpty = value.length === 0
+
+      return (
+        <>
+          <Textarea
+            id="textarea"
+            characterCounter={5}
+            value={value}
+            onChange={({ value }) => setValue(value)}
+            status={submitted && isEmpty && 'Write a message'}
+          />
+          <button onClick={() => setSubmitted(true)}>Send</button>
+        </>
+      )
+    }
+
+    render(<MockComponent />)
+
+    const element = document.querySelector('.dnb-textarea')
+    const textarea = document.querySelector('textarea')
+
+    fireEvent.click(document.querySelector('button'))
+
+    expect(element).toHaveClass('dnb-textarea__status--error')
+    expect(textarea).toHaveAttribute('aria-describedby', 'textarea-status')
+
+    fireEvent.change(textarea, { target: { value: 'Hello' } })
+
+    expect(element).not.toHaveClass('dnb-textarea__status--error')
+    expect(textarea).not.toHaveAttribute('aria-invalid')
+
+    fireEvent.change(textarea, { target: { value: 'Hello!' } })
+
+    expect(element).toHaveClass('dnb-textarea__status--error')
+    expect(textarea).toHaveAttribute('aria-invalid', 'true')
+    expect(textarea).toHaveAttribute(
+      'aria-describedby',
+      'textarea-counter-message'
+    )
+  })
+
+  it.each(['warning', 'information', 'success', 'marketing'] as const)(
+    'should show the error state of an exceeded characterCounter together with statusState="%s"',
+    (statusState) => {
+      render(
+        <Textarea
+          id="textarea"
+          characterCounter={{ max: 2 }}
+          value="foo"
+          status="Message to the user"
+          statusState={statusState}
+        />
+      )
+
+      const element = document.querySelector('.dnb-textarea')
+      const textarea = document.querySelector('textarea')
+
+      expect(element).toHaveClass('dnb-textarea__status--error')
+      expect(element).not.toHaveClass(
+        `dnb-textarea__status--${statusState}`
+      )
+      expect(textarea).toHaveAttribute('aria-invalid', 'true')
+      // Both the status message and the counter message describe the field
+      expect(textarea).toHaveAttribute(
+        'aria-describedby',
+        'textarea-status textarea-counter-message'
+      )
+      expect(
+        document.querySelector(`.dnb-form-status--${statusState}`)
+      ).toBeInTheDocument()
+    }
+  )
 
   it('supports inline styling', () => {
     render(<Textarea style={{ color: 'red' }} />)

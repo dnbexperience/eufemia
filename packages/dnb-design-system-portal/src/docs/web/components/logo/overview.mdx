@@ -1,0 +1,112 @@
+---
+showTabs: true
+redirect_from:
+  - /uilib/components/logo/info
+  - /web/components/logo/demos
+  - /uilib/components/logo/demos
+legacyFragments:
+  logo: /web/components/logo/#logos
+legacyDemosFragments:
+  logo: /web/components/logo/#logos
+---
+
+import {
+  LogoAllExample,
+  LogoChangeExample,
+  LogoInheritFontSizeExample,
+  LogoInheritHeightExample,
+  LogoFixedSizeExample,
+  LogoDefaultExample,
+  LogoColorExample,
+  LogoInTextExample,
+} from 'Docs/web/components/logo/Examples'
+
+import Preview from './Preview'
+
+## Overview
+
+A ready-to-use Logo component with the needed SVGs.
+
+This component provides DNB brand-family logos. For banks, partners, and other
+company logos, use the `@eufemia/logos` package or the public native
+[company-logo CDN](/web/ai-tools-and-resources/asset-cdn/#company-logos).
+
+### Preview
+
+<Preview />
+
+### Import
+
+```tsx
+import { Logo } from '@dnb/eufemia'
+```
+
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/logo)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/logo)
+
+<RelatedComponents />
+
+## Demos
+
+### Importing a logo
+
+To use a logo, the svg must be imported and handed to the `Logo` components through the `svg` property.
+
+```jsx
+import {
+  DnbDefault,
+  CarnegieDefault,
+  EiendomDefault,
+  SbankenDefault,
+  SbankenHorizontal,
+  SbankenCompact,
+} from '@dnb/eufemia/components/Logo'
+```
+
+<LogoAllExample />
+
+If no svg is provided, the `DnbDefault` logo is used by default:
+
+<LogoDefaultExample />
+
+### Change logo based on theme
+
+The `svg` property can also accept a function that returns a logo svg based on the current [theme](/web/styling-and-themes/brands-and-dark-mode/theme/) props.
+
+```tsx
+import type { UseThemeReturn } from '@dnb/eufemia/shared/useTheme'
+```
+
+<LogoChangeExample />
+
+### Customization
+
+#### Default inherited height
+
+By default the logo will use the inherited `font-size` to set its height.
+
+<LogoInheritFontSizeExample />
+
+#### Alternative inherited height
+
+You can choose to let the height be set by the inherited `height` instead by setting the `inheritSize` property.
+
+<LogoInheritHeightExample />
+
+#### Fixed height and/or width
+
+The logo's `height` and `width` can be fixed depending on your needs.
+
+<LogoFixedSizeExample />
+
+#### Color
+
+You can choose to override the default colors by either inheriting the `currentcolor`, or set it directly.
+
+<LogoColorExample />
+
+<VisibleWhenVisualTest>
+  <LogoInTextExample />
+</VisibleWhenVisualTest>

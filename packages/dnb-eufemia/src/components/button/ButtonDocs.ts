@@ -76,13 +76,18 @@ export const ButtonProperties: PropertiesTableProps = {
     type: 'boolean',
     status: 'optional',
   },
+  inheritFont: {
+    doc: 'Set to `true` to inherit the font family from the parent element instead of using the action font. Use it when the button is part of another component and should not look like a button. Defaults to `false`.',
+    type: 'boolean',
+    status: 'optional',
+  },
   stretch: {
     doc: 'Set it to `true` in order to stretch the button to the available space. Defaults to `false`.',
     type: 'boolean',
     status: 'optional',
   },
   bounding: {
-    doc: 'Set to `true` to extend the click and touch area without changing the visible size or layout spacing. See [click and touch area](/web/components/button/info/#click-and-touch-area) for spacing and customization.',
+    doc: 'Set to `true` to extend the click and touch area without changing the visible size or layout spacing. See [click and touch area](/web/components/button/accessibility/#click-and-touch-area) for spacing and customization.',
     type: 'boolean',
     status: 'optional',
   },

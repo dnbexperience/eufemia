@@ -42,11 +42,13 @@ import GlobalStatusProvider from '../../../../components/global-status/GlobalSta
 import { isAsync } from '../../../../shared/helpers/isAsync'
 import type { SharedStateId } from '../../../../shared/helpers/useSharedState'
 import {
+  SharedStateScopeContext,
   createReferenceKey,
   createSharedState,
   preSeedSharedState,
   shallowEqual,
   useSharedState,
+  useSharedStateStore,
 } from '../../../../shared/helpers/useSharedState'
 import type { ContextProps } from '../../../../shared/Context'
 import SharedContext from '../../../../shared/Context'
@@ -114,7 +116,7 @@ export type DataContextProviderProps<Data extends JsonObject> =
      */
     defaultData?: Data
     /**
-     * Empty data, used to clear the data set.
+     * Data that replaces the data set when it is cleared with `clearData`. Can be a function that receives the current data and returns the new data.
      */
     emptyData?: unknown
     /**
@@ -122,11 +124,11 @@ export type DataContextProviderProps<Data extends JsonObject> =
      */
     schema?: Schema<Data>
     /**
-     * REQUIRED when using JSON Schema validation. Provide your own custom Ajv instance: `import Ajv from "@dnb/eufemia/extensions/forms"` and pass `ajvInstance={makeAjvInstance()}`. This ensures your bundle only includes AJV when you actually need it. More info in the [Schema validation](/web/forms/Form/schema-validation/#custom-ajv-instance-and-keywords) section.
+     * REQUIRED when using JSON Schema validation. Provide your own custom Ajv instance: `import { makeAjvInstance } from "@dnb/eufemia/extensions/forms"` and pass `ajvInstance={makeAjvInstance()}`. This ensures your bundle only includes AJV when you actually need it. More info in the [Schema validation](/web/forms/Form/schema-validation/#custom-ajv-instance-and-keywords) section.
      */
     ajvInstance?: AjvInstance
     /**
-     * Object containing error messages by either type of JSON Pointer path and type. The messages can be a `React.ReactNode` or a string.
+     * Object containing error messages by message key (e.g. `Field.errorRequired`), or by JSON Pointer path for messages that only apply to the field with that path. The messages can be a `React.ReactNode` or a string.
      */
     errorMessages?: GlobalErrorMessagesWithPaths
     /**
@@ -138,7 +140,7 @@ export type DataContextProviderProps<Data extends JsonObject> =
      */
     transformOut?: TransformData
     /**
-     * Will be called when a value of a field was changed by the user, with the data set (including the changed value) as argument. When an async function is provided, it will show an indicator on the current label during a field change. Related properties: `minimumAsyncBehaviorTime` and `asyncSubmitTimeout`. You can return an error or an object with these keys `{ info: 'Info message', warning: 'Warning message', error: Error('My error') } as const` in addition to { success: 'saved' } indicate the field was saved. Will emit unvalidated by default and validated when an async function is provided (like `onSubmit`). The second parameter is an object containing the `filterData`, `resetForm` and `clearData` functions.
+     * Will be called when a value of a field was changed by the user, with the data set (including the changed value) as argument. When an async function is provided, it will show an indicator on the current label during a field change. Related properties: `minimumAsyncBehaviorTime` and `asyncSubmitTimeout`. You can return an error or an object with these keys `{ info: 'Info message', warning: 'Warning message', error: Error('My error') } as const`, or `{ success: 'saved' }` to indicate the field was saved. Will emit unvalidated by default and validated when an async function is provided (like `onSubmit`). The second parameter is an object containing the `filterData` function.
      */
     onChange?: OnChange<Data>
     /**
@@ -295,6 +297,8 @@ export default function Provider<Data extends JsonObject>(
       mountedRef.current = false
     }
   }, [])
+
+  const sharedStateStore = useSharedStateStore()
 
   // - Locale
   const { locale: sharedLocale } = useContext(SharedContext) || {}
@@ -661,16 +665,27 @@ export default function Provider<Data extends JsonObject>(
   }, [executeAjvValidator, executeSectionValidators, forceUpdate])
 
   // - Error handling
+  const hasDescendantError = useCallback((path: Path) => {
+    // The trailing slash keeps "/foo" from matching siblings like "/fooBar"
+    const prefix = path.endsWith('/') ? path : `${path}/`
+    return Object.entries(errorsRef.current ?? {}).some(
+      ([errorPath, error]) => {
+        return error instanceof Error && errorPath.startsWith(prefix)
+      }
+    )
+  }, [])
   const checkFieldStateFor = useCallback(
     (path: Path, state: SubmitState) => {
       return Boolean(
         state === 'error'
           ? errorsRef.current?.[path] instanceof Error ||
-              fieldErrorRef.current[path] instanceof Error
+              fieldErrorRef.current[path] instanceof Error ||
+              (mountedFieldsRef.current.get(path)?.includeItemErrors &&
+                hasDescendantError(path))
           : fieldStateRef.current[path] === state
       )
     },
-    []
+    [hasDescendantError]
   )
   const hasFieldState = useCallback(
     (state: SubmitState) => {
@@ -1032,12 +1047,16 @@ export default function Provider<Data extends JsonObject>(
   // hadInitialData stays false, allowing Form.useData(..., initialData) calls
   // to still merge their own initialData via useMountEffect.
   if (id && initialData !== undefined) {
-    preSeedSharedState<Data>(id, initialData)
+    preSeedSharedState<Data>(id, initialData, sharedStateStore)
   }
-  const sharedData = useSharedState<Data>(id)
+  const sharedData = useSharedState<Data>(id, undefined, undefined, {
+    store: sharedStateStore,
+  })
   const sharedAttachments = id
     ? createSharedState<SharedAttachments<Data>>(
-        createReferenceKey(id, 'attachments')
+        createReferenceKey(id, 'attachments', sharedStateStore),
+        undefined,
+        sharedStateStore
       )
     : null
   // Use createSharedState (non-reactive) instead of useSharedState here
@@ -1048,7 +1067,9 @@ export default function Provider<Data extends JsonObject>(
   // re-render — repeatedly.
   const sharedDataContext = id
     ? createSharedState<ContextState>(
-        createReferenceKey(id, 'data-context')
+        createReferenceKey(id, 'data-context', sharedStateStore),
+        undefined,
+        sharedStateStore
       )
     : null
 
@@ -2185,25 +2206,27 @@ export default function Provider<Data extends JsonObject>(
   ])
 
   return (
-    <DataContext value={contextValue}>
-      <DataContextRefContext value={contextValueRef}>
-        <FieldPropsProvider
-          FormStatus={formStatusConfig}
-          forceDisabled={forceDisabled || undefined}
-          formElement={disabled ? { disabled: true } : undefined}
-          locale={locale ? locale : undefined}
-          translations={translations ? translations : undefined}
-          translationsLoader={
-            translationsLoader ? translationsLoader : undefined
-          }
-          messageFormatter={
-            messageFormatter ? messageFormatter : undefined
-          }
-        >
-          {children}
-        </FieldPropsProvider>
-      </DataContextRefContext>
-    </DataContext>
+    <SharedStateScopeContext value={sharedStateStore}>
+      <DataContext value={contextValue}>
+        <DataContextRefContext value={contextValueRef}>
+          <FieldPropsProvider
+            FormStatus={formStatusConfig}
+            forceDisabled={forceDisabled || undefined}
+            formElement={disabled ? { disabled: true } : undefined}
+            locale={locale ? locale : undefined}
+            translations={translations ? translations : undefined}
+            translationsLoader={
+              translationsLoader ? translationsLoader : undefined
+            }
+            messageFormatter={
+              messageFormatter ? messageFormatter : undefined
+            }
+          >
+            {children}
+          </FieldPropsProvider>
+        </DataContextRefContext>
+      </DataContext>
+    </SharedStateScopeContext>
   )
 }
 

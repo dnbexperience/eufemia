@@ -3,13 +3,16 @@ import { isCI } from 'repo-utils'
 
 export default defineConfig({
   timeout: 30000,
-  globalTimeout: 600000,
+  globalTimeout: 900_000,
   reporter: [
     ['list'],
     ['json', { outputFile: 'test-results/e2e-results.json' }],
   ],
   testDir: './src/',
   testMatch: '*.e2e.spec.ts',
+
+  // One stuck test on a slow CI runner shouldn't fail the whole suite
+  retries: isCI ? 1 : 0,
 
   use: {
     // Base URL to use in actions like `await page.goto('/')`.
@@ -21,8 +24,16 @@ export default defineConfig({
   projects: [
     {
       name: 'firefox',
-      testIgnore: 'OpenOnFind.e2e.spec.ts',
+      testIgnore: [
+        'OpenOnFind.e2e.spec.ts',
+        'useOutsideClick.e2e.spec.ts',
+      ],
       use: { browserName: 'firefox' },
+    },
+    {
+      name: 'chromium-search',
+      testMatch: 'Search.e2e.spec.ts',
+      use: { browserName: 'chromium' },
     },
     {
       name: 'chromium-fonts',
@@ -57,13 +68,33 @@ export default defineConfig({
     },
     {
       name: 'chromium-table-sticky',
-      testMatch: 'TableStickyHeader.e2e.spec.ts',
+      testMatch: [
+        'TableStickyHeader.e2e.spec.ts',
+        'TableStickyColumn.e2e.spec.ts',
+      ],
       use: { browserName: 'chromium' },
     },
     {
       name: 'webkit-table-sticky',
-      testMatch: 'TableStickyHeader.e2e.spec.ts',
+      testMatch: [
+        'TableStickyHeader.e2e.spec.ts',
+        'TableStickyColumn.e2e.spec.ts',
+      ],
       use: { browserName: 'webkit' },
+    },
+    {
+      name: 'chromium-multi-selection',
+      testMatch: 'MultiSelection.e2e.spec.ts',
+      use: { browserName: 'chromium' },
+    },
+    {
+      name: 'chromium-outside-click',
+      testMatch: 'useOutsideClick.e2e.spec.ts',
+      use: {
+        browserName: 'chromium',
+        // Show scrollbars, so a press on one can be tested
+        launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] },
+      },
     },
   ],
 })

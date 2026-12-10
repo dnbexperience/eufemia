@@ -3,6 +3,7 @@ import { fireEvent, render } from '@testing-library/react'
 import { DataContext, Field, Form, Iterate } from '../../..'
 import userEvent from '@testing-library/user-event'
 import { axeComponent } from '../../../../../core/test-utils/testSetup'
+import { Provider } from '../../../../../shared'
 import {
   resetMouseSimulation,
   simulateMouseMove,
@@ -44,6 +45,29 @@ describe('Field.Slider', () => {
     expect(attributeOnChange).toHaveBeenCalledTimes(1)
     expect(fieldOnChange).toHaveBeenCalledTimes(1)
     expect(fieldOnChange).toHaveBeenCalledWith(11, expect.anything())
+  })
+
+  it.each([
+    ['call', {}, 1],
+    ['not call', { readOnly: true }, 0],
+  ])('should %s onFocus and onBlur for a drag', (_, fieldProps, times) => {
+    const onFocus = vi.fn()
+    const onBlur = vi.fn()
+
+    render(
+      <Field.Slider
+        value={70}
+        onFocus={onFocus}
+        onBlur={onBlur}
+        {...fieldProps}
+      />
+    )
+
+    simulateMouseMove({ pageX: 80, width: 100, height: 10 })
+    resetMouseSimulation()
+
+    expect(onFocus).toHaveBeenCalledTimes(times)
+    expect(onBlur).toHaveBeenCalledTimes(times)
   })
 
   describe('single thumb', () => {
@@ -148,6 +172,47 @@ describe('Field.Slider', () => {
         },
       })
     })
+
+    it.each([
+      ['nb-NO', undefined, '400,00 kr'],
+      ['en-GB', undefined, 'NOK\u00A0400.00'],
+      ['sv-SE', undefined, '400,00\u00A0NOK'],
+      ['en-GB', 'nb-NO', '400,00 kr'],
+    ])(
+      'should store "displayValue" with the Provider locale %s and numberFormat locale %s',
+      (providerLocale, numberFormatLocale, expected) => {
+        let dataContext = null
+
+        render(
+          <Provider locale={providerLocale}>
+            <Form.Handler data={{ myValue: 400 }}>
+              <Field.Slider
+                path="/myValue"
+                max={1000}
+                numberFormat={{
+                  currency: true,
+                  decimals: 2,
+                  locale: numberFormatLocale,
+                }}
+              />
+              <DataContext.Consumer>
+                {(context) => {
+                  dataContext = context
+                  return null
+                }}
+              </DataContext.Consumer>
+            </Form.Handler>
+          </Provider>
+        )
+
+        expect(dataContext.fieldDisplayValueRef.current).toEqual({
+          '/myValue': {
+            type: 'field',
+            value: expected,
+          },
+        })
+      }
+    )
 
     it('should provide "displayValue" to "transformData" when inside iterate and StrictMode', async () => {
       let transformedData = undefined

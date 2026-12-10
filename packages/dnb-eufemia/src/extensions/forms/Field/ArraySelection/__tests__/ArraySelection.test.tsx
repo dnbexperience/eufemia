@@ -1,7 +1,13 @@
-import { act, useState } from 'react'
+import { useState } from 'react'
 import { renderToString } from 'react-dom/server'
 import { hydrateRoot } from 'react-dom/client'
-import { render, fireEvent, screen } from '@testing-library/react'
+import {
+  act,
+  render,
+  fireEvent,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axeComponent } from '../../../../../core/test-utils/testSetup'
 import {
@@ -17,6 +23,24 @@ import Chip from '../../../../../components/Chip'
 const nb = nbNO['nb-NO']
 
 describe('ArraySelection', () => {
+  it.each(['checkbox', 'button', 'checkbox-button'] as const)(
+    'names the %s group, not each option, with aria-label',
+    (variant) => {
+      render(
+        <Field.ArraySelection variant={variant} aria-label="Interests">
+          <Field.Option value="foo">Foo</Field.Option>
+          <Field.Option value="bar">Bar</Field.Option>
+        </Field.ArraySelection>
+      )
+
+      const group = document.querySelector('[role="group"]')
+      const options = group.querySelectorAll('input')
+      expect(group).toHaveAccessibleName('Interests')
+      expect(options[0]).toHaveAccessibleName('Foo')
+      expect(options[1]).toHaveAccessibleName('Bar')
+    }
+  )
+
   it.each(['button', 'checkbox-button'] as const)(
     'keeps %s selection independent of a surrounding Chip.Group',
     async (variant) => {
@@ -526,6 +550,379 @@ describe('ArraySelection', () => {
       expect(optionB).toHaveClass('dnb-checkbox__status--error')
       expect(optionC).toHaveClass('dnb-checkbox__status--error')
       expect(optionD).toHaveClass('dnb-checkbox__status--error')
+    })
+
+    it('shows and enforces schema errors for selected items', async () => {
+      const onSubmit = vi.fn()
+
+      render(
+        <Form.Handler
+          schema={{
+            type: 'object',
+            properties: {
+              mySelection: {
+                type: 'array',
+                items: { type: 'string', enum: ['valid'] },
+              },
+            },
+          }}
+          ajvInstance={makeAjvInstance()}
+          onSubmit={onSubmit}
+        >
+          <Field.ArraySelection path="/mySelection">
+            <Field.Option value="valid" title="Valid" />
+            <Field.Option value="invalid" title="Invalid" />
+          </Field.ArraySelection>
+        </Form.Handler>
+      )
+
+      const [valid, invalid] = Array.from(
+        document.querySelectorAll('input')
+      )
+
+      await userEvent.click(invalid)
+      fireEvent.submit(document.querySelector('form'))
+
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toHaveTextContent('must be equal to one of the allowed values')
+      })
+      expect(onSubmit).not.toHaveBeenCalled()
+
+      await userEvent.click(invalid)
+      await userEvent.click(valid)
+      fireEvent.submit(document.querySelector('form'))
+
+      await waitFor(() => {
+        expect(onSubmit).toHaveBeenCalledTimes(1)
+      })
+      expect(document.querySelector('.dnb-form-status')).toBeNull()
+    })
+
+    it('removes only unavailable choices with item errors', async () => {
+      const onSubmit = vi.fn()
+      const onChange = vi.fn()
+      const removeButton = () =>
+        document.querySelector('.dnb-forms-field-array-selection button')
+
+      render(
+        <Form.Handler
+          locale="en-GB"
+          schema={{
+            type: 'object',
+            properties: {
+              group: {
+                type: 'object',
+                properties: {
+                  items: {
+                    type: 'array',
+                    items: { enum: ['kept', 'available', 'unlisted'] },
+                  },
+                },
+              },
+            },
+          }}
+          ajvInstance={makeAjvInstance()}
+          defaultData={{
+            group: { items: ['kept', 'removed', 'unlisted'] },
+          }}
+          onSubmit={onSubmit}
+        >
+          <Form.Section path="/group">
+            <Field.ArraySelection path="/items" onChange={onChange}>
+              <Field.Option value="kept">Keep</Field.Option>
+              <Field.Option value="available">Available</Field.Option>
+            </Field.ArraySelection>
+          </Form.Section>
+        </Form.Handler>
+      )
+
+      fireEvent.submit(document.querySelector('form'))
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toHaveTextContent('must be equal to one of the allowed values')
+      })
+      expect(onSubmit).not.toHaveBeenCalled()
+
+      await userEvent.click(document.querySelectorAll('input')[1])
+      expect(onChange).toHaveBeenLastCalledWith(
+        ['kept', 'removed', 'unlisted', 'available'],
+        expect.anything()
+      )
+
+      expect(removeButton()).toHaveAccessibleName(
+        'Remove unavailable choices'
+      )
+      await userEvent.click(removeButton())
+      expect(onChange).toHaveBeenLastCalledWith(
+        ['kept', 'unlisted', 'available'],
+        expect.anything()
+      )
+      expect(removeButton()).toBeNull()
+      expect(document.querySelector('input')).toHaveFocus()
+
+      fireEvent.submit(document.querySelector('form'))
+      await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    })
+
+    it('preserves a repeated choice when only one occurrence is invalid', async () => {
+      render(
+        <Form.Handler
+          locale="en-GB"
+          schema={{
+            type: 'object',
+            properties: {
+              items: {
+                type: 'array',
+                minItems: 2,
+                maxItems: 2,
+                prefixItems: [{ enum: ['kept'] }, { enum: ['replaced'] }],
+              },
+            },
+          }}
+          ajvInstance={makeAjvInstance()}
+          defaultData={{ items: ['kept', 'kept'] }}
+        >
+          <Field.ArraySelection path="/items" data={[]} />
+        </Form.Handler>
+      )
+
+      fireEvent.submit(document.querySelector('form'))
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toHaveTextContent('must be equal to one of the allowed values')
+      })
+      expect(
+        document.querySelector('.dnb-forms-field-array-selection button')
+      ).toBeNull()
+    })
+
+    it('removes the invalid saved choice when transformIn reorders the selection', async () => {
+      const onChange = vi.fn()
+      const reverse = (values: string[]) => [...values].reverse()
+
+      render(
+        <Form.Handler
+          locale="en-GB"
+          schema={{
+            type: 'object',
+            properties: {
+              items: { type: 'array', items: { enum: ['kept'] } },
+            },
+          }}
+          ajvInstance={makeAjvInstance()}
+          defaultData={{ items: ['removed', 'kept'] }}
+        >
+          <Form.Section path="/">
+            <Field.ArraySelection
+              path="/items"
+              data={[]}
+              transformIn={reverse}
+              transformOut={reverse}
+              onChange={onChange}
+            />
+          </Form.Section>
+        </Form.Handler>
+      )
+
+      fireEvent.submit(document.querySelector('form'))
+      const removeButton = () =>
+        document.querySelector('.dnb-forms-field-array-selection button')
+      await waitFor(() => expect(removeButton()).toBeInTheDocument())
+      await userEvent.click(removeButton())
+      expect(onChange).toHaveBeenLastCalledWith(
+        ['kept'],
+        expect.anything()
+      )
+    })
+
+    it('waits for options to load before removing a saved choice from an empty list', async () => {
+      const onChange = vi.fn()
+      const removeButton = () =>
+        document.querySelector('.dnb-forms-field-array-selection button')
+
+      function LoadOptions() {
+        const { update } = Form.useData()
+        return (
+          <button type="button" onClick={() => update('/options', [])}>
+            Load options
+          </button>
+        )
+      }
+
+      render(
+        <Form.Handler
+          locale="en-GB"
+          schema={{
+            type: 'object',
+            properties: {
+              items: { type: 'array', items: { enum: ['valid'] } },
+            },
+          }}
+          ajvInstance={makeAjvInstance()}
+          defaultData={{ items: ['removed'] }}
+        >
+          <Field.ArraySelection
+            path="/items"
+            dataPath="/options"
+            emptyValue={[]}
+            onChange={onChange}
+          />
+          <LoadOptions />
+        </Form.Handler>
+      )
+
+      fireEvent.submit(document.querySelector('form'))
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toHaveTextContent('must be equal to one of the allowed values')
+      })
+      expect(removeButton()).toBeNull()
+
+      await userEvent.click(
+        document.querySelector('form button[type="button"]')
+      )
+      expect(removeButton()).toHaveAccessibleName(
+        'Remove unavailable choices'
+      )
+      expect(onChange).not.toHaveBeenCalled()
+      await userEvent.click(removeButton())
+      expect(onChange).toHaveBeenLastCalledWith([], expect.anything())
+      expect(
+        document.querySelector('.dnb-forms-field-array-selection')
+      ).toHaveFocus()
+    })
+
+    it('keeps blocking submit for invalid items when local validation passes', async () => {
+      const onSubmit = vi.fn()
+      const onChangeValidator = () => undefined
+
+      render(
+        <Form.Handler
+          schema={{
+            type: 'object',
+            properties: {
+              mySelection: {
+                type: 'array',
+                items: { type: 'string', enum: ['valid'] },
+              },
+            },
+          }}
+          ajvInstance={makeAjvInstance()}
+          onSubmit={onSubmit}
+        >
+          <Field.ArraySelection
+            path="/mySelection"
+            onChangeValidator={onChangeValidator}
+          >
+            <Field.Option value="invalid" title="Invalid" />
+          </Field.ArraySelection>
+        </Form.Handler>
+      )
+
+      await userEvent.click(document.querySelector('input'))
+      fireEvent.submit(document.querySelector('form'))
+
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toHaveTextContent('must be equal to one of the allowed values')
+      })
+      expect(onSubmit).not.toHaveBeenCalled()
+    })
+
+    it.each(['disabled', 'readOnly'] as const)(
+      'does not block submit for invalid items when %s',
+      async (prop) => {
+        const onSubmit = vi.fn()
+
+        render(
+          <Form.Handler
+            schema={{
+              type: 'object',
+              properties: {
+                mySelection: {
+                  type: 'array',
+                  items: { type: 'string', enum: ['valid'] },
+                },
+              },
+            }}
+            ajvInstance={makeAjvInstance()}
+            defaultData={{ mySelection: ['invalid'] }}
+            onSubmit={onSubmit}
+          >
+            <Field.ArraySelection
+              path="/mySelection"
+              {...{ [prop]: true }}
+            >
+              <Field.Option value="valid" title="Valid" />
+              <Field.Option value="invalid" title="Invalid" />
+            </Field.ArraySelection>
+          </Form.Handler>
+        )
+
+        fireEvent.submit(document.querySelector('form'))
+
+        await waitFor(() => {
+          expect(onSubmit).toHaveBeenCalledTimes(1)
+        })
+        expect(document.querySelector('.dnb-form-status')).toBeNull()
+      }
+    )
+
+    it('does not block submit for invalid items when another field later uses the path', async () => {
+      const onSubmit = vi.fn()
+
+      const Example = ({
+        field,
+      }: {
+        field: 'arraySelection' | 'selection' | null
+      }) => (
+        <Form.Handler
+          schema={{
+            type: 'object',
+            properties: {
+              mySelection: {
+                type: 'array',
+                items: { type: 'string', enum: ['valid'] },
+              },
+            },
+          }}
+          ajvInstance={makeAjvInstance()}
+          defaultData={{ mySelection: ['invalid'] }}
+          onSubmit={onSubmit}
+        >
+          {field === 'arraySelection' && (
+            <Field.ArraySelection path="/mySelection">
+              <Field.Option value="valid" title="Valid" />
+            </Field.ArraySelection>
+          )}
+          {field === 'selection' && (
+            <Field.Selection path="/mySelection">
+              <Field.Option value="valid" title="Valid" />
+            </Field.Selection>
+          )}
+        </Form.Handler>
+      )
+
+      const { rerender } = render(<Example field="arraySelection" />)
+      rerender(<Example field={null} />)
+
+      // Let the unmount cleanup clear the field error of the removed field
+      await act(async () => {
+        await Promise.resolve()
+      })
+      rerender(<Example field="selection" />)
+
+      fireEvent.submit(document.querySelector('form'))
+
+      await waitFor(() => {
+        expect(onSubmit).toHaveBeenCalledTimes(1)
+      })
     })
 
     it('should support "dataPath"', () => {

@@ -20,13 +20,15 @@ import type {
   MouseEvent,
 } from 'react'
 import { clsx } from 'clsx'
+import { createPortal } from 'react-dom'
 import { combineDescribedBy, warn } from '../../shared/component-helper'
 import { isTouch } from './TooltipHelpers'
 import Popover from '../popover/Popover'
 import getRefElement from '../../shared/internal/getRefElement'
+import { opensNewTab } from '../../shared/helpers/opensNewTab'
+import useCanUseDOM from '../../shared/helpers/useCanUseDOM'
 import type { TooltipProps } from './types'
 import { TooltipContext } from './TooltipContext'
-import AriaLive from '../AriaLive'
 import { MODAL_OPEN_EVENT } from '../modal/ModalContext'
 
 type TooltipWithEventsProps = {
@@ -62,6 +64,7 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
     skipPortal || (!noAnimation && !globalThis.IS_TEST)
 
   const { internalId, isControlled } = useContext(TooltipContext)
+  const canUseDOM = useCanUseDOM()
 
   const [isOpen, setIsOpen] = useState(open)
   const [isOverlayHovered, setOverlayHovered] = useState(false)
@@ -69,7 +72,9 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
 
   const delayTimeout = useRef<NodeJS.Timeout>(undefined)
   const overlayDelayTimeout = useRef<NodeJS.Timeout>(undefined)
+  const linkClickTimeout = useRef<NodeJS.Timeout>(undefined)
   const isHideAnimationRunning = useRef(false)
+  const dismissedByTargetClick = useRef<'hover' | 'hover-and-focus'>(null)
   const cloneRef = useRef<HTMLElement>(undefined)
   const previousDescribedByIdRef = useRef<string | null>(null)
 
@@ -98,10 +103,30 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
   }, [])
 
   const onMouseEnter = useCallback(
-    (e: Event) => {
-      try {
-        const elem = e.currentTarget as HTMLElement
+    function showTooltip(e: Event) {
+      const elem = e.currentTarget as HTMLElement
 
+      if (dismissedByTargetClick.current) {
+        // Returning to a tab can restore focus and hover on the clicked link.
+        if ('relatedTarget' in e && !e.relatedTarget) {
+          if (
+            e.type === 'focus' &&
+            dismissedByTargetClick.current === 'hover-and-focus'
+          ) {
+            return
+          }
+          if (e.type === 'mouseenter') {
+            // Wait for pointer movement to distinguish a fresh hover.
+            elem.addEventListener('mousemove', showTooltip, { once: true })
+            return
+          }
+        }
+
+        elem.removeEventListener('mousemove', showTooltip)
+        dismissedByTargetClick.current = null
+      }
+
+      try {
         if (elem.getAttribute('data-autofocus')) {
           return undefined // stop here
         }
@@ -148,6 +173,19 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
 
   const onMouseLeave = useCallback(
     (e: Event) => {
+      if (dismissedByTargetClick.current) {
+        if (e.type === 'mouseleave') {
+          e.currentTarget?.removeEventListener('mousemove', onMouseEnter)
+        }
+        if (
+          e.type === 'blur' &&
+          document.hasFocus() &&
+          document.activeElement !== e.currentTarget
+        ) {
+          dismissedByTargetClick.current = null
+        }
+      }
+
       if (open) {
         return // stop here, because it is set to true by the original prop
       }
@@ -175,7 +213,13 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
         run()
       }
     },
-    [open, hideDelayMs, markHideAnimationStarted, shouldDelayHide]
+    [
+      onMouseEnter,
+      open,
+      hideDelayMs,
+      markHideAnimationStarted,
+      shouldDelayHide,
+    ]
   )
 
   const dismiss = useCallback(() => {
@@ -187,6 +231,37 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
     setIsOpen(false)
   }, [])
 
+  const onLinkClick = useCallback(
+    (event: Event) => {
+      const link = event.currentTarget as HTMLAnchorElement
+
+      if (
+        link.hasAttribute('href') &&
+        opensNewTab(link.target, link.href) &&
+        !link.hasAttribute('download') &&
+        !link.hasAttribute('disabled') &&
+        link.getAttribute('aria-disabled') !== 'true'
+      ) {
+        const wasFocused = link.ownerDocument.activeElement === link
+
+        clearTimeout(linkClickTimeout.current)
+        // React and other delegated click handlers can still cancel navigation.
+        linkClickTimeout.current = setTimeout(() => {
+          if (
+            !event.defaultPrevented &&
+            getRefElement(cloneRef) === link
+          ) {
+            dismissedByTargetClick.current = wasFocused
+              ? 'hover-and-focus'
+              : 'hover'
+            dismiss()
+          }
+        })
+      }
+    },
+    [dismiss]
+  )
+
   const addEvents = useCallback(
     (element: HTMLElement) => {
       try {
@@ -196,6 +271,9 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
         element.addEventListener('mouseleave', onMouseLeave)
         element.addEventListener('touchstart', onMouseEnter)
         element.addEventListener('touchend', onMouseLeave)
+        if (element instanceof HTMLAnchorElement) {
+          element.addEventListener('click', onLinkClick)
+        }
         document.addEventListener(MODAL_OPEN_EVENT, dismiss)
       } catch (e) {
         warn(
@@ -204,7 +282,7 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
         )
       }
     },
-    [onFocus, onMouseLeave, onMouseEnter, dismiss]
+    [onFocus, onMouseLeave, onMouseEnter, onLinkClick, dismiss]
   )
 
   const removeEvents = useCallback(
@@ -219,6 +297,10 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
         element.removeEventListener('mouseleave', onMouseLeave)
         element.removeEventListener('touchstart', onMouseEnter)
         element.removeEventListener('touchend', onMouseLeave)
+        if (element instanceof HTMLAnchorElement) {
+          element.removeEventListener('click', onLinkClick)
+          element.removeEventListener('mousemove', onMouseEnter)
+        }
         document.removeEventListener(MODAL_OPEN_EVENT, dismiss)
       } catch (e) {
         warn(
@@ -227,7 +309,7 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
         )
       }
     },
-    [onFocus, onMouseEnter, onMouseLeave, dismiss]
+    [onFocus, onMouseEnter, onMouseLeave, onLinkClick, dismiss]
   )
 
   const overlayOpen = Boolean(isOpen || isOverlayHovered)
@@ -248,7 +330,10 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
     return () => window.removeEventListener('keydown', onKeyDown, true)
   }, [overlayOpen, isControlled, dismiss])
 
-  const describedById = overlayOpen && !omitDescribedBy ? internalId : null
+  // A hidden copy is in the DOM at focus time, so screen readers read it.
+  // It is placed outside the content, so it doesn't add to the text around the trigger.
+  const describedById =
+    omitDescribedBy || !canUseDOM ? null : `${internalId}-description`
 
   /**
    * Get our "target"
@@ -298,6 +383,7 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
     }
   }, [open, isControlled])
 
+  // The target may overwrite aria-describedby without changing its identity.
   useEffect(() => {
     const targetElement = getRefElement(cloneRef)
     if (!(targetElement instanceof HTMLElement)) {
@@ -343,9 +429,14 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
     return () => {
       updateAriaDescribedBy(null)
     }
-  }, [cloneRef, describedById, target])
+  })
 
-  useEffect(() => clearOverlayTimers, [])
+  useEffect(() => {
+    return () => {
+      clearOverlayTimers()
+      clearTimeout(linkClickTimeout.current)
+    }
+  }, [])
 
   const {
     className: attributeClassName,
@@ -424,7 +515,7 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
     [onAnimationEnd]
   )
 
-  // Keep the Popover active until Tooltip's cancellable hide delay expires.
+  // Keep the Popover active until Tooltip's cancelable hide delay expires.
   return (
     <>
       <Popover
@@ -467,9 +558,17 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
         {children}
       </Popover>
 
-      <AriaLive element="span" priority="low">
-        {overlayOpen ? children : null}
-      </AriaLive>
+      {describedById &&
+        createPortal(
+          <span
+            id={describedById}
+            className="dnb-tooltip__description"
+            hidden
+          >
+            {children}
+          </span>,
+          getDescriptionRoot()
+        )}
 
       {componentWrapper}
     </>
@@ -477,3 +576,16 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
 }
 
 export default TooltipWithEvents
+
+function getDescriptionRoot() {
+  const id = 'eufemia-tooltip-descriptions'
+  let root = document.getElementById(id)
+
+  if (!root) {
+    root = document.createElement('div')
+    root.id = id
+    document.body.appendChild(root)
+  }
+
+  return root
+}

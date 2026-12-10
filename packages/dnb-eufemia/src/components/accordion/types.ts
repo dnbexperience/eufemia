@@ -34,7 +34,7 @@ export type AccordionGroupProps = AccordionProps & {
   /**
    * Ref handle to collapse all expanded accordions. Send in a ref and use `.current()` to collapse all accordions. Defaults to `undefined`.
    */
-  collapseAllHandleRef?: RefObject<() => void>
+  collapseAllHandleRef?: RefObject<(() => void) | null | undefined>
 }
 
 export const accordionDefaultProps: Partial<
@@ -88,7 +88,7 @@ export type AccordionProps = Omit<
      */
     expandedSsr?: boolean
     /**
-     * If set to `true` the content will be present, even when the accordion is not expanded. Can be useful for assistive technology or SEO.
+     * If set to `true` the content will be present, even when the accordion is not expanded. Closed content stays hidden from assistive technology. Can be useful for SEO.
      */
     keepInDOM?: boolean
     /**
@@ -132,7 +132,7 @@ export type AccordionProps = Omit<
      */
     disabled?: boolean
     /**
-     * If set to `true`, an overlaying skeleton with animation will be shown.
+     * If set to `true`, an overlaying skeleton with animation will be shown. Set it to `false` to show the accordion as normal, also when a surrounding `Provider` or `Skeleton` turns on the skeleton.
      */
     skeleton?: SkeletonShow
     /**

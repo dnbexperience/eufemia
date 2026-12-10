@@ -7,35 +7,101 @@ navigation:
   order: 1.3
 ---
 
-## Field components
-
-In short, field components are interactive components that the user can interact with. Read more about fields in the [What are fields?](/web/forms/about-fields/) section.
-
-## Value components
-
-Beside the interactive [Field](/web/forms/all-fields/) components, there are also the static [Value](/web/forms/Value/) components. Use these to show summaries or read-only parts of your application with benefits such as linking to source data and standardized formatting based on the type of data to be displayed.
-
-### Inherit visibility from fields
-
-User entered data will always be stored internally in the data context, even if a [Field](/web/forms/all-fields/) is temporarily shown (mounted/unmounted).
-
-`Value.*` components will render the value regardless of the visibility of the field.
-
-You can use the `inheritVisibility` property on the [Value.\*](/web/forms/Value/) components to inherit the visibility from the field with the same path.
+You can show or hide parts of your form based on the data the user has entered, or on whether a field is valid. Hidden fields keep their value in the data context, so you decide what happens with that data when the form is submitted.
 
 ## Conditionally display content
 
-You can conditionally display content using the [Form.Visibility](/web/forms/Form/Visibility/) component. This allows you to show or hide its children based on the validation (A.) or the value (B.) of another path (data entry).
+Use the [Form.Visibility](/web/forms/Form/Visibility/) component to show or hide its children based on the value (A.) or the validation (B.) of another path (data entry).
 
 ```tsx
+<Field.Boolean label="Do you have children?" path="/hasChildren" />
+
+{/* A. Value based */}
 <Form.Visibility
   animate
   visibleWhen={{
-    path: '/myField',
-    hasValue: (value) => value === 'foo', // A. Value based
-    isValid: true, // B. Validation based
+    path: '/hasChildren',
+    hasValue: (value) => value === true,
   }}
 >
-  <Field.String path="/myField" />
+  <Field.Number label="Number of children" path="/numberOfChildren" />
+</Form.Visibility>
+
+<Field.Email path="/email" />
+
+{/* B. Validation based */}
+<Form.Visibility
+  animate
+  visibleWhen={{
+    path: '/email',
+    isValid: true,
+  }}
+>
+  <Field.Boolean label="Send me a receipt" path="/sendReceipt" />
 </Form.Visibility>
 ```
+
+For common checks, you can use shorthand properties such as `pathTrue`, `pathTruthy` or `pathDefined`, and use `visibleWhenNot` to invert a condition. See all [Form.Visibility properties](/web/forms/Form/Visibility/properties/).
+
+```tsx
+<Form.Visibility pathTrue="/hasChildren" animate>
+  <Field.Number label="Number of children" path="/numberOfChildren" />
+</Form.Visibility>
+```
+
+### Inside Iterate
+
+Use [Iterate.Visibility](/web/forms/Iterate/Visibility/) to show or hide content based on the data of the current item in an [Iterate.Array](/web/forms/Iterate/Array/). The `path*` shorthand properties, such as `pathTrue`, are relative to the item. In `visibleWhen`, use `itemPath` instead of `path` to point to a value in the item.
+
+```tsx
+<Iterate.Array path="/accounts">
+  <Field.Boolean label="Shared account" itemPath="/isShared" />
+
+  <Iterate.Visibility pathTrue="/isShared" animate>
+    <Field.String label="Co-owner" itemPath="/coOwner" />
+  </Iterate.Visibility>
+</Iterate.Array>
+```
+
+## Conditional steps in a Wizard
+
+Use the `include` or `includeWhen` property on [Wizard.Step](/web/forms/Wizard/Step/) to only include a step when a condition is met. `includeWhen` accepts the same conditions as `visibleWhen`.
+
+```tsx
+<Wizard.Container>
+  <Wizard.Step title="Your details">
+    <Field.Boolean label="Do you have children?" path="/hasChildren" />
+  </Wizard.Step>
+
+  <Wizard.Step
+    title="Children"
+    includeWhen={{ path: '/hasChildren', hasValue: true }}
+  >
+    <Field.Number label="Number of children" path="/numberOfChildren" />
+  </Wizard.Step>
+</Wizard.Container>
+```
+
+There is also an interactive example of [dynamic steps](/web/forms/Wizard/Step/#dynamic-steps).
+
+## Value components
+
+The static [Value](/web/forms/Value/) components show data from the same data context, for example in a summary. By default, they render the value regardless of whether the field with the same path is visible.
+
+### Inherit visibility from fields
+
+Use the `inheritVisibility` property on [Value.\*](/web/forms/Value/) components to show the value only when the field with the same path is visible.
+
+```tsx
+<Form.Visibility pathTrue="/hasChildren">
+  <Field.Number label="Number of children" path="/numberOfChildren" />
+</Form.Visibility>
+
+<Value.Number path="/numberOfChildren" inheritVisibility />
+```
+
+## Hidden fields and submitted data
+
+User-entered data stays in the data context when a field is hidden (unmounted). To leave out the data of hidden fields when the form is submitted, use `reduceToVisibleFields` or `filterData`. Read more about how to [filter data during submit](/web/forms/data-and-state/#filter-data-during-submit).
+
+To keep hidden content mounted, so it keeps its state, use `keepInDOM`. Read more about [keepInDOM for hidden content](/web/forms/validation/#keepindom-for-hidden-content).

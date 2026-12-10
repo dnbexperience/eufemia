@@ -1,0 +1,40 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+Root and Data render a `nav` landmark, with navigation levels as semantic nested lists of native links and buttons.
+
+### Do and don't
+
+**Do**
+
+- Give each menu a distinct `aria-label` or `aria-labelledby` value.
+- Use the same text for `aria-label` and `tooltip` on an icon-only `ResponsiveTrigger`.
+- Provide `href` or `to` when an accordion also represents a page, so it renders as a link.
+
+**Don't**
+
+- Set `title` on an icon-only `ResponsiveTrigger`, because it adds a second native browser tooltip.
+- Rely on the automated axe coverage alone, without testing with the screen readers your product supports.
+
+### Semantics
+
+- Items render as native links when `href` or `to` is supplied, and native buttons otherwise.
+- Accordion triggers use `aria-expanded` and `aria-controls`. They are native buttons unless `href` or `to` makes the trigger a link.
+- Selected destinations use `aria-current="page"`.
+- Disabled button items use the native `disabled` attribute. Disabled links use `aria-disabled`, have no destination, and are removed from the tab order.
+- Sections are selected through a labeled dropdown.
+
+### Keyboard support
+
+**Tab/Shift+Tab** moves through interactive elements. **Enter/Space** activates buttons and accordion triggers.
+
+### Reduced motion
+
+Expansion and dismiss/restore animations respect `prefers-reduced-motion`.
+
+### Testing
+
+The component has automated axe coverage, but labels and hierarchy depend on application content.

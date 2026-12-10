@@ -37,6 +37,7 @@ import type { SharedStateReturn } from '../../../../shared/helpers/useSharedStat
 import {
   createReferenceKey,
   useSharedState,
+  useSharedStateStore,
 } from '../../../../shared/helpers/useSharedState'
 import useHandleLayoutEffect from './useHandleLayoutEffect'
 import useStepAnimation from './useStepAnimation'
@@ -62,12 +63,12 @@ export type WizardContainerProps = ComponentProps & {
   mode?: 'static' | 'strict' | 'loose'
 
   /**
-   * If set to `true`, the wizard will not scroll to the first step when the user navigates to a different step.
+   * If set to `true`, the wizard will not scroll to its top when the user navigates to a different step.
    */
   omitScrollManagement?: boolean
 
   /**
-   * If set to `true`, the wizard will not set focus on the next step when the user navigates to a different step.
+   * If set to `true`, the wizard will not set focus on the new step when the user navigates to a different step.
    */
   omitFocusManagement?: boolean
 
@@ -232,8 +233,12 @@ function WizardContainer(props: WizardContainerProps) {
   // - Handle shared state
   const sharedStateRef =
     useRef<SharedStateReturn<WizardContextState>>(undefined)
+  const store = useSharedStateStore()
   sharedStateRef.current = useSharedState<WizardContextState>(
-    hasContext && id ? createReferenceKey(id, 'wizard') : undefined
+    hasContext && id ? createReferenceKey(id, 'wizard', store) : undefined,
+    undefined,
+    undefined,
+    { store }
   )
 
   const hasFieldErrorInStep = useCallback((index: StepIndex) => {

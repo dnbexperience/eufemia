@@ -1,12 +1,13 @@
 import { afterEach, beforeAll, describe, it, expect, vi } from 'vitest'
 import {
   cleanup,
+  act,
   fireEvent,
   render,
   waitFor,
 } from '@testing-library/react'
-import { renderToString } from 'react-dom/server'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useLocation } from 'react-router'
+import { useNavigateSetup } from 'portal-query'
 import { Autocomplete } from '@dnb/eufemia/src/components'
 import { Provider } from '@dnb/eufemia/src/shared'
 import { formatSearchResultMarkdown } from '../SearchBarMarkdown'
@@ -121,40 +122,171 @@ describe('SearchBar', () => {
     expect(highlight).not.toBeNull()
     expect(highlight?.textContent).toBe('--z-index')
   })
-
-  it('keeps inline code highlighting inside linked search results', () => {
-    const { container } = render(
-      <Autocomplete
-        data={[
-          <a key="result" href="/components/card">
-            {formatSearchResultMarkdown('Use `Card`')}
-          </a>,
-        ]}
-        open
-        inputValue="Ca"
-        id="portal-search-link-test"
-        search={{ filter: false }}
-        noAnimation
-        skipPortal
-      />
-    )
-
-    const link = container.querySelector('a')
-    const code = link?.querySelector('code')
-    const highlight = code?.querySelector(
-      '.dnb-drawer-list__option__item--highlight'
-    )
-
-    expect(link).not.toBeNull()
-    expect(code?.textContent).toBe('Card')
-    expect(highlight?.textContent).toBe('Ca')
-  })
 })
 
 describe('SearchBarInput', () => {
-  it('renders search results in the portal', async () => {
+  it('defaults to Web and searches the current query again when the platform changes, including with no results', async () => {
+    const onQuery = vi.fn()
+    render(
+      <Provider locale="en-GB">
+        <SearchBarInput onQuery={onQuery} />
+      </Provider>
+    )
+    const input = document.querySelector('#portal-search')
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: 'button' } })
+    await waitFor(() =>
+      expect(search).toHaveBeenLastCalledWith('button', {
+        filters: 'platform:web',
+      })
+    )
+    await waitFor(() =>
+      expect(document.body.textContent).toContain('No options')
+    )
+    expect(search).toHaveBeenLastCalledWith('button', {
+      filters: 'platform:web',
+    })
+    expect(
+      document.querySelector<HTMLInputElement>('input[value="web"]')
+        ?.checked
+    ).toBe(true)
+    for (const platform of ['ios', 'android', 'web']) {
+      fireEvent.click(document.querySelector(`input[value="${platform}"]`))
+      await waitFor(() =>
+        expect(search).toHaveBeenLastCalledWith('button', {
+          filters: `platform:${platform}`,
+        })
+      )
+      await waitFor(() =>
+        expect(document.body.textContent).toContain('No options')
+      )
+      expect(
+        document.querySelector<HTMLInputElement>(
+          `input[value="${platform}"]`
+        ).checked
+      ).toBe(true)
+    }
+    expect(onQuery).toHaveBeenCalledTimes(1)
+  })
+
+  it('ignores a pending response from the previous platform', async () => {
+    let resolveIos: (value: { hits: unknown[] }) => void
     search.mockResolvedValueOnce({
-      hits: [{ slug: 'web/components/button', title: 'Button' }],
+      hits: [{ slug: 'web/button', title: 'Web Button' }],
+    })
+    render(<SearchBarInput />)
+    const input = document.querySelector('#portal-search')
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: 'button' } })
+    await waitFor(() =>
+      expect(document.querySelector('[role="option"]')?.textContent).toBe(
+        'Web Button'
+      )
+    )
+    search.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveIos = resolve
+      })
+    )
+    fireEvent.click(document.querySelector('input[value="ios"]'))
+    await waitFor(() =>
+      expect(search).toHaveBeenLastCalledWith('button', {
+        filters: 'platform:ios',
+      })
+    )
+    expect(document.body.textContent).not.toContain('Web Button')
+    search.mockResolvedValueOnce({
+      hits: [{ slug: 'android/button', title: 'Android Button' }],
+    })
+    fireEvent.click(document.querySelector('input[value="android"]'))
+    await waitFor(() =>
+      expect(document.querySelector('[role="option"]')?.textContent).toBe(
+        'Android Button'
+      )
+    )
+    await act(async () =>
+      resolveIos({ hits: [{ slug: 'ios/button', title: 'iOS Button' }] })
+    )
+    expect(document.querySelector('[role="option"]')?.textContent).toBe(
+      'Android Button'
+    )
+  })
+
+  it('offers each section once without nested links and opens the selected heading with Enter', async () => {
+    const hit = {
+      slug: 'web/components/search',
+      pageTitle: 'Search → Overview',
+      title: 'Keyboard shortcut',
+      hash: 'keyboard-shortcut',
+      headings: ['Overview', 'Behavior'],
+      _snippetResult: {
+        content: {
+          value:
+            'Use <em>Cmd+K</em> to focus the `&lt;<em>button</em>&gt;` search. Keep &amp; and &amp;lt;Td&amp;gt;.',
+        },
+      },
+    }
+    search.mockResolvedValueOnce({ hits: [hit, hit] })
+    function Location() {
+      useNavigateSetup()
+      const location = useLocation()
+      return <output>{location.pathname + location.hash}</output>
+    }
+    render(
+      <MemoryRouter>
+        <SearchBarInput />
+        <Location />
+      </MemoryRouter>
+    )
+    const input =
+      document.querySelector<HTMLInputElement>('#portal-search')
+    act(() => input.focus())
+    fireEvent.change(input, { target: { value: 'shortcut' } })
+
+    await waitFor(() =>
+      expect(
+        document.querySelector('[role="option"]')?.textContent
+      ).toContain('Keyboard shortcut')
+    )
+    expect(document.querySelectorAll('[role="option"]')).toHaveLength(1)
+    expect(
+      document.querySelector('[role="option"]')?.textContent
+    ).toContain('Search → Overview → Behavior')
+    expect(
+      document.querySelector('[role="option"]')?.textContent
+    ).toContain(
+      'Use Cmd+K to focus the <button> search. Keep & and &lt;Td&gt;.'
+    )
+    expect(document.querySelector('[role="option"] em')).toBeNull()
+    expect(
+      document.querySelector('[role="option"] code')?.textContent
+    ).toBe('<button>')
+    expect(
+      document.querySelector('[role="option"] a, [role="option"] button')
+    ).toBeNull()
+    fireEvent.keyDown(input, { key: 'ArrowDown', keyCode: 40 })
+    await waitFor(() =>
+      expect(input.getAttribute('aria-activedescendant')).toBe(
+        'option-portal-search-0'
+      )
+    )
+    fireEvent.keyDown(input, { key: 'Enter', keyCode: 13 })
+    await waitFor(() =>
+      expect(document.querySelector('output')?.textContent).toBe(
+        '/web/components/search/#keyboard-shortcut'
+      )
+    )
+  })
+
+  it('keeps legacy headings independently selectable while the index migrates', async () => {
+    search.mockResolvedValueOnce({
+      hits: [
+        {
+          slug: 'web/components/button',
+          title: 'Button',
+          headings: [null, { value: 'Keyboard', slug: 'keyboard' }],
+        },
+      ],
     })
     render(
       <MemoryRouter>
@@ -164,15 +296,42 @@ describe('SearchBarInput', () => {
     const input = document.querySelector('#portal-search')
     fireEvent.focus(input)
     fireEvent.change(input, { target: { value: 'button' } })
-
     await waitFor(() =>
-      expect(
-        document.querySelector(
-          '#eufemia-portal-root a[href="/web/components/button/"]'
-        )
-      ).not.toBeNull()
+      expect(document.querySelectorAll('[role="option"]')).toHaveLength(2)
     )
+    expect(
+      document.querySelectorAll('[role="option"]')[1].textContent
+    ).toContain('Keyboard')
+    expect(document.querySelector('[role="option"] a')).toBeNull()
   })
+
+  it.each(['compact', 'hero'] as const)(
+    'renders %s search results in a portaled panel',
+    async (variant) => {
+      search.mockResolvedValueOnce({
+        hits: [{ slug: 'web/components/button', title: 'Button' }],
+      })
+      render(
+        <MemoryRouter>
+          <SearchBarInput variant={variant} />
+        </MemoryRouter>
+      )
+      const input = document.querySelector('#portal-search')
+      fireEvent.focus(input)
+      fireEvent.change(input, { target: { value: 'button' } })
+
+      await waitFor(() =>
+        expect(
+          document.querySelector('#eufemia-portal-root [role="option"]')
+        ).not.toBeNull()
+      )
+      expect(
+        document
+          .querySelector('#eufemia-portal-root .dnb-search__panel')
+          .classList.contains('dnb-popover--fixed')
+      ).toBe(variant === 'compact')
+    }
+  )
 
   it('keeps searching when the query callback returns a value', async () => {
     search.mockResolvedValueOnce({
@@ -193,11 +352,9 @@ describe('SearchBarInput', () => {
     fireEvent.change(input, { target: { value: 'space' } })
     expect(onQuery).toHaveBeenCalledWith('space')
     await waitFor(() =>
-      expect(
-        document.querySelector(
-          'a[href="/web/layout-and-typography/layout/space/"]'
-        )
-      ).not.toBeNull()
+      expect(document.querySelector('[role="option"]')?.textContent).toBe(
+        'Space'
+      )
     )
   })
 
@@ -214,18 +371,18 @@ describe('SearchBarInput', () => {
     fireEvent.focus(input)
     fireEvent.change(input, { target: { value: 'bu' } })
     await waitFor(() =>
-      expect(
-        document.querySelector('a[href="/web/components/button/"]')
-      ).not.toBeNull()
+      expect(document.querySelector('[role="option"]')?.textContent).toBe(
+        'Button'
+      )
     )
     search.mockResolvedValue({
       hits: [{ slug: 'web/components/card', title: 'Card' }],
     })
     fireEvent.change(input, { target: { value: 'card' } })
     await waitFor(() =>
-      expect(
-        document.querySelector('a[href="/web/components/card/"]')
-      ).not.toBeNull()
+      expect(document.querySelector('[role="option"]')?.textContent).toBe(
+        'Card'
+      )
     )
     expect(
       document.querySelector('.dnb-autocomplete--show-indicator')
@@ -249,9 +406,9 @@ describe('SearchBarInput', () => {
     fireEvent.change(input, { target: { value: 'dance' } })
     fireEvent.change(input, { target: { value: 'button' } })
     await waitFor(() =>
-      expect(
-        document.querySelector('a[href="/web/components/button/"]')
-      ).not.toBeNull()
+      expect(document.querySelector('[role="option"]')?.textContent).toBe(
+        'Button'
+      )
     )
     expect(
       document.querySelector(
@@ -306,9 +463,9 @@ describe('SearchBarInput', () => {
     fireEvent.change(input, { target: { value: 'list' } })
 
     await waitFor(() => {
-      expect(
-        document.querySelector('a[href="/uilib/components/list/"]')
-      ).not.toBeNull()
+      expect(document.querySelector('[role="option"]')?.textContent).toBe(
+        'List'
+      )
     })
     expect(document.body.textContent).not.toContain('List visual test')
     expect(document.body.textContent).not.toContain(
@@ -316,7 +473,7 @@ describe('SearchBarInput', () => {
     )
   })
 
-  it('shows no options when every result is marked search: false', async () => {
+  it('shows no options in English when every result is marked search: false, also with the Norwegian component locale', async () => {
     search.mockResolvedValueOnce({
       hits: [
         {
@@ -327,7 +484,7 @@ describe('SearchBarInput', () => {
       ],
     })
     render(
-      <Provider locale="en-GB">
+      <Provider locale="nb-NO">
         <SearchBarInput />
       </Provider>
     )
@@ -350,74 +507,25 @@ describe('SearchBarInput', () => {
     expect(input?.tagName).toBe('INPUT')
   })
 
-  it('exposes the keyboard shortcut on the search input', () => {
-    render(<SearchBarInput />)
+  it.each(['hero', 'compact'] as const)(
+    'uses the %s Search variant',
+    (variant) => {
+      const platformSpy = vi
+        .spyOn(navigator, 'platform', 'get')
+        .mockReturnValue('Win32')
+      render(<SearchBarInput variant={variant} />)
 
-    const input = document.querySelector('#portal-search')
-    expect(input?.getAttribute('aria-keyshortcuts')).toBe(
-      'Meta+K Control+K'
-    )
-  })
-
-  it('focuses the search input when pressing command+k', () => {
-    render(<SearchBarInput />)
-
-    const input = document.querySelector('#portal-search')
-    expect(document.activeElement).not.toBe(input)
-
-    fireEvent.keyDown(document, { key: 'k', metaKey: true })
-
-    expect(document.activeElement).toBe(input)
-  })
-
-  it('focuses the search input when pressing ctrl+k', () => {
-    render(<SearchBarInput />)
-
-    const input = document.querySelector('#portal-search')
-    expect(document.activeElement).not.toBe(input)
-
-    fireEvent.keyDown(document, { key: 'k', ctrlKey: true })
-
-    expect(document.activeElement).toBe(input)
-  })
-
-  it('does not render a platform-specific hint on the server', () => {
-    const html = renderToString(<SearchBarInput />)
-
-    expect(html).not.toContain('<kbd')
-  })
-
-  it.each([
-    ['MacIntel', '⌘ K'],
-    ['Win32', 'Ctrl K'],
-  ])('shows the %s keyboard shortcut hint', (platform, shortcut) => {
-    const platformSpy = vi
-      .spyOn(navigator, 'platform', 'get')
-      .mockReturnValue(platform)
-
-    render(<SearchBarInput />)
-
-    const hint = document.querySelector('kbd')
-    expect(hint).not.toBeNull()
-    expect(hint?.textContent).toBe(shortcut)
-
-    platformSpy.mockRestore()
-  })
-
-  it('replaces the keyboard shortcut with the clear button when typing', () => {
-    render(<SearchBarInput />)
-
-    expect(document.querySelector('kbd')).not.toBeNull()
-
-    const input = document.querySelector(
-      '#portal-search'
-    ) as HTMLInputElement
-    fireEvent.change(input, { target: { value: 'button' } })
-
-    expect(document.querySelector('kbd')).toBeNull()
-
-    fireEvent.click(document.querySelector('#portal-search-clear-button'))
-    expect(input.value).toBe('')
-    expect(document.querySelector('kbd')).not.toBeNull()
-  })
+      expect(
+        document
+          .querySelector('.portal-search')
+          ?.classList.contains(`dnb-search--${variant}`)
+      ).toBe(true)
+      expect(
+        document
+          .querySelector('#portal-search')
+          ?.getAttribute('aria-keyshortcuts')
+      ).toBe('Control+K')
+      platformSpy.mockRestore()
+    }
+  )
 })

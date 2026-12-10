@@ -8,7 +8,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   `TermDefinition for %s`,
   (themeName) => {
     setupPageScreenshot({
-      url: '/web/components/term-definition/demos/',
+      url: '/web/components/term-definition/',
       themeName,
     })
 

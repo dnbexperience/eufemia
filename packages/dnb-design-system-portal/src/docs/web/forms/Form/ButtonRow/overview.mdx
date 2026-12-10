@@ -1,0 +1,52 @@
+---
+showTabs: true
+redirect_from:
+  - /uilib/extensions/forms/Form/ButtonRow/info
+  - /web/extensions/forms/Form/ButtonRow/info
+  - /web/forms/Form/ButtonRow/demos
+  - /uilib/forms/Form/ButtonRow/demos
+  - /uilib/extensions/forms/Form/ButtonRow/demos
+  - /web/extensions/forms/Form/ButtonRow/demos
+---
+
+import * as Examples from './Examples'
+
+## Overview
+
+`Form.ButtonRow` is a wrapper for horizontally separated buttons. Use it when you place two or more buttons together; a single button can be rendered directly without a ButtonRow.
+
+```jsx
+import { Button } from '@dnb/eufemia'
+import { Form } from '@dnb/eufemia/extensions/forms'
+render(
+  <Form.Handler onSubmit={submitHandler}>
+    ...
+    <Form.ButtonRow>
+      <Form.SubmitButton />
+      <Button variant="secondary">Other button</Button>
+    </Form.ButtonRow>
+  </Form.Handler>
+)
+```
+
+### Import
+
+```tsx
+import { Form } from '@dnb/eufemia/extensions/forms'
+render(<Form.ButtonRow />)
+```
+
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Form/ButtonRow)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Form/ButtonRow)
+
+## Demos
+
+### Without any surrounding layout
+
+<Examples.Default />
+
+### In combination with a Layout
+
+<Examples.WithLayout />

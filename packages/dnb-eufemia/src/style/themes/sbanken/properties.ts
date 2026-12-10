@@ -108,9 +108,11 @@ export default {
   '--font-family-display-skeleton': "'DNBSkeleton'",
   '--font-display-text-rendering': 'auto',
   '--font-family-heading': 'var(--sb-font-family-heading)',
+  '--font-family-action': 'inherit',
   '--font-family-monospace':
     "'DNBMono', 'Menlo', 'Consolas', 'Roboto Mono', 'Ubuntu Monospace', 'Noto Mono', 'Oxygen Mono', 'Liberation Mono', monospace",
   '--font-weight-default': 'normal',
+  '--font-weight-display': 'normal',
   '--font-weight-basis': 'normal',
   '--font-weight-light': '300',
   '--font-weight-regular': 'normal',

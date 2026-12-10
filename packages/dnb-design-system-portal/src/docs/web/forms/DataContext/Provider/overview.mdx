@@ -1,0 +1,42 @@
+---
+showTabs: true
+redirect_from:
+  - /uilib/extensions/forms/DataContext/Provider/info
+  - /web/extensions/forms/DataContext/Provider/info
+  - /web/forms/DataContext/Provider/demos
+  - /uilib/forms/DataContext/Provider/demos
+  - /uilib/extensions/forms/DataContext/Provider/demos
+  - /web/extensions/forms/DataContext/Provider/demos
+---
+
+import * as Examples from './Examples'
+
+## Overview
+
+`DataContext.Provider` is the context provider that has to wrap Field and Value components if they are to be used with a common source instead of distributing values and events individually.
+
+For a more complete feature set tailored to building forms, please use [Form.Handler](/web/forms/Form/Handler). It uses DataContext internally.
+
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/DataContext/Provider)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/DataContext/Provider)
+
+### Usage
+
+```tsx
+import { DataContext } from '@dnb/eufemia/extensions/forms'
+render(
+  <DataContext.Provider data={existingData}>...</DataContext.Provider>
+)
+```
+
+## Demos
+
+### Data and callback events (and session store)
+
+<Examples.Default />
+
+### Validation with JSON Schema
+
+<Examples.ValidationWithJsonSchema />

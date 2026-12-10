@@ -55,7 +55,6 @@ const textareaDefaultProps = {
   value: 'initval',
   statusState: 'error',
   readOnly: false,
-  labelDirection: 'vertical',
 }
 
 function hasValue(value: string | number | null | undefined) {
@@ -95,7 +94,7 @@ export function TextareaComponent({ ref, ...ownProps }: TextareaProps) {
 
   const {
     label,
-    labelDirection,
+    labelDirection = 'vertical',
     labelSrOnly,
     status,
     statusState,
@@ -391,6 +390,20 @@ export function TextareaComponent({ ref, ...ownProps }: TextareaProps) {
 
   const showStatus = getStatusState(status)
   const currentHasValue = hasValue(value)
+  const characterCounterMax =
+    typeof characterCounter === 'object'
+      ? characterCounter?.max
+      : characterCounter
+  const characterCounterId =
+    (typeof characterCounter === 'object' && characterCounter?.id) ||
+    id + '-counter'
+  // An exceeded counter is an error. Only a shown error status replaces it,
+  // so `false` or a status with another statusState do not hide it.
+  const hasErrorStatus = Boolean(status) && statusState === 'error'
+  const characterCounterExceeded =
+    !hasErrorStatus &&
+    characterCounterMax > 0 &&
+    (value || '').length > characterCounterMax
 
   let TextareaElement: TextareaElement = props.textareaElement
 
@@ -419,14 +432,15 @@ export function TextareaComponent({ ref, ...ownProps }: TextareaProps) {
     onKeyDown: onKeyDownHandler,
   }
 
-  if (showStatus || suffix) {
+  if (showStatus || suffix || characterCounterExceeded) {
     textareaParams['aria-describedby'] = combineDescribedBy(
       textareaParams,
       showStatus ? id + '-status' : null,
-      suffix ? id + '-suffix' : null
+      suffix ? id + '-suffix' : null,
+      characterCounterExceeded ? characterCounterId + '-message' : null
     )
   }
-  if (status && statusState === 'error') {
+  if (hasErrorStatus || characterCounterExceeded) {
     textareaParams['aria-invalid'] ??= true
   }
   if (readOnly) {
@@ -441,7 +455,9 @@ export function TextareaComponent({ ref, ...ownProps }: TextareaProps) {
       currentHasValue && 'dnb-textarea--has-content',
       align && `dnb-textarea__align--${align}`,
       typeof size === 'string' && `dnb-textarea__size--${size}`,
-      status && `dnb-textarea__status--${statusState}`,
+      characterCounterExceeded
+        ? 'dnb-textarea__status--error'
+        : status && `dnb-textarea__status--${statusState}`,
       autoResize && 'dnb-textarea__autoresize',
       hideResizeHandle && 'dnb-textarea__no-resize',
       labelDirection && `dnb-textarea--${labelDirection}`,
@@ -570,6 +586,7 @@ export function TextareaComponent({ ref, ...ownProps }: TextareaProps) {
             {...(typeof characterCounter === 'object'
               ? characterCounter
               : {})}
+            id={characterCounterId}
           />
         )}
       </span>

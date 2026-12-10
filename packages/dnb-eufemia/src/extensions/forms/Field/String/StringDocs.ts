@@ -142,7 +142,7 @@ export const StringProperties: PropertiesTableProps = {
     status: 'optional',
   },
   characterCounter: {
-    doc: "To be used together with `multiline`. Use a number to define the displayed max length e.g. `40` or `{ max: 40, variant: 'down' }`.",
+    doc: "To be used together with `multiline`. Use a number to define the displayed max length e.g. `40` or `{ max: 40, variant: 'down' }`. When the max length is exceeded, the field shows the error state together with the counter message. Use `maxLength` to validate the length, so an error message is shown on blur or submit.",
     type: ['number', 'object'],
     status: 'optional',
   },
@@ -159,7 +159,7 @@ export const StringProperties: PropertiesTableProps = {
 
   // - Additional props
   inputClassName: {
-    doc: 'Class name set on the `<input>` DOM element.',
+    doc: 'Class name set on the input wrapper (`.dnb-input`, or `.dnb-textarea` when `multiline` is used) that contains the `<input>` or `<textarea>` element.',
     type: 'string',
     status: 'optional',
   },

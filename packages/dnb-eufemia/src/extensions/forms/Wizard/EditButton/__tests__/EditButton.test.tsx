@@ -58,6 +58,17 @@ describe('EditButton', () => {
     )
   })
 
+  it('should support a custom icon', () => {
+    render(<EditButton icon="chevron_right" />)
+
+    const button = document.querySelector('.dnb-forms-edit-button')
+
+    expect(button.querySelector('.dnb-icon')).toHaveAttribute(
+      'data-testid',
+      'chevron right icon'
+    )
+  })
+
   it('should got to index when toStep is set', async () => {
     render(
       <Form.Handler>

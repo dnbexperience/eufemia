@@ -1,6 +1,6 @@
-import { useContext } from 'react'
+import { useContext, useMemo } from 'react'
 import { clsx } from 'clsx'
-import type { ListVariant } from './ListContext'
+import type { ListContextValue, ListVariant } from './ListContext'
 import { ListContext } from './ListContext'
 import type { FlexContainerAllProps as FlexProps } from '../flex/Container'
 import FlexContainer from '../flex/Container'
@@ -8,6 +8,7 @@ import { createSkeletonClass } from '../skeleton/SkeletonHelper'
 import type { SkeletonShow } from '../Skeleton'
 import type { DynamicElement } from '../../shared/types'
 import Context from '../../shared/Context'
+import useSkeletonContext from './useSkeletonContext'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 export type ItemContentProps = {
@@ -36,12 +37,22 @@ function ItemContent(props: ItemContentProps) {
     element = 'li',
     ...rest
   } = props
-  const context = useContext(Context)
-  const inheritedVariant = useContext(ListContext)?.variant
-  const inheritedSkeleton = useContext(ListContext)?.skeleton
-  const inheritedDisabled = useContext(ListContext)?.disabled
+  const listContext = useContext(ListContext)
+  const inheritedVariant = listContext?.variant
+  const inheritedSkeleton = listContext?.skeleton
+  const inheritedDisabled = listContext?.disabled
   const appliedVariant = variant ?? inheritedVariant
   const appliedSkeleton = skeleton ?? inheritedSkeleton
+  const skeletonContext = useSkeletonContext(appliedSkeleton)
+
+  // The cells of the item inherit its skeleton, also false
+  const itemListContext = useMemo(
+    () =>
+      skeleton === undefined || !listContext
+        ? listContext
+        : ({ ...listContext, skeleton } as ListContextValue),
+    [listContext, skeleton]
+  )
   const appliedDisabled = disabled ?? inheritedDisabled
 
   const content = (
@@ -69,15 +80,11 @@ function ItemContent(props: ItemContentProps) {
     </FlexContainer>
   )
 
-  if (appliedSkeleton) {
-    return (
-      <Context value={{ ...context, skeleton: appliedSkeleton }}>
-        {content}
-      </Context>
-    )
-  }
-
-  return content
+  return (
+    <ListContext value={itemListContext}>
+      <Context value={skeletonContext}>{content}</Context>
+    </ListContext>
+  )
 }
 withComponentMarkers(ItemContent, {
   _supportsSpacingProps: true,

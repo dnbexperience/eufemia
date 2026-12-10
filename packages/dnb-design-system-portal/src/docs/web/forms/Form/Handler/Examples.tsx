@@ -233,7 +233,7 @@ export const SessionStorage = () => {
         onSubmit={(data, { resetForm, clearData }) => {
           console.log('onSubmit', data)
 
-          // Docs: https://eufemia.dnb.no/web/forms/DataContext/Provider/events/#onsubmit-parameters
+          // Docs: https://eufemia.dnb.no/web/forms/Form/Handler/#onsubmit-parameters
           resetForm()
           clearData()
         }}
@@ -323,6 +323,7 @@ export const Locale = () => {
                 <Field.PhoneNumber />
 
                 <Field.Selection
+                  label="Language"
                   path="/locale"
                   variant="button"
                   optionsLayout="horizontal"
@@ -476,7 +477,7 @@ export const TransformData = () => {
                 </Field.Selection>
 
                 <Field.ArraySelection
-                  label="Bar label"
+                  label="Baz label"
                   path="/myArraySelection"
                   defaultValue={['bar']}
                   variant="checkbox"

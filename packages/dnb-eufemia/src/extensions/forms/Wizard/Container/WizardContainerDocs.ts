@@ -1,6 +1,11 @@
 import type { PropertiesTableProps } from '../../../../shared/types'
 
 export const WizardContainerProperties: PropertiesTableProps = {
+  id: {
+    doc: 'A unique id to connect [Wizard.useStep](/web/forms/Wizard/useStep/) or the [location hooks](/web/forms/Wizard/location-hooks/) when used outside of the `Wizard.Container`.',
+    type: 'string',
+    status: 'optional',
+  },
   initialActiveIndex: {
     doc: 'What step should show initially (defaults to `0` for the first one).',
     type: 'number',
@@ -12,12 +17,12 @@ export const WizardContainerProperties: PropertiesTableProps = {
     status: 'optional',
   },
   omitScrollManagement: {
-    doc: 'If set to `true`, the wizard will not scroll to the first step when the user navigates to a different step.',
+    doc: 'If set to `true`, the wizard will not scroll to its top when the user navigates to a different step.',
     type: 'boolean',
     status: 'optional',
   },
   omitFocusManagement: {
-    doc: 'If set to `true`, the wizard will not set focus on the next step when the user navigates to a different step.',
+    doc: 'If set to `true`, the wizard will not set focus on the new step when the user navigates to a different step.',
     type: 'boolean',
     status: 'optional',
   },

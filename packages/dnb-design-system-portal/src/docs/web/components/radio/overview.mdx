@@ -1,0 +1,104 @@
+---
+showTabs: true
+redirect_from:
+  - /uilib/components/radio/info
+  - /web/components/radio/demos
+  - /uilib/components/radio/demos
+legacyFragments:
+  radio: /web/components/radio/#radio-button
+legacyDemosFragments:
+  radio: /web/components/radio/#radio-button
+---
+
+import WhenToUseForms from 'Docs/web/forms/when-to-use-forms.mdx'
+import {
+  RadioExampleDefault,
+  RadioExampleVerticalGroup,
+  RadioExampleLabelAbove,
+  RadioExampleGroupStatus,
+  RadioExampleWithoutGroup,
+  RadioExampleSizes,
+  RadioExampleDisabled,
+  RadioExampleSuffix,
+  RadioExampleError,
+  RadioVisibleWhenVisualTests,
+  RadioBoundingArea,
+} from 'Docs/web/components/radio/Examples'
+
+import Preview from './Preview'
+
+## Overview
+
+The Radio component is displayed as a circle that is filled (checked) when activated. Radio buttons let users select one option from a limited number of choices within a group.
+
+It is recommended to use radio buttons in a group. You can use either the React component `<Radio.Group>` or the property `group="NAME"` to define the group.
+
+### Preview
+
+<Preview />
+
+### Import
+
+```tsx
+import { Radio } from '@dnb/eufemia'
+```
+
+### Relevant links
+
+- [Figma](https://www.figma.com/design/cdtwQD8IJ7pTeE45U148r1/%F0%9F%92%BB-Eufemia---Web?node-id=4243-1493)
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/radio)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/radio)
+
+### When to use Radio vs Eufemia Forms
+
+<WhenToUseForms />
+
+The Eufemia Forms equivalent of `Radio` is [Field.Selection](/web/forms/base-fields/Selection/) with the radio variant (`variant="radio"`).
+
+<RelatedComponents />
+
+## Demos
+
+### Radio group
+
+<RadioExampleDefault />
+
+### Vertical aligned Radio group
+
+<RadioExampleVerticalGroup />
+
+### Radio group with label above
+
+<RadioExampleLabelAbove />
+
+### Radio group with status messages
+
+<RadioExampleGroupStatus />
+
+### Plain Radio group
+
+Without `<Radio.Group>`. It is recommended to use the `<Radio.Group>` if you are using **React**.
+
+<RadioExampleWithoutGroup />
+
+### With different sizes
+
+As for now, there are two sizes. `medium` is the default size.
+
+<RadioExampleSizes />
+
+### Disabled Radio Group
+
+With `labelPosition` set to left.
+
+<RadioExampleDisabled />
+
+### Radio Buttons with a suffix
+
+<RadioExampleSuffix />
+
+<VisibleWhenVisualTest>
+  <RadioExampleError />
+  <RadioVisibleWhenVisualTests />
+  <RadioBoundingArea />
+</VisibleWhenVisualTest>

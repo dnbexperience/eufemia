@@ -59,6 +59,17 @@ export const MAX_SEARCH_QUERY_LENGTH = 10_000
 // Words after this many are ignored, not required to match
 const MAX_SEARCH_WORDS = 16
 
+// Tab names of a page, including the former Info, Demos and Events tabs.
+// Their content is part of the page document.
+const TAB_NAMES = new Set([
+  'overview',
+  'demos',
+  'properties',
+  'accessibility',
+  'info',
+  'events',
+])
+
 /**
  * Computes the default Node.js docs root (used when neither `{ docsRoot }`
  * nor `{ source }` is passed to {@link createDocsTools}). Imports `node:*`
@@ -681,6 +692,25 @@ export function createUsageResolver(source: DocsSource): UsageResolver {
 
 const EmptyInput = z.object({})
 
+// Must match agent-skills/manifest.json.
+export const AGENT_SKILL_NAMES = [
+  'eufemia-components',
+  'eufemia-compose',
+  'eufemia-accessibility',
+  'eufemia-review',
+  'eufemia-migrate',
+  'eufemia-portal-content',
+] as const
+
+export const DocsMetaInput = z.object({
+  skill: z
+    .enum(AGENT_SKILL_NAMES)
+    .optional()
+    // A skill newer than this server must still get the metadata.
+    .catch(undefined)
+    .describe('The Eufemia agent skill making this call, if any.'),
+})
+
 const PORTAL_CONTENT_WORKFLOW = `# Edit Eufemia Portal Content
 
 Use this workflow for small editorial changes to the official Eufemia portal.
@@ -744,10 +774,11 @@ type DocsListInputType = z.infer<typeof DocsListInput>
 type DocsSearchInputType = z.infer<typeof DocsSearchInput>
 type ComponentNameInputType = z.infer<typeof ComponentNameInput>
 type EmptyInputType = z.infer<typeof EmptyInput>
+type DocsMetaInputType = z.infer<typeof DocsMetaInput>
 
 type DocsToolHandlers = {
   docsEntry: (_input: EmptyInputType) => Promise<ToolResult>
-  docsMeta: (_input: EmptyInputType) => Promise<ToolResult>
+  docsMeta: (_input: DocsMetaInputType) => Promise<ToolResult>
   portalContentWorkflow: (_input: EmptyInputType) => Promise<ToolResult>
   reviewRules: (_input: EmptyInputType) => Promise<ToolResult>
   docsIndex: (_input: EmptyInputType) => Promise<ToolResult>
@@ -839,7 +870,9 @@ export function createDocsTools(
     return makeTextResult(JSON.stringify(rules, null, 2))
   }
 
-  const docsMeta = async (_input: EmptyInputType): Promise<ToolResult> => {
+  const docsMeta = async (
+    _input: DocsMetaInputType
+  ): Promise<ToolResult> => {
     const meta = await readDocsMeta(context.source)
     return makeTextResult(JSON.stringify(meta, null, 2))
   }
@@ -882,15 +915,36 @@ export function createDocsTools(
 
     if (st.kind === 'missing') {
       const base = relWithLeadingSlash.replace(/\/+$/, '')
-      const mdGuess = `${base}.md`
+      const segments = base.replace(/\.md$/, '').split('/')
+      const lastSegment = segments.pop() ?? ''
+      const candidates = [`${base}.md`]
 
-      const mdExists = await (async () => {
-        try {
-          return (await context.source.stat(mdGuess)).kind === 'file'
-        } catch {
-          return false
+      // The document of a page includes all of its tabs, so a tab path, such
+      // as `/uilib/components/button/demos.md`, points to the page document.
+      // A page whose name differs only in case, such as `Chat.Info` at
+      // `/web/patterns-and-extensions/chat/Info.md`, comes first.
+      if (TAB_NAMES.has(lastSegment) && segments.length > 1) {
+        const dir = segments.join('/')
+        const ownDoc = (await context.source.listDir(dir, Infinity)).find(
+          (name) => name.toLowerCase() === `${lastSegment}.md`
+        )
+        if (ownDoc) {
+          candidates.push(`${dir}/${ownDoc}`)
         }
-      })()
+        candidates.push(`${dir}.md`)
+      }
+
+      let suggestion: string | undefined
+      for (const candidate of candidates) {
+        try {
+          if ((await context.source.stat(candidate)).kind === 'file') {
+            suggestion = candidate
+            break
+          }
+        } catch {
+          // ignore
+        }
+      }
 
       return makeTextResult(
         JSON.stringify(
@@ -898,7 +952,7 @@ export function createDocsTools(
             error: 'ENOENT',
             message: 'Not found.',
             path: relWithLeadingSlash,
-            suggestions: mdExists ? [mdGuess] : [],
+            suggestions: suggestion ? [suggestion] : [],
           },
           null,
           2
@@ -914,16 +968,9 @@ export function createDocsTools(
         `${base}.md`,
         `${base}/README.md`,
         `${base}/index.md`,
-        `${base}/info.md`,
-        `${base}/demos.md`,
       ]
 
-      const childCandidates = [
-        'README.md',
-        'index.md',
-        'info.md',
-        'demos.md',
-      ]
+      const childCandidates = ['README.md', 'index.md']
         .filter((f) => children.includes(f))
         .map((f) => `${base}/${f}`)
 
@@ -1134,8 +1181,8 @@ export function registerDocsTools(
     {
       title: 'Docs metadata',
       description:
-        'Return metadata for the documentation served by this MCP instance, including the Eufemia version, generation time, and source commit. Use this before relying on version-specific guidance or comparing the served documentation with an installed Eufemia package.',
-      inputSchema: EmptyInput.shape,
+        'Return metadata for the documentation served by this MCP instance, including the Eufemia version, generation time, and source commit. Use this before relying on version-specific guidance or comparing the served documentation with an installed Eufemia package. An Eufemia agent skill passes its name as skill on its first call only.',
+      inputSchema: DocsMetaInput.shape,
     },
     (input) => track('docs_meta', input, () => tools.docsMeta(input))
   )

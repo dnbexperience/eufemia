@@ -48,6 +48,9 @@ it('reviews uncommitted values against the merge base and returns a failing exit
 
   try {
     for (const brand of new Set(tokenModes.map(({ brand }) => brand))) {
+      if (brand === 'birdhouse') {
+        continue
+      }
       const directory = path.join(temporaryRoot, themePath, brand)
       mkdirSync(directory, { recursive: true })
       for (const file of [
@@ -60,6 +63,16 @@ it('reviews uncommitted values against the merge base and returns a failing exit
           path.join(directory, file)
         )
       }
+    }
+    for (const file of [
+      'foundation.scss',
+      'tokens.scss',
+      'tokens-dark.scss',
+    ]) {
+      writeFileSync(
+        path.join(temporaryRoot, themePath, 'eiendom', file),
+        `@use '../ui/${file}';\n`
+      )
     }
     git('init', '--initial-branch=main')
     commit()
@@ -77,10 +90,68 @@ it('reviews uncommitted values against the merge base and returns a failing exit
     commit()
     git('switch', 'feature')
 
+    // The preview did not exist in the base revision. It is built from the DNB files with
+    // one known change, so the fixture does not depend on the current Birdhouse values.
+    const birdhouseDirectory = path.join(
+      temporaryRoot,
+      themePath,
+      'birdhouse'
+    )
+    mkdirSync(birdhouseDirectory)
+    for (const file of [
+      'foundation.scss',
+      'tokens.scss',
+      'tokens-dark.scss',
+    ]) {
+      const content = readFileSync(
+        path.join(repositoryRoot, themePath, 'ui', file),
+        'utf8'
+      )
+      writeFileSync(
+        path.join(birdhouseDirectory, file),
+        file === 'tokens.scss'
+          ? content.replace(
+              /--token-color-background-page-background: [^;]+;/,
+              '--token-color-background-page-background: #f6f1e8;'
+            )
+          : content
+      )
+    }
+
+    mkdirSync(path.join(temporaryRoot, themePath, 'figma'), {
+      recursive: true,
+    })
+    writeFileSync(
+      path.join(
+        temporaryRoot,
+        themePath,
+        'figma/makeProperties.lock.json'
+      ),
+      JSON.stringify([
+        {
+          theme: 'DNB dark',
+          token: '--token-color-stroke-action-focus',
+          keptValue: '#dae8ff',
+          rejectedValue: '#276ace',
+          checkedAgainst: '--token-color-background-neutral',
+          oldContrast: 12.26,
+          rejectedContrast: 2.92,
+          target: 3,
+        },
+      ])
+    )
+
     const output = path.join(temporaryRoot, 'review.md')
+    const regressions = () =>
+      readFileSync(output, 'utf8').split('## Contrast regressions')[1] ??
+      ''
     expect(review('main', output).status).toBe(0)
+    expect(regressions()).toBe('')
     expect(readFileSync(output, 'utf8')).toContain(
-      '## Contrast regressions\n\nNone.'
+      '| DNB dark | --token-color-stroke-action-focus | #dae8ff | #276ace | --token-color-background-neutral | 12.26:1 | 2.92:1 | 3:1 | – |'
+    )
+    expect(readFileSync(output, 'utf8')).toContain(
+      '| Birdhouse light | --token-color-background-page-background | #fff | #f6f1e8 |'
     )
 
     writeFileSync(
@@ -95,6 +166,9 @@ it('reviews uncommitted values against the merge base and returns a failing exit
     expect(result.stderr).toContain('reduce contrast')
     expect(readFileSync(output, 'utf8')).toContain(
       '--token-color-text-action | #007272 | #aaa'
+    )
+    expect(readFileSync(output, 'utf8')).toContain(
+      '| Eiendom light | --token-color-text-action | #007272 | #aaa |'
     )
   } finally {
     rmSync(temporaryRoot, { recursive: true, force: true })

@@ -28,9 +28,9 @@ import {
   CreateComposedFieldComponent,
 } from './Examples'
 
-Eufemia Forms contains helper fields and tools so you can declaratively create interactive form components that flawlessly integrates between existing data and your custom form components.
+Eufemia Forms contains helper fields and tools so you can declaratively create interactive form components that flawlessly integrate between existing data and your custom form components.
 
-By using the building blocks for value and field components, you save development time, and at the same time ensure that local, custom components work similarly, and fit into the setup with the standardized base [value components](/web/forms/Value/#base-components) and base [field components](/web/forms/base-fields/).
+By using the building blocks for value and field components, you save development time, and at the same time ensure that local, custom components work similarly, and fit into the setup with the standardized base [value components](/web/forms/Value/components/#base-components) and base [field components](/web/forms/base-fields/).
 
 ## Value components
 
@@ -53,8 +53,6 @@ render(<MyValue path="/dataSelector" />)
 
 The `useValueProps` provides a standardized way to handle data flow in a consistent manner. It also keeps custom value components reactive with path-scoped form updates. If rendered output depends on additional form data paths, use Forms APIs such as [Form.useDataValue](/web/forms/Form/useDataValue/) or compose with another value component. Use `Form.useDataWithoutSubscription().getValue('/other/path')` only for non-subscribing imperative reads in callbacks, effects or internal handlers. Avoid reading `DataContext.data` or `internalDataRef.current` directly during render, because that does not create a data subscription.
 
-The `FieldBlock` provides a standardized way to display a label and other surrounding elements in a consistent manner.
-
 ## Field components
 
 For creating a `Field.*` component, you can use [FieldBlock](/web/forms/create-component/FieldBlock/) and [useFieldProps](/web/forms/create-component/useFieldProps/):
@@ -66,6 +64,7 @@ const MyField = (props) => {
   const {
     id,
     value,
+    fieldBlockProps,
     handleChange,
     handleFocus,
     handleBlur,
@@ -74,6 +73,7 @@ const MyField = (props) => {
 
   return (
     <FieldBlock
+      {...fieldBlockProps}
       forId={id}
       id={id} // If your field component does not support the HTML "for" attribute, you can use the "id" property instead of "forId".
     >
@@ -117,7 +117,7 @@ useFieldProps({
 or a custom `required` property validation function:
 
 ```tsx
-import { FormError } from '@dnb/eufemia/extensions/forms'
+import { FormError, useFieldProps } from '@dnb/eufemia/extensions/forms'
 
 const validateRequired = (value, { emptyValue, required, isChanged }) => {
   if (required && value === emptyValue) {
@@ -154,11 +154,11 @@ Here follows an example that retrieves data from a surrounding DataContext, and 
 
 ## Layout
 
-When building your custom form components, preferably use the [Layout](/web/layout-and-typography/layout) component.
+When building your custom form components, preferably use the [layout components](/web/layout-and-typography/layout/).
 
 ### Width definitions
 
-These are the official sizes you can use when [creating your own form fields](/web/forms/create-component/).
+These are the official sizes you can use when creating your own form fields.
 
 ```css
 :root {

@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import ComponentBox from '../../../../../shared/tags/ComponentBox'
 import { Button } from '@dnb/eufemia/src'
 import { Form, Field } from '@dnb/eufemia/src/extensions/forms'
@@ -27,14 +28,16 @@ export function AfterFirstRender() {
     <ComponentBox>
       {() => {
         const Component = () => {
+          useEffect(() => {
+            Form.setData('after-id', { foo: 'bar' })
+          }, [])
+
           return (
             <Form.Handler id="after-id">
               <Field.String label="Foo" path="/foo" />
             </Form.Handler>
           )
         }
-
-        Form.setData('after-id', { foo: 'bar' })
 
         return <Component />
       }}

@@ -8,6 +8,7 @@ import { Anchor as EufemiaAnchor } from '@dnb/eufemia/src'
 import type { AnchorAllProps as Props } from '@dnb/eufemia/src/components/Anchor'
 import { Link as RouterLink, type LinkProps } from 'react-router'
 import { withTrailingSlash } from '../../../vite/client/with-trailing-slash'
+import enGB from '@dnb/eufemia/src/shared/locales/en-GB'
 
 export type AnchorProps = Props &
   DetailedHTMLProps<
@@ -56,9 +57,21 @@ export default function Anchor({ href, to = null, ...rest }: AnchorProps) {
     href = `/${href}`
   }
 
+  // Static files, such as /fonts/dnb/LICENSE.txt, are not Portal routes.
+  // The router would render its 404 page, so let the browser load them.
+  const isFile = /\.[a-z\d]+$/i.test(href?.replace(/[?#].*$/, '') ?? '')
+
   const element = (
-    isAbsoluteUrl || hasScheme || isHash ? 'a' : PortalLink
+    isAbsoluteUrl || hasScheme || isHash || isFile ? 'a' : PortalLink
   ) as Props['element']
 
-  return <EufemiaAnchor href={href} element={element} {...rest} />
+  // Portal pages are in English, while the component locale follows the demos
+  return (
+    <EufemiaAnchor
+      href={href}
+      element={element}
+      targetBlankTitle={enGB['en-GB'].Anchor.targetBlankTitle}
+      {...rest}
+    />
+  )
 }

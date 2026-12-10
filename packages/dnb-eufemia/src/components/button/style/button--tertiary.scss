@@ -12,6 +12,11 @@
       text-decoration: underline;
       text-decoration-color: transparent;
       text-decoration-thickness: 0.095rem;
+
+      // Browsers round a fractional thickness differently: Chromium to the
+      // nearest pixel, Firefox down, and Safari up to a device pixel.
+      // Browsers without round() ignore this line and keep the one above.
+      text-decoration-thickness: round(nearest, 0.095rem, 1px);
       text-underline-offset: 0.375em;
       transition: text-decoration-color 250ms ease-in-out;
     }
@@ -20,34 +25,30 @@
       text-decoration: none;
     }
 
-    // A Button with aria-disabled has no hover or active state, the same
-    // as a disabled Button
-    &:where(:not([aria-disabled='true'])) {
-      @include utilities.hover() {
-        .dnb-button__text {
+    @include utilities.hover() {
+      .dnb-button__text {
+        text-decoration-color: var(
+          --button-color-underline,
+          var(--button-color-underline--default)
+        );
+      }
+    }
+
+    @include utilities.active() {
+      @include utilities.removeFocusRing('keyboard');
+
+      .dnb-button__text {
+        html[data-whatintent='touch'] & {
+          --button-color-underline: var(--button-color-underline--hover);
+          transition: none;
           text-decoration-color: var(
             --button-color-underline,
             var(--button-color-underline--default)
           );
         }
-      }
 
-      @include utilities.active() {
-        @include utilities.removeFocusRing('keyboard');
-
-        .dnb-button__text {
-          html[data-whatintent='touch'] & {
-            --button-color-underline: var(--button-color-underline--hover);
-            transition: none;
-            text-decoration-color: var(
-              --button-color-underline,
-              var(--button-color-underline--default)
-            );
-          }
-
-          html:not([data-whatintent='touch']) & {
-            text-decoration: none;
-          }
+        html:not([data-whatintent='touch']) & {
+          text-decoration: none;
         }
       }
     }

@@ -1,0 +1,101 @@
+---
+showTabs: true
+redirect_from:
+  - /uilib/extensions/forms/Form/setData/info
+  - /web/extensions/forms/Form/setData/info
+  - /web/forms/Form/setData/demos
+  - /uilib/forms/Form/setData/demos
+  - /uilib/extensions/forms/Form/setData/demos
+  - /web/extensions/forms/Form/setData/demos
+---
+
+import * as Examples from './Examples'
+
+## Overview
+
+With the `Form.setData` method, you can manage your form data outside of the form itself. This is beneficial when you need to utilize the form data in other places within your application.
+
+Related helpers:
+
+- [Form.getData](/web/forms/Form/getData/)
+- [Form.useData](/web/forms/Form/useData/)
+
+### Import
+
+```tsx
+import { Form } from '@dnb/eufemia/extensions/forms'
+// Use Form.setData
+```
+
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Form/DataContext/setData.ts)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Form/setData)
+
+### Replace the whole data set
+
+When a value is given to the `setData` function, the whole data set will be replaced.
+
+```jsx
+import { Form, Field } from '@dnb/eufemia/extensions/forms'
+
+const myFormId = 'unique-id' // or a function, object or React Context reference
+
+Form.setData(myFormId, { foo: 'bar' })
+
+function MyForm() {
+  return (
+    <Form.Handler id={myFormId}>
+      <Field.String path="/foo" />
+    </Form.Handler>
+  )
+}
+```
+
+### Update a single value
+
+You can use the `update` function to update the data.
+
+```tsx
+import { Form, Field } from '@dnb/eufemia/extensions/forms'
+
+const myFormId = 'unique-id' // or a function, object or React Context reference
+const { update } = Form.setData(myFormId)
+
+function MyForm() {
+  return (
+    <Form.Handler id={myFormId}>
+      <Field.Number path="/foo" defaultValue={0} />
+    </Form.Handler>
+  )
+}
+
+// Call "update" with the path and the new value.
+update('/foo', 1)
+
+// Or with a function that gives you the current value, if any.
+update('/foo', (value) => {
+  if (typeof value === 'number') {
+    return value + 1
+  }
+  return 1
+})
+```
+
+### Server-side rendering (SSR)
+
+`Form.setData` has no effect during server rendering. Give the initial data to `Form.Handler` with `data` or `defaultData`. In development, Eufemia logs a warning when `Form.setData` runs on the server.
+
+## Demos
+
+### Set data outside of the form
+
+<Examples.Default />
+
+### Set data after first render
+
+<Examples.AfterFirstRender />
+
+### Using the update function
+
+<Examples.UpdateValue />

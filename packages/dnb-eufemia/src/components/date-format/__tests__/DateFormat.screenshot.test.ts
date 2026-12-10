@@ -6,7 +6,7 @@ import {
 
 describe('DateFormat', () => {
   setupPageScreenshot({
-    url: '/web/components/date-format/demos',
+    url: '/web/components/date-format/',
   })
 
   it('have to match date styles', async () => {

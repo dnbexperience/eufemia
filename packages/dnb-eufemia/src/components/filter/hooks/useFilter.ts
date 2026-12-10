@@ -5,7 +5,10 @@ import {
   useRef,
   useState,
 } from 'react'
-import { useSharedState } from '../../../shared/helpers/useSharedState'
+import {
+  useSharedState,
+  useSharedStateStore,
+} from '../../../shared/helpers/useSharedState'
 import { debounceAsync } from '../../../shared/helpers/debounce'
 import type { FilterState, FilterValue } from '../FilterContext'
 import { FilterContext } from '../FilterContext'
@@ -20,7 +23,13 @@ const emptyState: FilterState = {
  * Linked to a Filter.Root by id via useSharedState.
  */
 export function useFilter(id: string) {
-  const { data, get, extend } = useSharedState<FilterState>(id, emptyState)
+  const store = useSharedStateStore()
+  const { data, get, extend } = useSharedState<FilterState>(
+    id,
+    emptyState,
+    undefined,
+    { store }
+  )
 
   const state = data ?? emptyState
 
@@ -94,9 +103,12 @@ export function useFilterAsync<T>(
   }) => Promise<T>,
   options?: FilterAsyncOptions<T>
 ): { data: T | undefined; loading: boolean; error: Error | undefined } {
+  const store = useSharedStateStore()
   const { data: filterData, extend } = useSharedState<FilterState>(
     id,
-    emptyState
+    emptyState,
+    undefined,
+    { store }
   )
 
   const state = filterData ?? emptyState
@@ -139,7 +151,7 @@ export function useFilterAsync<T>(
     const filters = JSON.parse(filtersKey) as Record<string, FilterValue>
     const requestId = ++requestRef.current
     const isFirstRun = requestId === 1
-    let cancelled = false
+    let canceled = false
 
     if (!isFirstRun || !initialDataRef.current) {
       extend({ resultLoading: true })
@@ -153,7 +165,7 @@ export function useFilterAsync<T>(
 
     fetchFn({ filters, search })
       .then((data) => {
-        if (!cancelled && requestId === requestRef.current) {
+        if (!canceled && requestId === requestRef.current) {
           setResult(data)
           extend({
             resultLoading: false,
@@ -162,14 +174,14 @@ export function useFilterAsync<T>(
         }
       })
       .catch((err) => {
-        if (!cancelled && requestId === requestRef.current) {
+        if (!canceled && requestId === requestRef.current) {
           setError(err instanceof Error ? err : new Error(String(err)))
           extend({ resultLoading: false })
         }
       })
 
     return () => {
-      cancelled = true
+      canceled = true
       if (shouldDebounce) {
         debouncedFetcherRef.current?.cancel()
       }

@@ -1,6 +1,18 @@
 @use '@dnb/eufemia/src/style/core/utilities.scss';
 @use './../parts/PortalStyle.mixins.scss' as PortalMixins;
 
+@mixin liveEditorOutline() {
+  @include utilities.focusOutline();
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  border-end-start-radius: var(--border-radius);
+  border-end-end-radius: var(--border-radius);
+
+  :global(.focusmode) & {
+    outline: none;
+  }
+}
+
 .codeBlockStyle {
   position: relative;
 
@@ -94,6 +106,47 @@ button.copyButtonStyle {
     &::after {
       background-image: none;
     }
+  }
+}
+
+.previewContainerStyle {
+  container-type: inline-size;
+}
+
+.previewLayoutStyle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  @container (min-width: 33rem) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.previewCanvasStyle {
+  display: flex;
+  min-block-size: 10rem;
+
+  > .exampleBoxStyle {
+    height: auto;
+    overflow: auto;
+  }
+
+  @container (min-width: 33rem) {
+    > .exampleBoxStyle,
+    > .exampleBoxStyle::after {
+      border-start-end-radius: 0;
+    }
+  }
+}
+
+.previewCodeStyle:global(.dnb-pre) {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  border-end-start-radius: var(--border-radius);
+  border-end-end-radius: var(--border-radius);
+
+  &:focus-visible {
+    @include utilities.focusRing();
   }
 }
 
@@ -192,17 +245,24 @@ button.copyButtonStyle {
       position: relative;
       cursor: text;
 
-      &:hover,
-      &:focus-within {
-        @include utilities.focusOutline();
-        border-start-start-radius: 0;
-        border-start-end-radius: 0;
-        border-end-start-radius: var(--border-radius);
-        border-end-end-radius: var(--border-radius);
+      .prism-code {
+        padding: 0 !important; // Use important because of inline styles
+      }
 
-        :global(.focusmode) & {
-          outline: none;
+      // Touch browsers keep :hover on the last tapped element.
+      @media (any-hover: hover) {
+        &:hover:not(
+            :where(
+              html[data-whatintent='touch'] *,
+              html[data-whatintent='keyboard'] *
+            )
+          ) {
+          @include liveEditorOutline();
         }
+      }
+
+      &:focus-within {
+        @include liveEditorOutline();
       }
 
       &__editable {
@@ -227,7 +287,6 @@ button.copyButtonStyle {
     }
 
     .prism-code {
-      padding: 0 !important; // Use important because of inline styles
       white-space: pre-wrap !important; // Use important because of inline styles
     }
   }

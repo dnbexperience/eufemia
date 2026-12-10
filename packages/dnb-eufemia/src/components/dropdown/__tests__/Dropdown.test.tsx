@@ -145,6 +145,8 @@ describe('Dropdown component', () => {
       document.querySelector('.dnb-drawer-list__option--focus')
     ).toBeInTheDocument()
 
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1000)
+
     keydown('s')
 
     // force rerender
@@ -154,6 +156,9 @@ describe('Dropdown component', () => {
       document.querySelectorAll('.dnb-drawer-list__option')[1].classList
     ).toContain('dnb-drawer-list__option--focus')
 
+    // pause, so the next key starts a new search
+    now.mockReturnValue(3000)
+
     keydown('f')
 
     // force rerender
@@ -162,6 +167,44 @@ describe('Dropdown component', () => {
     expect(
       document.querySelectorAll('.dnb-drawer-list__option')[2].classList
     ).toContain('dnb-drawer-list__option--focus')
+
+    now.mockRestore()
+  })
+
+  it('does not search when a shortcut key is pressed', () => {
+    render(<Dropdown {...props} data={mockData} />)
+
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1000)
+
+    keydown(' ')
+    keydown('s')
+
+    const options = document.querySelectorAll('.dnb-drawer-list__option')
+    expect(options[1].classList).toContain(
+      'dnb-drawer-list__option--focus'
+    )
+
+    const trigger = document.querySelector('button.dnb-dropdown__trigger')
+    fireEvent.keyDown(trigger, { key: 'f', ctrlKey: true })
+    fireEvent.keyDown(trigger, { key: 'f', metaKey: true })
+
+    expect(options[1].classList).toContain(
+      'dnb-drawer-list__option--focus'
+    )
+    expect(options[2].classList).not.toContain(
+      'dnb-drawer-list__option--focus'
+    )
+
+    // AltGr reports both ctrlKey and altKey, and types a character.
+    // Pause first, so the character starts a new search.
+    now.mockReturnValue(3000)
+    fireEvent.keyDown(trigger, { key: 'f', ctrlKey: true, altKey: true })
+
+    expect(options[2].classList).toContain(
+      'dnb-drawer-list__option--focus'
+    )
+
+    now.mockRestore()
   })
 
   it('has correct state when opened prop is given', () => {
@@ -398,6 +441,63 @@ describe('Dropdown component', () => {
     )
 
     expect(onClose).toHaveBeenCalledTimes(0)
+  })
+
+  it('closes on a tap outside, but not when a touch scrolls outside', () => {
+    const onClose = vi.fn()
+    render(<Dropdown onClose={onClose} data={mockData} />)
+
+    open()
+
+    fireEvent.touchStart(document.body)
+    fireEvent.touchMove(document.body)
+    fireEvent.touchEnd(document.body)
+
+    expect(onClose).toHaveBeenCalledTimes(0)
+    expect(document.querySelector('.dnb-dropdown')).toHaveClass(
+      'dnb-dropdown--open'
+    )
+
+    fireEvent.touchStart(document.body)
+    fireEvent.touchEnd(document.body)
+
+    expect(onClose).toHaveBeenCalledTimes(1)
+
+    // Browsers also fire a mousedown after a tap
+    fireEvent.mouseDown(document.body)
+
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('calls onClose once per tap outside when onClose keeps it open', () => {
+    const onClose = vi.fn(() => false)
+    render(<Dropdown onClose={onClose} data={mockData} />)
+
+    open()
+
+    fireEvent.touchStart(document.body)
+    fireEvent.touchEnd(document.body)
+    // Browsers also fire a mousedown after a tap
+    fireEvent.mouseDown(document.body)
+
+    expect(onClose).toHaveBeenCalledTimes(1)
+    expect(document.querySelector('.dnb-dropdown')).toHaveClass(
+      'dnb-dropdown--open'
+    )
+  })
+
+  it('calls onClose on a mouse press right after a tap outside when onClose keeps it open', () => {
+    const onClose = vi.fn(() => false)
+    render(<Dropdown onClose={onClose} data={mockData} />)
+
+    open()
+
+    fireEvent.touchStart(document.body)
+    fireEvent.touchEnd(document.body)
+    fireEvent.pointerDown(document.body, { pointerType: 'mouse' })
+    fireEvent.mouseDown(document.body)
+
+    expect(onClose).toHaveBeenCalledTimes(2)
   })
 
   it('has valid onSelect callback', () => {
@@ -2445,6 +2545,259 @@ describe('Dropdown key handling', () => {
 
     expect(onKeyUp).toHaveBeenCalledTimes(1)
   })
+
+  describe('type-ahead', () => {
+    const days = Array.from({ length: 31 }, (_, i) => String(i + 1))
+    const countries = [
+      'Danmark',
+      'Nederland',
+      'Nepal',
+      'New Zealand',
+      'Norge',
+      'Sverige',
+    ]
+
+    const getFocusedOption = () =>
+      document.querySelector('li.dnb-drawer-list__option--focus')
+        ?.textContent
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it('should focus the item that starts with the characters typed in quick succession', () => {
+      render(<Dropdown data={days} noAnimation />)
+
+      keydown('ArrowDown')
+      keydown('2')
+      keydown('1')
+
+      expect(getFocusedOption()).toBe('21')
+    })
+
+    it('should match the typed characters case-insensitively', () => {
+      render(<Dropdown data={countries} noAnimation />)
+
+      keydown('ArrowDown')
+      keydown('Shift')
+      keydown('N')
+      keydown('o')
+
+      expect(getFocusedOption()).toBe('Norge')
+
+      vi.useFakeTimers()
+      vi.advanceTimersByTime(1100)
+
+      keydown('n')
+      keydown('e')
+      keydown('w')
+
+      expect(getFocusedOption()).toBe('New Zealand')
+    })
+
+    it('should start a new search after a pause', () => {
+      vi.useFakeTimers()
+      render(<Dropdown data={days} noAnimation />)
+
+      keydown('ArrowDown')
+      keydown('2')
+      vi.advanceTimersByTime(1100)
+      keydown('1')
+
+      expect(getFocusedOption()).toBe('1')
+    })
+
+    it('should cycle through the items when the same character repeats', () => {
+      render(<Dropdown data={countries} noAnimation />)
+
+      keydown('ArrowDown')
+      keydown('n')
+
+      expect(getFocusedOption()).toBe('Nederland')
+
+      keydown('n')
+
+      expect(getFocusedOption()).toBe('Nepal')
+    })
+
+    it('should start the cycling from the first match after a search of several characters', () => {
+      vi.useFakeTimers()
+      render(<Dropdown data={countries} noAnimation />)
+
+      keydown('ArrowDown')
+      keydown('n')
+      keydown('o')
+
+      expect(getFocusedOption()).toBe('Norge')
+
+      vi.advanceTimersByTime(1100)
+      keydown('n')
+
+      expect(getFocusedOption()).toBe('Nederland')
+    })
+
+    it.each([['keepOpen'], ['preventClose']])(
+      'should start a new search after a selection with %s',
+      (prop) => {
+        const onChange = vi.fn()
+        render(
+          <Dropdown
+            data={countries}
+            noAnimation
+            onChange={onChange}
+            {...{ [prop]: true }}
+          />
+        )
+
+        keydown('ArrowDown')
+        keydown('n')
+        keydown('Enter')
+        keydown('s')
+
+        expect(getFocusedOption()).toBe('Sverige')
+
+        keydown('Enter')
+
+        expect(onChange).toHaveBeenCalledTimes(2)
+        expect(onChange.mock.calls[1][0].data).toBe('Sverige')
+      }
+    )
+
+    it.each([['keepOpen'], ['preventClose']])(
+      'should start a new search after a mouse selection with %s',
+      (prop) => {
+        const onChange = vi.fn()
+        render(
+          <Dropdown
+            data={countries}
+            noAnimation
+            onChange={onChange}
+            {...{ [prop]: true }}
+          />
+        )
+
+        keydown('ArrowDown')
+        keydown('n')
+
+        expect(getFocusedOption()).toBe('Nederland')
+
+        fireEvent.click(
+          document.querySelectorAll('li.dnb-drawer-list__option')[2]
+        )
+
+        expect(onChange).toHaveBeenCalledTimes(1)
+        expect(onChange.mock.calls[0][0].data).toBe('Nepal')
+
+        keydown('s')
+
+        expect(getFocusedOption()).toBe('Sverige')
+      }
+    )
+
+    it('should start a new search when the list opens again', () => {
+      render(<Dropdown data={days} noAnimation />)
+
+      keydown('ArrowDown')
+      keydown('2')
+      keydown('Escape')
+      keydown('ArrowDown')
+      keydown('1')
+
+      expect(getFocusedOption()).toBe('1')
+    })
+
+    it('should add a space to the search instead of selecting, while a search is in progress', () => {
+      vi.useFakeTimers()
+      const onChange = vi.fn()
+      render(
+        <Dropdown
+          data={[
+            'Den dominikanske republikk',
+            'Den sentralafrikanske republikk',
+          ]}
+          onChange={onChange}
+          noAnimation
+        />
+      )
+
+      keydown('ArrowDown')
+      keydown('d')
+      keydown('e')
+      keydown('n')
+      keydown(' ')
+      keydown('s')
+
+      expect(getFocusedOption()).toBe('Den sentralafrikanske republikk')
+      expect(onChange).toHaveBeenCalledTimes(0)
+
+      vi.advanceTimersByTime(1100)
+      keydown(' ')
+
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(
+        document.querySelector('.dnb-dropdown__text__inner').textContent
+      ).toBe('Den sentralafrikanske republikk')
+    })
+
+    it('should select with space after moving with the arrow keys during a search', () => {
+      vi.useFakeTimers()
+      const onChange = vi.fn()
+      render(
+        <Dropdown
+          data={['New Caledonia', 'New Zealand', 'Niger']}
+          onChange={onChange}
+          noAnimation
+        />
+      )
+
+      keydown('ArrowDown')
+      keydown('n')
+      keydown('ArrowDown')
+      keydown(' ')
+
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(
+        document.querySelector('.dnb-dropdown__text__inner').textContent
+      ).toBe('New Zealand')
+    })
+
+    it('should keep the focused item when no item matches', () => {
+      render(<Dropdown data={countries} noAnimation />)
+
+      keydown('ArrowDown')
+      keydown('n')
+      keydown('x')
+
+      expect(getFocusedOption()).toBe('Nederland')
+    })
+
+    it('should search together the characters typed while a slow render blocks the page', () => {
+      render(<Dropdown data={countries} noAnimation />)
+
+      const trigger = document.querySelector(
+        'button.dnb-dropdown__trigger'
+      )
+      const typeAt = (key: string, timeStamp: number) => {
+        const event = new KeyboardEvent('keydown', { key, bubbles: true })
+        Object.defineProperty(event, 'timeStamp', { value: timeStamp })
+        fireEvent(trigger, event)
+      }
+
+      keydown('ArrowDown')
+
+      const now = vi.spyOn(Date, 'now').mockReturnValue(1000)
+      typeAt('n', 1000)
+
+      // The page handles the next key late, but it was typed right after
+      now.mockReturnValue(3000)
+      typeAt('e', 1060)
+      typeAt('w', 1120)
+
+      expect(getFocusedOption()).toBe('New Zealand')
+
+      now.mockRestore()
+    })
+  })
 })
 
 describe('Dropdown scss', () => {
@@ -2479,3 +2832,50 @@ const dispatchKeyDown = (key) => {
     })
   )
 }
+
+describe('Dropdown skeleton', () => {
+  it('lets skeleton={false} override a skeleton Provider', () => {
+    render(
+      <Provider skeleton>
+        <Dropdown skeleton={false} data={['A']} />
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-skeleton')).toBeNull()
+  })
+
+  it('inherits the skeleton from the Provider', () => {
+    render(
+      <Provider skeleton>
+        <Dropdown data={['A']} />
+      </Provider>
+    )
+
+    expect(
+      document.querySelector('.dnb-dropdown__icon .dnb-icon')
+    ).toHaveClass('dnb-skeleton')
+  })
+
+  it('closes the open list when the Provider enables skeleton', () => {
+    const { rerender } = render(
+      <Provider skeleton={false}>
+        <Dropdown {...mockProps} data={mockData} />
+      </Provider>
+    )
+
+    fireEvent.click(document.querySelector('.dnb-dropdown__trigger'))
+    expect(document.querySelector('.dnb-dropdown')).toHaveClass(
+      'dnb-dropdown--open'
+    )
+
+    rerender(
+      <Provider skeleton>
+        <Dropdown {...mockProps} data={mockData} />
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-dropdown')).not.toHaveClass(
+      'dnb-dropdown--open'
+    )
+  })
+})

@@ -10,14 +10,19 @@ import {
   loadScss,
   wait,
 } from '../../../core/test-utils/testSetup'
-import { fireEvent, render, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import Slider, { SliderMarker } from '../Slider'
 import * as PopoverModule from '../../popover/Popover'
 
 import type { SliderAllProps, SliderOnChangeParams } from '../Slider'
 import { formatPercent } from '../../number-format/NumberUtils'
 import { Provider } from '../../../shared'
-import { resetMouseSimulation, simulateMouseMove } from './simulateSlider'
+import { setResizeObserver } from '../../scroll-view/__tests__/shared-mocks/ResizeObserver'
+import {
+  mockDOMRect,
+  resetMouseSimulation,
+  simulateMouseMove,
+} from './simulateSlider'
 
 const props: SliderAllProps = {
   id: 'slider',
@@ -232,6 +237,135 @@ describe('Slider component', () => {
   })
 
   describe('min', () => {
+    it('should start at min without emitting a change when value is omitted', () => {
+      const onChange = vi.fn()
+      const { rerender } = render(
+        <Slider
+          min={10}
+          max={30}
+          step={10}
+          tooltip
+          alwaysShowTooltip
+          onChange={onChange}
+        />
+      )
+      const add = document.querySelector('.dnb-slider__button--add')
+      expect(getRangeElement(0)).toHaveValue('10')
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '10')
+      expect(getTooltipElements(0).textContent).toBe('10')
+      expect(add).toHaveAccessibleName('Øk (10)')
+      expect(onChange).not.toHaveBeenCalled()
+
+      fireEvent.click(add)
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ value: 20 })
+      )
+
+      rerender(
+        <Slider
+          min={-10}
+          max={30}
+          step={10}
+          tooltip
+          alwaysShowTooltip
+          onChange={onChange}
+        />
+      )
+      expect(getTooltipElements(0).textContent).toBe('20')
+      expect(onChange).toHaveBeenCalledTimes(1)
+    })
+
+    it('should keep an uncontrolled selection within a new max', () => {
+      const onChange = vi.fn()
+      const props = {
+        min: 0,
+        step: 10,
+        tooltip: true,
+        alwaysShowTooltip: true,
+        onChange,
+      }
+      const { rerender } = render(<Slider {...props} max={30} />)
+      const add = document.querySelector('.dnb-slider__button--add')
+
+      fireEvent.click(add)
+      fireEvent.click(add)
+      fireEvent.click(add)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '30')
+      expect(onChange).toHaveBeenCalledTimes(3)
+
+      rerender(<Slider {...props} max={25} />)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '25')
+      expect(getRangeElement(0)).toHaveValue('25')
+      expect(getTooltipElements(0).textContent).toBe('25')
+
+      rerender(<Slider {...props} max={50} />)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '25')
+      expect(onChange).toHaveBeenCalledTimes(3)
+    })
+
+    it('should keep a selection that moved away from its starting value within a new max', () => {
+      const onChange = vi.fn()
+      const props = { min: 0, step: 10, value: 0, onChange }
+      const { rerender } = render(<Slider {...props} max={30} />)
+      const add = document.querySelector('.dnb-slider__button--add')
+
+      fireEvent.click(add)
+      fireEvent.click(add)
+      fireEvent.click(add)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '30')
+
+      rerender(<Slider {...props} max={25} />)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '25')
+      expect(getRangeElement(0)).toHaveValue('25')
+      expect(onChange).toHaveBeenCalledTimes(3)
+    })
+
+    it('should keep moved thumbs within a new max', () => {
+      const props = { min: 0, step: 10, value: [0, 20] }
+      const { rerender } = render(<Slider {...props} max={30} />)
+
+      fireEvent.change(getRangeElement(1), { target: { value: '30' } })
+      expect(getRangeElement(1)).toHaveAttribute('aria-valuenow', '30')
+
+      rerender(<Slider {...props} max={25} />)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '0')
+      expect(getRangeElement(1)).toHaveAttribute('aria-valuenow', '25')
+      expect(getRangeElement(1)).toHaveValue('25')
+    })
+
+    it('should keep a selection that moved away from its starting value within a new min', () => {
+      const props = { max: 30, step: 10, value: 0 }
+      const { rerender } = render(<Slider {...props} min={0} />)
+
+      fireEvent.click(document.querySelector('.dnb-slider__button--add'))
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '10')
+
+      rerender(<Slider {...props} min={20} />)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '20')
+      expect(getRangeElement(0)).toHaveValue('20')
+    })
+
+    it('should keep moved thumbs within a new min', () => {
+      const props = { max: 30, step: 10, value: [0, 30] }
+      const { rerender } = render(<Slider {...props} min={0} />)
+
+      fireEvent.change(getRangeElement(0), { target: { value: '10' } })
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '10')
+
+      rerender(<Slider {...props} min={20} />)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '20')
+      expect(getRangeElement(0)).toHaveValue('20')
+      expect(getRangeElement(1)).toHaveAttribute('aria-valuenow', '30')
+    })
+
+    it('should leave a value the app keeps in sync to the app when max is lowered', () => {
+      const { rerender } = render(
+        <Slider min={0} step={10} max={30} value={30} />
+      )
+      rerender(<Slider min={0} step={10} max={20} value={30} />)
+      expect(getRangeElement(0)).toHaveAttribute('aria-valuenow', '30')
+    })
+
     it('should respect min value', () => {
       const onChange = vi.fn()
 
@@ -262,6 +396,49 @@ describe('Slider component', () => {
       )
     })
   })
+
+  it.each([
+    { min: 5, max: 25, step: 10, percent: 50, expected: 15 },
+    { min: -0.25, max: 0.75, step: 0.1, percent: 32, expected: 0.05 },
+    { min: 0, max: 1, step: 0.1, percent: 30, expected: 0.3 },
+    { min: 0, max: 1e-5, step: 1.2e-7, percent: 3.6, expected: 3.6e-7 },
+    { min: 0, max: 96, step: 10, percent: 99.8, expected: 96 },
+    { min: 5, max: 31, step: 10, percent: 85, expected: 25 },
+    { min: 5, max: 31, step: 10, percent: 95, expected: 31 },
+    { min: 0, max: 5, step: 10, percent: 70, expected: 5 },
+  ])(
+    'should snap $percent% to $expected with min=$min and step=$step',
+    ({ min, max, step, percent, expected }) => {
+      const onChange = vi.fn()
+      render(
+        <Slider
+          min={min}
+          max={max}
+          value={min}
+          step={step}
+          tooltip
+          alwaysShowTooltip
+          onChange={onChange}
+        />
+      )
+
+      simulateMouseMove({ pageX: percent })
+
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ value: expected })
+      )
+      expect(onChange.mock.calls[0][0].rawValue).toBeCloseTo(
+        min + ((max - min) * percent) / 100,
+        15
+      )
+      expect(getRangeElement(0).valueAsNumber).toBe(expected)
+      expect(getRangeElement(0)).toHaveAttribute(
+        'aria-valuenow',
+        String(expected)
+      )
+      expect(getTooltipElements(0).textContent).toBe(String(expected))
+    }
+  )
 
   describe('max', () => {
     it('should respect max value', () => {
@@ -300,6 +477,86 @@ describe('Slider component', () => {
       )
     })
 
+    it.each(['ArrowLeft', 'ArrowDown'])(
+      'should move one step down from an off-step max with %s',
+      (key) => {
+        const onChange = vi.fn()
+
+        render(
+          <Slider
+            min={0}
+            max={100.05}
+            step={0.1}
+            value={100.05}
+            onChange={onChange}
+          />
+        )
+
+        expect(getRangeElement(0)).toHaveAttribute('step', 'any')
+        expect(fireEvent.keyDown(getRangeElement(0), { key })).toBe(false)
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(
+          expect.objectContaining({ value: 100 })
+        )
+        expect(getRangeElement(0)).toHaveAttribute('step', '0.1')
+        expect(getRangeElement(0).valueAsNumber).toBe(100)
+        expect(fireEvent.keyDown(getRangeElement(0), { key })).toBe(true)
+      }
+    )
+
+    it.each([
+      { key: 'End', value: 5 },
+      { key: 'ArrowRight', value: 25 },
+      { key: 'ArrowUp', value: 25 },
+      { key: 'PageUp', value: 25 },
+    ])(
+      'should move to an off-step max with $key from $value',
+      ({ key, value }) => {
+        const onChange = vi.fn()
+
+        render(
+          <Slider
+            min={5}
+            max={31}
+            step={10}
+            value={value}
+            hideButtons
+            onChange={onChange}
+          />
+        )
+
+        expect(fireEvent.keyDown(getRangeElement(0), { key })).toBe(false)
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(
+          expect.objectContaining({ value: 31 })
+        )
+        expect(getRangeElement(0)).toHaveAttribute('step', 'any')
+        expect(getRangeElement(0).valueAsNumber).toBe(31)
+      }
+    )
+
+    it('should leave keys below the last full step to the browser', () => {
+      const onChange = vi.fn()
+
+      render(
+        <Slider
+          min={5}
+          max={31}
+          step={10}
+          value={15}
+          onChange={onChange}
+        />
+      )
+
+      expect(
+        fireEvent.keyDown(getRangeElement(0), { key: 'ArrowRight' })
+      ).toBe(true)
+      expect(fireEvent.keyDown(getRangeElement(0), { key: 'End' })).toBe(
+        false
+      )
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ value: 31 })
+      )
+    })
+
     it('should respect max value with too large "step" and large number', () => {
       const onChange = vi.fn()
 
@@ -333,6 +590,26 @@ describe('Slider component', () => {
 
       expect(tooltipElem.textContent).toBe('70')
       expect(tooltipElem).toHaveClass('dnb-tooltip', 'dnb-tooltip--active')
+    })
+
+    it('hides the Tooltip from screen readers, since the input gives the value', () => {
+      render(
+        <Slider
+          {...props}
+          numberFormat={{ currency: 'EUR' }}
+          tooltip
+          alwaysShowTooltip
+        />
+      )
+
+      expect(document.querySelector('.dnb-tooltip')).toHaveAttribute(
+        'aria-hidden',
+        'true'
+      )
+      expect(document.querySelector('.dnb-aria-live')).toBeNull()
+      expect(
+        document.querySelector('.dnb-slider__button-helper')
+      ).toHaveAttribute('aria-valuetext', '70,00 euro')
     })
 
     it('shows Tooltip on hover with numberFormat', async () => {
@@ -508,6 +785,25 @@ describe('Slider component', () => {
   })
 
   describe('Slider with marker', () => {
+    it('selects the exact marker value on a stepped slider', () => {
+      const onChange = vi.fn()
+      render(
+        <Slider
+          {...props}
+          extensions={{ marker: { instance: SliderMarker, value: 34 } }}
+          onChange={onChange}
+        />
+      )
+
+      const marker = document.querySelector('.dnb-slider__marker')
+      fireEvent.click(marker)
+
+      expect(onChange).toHaveBeenCalledWith(
+        expect.objectContaining({ value: 34, rawValue: 34 })
+      )
+      expect(getRangeElement(0)).toHaveValue('34')
+    })
+
     it('should render marker in horizontal direction', () => {
       const { rerender } = render(
         <Slider
@@ -526,6 +822,34 @@ describe('Slider component', () => {
       rerender(<Slider />)
 
       expect(sliderElement.innerHTML).not.toContain('dnb-slider__marker')
+    })
+
+    it('updates the marker distance from the closest thumb', () => {
+      const { ResizeObserver } = globalThis
+      let resize: ResizeObserverCallback
+      setResizeObserver({ init: (callback) => (resize = callback) })
+
+      const extensions = { marker: { instance: SliderMarker, value: 80 } }
+      const { rerender } = render(
+        <Slider value={[20, 80]} extensions={extensions} />
+      )
+      globalThis.ResizeObserver = ResizeObserver
+      const marker = document.querySelector<HTMLElement>(
+        '.dnb-slider__marker'
+      )
+      const getOffset = () =>
+        marker.style.getPropertyValue('--slider-marker-offset')
+
+      expect(getOffset()).toBe('0px')
+
+      act(() => {
+        resize(
+          [{ contentRect: { width: 200 } } as ResizeObserverEntry],
+          null
+        )
+      })
+      rerender(<Slider value={[20, 70]} extensions={extensions} />)
+      expect(getOffset()).toBe('20px')
     })
 
     it('should render marker in vertical direction', () => {
@@ -566,7 +890,7 @@ describe('Slider component', () => {
       expect(
         markerElement.querySelector('.dnb-sr-only')
       ).toHaveTextContent('30')
-      expect(markerElement).toHaveAttribute('tabIndex', '0')
+      expect(markerElement).toHaveRole('button')
       expect(await axeComponent(container)).toHaveNoViolations()
 
       rerender(
@@ -654,7 +978,7 @@ describe('Slider component', () => {
         const markerElement = document.querySelector('.dnb-slider__marker')
 
         expect(rangeElement).toBeDisabled()
-        expect(markerElement).toHaveAttribute('tabindex', '-1')
+        expect(markerElement).toBeDisabled()
 
         fireEvent.change(rangeElement, { target: { value: '80' } })
         simulateMouseMove({ pageX: 80, width: 100, height: 10 })
@@ -675,9 +999,7 @@ describe('Slider component', () => {
       )
 
       expect(getRangeElement(0)).not.toBeDisabled()
-      expect(
-        document.querySelector('.dnb-slider__marker')
-      ).toHaveAttribute('tabindex', '0')
+      expect(document.querySelector('.dnb-slider__marker')).toBeEnabled()
     })
   })
 
@@ -697,6 +1019,45 @@ describe('Slider component', () => {
     expect(changeEvent.event).toBeInstanceOf(MouseEvent)
     expect(changeEvent.event.pageX).toBe(80)
     expect(changeEvent.event.pageY).toBe(0)
+  })
+
+  it('should format numbers with the locale of the Provider', () => {
+    const onChange = vi.fn()
+
+    render(
+      <Provider locale="en-GB">
+        <Slider
+          onChange={onChange}
+          numberFormat={{ currency: true, decimals: 1 }}
+        />
+      </Provider>
+    )
+
+    simulateMouseMove({ pageX: 80, width: 100, height: 10 })
+
+    expect(onChange.mock.calls[0][0].number).toBe('NOK\u00A080.0')
+    expect(
+      document
+        .querySelector('.dnb-slider__button-helper')
+        .getAttribute('aria-valuetext')
+    ).toBe('80.0 kroner')
+  })
+
+  it('should prefer the locale given in numberFormat over the Provider locale', () => {
+    render(
+      <Provider locale="en-GB">
+        <Slider
+          value={80}
+          numberFormat={{ currency: true, decimals: 1, locale: 'nb-NO' }}
+        />
+      </Provider>
+    )
+
+    expect(
+      document
+        .querySelector('.dnb-slider__button-helper')
+        .getAttribute('aria-valuetext')
+    ).toBe('80,0 kroner')
   })
 
   it('return valid value if numberFormat was given', () => {
@@ -1082,6 +1443,424 @@ describe('Slider component', () => {
         'dnb-slider dnb-form-component dnb-slider__label--vertical',
         { exact: true }
       )
+    })
+  })
+
+  describe('drag lifecycle', () => {
+    const getTrack = () =>
+      document.querySelector('.dnb-slider__track') as HTMLElement
+    const getThumbButton = (index = 0) =>
+      document.querySelectorAll('.dnb-slider__thumb .dnb-button')[
+        index
+      ] as HTMLElement
+
+    const dispatch = <E extends Event>(target: EventTarget, event: E) => {
+      act(() => {
+        target.dispatchEvent(event)
+      })
+
+      return event
+    }
+
+    const mouse = (target: EventTarget, type: string, pageX?: number) => {
+      const event = new MouseEvent(type, {
+        bubbles: true,
+        cancelable: true,
+      })
+      if (typeof pageX === 'number') {
+        Object.defineProperty(event, 'pageX', { value: pageX })
+      }
+
+      return dispatch(target, event)
+    }
+
+    const touch = (target: EventTarget, type: string, pageX?: number) => {
+      const event = new TouchEvent(type, {
+        bubbles: true,
+        cancelable: true,
+      })
+      if (typeof pageX === 'number') {
+        Object.defineProperty(event, 'changedTouches', {
+          value: [{ pageX, pageY: 0 }],
+        })
+      }
+
+      return dispatch(target, event)
+    }
+
+    // Browsers send pointerdown before touchstart and mousedown
+    const pointerDown = (target: Element, pointerType: string) => {
+      act(() => {
+        fireEvent.pointerDown(target, { pointerType })
+      })
+    }
+
+    const renderSlider = (
+      sliderProps: Partial<SliderAllProps> = {}
+    ): {
+      onChange: ReturnType<typeof vi.fn>
+      onDragStart: ReturnType<typeof vi.fn>
+      onDragEnd: ReturnType<typeof vi.fn>
+      rerender: (sliderProps: Partial<SliderAllProps>) => void
+      unmount: () => void
+    } => {
+      const onChange = vi.fn()
+      const onDragStart = vi.fn()
+      const onDragEnd = vi.fn()
+      const element = (props: Partial<SliderAllProps>) => (
+        <Slider
+          id="drag"
+          min={0}
+          max={100}
+          value={70}
+          onChange={onChange}
+          onDragStart={onDragStart}
+          onDragEnd={onDragEnd}
+          {...sliderProps}
+          {...props}
+        />
+      )
+      const { rerender, unmount } = render(element({}))
+      getTrack().getBoundingClientRect = () => mockDOMRect(100, 10)
+
+      return {
+        onChange,
+        onDragStart,
+        onDragEnd,
+        rerender: (props) => rerender(element(props)),
+        unmount,
+      }
+    }
+
+    it.each([
+      ['single', 70, 0, 90],
+      ['range', [20, 70], 1, [20, 90]],
+    ])(
+      'should end a %s drag when the mouse is released outside the body',
+      (_, value, thumb, draggedValue) => {
+        const { onChange, onDragStart, onDragEnd } = renderSlider({
+          value: value as SliderAllProps['value'],
+        })
+
+        pointerDown(getThumbButton(thumb), 'mouse')
+        mouse(getThumbButton(thumb), 'mousedown', 70)
+        mouse(document.body, 'mousemove', 90)
+        expect(onChange).toHaveBeenCalledTimes(1)
+        expect(onChange.mock.calls[0][0].value).toEqual(draggedValue)
+
+        // Below a short body, the mouseup target is <html>
+        const mouseUp = mouse(document.documentElement, 'mouseup', 90)
+        expect(onDragStart).toHaveBeenCalledTimes(1)
+        expect(onDragEnd).toHaveBeenCalledTimes(1)
+        expect(onDragEnd.mock.calls[0][0].event).toBe(mouseUp)
+
+        // A hover without a pressed button must not move the thumb, or
+        // block other controls by preventing the default
+        const hover = mouse(document.body, 'mousemove', 10)
+        expect(hover.defaultPrevented).toBe(false)
+        expect(onChange).toHaveBeenCalledTimes(1)
+        expect(getRangeElement(thumb).value).toBe('90')
+
+        mouse(document.body, 'mouseup', 10)
+        expect(onDragEnd).toHaveBeenCalledTimes(1)
+      }
+    )
+
+    it('should end a drag when a mouse move reports that no button is held', () => {
+      const { onChange, onDragEnd } = renderSlider({ value: 70 })
+      const move = (pageX: number, buttons: number) => {
+        const event = new MouseEvent('mousemove', {
+          bubbles: true,
+          cancelable: true,
+          buttons,
+        })
+        Object.defineProperty(event, 'pageX', { value: pageX })
+        return dispatch(document.body, event)
+      }
+
+      pointerDown(getThumbButton(0), 'mouse')
+      mouse(getThumbButton(0), 'mousedown', 70)
+      move(90, 1)
+      expect(onChange).toHaveBeenCalledTimes(1)
+
+      // A release over an iframe or outside the window may never reach the page
+      const hover = move(10, 0)
+      expect(hover.defaultPrevented).toBe(false)
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(onDragEnd).toHaveBeenCalledTimes(1)
+      expect(getRangeElement(0).value).toBe('90')
+
+      mouse(document.body, 'mouseup', 10)
+      expect(onDragEnd).toHaveBeenCalledTimes(1)
+    })
+
+    it.each([
+      ['single', 70, 0],
+      ['range', [20, 70], 1],
+    ])('should end a %s touch drag on touchcancel', (_, value, thumb) => {
+      const { onChange, onDragStart, onDragEnd } = renderSlider({
+        value: value as SliderAllProps['value'],
+      })
+
+      pointerDown(getThumbButton(thumb), 'touch')
+      const touchStart = touch(getThumbButton(thumb), 'touchstart', 70)
+      const touchMove = touch(document.body, 'touchmove', 80)
+      expect(onDragStart).toHaveBeenCalledTimes(1)
+      expect(onDragStart.mock.calls[0][0].event.nativeEvent).toBe(
+        touchStart
+      )
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(onChange.mock.calls[0][0].event).toBe(touchMove)
+
+      const touchCancel = touch(getThumbButton(thumb), 'touchcancel')
+      expect(onDragEnd).toHaveBeenCalledTimes(1)
+      expect(onDragEnd.mock.calls[0][0].event).toBe(touchCancel)
+
+      // A new finger or a hovering mouse elsewhere must not move the thumb
+      const paragraph = document.createElement('p')
+      document.body.appendChild(paragraph)
+      touch(paragraph, 'touchstart', 10)
+      touch(paragraph, 'touchmove', 0)
+      touch(paragraph, 'touchend', 0)
+      mouse(paragraph, 'mousemove', 0)
+      paragraph.remove()
+
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(getRangeElement(thumb).value).toBe('80')
+      expect(onDragEnd).toHaveBeenCalledTimes(1)
+    })
+
+    it('should fire the drag callbacks once for a tap', () => {
+      const { onChange, onDragStart, onDragEnd } = renderSlider()
+
+      pointerDown(getTrack(), 'touch')
+      const touchStart = touch(getTrack(), 'touchstart', 30)
+      const touchEnd = touch(getTrack(), 'touchend', 30)
+
+      // The browser follows a tap with compatibility mouse events
+      mouse(getTrack(), 'mousedown', 30)
+      mouse(getTrack(), 'mouseup', 30)
+
+      expect(onDragStart).toHaveBeenCalledTimes(1)
+      expect(onDragStart.mock.calls[0][0].event.nativeEvent).toBe(
+        touchStart
+      )
+      expect(onDragEnd).toHaveBeenCalledTimes(1)
+      expect(onDragEnd.mock.calls[0][0].event).toBe(touchEnd)
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(onChange.mock.calls[0][0].value).toBe(30)
+    })
+
+    it.each([
+      ['right', 2],
+      ['middle', 1],
+    ])('should not start a drag for a %s click', (_, button) => {
+      const { onChange, onDragStart, onDragEnd } = renderSlider()
+      const press = (target: Element, type: string) => {
+        const event = new MouseEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          button,
+          buttons: button === 2 ? 2 : 4,
+        })
+        Object.defineProperty(event, 'pageX', { value: 30 })
+        return dispatch(target, event)
+      }
+
+      pointerDown(getTrack(), 'mouse')
+      press(getTrack(), 'mousedown')
+      press(getThumbButton(), 'mousedown')
+      mouse(document.body, 'mousemove', 10)
+      press(document.body, 'mouseup')
+
+      expect(onDragStart).not.toHaveBeenCalled()
+      expect(onDragEnd).not.toHaveBeenCalled()
+      expect(onChange).not.toHaveBeenCalled()
+      expect(getRangeElement(0).value).toBe('70')
+    })
+
+    // On macOS, Ctrl+click opens the context menu, which can swallow the mouseup
+    it('should end a mouse drag when the context menu opens', () => {
+      const { onChange, onDragStart, onDragEnd } = renderSlider()
+
+      pointerDown(getThumbButton(), 'mouse')
+      mouse(getThumbButton(), 'mousedown', 70)
+      const contextMenu = mouse(getThumbButton(), 'contextmenu', 70)
+      mouse(document.body, 'mousemove', 20)
+
+      expect(onDragStart).toHaveBeenCalledTimes(1)
+      expect(onDragEnd).toHaveBeenCalledTimes(1)
+      expect(onDragEnd.mock.calls[0][0].event).toBe(contextMenu)
+      expect(onChange).not.toHaveBeenCalled()
+      expect(getRangeElement(0).value).toBe('70')
+    })
+
+    it('should continue a touch drag after a long press opens the context menu', () => {
+      const { onChange, onDragStart, onDragEnd } = renderSlider()
+
+      pointerDown(getThumbButton(), 'touch')
+      touch(getThumbButton(), 'touchstart', 70)
+      mouse(getThumbButton(), 'contextmenu', 70)
+      touch(document.body, 'touchmove', 40)
+
+      expect(onDragEnd).not.toHaveBeenCalled()
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(onChange.mock.calls[0][0].value).toBe(40)
+
+      const touchEnd = touch(document.body, 'touchend', 40)
+
+      expect(onDragStart).toHaveBeenCalledTimes(1)
+      expect(onDragEnd).toHaveBeenCalledTimes(1)
+      expect(onDragEnd.mock.calls[0][0].event).toBe(touchEnd)
+    })
+
+    it('should start a mouse drag after a touch drag', () => {
+      const { onChange, onDragStart, onDragEnd } = renderSlider()
+
+      // A touch drag has no compatibility mouse events
+      pointerDown(getThumbButton(), 'touch')
+      touch(getThumbButton(), 'touchstart', 70)
+      touch(document.body, 'touchmove', 60)
+      touch(document.body, 'touchend', 60)
+
+      pointerDown(getThumbButton(), 'mouse')
+      const mouseDown = mouse(getThumbButton(), 'mousedown', 60)
+      const mouseMove = mouse(document.body, 'mousemove', 20)
+      mouse(document.body, 'mouseup', 20)
+
+      expect(onDragStart).toHaveBeenCalledTimes(2)
+      expect(onDragStart.mock.calls[1][0].event.nativeEvent).toBe(
+        mouseDown
+      )
+      expect(onDragEnd).toHaveBeenCalledTimes(2)
+      expect(onChange).toHaveBeenCalledTimes(2)
+      expect(onChange.mock.calls[1][0].event).toBe(mouseMove)
+      expect(getRangeElement(0).value).toBe('20')
+    })
+
+    it('should start a mouse drag after a touch without pointer events', () => {
+      const { onChange, onDragStart } = renderSlider()
+
+      touch(getThumbButton(), 'touchstart', 70)
+      touch(document.body, 'touchend', 70)
+
+      // Without pointerdown, the first mousedown counts as a compatibility event
+      mouse(getThumbButton(), 'mousedown', 70)
+      mouse(document.body, 'mouseup', 70)
+      mouse(getThumbButton(), 'mousedown', 70)
+      mouse(document.body, 'mousemove', 20)
+
+      expect(onDragStart).toHaveBeenCalledTimes(2)
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(getRangeElement(0).value).toBe('20')
+    })
+
+    it.each([
+      ['disabled', { disabled: true }],
+      ['skeleton', { skeleton: true }],
+    ])(
+      'should not start a drag when %s',
+      (_, sliderProps: Partial<SliderAllProps>) => {
+        const { onChange, onDragStart, onDragEnd } =
+          renderSlider(sliderProps)
+
+        pointerDown(getThumbButton(), 'mouse')
+        mouse(getThumbButton(), 'mousedown', 70)
+        const mouseMove = mouse(document.body, 'mousemove', 20)
+        mouse(document.body, 'mouseup', 20)
+
+        pointerDown(getTrack(), 'touch')
+        touch(getTrack(), 'touchstart', 30)
+        touch(getTrack(), 'touchend', 30)
+        mouse(getTrack(), 'mousedown', 30)
+        mouse(getTrack(), 'mouseup', 30)
+
+        expect(onDragStart).not.toHaveBeenCalled()
+        expect(onDragEnd).not.toHaveBeenCalled()
+        expect(onChange).not.toHaveBeenCalled()
+        expect(mouseMove.defaultPrevented).toBe(false)
+      }
+    )
+
+    it('should stop changing the value when disabled during a drag', () => {
+      const { onChange, onDragStart, onDragEnd, rerender } = renderSlider()
+
+      pointerDown(getThumbButton(), 'mouse')
+      mouse(getThumbButton(), 'mousedown', 70)
+      mouse(document.body, 'mousemove', 80)
+      expect(onChange).toHaveBeenCalledTimes(1)
+
+      rerender({ disabled: true })
+      mouse(document.body, 'mousemove', 20)
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(getRangeElement(0).value).toBe('80')
+
+      // The drag still ends once, with the real release
+      const mouseUp = mouse(document.body, 'mouseup', 20)
+      mouse(document.body, 'mouseup', 20)
+      expect(onDragStart).toHaveBeenCalledTimes(1)
+      expect(onDragEnd).toHaveBeenCalledTimes(1)
+      expect(onDragEnd.mock.calls[0][0].event).toBe(mouseUp)
+    })
+
+    it('should remove the drag listeners when unmounted during a drag', () => {
+      const { onChange, onDragEnd, unmount } = renderSlider()
+
+      // Re-render before the drag, so its handlers come from a later render
+      pointerDown(getThumbButton(), 'mouse')
+      mouse(getThumbButton(), 'mousedown', 70)
+      mouse(document.body, 'mousemove', 60)
+      mouse(document.body, 'mouseup', 60)
+
+      pointerDown(getThumbButton(), 'mouse')
+      mouse(getThumbButton(), 'mousedown', 60)
+      mouse(document.body, 'mousemove', 50)
+      expect(onChange).toHaveBeenCalledTimes(2)
+      expect(onDragEnd).toHaveBeenCalledTimes(1)
+
+      unmount()
+
+      const mouseMove = mouse(document.body, 'mousemove', 20)
+      mouse(document.body, 'mouseup', 20)
+      expect(mouseMove.defaultPrevented).toBe(false)
+      expect(onChange).toHaveBeenCalledTimes(2)
+      expect(onDragEnd).toHaveBeenCalledTimes(1)
+    })
+
+    it('should start one drag for a press on the range input', () => {
+      const { onDragStart, onDragEnd } = renderSlider()
+
+      // The press bubbles from the range input to the track
+      mouse(getRangeElement(0), 'mousedown', 70)
+      mouse(document.body, 'mouseup', 70)
+      const mouseMove = mouse(document.body, 'mousemove', 20)
+
+      expect(onDragStart).toHaveBeenCalledTimes(1)
+      expect(onDragEnd).toHaveBeenCalledTimes(1)
+      expect(mouseMove.defaultPrevented).toBe(false)
+    })
+
+    it('should end a drag once when released on the body', () => {
+      const { onChange, onDragStart, onDragEnd } = renderSlider()
+
+      pointerDown(getThumbButton(), 'mouse')
+      const mouseDown = mouse(getThumbButton(), 'mousedown', 70)
+      mouse(document.body, 'mousemove', 90)
+      const mouseUp = mouse(document.body, 'mouseup', 90)
+      mouse(document.documentElement, 'mouseup', 90)
+
+      expect(onDragStart).toHaveBeenCalledTimes(1)
+      expect(onDragStart.mock.calls[0][0].event.nativeEvent).toBe(
+        mouseDown
+      )
+      expect(onDragEnd).toHaveBeenCalledTimes(1)
+      expect(onDragEnd.mock.calls[0][0].event).toBe(mouseUp)
+      expect(onChange).toHaveBeenCalledTimes(1)
+
+      // The keyboard still changes the value after the drag
+      fireEvent.change(getRangeElement(0), { target: { value: '40' } })
+      expect(onChange).toHaveBeenCalledTimes(2)
+      expect(onChange.mock.calls[1][0].value).toBe(40)
     })
   })
 

@@ -1,0 +1,78 @@
+---
+showTabs: true
+redirect_from:
+  - /uilib/extensions/forms/Value/Name/info
+  - /web/extensions/forms/Value/Name/info
+  - /web/forms/Value/Name/demos
+  - /uilib/forms/Value/Name/demos
+  - /uilib/extensions/forms/Value/Name/demos
+  - /web/extensions/forms/Value/Name/demos
+---
+
+import * as Examples from './Examples'
+
+## Overview
+
+`Value.Name` is a wrapper component for displaying string values, with user experience tailored for personal names, like first and last names, and company names.
+
+There is a corresponding [Field.Name](/web/forms/feature-fields/Name) component.
+
+```jsx
+import { Value } from '@dnb/eufemia/extensions/forms'
+
+function MyForm() {
+  return (
+    <Value.SummaryList>
+      <Value.Name />
+      <Value.Name.First value="Nora" />
+      <Value.Name.Last value="Mørk" />
+      <Value.Name.Company value="DNB" />
+    </Value.SummaryList>
+  )
+}
+```
+
+### Import
+
+```tsx
+import { Value } from '@dnb/eufemia/extensions/forms'
+render(<Value.Name />)
+render(<Value.Name.First />)
+render(<Value.Name.Last />)
+render(<Value.Name.Company />)
+```
+
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Value/Name)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Value/Name)
+
+## Demos
+
+### Name
+
+<Examples.Name />
+
+### First name
+
+<Examples.FirstName />
+
+### Last name
+
+<Examples.LastName />
+
+### Company name
+
+<Examples.CompanyName />
+
+### Placeholder
+
+<Examples.Placeholder />
+
+### Value composition
+
+<Examples.Composition />
+
+### Inline
+
+<Examples.Inline />

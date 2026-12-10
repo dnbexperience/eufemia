@@ -144,6 +144,46 @@ describe('DateFormatUtils', () => {
       })
       expect(result).toBe('01/08')
     })
+
+    it('returns an empty string for an invalid date', () => {
+      const log = vi.spyOn(console, 'log').mockImplementation(() => null)
+
+      expect(formatDate('2026-02-30')).toBe('')
+      expect(formatDate('not a date')).toBe('')
+      expect(formatDate(new Date('invalid'))).toBe('')
+      expect(formatDate(20261301)).toBe('')
+
+      log.mockRestore()
+    })
+
+    it('keeps the calendar day of a date without a time in any time zone', () => {
+      for (const timeZone of [
+        'UTC',
+        'Europe/Oslo',
+        'Asia/Tokyo',
+        'Pacific/Auckland',
+        'America/Los_Angeles',
+      ]) {
+        expect(
+          formatDate('2026-03-29', { locale: 'nb-NO', timeZone })
+        ).toBe('29.03.2026')
+      }
+    })
+
+    it('formats an instant in the given time zone', () => {
+      expect(
+        formatDate('2026-03-28T23:30:00Z', {
+          locale: 'nb-NO',
+          timeZone: 'Europe/Oslo',
+        })
+      ).toBe('29.03.2026')
+      expect(
+        formatDate('2026-03-29T00:30:00+01:00', {
+          locale: 'nb-NO',
+          timeZone: 'UTC',
+        })
+      ).toBe('28.03.2026')
+    })
   })
 
   describe('convertNumberToDate', () => {
@@ -235,6 +275,19 @@ describe('DateFormatUtils', () => {
       )
       expect(res).toContain('2024')
     })
+
+    it('returns an empty string when a date is invalid', () => {
+      const log = vi.spyOn(console, 'log').mockImplementation(() => null)
+
+      expect(
+        formatDateRange({ startDate: '2026-02-30', endDate: '2026-03-10' })
+      ).toBe('')
+      expect(
+        formatDateRange({ startDate: '2026-03-01', endDate: 'not a date' })
+      ).toBe('')
+
+      log.mockRestore()
+    })
   })
 
   describe('getRelativeTime', () => {
@@ -308,9 +361,57 @@ describe('DateFormatUtils', () => {
       expect(typeof res).toBe('string')
       expect(res).toMatch(/hour|minute|second/)
     })
+
+    it('switches to the larger unit when the rounded value reaches it', () => {
+      const reference = new Date('2024-10-05T12:00:00.000Z')
+      const second = 1000
+      const minute = 60 * second
+      const hour = 60 * minute
+      const day = 24 * hour
+
+      const format = (ms: number) =>
+        getRelativeTime(
+          new Date(reference.getTime() + ms),
+          'en',
+          undefined,
+          'long',
+          reference
+        )
+
+      expect(format(59.6 * second)).toBe('in 1 minute')
+      expect(format(-59.6 * second)).toBe('1 minute ago')
+      expect(format(59.5 * minute)).toBe('in 1 hour')
+      expect(format(-59.5 * minute)).toBe('1 hour ago')
+      expect(format(23.6 * hour)).toBe('in 1 day')
+      expect(format(-23.6 * hour)).toBe('1 day ago')
+      expect(format(6.6 * day)).toBe('in 1 week')
+      expect(format(-6.6 * day)).toBe('1 week ago')
+      expect(format(364 * day)).toBe('in 1 year')
+      expect(format(-364 * day)).toBe('1 year ago')
+
+      expect(format(59.4 * second)).toBe('in 59 seconds')
+      expect(format(-59.4 * second)).toBe('59 seconds ago')
+      expect(format(30 * day)).toBe('in 4 weeks')
+      expect(format(31 * day)).toBe('in 1 month')
+      expect(format(-340 * day)).toBe('11 months ago')
+    })
   })
 
   describe('getRelativeTimeNextUpdateMs', () => {
+    it('schedules the update for when the unit changes', () => {
+      const reference = new Date('2024-10-05T12:00:00.000Z')
+
+      // "in 1 minute" turns into "in 59 seconds" at 59.5 seconds
+      const future = new Date(reference.getTime() + 61_000)
+      expect(getRelativeTimeNextUpdateMs(future, reference)).toBe(1550)
+
+      // "4 weeks ago" turns into "1 month ago" after 30.4375 days
+      const past = new Date(reference.getTime() - 30 * 86_400_000)
+      expect(getRelativeTimeNextUpdateMs(past, reference)).toBe(
+        0.4375 * 86_400_000 + 50
+      )
+    })
+
     it('returns minimum threshold for seconds granularity', () => {
       const relativeTimeReference = new Date('2024-10-05T12:00:00.000Z')
       const date = new Date(relativeTimeReference.getTime() + 5_500) // 5.5s in future

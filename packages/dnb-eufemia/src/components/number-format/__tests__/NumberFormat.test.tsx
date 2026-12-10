@@ -368,6 +368,24 @@ describe('NumberFormat component', () => {
     expect(document.querySelector('.dnb-tooltip')).toBeInTheDocument()
   })
 
+  it('announces the copy advice without describing the number with it', async () => {
+    render(<Component value={-value} currency />)
+
+    fireEvent.click(document.querySelector('.dnb-number-format__visible'))
+    fireEvent.copy(document.querySelector('.dnb-number-format__selection'))
+
+    await waitFor(() => {
+      expect(document.querySelector('.dnb-aria-live')).toHaveTextContent(
+        'Kopiert'
+      )
+    })
+    expect(
+      document
+        .querySelector('.dnb-number-format')
+        .hasAttribute('aria-describedby')
+    ).toBe(false)
+  })
+
   it('passes triggerOffset to the copy tooltip', () => {
     const triggerOffsets: Array<number | undefined> = []
     const originalTooltip = TooltipModule.default
@@ -1248,6 +1266,32 @@ describe('NumberFormat component', () => {
     })
 
     focusSpy.mockRestore()
+  })
+
+  it('removes every outside click listener it adds when copySelection is false', () => {
+    const addEventListener = vi.spyOn(document, 'addEventListener')
+    const removeEventListener = vi.spyOn(document, 'removeEventListener')
+    const countMouseDown = (spy: typeof addEventListener) =>
+      spy.mock.calls.filter(([type]) => type === 'mousedown').length
+
+    const { unmount } = render(
+      <NumberFormatBase selectAll copySelection={false} value={1234568} />
+    )
+    const number = document.querySelector('.dnb-number-format__visible')
+
+    for (let i = 0; i < 3; i++) {
+      window.getSelection().removeAllRanges()
+      fireEvent.click(number)
+      fireEvent.mouseDown(document.body)
+    }
+
+    unmount()
+
+    expect(countMouseDown(addEventListener)).toBe(3)
+    expect(countMouseDown(removeEventListener)).toBe(3)
+
+    addEventListener.mockRestore()
+    removeEventListener.mockRestore()
   })
 
   it('should not call setFocus on touch devices', async () => {
@@ -2275,5 +2319,27 @@ describe('NumberFormat copy tooltip', () => {
     expect(
       document.querySelector('.dnb-tooltip--active')
     ).not.toBeInTheDocument()
+  })
+})
+
+describe('NumberFormat options', () => {
+  it('keeps the format when components share an options object and re-render', () => {
+    const options = { maximumFractionDigits: 1 }
+    const Formats = ({ value }: { value: number }) => (
+      <>
+        <NumberFormat.Number value={value} options={options} />
+        <NumberFormat.Percent value={12.5} options={options} />
+      </>
+    )
+
+    const { rerender } = render(<Formats value={1234.5} />)
+    rerender(<Formats value={1235.5} />)
+
+    const visible = Array.from(
+      document.querySelectorAll('.dnb-number-format__visible')
+    ).map((element) => element.textContent)
+
+    expect(visible).toEqual(['1\u00A0235,5', '12,5\u00A0%'])
+    expect(options).toEqual({ maximumFractionDigits: 1 })
   })
 })

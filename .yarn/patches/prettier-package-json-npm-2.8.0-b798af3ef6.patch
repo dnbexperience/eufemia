@@ -1,0 +1,30 @@
+diff --git a/bin/prettier-package-json b/bin/prettier-package-json
+index e552e88642961cfb954758a1fbc7c036bc1bc144..f36e703de9ab6c76b53b850d5b5234e621554c9d 100755
+--- a/bin/prettier-package-json
++++ b/bin/prettier-package-json
+@@ -6,7 +6,7 @@ const path = require('path');
+ const prettier = require('../build');
+ const { name, version } = require('../package.json');
+ const defaults = require('../build/defaultOptions');
+-const glob = require('glob');
++const { glob } = require('glob');
+ const { cosmiconfigSync } = require('cosmiconfig');
+ 
+ cmdline
+@@ -71,10 +71,13 @@ if (cmdline.listDifferent) {
+     });
+ }
+ 
++// Eufemia patch: glob 14 has no callback API, so use its promise. Keep glob
++// 7's output: its "./" spelling, its case-sensitive matching on every
++// platform and its localeCompare("en") sort.
+ function globToPaths(arg) {
+-  return new Promise((resolve, reject) => {
+-    glob(arg, (err, files) => (err ? reject(err) : resolve(files)));
+-  });
++  return glob(arg, { dotRelative: arg.startsWith('./'), nocase: false }).then(
++    (files) => files.sort((a, b) => a.localeCompare(b, 'en'))
++  );
+ }
+ 
+ async function format(filepath, options) {
