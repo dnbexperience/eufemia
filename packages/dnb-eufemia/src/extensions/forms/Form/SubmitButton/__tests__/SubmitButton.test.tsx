@@ -1,6 +1,9 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import '../../../../../core/vitest/mockMatchMediaSetup'
-import { wait } from '../../../../../core/test-utils/testSetup'
+import {
+  spyOnEufemiaWarn,
+  wait,
+} from '../../../../../core/test-utils/testSetup'
 import { Form, Field, Wizard } from '../../..'
 import { Provider } from '../../../../../shared'
 
@@ -555,6 +558,7 @@ describe('Form.SubmitButton', () => {
   })
 
   it('should keep submitting when an onClick is given and no form element is used', () => {
+    const log = spyOnEufemiaWarn()
     const onSubmit = vi.fn()
     const onClick = vi.fn()
 
@@ -568,5 +572,11 @@ describe('Form.SubmitButton', () => {
 
     expect(onClick).toHaveBeenCalledTimes(1)
     expect(onSubmit).toHaveBeenCalledTimes(1)
+    expect(log).toHaveBeenCalledWith(
+      expect.anything(),
+      'Please include a Form.Element when using decoupleForm!'
+    )
+
+    log.mockRestore()
   })
 })

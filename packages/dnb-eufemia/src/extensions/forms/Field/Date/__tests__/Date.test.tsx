@@ -7,7 +7,10 @@ import {
   fireEvent,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { axeComponent } from '../../../../../core/test-utils/testSetup'
+import {
+  axeComponent,
+  spyOnEufemiaWarn,
+} from '../../../../../core/test-utils/testSetup'
 import {
   DataContext,
   Field,
@@ -1741,11 +1744,20 @@ describe('Field.Date', () => {
   })
 
   it('should not accept a value that is not a date', () => {
+    const log = spyOnEufemiaWarn()
+
     render(<Field.Date required value="31.02.2028" validateInitially />)
 
     expect(document.querySelector('[role="alert"]')).toHaveTextContent(
       nb.Date.errorRequired
     )
+    expect(log).toHaveBeenCalledWith(
+      expect.anything(),
+      'convertStringToDate got invalid date:',
+      '31.02.2028'
+    )
+
+    log.mockRestore()
   })
 
   it('should check the order and limits of a range in the return format', async () => {

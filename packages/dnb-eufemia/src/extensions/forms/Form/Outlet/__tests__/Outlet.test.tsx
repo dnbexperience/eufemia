@@ -314,10 +314,6 @@ describe('Form.Outlet', () => {
     const { container } = render(
       <>
         <Form.Handler id={formId} required>
-          <Field.Composition width="large">
-            <Field.Name.First path="/mySection/firstName" />
-            <Field.Name.Last path="/mySection/lastName" />
-          </Field.Composition>
           <Form.SubmitButton>Submit from handler</Form.SubmitButton>
         </Form.Handler>
 

@@ -9,6 +9,7 @@ import { renderToString } from 'react-dom/server'
 import {
   axeComponent,
   loadScss,
+  spyOnEufemiaWarn,
   wait,
 } from '../../../core/test-utils/testSetup'
 import * as helpers from '../../../shared/helpers'
@@ -175,7 +176,7 @@ describe('Autocomplete component', () => {
         ]}
         open
         inputValue="Ca"
-        disableFilter
+        search={{ filter: false }}
         {...mockProps}
       />
     )
@@ -877,6 +878,8 @@ describe('Autocomplete component', () => {
   })
   // @deprecated - Test for deprecated `searchInWordIndex` prop.
   it('has correct options when searchInWordIndex is set to 1', () => {
+    const log = spyOnEufemiaWarn()
+
     render(
       <Autocomplete
         data={mockData}
@@ -911,11 +914,17 @@ describe('Autocomplete component', () => {
       document.querySelectorAll('li.dnb-drawer-list__option')[0]
         .textContent
     ).toBe('Ingen alternativer')
+
+    expectDeprecationWarning(log, 'searchInWordIndex')
+
+    log.mockRestore()
   })
 
   // @deprecated - Tests for deprecated `searchMatch` prop.
   describe('searchMatch', () => {
     it('filters by starts-with when searchMatch is set', () => {
+      const log = spyOnEufemiaWarn()
+
       const data = ['Back to the Future', 'The Godfather', 'The Matrix']
 
       render(
@@ -943,9 +952,15 @@ describe('Autocomplete component', () => {
       expect(optionTexts).not.toEqual(
         expect.arrayContaining(['Back to the Future'])
       )
+
+      expectDeprecationWarning(log, 'searchMatch')
+
+      log.mockRestore()
     })
 
     it('filters numbers by starts-with when searchMatch is set', () => {
+      const log = spyOnEufemiaWarn()
+
       const data = ['123 124', '124 123']
 
       render(
@@ -1012,6 +1027,11 @@ describe('Autocomplete component', () => {
       expect(optionTextsWithLetters).toEqual(
         expect.arrayContaining(['Ingen alternativer'])
       )
+
+      expectDeprecationWarning(log, 'searchNumbers')
+      expectDeprecationWarning(log, 'searchMatch')
+
+      log.mockRestore()
     })
   })
 
@@ -1545,6 +1565,8 @@ describe('Autocomplete component', () => {
 
   // @deprecated - Test for deprecated `searchNumbers` prop.
   it('has correct options when using searchNumbers', () => {
+    const log = spyOnEufemiaWarn()
+
     const mockData = [
       formatBankAccountNumber(20001234567),
       formatBankAccountNumber(22233344425),
@@ -1607,10 +1629,16 @@ describe('Autocomplete component', () => {
       document.querySelectorAll('li.dnb-drawer-list__option')[1]
         .textContent
     ).toBe(mockData[3])
+
+    expectDeprecationWarning(log, 'searchNumbers')
+
+    log.mockRestore()
   })
 
   // @deprecated - Test for deprecated `searchNumbers` prop.
   it('matches last digits when using searchNumbers', () => {
+    const log = spyOnEufemiaWarn()
+
     const mockData = [
       '2111 11 34567',
       '2222 22 42567',
@@ -1646,10 +1674,16 @@ describe('Autocomplete component', () => {
       document.querySelectorAll('li.dnb-drawer-list__option')[2]
         .textContent
     ).toContain('Vis alt')
+
+    expectDeprecationWarning(log, 'searchNumbers')
+
+    log.mockRestore()
   })
 
   // @deprecated - Test for deprecated `searchNumbers` prop.
   it('should narrow down when numbers with whitespace are given and searchNumbers is used', () => {
+    const log = spyOnEufemiaWarn()
+
     const mockData = [
       '2111 11 34567',
       '2222 22 42567',
@@ -1681,6 +1715,10 @@ describe('Autocomplete component', () => {
       document.querySelectorAll('li.dnb-drawer-list__option')[1]
         .textContent
     ).toContain('Vis alt')
+
+    expectDeprecationWarning(log, 'searchNumbers')
+
+    log.mockRestore()
   })
 
   it('does not crash when showing all after searching a full number with whitespace', () => {
@@ -1694,7 +1732,7 @@ describe('Autocomplete component', () => {
     render(
       <Autocomplete
         data={mockData}
-        searchNumbers
+        search={{ numbers: true }}
         showSubmitButton
         {...mockProps}
       />
@@ -1740,7 +1778,7 @@ describe('Autocomplete component', () => {
     ).toBeNull()
   })
 
-  it('does not crash with disableFilter when searching a full number with whitespace', () => {
+  it('does not crash with filter disabled when searching a full number with whitespace', () => {
     const mockData = [
       formatBankAccountNumber(20001234567),
       formatBankAccountNumber(22233344425),
@@ -1751,8 +1789,7 @@ describe('Autocomplete component', () => {
     render(
       <Autocomplete
         data={mockData}
-        searchNumbers
-        disableFilter
+        search={{ numbers: true, filter: false }}
         showSubmitButton
         {...mockProps}
       />
@@ -1786,7 +1823,7 @@ describe('Autocomplete component', () => {
     render(
       <Autocomplete
         data={mockData}
-        searchNumbers
+        search={{ numbers: true }}
         showSubmitButton
         {...mockProps}
       />
@@ -1815,6 +1852,8 @@ describe('Autocomplete component', () => {
 
   // @deprecated - Test for deprecated `searchNumbers` prop.
   it('has correct options when using searchNumbers, and searching with æøå', () => {
+    const log = spyOnEufemiaWarn()
+
     const mockData = [
       ['Åge Ørn Ærlig', formatNumber('12345678901')],
       ["Andrè Ørjåsæter O'Neill", formatNumber('12345678901')],
@@ -1846,6 +1885,10 @@ describe('Autocomplete component', () => {
       document.querySelectorAll('li.dnb-drawer-list__option')[0]
         .textContent
     ).toBe("Andrè Ørjåsæter O'Neill12 345 678 901")
+
+    expectDeprecationWarning(log, 'searchNumbers')
+
+    log.mockRestore()
   })
 
   it('has correct options after filter and key interaction', () => {
@@ -1935,6 +1978,8 @@ describe('Autocomplete component', () => {
   // These should be removed when the deprecated prop is removed.
   describe('disableFilter', () => {
     it('has correct options after filter if filter is disabled', () => {
+      const log = spyOnEufemiaWarn()
+
       render(
         <Autocomplete
           disableFilter
@@ -1954,9 +1999,15 @@ describe('Autocomplete component', () => {
           'li.dnb-drawer-list__option:not(.dnb-autocomplete__show-all)'
         ).length
       ).toBe(3)
+
+      expectDeprecationWarning(log, 'disableFilter')
+
+      log.mockRestore()
     })
 
     it('should still highlight when disabled', () => {
+      const log = spyOnEufemiaWarn()
+
       render(
         <Autocomplete
           disableFilter
@@ -1998,6 +2049,10 @@ describe('Autocomplete component', () => {
       ).toBe(
         '<span class="dnb-drawer-list__option__inner"><span class="dnb-drawer-list__option__item item-nr-1"><span><span class="dnb-drawer-list__option__item--highlight">CC</span></span></span><span class="dnb-drawer-list__option__item item-nr-2"><span><span class="dnb-drawer-list__option__item--highlight">cc</span></span></span></span>'
       )
+
+      expectDeprecationWarning(log, 'disableFilter')
+
+      log.mockRestore()
     })
   })
 
@@ -2276,6 +2331,8 @@ describe('Autocomplete component', () => {
     })
 
     it('search config takes precedence over deprecated props', () => {
+      const log = spyOnEufemiaWarn()
+
       render(
         <Autocomplete
           disableFilter
@@ -2297,6 +2354,10 @@ describe('Autocomplete component', () => {
           'li.dnb-drawer-list__option:not(.dnb-autocomplete__show-all)'
         ).length
       ).toBe(1)
+
+      expectDeprecationWarning(log, 'disableFilter')
+
+      log.mockRestore()
     })
 
     it('can combine multiple search options', () => {
@@ -3771,6 +3832,8 @@ describe('Autocomplete component', () => {
   // @deprecated - Test for deprecated `disableHighlighting` prop.
   // This should be removed when the deprecated prop is removed.
   it('has no highlighted value by using "disableHighlighting"', () => {
+    const log = spyOnEufemiaWarn()
+
     render(
       <Autocomplete
         mode="async"
@@ -3796,6 +3859,10 @@ describe('Autocomplete component', () => {
         .querySelectorAll('li.dnb-drawer-list__option')[0]
         .querySelector('.dnb-drawer-list__option__inner').outerHTML
     ).toBe(result)
+
+    expectDeprecationWarning(log, 'disableHighlighting')
+
+    log.mockRestore()
   })
 
   it('and new data has to replace all data properly in sync mode', () => {
@@ -3866,7 +3933,7 @@ describe('Autocomplete component', () => {
     render(
       <Autocomplete
         mode="async"
-        disableFilter
+        search={{ filter: false }}
         onType={onType}
         data={mockData}
         {...mockProps}
@@ -4641,7 +4708,7 @@ describe('Autocomplete component', () => {
           onFocus={({ updateData }) => {
             updateData(data)
           }}
-          searchNumbers
+          search={{ numbers: true }}
           noAnimation
         />
       )
@@ -6656,6 +6723,16 @@ describe('Autocomplete scss', () => {
     expect(css).toMatchSnapshot()
   })
 })
+
+const expectDeprecationWarning = (
+  log: ReturnType<typeof spyOnEufemiaWarn>,
+  prop: string
+) => {
+  expect(log).toHaveBeenCalledWith(
+    expect.anything(),
+    expect.stringContaining(`Autocomplete: \`${prop}\` is deprecated.`)
+  )
+}
 
 const keyDownOnInput = (key) => {
   fireEvent.keyDown(document.querySelector('.dnb-input__input'), {

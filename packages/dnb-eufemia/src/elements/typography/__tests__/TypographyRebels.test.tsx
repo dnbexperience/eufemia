@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server'
 import { hydrateRoot } from 'react-dom/client'
 import TypographyRebels from '../../TypographyRebels'
 import Heading from '../../../components/heading/Heading'
+import type { HeadingProps } from '../../../components/heading/Heading'
 import H1 from '../H1'
 import H2 from '../H2'
 import H3 from '../H3'
@@ -17,6 +18,11 @@ import Theme from '../../../shared/Theme'
 const text = 'En enklere hverdag for alle!'
 const getRebels = (element: ParentNode = document) =>
   Array.from(element.querySelectorAll('.dnb-t__rebel'))
+
+// Avoids heading level corrections when rendering several headings
+const IncreasedHeading = (props: HeadingProps) => (
+  <Heading increase {...props} />
+)
 
 describe('TypographyRebels', () => {
   it('leaves headings unchanged without the provider', () => {
@@ -46,7 +52,7 @@ describe('TypographyRebels', () => {
     expect(document.querySelector('h1').previousSibling).toBeNull()
   })
 
-  it.each([H1, H2, H3, H4, H5, H6, Heading])(
+  it.each([H1, H2, H3, H4, H5, H6, IncreasedHeading])(
     'gives each heading its own budget (%#)',
     (Component) => {
       render(
@@ -93,7 +99,7 @@ describe('TypographyRebels', () => {
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 
-  it.each([H1, Heading])(
+  it.each([H1, IncreasedHeading])(
     'keeps the same selection when words are split across inline children (%#)',
     (Component) => {
       render(
@@ -462,7 +468,7 @@ describe('TypographyRebels', () => {
           <Heading size="x-large" text={text}>
             Ignored children
           </Heading>
-          <Heading size="x-large" text={0}>
+          <Heading size="x-large" text={0} increase>
             Ignored children
           </Heading>
         </TypographyRebels>

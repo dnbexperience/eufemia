@@ -1,7 +1,10 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderToString } from 'react-dom/server'
-import { axeComponent } from '../../../core/test-utils/testSetup'
+import {
+  axeComponent,
+  spyOnEufemiaWarn,
+} from '../../../core/test-utils/testSetup'
 import Autocomplete from '../../../components/autocomplete/Autocomplete'
 import Dropdown from '../../../components/dropdown/Dropdown'
 import { createDrawerListVirtualization } from '../Virtualized'
@@ -573,6 +576,8 @@ describe('DrawerList virtualization', () => {
   })
 
   it('falls back to optionsRender when both APIs are provided', () => {
+    const log = spyOnEufemiaWarn()
+
     render(
       <Autocomplete
         id="virtual-autocomplete"
@@ -590,5 +595,13 @@ describe('DrawerList virtualization', () => {
     )
 
     expect(document.querySelectorAll('[role="option"]')).toHaveLength(3)
+    expect(log).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.stringContaining(
+        '`listDriver` cannot be combined with `optionsRender`'
+      )
+    )
+
+    log.mockRestore()
   })
 })

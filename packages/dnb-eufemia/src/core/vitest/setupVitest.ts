@@ -6,8 +6,10 @@
  * - Custom matchers (toNeverResolve)
  * - jest-axe setup
  * - bypassActWarning
+ * - Fails tests that log unexpected Eufemia warnings
  */
 
+import { format } from 'node:util'
 import { expect, beforeEach, beforeAll, afterAll } from 'vitest'
 import '@testing-library/jest-dom/vitest'
 import { waitFor } from '@testing-library/react'
@@ -78,48 +80,52 @@ if (typeof window !== 'undefined') {
   window.scrollBy = () => undefined
 }
 
-// Silence known noisy console output globally
+// Silence act() warnings and collect Eufemia warnings globally
 const originalError = console.error
 const originalLog = console.log
-const originalWarn = console.warn
 
 // ANSI escape prefix used by Eufemia's warn() helper
 const eufemiaAnsiPrefix =
   '\u001b[0m\u001b[1m\u001b[38;5;23m\u001b[48;5;152m'
 
+const unexpectedEufemiaWarnings: Array<string> = []
+
 beforeAll(() => {
   console.error = (...args) => {
     const msg = String(args[0] ?? '')
-    if (
-      /not wrapped in act/.test(msg) ||
-      /not configured to support act/.test(msg) ||
-      /component suspended inside an `act` scope/.test(msg) ||
-      /Not implemented: navigation/.test(msg)
-    ) {
-      return
+    if (/not wrapped in act/.test(msg)) {
+      return // stop here
     }
     originalError.call(console, ...args)
   }
 
   console.log = (...args) => {
     const first = String(args[0] ?? '')
-    if (first.startsWith(eufemiaAnsiPrefix)) {
+    if (
+      first.startsWith(eufemiaAnsiPrefix) &&
+      expect.getState().currentTestName
+    ) {
+      unexpectedEufemiaWarnings.push(format(...args.slice(1)))
       return // stop here
     }
     originalLog.call(console, ...args)
   }
+})
 
-  console.warn = (...args) => {
-    const msg = String(args[0] ?? '')
-    if (msg.startsWith(eufemiaAnsiPrefix)) {
-      return // stop here
+// Runs after all afterEach hooks, so a failure does not skip cleanup
+beforeEach(({ onTestFinished }) => {
+  onTestFinished(() => {
+    if (unexpectedEufemiaWarnings.length > 0) {
+      const warnings = unexpectedEufemiaWarnings.splice(0)
+      throw new Error(
+        'Unexpected Eufemia warning. Fix the cause, or use spyOnEufemiaWarn() and assert the warning when the test expects it:\n\n' +
+          warnings.join('\n')
+      )
     }
-    originalWarn.call(console, ...args)
-  }
+  })
 })
 
 afterAll(() => {
   console.error = originalError
   console.log = originalLog
-  console.warn = originalWarn
 })

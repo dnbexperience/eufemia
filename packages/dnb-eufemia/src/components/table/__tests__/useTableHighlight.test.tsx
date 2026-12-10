@@ -14,7 +14,9 @@ describe('useTableHighlight', () => {
           <thead>
             <TableTr>
               <TableTh>A</TableTh>
-              <TableTh highlight>B</TableTh>
+              <TableTh highlight aria-label="Highlighted column">
+                B
+              </TableTh>
               <TableTh>C</TableTh>
             </TableTr>
           </thead>
@@ -51,7 +53,9 @@ describe('useTableHighlight', () => {
         <Table ref={highlightRef}>
           <thead>
             <TableTr>
-              <TableTh highlight>A</TableTh>
+              <TableTh highlight aria-label="Highlighted column">
+                A
+              </TableTh>
               <TableTh>B</TableTh>
             </TableTr>
           </thead>
@@ -82,7 +86,9 @@ describe('useTableHighlight', () => {
           <thead>
             <TableTr>
               <TableTh>A</TableTh>
-              <TableTh highlight>B</TableTh>
+              <TableTh highlight aria-label="Highlighted column">
+                B
+              </TableTh>
             </TableTr>
           </thead>
           <tbody>
@@ -117,7 +123,9 @@ describe('useTableHighlight', () => {
           </thead>
           <tbody>
             <TableTr>
-              <TableTd highlight>1</TableTd>
+              <TableTd highlight aria-label="Highlighted cell">
+                1
+              </TableTd>
               <TableTd>2</TableTd>
             </TableTr>
             <TableTr>
@@ -145,7 +153,9 @@ describe('useTableHighlight', () => {
         <Table ref={highlightRef}>
           <thead>
             <TableTr>
-              <TableTh highlight>A</TableTh>
+              <TableTh highlight aria-label="Highlighted column">
+                A
+              </TableTh>
             </TableTr>
           </thead>
           <tbody>
@@ -178,7 +188,9 @@ describe('useTableHighlight', () => {
           <thead>
             <TableTr>
               <TableTh>A</TableTh>
-              <TableTh highlight>B</TableTh>
+              <TableTh highlight aria-label="Highlighted column">
+                B
+              </TableTh>
               <TableTh>C</TableTh>
             </TableTr>
           </thead>
