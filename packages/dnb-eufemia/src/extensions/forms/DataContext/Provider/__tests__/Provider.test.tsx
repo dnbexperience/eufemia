@@ -7154,6 +7154,33 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
       })
     })
 
+    it('should not apply "transformOut" a second time', () => {
+      let submitData = null
+
+      const onSubmit = vi.fn((data, { reduceToVisibleFields }) => {
+        submitData = reduceToVisibleFields(data)
+      })
+
+      render(
+        <Form.Handler
+          onSubmit={onSubmit}
+          transformOut={({ path, value }) => {
+            if (path === '/num') {
+              return value * 10
+            }
+            return value
+          }}
+        >
+          <Field.Number path="/num" defaultValue={1} />
+        </Form.Handler>
+      )
+
+      fireEvent.submit(document.querySelector('form'))
+
+      expect(onSubmit).toHaveBeenCalledWith({ num: 10 }, expect.anything())
+      expect(submitData).toEqual({ num: 10 })
+    })
+
     it('should keep paths with "keepPaths"', async () => {
       let submitData = null
 
