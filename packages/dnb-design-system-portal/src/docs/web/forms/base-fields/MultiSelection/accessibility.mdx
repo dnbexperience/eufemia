@@ -19,7 +19,7 @@ showTabs: true
 - Add your own checked or unchecked descriptions to the options, because each checkbox announces its state natively.
 - Add your own selection count announcements, because the trigger and a live region already announce the count.
 
-### Keyboard interaction
+### Keyboard support
 
 | Key               | Behavior                                                                                                                                                               |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -29,7 +29,7 @@ showTabs: true
 | `Escape`          | Closes the popover and discards any pending changes (same as Cancel).                                                                                                  |
 | `Tab`             | Moves focus through the interactive elements inside the popover. With confirmation and more than 20 enabled options, a skip action can move focus directly to Confirm. |
 
-### Screen reader announcements
+### Screen readers
 
 - The trigger button exposes the current selection count via `aria-describedby`. Screen readers will read e.g. _"2 of 5 selected"_ when the button receives focus.
 - After each checkbox toggle (or tag removal), a live region (`aria-live="assertive"`) announces the updated count, e.g. _"3 of 5 selected"_. This announcement does not fire when the popover is closed via Cancel, since changes are discarded.

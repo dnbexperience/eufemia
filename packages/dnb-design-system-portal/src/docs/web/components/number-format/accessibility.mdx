@@ -33,7 +33,7 @@ NumberFormat ensures consistent output independently of the locale data provided
 
 Pass negative values as numbers or with the keyboard-compatible `U+002D`, for example `-123`. NumberFormat will use the correct character for each output. If you render a negative value manually without NumberFormat, use `U+2212`.
 
-### Screen reader support
+### Screen readers
 
 **NVDA** also has [issues](https://github.com/nvaccess/nvda/issues/8874) reconciling the `lang` attribute, which makes it hard to have a solid and good solution for reading numbers. VoiceOver on desktop does a perfect job with this.
 
@@ -55,7 +55,7 @@ render(
 )
 ```
 
-### More details
+### How numbers are announced
 
 > Screen readers require numbers to be formatted properly in order to be read as numbers. The **NumberFormat** component helps achieve this requirement.
 
