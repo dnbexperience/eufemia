@@ -668,6 +668,8 @@ describe('mcp-http-server with a Host allowlist', () => {
         '::1',
         '[fe80::1]',
         '[::2',
+        'portal.dnb.no:8000',
+        '[::3]:8787',
       ],
     })
   })
@@ -685,6 +687,8 @@ describe('mcp-http-server with a Host allowlist', () => {
     '[::1]:8787',
     '[::1]',
     '[FE80::1]:8787',
+    'portal.dnb.no:8000',
+    '[::3]:8787',
   ])('allows the Host %s', async (hostHeader) => {
     expect(await statusForHost(hostHeader)).toBe(200)
   })
@@ -696,6 +700,15 @@ describe('mcp-http-server with a Host allowlist', () => {
     '[::2]:8787',
     '[::1',
     '[',
+    '[::1]x',
+    '[::1]:',
+    '[::1]:123456',
+    '[::1]:8787x',
+    '[::1][::2]',
+    'portal.dnb.no',
+    'portal.dnb.no:8001',
+    '[::3]',
+    '[::3]:8788',
   ])('rejects the Host %s', async (hostHeader) => {
     expect(await statusForHost(hostHeader)).toBe(403)
   })

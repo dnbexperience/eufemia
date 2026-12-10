@@ -21,6 +21,7 @@
  * - `EUFEMIA_DOCS_ROOT`  Path to the Eufemia docs root (default: ./docs).
  * - `MCP_ALLOWED_HOSTS`  Comma-separated allowlist for the `Host` header
  *                        (DNS-rebinding protection). Defaults to off.
+ *                        An entry with a port only matches that port.
  * - `MCP_ALLOWED_ORIGINS` Comma-separated allowlist for the `Origin` header.
  *                        Defaults to loopback origins only.
  * - `MCP_AUTH_TOKEN`     If set, requests to /mcp, /sse and /messages must
@@ -110,16 +111,23 @@ function isLoopbackHost(host: string): boolean {
   return ['127.0.0.1', 'localhost', '::1', '[::1]'].includes(host)
 }
 
-/** The host name of a Host header or allowlist entry, without port or IPv6 brackets. */
-function toHostName(value: string): string {
+/**
+ * Splits a Host header or allowlist entry into a host name and an optional
+ * port. Accepts `host`, `host:port`, `[ipv6]`, `[ipv6]:port` and a bare IPv6
+ * address without port. Returns null for anything else.
+ */
+function parseHost(value: string): { name: string; port?: string } | null {
   const host = value.trim().toLowerCase()
-  if (host.startsWith('[')) {
-    const end = host.indexOf(']')
-    return end > 0 ? host.slice(1, end) : ''
+  const match =
+    /^\[([^[\]]+)\](|:\d{1,5})$/.exec(host) ??
+    /^([^\s:[\]]+)(|:\d{1,5})$/.exec(host)
+  if (match) {
+    return { name: match[1], port: match[2].slice(1) || undefined }
   }
-  return (host.match(/:/g) ?? []).length > 1
-    ? host // a bare IPv6 address such as ::1
-    : host.split(':')[0]
+  if (!/[\s[\]]/.test(host) && host.split(':').length > 2) {
+    return { name: host }
+  }
+  return null
 }
 
 function isLoopbackOrigin(origin: string): boolean {
@@ -212,12 +220,27 @@ function hostAllowlistMiddleware(
   if (!allowed || allowed.length === 0) {
     return (_req, _res, next) => next()
   }
-  const set = new Set(allowed.map(toHostName).filter(Boolean))
+  // Entries with a port only match that port, entries without match any port.
+  const names = new Set<string>()
+  const namesWithPort = new Set<string>()
+  for (const entry of allowed) {
+    const parsed = parseHost(entry)
+    if (parsed?.port) {
+      namesWithPort.add(`${parsed.name}:${parsed.port}`)
+    } else if (parsed) {
+      names.add(parsed.name)
+    }
+  }
   return (req, res, next) => {
-    const host = toHostName(String(req.headers['host'] ?? ''))
-      // Strip CR/LF so a crafted Host header cannot forge log lines.
-      .replace(/[\r\n]+/g, '')
-    if (set.has(host)) {
+    // Strip CR/LF so a crafted Host header cannot forge log lines.
+    const host = String(req.headers['host'] ?? '').replace(/[\r\n]+/g, '')
+    const parsed = parseHost(host)
+    if (
+      parsed &&
+      (names.has(parsed.name) ||
+        (parsed.port &&
+          namesWithPort.has(`${parsed.name}:${parsed.port}`)))
+    ) {
       next()
       return
     }
