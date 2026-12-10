@@ -424,7 +424,7 @@ function describeEntryType(entry) {
  * `git add --force`, which records the link itself (mode 120000) even under an
  * ignored `build/`. The next release then materialises that link from the
  * trusted checkout, so a single tampered artifact persists. Content validation
- * is no help either: verified on the pinned npm 11.15.0, `npm pack` omits a
+ * is no help either: verified on the pinned npm 12.2.3, `npm pack` omits a
  * symlink from the tarball altogether rather than following or recording it, so
  * the packed listing the deny-list inspects simply does not mention it. That
  * also means a link never reaches consumers — the exposure is this job's own
