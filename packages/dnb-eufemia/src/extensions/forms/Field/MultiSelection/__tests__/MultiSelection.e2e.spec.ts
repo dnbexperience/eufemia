@@ -1,4 +1,14 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Locator } from '@playwright/test'
+
+const scrollTriggerTo = (trigger: Locator, viewportPosition: number) =>
+  trigger.evaluate((element, viewportPosition) => {
+    window.scrollBy({
+      top:
+        element.getBoundingClientRect().top -
+        window.innerHeight * viewportPosition,
+      behavior: 'instant',
+    })
+  }, viewportPosition)
 
 test('keeps focus in the field after removing the last unavailable choice', async ({
   page,
@@ -44,9 +54,7 @@ test('adds multiple unmatched account numbers from the search field', async ({
     name: 'Accounts',
     exact: true,
   })
-  await trigger.evaluate((element) => {
-    element.scrollIntoView({ block: 'center', behavior: 'instant' })
-  })
+  await scrollTriggerTo(trigger, 0.45)
   await trigger.click()
   const popover = page.locator(
     '.dnb-forms-field-multi-selection__popover-content'
@@ -69,6 +77,13 @@ test('adds multiple unmatched account numbers from the search field', async ({
     name: 'Legg til 1234 56 78901',
   })
 
+  await test.step('finds an existing account by its number', async () => {
+    await search.fill('00000000001')
+    await expect(
+      popover.getByRole('checkbox', { name: 'Savings account' })
+    ).toBeInViewport()
+  })
+
   await test.step('keeps the popover size during the hint, lookup and add states', async () => {
     const list = popover.locator('.dnb-forms-field-multi-selection__list')
     const hint = list.getByText('Skriv inn 11 sifre', { exact: true })
@@ -76,6 +91,10 @@ test('adds multiple unmatched account numbers from the search field', async ({
     await search.fill('1234567890')
     await expect(hint).toBeVisible()
     await expect(checking).toHaveCount(0)
+    await expect(
+      popover.locator('.dnb-forms-field-multi-selection__items')
+    ).not.toHaveClass(/dnb-height-animation--animating/)
+
     const getSize = async () => {
       const [popoverBox, listBox] = await Promise.all([
         popover.boundingBox(),
@@ -148,6 +167,40 @@ test('adds multiple unmatched account numbers from the search field', async ({
   await expect(second).toBeChecked()
 })
 
+test('keeps the add action clickable when there is little room below the trigger', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 520 })
+  await page.goto(
+    '/web/forms/base-fields/MultiSelection/#with-custom-items'
+  )
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-portal-ready',
+    'true'
+  )
+
+  const trigger = page.getByRole('button', {
+    name: 'Accounts',
+    exact: true,
+  })
+  await scrollTriggerTo(trigger, 0.6)
+  await trigger.click()
+
+  const popover = page.locator(
+    '.dnb-forms-field-multi-selection__popover-content'
+  )
+  await popover.getByRole('searchbox').fill('12345678901')
+
+  const addAccount = popover.getByRole('button', {
+    name: 'Legg til 1234 56 78901',
+  })
+  await expect(addAccount).toBeInViewport({ ratio: 1 })
+  await addAccount.click()
+  await expect(
+    popover.getByRole('checkbox', { name: '1234 56 78901' })
+  ).toBeChecked()
+})
+
 test('smoothly resizes between the account list and typing hint', async ({
   page,
 }) => {
@@ -164,9 +217,7 @@ test('smoothly resizes between the account list and typing hint', async ({
     name: 'Accounts',
     exact: true,
   })
-  await trigger.evaluate((element) => {
-    element.scrollIntoView({ block: 'center', behavior: 'instant' })
-  })
+  await scrollTriggerTo(trigger, 0.45)
   await trigger.click()
 
   const popover = page.locator(

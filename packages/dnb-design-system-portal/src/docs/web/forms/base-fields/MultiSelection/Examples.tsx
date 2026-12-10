@@ -582,9 +582,21 @@ export const WithCustomItems = () => (
             title: 'Current account',
             text: '0000 00 00000',
           },
-          { value: '00000000001', title: 'Savings account' },
-          { value: '00000000002', title: 'Tax account' },
-          { value: '00000000003', title: 'Payroll account' },
+          {
+            value: '00000000001',
+            title: 'Savings account',
+            text: '0000 00 00001',
+          },
+          {
+            value: '00000000002',
+            title: 'Tax account',
+            text: '0000 00 00002',
+          },
+          {
+            value: '00000000003',
+            title: 'Payroll account',
+            text: '0000 00 00003',
+          },
         ]}
         showSearchField
         search={{ numbers: true }}
