@@ -1,6 +1,7 @@
 import ComponentBox from '../../../../../shared/tags/ComponentBox'
 import { Form, Field } from '@dnb/eufemia/src/extensions/forms'
 import { NumberFormat } from '@dnb/eufemia/src'
+import { Provider } from '@dnb/eufemia/src/shared'
 import { createMultiSelectionVirtualization } from '@dnb/eufemia/src/extensions/forms/Field/MultiSelection/Virtualization'
 
 const virtualizedMultiSelection = createMultiSelectionVirtualization()
@@ -554,29 +555,53 @@ export const WithSearchOptions = () => (
 
 export const WithCustomItems = () => (
   <ComponentBox>
-    <Field.MultiSelection
-      label="Accounts"
-      data={[
-        {
-          value: '00000000000',
-          title: 'Current account',
-          text: '0000 00 00000',
+    <Provider
+      translations={{
+        'nb-NO': {
+          'MultiSelectionField.continueTyping': 'Skriv inn 11 sifre',
         },
-        { value: '00000000001', title: 'Savings account' },
-        { value: '00000000002', title: 'Tax account' },
-        { value: '00000000003', title: 'Payroll account' },
-      ]}
-      showSearchField
-      search={{ numbers: true }}
-      showConfirmButton
-      getCustomItem={(query) => {
-        const value = query.replace(/\s/g, '')
-        const match = /^(\d{4})(\d{2})(\d{5})$/.exec(value)
-        if (match) {
-          return { value, title: match.slice(1).join(' ') }
-        }
+        'en-GB': {
+          'MultiSelectionField.continueTyping': 'Enter 11 digits',
+        },
+        'en-US': {
+          'MultiSelectionField.continueTyping': 'Enter 11 digits',
+        },
+        'da-DK': {
+          'MultiSelectionField.continueTyping': 'Indtast 11 cifre',
+        },
+        'sv-SE': {
+          'MultiSelectionField.continueTyping': 'Ange 11 siffror',
+        },
       }}
-    />
+    >
+      <Field.MultiSelection
+        label="Accounts"
+        data={[
+          {
+            value: '00000000000',
+            title: 'Current account',
+            text: '0000 00 00000',
+          },
+          { value: '00000000001', title: 'Savings account' },
+          { value: '00000000002', title: 'Tax account' },
+          { value: '00000000003', title: 'Payroll account' },
+        ]}
+        showSearchField
+        search={{ numbers: true }}
+        showConfirmButton
+        resolveCustomItem={(query) => {
+          const value = query.replace(/\s/g, '')
+          const match = /^(\d{4})(\d{2})(\d{5})$/.exec(value)
+          if (match) {
+            return { value, title: match.slice(1).join(' ') }
+          }
+        }}
+        validateCustomItem={async () => {
+          await new Promise((resolve) => setTimeout(resolve, 1500))
+          return true
+        }}
+      />
+    </Provider>
   </ComponentBox>
 )
 

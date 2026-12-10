@@ -169,9 +169,19 @@ export type FieldMultiSelectionProps = FieldProps<
   search?: Omit<SearchOptions, 'highlight'>
 
   /**
-   * Return a custom item for a non-empty search with no results, or undefined to keep the empty state. Adding items requires a visible search field with filtering enabled. Also receives saved values missing from the list as strings to resolve their titles.
+   * Return a custom item for a non-empty search with no results, or undefined to show a hint to keep typing. Adding items requires a visible search field with filtering enabled. Also receives saved values missing from the list as strings to resolve their titles.
    */
-  getCustomItem?: (query: string) => MultiSelectionCustomItem | undefined
+  resolveCustomItem?: (
+    query: string
+  ) => MultiSelectionCustomItem | undefined
+
+  /**
+   * Optionally check a search suggestion from `resolveCustomItem` before offering it. Return false to suppress it. The signal is aborted if the suggestion changes or the field closes.
+   */
+  validateCustomItem?: (
+    item: MultiSelectionCustomItem,
+    signal: AbortSignal
+  ) => Promise<boolean>
 
   /**
    * Show confirm and cancel buttons at the bottom of the popover. Selections are only applied when the user confirms.
@@ -241,7 +251,8 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     variant = 'popover',
     width,
     search,
-    getCustomItem,
+    resolveCustomItem,
+    validateCustomItem,
     showSearchField = false,
     showSelectedTags = false,
     maxHeight,
@@ -348,13 +359,13 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     const items = customItems.filter(
       (item) => !allItemsByValue.has(item.value)
     )
-    if (getCustomItem) {
+    if (resolveCustomItem) {
       for (const value of valueSet) {
         if (
           !allItemsByValue.has(value) &&
           !items.some((item) => item.value === value)
         ) {
-          const item = getCustomItem(String(value))
+          const item = resolveCustomItem(String(value))
           if (item) {
             items.push({ value, title: item.title })
           }
@@ -362,7 +373,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
       }
     }
     return items
-  }, [customItems, allItemsByValue, getCustomItem, valueSet])
+  }, [customItems, allItemsByValue, resolveCustomItem, valueSet])
   const allKnownItems = useMemo(
     () =>
       availableCustomItems.length > 0
@@ -505,14 +516,73 @@ function MultiSelection(props: FieldMultiSelectionProps) {
   ])
 
   const customQuery = searchValue.trim()
-  const customItem =
-    showSearchField &&
-    !disabled &&
-    !disableFilter &&
+  const canAddCustomItem =
+    resolveCustomItem && showSearchField && !disabled && !disableFilter
+  const canSuggestCustomItem =
+    canAddCustomItem &&
+    (isInline || isOpen) &&
     filteredItems.length === 0 &&
-    customQuery
-      ? getCustomItem?.(customQuery)
+    Boolean(customQuery)
+  const customItem = useMemo(
+    () =>
+      canSuggestCustomItem ? resolveCustomItem(customQuery) : undefined,
+    [canSuggestCustomItem, resolveCustomItem, customQuery]
+  )
+  const customItemHint =
+    canSuggestCustomItem && customItem === undefined
+      ? translation.continueTyping
       : undefined
+
+  const canOfferCustomItem =
+    customItem &&
+    !allItemsByValue.has(customItem.value) &&
+    !selectedValueSet.has(customItem.value)
+  const customItemCheck = useMemo(
+    () =>
+      canOfferCustomItem && validateCustomItem
+        ? { item: customItem, validate: validateCustomItem }
+        : undefined,
+    [canOfferCustomItem, customItem, validateCustomItem]
+  )
+  const [customItemValidation, setCustomItemValidation] = useState<{
+    check: NonNullable<typeof customItemCheck>
+    status: 'valid' | 'invalid'
+  }>()
+
+  useEffect(() => {
+    if (!customItemCheck) {
+      return undefined
+    }
+
+    const controller = new AbortController()
+    const { signal } = controller
+
+    const finish = (valid: boolean) => {
+      if (!signal.aborted) {
+        setCustomItemValidation({
+          check: customItemCheck,
+          status: valid ? 'valid' : 'invalid',
+        })
+      }
+    }
+    const validate = async () =>
+      customItemCheck.validate(customItemCheck.item, signal)
+    void validate().then(finish, () => finish(false))
+
+    return () => {
+      controller.abort()
+    }
+  }, [customItemCheck])
+
+  const customItemStatus =
+    customItemValidation?.check === customItemCheck
+      ? customItemValidation?.status
+      : undefined
+  const customItemPending =
+    Boolean(customItemCheck) && customItemStatus === undefined
+  const customItemCheckingLabel = customItemPending
+    ? translation.checkingCustomItem
+    : undefined
 
   const selectedItems = useMemo(
     () => getSelectedItems(allKnownItems, selectedValueSet),
@@ -791,17 +861,16 @@ function MultiSelection(props: FieldMultiSelectionProps) {
   )
 
   const customAction =
-    customItem &&
-    !allItemsByValue.has(customItem.value) &&
-    !selectedValueSet.has(customItem.value)
+    canOfferCustomItem &&
+    (!customItemCheck || customItemStatus === 'valid')
       ? {
-          label: formatMessage(translation.addCustomItem, {
-            title: () => (
-              <code className="dnb-forms-field-multi-selection__custom-item-title">
-                {customItem.title}
-              </code>
-            ),
-          }),
+          title: customItem.title,
+          label: convertJsxToString(
+            formatMessage(translation.addCustomItem, {
+              title: () => customItem.title,
+            }),
+            ' '
+          ),
           onClick: () => {
             const { value, title } = customItem
             const knownItem = availableCustomItems.find(
@@ -995,6 +1064,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
       disabled={disabled}
       onSearchChange={setSearchValue}
       onAddCustomItem={customAction?.onClick}
+      customItemPending={customItemPending}
     />
   )
 
@@ -1003,12 +1073,17 @@ function MultiSelection(props: FieldMultiSelectionProps) {
       disabled={disabled}
       filteredItems={filteredItems}
       customAction={customAction}
+      checkingLabel={customItemCheckingLabel}
+      animateHeight={!isInline && Boolean(canAddCustomItem)}
       searchValue={searchValue}
       showSelectAll={showSelectAll && selectableFilteredFlat.length > 0}
       htmlAttributes={htmlAttributes}
       translation={{
         selectAll: translation.selectAll,
-        noOptions: translation.noOptions,
+        noOptions: customItemPending
+          ? undefined
+          : (customItemHint ?? translation.noOptions),
+        addCustomItemButton: translation.addCustomItemButton,
       }}
       getItemState={getItemState}
       onToggleItem={handleToggleItem}
@@ -1096,8 +1171,15 @@ function MultiSelection(props: FieldMultiSelectionProps) {
   const announcements = (
     <>
       <AriaLive priority="high">{ariaLiveCheckedCount}</AriaLive>
-      {getCustomItem && (
-        <AriaLive>{convertJsxToString(customAction?.label, ' ')}</AriaLive>
+      {resolveCustomItem && (
+        <AriaLive delay={customItemCheckingLabel ? 0 : undefined}>
+          {customAction?.label ??
+            customItemCheckingLabel ??
+            customItemHint ??
+            (customItemStatus === 'invalid'
+              ? translation.noOptions
+              : undefined)}
+        </AriaLive>
       )}
     </>
   )

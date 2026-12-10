@@ -8,6 +8,7 @@ export type MultiSelectionSearchProps = {
   disabled?: boolean
   onSearchChange: (value: string) => void
   onAddCustomItem?: () => void
+  customItemPending?: boolean
 }
 
 export function MultiSelectionSearch({
@@ -18,6 +19,7 @@ export function MultiSelectionSearch({
   disabled,
   onSearchChange,
   onAddCustomItem,
+  customItemPending,
 }: MultiSelectionSearchProps) {
   if (!show) {
     return null
@@ -34,7 +36,7 @@ export function MultiSelectionSearch({
       value={value}
       onChange={(e) => onSearchChange(e.value)}
       onKeyDown={
-        onAddCustomItem &&
+        (onAddCustomItem || customItemPending) &&
         (({ event }) => {
           if (
             event.key === 'Enter' &&
@@ -42,7 +44,7 @@ export function MultiSelectionSearch({
             !event.defaultPrevented
           ) {
             event.preventDefault()
-            onAddCustomItem()
+            onAddCustomItem?.()
           }
         })
       }

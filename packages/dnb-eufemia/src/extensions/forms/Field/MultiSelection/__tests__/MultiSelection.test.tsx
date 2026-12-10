@@ -10,6 +10,7 @@ import { afterAll, beforeEach, vi } from 'vitest'
 import { axeComponent } from '../../../../../core/test-utils/testSetup'
 import { Provider } from '../../../../../shared'
 import { Field, Form, Value, makeAjvInstance } from '../../..'
+import type { MultiSelectionCustomItem } from '../MultiSelection'
 import { createMultiSelectionVirtualization } from '../Virtualization'
 
 const originalScrollIntoView = Object.getOwnPropertyDescriptor(
@@ -2216,10 +2217,10 @@ describe('MultiSelection', () => {
     expect(screen.queryByText('Option 1')).not.toBeInTheDocument()
   })
 
-  describe('getCustomItem', () => {
+  describe('resolveCustomItem', () => {
     it('only offers valid, unique values when no options match', async () => {
-      const getCustomItem = vi.fn((query: string) => {
-        return /^\d+$/.test(query)
+      const resolveCustomItem = vi.fn((query: string) => {
+        return /^\d{3}$/.test(query)
           ? { value: query, title: query }
           : undefined
       })
@@ -2228,7 +2229,7 @@ describe('MultiSelection', () => {
           variant="inline"
           showSearchField
           showSelectAll
-          getCustomItem={getCustomItem}
+          resolveCustomItem={resolveCustomItem}
           data={[
             {
               value: 'parent',
@@ -2243,28 +2244,35 @@ describe('MultiSelection', () => {
       )
 
       const input = document.querySelector('input[type="search"]')
-      expect(getCustomItem).not.toHaveBeenCalled()
+      expect(resolveCustomItem).not.toHaveBeenCalled()
       fireEvent.change(input, { target: { value: '456' } })
-      expect(getCustomItem).not.toHaveBeenCalled()
+      expect(resolveCustomItem).not.toHaveBeenCalled()
       expect(
         document.querySelector('input[type="checkbox"]')
       ).toBeInTheDocument()
 
-      fireEvent.change(input, { target: { value: 'word' } })
+      fireEvent.change(input, { target: { value: '78' } })
       const list = document.querySelector(
         '.dnb-forms-field-multi-selection__list'
       )
-      expect(list).toHaveTextContent('Ingen alternativer')
+      expect(list).toHaveTextContent('Fortsett å skrive')
+      expect(list.querySelector('button')).not.toBeInTheDocument()
+      await waitFor(() => {
+        expect(
+          document.querySelector('[aria-live="polite"]')
+        ).toHaveTextContent('Fortsett å skrive')
+      })
 
       fireEvent.change(input, { target: { value: '123' } })
       expect(list).toHaveTextContent('Ingen alternativer')
 
       fireEvent.change(input, { target: { value: ' 789 ' } })
-      expect(getCustomItem).toHaveBeenLastCalledWith('789')
+      expect(resolveCustomItem).toHaveBeenLastCalledWith('789')
       expect(list.children).toHaveLength(1)
       const addItem = list.querySelector('button')
       expect(addItem).toHaveAccessibleName('Legg til 789')
-      expect(addItem.querySelector('code')).toHaveTextContent('789')
+      expect(addItem).toHaveTextContent(/^Legg til$/)
+      expect(addItem.nextElementSibling).toHaveTextContent('789')
       await waitFor(() => {
         expect(
           document.querySelector('[aria-live="polite"]')
@@ -2285,7 +2293,7 @@ describe('MultiSelection', () => {
 
     it('shows saved custom items and preserves their stored values when submitted', async () => {
       const onSubmit = vi.fn()
-      const getCustomItem = vi.fn((query: string) => {
+      const resolveCustomItem = vi.fn((query: string) => {
         if (query === '123') {
           return { value: query, title: 'Custom account' }
         }
@@ -2301,7 +2309,7 @@ describe('MultiSelection', () => {
           <Field.MultiSelection
             path="/accounts"
             data={[{ value: 'current', title: 'Current account' }]}
-            getCustomItem={getCustomItem}
+            resolveCustomItem={resolveCustomItem}
             showSearchField
             showSelectedTags
           />
@@ -2317,7 +2325,7 @@ describe('MultiSelection', () => {
         expect.stringContaining('2 of 2 selected')
       )
       expect(output).toHaveTextContent('Custom account')
-      expect(getCustomItem).not.toHaveBeenCalledWith('current')
+      expect(resolveCustomItem).not.toHaveBeenCalledWith('current')
 
       const form = document.querySelector('form')
       fireEvent.submit(form)
@@ -2363,7 +2371,7 @@ describe('MultiSelection', () => {
             showSearchField
             showConfirmButton
             showSelectedTags
-            getCustomItem={(query) => ({
+            resolveCustomItem={(query) => ({
               value: query,
               title: 'Custom account',
             })}
@@ -2430,6 +2438,121 @@ describe('MultiSelection', () => {
       expect(
         await screen.findByRole('checkbox', { name: 'Custom account' })
       ).toBeChecked()
+    })
+  })
+
+  describe('validateCustomItem', () => {
+    it('only offers the current suggestion after its check succeeds', async () => {
+      let finishFirst: (valid: boolean) => void
+      let finishSecond: (valid: boolean) => void
+      const validateCustomItem = vi
+        .fn<
+          (
+            item: MultiSelectionCustomItem,
+            signal: AbortSignal
+          ) => Promise<boolean>
+        >()
+        .mockImplementationOnce(
+          () =>
+            new Promise((resolve) => {
+              finishFirst = resolve
+            })
+        )
+        .mockImplementationOnce(
+          () =>
+            new Promise((resolve) => {
+              finishSecond = resolve
+            })
+        )
+
+      render(
+        <Field.MultiSelection
+          variant="inline"
+          showSearchField
+          resolveCustomItem={(query) => ({ value: query, title: query })}
+          validateCustomItem={validateCustomItem}
+        />
+      )
+
+      const input = document.querySelector('input[type="search"]')
+      const list = document.querySelector(
+        '.dnb-forms-field-multi-selection__list'
+      )
+      fireEvent.change(input, { target: { value: '123' } })
+      const [first, signal] = validateCustomItem.mock.calls[0]
+      expect(first).toEqual({ value: '123', title: '123' })
+      expect(signal.aborted).toBe(false)
+      expect(list).toHaveTextContent(/^Sjekker$/)
+      await waitFor(() => {
+        expect(
+          document.querySelector('[aria-live="polite"]')
+        ).toHaveTextContent('Sjekker')
+      })
+      expect(fireEvent.keyDown(input, { key: 'Enter' })).toBe(false)
+      expect(input).toHaveValue('123')
+
+      fireEvent.change(input, { target: { value: '456' } })
+      expect(signal.aborted).toBe(true)
+      await act(async () => {
+        finishFirst(true)
+      })
+      expect(list.querySelector('button')).not.toBeInTheDocument()
+
+      await act(async () => {
+        finishSecond(true)
+      })
+      expect(list.querySelector('button')).toHaveAccessibleName(
+        'Legg til 456'
+      )
+      fireEvent.keyDown(input, { key: 'Enter' })
+      expect(input).toHaveValue('')
+      expect(
+        within(list as HTMLElement).getByRole('checkbox', { name: '456' })
+      ).toBeChecked()
+    })
+
+    it('clears failed checks and aborts pending checks on close', async () => {
+      const validateCustomItem = vi
+        .fn<
+          (
+            item: MultiSelectionCustomItem,
+            signal: AbortSignal
+          ) => Promise<boolean>
+        >()
+        .mockResolvedValueOnce(false)
+        .mockRejectedValueOnce(new Error('Lookup unavailable'))
+        .mockImplementationOnce(() => new Promise(() => {}))
+
+      render(
+        <Field.MultiSelection
+          showSearchField
+          resolveCustomItem={(query) => ({ value: query, title: query })}
+          validateCustomItem={validateCustomItem}
+        />
+      )
+
+      fireEvent.click(document.querySelector('.dnb-dropdown__trigger'))
+      const input = await waitFor(() => {
+        const element = document.querySelector('input[type="search"]')
+        expect(element).toBeInTheDocument()
+        return element
+      })
+      const list = document.querySelector(
+        '.dnb-forms-field-multi-selection__list'
+      )
+
+      for (const value of ['123', '456']) {
+        fireEvent.change(input, { target: { value } })
+        await waitFor(() =>
+          expect(list).toHaveTextContent('Ingen alternativer')
+        )
+      }
+
+      fireEvent.change(input, { target: { value: '789' } })
+      const [, signal] = validateCustomItem.mock.calls[2]
+      expect(signal.aborted).toBe(false)
+      fireEvent.keyDown(input, { key: 'Escape' })
+      await waitFor(() => expect(signal.aborted).toBe(true))
     })
   })
 

@@ -1,7 +1,13 @@
 import { Fragment, useCallback, useRef } from 'react'
 import type { ReactNode, MouseEvent } from 'react'
 import { clsx } from 'clsx'
-import { Button, Checkbox } from '../../../../components'
+import {
+  Button,
+  Checkbox,
+  Flex,
+  HeightAnimation,
+  ProgressIndicator,
+} from '../../../../components'
 import add from '../../../../icons/add'
 import mergeProps from '../../../../shared/helpers/mergeProps'
 import ScrollView from '../../../../components/scroll-view/ScrollView'
@@ -26,13 +32,16 @@ export type MultiSelectionItemInternal = MultiSelectionItem & {
 export type MultiSelectionItemListProps = {
   disabled?: boolean
   filteredItems: MultiSelectionItem[]
-  customAction?: { label: ReactNode; onClick: () => void }
+  customAction?: { title: string; label: string; onClick: () => void }
+  checkingLabel?: string
+  animateHeight?: boolean
   searchValue: string
   showSelectAll: boolean
   htmlAttributes?: FieldMultiSelectionProps['htmlAttributes']
   translation: {
     selectAll: string
-    noOptions: string
+    noOptions?: string
+    addCustomItemButton: string
   }
   getItemState: (item: MultiSelectionItemInternal) => {
     checked: boolean
@@ -53,6 +62,8 @@ export function MultiSelectionItemList({
   disabled,
   filteredItems,
   customAction,
+  checkingLabel,
+  animateHeight,
   searchValue,
   showSelectAll,
   htmlAttributes,
@@ -234,9 +245,12 @@ export function MultiSelectionItemList({
     return rows
   }
 
+  const Items = animateHeight ? HeightAnimation : ScrollView
+
   return (
-    <ScrollView
-      className={clsx('dnb-forms-field-multi-selection__items')}
+    <Items
+      className="dnb-forms-field-multi-selection__items"
+      {...(animateHeight && { element: ScrollView, duration: 160 })}
       ref={scrollRef}
       interactive={maxHeight === undefined ? undefined : 'auto'}
       style={
@@ -255,22 +269,38 @@ export function MultiSelectionItemList({
 
         {customAction ? (
           <li className="dnb-forms-field-multi-selection__custom-action">
-            <Button
-              variant="tertiary"
-              type="button"
-              stretch
-              wrap
-              icon={add}
-              iconPosition="left"
-              text={customAction.label}
-              onClick={customAction.onClick}
-            />
+            <Flex.Horizontal
+              layoutEngine="css"
+              align="center"
+              gap="medium"
+            >
+              <Button
+                variant="tertiary"
+                type="button"
+                icon={add}
+                iconPosition="left"
+                text={translation.addCustomItemButton}
+                aria-label={customAction.label}
+                onClick={customAction.onClick}
+              />
+              <span>{customAction.title}</span>
+            </Flex.Horizontal>
           </li>
         ) : filteredItems.length === 0 && searchValue ? (
           <li className="dnb-forms-field-multi-selection__no-options">
-            <P className="dnb-forms-field-multi-selection__no-options-text">
-              {translation.noOptions}
-            </P>
+            {checkingLabel ? (
+              <ProgressIndicator
+                aria-hidden="true"
+                size="small"
+                noAnimation
+                label={checkingLabel}
+                labelDirection="horizontal"
+              />
+            ) : (
+              <P className="dnb-forms-field-multi-selection__no-options-text">
+                {translation.noOptions}
+              </P>
+            )}
           </li>
         ) : listDriver ? (
           <listDriver.Renderer
@@ -283,6 +313,6 @@ export function MultiSelectionItemList({
           renderItems(filteredItems)
         )}
       </ul>
-    </ScrollView>
+    </Items>
   )
 }
