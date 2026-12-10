@@ -24,7 +24,7 @@ import SpacingTable from 'Docs/web/layout-and-typography/layout/spacing-table.md
 import InlineImg from 'dnb-design-system-portal/src/shared/tags/Img'
 import UxLayoutSpacing from 'Docs/web/ai-tools-and-resources/asset-cdn/ux-layout-spacing.png'
 
-## Spatial System
+## Spatial system
 
 Eufemia has a [Spatial System](/web/layout-and-typography/layout-principles) with a grid of **8px** (0.5rem). This is simply a guide grid which helps with making design decisions about the sizes of components, elements, margins, paddings etc.
 
@@ -37,17 +37,17 @@ Eufemia has a [Spatial System](/web/layout-and-typography/layout-principles) wit
 
 Read the [Web layout principles](/web/layout-and-typography/layout-principles/) for guidance on using Eufemia's spatial system.
 
-## Spacing Helpers
+## Spacing helpers
 
 Spacing follows a specific pattern:
 
 <SpacingTable />
 
-### Code Editor Extensions
+### Code editor extensions
 
 You may be interested to install an [Eufemia code editor extension](/web/ai-tools-and-resources/developer-tools/#code-editor-extensions) that allows you to quickly auto complete the correct spacing.
 
-## Components and Spacing
+## Components and spacing
 
 Also, have a look at the [Space](/web/layout-and-typography/layout/space) component and the fact that every component supports [spacing out of the box](/web/layout-and-typography/layout/space#components-and-spacing).
 
@@ -57,13 +57,13 @@ Also, have a look at the [Space](/web/layout-and-typography/layout/space) compon
 <Button space={{ top:'small', right: 'large x-small medium' }} />
 ```
 
-### CSS Custom Property
+### CSS custom property
 
 ```css
 margin-top: calc(var(--spacing-large) + var(--spacing-small));
 ```
 
-### The Space component and Space Components (Emotion)
+### The Space component and Space components (Emotion)
 
 ```js
 import { Space } from '@dnb/eufemia/components'
@@ -82,7 +82,7 @@ const Custom = styled(Space)`
 </Custom>
 ```
 
-## Using Spacing helpers
+## Using spacing helpers
 
 You may use the internals to build helpers suited to your needs.
 

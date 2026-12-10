@@ -842,7 +842,7 @@ describe('convertMdxToMd', () => {
       '| Sample | Type | Brand name | Hex | RGB | Figma Library name | CSS Custom Properties name |'
     )
     expect(output).toContain('`--color-black`')
-    expect(output).toContain('## DNB Colors')
+    expect(output).toContain('## DNB colors')
   })
 
   it('replaces TokenExample with inline markdown code', async () => {

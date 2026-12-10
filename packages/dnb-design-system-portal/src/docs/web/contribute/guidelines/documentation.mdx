@@ -177,6 +177,12 @@ Readers find demos by their headings in the table of contents, where they are li
 
 A heading's text is also its anchor id. When you rename a heading, update the links to it. When a changelog links to the heading, keep the old anchor as a custom id, such as `### Clickable rows \{#table-with-clickable-rows-navigation-mode\}`. The changelog isn't edited, and the build checks that every link points to an anchor on the page.
 
+## Properties tab headings
+
+The Properties tab lists the table of each sub-component under a heading with its name, such as `### Accordion.Content`. Leave out "properties" and backticks, because the heading is already listed under **Properties**. Keep "properties" only when the name would repeat the page title, such as `### Avatar properties` on the Avatar page.
+
+Name the headings in the Events section after the component, followed by "events", such as `### Accordion.Content events`. The suffix keeps the links in the table of contents and their anchors unique when a component has both properties and events.
+
 ## Page table of contents
 
 Portal builds a table of contents from visible documentation headings and their anchor links. Headings inside component demos are excluded. Keep headings descriptive and their anchor ids unique, including when importing MDX partials.

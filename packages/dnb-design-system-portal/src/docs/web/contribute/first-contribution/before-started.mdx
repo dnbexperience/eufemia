@@ -27,7 +27,7 @@ Components are written in [TypeScript](https://www.typescriptlang.org/).
 
 Components are styled using [nested CSS class selectors](https://medium.com/@andrew_barnes/bem-and-sass-a-perfect-match-5e48d9bc3894) with SCSS and [BEM](https://getbem.com/naming/) (Block Element Modifier).
 
-## Eufemia is a Mono Repository
+## Eufemia is a monorepo
 
 The Eufemia repository is a monorepo consisting of the following workspaces:
 
@@ -58,7 +58,7 @@ All you need to do to add a new page is to create a new markdown (`.mdx`) file w
 - `vitest.config.screenshots.mts` configures [Vitest browser mode](https://vitest.dev/guide/browser/) (driving Playwright under the hood) for screenshot testing (visual assertion).
 - `tsconfig.json` is a file with configurations to [TypeScript](https://www.typescriptlang.org/docs/handbook/tsconfig-json.html).
 
-### About Types
+### About types
 
 The two main purposes of delivering TypeScript types are:
 
@@ -67,7 +67,7 @@ The two main purposes of delivering TypeScript types are:
 
 Components are written in [TypeScript](https://www.typescriptlang.org/) (`.tsx`).
 
-#### Shared Properties docs (legacy)
+#### Shared properties docs (legacy)
 
 If you have one `/properties.md` file, but e.g., two components share most or all of the properties—like a component and a provider for that component (Accordion and AccordionProvider)—then you can define both components in the markdown table header name. You can then provide a second table with more specific properties for a second component.
 

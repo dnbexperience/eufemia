@@ -690,10 +690,10 @@ describeDocsBuild('docs build', () => {
     expect(markdown).toContain('## Demos')
     expect(markdown).toContain('## Properties')
     expect(markdown).toContain('## Translations')
-    expect(markdown).toContain('## `Breadcrumb` properties')
-    expect(markdown).toContain('## `Breadcrumb` events')
-    expect(markdown).toContain('## `Breadcrumb.Item` properties')
-    expect(markdown).toContain('## `Breadcrumb.Item` events')
+    expect(markdown).toContain('## Breadcrumb properties')
+    expect(markdown).toContain('## Breadcrumb events')
+    expect(markdown).toContain('## Breadcrumb.Item')
+    expect(markdown).toContain('## Breadcrumb.Item events')
     expect(markdown).toMatch(/```json[\s\S]*```/)
     expect(markdown).toMatch(/```tsx[\s\S]*render\(/)
     expect(nonUilibMarkdown).toContain('# Set up Eufemia in Figma')
@@ -738,7 +738,7 @@ describeDocsBuild('docs build', () => {
       expect(markdown).toContain('| Sample')
       expect(markdown).toContain('CSS Custom Properties name |')
       expect(markdown).toContain('`--color-black`')
-      expect(markdown).toContain('## DNB Colors')
+      expect(markdown).toContain('## DNB colors')
     }
   })
 
