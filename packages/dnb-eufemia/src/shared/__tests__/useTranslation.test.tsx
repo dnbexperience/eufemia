@@ -1554,6 +1554,30 @@ describe('Error handling and warnings', () => {
     expect(logSpy).not.toHaveBeenCalled()
   })
 
+  it('should not warn when a translated sentence with a period is used as id', () => {
+    const MockComponent = () => {
+      const { formatMessage } = useTranslation()
+      return (
+        <span>
+          {formatMessage('Kan ikke være kortere enn {minLength} tegn.', {
+            minLength: 3,
+          })}
+        </span>
+      )
+    }
+
+    render(
+      <Provider>
+        <MockComponent />
+      </Provider>
+    )
+
+    expect(document.body.textContent).toBe(
+      'Kan ikke være kortere enn 3 tegn.'
+    )
+    expect(logSpy).not.toHaveBeenCalled()
+  })
+
   it('should warn about unreplaced placeholders', () => {
     const translations = {
       'nb-NO': {
