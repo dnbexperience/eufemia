@@ -3004,7 +3004,9 @@ describe('DatePicker component', () => {
       if (input === 'mouse') {
         await userEvent.click(day)
       } else {
-        day.focus()
+        act(() => {
+          day.focus()
+        })
         await userEvent.keyboard('{Enter}')
       }
 
@@ -8080,7 +8082,9 @@ describe('Custom text for buttons', () => {
         const getData = vi.fn(() => value)
         const clipboardData = { getData }
 
-        day.focus()
+        act(() => {
+          day.focus()
+        })
         day.select()
         fireEvent.paste(day, { clipboardData })
 
@@ -8111,7 +8115,9 @@ describe('Custom text for buttons', () => {
         const getData = vi.fn(() => value)
         const clipboardData = { getData }
 
-        month.focus()
+        act(() => {
+          month.focus()
+        })
         month.select()
         fireEvent.paste(month, { clipboardData })
 
@@ -8169,7 +8175,9 @@ describe('Custom text for buttons', () => {
           ['2026.03.27', '27'],
         ]) {
           value = pasted
-          firstField.focus()
+          act(() => {
+            firstField.focus()
+          })
           firstField.select()
           fireEvent.paste(firstField, { clipboardData })
 
@@ -8189,7 +8197,9 @@ describe('Custom text for buttons', () => {
       const getData = vi.fn(() => '05.03.2026')
       const clipboardData = { getData }
 
-      year.focus()
+      act(() => {
+        year.focus()
+      })
       year.select()
       fireEvent.paste(year, { clipboardData })
 
