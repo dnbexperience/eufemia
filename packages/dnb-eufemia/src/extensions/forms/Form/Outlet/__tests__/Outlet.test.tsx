@@ -96,7 +96,7 @@ describe('Form.Outlet', () => {
     })
   })
 
-  it('should connect nested fields to linked Form.Handler by formHandlerId', () => {
+  it('should connect nested fields to linked Form.Handler by formHandlerId', async () => {
     const formId = 'linked-handler-id'
 
     const { rerender } = render(
@@ -127,10 +127,12 @@ describe('Form.Outlet', () => {
       </>
     )
 
-    expect(input.value).toBe('Ada')
+    await waitFor(() => {
+      expect(input.value).toBe('Ada')
+    })
   })
 
-  it('should render a form element when used outside Form.Handler', () => {
+  it('should render a form element when used outside Form.Handler', async () => {
     const formId = 'linked-handler-outside'
 
     const { container } = render(
@@ -144,9 +146,11 @@ describe('Form.Outlet', () => {
       </>
     )
 
-    const forms = container.querySelectorAll('form.dnb-forms-form')
+    await waitFor(() => {
+      const forms = container.querySelectorAll('form.dnb-forms-form')
 
-    expect(forms).toHaveLength(2)
+      expect(forms).toHaveLength(2)
+    })
   })
 
   it('should create a nested CSS layout inside the external form root', async () => {
@@ -182,7 +186,7 @@ describe('Form.Outlet', () => {
     expect(nested.children).toHaveLength(2)
   })
 
-  it('should not render an extra form element when used inside Form.Handler', () => {
+  it('should not render an extra form element when used inside Form.Handler', async () => {
     const formId = 'linked-handler-inside'
 
     const { container } = render(
@@ -193,9 +197,11 @@ describe('Form.Outlet', () => {
       </Form.Handler>
     )
 
-    const forms = container.querySelectorAll('form.dnb-forms-form')
+    await waitFor(() => {
+      const forms = container.querySelectorAll('form.dnb-forms-form')
 
-    expect(forms).toHaveLength(1)
+      expect(forms).toHaveLength(1)
+    })
   })
 
   it('should render a local form and submit linked handler when inside a different handler context', async () => {
@@ -372,7 +378,7 @@ describe('Form.Outlet', () => {
     })
   })
 
-  it('should make Form.Section work inside linked context', () => {
+  it('should make Form.Section work inside linked context', async () => {
     const formId = 'linked-section-handler'
 
     render(
@@ -388,14 +394,16 @@ describe('Form.Outlet', () => {
       </>
     )
 
-    const input = document.querySelector(
-      'input.dnb-input__input'
-    ) as HTMLInputElement
+    await waitFor(() => {
+      const input = document.querySelector(
+        'input.dnb-input__input'
+      ) as HTMLInputElement
 
-    expect(input.value).toBe('Kai')
+      expect(input.value).toBe('Kai')
+    })
   })
 
-  it('should re-render consumers inside the outlet when typing in an outlet field', () => {
+  it('should re-render consumers inside the outlet when typing in an outlet field', async () => {
     const formId = 'linked-live-updates'
 
     render(
@@ -425,8 +433,10 @@ describe('Form.Outlet', () => {
 
     fireEvent.change(input, { target: { value: 'Ada' } })
 
-    expect(input.value).toBe('Ada')
-    expect(valueElement.textContent).toContain('Ada')
-    expect(log.textContent).toContain('"name": "Ada"')
+    await waitFor(() => {
+      expect(input.value).toBe('Ada')
+      expect(valueElement.textContent).toContain('Ada')
+      expect(log.textContent).toContain('"name": "Ada"')
+    })
   })
 })

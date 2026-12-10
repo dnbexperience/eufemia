@@ -65,6 +65,11 @@ describe('mobile item limit', () => {
     )
     expect(links()).toHaveLength(14)
     expect(showAll()).toBeNull()
+    await waitFor(() => {
+      expect(
+        document.querySelector('.dnb-height-animation--animating')
+      ).toBeNull()
+    })
     expect(
       await axeComponent(document.querySelector('nav'))
     ).toHaveNoViolations()
