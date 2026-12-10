@@ -1,11 +1,22 @@
-import { expect, it } from 'vitest'
-import { isChristmasSeason } from '../play/homePlay'
+import { afterEach, expect, it, vi } from 'vitest'
+import { loadHomePlay } from '../play/homePlay'
+
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 it.each([
-  [new Date(2026, 10, 30), false],
-  [new Date(2026, 11, 1), true],
-  [new Date(2027, 0, 6), true],
-  [new Date(2027, 0, 7), false],
-])('uses the local date %s for the Christmas season', (date, inSeason) => {
-  expect(isChristmasSeason(date)).toBe(inSeason)
+  ['2026-11-30', false],
+  ['2026-12-01', true],
+  ['2027-01-06', true],
+  ['2027-01-07', false],
+])('checks automatic Christmas loading on %s', async (date, inSeason) => {
+  vi.setSystemTime(new Date(date + 'T00:00:00'))
+
+  const effect = loadHomePlay('')
+  if (inSeason) {
+    await expect(effect).resolves.toBe(await import('../play/christmas'))
+  } else {
+    expect(effect).toBeUndefined()
+  }
 })
