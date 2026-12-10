@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 import { Accordion, Button, Flex } from '@dnb/eufemia/src/components'
 import P from '@dnb/eufemia/src/elements/P'
+import { Provider } from '@dnb/eufemia/src/shared'
 import { Field } from '@dnb/eufemia/src/extensions/forms'
 import { reset } from '@dnb/eufemia/src/icons'
 import type { PropertiesTableProps } from '@dnb/eufemia/src/shared/types'
@@ -175,29 +176,32 @@ export default function ComponentPreview<
   }
 
   const content = children(values, updateValues)
+  // Portal pages are in English, while the preview follows the component locale
   const panel = (
-    <fieldset
-      aria-label="Properties"
-      className={styles['dnb-component-preview__properties']}
-      ref={propertiesRef}
-      tabIndex={-1}
-    >
-      <Flex.Stack element="div" layoutEngine="css">
-        {visible.map(renderControl)}
-        {more.length > 0 && (
-          <Accordion variant="tertiary" title="More properties">
-            <Flex.Stack
-              element="div"
-              layoutEngine="css"
-              wrap={false}
-              innerSpace={{ top: 'small' }}
-            >
-              {more.map(renderControl)}
-            </Flex.Stack>
-          </Accordion>
-        )}
-      </Flex.Stack>
-    </fieldset>
+    <Provider locale="en-GB">
+      <fieldset
+        aria-label="Properties"
+        className={styles['dnb-component-preview__properties']}
+        ref={propertiesRef}
+        tabIndex={-1}
+      >
+        <Flex.Stack element="div" layoutEngine="css">
+          {visible.map(renderControl)}
+          {more.length > 0 && (
+            <Accordion variant="tertiary" title="More properties">
+              <Flex.Stack
+                element="div"
+                layoutEngine="css"
+                wrap={false}
+                innerSpace={{ top: 'small' }}
+              >
+                {more.map(renderControl)}
+              </Flex.Stack>
+            </Accordion>
+          )}
+        </Flex.Stack>
+      </fieldset>
+    </Provider>
   )
   const resetButton = hasChanges && (
     <Button
