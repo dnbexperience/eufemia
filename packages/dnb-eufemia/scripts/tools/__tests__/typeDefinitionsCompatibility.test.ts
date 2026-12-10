@@ -12,6 +12,7 @@ import ts from 'typescript'
 import {
   analyzeModules,
   classifyErrors,
+  copyHandWrittenDeclarations,
   createCandidateTree,
   findChangedFiles,
   isSameDeclaration,
@@ -58,6 +59,30 @@ describe('isSameDeclaration', () => {
         `export declare const x: string;\n`
       )
     ).toBe(false)
+  })
+})
+
+describe('copyHandWrittenDeclarations', () => {
+  it('copies missing declarations without overwriting emitted ones', () => {
+    const root = mkdtempSync(path.join(os.tmpdir(), 'type-declarations-'))
+    writeTree(path.join(root, 'src'), {
+      'types.d.ts': 'hand-written',
+      'nested/global.d.ts': 'hand-written',
+    })
+    writeTree(path.join(root, 'out'), { 'types.d.ts': 'emitted' })
+
+    copyHandWrittenDeclarations(
+      path.join(root, 'src'),
+      path.join(root, 'out')
+    )
+
+    expect(
+      readFileSync(path.join(root, 'out', 'types.d.ts'), 'utf8')
+    ).toBe('emitted')
+    expect(
+      readFileSync(path.join(root, 'out', 'nested', 'global.d.ts'), 'utf8')
+    ).toBe('hand-written')
+    rmSync(root, { recursive: true, force: true })
   })
 })
 

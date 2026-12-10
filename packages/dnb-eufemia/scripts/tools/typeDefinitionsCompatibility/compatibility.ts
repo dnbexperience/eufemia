@@ -9,7 +9,6 @@
  */
 
 import {
-  existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -252,9 +251,15 @@ export function copyHandWrittenDeclarations(
 ) {
   for (const file of listDeclarationFiles(srcDir)) {
     const target = path.join(outDir, file)
-    if (!existsSync(target)) {
-      mkdirSync(path.dirname(target), { recursive: true })
-      writeFileSync(target, readFileSync(path.join(srcDir, file)))
+    mkdirSync(path.dirname(target), { recursive: true })
+    try {
+      writeFileSync(target, readFileSync(path.join(srcDir, file)), {
+        flag: 'wx',
+      })
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') {
+        throw error
+      }
     }
   }
 }
