@@ -95,7 +95,7 @@ export type TableProps = {
    * Ref handle to collapse all expanded accordion rows. Send in a ref and use `.current()` to collapse all rows.
    * Default: `undefined`
    */
-  collapseAllHandleRef?: RefObject<() => void>
+  collapseAllHandleRef?: RefObject<(() => void) | null | undefined>
 } & TableStickyHeaderProps &
   TableStickyColumnProps
 
@@ -156,9 +156,7 @@ const Table = (componentProps: TableAllProps) => {
 
   useEffect(() => {
     if (collapseAllHandleRef) {
-      const mutableCollapseAllHandleRef =
-        collapseAllHandleRef as RefObject<() => void>
-      mutableCollapseAllHandleRef.current = () => {
+      collapseAllHandleRef.current = () => {
         collapseTrCallbacks.current.forEach((callback) => callback())
       }
     }

@@ -85,7 +85,7 @@ export const TableProperties: PropertiesTableProps = {
 export const TableEventProperties: PropertiesTableProps = {
   collapseAllHandleRef: {
     doc: 'Ref handle to collapse all expanded accordion rows. Send in a ref and use `.current()` to collapse all rows.',
-    type: 'React.RefObject<() => void>',
+    type: 'React.RefObject<(() => void) | null | undefined>',
     status: 'optional',
   },
 }
