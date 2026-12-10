@@ -11,7 +11,7 @@
     "lint": "cd ../.. && node node_modules/.bin/eslint --quiet --config tools/mcp-lambda/eslint.config.mjs 'tools/{mcp-lambda/src,monitoring}/**/*.ts' && node node_modules/.bin/prettier --check 'tools/{mcp-lambda/src,monitoring}/**/*.ts'",
     "deploy": "yarn build && terraform -chdir=infra init && terraform -chdir=infra apply -auto-approve",
     "deploy:plan": "yarn build && terraform -chdir=infra init && terraform -chdir=infra plan",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node ../../node_modules/typescript-native/bin/tsc --noEmit",
     "check:http": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/check-http.ts"
   },
   "type": "module",

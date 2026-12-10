@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "vitest run",
-    "test:types": "tsc --noEmit",
+    "test:types": "node ../../node_modules/typescript-native/bin/tsc --noEmit",
     "lint": "node ../../node_modules/.bin/eslint --quiet 'src/**/*.ts' '__tests__/**/*.ts' && node ../../node_modules/.bin/prettier --check '**/*.{ts,json,md,yml}' ../../.github/workflows/service-monitoring.yml",
     "audit:ci": "yarn npm audit --recursive --environment production --severity high"
   },
