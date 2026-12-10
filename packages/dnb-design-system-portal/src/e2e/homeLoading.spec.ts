@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './shared/homeTest'
 import waitForApp from './shared/waitForApp'
 import isDev from './shared/isDev'
 
