@@ -109,6 +109,42 @@ describe('EditContainer', () => {
     expect(restoreOriginalValue).toHaveBeenCalledWith('original value')
   })
 
+  it('restores falsy item values when cancel button is clicked', async () => {
+    const onChange = vi.fn()
+
+    render(
+      <Form.Handler defaultData={{ nums: [0] }} onChange={onChange}>
+        <Iterate.Array path="/nums" containerMode="edit">
+          <EditContainer>
+            <Field.Number itemPath="/" />
+          </EditContainer>
+        </Iterate.Array>
+      </Form.Handler>
+    )
+
+    const input = document.querySelector('input')
+    await userEvent.type(input, '{Backspace}5')
+
+    expect(onChange).toHaveBeenLastCalledWith(
+      { nums: [5] },
+      expect.anything()
+    )
+
+    // Opens confirmation dialog
+    fireEvent.click(
+      document.querySelector('.dnb-forms-iterate__cancel-button')
+    )
+    // Confirm cancel in dialog
+    fireEvent.click(
+      document.querySelector('.dnb-dialog__actions .dnb-button--primary')
+    )
+
+    expect(onChange).toHaveBeenLastCalledWith(
+      { nums: [0] },
+      expect.anything()
+    )
+  })
+
   it('should render "title"', () => {
     render(
       <IterateItemContext value={{ containerMode: 'edit' }}>
