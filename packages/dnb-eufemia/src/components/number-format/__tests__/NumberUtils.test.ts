@@ -120,6 +120,32 @@ describe('Decimals format', () => {
     })
   })
 
+  it('should only remove thousands separators from cleanedValue when the separator is a dot', () => {
+    expect(
+      formatNumber(0.12345, { locale: 'da-DK', returnAria: true })
+    ).toMatchObject({
+      number: '0,12345',
+      cleanedValue: '0,12345',
+    })
+    expect(
+      formatNumber(1234.5678, { locale: 'da-DK', returnAria: true })
+    ).toMatchObject({
+      number: '1.234,5678',
+      cleanedValue: '1234,5678',
+    })
+    expect(
+      formatNumber(-1234567.891, { locale: 'da-DK', returnAria: true })
+    ).toMatchObject({
+      number: '−1.234.567,891',
+      cleanedValue: '-1234567,891',
+    })
+    expect(
+      formatNumber(1234567.891, { locale: 'nb-NO', returnAria: true })
+    ).toMatchObject({
+      cleanedValue: '1234567,891',
+    })
+  })
+
   it('should handle unusual cases', () => {
     global.console.log = vi.fn()
 
