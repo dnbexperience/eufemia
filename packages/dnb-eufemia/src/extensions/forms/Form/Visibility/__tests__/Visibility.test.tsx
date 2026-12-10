@@ -139,6 +139,58 @@ describe('Visibility', () => {
       expect(element).toHaveClass('dnb-height-animation--hidden')
       expect(element).toHaveTextContent('Child')
     })
+
+    it('should handle fields in a nested Visibility as hidden when the parent is hidden', () => {
+      let result = undefined
+      const onSubmit = vi.fn((data, { reduceToVisibleFields }) => {
+        result = reduceToVisibleFields(data)
+      })
+
+      render(
+        <Form.Handler
+          defaultData={{ a: false, b: true, c: 'x' }}
+          onSubmit={onSubmit}
+        >
+          <Field.Boolean path="/a" />
+          <Form.Visibility pathTrue="/a" keepInDOM>
+            <Form.Visibility pathTrue="/b">
+              <Field.String path="/c" />
+            </Form.Visibility>
+          </Form.Visibility>
+        </Form.Handler>
+      )
+
+      fireEvent.submit(document.querySelector('form'))
+
+      expect(onSubmit).toHaveBeenCalledTimes(1)
+      expect(result).toEqual({ a: false })
+    })
+
+    it('should validate fields in a nested Visibility when the parent is hidden', async () => {
+      const onSubmit = vi.fn()
+      const onSubmitRequest = vi.fn()
+
+      render(
+        <Form.Handler
+          defaultData={{ foo: 'x' }}
+          onSubmit={onSubmit}
+          onSubmitRequest={onSubmitRequest}
+        >
+          <Form.Visibility visible={false} keepInDOM>
+            <Form.Visibility visible>
+              <Field.String path="/foo" minLength={3} />
+            </Form.Visibility>
+          </Form.Visibility>
+        </Form.Handler>
+      )
+
+      fireEvent.submit(document.querySelector('form'))
+
+      await waitFor(() => {
+        expect(onSubmitRequest).toHaveBeenCalledTimes(1)
+      })
+      expect(onSubmit).toHaveBeenCalledTimes(0)
+    })
   })
 
   describe('pathDefined', () => {
