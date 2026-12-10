@@ -12,7 +12,9 @@ import type { FieldUploadProps as FieldUploadProps } from '../../Field/Upload/Up
 import { transformFiles } from '../../Field/Upload/Upload'
 import { formatNumber } from '../../../../components/number-format/NumberUtils'
 import { UploadFileLink } from '../../../../components/upload/UploadFileListLink'
-import useObjectUrl from '../../../../components/upload/useObjectUrl'
+import useObjectUrl, {
+  canOpenInBrowser,
+} from '../../../../components/upload/useObjectUrl'
 import { isAsync } from '../../../../shared/helpers/isAsync'
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
 
@@ -163,7 +165,8 @@ function UploadFileItem(
         left="x-small"
         text={text}
         href={imageUrl}
-        download={download}
+        download={download || !canOpenInBrowser(file)}
+        fileName={file.name}
         onClick={onFileClick && onFileClickHandler}
       />
     </span>
