@@ -581,13 +581,23 @@ export const convertVariablesToTokens = ({
   }
 }
 
-const fetchLocalVariables = async (figmaFile: string) => {
+const fetchLocalVariables = async (
+  figmaFile: string,
+  rawResponseFile: string
+) => {
   const Figma = createFigmaClient({
     personalAccessToken: process.env.FIGMA_TOKEN,
   })
 
   const { data } = await Figma.client.get<{ meta: FigmaLocalVariables }>(
     `files/${encodeURIComponent(figmaFile)}/variables/local`
+  )
+
+  // Written before validation, so a failing response can still be inspected
+  await fs.outputFile(rawResponseFile, JSON.stringify(data, null, 2))
+
+  log.info(
+    `> Figma: Wrote the raw variables response to ${rawResponseFile}`
   )
 
   if (!data?.meta?.variables || !data?.meta?.variableCollections) {
@@ -621,7 +631,10 @@ export const extractTokens = async ({
     )
   }
 
-  const meta = await fetchLocalVariables(figmaFile)
+  const meta = await fetchLocalVariables(
+    figmaFile,
+    path.resolve(tokensDir, 'rawFetchData/variables-local.json')
+  )
 
   warnAboutSkippedModes(meta)
 
