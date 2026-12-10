@@ -10,7 +10,7 @@ import { Anchor, Flex, Slider } from '@dnb/eufemia/src'
 export const Default = () => {
   return (
     <ComponentBox>
-      <FieldBlock label="Label text">Input features goes here</FieldBlock>
+      <FieldBlock label="Label text">Input features go here</FieldBlock>
     </ComponentBox>
   )
 }
@@ -19,7 +19,7 @@ export const WithInfo = () => {
   return (
     <ComponentBox>
       <FieldBlock label="Label text" info="For your information">
-        Input features goes here
+        Input features go here
       </FieldBlock>
     </ComponentBox>
   )
@@ -29,7 +29,7 @@ export const Horizontal = () => {
   return (
     <ComponentBox>
       <FieldBlock label="Label text" layout="horizontal">
-        Input features goes here
+        Input features go here
       </FieldBlock>
     </ComponentBox>
   )
@@ -54,7 +54,7 @@ export const HorizontalWithInfo = () => {
         layout="horizontal"
         info="For your information"
       >
-        Input features goes here
+        Input features go here
       </FieldBlock>
     </ComponentBox>
   )

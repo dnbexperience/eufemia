@@ -194,8 +194,7 @@ const transformIn = (external: unknown) => {
   return (
     files?.map(({ id, fileName }) => {
       const file: File =
-        filesCache.get(id) ||
-        new File([], fileName, { type: 'images/png' })
+        filesCache.get(id) || new File([], fileName, { type: 'image/png' })
 
       return { id, file }
     }) || []
@@ -234,9 +233,9 @@ function MyForm() {
 
 #### TransformIn considerations
 
-The properties of the [file item object](/web/components/upload/properties/#fileitem) is used internally to visually customize the file when displayed. For instance when displaying a spinner when `isLoading: true`.
-It does also exist some internal logic based on these values, so be careful when changing these through [transformers](/web/forms/data-and-state/#transforming-data), like `transformIn`, as changing or overriding these properties could have unexpected results.
-If doing so, it's recommended to pass along the rest of the [file item object](/web/components/upload/properties/#fileitem) using the spread operator (...fileItemObj) or so, as it can contain properties needed internally that one is not aware of, or updated values since last file was uploaded, or even future new internal properties that does not exist yet.
+The properties of the [file item object](/web/components/upload/properties/#fileitem) are used internally to visually customize the file when displayed. For instance when displaying a spinner when `isLoading: true`.
+There is also some internal logic based on these values, so be careful when changing these through [transformers](/web/forms/data-and-state/#transforming-data), like `transformIn`, as changing or overriding these properties could have unexpected results.
+If doing so, it's recommended to pass along the rest of the [file item object](/web/components/upload/properties/#fileitem) using the spread operator (...fileItemObj) or so, as it can contain properties needed internally that one is not aware of, or updated values since last file was uploaded, or even future new internal properties that do not exist yet.
 
 ```tsx
 <Form.Handler>
@@ -300,7 +299,7 @@ The `fileHandler` property supports an asynchronous function, and can be used fo
 
 ### With synchronous file handler
 
-The `fileHandler` property supports a synchronous function, and can be used for handling/validating files synchronously, like to check for file names that's too long:
+The `fileHandler` property supports a synchronous function, and can be used for handling/validating files synchronously, like to check for file names that are too long:
 
 <Examples.WithSyncFileHandler />
 

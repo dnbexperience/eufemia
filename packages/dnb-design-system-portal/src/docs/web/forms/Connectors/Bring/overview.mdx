@@ -19,10 +19,15 @@ import { supportedCountryCodes as address_supportedCountryCodes } from '@dnb/euf
 The `Bring` connector allows you to use the [Bring API](https://developer.bring.com/api/) to:
 
 - Verify a postal code: [PostalCode API](#postalcode-api)
-- Autofill a city name or street name: [PostalCode API](#postalcode-api)
+- Autofill a city name: [PostalCode API](#postalcode-api)
 - Search for addresses with suggestions: [Address Suggestions API](#address-suggestions-api)
 
 ---
+
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Connectors/Bring)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Connectors/Bring)
 
 ### PostalCode API
 
@@ -172,7 +177,7 @@ function MyForm() {
 
 #### Populate data to PostalCodeAndCity
 
-You can auto fill the address fields based on the selected address.
+You can autofill the address fields based on the selected address.
 
 ```tsx
 function MyForm() {
@@ -233,6 +238,6 @@ This demo contains only a mocked API call, so only a postal code of `1391` for N
 
 ### Address suggestion
 
-This demo contains only a mocked API call, so you can enter anything in the Gateadresse/Street field.
+This demo contains only a mocked API call, so you can enter anything in the Gateadresse/Street address field.
 
 <Examples.Address />

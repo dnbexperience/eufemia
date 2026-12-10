@@ -429,8 +429,7 @@ export const WithVisibility = () => {
                 animate
               >
                 <P>
-                  Result:{' '}
-                  <Value.String path="/nestedPath/myString" inline />
+                  Result: <Value.String path="/myString" inline />
                 </P>
               </Form.Visibility>
             </MySection>

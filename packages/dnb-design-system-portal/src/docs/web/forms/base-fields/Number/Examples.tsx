@@ -167,13 +167,13 @@ export const Alignment = () => {
       <Flex.Stack>
         <Field.Number
           align="center"
-          label="Center aligned (default)"
+          label="Center aligned"
           defaultValue={10}
           onChange={(value) => console.log('onChange', value)}
         />
         <Field.Number
           align="left"
-          label="Left aligned"
+          label="Left aligned (default)"
           defaultValue={10}
           onChange={(value) => console.log('onChange', value)}
         />
@@ -347,7 +347,7 @@ export const ValidateMaximumCustomError = () => {
         defaultValue={200}
         maximum={250}
         errorMessages={{
-          maximum: "You can't enter a number THAT large.. Max 250!",
+          maximum: "You can't enter a number THAT large. Max 250!",
         }}
         onChange={(value) => console.log('onChange', value)}
       />

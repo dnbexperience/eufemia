@@ -381,10 +381,6 @@ You can use the `reduceToVisibleFields` function to get only the data of visible
 
 ### Filter your data
 
-This example uses the `keepInDOM` property to keep the field in the DOM.
-
-But with the `filterData` method we can filter out all fields that have the `data-exclude-field` attribute.
-
-In this demo, the `data-exclude-field` attribute is added when the field is hidden.
+With the `filterData` method, you can filter the data by path. In this demo, `/isVisible` is always removed, while `/mySelection` and `/myString` are only included when their fields are visible.
 
 <Examples.FilterData />

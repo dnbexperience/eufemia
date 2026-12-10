@@ -67,6 +67,11 @@ import { Form } from '@dnb/eufemia/extensions/forms'
 render(<Form.SubmitConfirmation />)
 ```
 
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Form/SubmitConfirmation)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Form/SubmitConfirmation)
+
 ### Connect with a Dialog
 
 You can connect the submit confirmation with a [Dialog](/web/components/dialog) by using the `connectWithDialog` property. This property is an object that contains the `open`, `onConfirm`, `onDecline`, and `onClose` properties, which you can spread to the Dialog component.
@@ -119,7 +124,7 @@ In addition to `connectWithDialog`, there are the `submitHandler` and `cancelHan
 
 ### Enable and disable the confirmation mechanism
 
-This example makes first an ordinary submit request. But when the custom status is returned, the dialog component will be shown.
+This example first makes an ordinary submit request. But when the custom status is returned, the dialog component will be shown.
 
 <Examples.WithCustomReturnStatus />
 

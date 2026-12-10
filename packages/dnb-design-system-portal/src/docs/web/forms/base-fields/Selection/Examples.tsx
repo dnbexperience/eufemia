@@ -198,7 +198,6 @@ export const DropdownDynamicOptions = () => (
         return (
           <>
             <Field.Selection
-              value="option-15"
               label="Label text"
               onChange={(value) => console.log('onChange', value)}
             >

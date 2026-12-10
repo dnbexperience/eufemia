@@ -59,12 +59,17 @@ import { Form } from '@dnb/eufemia/extensions/forms'
 // Use Form.getData
 ```
 
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Form/DataContext/getData.ts)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Form/getData)
+
 ### Visible data
 
 You can use the `reduceToVisibleFields` function to get only the data of visible (mounted) fields.
 
 ```tsx
-import { Form } from '@dnb/eufemia/extensions/forms'
+import { Form, Field } from '@dnb/eufemia/extensions/forms'
 
 const myFormId = 'unique-id' // or a function, object or React Context reference
 

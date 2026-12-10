@@ -143,7 +143,7 @@ When a new item is added via the [Iterate.PushButton](/web/forms/Iterate/PushBut
 
 ### Filter data
 
-You can filter data by paths specific or all paths.
+You can filter data by specific paths or all paths.
 
 - `/myList/0` will filter out the first item of the list, including `foo` and `bar`.
 - `/myList/1/foo` will filter out `foo` inside the second item of the list.
@@ -242,13 +242,13 @@ With an optional `title` and [Iterate.Toolbar](/web/forms/Iterate/Toolbar/).
 
 ### Required
 
-With a [Iterate.PushContainer](/web/forms/Iterate/PushContainer/) to add a new item.
+With an [Iterate.PushContainer](/web/forms/Iterate/PushContainer/) to add a new item.
 
-The new item gets inserted at the beginning of the array by using the `reverse` property.
+The new item is displayed at the top of the list by using the `reverse` property.
 
 <Examples.RequiredWithPushContainer />
 
-With a [Iterate.PushButton](/web/forms/Iterate/PushButton/) to add a new item.
+With an [Iterate.PushButton](/web/forms/Iterate/PushButton/) to add a new item.
 
 <Examples.RequiredWithPushButton />
 
@@ -288,7 +288,7 @@ It hides the toolbar in the `EditContainer` when there is only one item in the a
 
 <Examples.ArrayFromFormHandler />
 
-### Static generated in a Table
+### Statically generated in a Table
 
 <Examples.WithTable />
 
@@ -298,12 +298,12 @@ It hides the toolbar in the `EditContainer` when there is only one item in the a
 
 ### Array validator
 
-You can also add a validator to ensure that the array contains at least one item:
+You can also add a validator to ensure that the array contains a minimum number of items, such as at least two:
 
 ```tsx
 const validator = (arrayValue) => {
-  if (!(arrayValue?.length > 0)) {
-    return new Error('You need at least one item')
+  if (!(arrayValue?.length > 1)) {
+    return new Error('You need at least two items')
   }
 }
 ```

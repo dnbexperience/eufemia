@@ -26,7 +26,7 @@ function MyForm() {
   return (
     <Form.Handler
       defaultData={existingData}
-      onSubmit={...}
+      onSubmit={(data) => console.log('onSubmit', data)}
     >
       Your Form
     </Form.Handler>
@@ -78,7 +78,7 @@ function MyForm() {
 const existingData: MyData = {
   firstName: 'Nora',
 }
-function MyForm() {
+function MyFormWithData() {
   return (
     <Form.Handler
       defaultData={existingData}
@@ -96,12 +96,12 @@ import type { OnSubmit } from '@dnb/eufemia/extensions/forms'
 const submitHandler: OnSubmit<MyData> = (data) => {
   console.log(data.firstName satisfies string)
 }
-function MyForm() {
+function MyFormWithSubmitHandler() {
   return <Form.Handler onSubmit={submitHandler}>...</Form.Handler>
 }
 
 // Method #4 – type definition on the event parameter
-function MyForm() {
+function MyFormWithTypedParameter() {
   return (
     <Form.Handler
       onSubmit={(data: MyData) => {
@@ -127,7 +127,7 @@ To also get autocomplete and compile-time checking on the `path` prop of every f
 For more flexibility, you can decouple the form element from the form context by using the `decoupleForm` property. It is recommended to use `Form.Element` to wrap the rest of your form:
 
 ```jsx
-import { Form } from '@dnb/eufemia/extensions/forms'
+import { Form, Field } from '@dnb/eufemia/extensions/forms'
 
 function MyApp() {
   return (
@@ -294,7 +294,7 @@ render(
 
 ### Filter data
 
-You can use the `filterData` function to filter your `onSubmit` data. It might be useful—for example, to **exclude disabled fields** or filter out empty fields. The callback function receives the following arguments:
+You can use the `filterData` function to filter your `onSubmit` data. It might be useful—for example, to **exclude disabled fields** or filter out empty fields.
 
 The callback function receives the following properties in an object:
 
@@ -309,7 +309,7 @@ The callback function should return a `boolean` or `undefined`. Return `false` t
 
 It returns the filtered form data.
 
-The [Form.useData](/web/forms/Form/useData/#filter-data) hook and the [Form.getData](/web/forms/Form/getData/#filter-data) method also returns a `filterData` function you can use to filter data the same way.
+The [Form.useData](/web/forms/Form/useData/#filter-data) hook and the [Form.getData](/web/forms/Form/getData/#filter-data) method also return a `filterData` function you can use to filter data the same way.
 
 In the demo section is an example of how to use the `filterData` method.
 
@@ -331,7 +331,7 @@ The `onSubmit` event returns additional functions you can call:
 import { Form } from '@dnb/eufemia/extensions/forms'
 
 const myFilter = {
-  '/myPath': (value) => {
+  '/myPath': ({ value }) => {
     return value.length > 0
   },
 }
@@ -382,7 +382,7 @@ The callback function receives the following properties in an object:
 - `props` The given field properties.
 - `error` The error of the field. Is `undefined` if there is no error.
 
-**displayValue** can be `undefined` if a field does not support it, or it's value is not set (`emptyValue`).
+**displayValue** can be `undefined` if a field does not support it, or its value is not set (`emptyValue`).
 
 Most of the fields will return the `displayValue` as a string. But there are some exceptions:
 
@@ -393,7 +393,7 @@ Most of the fields will return the `displayValue` as a string. But there are som
 When using the `Iterate.Array` component, you may check if the current entry is an array. This way you ensure you never transform the array itself, but only the values from the fields inside the array.
 
 ```jsx
-import { Form } from '@dnb/eufemia/extensions/forms'
+import { Form, Field, Iterate } from '@dnb/eufemia/extensions/forms'
 
 const MyForm = () => {
   return (
@@ -424,7 +424,7 @@ const MyForm = () => {
 
 To make all fields required, set the `required` property on the `Form.Handler` component.
 
-For fields that should remain optional, use `required={false}` property on the specific field. When doing so, it will append "(optional)" to the optional field's label(`labelSuffix`).
+For fields that should remain optional, use `required={false}` property on the specific field. When doing so, it will append "(optional)" to the optional field's label (`labelSuffix`).
 
 <Examples.RequiredAndOptionalFields />
 
@@ -442,8 +442,8 @@ const onSubmit = async (data) => {
       method: 'POST',
       body: JSON.stringify(data),
     })
-    const data = await response.json()
-    Form.setData('unique', data) // Whatever you want to do with the data
+    const result = await response.json()
+    Form.setData('unique', result) // Whatever you want to do with the data
   } catch (error) {
     return error // Will display the error message in the form
   }
@@ -454,7 +454,7 @@ const onSubmit = async (data) => {
 
 ### New location after async submit
 
-This example is only for demo purpose and will NOT redirect to a new location. It will also time out after 10 seconds.
+This example is only for demo purposes and will NOT redirect to a new location. It will also time out after 10 seconds.
 
 <Examples.AsyncSubmitComplete />
 
@@ -501,7 +501,7 @@ This example demonstrates how to use async validation with an async `onSubmit` a
 
 - This example does not include an async `onBlurValidator` – but it's possible to add one into the mix as well.
 
-- To access the `date` "in sync" – you can use the [Form.useData](/web/forms/Form/useData/) hook.
+- To access the `data` "in sync" – you can use the [Form.useData](/web/forms/Form/useData/) hook.
 
 <Examples.AsyncChangeAndValidation />
 

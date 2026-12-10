@@ -48,7 +48,7 @@ render(<Form.Section />)
 1. Create the section component and export it:
 
 ```tsx
-import { Form, Field } from '@dnb/eufemia/extensions/forms'
+import { Form, Field, Value } from '@dnb/eufemia/extensions/forms'
 
 export function MySection(props) {
   return (
@@ -56,8 +56,8 @@ export function MySection(props) {
       {/* Fields*/}
       <Field.PhoneNumber path="/phoneNumber" required />
 
-      {/* Views*/}
-      <View.PhoneNumber path="/phoneNumber" />
+      {/* Values*/}
+      <Value.PhoneNumber path="/phoneNumber" />
     </Form.Section>
   )
 }
@@ -98,7 +98,7 @@ render(
   <Form.Handler>
     <MySection
       overwriteProps={{
-        firstName: { label: '/Custom label' },
+        firstName: { label: 'Custom label' },
         lastName: { required: false, minLength: 0 },
       }}
     />
@@ -470,7 +470,7 @@ export function MyForm() {
 The `Form.Section` supports a [Form.Section.EditContainer](/web/forms/Form/Section/EditContainer/) and a [Form.Section.ViewContainer](/web/forms/Form/Section/ViewContainer/) container. The edit container should be used for data input with fields, while the view container is used to display the data in a read-only manner.
 
 ```tsx
-import { Form, Field } from '@dnb/eufemia/extensions/forms'
+import { Form, Field, Value } from '@dnb/eufemia/extensions/forms'
 
 function MyEditContainer() {
   return (
@@ -483,10 +483,10 @@ function MyEditContainer() {
 
 function MyViewContainer() {
   return (
-    <Form.Section.EditContainer>
+    <Form.Section.ViewContainer>
       <Value.Name.First path="/firstName" />
       <Value.Name.Last path="/lastName" />
-    </Form.Section.EditContainer>
+    </Form.Section.ViewContainer>
   )
 }
 
@@ -546,7 +546,7 @@ This lets you reuse the same section of fields in multiple places in your forms.
 
 <Examples.NestedPathSection />
 
-### With a Edit and View container
+### With an Edit and View container
 
 This example uses the [Form.Section.EditContainer](/web/forms/Form/Section/EditContainer/) and [Form.Section.ViewContainer](/web/forms/Form/Section/ViewContainer/) containers with the default `variant="outline"`.
 

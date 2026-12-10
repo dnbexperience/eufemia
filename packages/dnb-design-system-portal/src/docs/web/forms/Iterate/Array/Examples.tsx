@@ -967,7 +967,7 @@ export const NestedIterateWithPushContainer = () => {
             <Flex.Stack>
               <Field.Name.Last itemPath="/name" />
 
-              <FieldBlock label="Citizenship's" asFieldset>
+              <FieldBlock label="Citizenships" asFieldset>
                 <Iterate.Array
                   itemPath="/citizenships"
                   animate
@@ -1033,14 +1033,14 @@ export const NestedIterateWithPushContainer = () => {
                 path="/persons"
                 required
                 errorMessages={{
-                  required: 'Please add at least one person.',
+                  'Field.errorRequired': 'Please add at least one person.',
                 }}
               >
-                <Iterate.ViewContainer title="Persons">
+                <Iterate.ViewContainer title="Person">
                   <Value.SummaryList>
                     <Value.Name.Last itemPath="/name" />
 
-                    <ValueBlock label="Citizenship's">
+                    <ValueBlock label="Citizenships">
                       <Iterate.Array itemPath="/citizenships">
                         <Value.SelectCountry
                           inline
