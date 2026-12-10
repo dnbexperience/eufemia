@@ -131,19 +131,6 @@ export type FieldNumberProps = FieldProps<number, undefined | number> & {
 const defaultMinimum = Number.MIN_SAFE_INTEGER
 const defaultMaximum = Number.MAX_SAFE_INTEGER
 
-function countDecimals(value: number) {
-  const [base, exponent = 0] = String(value).split('e')
-  return Math.max(0, (base.split('.')[1]?.length ?? 0) - Number(exponent))
-}
-
-// Rounds away binary float errors, e.g. 0.2 + 0.1 = 0.30000000000000004
-function addStep(value: number, step: number) {
-  const decimals = Math.max(countDecimals(value), countDecimals(step))
-
-  // toFixed only supports up to 100 digits
-  return Number((value + step).toFixed(Math.min(decimals, 100)))
-}
-
 function NumberComponent(props: FieldNumberProps) {
   const dataContext = useContext(DataContext)
   const fieldBlockContext = useContext(FieldBlockContext)
@@ -714,6 +701,19 @@ function NumberComponent(props: FieldNumberProps) {
       <InputMasked {...inputProps} />
     </FieldBlock>
   )
+}
+
+function countDecimals(value: number) {
+  const [base, exponent = 0] = String(value).split('e')
+  return Math.max(0, (base.split('.')[1]?.length ?? 0) - Number(exponent))
+}
+
+// Rounds away binary float errors, e.g. 0.2 + 0.1 = 0.30000000000000004
+function addStep(value: number, step: number) {
+  const decimals = Math.max(countDecimals(value), countDecimals(step))
+
+  // toFixed only supports up to 100 digits
+  return Number((value + step).toFixed(Math.min(decimals, 100)))
 }
 
 withComponentMarkers(NumberComponent, {
