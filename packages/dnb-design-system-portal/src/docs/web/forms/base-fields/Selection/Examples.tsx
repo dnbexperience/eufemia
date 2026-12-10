@@ -627,7 +627,11 @@ export const RadioNestingWithLogic = () => (
             compensateForGap="auto" // makes animation smooth
           >
             <Section variant="information" innerSpace>
-              <Field.String placeholder="Enter some value" required />
+              <Field.String
+                label="Some value"
+                placeholder="Enter some value"
+                required
+              />
             </Section>
           </Form.Visibility>
           <Field.Option
@@ -656,7 +660,11 @@ export const RadioNestingWithLogic = () => (
               }}
             >
               <Section variant="information" innerSpace>
-                <Field.String placeholder="Enter more info" required />
+                <Field.String
+                  label="More info"
+                  placeholder="Enter more info"
+                  required
+                />
               </Section>
             </Form.Visibility>
           </Form.Visibility>
@@ -678,7 +686,11 @@ export const RadioNestingAdvanced = () => (
       onSubmit={console.log}
     >
       <Form.Card>
-        <Field.Selection path="/mySelection" variant="radio">
+        <Field.Selection
+          path="/mySelection"
+          variant="radio"
+          label="Choose an option"
+        >
           <Field.Option value="first" title="First" />
           <Form.Visibility
             visibleWhen={{ path: '/mySelection', hasValue: 'first' }}
@@ -697,7 +709,7 @@ export const RadioNestingAdvanced = () => (
               />
               <Field.String
                 path="/firstString"
-                label="First String"
+                label="First string"
                 value="foo"
                 pattern="bar"
                 minLength={4}
@@ -903,7 +915,10 @@ export const ButtonNestingWithLogic = () => (
             visibleWhen={{ path: '/mySelection', hasValue: 'showInput' }}
           >
             <Section variant="information" innerSpace>
-              <Field.String placeholder="Enter some value" />
+              <Field.String
+                label="Some value"
+                placeholder="Enter some value"
+              />
             </Section>
           </Form.Visibility>
 
@@ -932,7 +947,10 @@ export const ButtonNestingWithLogic = () => (
               }}
             >
               <Section variant="information" innerSpace>
-                <Field.String placeholder="Enter more info" />
+                <Field.String
+                  label="More info"
+                  placeholder="Enter more info"
+                />
               </Section>
             </Form.Visibility>
           </Form.Visibility>

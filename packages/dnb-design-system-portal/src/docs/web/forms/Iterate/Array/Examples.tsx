@@ -198,14 +198,14 @@ export const ArrayFromFormHandler = () => {
                   <Value.Name
                     label={false}
                     itemPath="/nickname"
-                    placeholder="A Nick name"
+                    placeholder="A nickname"
                   />
                 }
               >
                 <Field.Name
                   itemPath="/nickname"
                   width="medium"
-                  label="Nick name"
+                  label="Nickname"
                 />
 
                 <Field.Composition>

@@ -213,7 +213,11 @@ export const CheckboxNestingWithLogic = () => (
               compensateForGap="auto" // makes animation smooth
             >
               <Section variant="information" innerSpace>
-                <Field.String placeholder="Enter some value" required />
+                <Field.String
+                  label="Some value"
+                  placeholder="Enter some value"
+                  required
+                />
               </Section>
             </Form.Visibility>
 
@@ -250,7 +254,11 @@ export const CheckboxNestingWithLogic = () => (
                 }}
               >
                 <Section variant="information" innerSpace>
-                  <Field.String placeholder="Enter more info" required />
+                  <Field.String
+                    label="More info"
+                    placeholder="Enter more info"
+                    required
+                  />
                 </Section>
               </Form.Visibility>
             </Form.Visibility>
@@ -599,7 +607,10 @@ export const ButtonNestingWithLogic = () => (
             compensateForGap="auto" // makes animation smooth
           >
             <Section variant="information" innerSpace>
-              <Field.String placeholder="Enter some value" />
+              <Field.String
+                label="Some value"
+                placeholder="Enter some value"
+              />
             </Section>
           </Form.Visibility>
 
@@ -636,7 +647,10 @@ export const ButtonNestingWithLogic = () => (
               }}
             >
               <Section variant="information" innerSpace>
-                <Field.String placeholder="Enter more info" />
+                <Field.String
+                  label="More info"
+                  placeholder="Enter more info"
+                />
               </Section>
             </Form.Visibility>
           </Form.Visibility>

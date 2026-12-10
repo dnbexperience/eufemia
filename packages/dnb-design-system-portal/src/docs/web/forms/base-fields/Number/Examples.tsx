@@ -47,13 +47,13 @@ export const LabelAndDescription = () => {
         <Field.Number
           label="Label text"
           labelDescription="Description text on the next line"
-          placeholder="Enter a text..."
+          placeholder="Enter a number..."
         />
         <Field.Number
           label="Label text"
           labelDescription="Description text on the same line"
           labelDescriptionInline
-          placeholder="Enter a text..."
+          placeholder="Enter a number..."
         />
       </Form.Card>
     </ComponentBox>
@@ -197,7 +197,7 @@ export const WithHelp = () => {
         help={{
           title: 'Help is available',
           content:
-            'Here is what a team can do for you. . . . It allows you to help others do their best.',
+            'Here is what a team can do for you. It allows you to help others do their best.',
         }}
         onChange={(value) => console.log('onChange', value)}
       />
