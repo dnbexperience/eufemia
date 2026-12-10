@@ -1,6 +1,7 @@
 import { fireEvent, render, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { Provider } from '@dnb/eufemia/src/shared'
 import AccordionPreview from '../../../docs/web/components/accordion/Preview'
 import AnchorPreview from '../../../docs/web/components/anchor/Preview'
 import BreadcrumbPreview from '../../../docs/web/components/breadcrumb/Preview'
@@ -257,6 +258,26 @@ it('updates the Breadcrumb trail and its generated data when items change', asyn
   expect(document.querySelector('pre').textContent).toContain(
     'href="/web/components/"'
   )
+})
+
+it('labels the property controls in English, while the preview follows the component locale', () => {
+  render(
+    <Provider locale="nb-NO">
+      <BreadcrumbPreview />
+    </Provider>
+  )
+
+  const stepperTitles = Array.from(
+    document.querySelectorAll(
+      'fieldset .dnb-button--control-before, fieldset .dnb-button--control-after'
+    )
+  ).map((button) => button.getAttribute('title'))
+  expect(stepperTitles).toEqual(['Decrease (2)', 'Increase (4)'])
+  expect(
+    document.querySelector(
+      '[aria-label="Live preview"] .dnb-breadcrumb__toggle'
+    ).textContent
+  ).toBe('Gå til ...')
 })
 
 it('keeps the button, code and property controls in sync through reset', async () => {
