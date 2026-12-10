@@ -7,9 +7,10 @@
 #
 # The key has no tags: tag-based access would let any role that may tag keys
 # take over a key. Instead the key policy names the OIDC deploy role that
-# applies this stack as the only key administrator. It may not delete or disable
+# applies this stack as its only administrator. It may not delete or disable
 # the key, change its tags or manage grants; prevent_destroy keeps a plan from
-# trying.
+# trying. The role's own IAM policy also denies deleting or disabling keys.
+# Account admin roles keep access through IAM.
 
 # Roles from the OIDC federation repo live under the /tooling/ path. A caller
 # that is not an assumed role gives an invalid principal, so only the deploy
