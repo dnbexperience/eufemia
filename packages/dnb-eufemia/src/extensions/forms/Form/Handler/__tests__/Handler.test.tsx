@@ -169,6 +169,90 @@ describe('Form.Handler', () => {
     )
   })
 
+  it('should transform the initial and external "data" with "transformIn"', () => {
+    const onSubmit = vi.fn()
+
+    const transformIn = ({ path, value }) => {
+      if (path === '/foo' && value === 'foo') {
+        return 'transformed'
+      }
+      return value
+    }
+
+    const { rerender } = render(
+      <Form.Handler
+        data={{ foo: 'foo', bar: '' }}
+        onSubmit={onSubmit}
+        transformIn={transformIn}
+      >
+        <Field.String path="/foo" />
+        <Field.String path="/bar" />
+      </Form.Handler>
+    )
+
+    const [foo, bar] = Array.from(document.querySelectorAll('input'))
+    expect(foo).toHaveValue('transformed')
+
+    fireEvent.submit(document.querySelector('form'))
+    expect(onSubmit).toHaveBeenLastCalledWith(
+      { foo: 'transformed', bar: '' },
+      expect.anything()
+    )
+
+    fireEvent.change(bar, { target: { value: 'bar' } })
+    fireEvent.submit(document.querySelector('form'))
+    expect(onSubmit).toHaveBeenLastCalledWith(
+      { foo: 'transformed', bar: 'bar' },
+      expect.anything()
+    )
+
+    rerender(
+      <Form.Handler
+        data={{ foo: 'foo', bar: 'baz' }}
+        onSubmit={onSubmit}
+        transformIn={transformIn}
+      >
+        <Field.String path="/foo" />
+        <Field.String path="/bar" />
+      </Form.Handler>
+    )
+
+    expect(foo).toHaveValue('transformed')
+    expect(bar).toHaveValue('baz')
+
+    fireEvent.submit(document.querySelector('form'))
+    expect(onSubmit).toHaveBeenLastCalledWith(
+      { foo: 'transformed', bar: 'baz' },
+      expect.anything()
+    )
+  })
+
+  it('should transform "defaultData" with "transformIn"', () => {
+    const onSubmit = vi.fn()
+
+    render(
+      <StrictMode>
+        <Form.Handler
+          defaultData={{ foo: 'foo' }}
+          onSubmit={onSubmit}
+          transformIn={({ value }) => {
+            return value === 'foo' ? 'transformed' : value
+          }}
+        >
+          <Field.String path="/foo" />
+        </Form.Handler>
+      </StrictMode>
+    )
+
+    expect(document.querySelector('input')).toHaveValue('transformed')
+
+    fireEvent.submit(document.querySelector('form'))
+    expect(onSubmit).toHaveBeenLastCalledWith(
+      { foo: 'transformed' },
+      expect.anything()
+    )
+  })
+
   it('should call preventDefault', () => {
     const onSubmit: OnSubmit = vi.fn()
 

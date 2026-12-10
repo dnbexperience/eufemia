@@ -487,7 +487,7 @@ export default function Provider<Data extends JsonObject>(
     waitForHydration: Boolean(sessionStorageId),
   })
   const hasReadSessionDataRef = useRef(canUseDOM)
-  const initialData = useMemo<Data>(() => {
+  const untransformedInitialData = useMemo<Data>(() => {
     if (sessionStorageId && canUseDOM) {
       const sessionData = readWebStorageJSON<Data>(
         'session',
@@ -501,7 +501,7 @@ export default function Provider<Data extends JsonObject>(
     return data ?? defaultData
     // eslint-disable-next-line react-hooks/exhaustive-deps -- Avoid triggering code that should only run initially
   }, [])
-  const internalDataRef = useRef<Data>(initialData)
+  const internalDataRef = useRef<Data>(untransformedInitialData)
   const isEmptyDataRef = useRef(false)
   const contextValueRef = useRef<ContextState>(undefined)
   const dataValueSubscribersRef = useRef<Map<Path, Set<() => void>>>(
@@ -1037,6 +1037,18 @@ export default function Provider<Data extends JsonObject>(
     return false
   }, [])
 
+  const initialData = useMemo<Data>(() => {
+    if (transformIn && untransformedInitialData !== undefined) {
+      return mutateDataHandler(untransformedInitialData, transformIn)
+    }
+
+    return untransformedInitialData
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Avoid triggering code that should only run initially
+  }, [])
+  if (internalDataRef.current === untransformedInitialData) {
+    internalDataRef.current = initialData
+  }
+
   // - Shared state
   // Pre-seed the shared store synchronously so that child components (e.g.
   // Form.useData consumers rendered inside this Provider) see the data on
@@ -1177,11 +1189,12 @@ export default function Provider<Data extends JsonObject>(
       cacheRef.current.data = data
 
       if (hasChanged) {
-        return data
+        return transformIn ? mutateDataHandler(data, transformIn) : data
       }
     }
 
     return internalDataRef.current
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Only react to data changes, not to a new "transformIn" function
   }, [id, initialData, sharedData, data])
 
   internalDataRef.current =
