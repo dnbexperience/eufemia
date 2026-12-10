@@ -1,7 +1,6 @@
 import Ajv, { _, str } from 'ajv/dist/2020.js'
 import type { CodeKeywordDefinition } from 'ajv/dist/2020.js'
 import ajvErrors from 'ajv-errors'
-import { isMultipleOf } from './isMultipleOf'
 import {
   ajvErrorsToFormErrors,
   ajvErrorsToOneFormError,
@@ -16,7 +15,8 @@ export type AjvInstance = Ajv & {
 
 /**
  * Same as the built-in multipleOf keyword, but allows for the rounding error of binary floats,
- * so decimal values like 0.01 validate the same way as in Field.Number.
+ * so decimal values like 0.01 validate the same way as in Field.Number (see isMultipleOf).
+ * The check is inlined to support standalone code generation.
  */
 const multipleOfKeyword: CodeKeywordDefinition = {
   keyword: 'multipleOf',
@@ -29,8 +29,10 @@ const multipleOfKeyword: CodeKeywordDefinition = {
   },
   code(cxt) {
     const { gen, data, schemaCode } = cxt
-    const isMultipleOfFn = gen.scopeValue('func', { ref: isMultipleOf })
-    cxt.fail$data(_`!${isMultipleOfFn}(${data}, ${schemaCode})`)
+    const quotient = gen.let('quotient')
+    cxt.fail$data(
+      _`(${quotient} = ${data} / ${schemaCode}, !(Math.abs(${quotient} - Math.round(${quotient})) <= Math.abs(${quotient}) * Number.EPSILON * 2))`
+    )
   },
 }
 
@@ -45,7 +47,8 @@ export function makeAjvInstance(instance?: Ajv): AjvInstance {
 
 /**
  * Enhances an Ajv instance by adding the ajv-errors plugin if it hasn't been added yet,
- * and by replacing the multipleOf keyword with one that supports decimal values.
+ * and by replacing the multipleOf keyword with one that supports decimal values,
+ * unless the multipleOfPrecision option is set.
  *
  * @param instance - Optional custom instance of Ajv.
  * @returns The created or provided instance of Ajv.
@@ -56,7 +59,7 @@ export function enhanceAjvInstance(instance?: Ajv): AjvInstance {
     instance['__ajvErrors__'] = true
   }
 
-  if (!instance['__multipleOf__']) {
+  if (!instance['__multipleOf__'] && !instance.opts.multipleOfPrecision) {
     instance.removeKeyword('multipleOf')
     instance.addKeyword(multipleOfKeyword)
     instance['__multipleOf__'] = true
