@@ -53,6 +53,29 @@ it('does not interrupt rendering when storage is blocked', () => {
   nav.remove()
 })
 
+it('keeps the media query from the markup out of the style rules', () => {
+  sessionStorage.setItem('toc-state', 'true')
+  const query = 'all{} body{background:red} @media all'
+  const nav = document.createElement('nav')
+  nav.id = 'toc'
+  nav.setAttribute(
+    'data-table-of-content-expanded-storage-key',
+    'toc-state'
+  )
+  nav.setAttribute('data-table-of-content-query', query)
+  document.body.append(nav)
+
+  new Function(getPreHydrationScript())()
+
+  const style = document.querySelector(
+    '[data-table-of-content-pre-hydration]'
+  )
+  expect(style).toHaveAttribute('media', query)
+  expect(style.textContent).not.toContain('background')
+  expect(style.textContent).toContain('display:block!important')
+  nav.remove()
+})
+
 it('copies the script nonce to the restored disclosure styles', () => {
   sessionStorage.setItem('toc-state', 'true')
   const container = document.createElement('div')
