@@ -92,7 +92,7 @@ describe('assets infrastructure', () => {
       'ASSET_VERSION: ${{ github.event.release.tag_name || inputs.version }}'
     )
     expect(publicWorkflow).toContain(
-      'ref: ${{ github.event.release.tag_name || inputs.version }}'
+      'ref: refs/tags/${{ github.event.release.tag_name || inputs.version }}'
     )
     expect(publicWorkflow).toContain('path: release-source')
     expect(publicWorkflow).toContain(

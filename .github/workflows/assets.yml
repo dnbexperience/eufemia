@@ -81,14 +81,36 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           sparse-checkout: tools/assets
 
+      - name: Require a version tag
+        env:
+          ASSET_VERSION: ${{ github.event.release.tag_name || inputs.version }}
+        run: |
+          if [[ ! "$ASSET_VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Asset version must be a published semver tag with a v prefix."
+            exit 1
+          fi
+
       - name: Checkout published assets
         id: release-source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-          ref: ${{ github.event.release.tag_name || inputs.version }}
+          # A tag only, never a branch with the same name
+          ref: refs/tags/${{ github.event.release.tag_name || inputs.version }}
           path: release-source
           sparse-checkout: packages/dnb-eufemia/assets
+          # The commit history without file contents, for the release branch check below
+          fetch-depth: 0
+          filter: blob:none
+
+      # Only the release team can push to these branches, so a tag on them was released
+      - name: Require a tag on a release branch
+        working-directory: release-source
+        run: |
+          if ! git branch -r --contains HEAD --format='%(refname:lstrip=3)' | grep -qxE 'release|next|beta|alpha|[0-9]+\.x'; then
+            echo "::error::The version tag is not on a release branch."
+            exit 1
+          fi
 
       - name: Require GHE credentials
         env:
@@ -124,11 +146,6 @@ jobs:
           git init
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-
-          if [[ ! "$ASSET_VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-            echo "::error::Asset version must be a published semver tag with a v prefix."
-            exit 1
-          fi
 
           cp -R "$GITHUB_WORKSPACE/release-source/packages/dnb-eufemia/assets" .
           printf '%s\n' "$ASSET_VERSION" > VERSION
