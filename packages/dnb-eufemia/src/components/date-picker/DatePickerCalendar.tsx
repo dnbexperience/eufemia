@@ -509,7 +509,12 @@ function DatePickerCalendar(restOfProps: DatePickerCalendarProps) {
             // Second selection: create range
             focusedDateRef.current = null
 
-            const range = toRange(currentStart, focusedDate)
+            const range = getSelectedRange({
+              startDate: currentStart,
+              endDate: currentEnd,
+              date: focusedDate,
+              resetDate,
+            })
 
             updateDates(
               {
@@ -1052,26 +1057,43 @@ function onSelectRange({
     })
   }
 
-  // set either startDate or endDate
-  const daysToStartDate = Math.abs(
-    differenceInCalendarDays(startDate, day.date)
-  )
-  const daysToEndDate = Math.abs(
-    differenceInCalendarDays(endDate, day.date)
-  )
-
-  const range = toRange(
-    endDate && !resetDate && daysToStartDate < daysToEndDate
-      ? endDate
-      : startDate,
-    day.date
-  )
+  const range = getSelectedRange({
+    startDate,
+    endDate,
+    date: day.date,
+    resetDate,
+  })
 
   return onSelect({
     startDate: startOfDay(range.startDate),
     endDate: startOfDay(range.endDate),
     event,
   })
+}
+
+// Moves the nearer end of an existing range to the given date
+function getSelectedRange({
+  startDate,
+  endDate,
+  date,
+  resetDate,
+}: {
+  startDate: Date
+  endDate?: Date
+  date: Date
+  resetDate?: boolean
+}) {
+  const daysToStartDate = Math.abs(
+    differenceInCalendarDays(startDate, date)
+  )
+  const daysToEndDate = Math.abs(differenceInCalendarDays(endDate, date))
+
+  return toRange(
+    endDate && !resetDate && daysToStartDate < daysToEndDate
+      ? endDate
+      : startDate,
+    date
+  )
 }
 
 function onHoverDay({

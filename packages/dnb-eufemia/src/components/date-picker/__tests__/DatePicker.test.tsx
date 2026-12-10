@@ -2945,6 +2945,43 @@ describe('DatePicker component', () => {
     expect(pickerElement).toBeInTheDocument()
   })
 
+  it.each(['mouse', 'keyboard'])(
+    'should move the nearer end of the range when selecting with %s and resetDate is false',
+    async (input) => {
+      const onChange = vi.fn()
+
+      render(
+        <DatePicker
+          range
+          resetDate={false}
+          startDate="2026-03-10"
+          endDate="2026-03-20"
+          onChange={onChange}
+        />
+      )
+
+      await userEvent.click(getDatePickerTriggerButton())
+
+      const day = document.querySelector(
+        'td[data-date="2026-03-12"] button'
+      ) as HTMLButtonElement
+
+      if (input === 'mouse') {
+        await userEvent.click(day)
+      } else {
+        day.focus()
+        await userEvent.keyboard('{Enter}')
+      }
+
+      expect(onChange).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          startDate: '2026-03-12',
+          endDate: '2026-03-20',
+        })
+      )
+    }
+  )
+
   it('should continue arrow key navigation from selected date in right calendar', async () => {
     render(
       <DatePicker range startDate="2024-10-01" endDate="2024-10-15" />
