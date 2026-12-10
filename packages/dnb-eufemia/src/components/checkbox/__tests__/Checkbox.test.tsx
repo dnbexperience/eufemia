@@ -3,7 +3,7 @@
  *
  */
 
-import { act, useRef, useState } from 'react'
+import { Activity, act, useRef, useState } from 'react'
 import type { ReactElement, RefObject } from 'react'
 import { renderToString } from 'react-dom/server'
 import { hydrateRoot } from 'react-dom/client'
@@ -1011,6 +1011,29 @@ describe('Checkbox with server-rendered markup', () => {
     expect(onChange).not.toHaveBeenCalled()
 
     unmount()
+  })
+
+  it('should not report a change when hidden content with a changed checked prop is shown again', () => {
+    const onChange = vi.fn()
+    const { rerender } = render(
+      <Activity mode="visible">
+        <Checkbox label="Label" checked={false} onChange={onChange} />
+      </Activity>
+    )
+
+    rerender(
+      <Activity mode="hidden">
+        <Checkbox label="Label" checked onChange={onChange} />
+      </Activity>
+    )
+    rerender(
+      <Activity mode="visible">
+        <Checkbox label="Label" checked onChange={onChange} />
+      </Activity>
+    )
+
+    expect(document.querySelector('input').checked).toBe(true)
+    expect(onChange).not.toHaveBeenCalled()
   })
 })
 

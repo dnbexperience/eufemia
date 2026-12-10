@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import type {
   ChangeEvent,
   MouseEvent as ReactMouseEvent,
@@ -31,7 +31,15 @@ export default function useCheckedBeforeHydration({
     event: ChangeEvent<HTMLInputElement>
   ) => void
 }) {
+  // Mount effects run again when an <Activity> shows hidden content
+  const hasRunRef = useRef(false)
+
   useEffect(() => {
+    if (hasRunRef.current) {
+      return // stop here
+    }
+    hasRunRef.current = true
+
     const input = inputRef.current
     if (
       input?.type !== 'checkbox' || // e.g. a Checkbox with element="span"

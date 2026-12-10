@@ -5,7 +5,7 @@
 
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { StrictMode, act, useRef, useState } from 'react'
+import { Activity, StrictMode, act, useRef, useState } from 'react'
 import type { ReactElement, RefObject } from 'react'
 import { renderToString } from 'react-dom/server'
 import { hydrateRoot } from 'react-dom/client'
@@ -683,6 +683,29 @@ describe('Switch with server-rendered markup', () => {
     }
 
     unmount()
+  })
+
+  it('should not report a change when hidden content with a changed checked prop is shown again', () => {
+    const onChange = vi.fn()
+    const { rerender } = render(
+      <Activity mode="visible">
+        <Switch label="Label" checked={false} onChange={onChange} />
+      </Activity>
+    )
+
+    rerender(
+      <Activity mode="hidden">
+        <Switch label="Label" checked onChange={onChange} />
+      </Activity>
+    )
+    rerender(
+      <Activity mode="visible">
+        <Switch label="Label" checked onChange={onChange} />
+      </Activity>
+    )
+
+    expect(document.querySelector('input').checked).toBe(true)
+    expect(onChange).not.toHaveBeenCalled()
   })
 })
 
