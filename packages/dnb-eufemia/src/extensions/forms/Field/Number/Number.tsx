@@ -131,6 +131,15 @@ export type FieldNumberProps = FieldProps<number, undefined | number> & {
 const defaultMinimum = Number.MIN_SAFE_INTEGER
 const defaultMaximum = Number.MAX_SAFE_INTEGER
 
+// Allows for the rounding error of binary floats, e.g. 1.1 / 0.01 = 110.00000000000001
+function isMultipleOf(value: number, multipleOf: number) {
+  const quotient = value / multipleOf
+  return (
+    Math.abs(quotient - Math.round(quotient)) <=
+    Math.abs(quotient) * Number.EPSILON * 2
+  )
+}
+
 function NumberComponent(props: FieldNumberProps) {
   const dataContext = useContext(DataContext)
   const fieldBlockContext = useContext(FieldBlockContext)
@@ -314,7 +323,10 @@ function NumberComponent(props: FieldNumberProps) {
             }
 
             // multipleOf validation
-            if (p.multipleOf !== undefined && val % p.multipleOf !== 0) {
+            if (
+              p.multipleOf !== undefined &&
+              !isMultipleOf(val, p.multipleOf)
+            ) {
               ctx.addIssue({
                 code: 'custom',
                 message: 'NumberField.errorMultipleOf',

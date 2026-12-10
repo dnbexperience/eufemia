@@ -14,11 +14,14 @@ export type AjvInstance = Ajv & {
 
 /**
  * Creates or enhances an Ajv instance.
- * If no instance is provided, a new one is created with allErrors option enabled.
+ * If no instance is provided, a new one is created with the allErrors option enabled
+ * and multipleOfPrecision set, so decimal multipleOf values like 0.01 validate correctly.
  * The ajv-errors plugin is added to the instance if it hasn't been added yet.
  */
 export function makeAjvInstance(instance?: Ajv): AjvInstance {
-  return enhanceAjvInstance(instance || new Ajv({ allErrors: true }))
+  return enhanceAjvInstance(
+    instance || new Ajv({ allErrors: true, multipleOfPrecision: 6 })
+  )
 }
 
 /**

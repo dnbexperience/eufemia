@@ -246,6 +246,8 @@ const ajv = makeAjvInstance(
 )
 ```
 
+When called without an instance, `makeAjvInstance()` also sets `multipleOfPrecision`, so decimal `multipleOf` values such as `0.01` validate correctly. Set this option on your own instance if your schema uses decimal `multipleOf` values.
+
 Then you add your custom keyword to the Ajv instance:
 
 ```ts
