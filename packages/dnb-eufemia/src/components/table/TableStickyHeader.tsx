@@ -213,23 +213,29 @@ export const useStickyHeader = ({
         // Browsers scroll focused elements only to the edge of the scroll container, where the stuck header covers them
         let stopFocusCheck: () => void = null
 
-        // Text inputs match :focus-visible also when they are clicked, so the last input type is tracked
-        let usesPointer = false
-        const onPointerDown = () => {
-          usesPointer = true
+        // Text inputs match :focus-visible also when they are clicked, so focus on the pressed element is left alone
+        let pointerTarget: EventTarget = null
+        const onPointerDown = ({ target }: PointerEvent) => {
+          pointerTarget = target
         }
         const onKeyDown = () => {
-          usesPointer = false
+          pointerTarget = null
         }
+        const isPressed = (element: HTMLElement) =>
+          pointerTarget instanceof Node &&
+          (element.contains(pointerTarget) ||
+            Array.from((element as HTMLInputElement).labels || []).some(
+              (label) => label.contains(pointerTarget as Node)
+            ))
 
         const onFocusIn = ({ target }: FocusEvent) => {
           const element = target as HTMLElement
 
           if (
-            usesPointer ||
             element.closest?.('table') !== tableElem ||
             !element.closest('tbody') ||
-            !element.matches(':focus-visible')
+            !element.matches(':focus-visible') ||
+            isPressed(element)
           ) {
             return // stop here
           }

@@ -257,6 +257,38 @@ test.describe('Table sticky header with minified CSS', () => {
       expect(await coveredHeight()).toBeGreaterThan(0)
     })
 
+    await test.step('when a click elsewhere lets code move focus underneath the header', async () => {
+      await rows.evaluateAll((trs: Array<HTMLTableRowElement>) => {
+        const bottom = document
+          .querySelector('thead tr')
+          .getBoundingClientRect().bottom
+        const index = trs.findIndex(
+          (tr) => tr.getBoundingClientRect().bottom > bottom
+        )
+        const input = document.createElement('input')
+        input.setAttribute('aria-label', 'Focused by code')
+        trs[index].cells[3].replaceChildren(input)
+
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = 'Focus the input'
+        button.addEventListener('click', () => input.focus())
+        trs[index + 3].cells[3].replaceChildren(button)
+
+        // Only the lower half of the input is visible
+        ;(document.activeElement as HTMLElement).blur()
+        const { top, height } = input.getBoundingClientRect()
+        window.scrollBy({
+          top: top - (bottom - height / 2),
+          behavior: 'instant',
+        })
+      })
+
+      await page.getByRole('button', { name: 'Focus the input' }).click()
+      await expect(page.getByLabel('Focused by code')).toBeFocused()
+      await expect.poll(coveredHeight).toBeLessThanOrEqual(0)
+    })
+
     await test.step('when the header rests on the last row', async () => {
       await page.evaluate(() => {
         const table = document.querySelector('table')
