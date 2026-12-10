@@ -7941,6 +7941,121 @@ describe('Custom text for buttons', () => {
 
       mock.mockRestore()
     })
+
+    it.each([
+      ['01.02.26', '26åå'],
+      ['1.2.26', '26åå'],
+      ['26-02-01', '01åå'],
+    ])(
+      'should not accept a pasted date with a two-digit year (%s)',
+      (value, expectedYear) => {
+        const onChange = vi.fn()
+
+        render(<DatePicker showInput onChange={onChange} />)
+
+        const [day, , year]: Array<HTMLInputElement> = getSegmentedFields()
+
+        const getData = vi.fn(() => value)
+        const clipboardData = { getData }
+
+        day.focus()
+        day.select()
+        fireEvent.paste(day, { clipboardData })
+
+        expect(year).toHaveValue(expectedYear)
+        expect(onChange).not.toHaveBeenCalled()
+      }
+    )
+
+    it.each([
+      ['2026/03/05', '03', '05'],
+      ['2026.03.05', '03', '05'],
+      ['2026-03-05', '03', '05'],
+      ['2026/03/25', '03', '25'],
+    ])(
+      'should paste a year-first date in US English order (%s)',
+      (value, expectedMonth, expectedDay) => {
+        const onChange = vi.fn()
+
+        render(
+          <Provider locale="en-US">
+            <DatePicker showInput onChange={onChange} />
+          </Provider>
+        )
+
+        const [month, day, year]: Array<HTMLInputElement> =
+          getDatePickerInputs()
+
+        const getData = vi.fn(() => value)
+        const clipboardData = { getData }
+
+        month.focus()
+        month.select()
+        fireEvent.paste(month, { clipboardData })
+
+        expect(month).toHaveValue(expectedMonth)
+        expect(day).toHaveValue(expectedDay)
+        expect(year).toHaveValue('2026')
+        expect(onChange).toHaveBeenCalledTimes(1)
+        expect(onChange.mock.calls[0][0]).toMatchObject({
+          date: `2026-${expectedMonth}-${expectedDay}`,
+          isValid: true,
+        })
+      }
+    )
+
+    it.each(['nb-NO', 'en-GB', 'sv-SE', 'da-DK'])(
+      'should paste day-first and year-first dates in %s',
+      (locale) => {
+        render(
+          <Provider locale={locale}>
+            <DatePicker showInput />
+          </Provider>
+        )
+
+        const [day, month, year]: Array<HTMLInputElement> =
+          getSegmentedFields()
+
+        let value = null
+        const getData = vi.fn(() => value)
+        const clipboardData = { getData }
+
+        for (const [pasted, expectedDay] of [
+          ['05.03.2026', '05'],
+          ['06/03/2026', '06'],
+          ['2026-03-25', '25'],
+          ['2026/03/26', '26'],
+          ['2026.03.27', '27'],
+        ]) {
+          value = pasted
+          day.focus()
+          day.select()
+          fireEvent.paste(day, { clipboardData })
+
+          expect(day).toHaveValue(expectedDay)
+          expect(month).toHaveValue('03')
+          expect(year).toHaveValue('2026')
+        }
+      }
+    )
+
+    it('should paste a day-first date when the mask is year-first', () => {
+      render(<DatePicker showInput maskOrder="yyyy/mm/dd" />)
+
+      const [year, month, day]: Array<HTMLInputElement> =
+        getSegmentedFields()
+
+      const getData = vi.fn(() => '05.03.2026')
+      const clipboardData = { getData }
+
+      year.focus()
+      year.select()
+      fireEvent.paste(year, { clipboardData })
+
+      expect(year).toHaveValue('2026')
+      expect(month).toHaveValue('03')
+      expect(day).toHaveValue('05')
+    })
   })
 })
 
