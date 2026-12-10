@@ -404,22 +404,34 @@ export function getRelativeTimeNextUpdateMs(
   const unit = getTimeUnit(diff)
   const unitMs = timeUnitsInMs[unit]
   const v = diff / unitMs
-  const msUntilFlip = (v - (Math.round(v) - 0.5)) * unitMs
+  const msUntilRoundingFlip = (v - (Math.round(v) - 0.5)) * unitMs
+
+  // The label also changes when the time crosses a unit threshold
+  const abs = Math.abs(diff)
+  const msUntilUnitChange = Math.min(
+    ...UNIT_THRESHOLDS.map(([limit]) =>
+      diff > 0 ? abs - limit : limit - abs
+    ).filter((ms) => ms >= 0)
+  )
+
+  const msUntilFlip = Math.min(msUntilRoundingFlip, msUntilUnitChange)
   const min = unit === 'seconds' ? 500 : 1000
 
   // Cap to max 32-bit signed int to avoid setTimeout overflow
   return Math.min(Math.max(min, Math.floor(msUntilFlip) + 50), 2147483647)
 }
 
+// Switch to the larger unit before the rounded value would reach it,
+// so that e.g. 59.5 seconds is shown as 1 minute instead of 60 seconds
 const UNIT_THRESHOLDS: ReadonlyArray<
   [number, DateFormatRelativeTimeUnit]
 > = [
-  [timeUnitsInMs.minutes, 'seconds'],
-  [timeUnitsInMs.hours, 'minutes'],
-  [timeUnitsInMs.days, 'hours'],
-  [timeUnitsInMs.weeks, 'days'],
+  [59.5 * timeUnitsInMs.seconds, 'seconds'],
+  [59.5 * timeUnitsInMs.minutes, 'minutes'],
+  [23.5 * timeUnitsInMs.hours, 'hours'],
+  [6.5 * timeUnitsInMs.days, 'days'],
   [timeUnitsInMs.months, 'weeks'],
-  [timeUnitsInMs.years, 'months'],
+  [11.5 * timeUnitsInMs.months, 'months'],
 ]
 
 function getTimeUnit(msDifference: number): DateFormatRelativeTimeUnit {
