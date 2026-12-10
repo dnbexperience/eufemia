@@ -71,7 +71,7 @@ describe.each(['ui', 'sbanken', 'carnegie'])(
       })
     })
 
-    it.each(['hero', 'autocomplete-hero'])(
+    it.each(['hero', 'autocomplete-hero', 'hero-without-shortcut'])(
       'matches the %s clear button',
       async (variant) => {
         await makeScreenshot({

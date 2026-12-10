@@ -50,6 +50,14 @@
     margin-right: 0;
   }
 
+  // Keep the clear button where it is without a shortcut hint, regardless of the input height.
+  &.dnb-input:not(.dnb-input--small):has(.dnb-search__shortcut)
+    .dnb-input--clear,
+  .dnb-input:not(.dnb-input--small):has(.dnb-search__shortcut)
+    .dnb-input--clear {
+    margin-left: -2.25rem;
+  }
+
   &__shortcut {
     position: absolute;
     top: 50%;
@@ -106,11 +114,6 @@
 
     .dnb-input {
       --input-height--medium: 3.5rem;
-    }
-
-    &.dnb-input--medium .dnb-input--clear.dnb-input__submit-element,
-    .dnb-input--medium .dnb-input--clear.dnb-input__submit-element {
-      transform: translateX(0.75rem);
     }
 
     @include utilities.allAbove(small) {

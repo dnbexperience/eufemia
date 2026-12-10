@@ -13,6 +13,7 @@ import {
   SearchPanel,
   SearchAsync,
   SearchFixedPanel,
+  SearchHeroWithoutShortcut,
 } from 'Docs/web/components/search/Examples'
 
 import Preview from './Preview'
@@ -167,5 +168,8 @@ The `onType` callback receives the same result and loading methods as Autocomple
 <VisibleWhenVisualTest>
   <div data-testid="search-panel-fixed">
     <SearchFixedPanel />
+  </div>
+  <div data-visual-test="search-hero-without-shortcut">
+    <SearchHeroWithoutShortcut />
   </div>
 </VisibleWhenVisualTest>
