@@ -22,6 +22,8 @@ export type HomePlay = {
   dispose?: () => void
 }
 
+const loadChristmas = () => import('./christmas')
+
 const commands = {
   swing: () => import('./swing'),
   space: () => import('./space'),
@@ -32,7 +34,10 @@ const commands = {
   hide: () => import('./hide'),
   sail: () => import('./sail'),
   party: () => import('./party'),
-  christmas: () => import('./christmas'),
+  christmas: () =>
+    loadChristmas().then(({ default: christmas }) => ({
+      default: (root: HTMLElement) => christmas(root, true),
+    })),
   bergen: () => import('./bergen'),
   oslo: () => import('./oslo'),
 }
@@ -44,8 +49,9 @@ export function isChristmasSeason(date = new Date()) {
   return month === 11 || (month === 0 && date.getDate() <= 6)
 }
 
-export function isHomePlay(value: string) {
-  const command = value.trim().toLowerCase()
+export function isHomePlay(
+  command: string
+): command is keyof typeof commands {
   return (
     Object.hasOwn(commands, command) &&
     (command !== 'oslo' ||
@@ -53,9 +59,10 @@ export function isHomePlay(value: string) {
   )
 }
 
-export function loadHomePlay(value: string) {
-  const command = value.trim().toLowerCase()
-  return isHomePlay(command)
-    ? commands[command as keyof typeof commands]()
-    : undefined
+export function loadHomePlay(command: keyof typeof commands | '') {
+  return command
+    ? commands[command]()
+    : isChristmasSeason()
+      ? loadChristmas()
+      : undefined
 }

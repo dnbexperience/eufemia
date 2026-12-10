@@ -2,8 +2,11 @@ import type { HomePlay } from './homePlay'
 import darkMode from './darkMode'
 import './christmas.scss'
 
-export default function christmas(root: HTMLElement): HomePlay {
-  const restoreTheme = darkMode()
+export default function christmas(
+  root: HTMLElement,
+  forceDark = false
+): HomePlay {
+  const restoreTheme = forceDark ? darkMode() : undefined
   const home = root.closest('[data-portal-home]')
   const snow = document.createElement('span')
   snow.className = 'dnb-home-snow'
@@ -19,26 +22,21 @@ export default function christmas(root: HTMLElement): HomePlay {
       'http://www.w3.org/2000/svg',
       'animate'
     )
-    animation.setAttribute('attributeName', 'd')
     // Bend the middle of the live rope while its anchors follow the physics.
-    animation.setAttribute('additive', 'sum')
-    animation.setAttribute(
-      'values',
-      [0, 46, -38, 29, -21, 14, -8, 3, 0]
+    for (const [name, value] of Object.entries({
+      attributeName: 'd',
+      additive: 'sum',
+      values: [0, 46, -38, 29, -21, 14, -8, 3, 0]
         .map((bend) => `M0 0 Q${bend} 0 0 0`)
-        .join(';')
-    )
-    animation.setAttribute('begin', 'indefinite')
-    animation.setAttribute('dur', '2.6s')
-    animation.setAttribute(
-      'keyTimes',
-      '0;0.055;0.14;0.245;0.37;0.51;0.66;0.82;1'
-    )
-    animation.setAttribute('calcMode', 'spline')
-    animation.setAttribute(
-      'keySplines',
-      Array(8).fill('0.4 0 0.6 1').join(';')
-    )
+        .join(';'),
+      begin: 'indefinite',
+      dur: '2.6s',
+      keyTimes: '0;0.055;0.14;0.245;0.37;0.51;0.66;0.82;1',
+      calcMode: 'spline',
+      keySplines: Array(8).fill('0.4 0 0.6 1').join(';'),
+    })) {
+      animation.setAttribute(name, value)
+    }
     animation.addEventListener(
       'endEvent',
       () => {
@@ -72,8 +70,10 @@ export default function christmas(root: HTMLElement): HomePlay {
       const pointOnRope = (progress: number) =>
         rope.getPointAtLength(length * progress).matrixTransform(matrix)
       const center = pointOnRope(0.65)
-      layer.style.setProperty('--glow-x', center.x - bounds.left + 'px')
-      layer.style.setProperty('--glow-y', center.y - bounds.top + 'px')
+      layer.style.setProperty(
+        '--glow-origin',
+        `${center.x - bounds.left}px ${center.y - bounds.top}px`
+      )
 
       const sparkCount = 48
       for (let index = 0; index < sparkCount; index++) {
@@ -100,20 +100,12 @@ export default function christmas(root: HTMLElement): HomePlay {
       }
 
       layer.addEventListener('animationstart', (event) => {
-        if (
-          event.target === layer &&
-          burst === layer &&
-          event.animationName === 'dnb-home-christmas-glow'
-        ) {
+        if (event.target === layer && burst === layer) {
           shakeRope(rope)
         }
       })
       layer.addEventListener('animationend', (event) => {
-        if (
-          event.target === layer &&
-          burst === layer &&
-          event.animationName === 'dnb-home-christmas-fade'
-        ) {
+        if (event.target === layer && burst === layer) {
           layer.remove()
           burst = undefined
         }
@@ -122,7 +114,7 @@ export default function christmas(root: HTMLElement): HomePlay {
       burst = layer
     },
     dispose: () => {
-      restoreTheme()
+      restoreTheme?.()
       burst?.remove()
       burst = undefined
       shake?.remove()

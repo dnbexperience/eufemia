@@ -1,5 +1,6 @@
 .dnb-home-christmas,
 .dnb-home-christmas__burst {
+  --glow-origin: 50% 50%;
   --christmas-light-color: #f7bf16;
 }
 
@@ -39,9 +40,6 @@
 }
 
 .dnb-home-christmas__burst {
-  --glow-x: 50%;
-  --glow-y: 50%;
-  --burst-duration: 1.4s;
   --burst-glow-inner: var(--christmas-light-color);
   --burst-glow-outer: var(--christmas-light-color);
   --burst-glow-edge: var(--christmas-light-color);
@@ -52,20 +50,17 @@
   pointer-events: none;
   background:
     radial-gradient(
-      ellipse 24rem 19rem at var(--glow-x) var(--glow-y),
+      ellipse 24rem 19rem at var(--glow-origin),
       color-mix(in srgb, var(--burst-glow-inner) 48%, transparent),
       transparent 100%
     ),
     radial-gradient(
-      ellipse max(62rem, 95vw) max(37rem, 72vh) at var(--glow-x)
-        var(--glow-y),
+      ellipse max(62rem, 95vw) max(37rem, 72vh) at var(--glow-origin),
       color-mix(in srgb, var(--burst-glow-outer) 47%, transparent),
       color-mix(in srgb, var(--burst-glow-edge) 26%, transparent) 44%,
       transparent 95%
     );
-  animation:
-    dnb-home-christmas-glow var(--burst-duration) ease-out both,
-    dnb-home-christmas-fade 0.9s ease-out var(--burst-duration) forwards;
+  animation: dnb-home-christmas-glow 2.3s ease-out both;
 
   .eufemia-theme__color-scheme--light & {
     --burst-glow-inner: #ffcb7c;
@@ -112,30 +107,21 @@
 }
 
 @keyframes dnb-home-christmas-glow {
-  0% {
+  0%,
+  100% {
     opacity: 0;
   }
 
-  12% {
+  7% {
     opacity: 1;
   }
 
-  42% {
+  26% {
     opacity: 0.82;
   }
 
-  100% {
+  61% {
     opacity: 0.3;
-  }
-}
-
-@keyframes dnb-home-christmas-fade {
-  from {
-    opacity: 0.3;
-  }
-
-  to {
-    opacity: 0;
   }
 }
 

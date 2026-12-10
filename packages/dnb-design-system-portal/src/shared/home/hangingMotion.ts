@@ -641,9 +641,11 @@ export default function mountHangingMotion(
     }
   }
   const onMotionChange = () => {
-    play?.dispose?.()
-    play = undefined
-    reset()
+    if (reduced.matches) {
+      play?.dispose?.()
+      play = undefined
+      reset()
+    }
   }
   root.addEventListener('pointerdown', down)
   window.addEventListener('pointermove', move)

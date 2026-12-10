@@ -1,10 +1,6 @@
 import { useCallback, useLayoutEffect, useRef } from 'react'
 import type mountHangingMotion from './hangingMotion'
-import {
-  isChristmasSeason,
-  isHomePlay,
-  loadHomePlay,
-} from './play/homePlay'
+import { isHomePlay, loadHomePlay } from './play/homePlay'
 
 export default function useHangingMotion() {
   const ref = useRef<HTMLDivElement>(null)
@@ -85,11 +81,7 @@ export default function useHangingMotion() {
     }
     query.current = (value) => {
       const command = value.trim().toLowerCase()
-      const next = isHomePlay(command)
-        ? command
-        : isChristmasSeason()
-          ? 'christmas'
-          : ''
+      const next = isHomePlay(command) ? command : ''
       if (reduced.matches || next === requestedPlay) {
         return
       }
@@ -107,7 +99,10 @@ export default function useHangingMotion() {
               !reduced.matches
             ) {
               if (physics) {
-                physics.setPlay(effect.default, next === 'christmas')
+                physics.setPlay(
+                  effect.default,
+                  !next || next === 'christmas'
+                )
               } else {
                 requestedPlay = undefined
               }
