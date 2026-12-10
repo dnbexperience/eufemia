@@ -2298,6 +2298,57 @@ describe('Field.Number', () => {
       expect(input).toHaveValue('0')
     })
 
+    it('should not add float rounding errors when using control buttons with a decimal step', () => {
+      const onChange = vi.fn()
+      render(
+        <Field.Number
+          showStepControls
+          value={1.1}
+          step={0.1}
+          onChange={onChange}
+        />
+      )
+      const input = document.querySelector('input')
+      const [decreaseButton, increaseButton] = Array.from(
+        document.querySelectorAll('.dnb-button')
+      )
+
+      fireEvent.click(increaseButton)
+      expect(onChange).toHaveBeenLastCalledWith(1.2, expect.anything())
+      expect(input).toHaveValue('1,2')
+
+      fireEvent.click(decreaseButton)
+      fireEvent.click(decreaseButton)
+      fireEvent.click(decreaseButton)
+      expect(onChange).toHaveBeenLastCalledWith(0.9, expect.anything())
+      expect(input).toHaveValue('0,9')
+    })
+
+    it('should not add float rounding errors when using arrow keys with a decimal step', async () => {
+      const onChange = vi.fn()
+      render(
+        <Field.Number
+          showStepControls
+          value={0.2}
+          step={0.1}
+          onChange={onChange}
+        />
+      )
+      const input = document.querySelector('input')
+
+      act(() => {
+        input.focus()
+      })
+
+      await userEvent.keyboard('{ArrowUp}')
+      expect(onChange).toHaveBeenLastCalledWith(0.3, expect.anything())
+      expect(input).toHaveValue('0,3')
+
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}')
+      expect(onChange).toHaveBeenLastCalledWith(0, expect.anything())
+      expect(input).toHaveValue('0')
+    })
+
     it('respects input max/min props', () => {
       render(
         <Field.Number
