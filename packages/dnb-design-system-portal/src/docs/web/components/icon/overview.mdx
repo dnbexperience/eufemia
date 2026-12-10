@@ -57,7 +57,7 @@ You will get several advantages when using it, such as:
 - Coloring
 - Accessibility
 
-### Importing Icons
+### Importing icons
 
 In case your environment does not support tree-shaking, import the icons explicitly.
 
@@ -125,7 +125,7 @@ For a Content Security Policy, allow `https://assets.eufemia.dnb.no` in `img-src
 
 See the [dynamic CDN demos](/web/components/icon/#dynamic-cdn-loading).
 
-### Icon Sizes
+### Icon sizes
 
 _Exists in the [Icon Library](/collections/icons)_
 
@@ -140,7 +140,7 @@ _Additional Sizes_
 - **xx-large** `3rem` (48px)
 - **custom-size** will not be responsive. Width and Height is set as `pixels`
 
-### Filled Icons
+### Filled icons
 
 Some icons support a filled variant where the SVG paths are filled with `currentColor` instead of being stroked outlines. This is useful for visual emphasis — for example, a filled star to indicate a favorited item, or a filled chevron inside a button.
 
@@ -154,7 +154,7 @@ Set `fill` on an `Icon` to fill its SVG paths with `currentColor`:
 
 See the [Icon Library](/collections/icons#filled-icons) for icons that are known to look good when filled.
 
-### Animated Icons
+### Animated icons
 
 Animated icons are an opt-in enhancement. Use them to reinforce nearby feedback, such as a bell moving once when a new notification arrives. Motion must not be the only indication that something changed.
 
@@ -200,7 +200,7 @@ The animation is disabled automatically when the user prefers reduced motion.
 
 Use `animateWhen="hover"` to animate an icon when the icon itself, or an interactive parent such as a button or link, is hovered.
 
-### Custom project Icons
+### Custom project icons
 
 For decorative or functional icons (not illustrations), use `SVG` as it gives the user responsiveness and better accessibility. It also gives you more control, so you can change the color and size inherited by the parent HTML element.
 
@@ -240,7 +240,7 @@ import { ReactComponent as CustomIcon } from './custom_icon.svg'
 render(<Icon size="medium">{CustomIcon}</Icon>)
 ```
 
-### Primary Icon
+### Primary icons
 
 There is also the [IconPrimary](/web/components/icon-primary) component, which comes with all the [Primary Icons](/web/components/icon/usage/#primary-icons) included in `@dnb/eufemia`. You do not have to import the primary icons separately.
 
