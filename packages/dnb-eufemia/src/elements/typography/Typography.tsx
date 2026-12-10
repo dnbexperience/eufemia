@@ -4,7 +4,7 @@
  */
 
 import { createContext, useContext } from 'react'
-import type { Ref, RefObject } from 'react'
+import type { JSX, Ref, RefObject } from 'react'
 import { clsx } from 'clsx'
 import type { DynamicElement } from '../../shared/types'
 import E from '../Element'
@@ -29,7 +29,14 @@ type TypographyInternalProps = {
   ref?: RefObject<HTMLElement> | Ref<unknown>
 }
 
-const Typography = (props: TypographyProps & TypographyInternalProps) => {
+type TypographyComponent = {
+  (props: TypographyProps & TypographyInternalProps): JSX.Element
+  /** @deprecated use Typography.Context */
+  Provider: typeof Provider
+  Context: typeof Provider
+}
+
+const Typography = ((props: TypographyProps & TypographyInternalProps) => {
   const {
     element = 'p',
     className,
@@ -63,7 +70,7 @@ const Typography = (props: TypographyProps & TypographyInternalProps) => {
       )}
     />
   )
-}
+}) as TypographyComponent
 
 const Provider = ({ children, ...rest }: TypographyProviderProps) => {
   const parentContext = useContext(TypographyContext)
@@ -75,7 +82,6 @@ const Provider = ({ children, ...rest }: TypographyProviderProps) => {
 }
 
 withComponentMarkers(Typography, { _supportsSpacingProps: true })
-/** @deprecated use Typography.Context */
 Typography.Provider = Provider
 Typography.Context = Provider
 

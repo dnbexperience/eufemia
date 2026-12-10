@@ -1,0 +1,20 @@
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
+import type { IconIcon, IconSize } from '../../icon/Icon';
+import type { SkeletonShow } from '../../skeleton/Skeleton';
+import type { SpacingProps } from '../../../shared/types';
+type CloseButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> & SpacingProps & {
+    ref?: Ref<HTMLElement>;
+    type?: string;
+    icon?: IconIcon | ReactNode;
+    iconSize?: IconSize;
+    iconPosition?: 'left' | 'right' | 'top';
+    variant?: 'primary' | 'secondary' | 'tertiary' | 'unstyled';
+    size?: 'default' | 'small' | 'medium' | 'large';
+    text?: ReactNode;
+    children?: ReactNode;
+    stretch?: boolean;
+    wrap?: boolean;
+    skeleton?: SkeletonShow;
+};
+export default function PopoverCloseButton({ icon, iconSize, iconPosition, variant, size, className, title, text, children, type: buttonType, stretch, wrap, skeleton, ...rest }: CloseButtonProps): import("react").JSX.Element;
+export {};

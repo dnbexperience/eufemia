@@ -1,0 +1,40 @@
+declare const _default: {
+    'nb-NO': {
+        Ai: {
+            confirmationYes: string;
+            confirmationNo: string;
+            confirmationPending: string;
+            confirmationRequired: string;
+            confirmationConfirmed: string;
+            confirmationDeclined: string;
+            confirmationExpired: string;
+            undo: string;
+            undoAvailable: string;
+            undoAvailableFor: string;
+            undoAvailableForOneSecond: string;
+            undoUnavailable: string;
+            undoAvailableUntil: string;
+            undoTimeLeft: string;
+            copyCode: string;
+            codeCopied: string;
+            loading: string;
+            aiGenerated: string;
+            promptLabel: string;
+            promptPlaceholder: string;
+            send: string;
+            stop: string;
+            suggestions: string;
+            conversationLabel: string;
+            scrollToBottom: string;
+            tableOverflow: string;
+            newMessage: string;
+            sources: string;
+            taskRunning: string;
+            taskDone: string;
+            taskError: string;
+            taskAwaitingConfirmation: string;
+            canceled: string;
+        };
+    };
+};
+export default _default;

@@ -1,0 +1,41 @@
+import type { RefObject } from 'react';
+export declare const sidebarMenuResponsiveStateOptions: {
+    scope: string;
+    getServerSnapshot: () => any;
+};
+export type SidebarMenuResponsiveContextValue = {
+    close: () => void;
+    drawerScrollElement: HTMLElement | null;
+    drawerOpeningRef: RefObject<boolean>;
+    setDrawerScrollElement: (element: HTMLElement | null) => void;
+    isHydrated: boolean;
+    isCompact: boolean;
+    hasCompact: boolean;
+    inlineCollapsed: boolean;
+    isSmallScreen: boolean;
+    open: boolean;
+    openRef: RefObject<boolean>;
+    setOpen: (open: boolean) => void;
+    toggle: () => void;
+    collapseInline: () => void;
+    restoreInline: () => void;
+    triggerRef: RefObject<HTMLElement | null>;
+    isSmallScreenRef: RefObject<boolean>;
+    registerInlineReset: (reset: () => void) => () => void;
+    inlineId?: string;
+    registerInlineId: (id: string) => () => void;
+    drawerId?: string;
+    registerDrawerId: (id: string) => () => void;
+    scopeId: string;
+};
+export declare const SidebarMenuResponsiveContext: import("react").Context<SidebarMenuResponsiveContextValue>;
+export declare const SidebarMenuResponsiveInlineCompactContext: import("react").Context<boolean>;
+export declare const SidebarMenuResponsiveAsideContext: import("react").Context<boolean>;
+export declare const SidebarMenuInlineToggleContext: import("react").Context<{
+    open: boolean;
+    controls: string;
+    toggle: () => void;
+}>;
+export declare function useSidebarMenuResponsiveContext(): SidebarMenuResponsiveContextValue;
+export declare function useOptionalSidebarMenuResponsive(): SidebarMenuResponsiveContextValue;
+export declare function useSidebarMenuResponsiveInlineCompact(): boolean;
