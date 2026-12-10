@@ -51,7 +51,7 @@ For common checks, you can use shorthand properties such as `pathTrue`, `pathTru
 
 ### Inside Iterate
 
-Use [Iterate.Visibility](/web/forms/Iterate/Visibility/) to show or hide content based on the data of the current item in an [Iterate.Array](/web/forms/Iterate/Array/). Paths are relative to the item.
+Use [Iterate.Visibility](/web/forms/Iterate/Visibility/) to show or hide content based on the data of the current item in an [Iterate.Array](/web/forms/Iterate/Array/). The `path*` shorthand properties, such as `pathTrue`, are relative to the item. In `visibleWhen`, use `itemPath` instead of `path` to point to a value in the item.
 
 ```tsx
 <Iterate.Array path="/accounts">
