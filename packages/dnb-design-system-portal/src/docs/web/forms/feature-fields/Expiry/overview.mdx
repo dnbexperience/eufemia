@@ -34,7 +34,7 @@ render(<Field.Expiry />)
 
 #### Internal validators exposed
 
-`Field.Expiry` exposes the `expiryValidator` validator through its `onBlurValidator` property. Take a look at [this demo](/web/forms/feature-fields/Expiry/#extend-validation-with-custom-validation-function).
+`Field.Expiry` exposes the `expiryValidator` validator through its `onBlurValidator` property. Take a look at [this demo](/web/forms/feature-fields/Expiry/#custom-validation).
 The `expiryValidator` validator validates invalid months and/or years.
 
 #### Extending validators
@@ -95,7 +95,7 @@ render(
 
 <Examples.Label />
 
-### With a horizontal layout
+### Horizontal layout
 
 <Examples.HorizontalLayout />
 
@@ -111,7 +111,7 @@ render(
 
 <Examples.WithError />
 
-### Validation - Required
+### Required
 
 <Examples.ValidationRequired />
 
@@ -124,7 +124,7 @@ With `transformIn`, you can return either a simple value `"0835"` or an object `
 
 <Examples.TransformInAndOut />
 
-### Extend validation with custom validation function
+### Custom validation
 
 You can [extend the existing validation](/web/forms/create-component/useFieldProps/#validators) (`expiryValidator`) with your own validation function.
 

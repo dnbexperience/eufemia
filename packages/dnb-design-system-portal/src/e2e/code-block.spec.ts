@@ -36,7 +36,7 @@ test.describe('CodeBlock', () => {
 
     await expect(
       page.getByRole('link', {
-        name: 'Link to Textarea with placeholder text',
+        name: 'Link to Placeholder',
       })
     ).toBeFocused()
 

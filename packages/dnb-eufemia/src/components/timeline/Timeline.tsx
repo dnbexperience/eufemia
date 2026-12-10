@@ -27,12 +27,12 @@ export type TimelineProps = {
   skeleton?: SkeletonShow
 
   /**
-   * List of [timeline items](/web/components/timeline/properties#timelineitem-properties) to render. Each object in data can include all properties from [Timeline.Item properties](/web/components/timeline/properties#timelineitem-properties).
+   * List of [timeline items](/web/components/timeline/properties#timelineitem) to render. Each object in data can include all properties from [Timeline.Item properties](/web/components/timeline/properties#timelineitem).
    */
   data?: TimelineItemProps[]
 
   /**
-   * Content of the component. Can be used instead of property `data`, by adding [Timeline Item](/web/components/timeline/properties#timelineitem-properties) as children `<Timeline.Item {...properties} />`.
+   * Content of the component. Can be used instead of property `data`, by adding [Timeline Item](/web/components/timeline/properties#timelineitem) as children `<Timeline.Item {...properties} />`.
    */
   children?:
     | ReactElement<TimelineItemProps>[]

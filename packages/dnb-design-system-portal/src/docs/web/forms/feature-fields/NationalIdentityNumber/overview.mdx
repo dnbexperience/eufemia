@@ -19,7 +19,7 @@ This field is meant for [Norwegian national identity numbers (fnr)](https://www.
 More info can be found at [Skatteetaten](https://www.skatteetaten.no/person/folkeregister/identitetsnummer-og-elektronisk-id/fodselsnummer/#:~:text=A%20national%20identity%20number%20consists,national%20identity%20number%20are%20220676).
 
 It validates input for [Norwegian national identity numbers (fnr)](https://www.skatteetaten.no/person/folkeregister/identitetsnummer-og-elektronisk-id/fodselsnummer/) and [D numbers](https://www.skatteetaten.no/person/folkeregister/identitetsnummer-og-elektronisk-id/d-nummer/) using the [fnrvalidator](https://github.com/navikt/fnrvalidator).
-The validation happens on blur, internally using the `onBlurValidator` [property](/web/forms/feature-fields/NationalIdentityNumber/properties/#field-specific-properties).
+The validation happens on blur, internally using the `onBlurValidator` [property](/web/forms/feature-fields/NationalIdentityNumber/properties/#field-specific).
 
 There is a corresponding [Value.NationalIdentityNumber](/web/forms/Value/NationalIdentityNumber) component.
 
@@ -96,7 +96,7 @@ render(
 )
 ```
 
-See the following [example](/web/forms/feature-fields/NationalIdentityNumber/#extend-validation-with-custom-validation-function) on how to extend validation using the exposed validators.
+See the following [example](/web/forms/feature-fields/NationalIdentityNumber/#custom-validation) on how to extend validation using the exposed validators.
 
 #### createMinimumAgeVerifier
 
@@ -146,11 +146,11 @@ isAdult('09100654021') // true
 
 <Examples.WithError />
 
-### Validation - Required
+### Required
 
 <Examples.ValidationRequired />
 
-### Validation - Norwegian national identity numbers
+### Fødselsnummer validation
 
 It validates [Norwegian national identity numbers (fnr)](https://www.skatteetaten.no/person/folkeregister/identitetsnummer-og-elektronisk-id/fodselsnummer/) using the [fnrvalidator](https://github.com/navikt/fnrvalidator).
 
@@ -158,7 +158,7 @@ Below is an example of the error message displayed when there's an invalid Norwe
 
 <Examples.ValidationFnr />
 
-### Validation - D numbers
+### D number validation
 
 It validates [D numbers](https://www.skatteetaten.no/person/folkeregister/identitetsnummer-og-elektronisk-id/d-nummer/) using the [fnrvalidator](https://github.com/navikt/fnrvalidator).
 
@@ -172,18 +172,20 @@ You can provide your own validation function, either to `onChangeValidator` or `
 
 <Examples.ValidationFunction />
 
-### Extend validation with custom validation function
+### Custom validation
 
 You can [extend the existing validations](/web/forms/create-component/useFieldProps/#validators) (`dnrValidator`, `fnrValidator`, `dnrAndFnrValidator`, and make your own age validator by using the `createMinimumAgeValidator` function) with your own validation function.
 
 <Examples.ValidationExtendValidator />
 
-### Extend validation with adult validator
+### Minimum age validation
 
 You can [extend the existing validations](/web/forms/create-component/useFieldProps/#validators) (`dnrValidator`, `fnrValidator`, and `dnrAndFnrValidator`) with your own age validator, by using the `createMinimumAgeValidator` function.
 
 <Examples.ValidationExtendValidatorAdult />
 
-### Validate only national identity numbers (fnr) above 18 years old
+### Minimum age without D numbers
+
+Only accepts national identity numbers (fnr) of people who are 18 years or older, and no D numbers.
 
 <Examples.ValidationFnrAdult />

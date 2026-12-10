@@ -17,7 +17,7 @@ import * as Examples from './Examples'
 
 This input expects a 9-digit number as its value. This is because Norwegian organization numbers are 9 digits long, based on information from [Brønnøysundregisteret](https://www.brreg.no/en/about-us-2/our-registers/about-the-central-coordinating-register-for-legal-entities-ccr/about-the-organisation-number/?nocache=1701776533136).
 It validates input for Norwegian organization numbers as described by [Brønnøysundregistrene](https://www.brreg.no/om-oss/registrene-vare/om-enhetsregisteret/organisasjonsnummeret/), and in addition, we validate `000 000 000` as invalid.
-The validation happens on blur, internally using the `onBlurValidator` [property](/web/forms/feature-fields/OrganizationNumber/properties/#field-specific-properties).
+The validation happens on blur, internally using the `onBlurValidator` [property](/web/forms/feature-fields/OrganizationNumber/properties/#field-specific).
 
 There is a corresponding [Value.OrganizationNumber](/web/forms/Value/OrganizationNumber) component.
 
@@ -37,7 +37,7 @@ render(<Field.OrganizationNumber />)
 
 #### Internal validators exposed
 
-`Field.OrganizationNumber` exposes the `organizationNumberValidator` validator through its `onChangeValidator` and `onBlurValidator` properties. Take a look at [this demo](/web/forms/feature-fields/OrganizationNumber/#extend-validation-with-custom-validation-function).
+`Field.OrganizationNumber` exposes the `organizationNumberValidator` validator through its `onChangeValidator` and `onBlurValidator` properties. Take a look at [this demo](/web/forms/feature-fields/OrganizationNumber/#custom-validation).
 The `organizationNumberValidator` validator validates whether the organization number provided is a [Norwegian organization number](https://www.brreg.no/om-oss/registrene-vare/om-enhetsregisteret/organisasjonsnummeret/) or not.
 
 #### Extending validators
@@ -100,11 +100,11 @@ render(<Field.OrganizationNumber onBlurValidator={myValidator} />)
 
 <Examples.WithError />
 
-### Validation - Required
+### Required
 
 <Examples.ValidationRequired />
 
-### Extend validation with custom validation function
+### Custom validation
 
 You can [extend the existing validation](/web/forms/create-component/useFieldProps/#validators) (`organizationNumberValidator`) with your own validation function.
 

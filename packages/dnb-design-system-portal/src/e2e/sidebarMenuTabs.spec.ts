@@ -33,7 +33,7 @@ test.describe('SidebarMenu documentation tabs', () => {
 
     await expect(
       page.getByRole('heading', {
-        name: 'SidebarMenu.Root Events',
+        name: 'SidebarMenu.Root events',
         exact: true,
       })
     ).toBeVisible()
@@ -61,7 +61,7 @@ test.describe('SidebarMenu documentation tabs', () => {
     await waitForApp(page)
     await expect(
       page.getByRole('heading', {
-        name: 'SidebarMenu.Root Events',
+        name: 'SidebarMenu.Root events',
         exact: true,
       })
     ).toBeVisible()

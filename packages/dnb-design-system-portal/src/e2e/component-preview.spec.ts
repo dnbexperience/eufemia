@@ -261,12 +261,8 @@ test('loads another page in the InfinityScroller preview', async ({
 })
 
 for (const [component, overview, firstDemo] of [
-  ['button', '/web/components/button/', 'Choose a variant'],
-  [
-    'checkbox',
-    '/web/components/checkbox/',
-    'Unchecked Checkbox (default state)',
-  ],
+  ['button', '/web/components/button/', 'Variants'],
+  ['checkbox', '/web/components/checkbox/', 'Unchecked'],
 ]) {
   test(
     'jumps from the ' +

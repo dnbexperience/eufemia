@@ -66,21 +66,21 @@ Both `Accordion.Provider` and `Accordion.Group` are available. They're technical
 
 ## Demos
 
-### Single Accordion
+### Default
 
 <AccordionDefaultExample />
 
-### Accordion with large title and content
+### Large title and content
 
 <AccordionLargeContentExample />
 
-### Grouped Accordion
+### Group
 
 **NB:** Please have a read on the [unexpected behavior](/web/components/accordion#unexpected-behavior) thoughts.
 
 <AccordionGroupExample />
 
-### Customized Accordion
+### With icon
 
 <AccordionCustomisationExample />
 
@@ -91,7 +91,7 @@ Tab order follows the order of the elements in the markup, just as a screen read
 
 <AccordionInColumns />
 
-### Nested Accordions
+### Nested
 
 <AccordionNestedExample />
 
@@ -111,7 +111,7 @@ Accordion can be disabled, though it is not exactly defined what the use case is
 
 <AccordionDisabledExample />
 
-### Variant `filled`
+### Filled variant
 
 <VisibilityByTheme visible="sbanken">
   This variant does not have any different styling in the Sbanken theme.
@@ -119,7 +119,7 @@ Accordion can be disabled, though it is not exactly defined what the use case is
 
 <AccordionFilledExample />
 
-### Variant `tertiary`
+### Tertiary variant
 
 A lightweight variant that renders a tertiary button with a chevron icon. The button and content can be placed separately in the tree by sharing the same `connectedTo` identifier. The button automatically sets `aria-expanded` and `aria-controls` to link it with the content panel. When activated by keyboard or screen reader style input, focus moves to the content region. Pointer clicks do not move focus.
 
@@ -131,7 +131,7 @@ When you render on the server, put the button and the content inside the same Eu
   <AccordionDescriptionExample />
 </VisibleWhenVisualTest>
 
-### Close All Accordions In A Group
+### Close all in a group
 
 You can collapse all expanded accordions by sending a ref to the `collapseAllHandleRef` property and calling the `.current()` function on your ref.
 

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import waitForApp from './shared/waitForApp'
 
-const demoUrl = '/web/components/badge/#overlaid-button'
+const demoUrl = '/web/components/badge/#on-a-button'
 
 test('keeps button badges inside the button and clear of the label across sizes and content widths', async ({
   page,

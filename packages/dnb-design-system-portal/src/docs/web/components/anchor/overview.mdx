@@ -95,7 +95,7 @@ For security reasons, the Anchor removes `href` and `to` values that use a scrip
 
 ## Demos
 
-### Basic usage
+### Default
 
 The basic use of `<Anchor>` is identical to the `<a>` tag.
 
@@ -114,19 +114,19 @@ Icons can be added with the `icon` and `iconPosition` properties. Normally by se
 
 <AnchorExampleIcons />
 
-### On dark surface
+### Dark surface
 
 Use [Section](/web/components/section/#dark-surface) or [Theme.Context](/web/styling-and-themes/brands-and-dark-mode/theme#surface-property) with `surface="dark"` to provide dark surface context to supporting components.
 
 <AnchorDarkSurfaceExample />
 
-### Additional Anchor helper classes
+### Helper classes
 
 To force a specific state of style, use the following classes to do so:
 
 <AnchorExampleHelperClasses />
 
-### Anchor modifier properties
+### Modifier properties
 
 | Property      | Example                                                                                           |
 | ------------- | ------------------------------------------------------------------------------------------------- |
@@ -137,7 +137,7 @@ To force a specific state of style, use the following classes to do so:
 
 Links in running text need the underline, so they can be told apart from the surrounding text without relying on color. Use `noUnderline` only for links that stand on their own, such as in navigation.
 
-### Anchor with `target="_blank"`
+### Opens in new window
 
 If the link opens a new window it will automatically get an icon to indicate this.
 
@@ -147,11 +147,11 @@ Unless the href starts with `mailto:`, `tel:` or `sms:`.
 
 <AnchorProtocol />
 
-### Anchor in headings
+### In headings
 
 <AnchorExampleHeadings />
 
-### Anchor in Section
+### In a Section
 
 <AnchorExampleInSection />
 

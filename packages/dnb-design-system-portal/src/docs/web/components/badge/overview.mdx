@@ -49,11 +49,11 @@ import { Badge } from '@dnb/eufemia'
 
 ### Badge variants
 
-#### Notification Badge
+#### Notification badge
 
 The notification badge has a very limited use. The area of use is currently limited to a counter of messages in the message center.
 
-#### Information Badge
+#### Information badge
 
 Can be used to describe or inform about new activity or features in our applications. The label can be placed on top of element backgrounds or inline with text within cells.
 
@@ -63,7 +63,7 @@ The logic of how long it should be visible would differ from case to case, so th
 
 ## Demos
 
-### Setting the `variant` property
+### Variants
 
 #### Information
 
@@ -93,14 +93,14 @@ Without `content`, the notification variant is shown as a small dot. Use `label`
 
 <BadgeNotificationIndicator />
 
-### Overlaid badge
+### Overlaid
 
 You can overlay the badge on top of an element by wrapping the `<Badge>` component around it.
 
 <BadgeInformationAvatar />
 <BadgeNotificationAvatar />
 
-#### Overlaid button
+#### On a Button
 
 The button remains clickable where the badge overlaps it. Use `horizontal` and `vertical` to select the badge corner. A notification badge with content reserves space beside the button label, so the label stays readable.
 
@@ -112,13 +112,13 @@ For icon-only buttons, notification counts sit across the selected corner so the
 
 <BadgeIconButton />
 
-#### Setting property `horizontal` and `vertical`
+#### Position
 
 When overlaying the badge you can control its position.
 
 <BadgeCornerPosition />
 
-### Setting the `status` and `subtle` properties
+### Status and subtle
 
 The information variant has 5 possible `status` values, and two possible `subtle` values.
 
@@ -126,13 +126,13 @@ The default state is equivalent to `status='default'` and `subtle={false}`.
 
 <BadgeStatus />
 
-### Setting the `icon` property
+### With icon
 
 The information variant can show an icon, a country flag or a logo before the content. Primary icons can be set by name, such as `icon="calendar"`. Other icons, a `CountryFlag` or a logo image should be set as React elements.
 
 <BadgeIcon />
 
-### Hiding Badge with `hideBadge`
+### Hidden
 
 Sometimes you need to hide the badge without hiding the overlaid element. To make this less complicated you can use the `hideBadge` property.
 

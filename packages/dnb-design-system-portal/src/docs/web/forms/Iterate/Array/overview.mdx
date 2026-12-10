@@ -195,23 +195,23 @@ Instead of `false` you can provide a function that returns `false` based on your
 
 <Examples.ObjectItems />
 
-### Render properties with primitive items
+### Render function with primitives
 
 You can provide the child as a function that receives the value of the item as the first argument, and the index of which item you are on as the second.
 
 <Examples.RenderPropsPrimitiveItems />
 
-### Render properties with object items
+### Render function with objects
 
 <Examples.RenderPropsObjectItems />
 
-### Conditions using Visibility
+### With Form.Visibility
 
 The second field will be visible when the first has a value.
 
 <Examples.WithVisibility />
 
-### Dynamic path value
+### Item count from a field
 
 <Examples.DynamicPathValue />
 
@@ -221,18 +221,18 @@ With an optional `title` and [Iterate.Toolbar](/web/forms/Iterate/Toolbar/).
 
 <Examples.AnimatedContainer />
 
-### Toggle between a view and edit container
+### View and edit containers
 
 <Examples.ViewAndEditContainer />
 
-### Customize the view and edit containers
+### Custom containers
 
 - Using `variant="filled"` will render the [Iterate.ViewContainer](/web/forms/Iterate/ViewContainer) and [Iterate.EditContainer](/web/forms/Iterate/EditContainer) with a background color.
 - Using `toolbarVariant="custom"` will render the [Iterate.Toolbar](/web/forms/Iterate/Toolbar/) without any spacing so you can customize it to your needs.
 
 <Examples.FilledViewAndEditContainer />
 
-### Using a line divider
+### With line divider
 
 <Examples.ViewAndEditContainerWithLineDivider />
 
@@ -256,7 +256,7 @@ With an [Iterate.PushButton](/web/forms/Iterate/PushButton/) to add a new item.
 
 There are several ways to achieve this:
 
-#### By using a schema
+#### With schema
 
 This example uses the `minItems` in a schema with a custom error message.
 
@@ -276,7 +276,7 @@ It will show the error message when the array is empty.
 
 <Examples.MinItems />
 
-#### By using the `toolbarVariant` property
+#### With toolbar variant
 
 This example uses the container's `toolbarVariant` property with the value `minimumOneItem`.
 
@@ -284,15 +284,15 @@ It hides the toolbar in the `EditContainer` when there is only one item in the a
 
 <Examples.InitialOpenWithToolbarVariant />
 
-### With DataContext and add/remove buttons
+### With add and remove buttons
 
 <Examples.ArrayFromFormHandler />
 
-### Statically generated in a Table
+### In a table
 
 <Examples.WithTable />
 
-### Value composition
+### In a Value.Composition
 
 <Examples.ValueComposition />
 
@@ -310,11 +310,11 @@ const validator = (arrayValue) => {
 
 <Examples.WithArrayValidator />
 
-### Nested Iterate
+### Nested
 
 <Examples.NestedIterate />
 
-### Nested Iterate with PushContainer
+### Nested with PushContainer
 
 This demo uses the [Iterate.PushContainer](/web/forms/Iterate/PushContainer/) component to add new items to a nested array by using the `itemPath` property.
 

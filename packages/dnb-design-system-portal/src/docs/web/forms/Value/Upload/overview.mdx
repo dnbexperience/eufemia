@@ -44,11 +44,11 @@ render(<Value.Upload />)
 
 <Examples.WithValue />
 
-### With `displaySize` property
+### With file size
 
 <Examples.WithSize />
 
-### With `download` property
+### Downloadable files
 
 <Examples.WithDownload />
 
@@ -76,15 +76,17 @@ render(<Value.Upload />)
 
 <Examples.ListTypes />
 
-### Field.Upload path
+### With Field.Upload
 
 <Examples.FieldUploadSelectionPath />
 
-### Using `onFileClick`
+### Handle file click
+
+Use `onFileClick` to handle clicks on a file.
 
 <Examples.OnFileClick />
 
-### Display files as non-clickable
+### Non-clickable files
 
 When file size is 0 or not given (`new File([], name, { type })`), the file is displayed as a span instead of an anchor. However, when `onFileClick` is given, the file will be clickable as a button.
 
