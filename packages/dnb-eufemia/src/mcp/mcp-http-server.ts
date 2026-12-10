@@ -110,6 +110,18 @@ function isLoopbackHost(host: string): boolean {
   return ['127.0.0.1', 'localhost', '::1', '[::1]'].includes(host)
 }
 
+/** The host name of a Host header or allowlist entry, without port or IPv6 brackets. */
+function toHostName(value: string): string {
+  const host = value.trim().toLowerCase()
+  if (host.startsWith('[')) {
+    const end = host.indexOf(']')
+    return end > 0 ? host.slice(1, end) : ''
+  }
+  return (host.match(/:/g) ?? []).length > 1
+    ? host // a bare IPv6 address such as ::1
+    : host.split(':')[0]
+}
+
 function isLoopbackOrigin(origin: string): boolean {
   try {
     const { protocol, hostname } = new URL(origin)
@@ -200,11 +212,9 @@ function hostAllowlistMiddleware(
   if (!allowed || allowed.length === 0) {
     return (_req, _res, next) => next()
   }
-  const set = new Set(allowed.map((h) => h.toLowerCase()))
+  const set = new Set(allowed.map(toHostName).filter(Boolean))
   return (req, res, next) => {
-    const host = String(req.headers['host'] ?? '')
-      .split(':')[0]
-      .toLowerCase()
+    const host = toHostName(String(req.headers['host'] ?? ''))
       // Strip CR/LF so a crafted Host header cannot forge log lines.
       .replace(/[\r\n]+/g, '')
     if (set.has(host)) {
