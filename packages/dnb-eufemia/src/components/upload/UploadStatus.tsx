@@ -7,9 +7,13 @@ import HeightAnimation from '../height-animation/HeightAnimation'
 const UploadStatus = () => {
   const context = useContext(UploadContext)
 
-  const { id, filesAmountLimit, errorAmountLimit } = context
+  const { id, filesAmountLimit, errorAmountLimit, allowDuplicates } =
+    context
   const { internalFiles } = useUpload(id)
-  const open = internalFiles.length > filesAmountLimit
+  const keptFiles = allowDuplicates
+    ? internalFiles
+    : internalFiles.filter(({ exists }) => !exists)
+  const open = keptFiles.length > filesAmountLimit
 
   return (
     <HeightAnimation

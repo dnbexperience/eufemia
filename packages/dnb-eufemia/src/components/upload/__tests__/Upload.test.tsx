@@ -1006,6 +1006,80 @@ describe('Upload', () => {
     ])
   })
 
+  it('will accept same file only once when dropped in the same batch', async () => {
+    const id = 'only-once-same-batch'
+    const onChange = vi.fn()
+
+    const { result } = renderHook(useUpload, { initialProps: id })
+
+    render(<Upload {...defaultProps} id={id} onChange={onChange} />)
+
+    const element = document.querySelector('.dnb-upload')
+    const file1 = createMockFile('fileName-1.png', 100, 'image/png', 1)
+    const file1Copy = createMockFile('fileName-1.png', 100, 'image/png', 1)
+    const file2 = createMockFile('fileName-2.png', 100, 'image/png', 1)
+
+    fireEvent.drop(element, {
+      dataTransfer: { files: [file1, file1Copy, file2] },
+    })
+
+    expect(onChange).toHaveBeenLastCalledWith({
+      files: [
+        { file: file1, id: expect.any(String), exists: false },
+        { file: file2, id: expect.any(String), exists: false },
+      ],
+    })
+    expect(result.current.internalFiles).toEqual([
+      { file: file1, id: expect.any(String), exists: false },
+      { file: file1Copy, id: expect.any(String), exists: true },
+      { file: file2, id: expect.any(String), exists: false },
+    ])
+    expect(element.querySelectorAll('li')).toHaveLength(2)
+  })
+
+  it('will not count rejected duplicates towards filesAmountLimit', async () => {
+    render(
+      <Upload
+        {...defaultProps}
+        id="duplicates-amount-limit"
+        filesAmountLimit={2}
+      />
+    )
+
+    const element = document.querySelector('.dnb-upload')
+    const file1 = createMockFile('fileName-1.png', 100, 'image/png')
+    const file2 = createMockFile('fileName-2.png', 100, 'image/png')
+    const file3 = createMockFile('fileName-3.png', 100, 'image/png')
+    const getStatus = () =>
+      element.querySelector(
+        '.dnb-upload__file-input-area .dnb-form-status'
+      )
+
+    fireEvent.drop(element, {
+      dataTransfer: { files: [file1] },
+    })
+    fireEvent.drop(element, {
+      dataTransfer: { files: [file1, file2] },
+    })
+
+    expect(element.querySelectorAll('li')).toHaveLength(2)
+
+    await wait(600)
+
+    expect(getStatus()).not.toBeInTheDocument()
+
+    fireEvent.drop(element, {
+      dataTransfer: { files: [file3] },
+    })
+
+    await waitFor(
+      () => {
+        expect(getStatus()).toBeInTheDocument()
+      },
+      { timeout: 2_000 }
+    )
+  })
+
   it('will highlight same file', async () => {
     const id = 'highlight'
 
