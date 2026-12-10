@@ -7,8 +7,8 @@ export const ChildrenWithAgeProperties: PropertiesTableProps = {
     status: 'optional',
   },
   enableAdditionalQuestions: {
-    doc: '[`joint-responsibility`, `daycare`].',
-    type: 'array',
+    doc: 'Enables additional questions. Can contain `joint-responsibility` and `daycare`.',
+    type: 'Array<"joint-responsibility" | "daycare">',
     status: 'optional',
   },
   toWizardStep: {

@@ -41,7 +41,9 @@ export type VisibleWhen =
     }
 
 export type FormVisibilityProps = {
-  /** A unique identifier for the component's wrapper element. */
+  /**
+   * A unique identifier for the wrapper element. When set, the children are wrapped in an element with this `id`.
+   */
   id?: string
   visible?: boolean
   /**
@@ -83,7 +85,7 @@ export type FormVisibilityProps = {
    */
   filterData?: FilterData
   /**
-   * Callback for when the content gets visible. Returns a boolean as the first parameter.
+   * Callback for when the content gets visible or hidden. Receives a boolean as the first parameter: `true` when visible and `false` when hidden.
    */
   onVisible?: HeightAnimationAllProps['onOpen']
 
