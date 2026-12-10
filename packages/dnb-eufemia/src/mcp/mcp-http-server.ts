@@ -356,11 +356,21 @@ export async function startHttpServer(
     NodeStreamableHTTPServerTransport
   >()
   const sessionLastSeen = new Map<string, number>()
+  // Sessions that passed the limit check but have not been registered yet
+  let pendingSessions = 0
 
   const handleStreamable = async (
     req: ExpressRequest,
     res: ExpressResponse
   ) => {
+    let isPending = false
+    const releasePending = () => {
+      if (isPending) {
+        isPending = false
+        pendingSessions--
+      }
+    }
+
     try {
       const sessionId =
         (typeof req.header === 'function'
@@ -400,7 +410,7 @@ export async function startHttpServer(
           return
         }
 
-        if (streamableTransports.size >= maxSessions) {
+        if (streamableTransports.size + pendingSessions >= maxSessions) {
           res.status(503).json({
             jsonrpc: '2.0',
             error: {
@@ -412,18 +422,25 @@ export async function startHttpServer(
           return
         }
 
-        transport = new NodeStreamableHTTPServerTransport({
-          sessionIdGenerator: () => randomUUID(),
-        })
+        pendingSessions++
+        isPending = true
 
-        const localTransport = transport
-        transport.onclose = () => {
-          const sid = localTransport.sessionId
+        const newTransport = new NodeStreamableHTTPServerTransport({
+          sessionIdGenerator: () => randomUUID(),
+          onsessioninitialized: (sid) => {
+            releasePending()
+            streamableTransports.set(sid, newTransport)
+            sessionLastSeen.set(sid, Date.now())
+          },
+        })
+        newTransport.onclose = () => {
+          const sid = newTransport.sessionId
           if (sid) {
             streamableTransports.delete(sid)
             sessionLastSeen.delete(sid)
           }
         }
+        transport = newTransport
 
         const { server } = buildMcpServer({
           docsRoot: options.docsRoot,
@@ -438,11 +455,9 @@ export async function startHttpServer(
 
       await transport.handleRequest(req, res, body)
 
+      // A closed session is no longer in the map, so it is not refreshed
       const sid = transport.sessionId
-      if (sid && !streamableTransports.has(sid)) {
-        streamableTransports.set(sid, transport)
-      }
-      if (sid && streamableTransports.has(sid)) {
+      if (sid && streamableTransports.get(sid) === transport) {
         sessionLastSeen.set(sid, Date.now())
       }
     } catch (e) {
@@ -454,6 +469,8 @@ export async function startHttpServer(
           id: null,
         })
       }
+    } finally {
+      releasePending()
     }
   }
 
