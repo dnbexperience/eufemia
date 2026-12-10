@@ -68,6 +68,20 @@ yarn workspace @dnb/eufemia test:types
 
 Fix the resulting warnings and errors before you commit and merge.
 
+### Moving to TypeScript 7
+
+We publish type definitions emitted by TypeScript 6. TypeScript 7 emits some of them differently, so check that consumers aren't affected before you change how types are emitted:
+
+```bash
+yarn workspace @dnb/eufemia test:types:compatibility
+```
+
+It compares the type definitions emitted by both compilers and reports removed exports, exports whose types are no longer equivalent, lost `@deprecated` tags, and invalid declarations. Use `--candidate <path to bin/tsc>` to test another TypeScript 7 version, and `--keep` to inspect the output in `.type-compatibility/`.
+
+- **Upgrading tsgo:** tsgo is installed as `typescript-native`, with a Yarn patch that renames its `tsc` bin to `tsgo`. When you upgrade it, regenerate the patch with `yarn patch`, and check whether `--incremental` and watch mode now re-check dependent files correctly. tsgo 7.0 doesn't, which is why `test:types` runs without build info and `test:types:watch` still uses TypeScript 6.
+- **Compiler API:** TypeScript 7.0 has no compiler API, and the one in TypeScript 7.1 is new. These scripts use the TypeScript 6 API: `scripts/tools/runE2eConditionally/planner.ts`, `scripts/tools/runScreenshotsConditionally/tsDependencyGraph.ts` and `scripts/tools/typeDefinitionsCompatibility/` (program and type checker), and `scripts/tools/vitest/findTestsReadingChangedFiles.ts`, `scripts/eslint/plugins/docs-types/rules/sync-docs-jsdoc.js` and the portal's `vite/client/plugins/test-page-filter.ts` (parser only). typescript-eslint needs TypeScript 6 too.
+- **Switching:** Emit the published type definitions with TypeScript 7 only when TypeScript 7.1 or later is stable, `test:types:compatibility` reports no changes, and typescript-eslint supports TypeScript 7. TypeScript 7.0 removes members from some components, such as `DrawerList.Options`.
+
 ## CSS code formatting
 
 Eufemia uses [CSS rational order](/web/development-guidelines/for-styling/#styling-structure).
