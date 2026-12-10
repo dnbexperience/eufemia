@@ -6,7 +6,7 @@ import type {
 /**
  * Formatter for percent numbers.
  *
- * Mirrors the original `format(..., { percent: true })` behaviour:
+ * Mirrors the original `format(..., { percent: true })` behavior:
  * - Lets `Intl.NumberFormat` control the minus sign (we do NOT apply
  *   `prepareMinus`/`enhanceSR` here).
  * - Reports `type: 'number'` in the return object (kept for backwards
