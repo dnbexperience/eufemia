@@ -839,7 +839,9 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
               ],
             }}
             onSubmit={onSubmit}
-          />
+          >
+            <Form.SubmitButton />
+          </Form.Handler>
         )
 
         fireEvent.submit(document.querySelector('form'))
