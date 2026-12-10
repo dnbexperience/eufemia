@@ -1,5 +1,6 @@
 // @vitest-environment node
 
+import standaloneCode from 'ajv/dist/standalone'
 import { Ajv, makeAjvInstance, enhanceAjvInstance } from '../ajv'
 
 describe('makeAjvInstance', () => {
@@ -114,5 +115,30 @@ describe('multipleOf', () => {
 
     expect(validate({ step: 0.01, value: 0.29 })).toBe(true)
     expect(validate({ step: 0.01, value: 1.105 })).toBe(false)
+  })
+
+  it('should keep the built-in keyword when multipleOfPrecision is set', () => {
+    const validate = makeAjvInstance(
+      new Ajv({ allErrors: true, multipleOfPrecision: 6 })
+    ).compile({ type: 'number', multipleOf: 1 })
+
+    expect(validate(1.0000001)).toBe(true)
+    expect(validate(1.1)).toBe(false)
+  })
+
+  it('should support standalone code generation', () => {
+    const ajv = makeAjvInstance(
+      new Ajv({ allErrors: true, code: { source: true } })
+    )
+    const code = standaloneCode(
+      ajv,
+      ajv.compile({ type: 'number', multipleOf: 0.01 })
+    )
+    const module = { exports: null }
+    new Function('module', 'exports', code)(module, module)
+    const validate = module.exports
+
+    expect(validate(0.29)).toBe(true)
+    expect(validate(1.105)).toBe(false)
   })
 })
