@@ -4,8 +4,8 @@ import waitForApp from './shared/waitForApp'
 test('shows the linked Slider section from the first visible frame on refresh', async ({
   page,
 }) => {
-  const id = 'slider-with-a-marker'
-  await page.goto('/web/components/slider/#slider-with-a-marker')
+  const id = 'with-marker'
+  await page.goto('/web/components/slider/#with-marker')
   await waitForApp(page)
   await page.addInitScript((id) => {
     const positions: number[] = []
