@@ -315,6 +315,10 @@ export type HttpServerOptions = DocsToolsOptions & {
   allowedHosts?: string[]
   allowedOrigins?: string[]
   authToken?: string
+  /** Close a stateful session after this many milliseconds without requests. Defaults to 30 minutes. */
+  sessionIdleTimeout?: number
+  /** The most stateful sessions open at once. Defaults to 1000. */
+  maxSessions?: number
   /** Suppress console output (useful for tests). */
   silent?: boolean
 }
@@ -335,6 +339,8 @@ export async function startHttpServer(
   const allowedHosts = options.allowedHosts ?? parseAllowedHosts()
   const allowedOrigins = options.allowedOrigins ?? parseAllowedOrigins()
   const authToken = options.authToken ?? process.env.MCP_AUTH_TOKEN
+  const sessionIdleTimeout = options.sessionIdleTimeout ?? 30 * 60_000
+  const maxSessions = options.maxSessions ?? 1000
   const logErr = createLogger(options.silent ?? false)
 
   // Read version metadata once at startup so the healthz endpoint can
@@ -382,11 +388,22 @@ export async function startHttpServer(
     string,
     NodeStreamableHTTPServerTransport
   >()
+  const sessionLastSeen = new Map<string, number>()
+  // Sessions that passed the limit check but have not been registered yet
+  let pendingSessions = 0
 
   const handleStreamable = async (
     req: ExpressRequest,
     res: ExpressResponse
   ) => {
+    let isPending = false
+    const releasePending = () => {
+      if (isPending) {
+        isPending = false
+        pendingSessions--
+      }
+    }
+
     try {
       const sessionId =
         (typeof req.header === 'function'
@@ -398,6 +415,16 @@ export async function startHttpServer(
       let transport = sessionId
         ? streamableTransports.get(sessionId)
         : undefined
+
+      if (sessionId && !transport) {
+        // 404 tells the client to start a new session, such as after an idle timeout
+        res.status(404).json({
+          jsonrpc: '2.0',
+          error: { code: -32001, message: 'Session not found' },
+          id: null,
+        })
+        return
+      }
 
       if (!transport) {
         const isInit =
@@ -416,17 +443,37 @@ export async function startHttpServer(
           return
         }
 
-        transport = new NodeStreamableHTTPServerTransport({
-          sessionIdGenerator: () => randomUUID(),
-        })
+        if (streamableTransports.size + pendingSessions >= maxSessions) {
+          res.status(503).json({
+            jsonrpc: '2.0',
+            error: {
+              code: -32000,
+              message: 'Too many open sessions. Try again later.',
+            },
+            id: null,
+          })
+          return
+        }
 
-        const localTransport = transport
-        transport.onclose = () => {
-          const sid = localTransport.sessionId
+        pendingSessions++
+        isPending = true
+
+        const newTransport = new NodeStreamableHTTPServerTransport({
+          sessionIdGenerator: () => randomUUID(),
+          onsessioninitialized: (sid) => {
+            releasePending()
+            streamableTransports.set(sid, newTransport)
+            sessionLastSeen.set(sid, Date.now())
+          },
+        })
+        newTransport.onclose = () => {
+          const sid = newTransport.sessionId
           if (sid) {
             streamableTransports.delete(sid)
+            sessionLastSeen.delete(sid)
           }
         }
+        transport = newTransport
 
         const { server } = buildMcpServer({
           docsRoot: options.docsRoot,
@@ -435,11 +482,16 @@ export async function startHttpServer(
         await server.connect(transport)
       }
 
+      if (sessionId) {
+        sessionLastSeen.set(sessionId, Date.now())
+      }
+
       await transport.handleRequest(req, res, body)
 
+      // A closed session is no longer in the map, so it is not refreshed
       const sid = transport.sessionId
-      if (sid && !streamableTransports.has(sid)) {
-        streamableTransports.set(sid, transport)
+      if (sid && streamableTransports.get(sid) === transport) {
+        sessionLastSeen.set(sid, Date.now())
       }
     } catch (e) {
       logErr('[eufemia] streamable error:', e)
@@ -450,6 +502,8 @@ export async function startHttpServer(
           id: null,
         })
       }
+    } finally {
+      releasePending()
     }
   }
 
@@ -565,6 +619,21 @@ export async function startHttpServer(
     s.on('error', reject)
   })
 
+  const closeIdleSessions = setInterval(
+    () => {
+      const idleSince = Date.now() - sessionIdleTimeout
+      streamableTransports.forEach((transport, sid) => {
+        if ((sessionLastSeen.get(sid) ?? 0) <= idleSince) {
+          streamableTransports.delete(sid)
+          sessionLastSeen.delete(sid)
+          void transport.close().catch(() => undefined)
+        }
+      })
+    },
+    Math.min(sessionIdleTimeout, 60_000)
+  )
+  closeIdleSessions.unref()
+
   const addr = httpServer.address()
   const boundPort =
     typeof addr === 'object' && addr ? addr.port : Number(port)
@@ -590,6 +659,7 @@ export async function startHttpServer(
     docsRoot: docsRootAbs,
     close: () =>
       new Promise<void>((resolve, reject) => {
+        clearInterval(closeIdleSessions)
         streamableTransports.forEach((t) => {
           void t.close().catch(() => undefined)
         })
@@ -597,6 +667,7 @@ export async function startHttpServer(
           void t.close().catch(() => undefined)
         })
         streamableTransports.clear()
+        sessionLastSeen.clear()
         sseTransports.clear()
         void modernMcpHandler.close().finally(() => {
           httpServer.close((err) => (err ? reject(err) : resolve()))

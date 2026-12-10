@@ -12,6 +12,8 @@ import http from 'http'
 import os from 'os'
 import path from 'path'
 
+import { McpServer } from '@modelcontextprotocol/server'
+
 import {
   startHttpServer,
   type RunningHttpServer,
@@ -730,4 +732,143 @@ describe('mcp-http-server default bind host', () => {
       fixture.cleanup()
     }
   }, 15000)
+})
+
+describe('mcp-http-server session limits', () => {
+  let fixture: DocsFixture
+  let server: RunningHttpServer
+
+  const initialize = (url: string) =>
+    postJson(`${url}/mcp`, {
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'initialize',
+      params: {
+        protocolVersion: '2025-11-25',
+        capabilities: {},
+        clientInfo: { name: 'eufemia-test', version: '0.0.0' },
+      },
+    })
+
+  const listTools = (url: string, sessionId: string) =>
+    postJson(
+      `${url}/mcp`,
+      { jsonrpc: '2.0', id: 2, method: 'tools/list' },
+      { 'mcp-session-id': sessionId }
+    )
+
+  beforeEach(async () => {
+    fixture = createDocsFixture()
+    server = await startHttpServer({
+      docsRoot: fixture.docsRoot,
+      port: 0,
+      host: '127.0.0.1',
+      silent: true,
+      sessionIdleTimeout: 200,
+      maxSessions: 2,
+    })
+  })
+
+  afterEach(async () => {
+    vi.restoreAllMocks()
+    await server.close()
+    fixture.cleanup()
+  })
+
+  it('answers 404 for an unknown session id, so the client starts a new session', async () => {
+    const res = await listTools(server.url, 'unknown-session')
+
+    expect(res.status).toBe(404)
+  })
+
+  it('closes a session after it has been idle', async () => {
+    const initRes = await initialize(server.url)
+    const sessionId = initRes.headers.get('mcp-session-id')
+    await readSseEvent(initRes)
+
+    const activeRes = await listTools(server.url, sessionId)
+    expect(activeRes.status).toBe(200)
+    await readSseEvent(activeRes)
+
+    await new Promise((resolve) => setTimeout(resolve, 600))
+
+    expect((await listTools(server.url, sessionId)).status).toBe(404)
+  })
+
+  it('refuses a new session when the maximum is open', async () => {
+    for (let i = 0; i < 2; i++) {
+      const res = await initialize(server.url)
+      expect(res.status).toBe(200)
+      await readSseEvent(res)
+    }
+
+    const res = await initialize(server.url)
+
+    expect(res.status).toBe(503)
+  })
+
+  it('frees the slot when the client deletes its session', async () => {
+    const sessionIds: string[] = []
+    for (let i = 0; i < 2; i++) {
+      const res = await initialize(server.url)
+      sessionIds.push(res.headers.get('mcp-session-id'))
+      await readSseEvent(res)
+    }
+
+    const deleteRes = await fetch(`${server.url}/mcp`, {
+      method: 'DELETE',
+      headers: { 'mcp-session-id': sessionIds[0] },
+    })
+    expect(deleteRes.status).toBe(200)
+
+    const res = await initialize(server.url)
+
+    expect(res.status).toBe(200)
+  })
+
+  it('frees the slot when an idle session with an open stream is closed', async () => {
+    const initRes = await initialize(server.url)
+    const sessionId = initRes.headers.get('mcp-session-id')
+    await readSseEvent(initRes)
+
+    const streamRes = await fetch(`${server.url}/mcp`, {
+      headers: {
+        Accept: 'text/event-stream',
+        'mcp-session-id': sessionId,
+      },
+    })
+    expect(streamRes.status).toBe(200)
+
+    // The stream ends when the idle sweep closes the session
+    await streamRes.text()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+
+    for (let i = 0; i < 2; i++) {
+      const res = await initialize(server.url)
+      expect(res.status).toBe(200)
+      await readSseEvent(res)
+    }
+  })
+
+  it('refuses new sessions beyond the maximum when they initialize at once', async () => {
+    // Slow down the session setup so the requests overlap
+    const connect = McpServer.prototype.connect
+    vi.spyOn(McpServer.prototype, 'connect').mockImplementation(
+      async function (this: McpServer, transport) {
+        await new Promise((resolve) => setTimeout(resolve, 50))
+        return connect.call(this, transport)
+      }
+    )
+
+    const responses = await Promise.all(
+      Array.from({ length: 4 }, () => initialize(server.url))
+    )
+    await Promise.all(
+      responses.map((res) => res.body?.cancel().catch(() => undefined))
+    )
+
+    const statuses = responses.map((res) => res.status)
+    expect(statuses.filter((status) => status === 200)).toHaveLength(2)
+    expect(statuses.filter((status) => status === 503)).toHaveLength(2)
+  })
 })
