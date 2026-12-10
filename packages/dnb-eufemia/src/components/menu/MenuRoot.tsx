@@ -68,6 +68,7 @@ export default function MenuRoot(props: MenuRootProps) {
   const nextIndexRef = useRef(0)
   const menuRef = useRef<HTMLUListElement>(null)
   const focusItemOnOpenRef = useRef(false)
+  const focusRetryRef = useRef<number | null>(null)
 
   const [isOpenInternal, setIsOpenInternal] = useState(false)
   const isControlled = typeof open === 'boolean'
@@ -150,12 +151,17 @@ export default function MenuRoot(props: MenuRootProps) {
   // Reset item registration on each render cycle so indices stay correct
   useEffect(() => {
     if (!isOpen) {
+      cancelAnimationFrame(focusRetryRef.current)
       focusItemOnOpenRef.current = false
       nextIndexRef.current = 0
       itemRefsRef.current = []
       setActiveIndex(-1)
     }
   }, [isOpen, setActiveIndex])
+
+  useEffect(() => {
+    return () => cancelAnimationFrame(focusRetryRef.current)
+  }, [])
 
   // Focus the <ul> when the menu opens — it's always in the DOM before items
   const focusOnOpenElement = useCallback(() => {
@@ -176,7 +182,8 @@ export default function MenuRoot(props: MenuRootProps) {
     // focus is done (for example with reduced motion). Only mark the item
     // as active once it really has focus, so the next arrow key does not
     // skip it.
-    // Stop retrying once the user has moved focus somewhere else.
+    // Stop retrying once the user has moved focus somewhere else or the
+    // menu has closed.
     const item = itemRefsRef.current[index].current
     const focusedBefore = document.activeElement
     const focusItem = (retries: number) => {
@@ -185,7 +192,7 @@ export default function MenuRoot(props: MenuRootProps) {
       if (document.activeElement === item) {
         setActiveIndex(index)
       } else if (retries > 0) {
-        requestAnimationFrame(() => {
+        focusRetryRef.current = requestAnimationFrame(() => {
           if (document.activeElement === focusedBefore) {
             focusItem(retries - 1)
           }
@@ -193,6 +200,7 @@ export default function MenuRoot(props: MenuRootProps) {
       }
     }
 
+    cancelAnimationFrame(focusRetryRef.current)
     focusItem(20)
   }, [setActiveIndex])
 

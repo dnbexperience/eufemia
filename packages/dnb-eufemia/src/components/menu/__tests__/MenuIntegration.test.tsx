@@ -182,6 +182,54 @@ describe('Menu integration with real Popover', () => {
     }
   })
 
+  it('stops waiting for the first item when the menu closes', () => {
+    vi.useFakeTimers()
+    const focus = HTMLElement.prototype.focus
+    let isReady = false
+    const focusSpy = vi
+      .spyOn(HTMLElement.prototype, 'focus')
+      .mockImplementation(function (this: HTMLElement, options) {
+        if (this.getAttribute('role') !== 'menuitem' || isReady) {
+          focus.call(this, options)
+        }
+      })
+
+    try {
+      render(
+        <Menu.Root>
+          <Menu.Button text="Edit" />
+          <Menu.List>
+            <Menu.Action text="Cut" />
+            <Menu.Action text="Copy" />
+          </Menu.List>
+        </Menu.Root>
+      )
+
+      const trigger = document.querySelector<HTMLElement>('.dnb-button')
+      trigger.focus()
+      fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+      act(() => vi.advanceTimersByTime(100))
+      expect(document.querySelector('[role="menu"]')).toHaveFocus()
+
+      fireEvent.click(trigger)
+      isReady = true
+      act(() => vi.advanceTimersByTime(100))
+      expect(trigger).toHaveFocus()
+
+      fireEvent.click(trigger)
+      act(() => vi.advanceTimersByTime(100))
+      const menu = document.querySelector<HTMLElement>('[role="menu"]')
+      expect(menu).toHaveFocus()
+
+      fireEvent.keyDown(menu, { key: 'ArrowDown' })
+      const [cut] = document.querySelectorAll('[role="menuitem"]')
+      expect(cut).toHaveFocus()
+    } finally {
+      focusSpy.mockRestore()
+      vi.useRealTimers()
+    }
+  })
+
   it('waits for the first item when ArrowDown is pressed on the trigger of an open menu', () => {
     vi.useFakeTimers()
     const focus = HTMLElement.prototype.focus
