@@ -7166,7 +7166,7 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
           onSubmit={onSubmit}
           transformOut={({ path, value }) => {
             if (path === '/num') {
-              return value * 10
+              return (value as number) * 10
             }
             return value
           }}
