@@ -8004,17 +8004,35 @@ describe('Custom text for buttons', () => {
       }
     )
 
-    it.each(['nb-NO', 'en-GB', 'sv-SE', 'da-DK'])(
+    it.each([
+      ['nb-NO', undefined, ['day', 'month', 'year']],
+      ['en-GB', undefined, ['day', 'month', 'year']],
+      ['sv-SE', svSE, ['year', 'month', 'day']],
+      ['da-DK', daDK, ['day', 'month', 'year']],
+    ])(
       'should paste day-first and year-first dates in %s',
-      (locale) => {
+      (locale, translations, expectedOrder) => {
         render(
-          <Provider locale={locale}>
+          <Provider locale={locale} translations={translations}>
             <DatePicker showInput />
           </Provider>
         )
 
-        const [day, month, year]: Array<HTMLInputElement> =
-          getSegmentedFields()
+        const fields = getDatePickerInputs()
+        expect(
+          fields.map(
+            (field) => field.className.match(/__input--(\w+)/)?.[1]
+          )
+        ).toEqual(expectedOrder)
+
+        const [firstField] = fields
+        const day = document.querySelector('.dnb-date-picker__input--day')
+        const month = document.querySelector(
+          '.dnb-date-picker__input--month'
+        )
+        const year = document.querySelector(
+          '.dnb-date-picker__input--year'
+        )
 
         let value = null
         const getData = vi.fn(() => value)
@@ -8023,14 +8041,15 @@ describe('Custom text for buttons', () => {
         for (const [pasted, expectedDay] of [
           ['05.03.2026', '05'],
           ['06/03/2026', '06'],
+          ['07-03-2026', '07'],
           ['2026-03-25', '25'],
           ['2026/03/26', '26'],
           ['2026.03.27', '27'],
         ]) {
           value = pasted
-          day.focus()
-          day.select()
-          fireEvent.paste(day, { clipboardData })
+          firstField.focus()
+          firstField.select()
+          fireEvent.paste(firstField, { clipboardData })
 
           expect(day).toHaveValue(expectedDay)
           expect(month).toHaveValue('03')
