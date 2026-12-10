@@ -204,6 +204,10 @@ export function formatDate(
       ? convertNumberToDate(dateValue)
       : convertStringToDate(dateValue)
 
+  if (!date || isNaN(date.getTime())) {
+    return ''
+  }
+
   // If timeZone is explicitly provided, use it
   // Otherwise, if formatting time and input is UTC, use UTC timezone
   const finalOptions = { ...options }
@@ -216,6 +220,15 @@ export function formatDate(
   ) {
     // When formatting time for a UTC date, preserve UTC timezone
     finalOptions.timeZone = 'UTC'
+  }
+
+  // A date without a time is a calendar day, so it keeps its day in any time zone
+  if (
+    !finalOptions.timeStyle &&
+    typeof dateValue === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(dateValue)
+  ) {
+    delete finalOptions.timeZone
   }
 
   if (typeof Intl === 'undefined') {
@@ -280,6 +293,10 @@ export function formatDateRange(
 ) {
   const startDate = convertStringToDate(dates.startDate)
   const endDate = convertStringToDate(dates.endDate)
+
+  if (!startDate || !endDate) {
+    return ''
+  }
 
   if (typeof Intl !== 'undefined') {
     return new Intl.DateTimeFormat(locale, options).formatRange(

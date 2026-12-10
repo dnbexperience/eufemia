@@ -144,6 +144,46 @@ describe('DateFormatUtils', () => {
       })
       expect(result).toBe('01/08')
     })
+
+    it('returns an empty string for an invalid date', () => {
+      const log = vi.spyOn(console, 'log').mockImplementation(() => null)
+
+      expect(formatDate('2026-02-30')).toBe('')
+      expect(formatDate('not a date')).toBe('')
+      expect(formatDate(new Date('invalid'))).toBe('')
+      expect(formatDate(20261301)).toBe('')
+
+      log.mockRestore()
+    })
+
+    it('keeps the calendar day of a date without a time in any time zone', () => {
+      for (const timeZone of [
+        'UTC',
+        'Europe/Oslo',
+        'Asia/Tokyo',
+        'Pacific/Auckland',
+        'America/Los_Angeles',
+      ]) {
+        expect(
+          formatDate('2026-03-29', { locale: 'nb-NO', timeZone })
+        ).toBe('29.03.2026')
+      }
+    })
+
+    it('formats an instant in the given time zone', () => {
+      expect(
+        formatDate('2026-03-28T23:30:00Z', {
+          locale: 'nb-NO',
+          timeZone: 'Europe/Oslo',
+        })
+      ).toBe('29.03.2026')
+      expect(
+        formatDate('2026-03-29T00:30:00+01:00', {
+          locale: 'nb-NO',
+          timeZone: 'UTC',
+        })
+      ).toBe('28.03.2026')
+    })
   })
 
   describe('convertNumberToDate', () => {
@@ -234,6 +274,19 @@ describe('DateFormatUtils', () => {
         opts
       )
       expect(res).toContain('2024')
+    })
+
+    it('returns an empty string when a date is invalid', () => {
+      const log = vi.spyOn(console, 'log').mockImplementation(() => null)
+
+      expect(
+        formatDateRange({ startDate: '2026-02-30', endDate: '2026-03-10' })
+      ).toBe('')
+      expect(
+        formatDateRange({ startDate: '2026-03-01', endDate: 'not a date' })
+      ).toBe('')
+
+      log.mockRestore()
     })
   })
 
