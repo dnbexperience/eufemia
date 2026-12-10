@@ -835,6 +835,17 @@ describe('Field.Number', () => {
         render(<Field.Number value={123.456} decimalLimit={0} />)
         expect(screen.getByDisplayValue('123')).toBeInTheDocument()
       })
+
+      it('formats values that would be stringified with an exponent', () => {
+        const { rerender } = render(<Field.Number value={0.0000005} />)
+        expect(document.querySelector('input')).toHaveValue('0,0000005')
+
+        // Limited to MAX_SAFE_INTEGER instead of showing the exponent digits
+        rerender(<Field.Number value={1e21} />)
+        expect(document.querySelector('input')).toHaveValue(
+          '9 007 199 254 740 991'
+        )
+      })
     })
 
     it('should align input correctly', () => {
