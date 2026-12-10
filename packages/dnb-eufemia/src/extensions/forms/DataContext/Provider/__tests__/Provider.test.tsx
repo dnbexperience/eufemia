@@ -818,6 +818,38 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
         expect(filteredData).toMatchObject({})
       })
 
+      it('should remove the correct array items when removing several', () => {
+        const results = []
+        const onSubmit: OnSubmit = vi.fn((data, { filterData }) => {
+          results.push(
+            filterData({ '/list/0': false, '/list/1': false }),
+            filterData(({ value }) => value !== 'a' && value !== 'b'),
+            filterData({ '/items/*': ({ value }) => !value.skip })
+          )
+        })
+
+        render(
+          <Form.Handler
+            defaultData={{
+              list: ['a', 'b', 'c'],
+              items: [
+                { id: 1, skip: true },
+                { id: 2, skip: true },
+                { id: 3 },
+              ],
+            }}
+            onSubmit={onSubmit}
+          />
+        )
+
+        fireEvent.submit(document.querySelector('form'))
+
+        expect(onSubmit).toHaveBeenCalledTimes(1)
+        expect(results[0].list).toEqual(['c'])
+        expect(results[1].list).toEqual(['c'])
+        expect(results[2].items).toEqual([{ id: 3 }])
+      })
+
       it('should add and remove fieldProps properly', async () => {
         let filteredData = undefined
         const onSubmit: OnSubmit = vi.fn((data, { filterData }) => {

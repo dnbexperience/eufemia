@@ -820,11 +820,11 @@ export default function Provider<Data extends JsonObject>(
       { remove = false, mutate = true, fireHandlerWhen = null } = {}
     ) => {
       const freshData = {} as Data
+      const pathsToRemove: Array<Path> = []
       const mutateEntry = (path: Path, result: boolean | unknown) => {
         if (remove) {
           if (result === false) {
-            data = structuredClone(data)
-            pointer.remove(data, path)
+            pathsToRemove.push(path)
           }
         } else {
           if (typeof result !== 'undefined') {
@@ -836,6 +836,38 @@ export default function Provider<Data extends JsonObject>(
             }
           }
         }
+      }
+
+      // Remove after all conditions are evaluated, deepest paths and highest
+      // array indexes first, so the remaining paths keep pointing to the same items
+      const removePaths = () => {
+        if (pathsToRemove.length === 0) {
+          return data
+        }
+
+        const result = structuredClone(data)
+        const sortedPaths = Array.from(new Set(pathsToRemove))
+          .map((path) => pointer.parse(path))
+          .sort((a, b) => {
+            for (let i = 0; i < Math.min(a.length, b.length); i++) {
+              if (a[i] !== b[i]) {
+                const diff = Number(b[i]) - Number(a[i])
+                if (!isNaN(diff)) {
+                  return diff
+                }
+                return b[i] > a[i] ? 1 : -1
+              }
+            }
+            return b.length - a.length
+          })
+
+        for (const tokens of sortedPaths) {
+          if (pointer.has(result, tokens)) {
+            pointer.remove(result, tokens)
+          }
+        }
+
+        return result
       }
 
       if (typeof handler === 'function') {
@@ -868,7 +900,7 @@ export default function Provider<Data extends JsonObject>(
           return freshData
         }
 
-        return data
+        return removePaths()
       } else if (handler) {
         const runFilter = ({ path, condition }) => {
           const exists = pointer.has(data, path)
@@ -917,7 +949,7 @@ export default function Provider<Data extends JsonObject>(
 
         wildcardPaths.forEach(runFilter)
 
-        return data
+        return removePaths()
       }
 
       return data
