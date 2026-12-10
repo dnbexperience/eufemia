@@ -73,24 +73,34 @@ describe('Require a tag on a release branch', () => {
     fs.rmSync(repo, { recursive: true, force: true })
   })
 
-  it.each(['release', 'next', 'beta', 'alpha', '10.x'])(
-    'accepts a commit on %s',
-    (branch) => {
-      checkoutCommitOn(branch)
-      expect(run(script, repo)).toBe(0)
-    }
-  )
+  it.each([
+    'release',
+    'next',
+    'beta',
+    'alpha',
+    '10.x',
+    '10.5.x',
+    '10.x.x',
+  ])('accepts a commit on %s', (branch) => {
+    checkoutCommitOn(branch)
+    expect(run(script, repo)).toBe(0)
+  })
 
   it('accepts a commit on main that is also on release', () => {
     checkoutCommitOn('main', 'release')
     expect(run(script, repo)).toBe(0)
   })
 
-  it.each(['main', 'v11.19.1', 'release-x', 'feature/release'])(
-    'rejects a commit only on %s',
-    (branch) => {
-      checkoutCommitOn(branch)
-      expect(run(script, repo)).toBe(1)
-    }
-  )
+  it.each([
+    'main',
+    'v11.19.1',
+    'release-x',
+    'feature/release',
+    '10.5',
+    '10.x.y',
+    'x.x',
+  ])('rejects a commit only on %s', (branch) => {
+    checkoutCommitOn(branch)
+    expect(run(script, repo)).toBe(1)
+  })
 })

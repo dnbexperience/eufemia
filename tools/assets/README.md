@@ -25,7 +25,7 @@ The public workflow `.github/workflows/assets.yml` copies the assets, Terraform
 configuration, and deploy workflow to the `deploy` branch of the private GitHub
 Enterprise repository configured by `GHE_ASSETS_DEPLOY_REPO`. It only publishes a
 version tag whose commit is on a release branch (`release`, `next`, `beta`,
-`alpha` or `N.x`). That repository
+`alpha`, `N.x` or `N.N.x`). That repository
 deploys through GitHub OIDC without AWS access keys. The public workflow then
 waits for a versioned font and SVG to return HTTP 200 with the expected Content
 Security Policy through the public hostname, and fails if either check times out.

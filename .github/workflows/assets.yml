@@ -103,11 +103,12 @@ jobs:
           fetch-depth: 0
           filter: blob:none
 
-      # Only the release team can push to these branches, so a tag on them was released
+      # Only the release team can push to these branches, so a tag on them was released.
+      # Keep in sync with the semantic-release branches in packages/dnb-eufemia/package.json.
       - name: Require a tag on a release branch
         working-directory: release-source
         run: |
-          if ! git branch -r --contains HEAD --format='%(refname:lstrip=3)' | grep -qxE 'release|next|beta|alpha|[0-9]+\.x'; then
+          if ! git branch -r --contains HEAD --format='%(refname:lstrip=3)' | grep -qxE 'release|next|beta|alpha|[0-9]+(\.([0-9]+|x))?\.x'; then
             echo "::error::The version tag is not on a release branch."
             exit 1
           fi
