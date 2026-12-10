@@ -51,3 +51,68 @@ describe('enhanceAjvInstance', () => {
     expect(ajvInstance2['__ajvErrors__']).toBe(true)
   })
 })
+
+describe('multipleOf', () => {
+  it.each([
+    [1.1, 0.01],
+    [0.29, 0.01],
+    [19.99, 0.01],
+    [1234.5678901, 1e-7],
+    [10000000000.04, 0.01],
+    [9, 3],
+  ])('should accept %s with multipleOf %s', (value, multipleOf) => {
+    const validate = makeAjvInstance().compile({
+      type: 'number',
+      multipleOf,
+    })
+
+    expect(validate(value)).toBe(true)
+  })
+
+  it.each([
+    [1.105, 0.01],
+    [1.0000001, 1],
+    [1000.0009, 1000],
+    [7, 2],
+  ])('should reject %s with multipleOf %s', (value, multipleOf) => {
+    const validate = makeAjvInstance().compile({
+      type: 'number',
+      multipleOf,
+    })
+
+    expect(validate(value)).toBe(false)
+    expect(validate.errors).toEqual([
+      {
+        instancePath: '',
+        schemaPath: '#/multipleOf',
+        keyword: 'multipleOf',
+        params: { multipleOf },
+        message: `must be multiple of ${multipleOf}`,
+      },
+    ])
+  })
+
+  it('should validate decimal multipleOf on a provided instance', () => {
+    const validate = makeAjvInstance(new Ajv({ allErrors: true })).compile(
+      { type: 'number', multipleOf: 0.01 }
+    )
+
+    expect(validate(0.29)).toBe(true)
+    expect(validate(1.105)).toBe(false)
+  })
+
+  it('should support $data references', () => {
+    const validate = makeAjvInstance(
+      new Ajv({ allErrors: true, $data: true })
+    ).compile({
+      type: 'object',
+      properties: {
+        step: { type: 'number' },
+        value: { type: 'number', multipleOf: { $data: '1/step' } },
+      },
+    })
+
+    expect(validate({ step: 0.01, value: 0.29 })).toBe(true)
+    expect(validate({ step: 0.01, value: 1.105 })).toBe(false)
+  })
+})

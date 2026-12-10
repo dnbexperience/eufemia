@@ -31,6 +31,7 @@ import type {
 import { clamp } from '../../../../shared/helpers/clamp'
 import DataContext from '../../DataContext/Context'
 import { FormError } from '../../utils'
+import { isMultipleOf } from '../../utils/isMultipleOf'
 import mergeProps from '../../../../shared/helpers/mergeProps'
 import * as z from 'zod'
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
@@ -130,15 +131,6 @@ export type FieldNumberProps = FieldProps<number, undefined | number> & {
 
 const defaultMinimum = Number.MIN_SAFE_INTEGER
 const defaultMaximum = Number.MAX_SAFE_INTEGER
-
-// Allows for the rounding error of binary floats, e.g. 1.1 / 0.01 = 110.00000000000001
-function isMultipleOf(value: number, multipleOf: number) {
-  const quotient = value / multipleOf
-  return (
-    Math.abs(quotient - Math.round(quotient)) <=
-    Math.abs(quotient) * Number.EPSILON * 2
-  )
-}
 
 function NumberComponent(props: FieldNumberProps) {
   const dataContext = useContext(DataContext)
