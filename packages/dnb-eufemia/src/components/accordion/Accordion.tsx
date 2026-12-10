@@ -26,7 +26,11 @@ import type { AccordionTertiaryProps } from './AccordionTertiary'
 import AccordionTertiary from './AccordionTertiary'
 import Context from '../../shared/Context'
 
-import { AccordionStore, Store, rememberWarning } from './AccordionStore'
+import {
+  AccordionStore,
+  Store as AccordionStoreInstance,
+  rememberWarning,
+} from './AccordionStore'
 import {
   accordionDefaultProps,
   type AccordionGroupProps,
@@ -65,7 +69,7 @@ function AccordionDefault({
   const id = useId(props.id)
 
   const store = useMemo(
-    () => new Store({ id: props.id, group }),
+    () => new AccordionStoreInstance({ id: props.id, group }),
     [props.id, group]
   )
 
@@ -381,7 +385,10 @@ const Group = ({
       ? '#' + fallbackGroup
       : undefined
 
-  const store = useMemo(() => new Store({ group }), [group])
+  const store = useMemo(
+    () => new AccordionStoreInstance({ group }),
+    [group]
+  )
 
   // Set stored expandedId on mount
   useEffect(() => {
@@ -447,11 +454,11 @@ Accordion.Content = AccordionContent
 Accordion.Group = Group
 
 Group.Store = (group: string, id: string = null) => {
-  return new Store({ group, id })
+  return new AccordionStoreInstance({ group, id })
 }
 
 Accordion.Store = (id: string) => {
-  return new Store({ id })
+  return new AccordionStoreInstance({ id })
 }
 
 withComponentMarkers(Accordion, {
