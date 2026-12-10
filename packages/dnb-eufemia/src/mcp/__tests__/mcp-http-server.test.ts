@@ -631,6 +631,24 @@ describe('mcp-http-server origin allowlist normalization', () => {
   }, 15000)
 })
 
+describe('mcp-http-server default bind host', () => {
+  it('binds to loopback by default', async () => {
+    const fixture = createDocsFixture()
+    const server = await startHttpServer({
+      docsRoot: fixture.docsRoot,
+      port: 0,
+      silent: true,
+    })
+
+    try {
+      expect(server.host).toBe('127.0.0.1')
+    } finally {
+      await server.close()
+      fixture.cleanup()
+    }
+  }, 15000)
+})
+
 describe('mcp-http-server session limits', () => {
   let fixture: DocsFixture
   let server: RunningHttpServer
@@ -702,22 +720,4 @@ describe('mcp-http-server session limits', () => {
 
     expect(res.status).toBe(503)
   })
-})
-
-describe('mcp-http-server default bind host', () => {
-  it('binds to loopback by default', async () => {
-    const fixture = createDocsFixture()
-    const server = await startHttpServer({
-      docsRoot: fixture.docsRoot,
-      port: 0,
-      silent: true,
-    })
-
-    try {
-      expect(server.host).toBe('127.0.0.1')
-    } finally {
-      await server.close()
-      fixture.cleanup()
-    }
-  }, 15000)
 })
