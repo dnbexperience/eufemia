@@ -13,6 +13,10 @@
   // Ensure the user still can scroll an ancestor scrollarea (body)
   overscroll-behavior: auto;
 
+  &:where([data-scroll-view-contain-overscroll-y]) {
+    overscroll-behavior-y: contain;
+  }
+
   &--scrollbar-gutter-stable {
     scrollbar-gutter: stable;
   }

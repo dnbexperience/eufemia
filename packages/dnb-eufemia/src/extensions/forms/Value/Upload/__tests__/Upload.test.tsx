@@ -619,6 +619,46 @@ describe('Value.Upload', () => {
       expect(element).toHaveAttribute('download', 'file.png')
     })
 
+    it('downloads an HTML file instead of opening it', () => {
+      render(
+        <Value.Upload
+          value={[
+            {
+              file: createMockFile('file.html', 100, 'text/html'),
+              exists: false,
+              id: '1',
+            },
+          ]}
+        />
+      )
+
+      expect(document.querySelector('a')).toHaveAttribute(
+        'download',
+        'file.html'
+      )
+    })
+
+    it('uses the file name, not the size, as the download name', () => {
+      render(
+        <Value.Upload
+          download
+          displaySize
+          value={[
+            {
+              file: createMockFile('file.png', 100, 'image/png'),
+              exists: false,
+              id: '1',
+            },
+          ]}
+        />
+      )
+
+      expect(document.querySelector('a')).toHaveAttribute(
+        'download',
+        'file.png'
+      )
+    })
+
     it('renders the file size', () => {
       const fileName = 'file.png'
 

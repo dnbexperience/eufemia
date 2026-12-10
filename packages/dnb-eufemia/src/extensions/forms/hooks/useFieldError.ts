@@ -36,10 +36,30 @@ import type {
 const translationKeyPattern = /^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+$/
 const messagePlaceholderPattern = /{\w+}/
 
+// The message key of a translated FormError and the text it was translated
+// to, so the same FormError can be translated again when the locale changes
+const translatedMessages = new WeakMap<
+  FormError,
+  { key: string; text: string }
+>()
+
 export function checkForError(potentialErrors: Array<unknown>): boolean {
   return potentialErrors.some((error) => {
     return error instanceof Error || error instanceof FormError
   })
+}
+
+function findItemError(
+  errors: Record<string, Error | FormError> | undefined,
+  identifier: Identifier
+) {
+  const prefix = identifier.endsWith('/') ? identifier : `${identifier}/`
+  for (const path in errors) {
+    if (path.startsWith(prefix)) {
+      return errors[path]
+    }
+  }
+  return undefined
 }
 
 export type SubmitStateWithValidating = SubmitState | 'validating'
@@ -89,6 +109,7 @@ export type UseFieldErrorParams<Value> = {
   prerenderFieldProps: boolean
   updateContextDataInSync: boolean
   hasZodSchema: boolean
+  includeItemErrors: boolean
 
   // Context dispatch
   setFieldStateDataContext: (
@@ -159,6 +180,7 @@ export default function useFieldError<Value>({
   prerenderFieldProps,
   updateContextDataInSync,
   hasZodSchema,
+  includeItemErrors,
   setFieldStateDataContext,
   setFieldStateFieldBlock,
   setFieldErrorDataContext,
@@ -396,7 +418,14 @@ export default function useFieldError<Value>({
     (error: FieldPropsGeneric<Value>['error']): FormError | undefined => {
       const prepare = (error: FormError) => {
         if (error instanceof FormError) {
-          let message = error.message
+          // Start from the message key, unless the message was changed after
+          // it was translated
+          const translated = translatedMessages.get(error)
+          const key =
+            translated?.text === error.message
+              ? translated.key
+              : error.message
+          let message = key
 
           const { ajvKeyword } = error
           if (typeof ajvKeyword === 'string') {
@@ -436,6 +465,7 @@ export default function useFieldError<Value>({
             error.formattedMessage = message
           } else {
             error.message = message
+            translatedMessages.set(error, { key, text: message })
           }
         }
 
@@ -469,7 +499,11 @@ export default function useFieldError<Value>({
       return undefined
     }
 
-    const dataContextError = dataContextErrors?.[identifier]
+    const dataContextError =
+      dataContextErrors?.[identifier] ??
+      (includeItemErrors
+        ? findItemError(dataContextErrors, identifier)
+        : undefined)
     if (!dataContextError) {
       return undefined
     }
@@ -478,7 +512,13 @@ export default function useFieldError<Value>({
       return error
     }
     return contextErrorRef.current
-  }, [dataContextErrors, identifier, prepareError, disabled])
+  }, [
+    dataContextErrors,
+    identifier,
+    includeItemErrors,
+    prepareError,
+    disabled,
+  ])
 
   // If the error is a type error, we want to show it even if the field has not been used
   if (

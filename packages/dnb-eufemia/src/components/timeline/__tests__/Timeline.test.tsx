@@ -7,6 +7,9 @@ import type { TimelineItemAllProps } from '../TimelineItem'
 import TimelineItem from '../TimelineItem'
 
 import IconPrimary from '../../icon-primary/IconPrimary'
+import CheckIcon from '../../../icons/check'
+import CalendarIcon from '../../../icons/calendar'
+import PinIcon from '../../../icons/pin'
 import { loadScss, axeComponent } from '../../../core/test-utils/testSetup'
 import { Provider } from '../../../shared'
 import Input from '../../input/Input'
@@ -346,23 +349,30 @@ describe('Timeline', () => {
     describe('renders default icon based on state property', () => {
       it('renders check icon when state is completed', () => {
         render(<TimelineItem title="Complete" state="completed" />)
-        expect(screen.queryByRole('img').getAttribute('aria-label')).toBe(
-          'check icon'
+        expect(screen.queryByRole('img').innerHTML).toBe(
+          render(<CheckIcon />).container.innerHTML
         )
+        expect(screen.queryByRole('img', { name: 'Utført' })).toBeTruthy()
       })
 
       it('renders pin icon when state is current', () => {
         render(<TimelineItem title="Current" state="current" />)
-        expect(screen.queryByRole('img').getAttribute('aria-label')).toBe(
-          'pin icon'
+        expect(screen.queryByRole('img').innerHTML).toBe(
+          render(<PinIcon />).container.innerHTML
         )
+        expect(
+          screen.queryByRole('img', { name: 'Nåværende' })
+        ).toBeTruthy()
       })
 
       it('renders calendar icon when state is upcoming', () => {
         render(<TimelineItem title="Upcoming" state="upcoming" />)
-        expect(screen.queryByRole('img').getAttribute('aria-label')).toBe(
-          'calendar icon'
+        expect(screen.queryByRole('img').innerHTML).toBe(
+          render(<CalendarIcon />).container.innerHTML
         )
+        expect(
+          screen.queryByRole('img', { name: 'Kommende' })
+        ).toBeTruthy()
       })
 
       it('renders alt label "Utfør"t when state is completed', () => {
@@ -487,5 +497,29 @@ describe('Timeline scss', () => {
   it('should match style dependencies css', () => {
     const css = loadScss(require.resolve('../style/deps.scss'))
     expect(css).toMatchSnapshot()
+  })
+})
+
+describe('Timeline with a scoped Provider skeleton', () => {
+  it('lets a scoped Provider skeleton={false} override the Provider skeleton', () => {
+    render(
+      <Provider skeleton Timeline={{ skeleton: false }}>
+        <Timeline>
+          <TimelineItem title="Step" state="completed" />
+        </Timeline>
+      </Provider>
+    )
+
+    expect(document.querySelectorAll('.dnb-skeleton')).toHaveLength(0)
+  })
+
+  it('lets a scoped Provider skeleton={false} override the Provider skeleton for Timeline.Item', () => {
+    render(
+      <Provider skeleton TimelineItem={{ skeleton: false }}>
+        <TimelineItem title="Step" state="completed" />
+      </Provider>
+    )
+
+    expect(document.querySelectorAll('.dnb-skeleton')).toHaveLength(0)
   })
 })

@@ -1,0 +1,245 @@
+---
+showTabs: true
+redirect_from:
+  - /uilib/components/upload/info
+  - /web/components/upload/demos
+  - /uilib/components/upload/demos
+---
+
+import WhenToUseForms from 'Docs/web/forms/when-to-use-forms.mdx'
+import {
+  UploadBasic,
+  UploadBasicCompactVariant,
+  UploadCompactVariantFileMaxSizeBasedOnFileType,
+  UploadCompactVariantFiles,
+  UploadCompactVariantWithoutLabels,
+  UploadPrefilledFileList,
+  UploadRemoveFile,
+  UploadSingleFile,
+  UploadFilesAmountMessage,
+  UploadFilesAmountLimit,
+  UploadIsLoading,
+  UploadErrorMessage,
+  UploadAcceptedFormats,
+  UploadDisabledFileMaxSize,
+  UploadFileMaxSizeBasedOnFileType,
+  UploadFileMaxSizeBasedOnFileTypeDisabled,
+  UploadNoTitleNoText,
+  UploadOnFileDeleteAsync,
+  UploadOnFileClick,
+  UploadClearFiles,
+  UploadFileEmptySize,
+  UploadDisabledDragAndDrop,
+  UploadDescription,
+  UploadRemoveDeleteButton,
+  UploadDisabled,
+} from 'Docs/web/components/upload/Examples'
+
+import Preview from './Preview'
+
+## Overview
+
+The Upload component should be used in scenarios where the user has to upload any kind of files.
+
+### Preview
+
+<Preview />
+
+### Import
+
+```tsx
+import { Upload } from '@dnb/eufemia'
+```
+
+### Relevant links
+
+- [Figma](https://www.figma.com/design/cdtwQD8IJ7pTeE45U148r1/%F0%9F%92%BB-Eufemia---Web?node-id=23118-25104)
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/upload)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/upload)
+
+### When to use Upload vs Eufemia Forms
+
+<WhenToUseForms />
+
+The Eufemia Forms equivalent of `Upload` is [Field.Upload](/web/forms/base-fields/Upload/).
+
+### How to use the Upload component
+
+- Files selected by the user should be uploaded immediately to a temporary location.
+- The user should be able to remove files during the session.
+- The Upload component connects to the [GlobalStatus](/web/components/global-status) and displays file error messages there.
+- Validation messages from the backend should be displayed for each file via the `useUpload` hook. See the [example](/web/components/upload/#upload-error-message) below.
+- The `useUpload` hook can be placed in any location in your application, and does not need to be where the `Upload` component is used.
+
+```jsx
+function YourComponent() {
+  const myUploadId = 'unique-id' // or a function, object or React Context reference
+  const { files, setFiles } = Upload.useUpload(myUploadId)
+
+  React.useEffect(() => {
+    setFiles(
+      files.map((fileItem) => {
+        if (fileItem.file.name === fileNameFromBackend) {
+          fileItem.errorMessage = 'Your message from the backend'
+        }
+        return fileItem
+      })
+    )
+  }, [fileNameFromBackend])
+
+  return <Upload id={myUploadId} />
+}
+```
+
+### `useUpload` hook
+
+Exposes the following functionality:
+
+- `files`: The given files of the Upload component.
+- `setFiles`: A function to set the files of the Upload component.
+- `clearFiles`: A function to clear the files of the Upload component. It can be useful when you want to programmatically clear the files of the Upload component at a given time.
+
+### Variant compact
+
+The `compact` variant displays less information than the `default` variant and aims to display only what's necessary for the user to upload a file:
+
+- Upload button
+- List of uploaded files
+- `title` as label (can be removed by providing the value `false`)
+- `text` as sublabel (can be removed by providing the value `false`)
+- A button that expands the accepted file types, the max file size and the max number of files (can be removed by providing `fileLimitsButtonText={false}`)
+
+### Accepted file types
+
+`acceptedFileTypes` matches short entries against the file extension exactly and ignores letter case. For example, `doc` does not accept `.docx`; list both `doc` and `docx` when you need both formats. Full MIME entries, such as `application/pdf`, match the file MIME type. Files without an extension can match a short entry by their MIME subtype, such as `pdf` for `application/pdf`.
+
+When `jpg` is defined, the component also accepts `jpeg` files.
+
+### Backend integration
+
+The backend receiving the files is decoupled and can be any existing or new system.
+
+### Limit the amount of files
+
+By default, the Upload component accepts multiple files. You can use the property `filesAmountLimit={1}` to make the component accept only one file.
+
+### Page-wide drop support
+
+Once the Upload component mounts, it also adds support for dropping files to the entire browser body.
+
+**NB:** When you have several mounted components, only the first Upload component will receive the dropped files.
+
+### The `download` property
+
+Each file item is displayed as a clickable link with its original file name, which opens the file source in a new browser tab.
+
+In some situations, it's more suitable to have each link download the file instead of opening it in a new browser tab. To achieve this, set the `download={true}` property on the Upload component.
+
+### Prevents uploading duplicate files
+
+By default, the Upload component prevents uploading duplicate files. It determines if a file is a duplicate if the file's `name`, `size` (if existing), and `lastModified` (if existing) values are equal. You can use the property `allowDuplicates={true}` to allow duplicate files.
+
+<RelatedComponents />
+
+## Demos
+
+### Upload (default)
+
+<UploadBasic />
+
+### Upload `compact` variant
+
+The `compact` variant shows the accepted file types and sizes when the user expands them.
+
+<UploadBasicCompactVariant />
+
+With a file max size based on file type, the expanded content shows a table.
+
+<UploadCompactVariantFileMaxSizeBasedOnFileType />
+
+### `useUpload` React Hook
+
+By using the `Upload.useUpload` you can remove or add files or the status displayed in the component.
+
+You can also use the file blob in combination with the [FileReader](https://developer.mozilla.org/en-US/docs/Web/API/File_API) API.
+
+<UploadRemoveFile />
+
+### Upload single file/fixed amount of files
+
+<UploadSingleFile />
+
+### Upload loading state
+
+When uploading the file you can set the loading state of the request using the `Upload.useUpload` hook and passing `isLoading` to the file that is being uploaded.
+
+<UploadIsLoading />
+
+### Upload error message
+
+The only file verification the Upload component does is for the file size and the file type. These errors are handled by the HTML element `input` so they are not selectable. If you want any other error messages you can use the `Upload.useUpload` hook the same way as with the loading state.
+
+<UploadErrorMessage />
+
+### Upload specific accepted file formats
+
+You can pass the file formats as a string array. This will restrict which files that can be selected.
+
+<UploadAcceptedFormats />
+
+### Upload with prefilled error
+
+<UploadPrefilledFileList />
+
+### Upload with file max size based on file type
+
+The table of accepted file types is sorted by `maxFileSize`, with the smallest first. File types without a max size come last. File types with the same `maxFileSize` are listed in the given order.
+
+<UploadFileMaxSizeBasedOnFileType />
+
+To disable `maxFileSize` Use either `0` or `false`. If `maxFileSize` is not provided, it defaults to the value of [Uploads](/web/components/upload/properties/#properties) `fileMaxSize` which defaults to 5 MB.
+
+<VisibleWhenNotVisualTest>
+  <UploadFileMaxSizeBasedOnFileTypeDisabled />
+</VisibleWhenNotVisualTest>
+
+### Upload without file max size
+
+You can disable the file max size, which will deactivate all file size verifications in the Upload component.
+This can also be used to manually implement more complex file max size verifications.
+
+<UploadDisabledFileMaxSize />
+
+### Upload without title and text
+
+<UploadNoTitleNoText />
+
+### Upload with async `onFileDelete`
+
+<UploadOnFileDeleteAsync />
+
+### Upload with `onFileClick`
+
+<UploadOnFileClick />
+
+### Upload programmatically clearing files using `clearFiles `
+
+<UploadClearFiles />
+
+### Upload with file description
+
+<UploadDescription />
+
+### Upload with file without delete button
+
+<UploadRemoveDeleteButton />
+
+<VisibleWhenVisualTest>
+  <UploadFileEmptySize />
+  <UploadDisabledDragAndDrop />
+  <UploadFilesAmountMessage />
+  <UploadFilesAmountLimit />
+  <UploadDisabled />
+  <UploadCompactVariantWithoutLabels />
+  <UploadCompactVariantFiles />
+</VisibleWhenVisualTest>

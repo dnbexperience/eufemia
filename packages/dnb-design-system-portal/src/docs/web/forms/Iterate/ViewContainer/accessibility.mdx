@@ -1,0 +1,22 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+The `Iterate.ViewContainer` component uses a section element to wrap the content, which helps users with screen readers to get the needed announcement.
+
+### Do and don't
+
+**Do**
+
+- Set a `title`, since it becomes the `aria-label` of the section that wraps the content.
+- Use `{itemNo}` in `title` to include the current item number.
+
+**Don't**
+
+- Move focus yourself when an item is removed, since the container sets focus on the previous item.
+
+### Focus management
+
+When the item (view and edit) container gets removed, the active element focus will be set on the previous item.

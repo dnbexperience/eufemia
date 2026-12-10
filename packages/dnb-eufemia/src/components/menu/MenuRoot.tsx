@@ -25,6 +25,7 @@ import type { PopoverTriggerRenderProps } from '../popover/types'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 import MenuButton from './MenuButton'
 import MenuAction from './MenuAction'
+import { focusMenuItem } from './menuFocus'
 
 export default function MenuRoot(props: MenuRootProps) {
   const {
@@ -33,6 +34,8 @@ export default function MenuRoot(props: MenuRootProps) {
     children,
     placement = 'bottom',
     arrowPosition,
+    alignOnTarget,
+    arrowPositionSelector,
     open,
     onOpenChange,
     skipPortal = false,
@@ -64,6 +67,7 @@ export default function MenuRoot(props: MenuRootProps) {
   const itemRefsRef = useRef<Array<RefObject<HTMLElement>>>([])
   const nextIndexRef = useRef(0)
   const menuRef = useRef<HTMLUListElement>(null)
+  const focusItemOnOpenRef = useRef(false)
 
   const [isOpenInternal, setIsOpenInternal] = useState(false)
   const isControlled = typeof open === 'boolean'
@@ -146,6 +150,7 @@ export default function MenuRoot(props: MenuRootProps) {
   // Reset item registration on each render cycle so indices stay correct
   useEffect(() => {
     if (!isOpen) {
+      focusItemOnOpenRef.current = false
       nextIndexRef.current = 0
       itemRefsRef.current = []
       setActiveIndex(-1)
@@ -164,23 +169,23 @@ export default function MenuRoot(props: MenuRootProps) {
         ref.current.getAttribute('aria-disabled') !== 'true'
     )
     if (index !== -1) {
-      itemRefsRef.current[index].current.focus()
+      focusMenuItem(itemRefsRef.current[index].current)
       setActiveIndex(index)
     }
   }, [setActiveIndex])
 
-  // For nested menus: after Popover finishes its focus sequence,
-  // move focus from the <ul> to the first action item.
   const handleFocusComplete = useCallback(() => {
-    if (level === 0) {
-      return // stop here
-    }
+    const shouldFocusItem = level > 0 || focusItemOnOpenRef.current
+    focusItemOnOpenRef.current = false
 
-    focusFirstItem()
+    if (shouldFocusItem && document.activeElement === menuRef.current) {
+      focusFirstItem()
+    }
   }, [level, focusFirstItem])
 
   const handleOpenChange = useCallback(
     (next: boolean) => {
+      focusItemOnOpenRef.current = false
       setOpenState(next)
     },
     [setOpenState]
@@ -196,15 +201,15 @@ export default function MenuRoot(props: MenuRootProps) {
         event.key === 'ArrowRight'
       ) {
         event.preventDefault()
-        if (!isOpen) {
-          handleOpenChange(true)
+        if (isOpen) {
+          focusFirstItem()
+        } else {
+          focusItemOnOpenRef.current = true
+          setOpenState(true)
         }
-
-        // Focus the first menu item — use rAF to wait for render + Popover focus
-        requestAnimationFrame(focusFirstItem)
       }
     },
-    [isOpen, handleOpenChange, focusFirstItem]
+    [isOpen, setOpenState, focusFirstItem]
   )
 
   // Build the trigger for Popover from Menu.Button or Menu.Action child
@@ -252,6 +257,8 @@ export default function MenuRoot(props: MenuRootProps) {
       autoAlignMode={autoAlignMode}
       arrowPosition={arrowPosition}
       hideArrow={!arrowPosition}
+      alignOnTarget={alignOnTarget}
+      arrowPositionSelector={arrowPositionSelector}
       noAnimation={noAnimation}
       hideCloseButton
       noInnerSpace

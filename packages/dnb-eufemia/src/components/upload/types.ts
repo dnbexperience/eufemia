@@ -26,7 +26,7 @@ export type UploadProps = {
   variant?: 'default' | 'compact'
 
   /**
-   * List of accepted file types. Either as a string or an [AcceptedFileType](/web/components/upload/properties/#acceptedfiletype). When providing a list of [AcceptedFileType](/web/components/upload/properties/#acceptedfiletype), the accepted file types will be presented in a table (see [example](/web/components/upload/demos/#upload-with-file-max-size-based-on-file-type)).
+   * List of accepted file types. Either as a string or an [AcceptedFileType](/web/components/upload/properties/#acceptedfiletype). When providing a list of [AcceptedFileType](/web/components/upload/properties/#acceptedfiletype), the accepted file types will be presented in a table (see [example](/web/components/upload/#upload-with-file-max-size-based-on-file-type)).
    */
   acceptedFileTypes:
     | UploadAcceptedFiles
@@ -71,7 +71,7 @@ export type UploadProps = {
   }) => void | Promise<void>
 
   /**
-   * Causes the browser to treat all listed files as downloadable instead of opening them in a new browser tab or window. Defaults to `false`.
+   * Causes the browser to treat all listed files as downloadable instead of opening them in a new browser tab or window. Files that a browser cannot display safely, such as HTML or SVG, are always downloaded. Defaults to `false`.
    */
   download?: boolean
 

@@ -30,6 +30,12 @@
     opacity: 0.6;
     transform: none;
   }
+
+  // Forced colors mode removes the background color, which is the only
+  // thing that paints the dots
+  @media (forced-colors: active) {
+    background-color: CanvasText;
+  }
 }
 
 @keyframes dnb-dots-indicator-dot {

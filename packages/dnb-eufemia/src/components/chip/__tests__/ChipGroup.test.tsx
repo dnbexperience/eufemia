@@ -7,6 +7,18 @@ import { Provider } from '../../../shared'
 import { axeComponent } from '../../../core/test-utils/testSetup'
 
 describe('Chip.Group', () => {
+  it('passes the row gap to the layout for the chips', () => {
+    render(
+      <Chip.Group rowGap="x-small">
+        <Chip value="savings">Savings</Chip>
+        <Chip value="funds">Funds</Chip>
+      </Chip.Group>
+    )
+
+    const layout = document.querySelector('.dnb-chip').parentElement
+    expect(layout).toHaveClass('dnb-flex-container--row-gap-x-small')
+  })
+
   it('inherits sizes while allowing per-chip and nested-group overrides', () => {
     render(
       <Chip.Group label="Account" size="large">
@@ -486,6 +498,56 @@ describe('Chip.Group', () => {
           'input:not([type="hidden"]), .dnb-chip__button'
         )
       ).toBeDisabled()
+    }
+  )
+
+  it.each([
+    ['single', 'default'],
+    ['multiple', 'default'],
+    ['multiple', 'addable'],
+  ] as const)(
+    'lets skeleton={false} override a Provider skeleton with selectionMode=%s and variant=%s',
+    (selectionMode, variant) => {
+      render(
+        <Provider skeleton>
+          <Chip.Group
+            label="Filters"
+            selectionMode={selectionMode}
+            variant={variant}
+            skeleton={false}
+          >
+            <Chip value="savings">Savings</Chip>
+          </Chip.Group>
+        </Provider>
+      )
+
+      expect(document.querySelectorAll('.dnb-skeleton')).toHaveLength(0)
+      expect(
+        document.querySelector<ChipElement>(
+          'input:not([type="hidden"]), .dnb-chip__button'
+        )
+      ).not.toBeDisabled()
+    }
+  )
+
+  it.each([
+    ['skeleton', { skeleton: true }],
+    ['formElement skeleton', { formElement: { skeleton: true } }],
+  ] as const)(
+    'keeps a Chip Provider value under a Provider %s without a group value',
+    (_, providerProps) => {
+      render(
+        <Provider {...providerProps} Chip={{ skeleton: false }}>
+          <Chip.Group label="Filters" selectionMode="multiple">
+            <Chip value="savings">Savings</Chip>
+          </Chip.Group>
+        </Provider>
+      )
+
+      const chip = document.querySelector('.dnb-chip')
+      expect(chip).not.toHaveClass('dnb-skeleton')
+      expect(chip.querySelectorAll('.dnb-skeleton')).toHaveLength(0)
+      expect(chip.querySelector('input')).not.toBeDisabled()
     }
   )
 

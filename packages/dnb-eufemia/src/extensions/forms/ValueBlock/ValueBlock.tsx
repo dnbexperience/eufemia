@@ -336,9 +336,11 @@ withComponentMarkers(ValueBlock, {
 
 export default ValueBlock
 
-const transformLabelParameters = {
+const transformLabelParameters: Parameters<
+  ValueBlockProps['transformLabel']
+>[1] = {
   convertJsxToString,
-} as unknown as Parameters<ValueBlockProps['transformLabel']>[1]
+}
 
 function VisibilityWrapper({ children }) {
   const visibilityContext = useContext(VisibilityContext)

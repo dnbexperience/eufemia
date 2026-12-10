@@ -302,6 +302,8 @@
   /* stylelint-enable */
 
   // bottom border
+  // The cells of the last visible row draw it, so it shows in a sticky column as well.
+  // Safari does not position a tbody, so the line of the tbody would end up at the bottom of the first screen of the page.
   /* stylelint-disable-next-line no-descending-specificity */
   &:not(&--outline):not(&--no-border) > tbody {
     position: relative;
@@ -316,6 +318,51 @@
     &::after {
       right: 0;
     }
+
+    @supports (selector(:has(*))) {
+      // The last row that is not hidden in each tbody (marked by Tr) draws it, also when rows after it are hidden.
+      // In an accordion table, an open content row covers the line, so only a closed row draws it.
+      // Until rows from a component have counted, as in the server markup, no row is marked,
+      // so in an earlier tbody, a closed row followed by its content row draws it.
+      // A row or tbody that checks the next rows for [hidden] with :has() makes every change of a row slow in Safari and Firefox.
+      // The low specificity keeps the focus ring of the cells (table-cell.scss).
+      // In a document, the cells have a border of their own (dnb-ui-document.scss).
+      > :where(
+          tr:not([hidden], .dnb-table__tr__accordion-content):last-child,
+          tr.dnb-table__tr--last:not(
+              [hidden],
+              .dnb-table__tr__accordion-content,
+              .dnb-table--accordion > * > *
+            ),
+          .dnb-table--accordion
+            > tbody
+            > .dnb-table__tr--last:not([hidden], .dnb-table__tr--expanded),
+          .dnb-table--accordion
+            > tbody:not(:last-child)
+            > .dnb-table__tr--clickable:nth-last-child(2):not(
+              [hidden],
+              .dnb-table__tr--expanded
+            )
+        )
+        > :where(td, th):where(:not(.dnb-document *)) {
+        @include table-mixins.tableBorder() {
+          border-bottom: var(--table-border);
+        }
+      }
+
+      // Browsers without :has() show the line of the tbody.
+      // Here it is only hidden, so showing or hiding a row does not lay out the tbody again.
+      &::after {
+        border-bottom: none;
+      }
+
+      // A cell that spans rows can reach the bottom from an earlier row, so the tbody shows it.
+      &:has(> tr > [rowspan]:not([rowspan='1'])) {
+        &::after {
+          border-bottom: var(--table-border);
+        }
+      }
+    }
   }
 }
 
@@ -324,5 +371,6 @@
 @include meta.load-css('table-tr');
 @include meta.load-css('table-cell');
 @include meta.load-css('table-sticky');
+@include meta.load-css('table-sticky-column');
 @include meta.load-css('table-container');
 @include meta.load-css('table-accordion');

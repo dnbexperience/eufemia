@@ -27,25 +27,28 @@ import PaginationContext from './PaginationContext'
 const PaginationProviderComponent = (props: any) => {
   const sharedContext = useContext(Context)
 
-  // ---- Derive state from props ----
-  const computeDerived = useCallback(() => {
-    const state: Record<string, unknown> = {}
-
-    if (props.pageCount != null) {
-      state.pageCountInternal = parseFloat(props.pageCount) || 1
-    }
-
-    state.parallelLoadCount = parseFloat(props.parallelLoadCount) || 1
-    state.minTime = parseFloat(props.minWaitTime) || 0
-    state.placeMakerBeforeContent = props.placeMarkerBeforeContent
-
-    return state
-  }, [
-    props.pageCount,
-    props.parallelLoadCount,
-    props.minWaitTime,
-    props.placeMarkerBeforeContent,
-  ])
+  const derived = useMemo(
+    () => ({
+      pageCountInternal:
+        props.pageCount != null
+          ? parseFloat(props.pageCount) || 1
+          : undefined,
+      parallelLoadCount: parseFloat(props.parallelLoadCount) || 1,
+      minTime: parseFloat(props.minWaitTime) || 0,
+      placeMakerBeforeContent: props.placeMarkerBeforeContent,
+    }),
+    [
+      props.pageCount,
+      props.parallelLoadCount,
+      props.minWaitTime,
+      props.placeMarkerBeforeContent,
+    ]
+  )
+  const isPaginated = props.mode === 'pagination' && !props.useMarkerOnly
+  const lastPage =
+    isPaginated && derived.pageCountInternal > 0
+      ? derived.pageCountInternal
+      : Infinity
 
   // ---- Internal state ----
   const [items, setItemsState] = useState<ContentObject[]>(() => {
@@ -59,24 +62,25 @@ const PaginationProviderComponent = (props: any) => {
   const [isLoading, setIsLoading] = useState(false)
   const [hasEndedInfinity, setHasEndedInfinity] = useState(false)
 
+  const initialPage =
+    parseFloat(props.startupPage) || parseFloat(props.currentPage) || 1
   const [currentPageInternal, setCurrentPageInternal] = useState<
     number | undefined
   >(() => {
+    if (isPaginated) {
+      return Math.min(initialPage, lastPage)
+    }
     if (props.currentPage != null) {
       return parseFloat(props.currentPage) || 1
     }
     return undefined
   })
 
-  const [startupPage, setStartupPage] = useState<number>(() => {
-    return (
-      parseFloat(props.startupPage) ||
-      parseFloat(props.currentPage) ||
-      (props.currentPage != null
-        ? parseFloat(props.currentPage) || 1
-        : undefined)
-    )
-  })
+  const [startupPage, setStartupPage] = useState<number>(() =>
+    isPaginated
+      ? currentPageInternal
+      : parseFloat(props.startupPage) || currentPageInternal
+  )
 
   const [lowerPage, setLowerPage] = useState<number | undefined>(() => {
     if (props.useMarkerOnly) {
@@ -123,8 +127,16 @@ const PaginationProviderComponent = (props: any) => {
   const propsRef = useRef(props)
   propsRef.current = props
 
-  // ---- Derived values ----
-  const derived = computeDerived()
+  const lastPageRef = useRef(lastPage)
+  lastPageRef.current = lastPage
+  const isPaginatedRef = useRef(isPaginated)
+  isPaginatedRef.current = isPaginated
+  const pendingPageRef = useRef(
+    initialPage > lastPage ? initialPage : undefined
+  )
+  const useStartupPageRef = useRef(
+    isPaginated && parseFloat(props.startupPage) === initialPage
+  )
 
   const prevPropsRef = useRef({
     currentPage: props.currentPage,
@@ -189,17 +201,38 @@ const PaginationProviderComponent = (props: any) => {
     []
   )
 
-  const setContent = useCallback(
+  const latestRequestRef = useRef(0)
+  const appliedRequestByPageRef = useRef<Record<number, number>>({})
+
+  const applyContent = useCallback(
     (
       newContent: unknown,
       content: ReactNode = null,
-      position: string | null = null
+      position: string | null = null,
+      request?: number
     ) => {
       if (!Array.isArray(newContent) && content) {
         newContent = [newContent, content]
       }
 
       const pageNumber = parseFloat(newContent[0]) || 1
+
+      // A pending request can finish after its page has been removed.
+      if (pageNumber > lastPageRef.current) {
+        return
+      }
+
+      // In the bar, an older reply must not replace the content of a newer
+      // reply for the same page, and only the latest request selects its page.
+      let selectPage = true
+      if (request !== undefined && isPaginatedRef.current) {
+        if (request < appliedRequestByPageRef.current[pageNumber]) {
+          return
+        }
+        appliedRequestByPageRef.current[pageNumber] = request
+        selectPage = request === latestRequestRef.current
+      }
+
       newContent = newContent[1]
 
       if (typeof newContent === 'function') {
@@ -231,14 +264,25 @@ const PaginationProviderComponent = (props: any) => {
         }
 
         const updatedItems = [...(newItems || itemsRef.current)]
+
+        // Another response can arrive before the next render.
+        itemsRef.current = updatedItems
         setItemsState(updatedItems)
-        setCurrentPageInternal(pageNumber)
+        if (selectPage) {
+          setCurrentPageInternal(pageNumber)
+        }
 
         // Flag that callOnPageUpdate should run after state commits
         pendingCallOnPageUpdateRef.current = true
       }
     },
     [prefillItems]
+  )
+
+  const setContent = useCallback(
+    (newContent: unknown, content?: ReactNode, position?: string) =>
+      applyContent(newContent, content, position),
+    [applyContent]
   )
 
   const resetContent = useCallback(() => {
@@ -310,6 +354,8 @@ const PaginationProviderComponent = (props: any) => {
         setHasEndedInfinity(state.hasEndedInfinity)
       }
       if ('currentPageInternal' in state) {
+        pendingPageRef.current = undefined
+        useStartupPageRef.current = false
         setCurrentPageInternal(state.currentPageInternal)
       }
       if ('startupPage' in state) {
@@ -337,11 +383,18 @@ const PaginationProviderComponent = (props: any) => {
           : currentPageInternalRef.current
 
       let potentialElement = propsRef.current.internalContent
+      const request = ++latestRequestRef.current
+
+      const setRequestContent = (
+        newContent: unknown,
+        content?: ReactNode,
+        position?: string
+      ) => applyContent(newContent, content, position, request)
 
       if (typeof propsRef.current.internalContent === 'function') {
         potentialElement = propsRef.current.internalContent({
           updatePageContent,
-          setContent,
+          setContent: setRequestContent,
           resetContent,
           resetInfinity,
           endInfinity: endInfinityHandler,
@@ -363,11 +416,13 @@ const PaginationProviderComponent = (props: any) => {
       }
 
       if (potentialElement && isValidElement(potentialElement)) {
-        setContent([pn, potentialElement])
+        setRequestContent([pn, potentialElement])
       }
+
+      return setRequestContent
     },
     [
-      setContent,
+      applyContent,
       resetContent,
       resetInfinity,
       endInfinityHandler,
@@ -577,14 +632,57 @@ const PaginationProviderComponent = (props: any) => {
 
   // Sync page and content when props change
   useIsomorphicLayoutEffect(() => {
-    const prevCurrentPage = prevPropsRef.current.currentPage
-    const prevInternalContent = prevPropsRef.current.internalContent
+    const prev = prevPropsRef.current
+    const currentPageChanged = props.currentPage !== prev.currentPage
+    const controlledPage = parseFloat(props.currentPage)
+    let nextPage = currentPageChanged
+      ? controlledPage
+      : currentPageInternal
 
-    if (props.currentPage !== prevCurrentPage) {
-      const newCurrentPage = parseFloat(props.currentPage)
-      setCurrentPageInternal(newCurrentPage)
-      updatePageContent(newCurrentPage)
-    } else if (props.internalContent !== prevInternalContent) {
+    if (isPaginated) {
+      let requestedPage = pendingPageRef.current ?? currentPageInternal
+      if (currentPageChanged) {
+        useStartupPageRef.current = false
+        requestedPage = controlledPage || currentPageInternal
+      } else if (
+        useStartupPageRef.current &&
+        pendingPageRef.current == null &&
+        currentPageInternal > lastPage
+      ) {
+        // Once the startup page is removed, honor the currentPage prop.
+        useStartupPageRef.current = false
+        requestedPage = controlledPage || currentPageInternal
+      }
+
+      nextPage = Math.min(requestedPage || 1, lastPage)
+      pendingPageRef.current =
+        requestedPage > lastPage ? requestedPage : undefined
+    }
+
+    if (
+      isPaginated ? nextPage !== currentPageInternal : currentPageChanged
+    ) {
+      setCurrentPageInternal(nextPage)
+      const setRequestContent = updatePageContent(nextPage)
+
+      // The bar changed the page on its own. Without children, only
+      // onChange can load the content of the new page.
+      if (
+        isPaginated &&
+        !currentPageChanged &&
+        propsRef.current.internalContent == null
+      ) {
+        dispatchCustomElementEvent(
+          { props: propsRef.current },
+          'onChange',
+          {
+            pageNumber: nextPage,
+            ...propsRef.current,
+            setContent: setRequestContent,
+          }
+        )
+      }
+    } else if (props.internalContent !== prev.internalContent) {
       updatePageContent()
     }
 

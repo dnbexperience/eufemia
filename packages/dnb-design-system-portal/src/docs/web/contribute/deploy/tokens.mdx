@@ -63,10 +63,11 @@ We currently export the Figma variable collections for:
   - "sbanken-light" (`brand/sbanken-light.tokens.json`)
   - "sbanken-dark" (`brand/sbanken-dark.tokens.json`)
   - "dnbcarnegie-light" (`brand/dnbcarnegie-light.tokens.json`)
-  - "dnbeiendom-light" (`brand/dnbeiendom-light.tokens.json`)
-  - "dnbeiendom-dark" (`brand/dnbeiendom-dark.tokens.json`)
+  - "dnbeiendom-light" (`brand/birdhouse-light.tokens.json`)
+  - "dnbeiendom-dark" (`brand/birdhouse-dark.tokens.json`)
 
-The Eiendom theme still uses the DNB tokens, so its exports do not generate CSS yet.
+These modes generate the opt-in Birdhouse preview. The legacy Eiendom theme
+continues to use the DNB tokens.
 
 Place `color.tokens.json` directly in `packages/dnb-eufemia/src/style/themes/figma`, and place the brand-mode exports in its `brand` subfolder.
 
@@ -85,6 +86,8 @@ Each brand-mode export is a complete snapshot of the collection, so light and da
 ### 3. Generate CSS files
 
 The CSS files are automatically generated during the "Prebuild" step by the `makePropertiesFile.ts` script (`packages/dnb-eufemia/scripts/prebuild/tasks/makePropertiesFile.ts`).
+
+When a new Figma value would lower the contrast of a token pair below its target, the previous value is kept and recorded in `makeProperties.lock.json` (`packages/dnb-eufemia/src/style/themes/figma`). The lock file is updated when the "Design Tokens" workflow fetches new exports, and an entry is removed once its Figma value meets the target. Entries can also be added by hand to override a token, and are removed the same way. See `packages/dnb-eufemia/scripts/figma/TOKEN_REVIEW.md` for details.
 
 #### Generate locally (manual)
 

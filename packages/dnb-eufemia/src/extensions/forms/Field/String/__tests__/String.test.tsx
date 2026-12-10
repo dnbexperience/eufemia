@@ -1808,6 +1808,36 @@ describe('Field.String', () => {
     )
   })
 
+  it('should show the error state while characterCounter is exceeded, and the maxLength error on blur', async () => {
+    render(<Field.String multiline characterCounter={4} maxLength={4} />)
+
+    const element = document.querySelector('.dnb-textarea')
+    const textarea = document.querySelector('textarea')
+
+    await userEvent.type(textarea, 'foobar')
+
+    expect(element).toHaveClass('dnb-textarea__status--error')
+    expect(textarea).toHaveAttribute('aria-invalid', 'true')
+    expect(textarea.getAttribute('aria-describedby')).toContain('-counter')
+    expect(document.querySelector('.dnb-form-status')).toBeNull()
+
+    fireEvent.blur(textarea)
+
+    await waitFor(() => {
+      expect(
+        document.querySelector('.dnb-form-status--error')
+      ).toBeInTheDocument()
+    })
+    expect(element).toHaveClass('dnb-textarea__status--error')
+    expect(textarea).toHaveAttribute('aria-invalid', 'true')
+    expect(textarea.getAttribute('aria-describedby')).toContain(
+      'form-status--error'
+    )
+    expect(textarea.getAttribute('aria-describedby')).not.toContain(
+      '-counter'
+    )
+  })
+
   it('gets valid ref element', () => {
     const id = 'unique'
     let ref: RefObject<HTMLInputElement | HTMLTextAreaElement>
@@ -2645,6 +2675,32 @@ describe('Field.String', () => {
           nb.StringField.errorMaxLength.replace('{maxLength}', '2')
         )
       })
+    })
+
+    it('shows Zod schema error for a property name containing a slash (via Form.Handler)', async () => {
+      const onSubmit = vi.fn()
+      const schema = z.object({ 'a/b': z.string().min(6) })
+
+      render(
+        <Form.Handler
+          schema={schema}
+          defaultData={{ 'a/b': 'hello' }}
+          onSubmit={onSubmit}
+        >
+          <Field.String path="/a~1b" />
+        </Form.Handler>
+      )
+
+      fireEvent.submit(document.querySelector('form'))
+
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toHaveTextContent(
+          nb.StringField.errorMinLength.replace('{minLength}', '6')
+        )
+      })
+      expect(onSubmit).not.toHaveBeenCalled()
     })
 
     it('shows custom pattern error when Zod schema has regex with custom message', async () => {

@@ -35,6 +35,7 @@ function ChipGroup(localProps: ChipGroupProps) {
     labelSrOnly,
     vertical,
     layoutDirection = 'row',
+    rowGap,
     variant = 'default',
     size,
     selectionMode = 'single',
@@ -118,7 +119,8 @@ function ChipGroup(localProps: ChipGroupProps) {
         selectionMode,
         disabled,
         readOnly,
-        skeleton,
+        // Only an explicit group value wins over the Provider
+        skeleton: localProps.skeleton ?? context.ChipGroup?.skeleton,
         invalid,
         describedBy,
         onChange: handleChange,
@@ -158,6 +160,7 @@ function ChipGroup(localProps: ChipGroupProps) {
                   id={`${id}-label`}
                   srOnly={labelSrOnly}
                   vertical={false}
+                  skeleton={skeleton}
                 >
                   {label}
                 </FormLabel>
@@ -171,6 +174,7 @@ function ChipGroup(localProps: ChipGroupProps) {
                       : 'horizontal'
                   }
                   gap="x-small"
+                  rowGap={rowGap}
                 >
                   {children}
                 </Flex.Container>

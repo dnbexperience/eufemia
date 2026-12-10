@@ -117,7 +117,7 @@ function buildFilteredEdges(
   // Only filter by title/draft when the query explicitly asks for it
   // (e.g. SidebarMenu uses "title: { ne: null }" and "draft: { ne: true }").
   // PortalLayout's query has no such filters and needs ALL nodes including
-  // sub-pages like demos.mdx that lack a title.
+  // tab pages like properties.mdx that lack a title.
   const hasTitleFilter =
     filterStr.includes('title') || queryStr.includes('title: {')
   const hasDraftFilter =

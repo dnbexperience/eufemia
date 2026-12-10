@@ -10,7 +10,7 @@ export type TableStickyHeaderProps = {
   sticky?: boolean | 'css-position'
 
   /**
-   * Defines the offset (top) from where the header should start to stick. Use a `rem` value like `"3.5rem"`, or a number in pixels. You may define your app header height here, if you have a sticky header on your page.
+   * Defines the offset (top) from where the header should start to stick. Use a `rem` value like `"3.5rem"`, or a number in pixels. You may define your app header height here, if you have a sticky header on your page. With `sticky={true}`, the header sticks to the top of a `Table.ScrollView` that has its own vertical scrollbar instead.
    * Default: `0`
    */
   stickyOffset?: string | number
@@ -25,6 +25,7 @@ export const useStickyHeader = ({
   useEffect(() => {
     if (sticky) {
       let isSticky = false
+      let isAtEnd = false
       let thHeight = 0
       let offsetTopPx = 0
       let tableOffset = 0
@@ -34,6 +35,7 @@ export const useStickyHeader = ({
       let scrollViewElem = null
       let scrollTargetElem: HTMLElement | Document = null
       let timeout: NodeJS.Timeout = null
+      let resizeObserver: ResizeObserver = null
       let usesScrollTimeline = false
 
       try {
@@ -50,7 +52,7 @@ export const useStickyHeader = ({
         const setScrollRange = () => {
           const usesPageScroll =
             sticky !== 'css-position' && !scrollViewElem
-          trElem.classList.toggle('page-scroll', usesPageScroll)
+          trElem.toggleAttribute('data-page-scroll', usesPageScroll)
           usesScrollTimeline = usesPageScroll && supportsScrollTimeline
 
           if (usesScrollTimeline) {
@@ -80,10 +82,14 @@ export const useStickyHeader = ({
 
         const setSizes = () => {
           offsetTopPx = parseFloat(String(stickyOffset)) || 0
-          if (offsetTopPx > 0) {
-            if (String(stickyOffset).includes('rem')) {
-              offsetTopPx = Math.round(offsetTopPx * 16)
-            }
+          let offsetTopRem: string = null
+          if (offsetTopPx !== 0 && String(stickyOffset).includes('rem')) {
+            offsetTopRem = `${offsetTopPx}rem`
+            // The root font size grows with larger text settings, e.g. on iOS
+            offsetTopPx *=
+              parseFloat(
+                getComputedStyle(document.documentElement).fontSize
+              ) || 16
           }
 
           const modalElem = getClosestParent(
@@ -124,11 +130,12 @@ export const useStickyHeader = ({
           setScrollRange()
 
           if (sticky === 'css-position') {
+            // A rem value keeps following the root font size without a new setSizes
             trElem.style.setProperty(
               '--table-top',
-              `${offsetTopPx / 16}rem`
+              offsetTopRem || `${offsetTopPx}px`
             )
-            // tr.sticky always applies the transform, so a leftover offset would stack on top
+            // The sticky row always applies the transform, so a leftover offset would stack on top
             trElem.style.removeProperty('--table-offset')
           } else {
             trElem.style.removeProperty('--table-top')
@@ -157,34 +164,39 @@ export const useStickyHeader = ({
             }
           }
 
-          offset -= hasScrollbar ? offsetTopPx : totalOffset
+          // stickyOffset is meant for a page header, so the header sticks to the top of a scroll view with its own scrollbar.
+          // With "css-position", the CSS "top" applies there as well.
+          if (!hasScrollbar) {
+            offset -= totalOffset
+          } else if (sticky === 'css-position') {
+            offset -= offsetTopPx
+          }
 
-          // By sub thHeight and checking for the height, we avoid a scrollbar inside a Table.ScrollView
-          if (offset > 0 && offset < tableHeight - thHeight) {
-            if (sticky !== 'css-position' && !usesScrollTimeline) {
+          // Stop at the last row, like the scroll timeline. This also avoids a scrollbar inside a Table.ScrollView
+          const maxOffset = Math.max(0, tableHeight - thHeight)
+
+          if (sticky !== 'css-position' && !usesScrollTimeline) {
+            if (offset > 0) {
               trElem.style.setProperty(
                 '--table-offset',
-                String(offset) + 'px'
+                `${Math.min(offset, maxOffset)}px`
               )
+            } else {
+              trElem.style.removeProperty('--table-offset')
             }
+          }
 
-            if (!isSticky) {
-              isSticky = true
+          const isInside = offset > 0 && offset < maxOffset
+          if (isInside !== isSticky) {
+            isSticky = isInside
+            trElem.toggleAttribute('data-is-sticky', isSticky)
+          }
 
-              trElem.classList.add('is-sticky')
-            }
-          } else {
-            if (isSticky) {
-              isSticky = false
-
-              if (offset <= 0) {
-                if (sticky !== 'css-position' && !usesScrollTimeline) {
-                  trElem.style.removeProperty('--table-offset')
-                }
-              }
-
-              trElem.classList.remove('is-sticky')
-            }
+          // The header covers the last row until the table scrolls out of view
+          const isAtLastRow = maxOffset > 0 && offset >= maxOffset
+          if (isAtLastRow !== isAtEnd) {
+            isAtEnd = isAtLastRow
+            trElem.toggleAttribute('data-is-at-end', isAtEnd)
           }
         }
 
@@ -206,16 +218,19 @@ export const useStickyHeader = ({
 
         const applyObservers = () => {
           try {
-            trElem.classList.add('sticky')
-            trElem.classList.toggle(
-              'css-position',
-              sticky === 'css-position'
-            )
+            // Unlike classes, data attributes are kept when React re-renders the row
+            trElem.setAttribute('data-sticky', String(sticky))
 
             setSizes()
 
             bindScroll()
             window.addEventListener('resize', onResize)
+
+            // Rows can be added or removed without a scroll or resize event
+            if (typeof ResizeObserver !== 'undefined') {
+              resizeObserver = new ResizeObserver(onResize)
+              resizeObserver.observe(tableElem)
+            }
           } catch (e) {
             stickyWarning(String(e))
           }
@@ -225,6 +240,7 @@ export const useStickyHeader = ({
 
         return () => {
           clearTimeout(timeout)
+          resizeObserver?.disconnect()
           scrollTargetElem?.removeEventListener('scroll', onScroll)
           window.removeEventListener('resize', onResize)
         }
@@ -249,12 +265,10 @@ const resetStickyHeader = (tableElem: HTMLTableElement) => {
     return // stop here
   }
 
-  trElem.classList.remove(
-    'sticky',
-    'css-position',
-    'is-sticky',
-    'page-scroll'
-  )
+  trElem.removeAttribute('data-sticky')
+  trElem.removeAttribute('data-page-scroll')
+  trElem.removeAttribute('data-is-sticky')
+  trElem.removeAttribute('data-is-at-end')
   trElem.style.removeProperty('--table-offset')
   trElem.style.removeProperty('--table-top')
   trElem.style.removeProperty('--table-scroll-start')

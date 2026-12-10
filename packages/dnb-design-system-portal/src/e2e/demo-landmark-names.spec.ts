@@ -4,20 +4,13 @@ import waitForApp from './shared/waitForApp'
 
 for (const path of [
   '/web/components/breadcrumb/',
-  '/web/components/breadcrumb/demos/',
   '/web/components/step-indicator/',
-  '/web/components/step-indicator/demos/',
   '/web/patterns-and-extensions/sidebar-menu/',
-  '/web/patterns-and-extensions/sidebar-menu/demos/',
   '/web/forms/Wizard/Container/',
-  '/web/forms/Wizard/Container/demos/',
-  '/web/forms/Wizard/demos/',
+  '/web/forms/Wizard/',
   '/web/forms/Wizard/location-hooks/',
-  '/web/forms/Wizard/location-hooks/demos/',
   '/web/forms/Wizard/Step/',
-  '/web/forms/Wizard/Step/demos/',
   '/web/forms/Wizard/useStep/',
-  '/web/forms/Wizard/useStep/demos/',
   '/web/components/list/visual-tests/action-footer/',
   '/web/components/list/visual-tests/text-layout/',
   '/web/components/filter/visual-tests/panel-actions/',
@@ -37,7 +30,7 @@ for (const path of [
 }
 
 test('Wizard landmark names follow the active step', async ({ page }) => {
-  await page.goto('/web/forms/Wizard/useStep/demos/')
+  await page.goto('/web/forms/Wizard/useStep/')
   await waitForApp(page)
 
   const firstStep = page.getByRole('region', {

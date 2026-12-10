@@ -9,7 +9,7 @@ describe.each(['ui', 'sbanken', 'coconut'])(
   (themeName) => {
     setupPageScreenshot({
       themeName,
-      url: '/web/components/progress-indicator/demos/',
+      url: '/web/components/progress-indicator/',
     })
 
     it('with label inside', async () => {
