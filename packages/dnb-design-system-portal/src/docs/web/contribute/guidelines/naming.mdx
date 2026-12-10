@@ -28,14 +28,14 @@ The DNB Design System Eufemia uses the following naming conventions.
 - React Components, both as files and as components use **pascal case**.
 - The folder containing the component uses **kebab case**.
 - Co-located files that belong to a component (such as Context, Provider, Docs, and utility files) use **pascal case** prefixed with the component name. Like: `SliderProvider.tsx`, `InputDocs.ts`, `DatePickerContext.ts`
-- Helper and utility files follow the same rule. Like: `TooltipHelpers.tsx`, `SpacingUtils.ts`
+- Helper and utility files follow the same rule. Like: `TooltipHelpers.tsx`, `DateFormatUtils.ts`
 - When a component has many standalone utility functions, put them in a `utils` folder. Name each file in **camel case** after its function, or after the topic when it groups a few related functions. Like: `number-format/utils/formatCurrency.ts`, `number-format/utils/separators.ts`
 
 ### Hooks
 
 - Hook files are named after the hook in **camel case**, starting with `use`. Like: `useHeightAnimation.ts`
 - Place hooks next to the component that uses them. When a component has several hooks, you may group them in a `hooks` folder. Like: `date-picker/hooks/useDates.ts`
-- Place hooks shared by several components in `shared/helpers/`, or in the `hooks` folder of an extension. Like: `shared/helpers/useMounted.ts`, `extensions/forms/hooks/useFieldProps.ts`
+- Place internal hooks shared by several components in `shared/helpers/`, or in the `hooks` folder of an extension. Like: `shared/helpers/useMounted.ts`, `extensions/forms/hooks/useFieldProps.ts`
 
 ### Namespace components
 
@@ -74,7 +74,7 @@ function Badge(localProps: BadgeAllProps) {
 - CSS classes are prefixed with: `dnb-`
 - CSS classes follow [BEM](https://getbem.com/naming/) (Block Element Modifier): `dnb-block`, `dnb-block--modifier`, `dnb-block__element` and `dnb-block__element--modifier`.
 - Keep element names flat. Like: `dnb-breadcrumb__item`
-- Inner parts of a sub-component (public, such as `List.Item` or `Table.Tr`, or an internal part, such as `ModalHeaderBar`) may extend the element name of that sub-component. Like: `dnb-list__item__title`, `dnb-modal__header__bar__close`. Do not nest element names just to mirror the DOM structure.
+- Inner parts of a sub-component, such as `List.Item`, `Table.Tr` or `Modal.Bar`, may extend the element name of that sub-component. Like: `dnb-list__item__title`, `dnb-modal__header__bar__close`. Do not nest element names just to mirror the DOM structure.
 - CSS `Custom Properties` (CSS Variables) use **kebab case**.
 - SCSS Mixins use **camel case**.
 
