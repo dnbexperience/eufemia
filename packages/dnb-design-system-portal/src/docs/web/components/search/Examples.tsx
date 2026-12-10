@@ -1,10 +1,151 @@
-import { Search, Flex, Chip, Menu, P } from '@dnb/eufemia/src'
-import { useState } from 'react'
+import {
+  Search,
+  Flex,
+  Chip,
+  Menu,
+  P,
+  Button,
+  ToggleButton,
+} from '@dnb/eufemia/src'
+import { useRef, useState } from 'react'
 import styled from '@emotion/styled'
 import ComponentBox from '../../../../shared/tags/ComponentBox'
 
+// Matches the filter area of the Figma Search panel.
+const PanelToolbar = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+
+  padding: 1rem;
+
+  background-color: var(--token-color-background-neutral-subtle);
+  border-bottom: 0.0625rem solid var(--token-color-stroke-neutral-subtle);
+`
+
+const PanelHeader = styled(PanelToolbar)`
+  padding-block: 0.5rem;
+`
+
+const PanelFooter = styled.div`
+  padding: 0.5rem 1rem;
+  border-top: 0.0625rem solid var(--token-color-stroke-neutral-subtle);
+`
+
+const DefaultPanel = () => (
+  <Search.Panel
+    label="Search components in a panel"
+    minHeight={0}
+    panelDescription="Search results with a button to show all results. Use the arrow keys to navigate results and press Tab to reach the button."
+    data={['Button', 'Input', 'Table']}
+  >
+    {({ results, close }) => (
+      <>
+        {results}
+        <PanelFooter>
+          <Button
+            variant="tertiary"
+            icon="chevron_right"
+            text="Show all results"
+            onClick={close}
+          />
+        </PanelFooter>
+      </>
+    )}
+  </Search.Panel>
+)
+
+const RecentSearchesPanel = () => {
+  const [recent, setRecent] = useState(['Button', 'Input', 'Table'])
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  return (
+    <Search.Panel
+      variant="compact"
+      shortcut
+      label="Search components in a panel"
+      minHeight={0}
+      panelDescription="Recent searches with a button to clear them. Use the arrow keys to navigate searches and press Tab to reach the button."
+      data={recent}
+      inputRef={inputRef}
+    >
+      {({ results, close }) => (
+        <>
+          <PanelHeader>
+            <P>Recent searches</P>
+            <Button
+              variant="tertiary"
+              text="Clear"
+              onClick={() => {
+                setRecent([])
+                close()
+                inputRef.current?.focus()
+              }}
+            />
+          </PanelHeader>
+          {results}
+        </>
+      )}
+    </Search.Panel>
+  )
+}
+
+const scopedResults = {
+  components: [
+    { content: ['Button', 'Trigger an action or submit a form'] },
+    { content: ['Input', 'Enter a single line of text'] },
+    { content: ['Table', 'Compare data in rows and columns'] },
+  ],
+  guidance: [
+    { content: ['Accessibility', 'Make content usable for everyone'] },
+    { content: ['Colors', 'Use the color palette and tokens'] },
+    { content: ['Typography', 'Set text with the type scale'] },
+  ],
+}
+
+const ScopedHeroPanel = () => {
+  const [scope, setScope] =
+    useState<keyof typeof scopedResults>('components')
+
+  return (
+    <Search.Panel
+      variant="hero"
+      shortcut
+      label="Search components and guidance in a panel"
+      placeholder="Search components and guidance"
+      panelDescription="Search results with a choice between components and guidance. Use the arrow keys to navigate results and press Tab to reach the choice."
+      data={scopedResults[scope]}
+    >
+      {({ results }) => (
+        <>
+          <PanelToolbar>
+            <ToggleButton.Group
+              label="Search in"
+              labelSrOnly
+              value={scope}
+              onChange={({ value }) =>
+                setScope(value as keyof typeof scopedResults)
+              }
+            >
+              <ToggleButton text="Components" value="components" />
+              <ToggleButton text="Guidance" value="guidance" />
+            </ToggleButton.Group>
+          </PanelToolbar>
+          {results}
+        </>
+      )}
+    </Search.Panel>
+  )
+}
+
 export const SearchDefault = () => (
-  <ComponentBox hideCode data-visual-test="search-default-group">
+  <ComponentBox
+    hideCode
+    scope={{ DefaultPanel }}
+    data-visual-test="search-default-group"
+  >
     <Flex.Stack layoutEngine="css" wrap={false}>
       <Flex.Stack
         layoutEngine="css"
@@ -37,12 +178,7 @@ export const SearchDefault = () => (
         data-testid="search-panel-default"
       >
         <P>Search.Panel</P>
-        <Search.Panel
-          label="Search components in a panel"
-          minHeight={0}
-          panelDescription="Use the arrow keys to navigate search results."
-          data={['Button', 'Input', 'Table']}
-        />
+        <DefaultPanel />
       </Flex.Stack>
     </Flex.Stack>
   </ComponentBox>
@@ -55,7 +191,11 @@ export const SearchRounded = () => (
 )
 
 export const SearchHero = () => (
-  <ComponentBox hideCode data-visual-test="search-hero-group">
+  <ComponentBox
+    hideCode
+    scope={{ ScopedHeroPanel }}
+    data-visual-test="search-hero-group"
+  >
     <Flex.Stack layoutEngine="css" wrap={false}>
       <Flex.Stack
         layoutEngine="css"
@@ -96,21 +236,18 @@ export const SearchHero = () => (
         data-testid="search-panel-hero"
       >
         <P>Search.Panel</P>
-        <Search.Panel
-          variant="hero"
-          shortcut
-          label="Search components and guidance in a panel"
-          placeholder="Search components and guidance"
-          panelDescription="Use the arrow keys to navigate search results."
-          data={['Button', 'Input', 'Table']}
-        />
+        <ScopedHeroPanel />
       </Flex.Stack>
     </Flex.Stack>
   </ComponentBox>
 )
 
 export const SearchCompact = () => (
-  <ComponentBox hideCode data-visual-test="search-compact-group">
+  <ComponentBox
+    hideCode
+    scope={{ RecentSearchesPanel }}
+    data-visual-test="search-compact-group"
+  >
     <Flex.Stack layoutEngine="css" wrap={false}>
       <Flex.Stack
         layoutEngine="css"
@@ -145,13 +282,7 @@ export const SearchCompact = () => (
         data-testid="search-panel-compact"
       >
         <P>Search.Panel</P>
-        <Search.Panel
-          variant="compact"
-          shortcut
-          label="Search components in a panel"
-          panelDescription="Use the arrow keys to navigate search results."
-          data={['Button', 'Input', 'Table']}
-        />
+        <RecentSearchesPanel />
       </Flex.Stack>
     </Flex.Stack>
   </ComponentBox>
@@ -254,7 +385,7 @@ export const SearchAsync = () => (
 
 const FilteredSearchPanel = styled(Search.Panel)`
   && {
-    --search-width: 28.4375rem;
+    --search-width: 30rem;
   }
 `
 
@@ -264,10 +395,29 @@ const SearchPanelChips = styled(Chip.Group)`
   }
 `
 
+// Reserve the widest label, so Sort keeps its place when the selection changes.
+const SortLabel = styled.span`
+  display: inline-grid;
+  justify-items: end;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+
+  > [aria-hidden] {
+    visibility: hidden;
+  }
+`
+
 export const SearchPanel = () => (
   <ComponentBox
     hideCode
-    scope={{ FilteredSearchPanel, SearchPanelChips }}
+    scope={{
+      FilteredSearchPanel,
+      SearchPanelChips,
+      PanelToolbar,
+      SortLabel,
+    }}
     data-visual-test="search-panel"
   >
     {() => {
@@ -326,21 +476,7 @@ export const SearchPanel = () => (
             >
               {({ results }) => (
                 <>
-                  <Flex.Container
-                    layoutEngine="css"
-                    data-testid="search-panel-toolbar"
-                    justify="space-between"
-                    align="center"
-                    gap="x-small"
-                    wrap
-                    style={{
-                      padding: '1rem',
-                      backgroundColor:
-                        'var(--token-color-background-neutral-subtle)',
-                      borderBottom:
-                        '1px solid var(--token-color-stroke-neutral-subtle)',
-                    }}
-                  >
+                  <PanelToolbar data-testid="search-panel-toolbar">
                     <SearchPanelChips
                       aria-label="Show results from"
                       rowGap="x-small"
@@ -359,7 +495,12 @@ export const SearchPanel = () => (
                       <Menu.Button
                         variant="tertiary"
                         icon="chevron_down"
-                        text={sortLabel}
+                        text={
+                          <SortLabel>
+                            <span>{sortLabel}</span>
+                            <span aria-hidden>Sorted: A–Z</span>
+                          </SortLabel>
+                        }
                         aria-label={
                           sort === 'relevance'
                             ? 'Sort results: Relevance'
@@ -384,7 +525,7 @@ export const SearchPanel = () => (
                         />
                       </Menu.List>
                     </Menu.Root>
-                  </Flex.Container>
+                  </PanelToolbar>
                   {results}
                 </>
               )}
