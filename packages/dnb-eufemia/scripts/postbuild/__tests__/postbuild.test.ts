@@ -692,7 +692,7 @@ describeDocsBuild('docs build', () => {
     expect(markdown).toContain('## Translations')
     expect(markdown).toContain('## Breadcrumb properties')
     expect(markdown).toContain('## Breadcrumb events')
-    expect(markdown).toContain('## Breadcrumb.Item')
+    expect(markdown).toMatch(/^#{2,} Breadcrumb\.Item$/m)
     expect(markdown).toContain('## Breadcrumb.Item events')
     expect(markdown).toMatch(/```json[\s\S]*```/)
     expect(markdown).toMatch(/```tsx[\s\S]*render\(/)
