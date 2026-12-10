@@ -2262,15 +2262,15 @@ describe('MultiSelection', () => {
       fireEvent.change(input, { target: { value: ' 789 ' } })
       expect(getCustomItem).toHaveBeenLastCalledWith('789')
       expect(list.children).toHaveLength(1)
-      expect(list.querySelector('button')).toHaveAccessibleName(
-        'Bruk «789»'
-      )
+      const addItem = list.querySelector('button')
+      expect(addItem).toHaveAccessibleName('Legg til 789')
+      expect(addItem.querySelector('code')).toHaveTextContent('789')
       await waitFor(() => {
         expect(
           document.querySelector('[aria-live="polite"]')
-        ).toHaveTextContent('Bruk «789»')
+        ).toHaveTextContent('Legg til 789')
       })
-      fireEvent.click(list.querySelector('button'))
+      fireEvent.click(addItem)
       expect(input).toHaveFocus()
       await waitFor(() => {
         expect(

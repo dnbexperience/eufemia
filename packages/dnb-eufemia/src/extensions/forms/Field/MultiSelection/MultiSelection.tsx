@@ -795,8 +795,12 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     !allItemsByValue.has(customItem.value) &&
     !selectedValueSet.has(customItem.value)
       ? {
-          label: formatMessage('MultiSelectionField.useCustomItem', {
-            title: customItem.title,
+          label: formatMessage(translation.addCustomItem, {
+            title: () => (
+              <code className="dnb-forms-field-multi-selection__custom-item-title">
+                {customItem.title}
+              </code>
+            ),
           }),
           onClick: () => {
             const { value, title } = customItem
@@ -1092,7 +1096,9 @@ function MultiSelection(props: FieldMultiSelectionProps) {
   const announcements = (
     <>
       <AriaLive priority="high">{ariaLiveCheckedCount}</AriaLive>
-      {getCustomItem && <AriaLive>{customAction?.label}</AriaLive>}
+      {getCustomItem && (
+        <AriaLive>{convertJsxToString(customAction?.label, ' ')}</AriaLive>
+      )}
     </>
   )
 

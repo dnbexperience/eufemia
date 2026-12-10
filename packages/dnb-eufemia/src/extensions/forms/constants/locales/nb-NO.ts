@@ -118,7 +118,7 @@ export default {
       searchPlaceholder: 'Søk...',
       searchLabel: 'Søk',
       noOptions: 'Ingen alternativer',
-      useCustomItem: 'Bruk «{title}»',
+      addCustomItem: 'Legg til <title></title>',
       skipToActions: 'Hopp over alternativer og gå til handlinger',
       confirmButton: 'Bekreft ({count} valgt)',
       cancelButton: 'Avbryt',

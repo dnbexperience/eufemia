@@ -26,7 +26,7 @@ export type MultiSelectionItemInternal = MultiSelectionItem & {
 export type MultiSelectionItemListProps = {
   disabled?: boolean
   filteredItems: MultiSelectionItem[]
-  customAction?: { label: string; onClick: () => void }
+  customAction?: { label: ReactNode; onClick: () => void }
   searchValue: string
   showSelectAll: boolean
   htmlAttributes?: FieldMultiSelectionProps['htmlAttributes']
@@ -254,12 +254,14 @@ export function MultiSelectionItemList({
         {!listDriver && showSelectAll && renderSelectAll()}
 
         {customAction ? (
-          <li>
+          <li className="dnb-forms-field-multi-selection__custom-action">
             <Button
               variant="tertiary"
               type="button"
               stretch
+              wrap
               icon={add}
+              iconPosition="left"
               text={customAction.label}
               onClick={customAction.onClick}
             />

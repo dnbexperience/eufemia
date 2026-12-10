@@ -119,7 +119,7 @@ export default {
       searchPlaceholder: 'Sök...',
       searchLabel: 'Sök',
       noOptions: 'Inga alternativ',
-      useCustomItem: 'Använd ”{title}”',
+      addCustomItem: 'Lägg till <title></title>',
       skipToActions: 'Hoppa över alternativ och gå till åtgärder',
       confirmButton: 'Bekräfta ({count} valda)',
       cancelButton: 'Avbryt',

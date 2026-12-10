@@ -65,10 +65,33 @@ test('adds multiple unmatched account numbers from the search field', async ({
     })
     .toBe(true)
 
-  await search.fill('12345678901')
-  await popover
-    .getByRole('button', { name: 'Bruk «1234 56 78901»' })
-    .click()
+  const addAccount = popover.getByRole('button', {
+    name: 'Legg til 1234 56 78901',
+  })
+
+  await test.step('keeps the popover size when an account can be added', async () => {
+    const list = popover.locator('.dnb-forms-field-multi-selection__list')
+    await search.fill('1234567890')
+    await expect(list.getByText('Ingen alternativer')).toBeVisible()
+    const getSize = async () => {
+      const [popoverBox, listBox] = await Promise.all([
+        popover.boundingBox(),
+        list.boundingBox(),
+      ])
+      return {
+        width: popoverBox.width,
+        height: popoverBox.height,
+        listHeight: listBox.height,
+      }
+    }
+    const emptySize = await getSize()
+
+    await search.fill('12345678901')
+    await expect(addAccount).toBeVisible()
+    await expect.poll(getSize).toEqual(emptySize)
+  })
+
+  await addAccount.click()
   await expect(search).toHaveValue('')
   await expect(search).toBeFocused()
   await expect(first).toBeChecked()

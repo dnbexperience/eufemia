@@ -119,7 +119,7 @@ export default {
       searchPlaceholder: 'Søg...',
       searchLabel: 'Søg',
       noOptions: 'Ingen muligheder',
-      useCustomItem: 'Brug »{title}«',
+      addCustomItem: 'Tilføj <title></title>',
       skipToActions: 'Spring muligheder over, og gå til handlinger',
       confirmButton: 'Bekræft ({count} valgt)',
       cancelButton: 'Annuller',
