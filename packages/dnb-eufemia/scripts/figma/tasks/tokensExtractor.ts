@@ -556,7 +556,7 @@ export const convertVariablesToTokens = ({
       webCodeSyntax !== expectedCodeSyntax
     ) {
       throw new Error(
-        `The Figma variable "${variable.name}" must use WEB code syntax "${expectedCodeSyntax}"`
+        `The Figma variable "${variable.name}" must use WEB code syntax "${expectedCodeSyntax}", but has "${webCodeSyntax}"`
       )
     }
 

@@ -191,7 +191,7 @@ describe('convertVariablesToTokens', () => {
         mode: 'dnb-light',
       })
     ).toThrow(
-      'The Figma variable "color/background/page-background" must use WEB code syntax "--token-color-background-page-background"'
+      'The Figma variable "color/background/page-background" must use WEB code syntax "--token-color-background-page-background", but has "--token-color-background-neutral"'
     )
   })
 
