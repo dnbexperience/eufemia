@@ -79,6 +79,15 @@ $sticky-cell: ':not([colspan]:not([colspan="1"]))';
   scroll-padding-right: 0;
 }
 
+// Nor the room for the focus ring
+#{$first} > * > tr > :first-child#{$sticky-cell},
+#{$last} > * > tr > :last-child#{$sticky-cell} {
+  &:focus-visible,
+  & :focus-visible {
+    scroll-margin-inline: 0;
+  }
+}
+
 // Keep a sticky header above the sticky body cells
 :is(#{$first}, #{$last}).dnb-table > thead > tr {
   z-index: 8;

@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { fireEvent, render } from '@testing-library/react'
 import Table from '../Table'
 import Td from '../TableTd'
 
@@ -52,7 +52,10 @@ describe('Table focus in a scroll container', () => {
     vi.restoreAllMocks()
   })
 
-  const setup = (buttonLeft: number, focusVisible = true) => {
+  const setup = (
+    buttonLeft: number,
+    before: 'keyDown' | 'keyUp' | 'pointerDown' | 'none' = 'keyDown'
+  ) => {
     render(<ScrollingTable />)
 
     const scroll = document.getElementById('scroll')
@@ -62,10 +65,16 @@ describe('Table focus in a scroll container', () => {
     vi.spyOn(button, 'getBoundingClientRect').mockReturnValue(
       rect(buttonLeft, 80)
     )
-    const matches = button.matches.bind(button)
-    vi.spyOn(button, 'matches').mockImplementation((selector) =>
-      selector === ':focus-visible' ? focusVisible : matches(selector)
-    )
+
+    if (before !== 'none') {
+      fireEvent.keyDown(document.body, { key: 'Tab' })
+    }
+    if (before === 'keyUp') {
+      fireEvent.keyUp(document.body, { key: 'Tab' })
+    }
+    if (before === 'pointerDown') {
+      fireEvent.pointerDown(button)
+    }
 
     button.focus()
 
@@ -96,9 +105,44 @@ describe('Table focus in a scroll container', () => {
     expect(scrollIntoView).not.toHaveBeenCalled()
   })
 
-  it('should not scroll without keyboard focus, e.g. after a click', () => {
-    setup(150, false)
-    expect(frames).toHaveLength(0)
+  it('should scroll an element into view when its scroll margin for the focus ring is hidden', () => {
+    const getComputedStyle = window.getComputedStyle
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((element) => {
+      const style = getComputedStyle(element)
+
+      if (element.id === 'last') {
+        Object.defineProperty(style, 'scrollMarginRight', {
+          value: '16px',
+        })
+      }
+
+      return style
+    })
+
+    setup(110)
+    flushFrames()
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(1)
+  })
+
+  it('should not scroll after a click', () => {
+    setup(150, 'pointerDown')
+    flushFrames()
+
+    expect(scrollIntoView).not.toHaveBeenCalled()
+  })
+
+  it('should not scroll after a programmatic focus, e.g. with "preventScroll"', () => {
+    setup(150, 'none')
+    flushFrames()
+
+    expect(scrollIntoView).not.toHaveBeenCalled()
+  })
+
+  it('should not scroll after a programmatic focus once the key is released', () => {
+    setup(150, 'keyUp')
+    flushFrames()
+
     expect(scrollIntoView).not.toHaveBeenCalled()
   })
 

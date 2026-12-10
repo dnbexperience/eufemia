@@ -31,6 +31,9 @@ exports[`Table scss > should match style dependencies css 1`] = `
 .dnb-table--no-wrap {
   white-space: nowrap;
 }
+.dnb-table :focus-visible {
+  scroll-margin-inline: 1rem;
+}
 .dnb-table > caption {
   position: relative;
   caption-side: bottom;
@@ -1056,6 +1059,12 @@ caption:first-child + tbody) :is(tr, .dnb-table__tr):first-of-type > .dnb-table_
 
 [data-table-sticky-column=last]:has(.dnb-table--sticky-column-last:not([data-sticky-column-disabled]) > * > tr > :last-child:not([colspan]:not([colspan="1"])):focus-within) {
   scroll-padding-right: 0;
+}
+
+.dnb-table--sticky-column-first:not([data-sticky-column-disabled]) > * > tr > :first-child:not([colspan]:not([colspan="1"])):focus-visible, .dnb-table--sticky-column-first:not([data-sticky-column-disabled]) > * > tr > :first-child:not([colspan]:not([colspan="1"])) :focus-visible,
+.dnb-table--sticky-column-last:not([data-sticky-column-disabled]) > * > tr > :last-child:not([colspan]:not([colspan="1"])):focus-visible,
+.dnb-table--sticky-column-last:not([data-sticky-column-disabled]) > * > tr > :last-child:not([colspan]:not([colspan="1"])) :focus-visible {
+  scroll-margin-inline: 0;
 }
 
 :is(.dnb-table--sticky-column-first:not([data-sticky-column-disabled]), .dnb-table--sticky-column-last:not([data-sticky-column-disabled])).dnb-table > thead > tr {

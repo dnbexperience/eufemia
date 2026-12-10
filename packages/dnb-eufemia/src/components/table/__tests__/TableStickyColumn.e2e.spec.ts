@@ -576,6 +576,9 @@ test.describe('Table sticky column', () => {
         link.href = '#'
         link.textContent = 'Day'
         cell.replaceChildren(link)
+
+        // Without room for the focus ring
+        cell.classList.add('dnb-table__td--no-spacing')
       })
     await scrollView.evaluate((element) => {
       element.scrollTo({ left: 200, behavior: 'instant' })
@@ -583,6 +586,9 @@ test.describe('Table sticky column', () => {
     await expect(scrollView).toHaveJSProperty('scrollLeft', 200)
 
     const link = row.getByRole('link', { name: 'Day' })
+
+    // Like keyboard focus, which leaves room for the focus ring elsewhere
+    await page.keyboard.press('Shift')
     await link.focus()
 
     // Browsers scroll the focused element into view with some delay, so do it at once
