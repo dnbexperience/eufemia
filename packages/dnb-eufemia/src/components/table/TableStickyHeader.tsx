@@ -215,8 +215,9 @@ export const useStickyHeader = ({
 
         // Text inputs match :focus-visible also when they are clicked, so focus on the pressed element is left alone
         let pointerTarget: EventTarget = null
-        const onPointerDown = ({ target }: PointerEvent) => {
-          pointerTarget = target
+        const onPointerDown = (event: PointerEvent) => {
+          // The document sees the shadow host as the target of a click inside a shadow root
+          pointerTarget = event.composedPath?.()[0] || event.target
         }
         const onKeyDown = () => {
           pointerTarget = null
@@ -241,7 +242,9 @@ export const useStickyHeader = ({
           }
 
           const scrollIntoView = () => {
-            if (document.activeElement !== element) {
+            // Inside a shadow root, the document only knows the host as the active element
+            const root = element.getRootNode() as Document | ShadowRoot
+            if (root.activeElement !== element) {
               return // stop here
             }
 

@@ -223,26 +223,28 @@ test.describe('Table sticky header with minified CSS', () => {
         document.documentElement.style.scrollPaddingTop = '0px'
       })
 
-      const input = await rows.evaluateAll((trs: Array<HTMLElement>) => {
-        const bottom = document
-          .querySelector('thead tr')
-          .getBoundingClientRect().bottom
-        const row = trs.find(
-          (tr) => tr.getBoundingClientRect().bottom > bottom
-        )
-        const input = document.createElement('input')
-        input.setAttribute('aria-label', 'Partly covered')
-        row.cells[2].replaceChildren(input)
+      const input = await rows.evaluateAll(
+        (trs: Array<HTMLTableRowElement>) => {
+          const bottom = document
+            .querySelector('thead tr')
+            .getBoundingClientRect().bottom
+          const row = trs.find(
+            (tr) => tr.getBoundingClientRect().bottom > bottom
+          )
+          const input = document.createElement('input')
+          input.setAttribute('aria-label', 'Partly covered')
+          row.cells[2].replaceChildren(input)
 
-        // Only the lower half of the input is visible
-        const { top, height } = input.getBoundingClientRect()
-        window.scrollBy({
-          top: top - (bottom - height / 2),
-          behavior: 'instant',
-        })
-        const rect = input.getBoundingClientRect()
-        return { x: rect.left + 10, y: rect.bottom - height / 4 }
-      })
+          // Only the lower half of the input is visible
+          const { top, height } = input.getBoundingClientRect()
+          window.scrollBy({
+            top: top - (bottom - height / 2),
+            behavior: 'instant',
+          })
+          const rect = input.getBoundingClientRect()
+          return { x: rect.left + 10, y: rect.bottom - height / 4 }
+        }
+      )
       await page.mouse.click(input.x, input.y)
       await expect(page.getByLabel('Partly covered')).toBeFocused()
       await page.evaluate(

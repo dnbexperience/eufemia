@@ -917,6 +917,80 @@ describe('useStickyHeader', () => {
 
     expect(trElem.style.getPropertyValue('--table-offset')).toEqual('')
   })
+
+  it('should leave focus alone after a click on the element inside a shadow root', () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const container = document.createElement('div')
+    host.attachShadow({ mode: 'open' }).appendChild(container)
+
+    render(
+      <Table sticky>
+        <thead>
+          <Tr>
+            <Th>Header</Th>
+          </Tr>
+        </thead>
+        <tbody>
+          <Tr>
+            <Td>
+              <input aria-label="Partly covered" />
+            </Td>
+          </Tr>
+        </tbody>
+      </Table>,
+      { container }
+    )
+
+    const tableElem = container.querySelector('table')
+    const trElem = container.querySelector('tr')
+    const input = container.querySelector('input')
+    vi.spyOn(tableElem, 'offsetHeight', 'get').mockReturnValue(480)
+    vi.spyOn(tableElem, 'offsetTop', 'get').mockReturnValue(160)
+    vi.spyOn(
+      container.querySelector('th'),
+      'offsetHeight',
+      'get'
+    ).mockReturnValue(72)
+    vi.runAllTimers() // run applyObservers
+    simulateScroll(200)
+    expect(trElem).toHaveAttribute('data-is-sticky')
+
+    // The header covers the upper half of the input
+    vi.spyOn(trElem, 'getBoundingClientRect').mockReturnValue({
+      bottom: 100,
+    } as DOMRect)
+    vi.spyOn(input, 'getBoundingClientRect').mockReturnValue({
+      top: 80,
+      bottom: 120,
+      left: 0,
+      right: 100,
+    } as DOMRect)
+    const matches = input.matches.bind(input)
+    vi.spyOn(input, 'matches').mockImplementation(
+      (selector) => selector === ':focus-visible' || matches(selector)
+    )
+    const scrollTo = vi
+      .spyOn(window, 'scrollTo')
+      .mockImplementation(() => null)
+
+    fireEvent.pointerDown(input, { composed: true })
+    input.focus()
+    vi.advanceTimersByTime(1000)
+
+    expect(document.activeElement).toBe(host)
+    expect(scrollTo).not.toHaveBeenCalled()
+
+    // Focus moved by code after a click elsewhere is corrected
+    input.blur()
+    fireEvent.pointerDown(document.body)
+    input.focus()
+    vi.advanceTimersByTime(1000)
+
+    expect(scrollTo).toHaveBeenCalledWith({ top: 200 - 28 })
+
+    host.remove()
+  })
 })
 
 describe('Table aria', () => {
