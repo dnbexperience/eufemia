@@ -212,10 +212,21 @@ export const useStickyHeader = ({
 
         // Browsers scroll focused elements only to the edge of the scroll container, where the stuck header covers them
         let stopFocusCheck: () => void = null
+
+        // Text inputs match :focus-visible also when they are clicked, so the last input type is tracked
+        let usesPointer = false
+        const onPointerDown = () => {
+          usesPointer = true
+        }
+        const onKeyDown = () => {
+          usesPointer = false
+        }
+
         const onFocusIn = ({ target }: FocusEvent) => {
           const element = target as HTMLElement
 
           if (
+            usesPointer ||
             element.closest?.('table') !== tableElem ||
             !element.closest('tbody') ||
             !element.matches(':focus-visible')
@@ -228,13 +239,18 @@ export const useStickyHeader = ({
               return // stop here
             }
 
+            // At the last row, the header moves along with the rows until it is stuck again
+            const headerBottom =
+              trElem.getBoundingClientRect().bottom +
+              (isAtEnd ? offset - Math.max(0, tableHeight - thHeight) : 0)
+
             // Includes a gap for the focus ring
             const rem =
               parseFloat(
                 window.getComputedStyle(document.documentElement).fontSize
               ) || 16
             const covered =
-              trElem.getBoundingClientRect().bottom +
+              headerBottom +
               0.5 * rem -
               element.getBoundingClientRect().top
 
@@ -330,6 +346,14 @@ export const useStickyHeader = ({
             bindScroll()
             window.addEventListener('resize', onResize)
             tableElem.addEventListener('focusin', onFocusIn)
+            document.addEventListener('pointerdown', onPointerDown, {
+              capture: true,
+              passive: true,
+            })
+            document.addEventListener('keydown', onKeyDown, {
+              capture: true,
+              passive: true,
+            })
 
             // Rows can be added or removed without a scroll or resize event
             if (typeof ResizeObserver !== 'undefined') {
@@ -349,6 +373,8 @@ export const useStickyHeader = ({
           scrollTargetElem?.removeEventListener('scroll', onScroll)
           window.removeEventListener('resize', onResize)
           tableElem.removeEventListener('focusin', onFocusIn)
+          document.removeEventListener('pointerdown', onPointerDown, true)
+          document.removeEventListener('keydown', onKeyDown, true)
           stopFocusCheck?.()
         }
       } catch (e) {

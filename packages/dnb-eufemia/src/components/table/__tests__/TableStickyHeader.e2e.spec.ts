@@ -217,6 +217,79 @@ test.describe('Table sticky header with minified CSS', () => {
       await expect.poll(coveredHeight).toBeLessThanOrEqual(0)
     })
 
+    await test.step('without scrolling when a text input underneath the header is clicked', async () => {
+      // The scroll padding of the portal lets the browser scroll by itself
+      await page.evaluate(() => {
+        document.documentElement.style.scrollPaddingTop = '0px'
+      })
+
+      const input = await rows.evaluateAll((trs: Array<HTMLElement>) => {
+        const bottom = document
+          .querySelector('thead tr')
+          .getBoundingClientRect().bottom
+        const row = trs.find(
+          (tr) => tr.getBoundingClientRect().bottom > bottom
+        )
+        const input = document.createElement('input')
+        input.setAttribute('aria-label', 'Partly covered')
+        row.cells[2].replaceChildren(input)
+
+        // Only the lower half of the input is visible
+        const { top, height } = input.getBoundingClientRect()
+        window.scrollBy({
+          top: top - (bottom - height / 2),
+          behavior: 'instant',
+        })
+        const rect = input.getBoundingClientRect()
+        return { x: rect.left + 10, y: rect.bottom - height / 4 }
+      })
+      await page.mouse.click(input.x, input.y)
+      await expect(page.getByLabel('Partly covered')).toBeFocused()
+      await page.evaluate(
+        () =>
+          new Promise((resolve) => {
+            let frames = 40
+            const next = () =>
+              --frames > 0 ? requestAnimationFrame(next) : resolve(null)
+            requestAnimationFrame(next)
+          })
+      )
+      expect(await coveredHeight()).toBeGreaterThan(0)
+    })
+
+    await test.step('when the header rests on the last row', async () => {
+      await page.evaluate(() => {
+        const table = document.querySelector('table')
+        const cell =
+          table.tBodies[0].rows[table.tBodies[0].rows.length - 1].cells[1]
+        cell.tabIndex = 0
+        cell.setAttribute('aria-label', 'Last row')
+
+        const after = document.createElement('button')
+        after.type = 'button'
+        after.textContent = 'After the table'
+        table.closest('.dnb-scroll-view').after(after)
+
+        // The header can not move any further, and rests partly under the page header
+        const headerHeight = document
+          .querySelector('thead tr')
+          .getBoundingClientRect().height
+        window.scrollBy({
+          top:
+            table.getBoundingClientRect().bottom - (56 + headerHeight / 2),
+          behavior: 'instant',
+        })
+      })
+      await expect(header).toHaveAttribute('data-is-at-end')
+
+      await page.getByRole('button', { name: 'After the table' }).focus()
+      await page.keyboard.press(
+        browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab'
+      )
+      await expect(page.getByLabel('Last row')).toBeFocused()
+      await expect.poll(coveredHeight).toBeLessThanOrEqual(0)
+    })
+
     await test.step('when the header follows a scroll view with a scrollbar', async () => {
       await page.evaluate(() =>
         window.scrollTo({ top: 0, behavior: 'instant' })
