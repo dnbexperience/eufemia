@@ -2648,6 +2648,22 @@ describe('Field.Number', () => {
       expect(statusElement.textContent).toContain(expectedText)
     })
 
+    it('should show error when typing beyond MAX_SAFE_INTEGER with dot as thousands separator', async () => {
+      render(
+        <SharedProvider locale="da-DK">
+          <Field.Number />
+        </SharedProvider>
+      )
+      const input = document.querySelector('input')
+
+      await userEvent.type(input, '99999999999999999')
+
+      expect(input).toHaveValue('999.999.999.999.999')
+      expect(
+        document.querySelector('.dnb-form-status')
+      ).toBeInTheDocument()
+    })
+
     it('should clear error when user types a valid value', async () => {
       render(<Field.Number />)
       const input = document.querySelector('input')
