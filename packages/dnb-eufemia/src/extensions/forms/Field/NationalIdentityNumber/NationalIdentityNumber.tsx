@@ -140,11 +140,27 @@ export function getBirthDateByFnrOrDnr(value: string) {
   }
 
   const yearPart = value.substring(4, 6)
-  const centuryNumber = Number.parseInt(value.substring(6, 7), 10)
+  const year = Number.parseInt(yearPart, 10)
+  const individualDigit = Number.parseInt(value.substring(6, 7), 10)
 
-  const isBornIn20XX = centuryNumber >= 5
-  const year = isBornIn20XX ? `20${yearPart}` : `19${yearPart}`
-  const month = Number.parseInt(value.substring(2, 4), 10)
+  // Skatteetaten's ranges for the individual number (digits 7–9). Only its
+  // first digit is needed: 000–499 → 1900s, 900–999 with year 40–99 → 1900s,
+  // 500–749 with year 54–99 → 1800s, and otherwise 2000s.
+  const century =
+    individualDigit < 5 || (individualDigit === 9 && year >= 40)
+      ? 1900
+      : individualDigit < 8 && year >= 54
+        ? 1800
+        : 2000
+
+  // H-numbers add 40 to the month and synthetic test numbers add 80
+  const monthPart = Number.parseInt(value.substring(2, 4), 10)
+  const month =
+    monthPart > 80
+      ? monthPart - 80
+      : monthPart > 40
+        ? monthPart - 40
+        : monthPart
 
   const differentiatorValue =
     value.length > 0
@@ -156,7 +172,7 @@ export function getBirthDateByFnrOrDnr(value: string) {
     ? Number.parseInt(value.substring(0, 2), 10) - 40
     : Number.parseInt(value.substring(0, 2), 10)
 
-  return new Date(Number.parseInt(year, 10), month - 1, day)
+  return new Date(century + year, month - 1, day)
 }
 
 export function createMinimumAgeValidator(

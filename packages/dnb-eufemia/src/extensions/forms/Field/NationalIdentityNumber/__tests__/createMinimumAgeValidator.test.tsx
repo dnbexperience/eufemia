@@ -224,6 +224,22 @@ describe('createMinimumAgeValidator', () => {
         }
       )
 
+      it.each([
+        ['15068590091', 'individual number 900 and birth year 85 (1985)'],
+        ['1506859', 'only the first individual digit 9 and birth year 85'],
+        ['15067550002', 'individual number 500 and birth year 75 (1875)'],
+        ['10430650000', 'an H-number, with 40 added to the month'],
+        ['10830650000', 'a synthetic number, with 80 added to the month'],
+      ])('accepts the adult %s with %s', (value) => {
+        expect(minimum18YearsValidator(value)).toBeUndefined()
+      })
+
+      it('rejects 15061090000 with individual number 900 and birth year 10 (2010)', () => {
+        expect(minimum18YearsValidator('15061090000')).toBeInstanceOf(
+          FormError
+        )
+      })
+
       it('returns a length error when the value has fewer than 7 digits', () => {
         const result = minimum18YearsValidator('123456')
         expect(result).toBeInstanceOf(FormError)
