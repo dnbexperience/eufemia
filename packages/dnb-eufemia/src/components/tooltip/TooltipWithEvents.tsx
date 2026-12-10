@@ -515,7 +515,7 @@ function TooltipWithEvents(props: TooltipProps & TooltipWithEventsProps) {
     [onAnimationEnd]
   )
 
-  // Keep the Popover active until Tooltip's cancellable hide delay expires.
+  // Keep the Popover active until Tooltip's cancelable hide delay expires.
   return (
     <>
       <Popover
