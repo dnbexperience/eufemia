@@ -187,6 +187,8 @@ Name the headings in the Events section after the component, followed by "events
 
 Portal builds a table of contents from visible documentation headings and their anchor links. Headings inside component demos are excluded. Keep headings descriptive and their anchor ids unique, including when importing MDX partials.
 
+Write headings in sentence case. Capitalize only names, such as component names (`Form.Handler`) and product names (Visual Studio Code). Use the same heading for the same kind of section on different pages, such as "Usage", "When to use Eufemia Forms" or "Keyboard support".
+
 Pages without section headings omit the table of contents. Otherwise, the page title is included as the first link, using TableOfContent.Data's includeH1 option. It links back to the introduction and becomes current before the first section. The configured tocDepth still counts section levels below H1.
 
 The static HTML includes the table of contents and its heading data alongside the page content. Hydration reuses that data, then tracks headings that are added, removed or changed in the browser. The mobile disclosure and desktop links are styled for the viewport before hydration.
