@@ -334,7 +334,7 @@ test.describe('Portal table of contents', () => {
     ).not.toBeVisible()
   })
 
-  test('marks Requirements before the exact last scroll pixel, including zoomed text', async ({
+  test('marks the last section before the exact last scroll pixel, including zoomed text', async ({
     page,
   }) => {
     for (const [width, height, fontSize] of [
@@ -343,7 +343,7 @@ test.describe('Portal table of contents', () => {
       [390, 844, 16],
     ]) {
       await page.setViewportSize({ width, height })
-      await page.goto('/web/forms/')
+      await page.goto('/web/forms/getting-started/')
       const toc = page.locator('#portal-page-toc')
       await expect(toc).toBeVisible()
       await expect(page.locator('html')).toHaveAttribute(
@@ -384,7 +384,7 @@ test.describe('Portal table of contents', () => {
           gap
         )
         await expect(
-          toc.getByRole('link', { name: 'Requirements', exact: true })
+          toc.getByRole('link', { name: 'Continue', exact: true })
         ).toHaveAttribute('aria-current', 'location')
       }
     }
@@ -393,10 +393,10 @@ test.describe('Portal table of contents', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
-    await page.goto('/web/forms/#quick-start')
+    await page.goto('/web/forms/best-practices-on-forms/#validation')
     const toc = page.locator('#portal-page-toc')
     await expect(
-      toc.getByRole('link', { name: 'Quick start', exact: true })
+      toc.getByRole('link', { name: 'Validation', exact: true })
     ).toHaveAttribute('aria-current', 'location')
     const expected = await toc.locator('a').allTextContents()
     await page.evaluate(() => {
@@ -437,13 +437,15 @@ test.describe('Portal table of contents', () => {
     })
     expect(observed.down).toEqual(expected)
     expect(observed.up).toEqual([...expected].reverse())
-    await expect(page).toHaveURL(/#quick-start$/)
+    await expect(page).toHaveURL(/#validation$/)
   })
   test('uses a visible arrival hash only until manual scrolling starts', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
-    await page.goto('/web/forms/#create-your-own-component')
+    await page.goto(
+      '/web/forms/getting-started/#create-your-own-component'
+    )
     const toc = page.locator('#portal-page-toc')
     const link = toc.getByRole('link', {
       name: 'Create your own component',
@@ -451,7 +453,7 @@ test.describe('Portal table of contents', () => {
     })
     await expect(link).toHaveAttribute('aria-current', 'location')
     await expect(
-      toc.getByRole('link', { name: 'Requirements', exact: true })
+      toc.getByRole('link', { name: 'Continue', exact: true })
     ).not.toHaveAttribute('aria-current')
     await page.mouse.wheel(0, -1500)
     await expect(link).not.toHaveAttribute('aria-current', 'location')
@@ -463,7 +465,7 @@ test.describe('Portal table of contents', () => {
       })
     )
     await expect(
-      toc.getByRole('link', { name: 'Requirements', exact: true })
+      toc.getByRole('link', { name: 'Continue', exact: true })
     ).toHaveAttribute('aria-current', 'location')
   })
   test('keeps the selection outline aligned after page changes', async ({

@@ -1,6 +1,6 @@
 ---
 title: DataContext
-description: '`DataContext` interweaves your data-set with your form fields.'
+description: '`DataContext` binds your dataset to your form fields.'
 hideInMenu: true
 breadcrumb:
   - text: Forms
@@ -20,6 +20,8 @@ legacyFragments:
 
 import ListDataContextComponents from './DataContext/ListDataContextComponents'
 
+**Building a form?** Use [Form.Handler](/web/forms/Form/Handler/) instead. It uses `DataContext` internally and also provides an HTML form element and submit handling. Use `DataContext.Provider` directly only when you need a common data source for `Field` and `Value` components without a form element.
+
 `DataContext` builds a surrounding [React context](https://react.dev/learn/passing-data-deeply-with-context) that binds an entire source dataset together with the fields placed within. It enables fields and other components to retrieve data from the source data using `path` parameters that identify where in the source data the target value is located, and the same components will report changes to the data back so the context can update the dataset.
 
 Example of using the `DataContext.Provider`:
@@ -29,8 +31,6 @@ Example of using the `DataContext.Provider`:
   <Field.Name.First path="/firstName" />
 </DataContext.Provider>
 ```
-
-For a more complete feature set tailored to building forms, please use [Form.Handler](/web/forms/Form/Handler). It uses DataContext internally.
 
 ## Components
 
