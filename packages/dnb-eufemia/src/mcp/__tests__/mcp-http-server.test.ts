@@ -8,6 +8,7 @@
  */
 
 import fs from 'fs'
+import http from 'http'
 import os from 'os'
 import path from 'path'
 
@@ -629,6 +630,88 @@ describe('mcp-http-server origin allowlist normalization', () => {
       log.mockRestore()
     }
   }, 15000)
+})
+
+describe('mcp-http-server with a Host allowlist', () => {
+  let fixture: DocsFixture
+  let server: RunningHttpServer
+
+  // fetch() does not let a request set its own Host header
+  const statusForHost = (hostHeader: string) =>
+    new Promise<number>((resolve, reject) => {
+      http
+        .get(
+          {
+            host: '127.0.0.1',
+            port: server.port,
+            path: '/healthz',
+            headers: { Host: hostHeader },
+          },
+          (res) => {
+            res.resume()
+            resolve(res.statusCode)
+          }
+        )
+        .on('error', reject)
+    })
+
+  beforeAll(async () => {
+    fixture = createDocsFixture()
+    server = await startHttpServer({
+      docsRoot: fixture.docsRoot,
+      port: 0,
+      host: '127.0.0.1',
+      silent: true,
+      allowedHosts: [
+        'eufemia-mcp.dnb.no',
+        'localhost',
+        '::1',
+        '[fe80::1]',
+        '[::2',
+        'portal.dnb.no:8000',
+        '[::3]:8787',
+      ],
+    })
+  })
+
+  afterAll(async () => {
+    await server.close()
+    fixture.cleanup()
+  })
+
+  it.each([
+    'eufemia-mcp.dnb.no',
+    'eufemia-mcp.dnb.no:443',
+    'EUFEMIA-MCP.DNB.NO',
+    'localhost:8787',
+    '[::1]:8787',
+    '[::1]',
+    '[FE80::1]:8787',
+    'portal.dnb.no:8000',
+    '[::3]:8787',
+  ])('allows the Host %s', async (hostHeader) => {
+    expect(await statusForHost(hostHeader)).toBe(200)
+  })
+
+  it.each([
+    'example.org',
+    'eufemia-mcp.dnb.no.example.org',
+    'example.org@eufemia-mcp.dnb.no',
+    '[::2]:8787',
+    '[::1',
+    '[',
+    '[::1]x',
+    '[::1]:',
+    '[::1]:123456',
+    '[::1]:8787x',
+    '[::1][::2]',
+    'portal.dnb.no',
+    'portal.dnb.no:8001',
+    '[::3]',
+    '[::3]:8788',
+  ])('rejects the Host %s', async (hostHeader) => {
+    expect(await statusForHost(hostHeader)).toBe(403)
+  })
 })
 
 describe('mcp-http-server default bind host', () => {
