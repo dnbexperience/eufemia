@@ -1,5 +1,7 @@
-import Ajv from 'ajv/dist/2020.js'
+import Ajv, { _, str } from 'ajv/dist/2020.js'
+import type { CodeKeywordDefinition } from 'ajv/dist/2020.js'
 import ajvErrors from 'ajv-errors'
+import { isMultipleOf } from './isMultipleOf'
 import {
   ajvErrorsToFormErrors,
   ajvErrorsToOneFormError,
@@ -13,19 +15,37 @@ export type AjvInstance = Ajv & {
 }
 
 /**
- * Creates or enhances an Ajv instance.
- * If no instance is provided, a new one is created with the allErrors option enabled
- * and multipleOfPrecision set, so decimal multipleOf values like 0.01 validate correctly.
- * The ajv-errors plugin is added to the instance if it hasn't been added yet.
+ * Same as the built-in multipleOf keyword, but allows for the rounding error of binary floats,
+ * so decimal values like 0.01 validate the same way as in Field.Number.
  */
-export function makeAjvInstance(instance?: Ajv): AjvInstance {
-  return enhanceAjvInstance(
-    instance || new Ajv({ allErrors: true, multipleOfPrecision: 6 })
-  )
+const multipleOfKeyword: CodeKeywordDefinition = {
+  keyword: 'multipleOf',
+  type: 'number',
+  schemaType: 'number',
+  $data: true,
+  error: {
+    message: ({ schemaCode }) => str`must be multiple of ${schemaCode}`,
+    params: ({ schemaCode }) => _`{multipleOf: ${schemaCode}}`,
+  },
+  code(cxt) {
+    const { gen, data, schemaCode } = cxt
+    const isMultipleOfFn = gen.scopeValue('func', { ref: isMultipleOf })
+    cxt.fail$data(_`!${isMultipleOfFn}(${data}, ${schemaCode})`)
+  },
 }
 
 /**
- * Enhances an Ajv instance by adding the ajv-errors plugin if it hasn't been added yet.
+ * Creates or enhances an Ajv instance.
+ * If no instance is provided, a new one is created with allErrors option enabled.
+ * The ajv-errors plugin is added to the instance if it hasn't been added yet.
+ */
+export function makeAjvInstance(instance?: Ajv): AjvInstance {
+  return enhanceAjvInstance(instance || new Ajv({ allErrors: true }))
+}
+
+/**
+ * Enhances an Ajv instance by adding the ajv-errors plugin if it hasn't been added yet,
+ * and by replacing the multipleOf keyword with one that supports decimal values.
  *
  * @param instance - Optional custom instance of Ajv.
  * @returns The created or provided instance of Ajv.
@@ -34,6 +54,12 @@ export function enhanceAjvInstance(instance?: Ajv): AjvInstance {
   if (!instance['__ajvErrors__']) {
     ajvErrors(instance)
     instance['__ajvErrors__'] = true
+  }
+
+  if (!instance['__multipleOf__']) {
+    instance.removeKeyword('multipleOf')
+    instance.addKeyword(multipleOfKeyword)
+    instance['__multipleOf__'] = true
   }
 
   instance['ajvErrorsToFormErrors'] = ajvErrorsToFormErrors
