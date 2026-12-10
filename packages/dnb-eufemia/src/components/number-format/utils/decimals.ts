@@ -7,12 +7,12 @@ import type {
   NumberFormatInternalOptions,
 } from './types'
 import { parseDecimal, roundDecimal } from './decimalValue'
-import type { DecimalRounding } from './decimalValue'
+import type { NumberFormatDecimalRounding } from './decimalValue'
 
 function roundValue(
   value: NumberFormatValue,
   places: number,
-  mode: DecimalRounding
+  mode: NumberFormatDecimalRounding
 ): NumberFormatValue {
   if (!Number.isInteger(places)) {
     return value
