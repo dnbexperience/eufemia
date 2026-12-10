@@ -1853,6 +1853,7 @@ describe('useFieldProps', () => {
           nb.Field.errorRequired
         )
         expect(log).not.toHaveBeenCalledWith(
+          expect.anything(),
           expect.stringContaining('Could not resolve translation key')
         )
 
@@ -1876,6 +1877,7 @@ describe('useFieldProps', () => {
           nb.StringField.errorMinLength.replace('{minLength}', '6')
         )
         expect(log).not.toHaveBeenCalledWith(
+          expect.anything(),
           expect.stringContaining('Could not resolve translation key')
         )
 
