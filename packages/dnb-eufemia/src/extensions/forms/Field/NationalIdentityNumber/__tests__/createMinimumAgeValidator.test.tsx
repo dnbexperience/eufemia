@@ -1,7 +1,10 @@
 import { render, waitFor, screen } from '@testing-library/react'
 import type { Validator } from '../../..'
 import { Field } from '../../..'
-import { createMinimumAgeValidator } from '../NationalIdentityNumber'
+import {
+  createMinimumAgeValidator,
+  getBirthDateByFnrOrDnr,
+} from '../NationalIdentityNumber'
 import { FormError } from '../../../utils'
 
 import nbNO from '../../../constants/locales/nb-NO'
@@ -237,6 +240,19 @@ describe('createMinimumAgeValidator', () => {
           FormError
         )
       })
+
+      // Skatteetaten's examples of numbers issued from 2032:
+      // https://skatteetaten.github.io/folkeregisteret-api-dokumentasjon/nytt-fodselsnummer-fra-2032/
+      it.each([
+        ['02013299997', new Date(2032, 0, 2)],
+        ['30108299920', new Date(1982, 9, 30)],
+        ['30108299939', new Date(1982, 9, 30)],
+      ])(
+        'derives the birth date of the 2032 number %s',
+        (value, birthDate) => {
+          expect(getBirthDateByFnrOrDnr(value)).toEqual(birthDate)
+        }
+      )
 
       it('returns a length error when the value has fewer than 7 digits', () => {
         const result = minimum18YearsValidator('123456')
