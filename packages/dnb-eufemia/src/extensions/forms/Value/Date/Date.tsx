@@ -79,7 +79,7 @@ function DateComponent(props: ValueDateProps) {
   return <StringValue {...stringProps} />
 }
 
-// Else a value that is not a date is shown as 1 January 1970
+// Else a value that is not a date is not shown at all
 function isReadableDate(value: string) {
   return (
     !value ||
