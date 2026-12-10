@@ -631,6 +631,79 @@ describe('mcp-http-server origin allowlist normalization', () => {
   }, 15000)
 })
 
+describe('mcp-http-server session limits', () => {
+  let fixture: DocsFixture
+  let server: RunningHttpServer
+
+  const initialize = (url: string) =>
+    postJson(`${url}/mcp`, {
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'initialize',
+      params: {
+        protocolVersion: '2025-11-25',
+        capabilities: {},
+        clientInfo: { name: 'eufemia-test', version: '0.0.0' },
+      },
+    })
+
+  const listTools = (url: string, sessionId: string) =>
+    postJson(
+      `${url}/mcp`,
+      { jsonrpc: '2.0', id: 2, method: 'tools/list' },
+      { 'mcp-session-id': sessionId }
+    )
+
+  beforeEach(async () => {
+    fixture = createDocsFixture()
+    server = await startHttpServer({
+      docsRoot: fixture.docsRoot,
+      port: 0,
+      host: '127.0.0.1',
+      silent: true,
+      sessionIdleTimeout: 200,
+      maxSessions: 2,
+    })
+  })
+
+  afterEach(async () => {
+    await server.close()
+    fixture.cleanup()
+  })
+
+  it('answers 404 for an unknown session id, so the client starts a new session', async () => {
+    const res = await listTools(server.url, 'unknown-session')
+
+    expect(res.status).toBe(404)
+  })
+
+  it('closes a session after it has been idle', async () => {
+    const initRes = await initialize(server.url)
+    const sessionId = initRes.headers.get('mcp-session-id')
+    await readSseEvent(initRes)
+
+    const activeRes = await listTools(server.url, sessionId)
+    expect(activeRes.status).toBe(200)
+    await readSseEvent(activeRes)
+
+    await new Promise((resolve) => setTimeout(resolve, 600))
+
+    expect((await listTools(server.url, sessionId)).status).toBe(404)
+  })
+
+  it('refuses a new session when the maximum is open', async () => {
+    for (let i = 0; i < 2; i++) {
+      const res = await initialize(server.url)
+      expect(res.status).toBe(200)
+      await readSseEvent(res)
+    }
+
+    const res = await initialize(server.url)
+
+    expect(res.status).toBe(503)
+  })
+})
+
 describe('mcp-http-server default bind host', () => {
   it('binds to loopback by default', async () => {
     const fixture = createDocsFixture()

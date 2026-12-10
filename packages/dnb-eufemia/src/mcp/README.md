@@ -79,7 +79,9 @@ The HTTP server exposes:
   `transports` lists `sse` only when the legacy SSE transport is installed.
 - `POST /mcp`, `GET /mcp`, `DELETE /mcp` — MCP 2025 and `2026-07-28`
   on the same URL. Existing 2025 clients keep their stateful sessions; modern
-  clients use stateless per-request serving.
+  clients use stateless per-request serving. A stateful session closes after
+  30 minutes without requests, and at most 1000 are open at once. A request
+  for a closed session gets `404`, so the client starts a new one.
 - `GET /sse` — legacy SSE stream. Emits an `endpoint` event with `/messages?sessionId=<id>`.
   Needs `@modelcontextprotocol/server-legacy`.
 - `POST /messages?sessionId=<id>` — legacy SSE message endpoint.
