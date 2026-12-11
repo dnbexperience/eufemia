@@ -132,7 +132,7 @@ export type DataContextProviderProps<Data extends JsonObject> =
      */
     errorMessages?: GlobalErrorMessagesWithPaths
     /**
-     * Mutate the data context (internally as well) based on your criteria: `({ path, value, data, properties, internal }) => 'new value'`. It will iterate on each data entry (/path).
+     * Mutate the data context (internally as well) based on your criteria: `({ path, value, data, properties, internal }) => 'new value'`. It will iterate on each data entry (/path). It runs on the initial `data` or `defaultData`, when the `data` property changes, and on every change in the form. Data set with `Form.setData` or `Form.useData` is transformed with the next change in the form.
      */
     transformIn?: TransformData
     /**
@@ -839,6 +839,7 @@ export default function Provider<Data extends JsonObject>(
       }
 
       if (typeof handler === 'function') {
+        const sourceData = data
         const run = (path) => {
           const { type } = fieldDisplayValueRef.current[path] || {}
           if (fireHandlerWhen?.({ type }) !== false) {
@@ -857,8 +858,8 @@ export default function Provider<Data extends JsonObject>(
           }
         }
 
-        // Then iterate over the rest of the internal data set
-        pointer.walk(internalDataRef.current, (value, path) => {
+        // Then iterate over the rest of the given data set
+        pointer.walk(sourceData, (value, path) => {
           if (fieldInternalsRef.current[path] === undefined) {
             run(path)
           }

@@ -227,6 +227,60 @@ describe('Form.Handler', () => {
     )
   })
 
+  it('should transform the new "data" and not the previous data with "transformIn"', () => {
+    const onSubmit = vi.fn()
+
+    const transformIn = ({ value }) => {
+      if (typeof value === 'string') {
+        return value.toUpperCase()
+      }
+
+      return value ?? 'fallback'
+    }
+
+    const { rerender } = render(
+      <Form.Handler onSubmit={onSubmit} transformIn={transformIn}>
+        <Field.String path="/foo" />
+      </Form.Handler>
+    )
+
+    rerender(
+      <Form.Handler
+        data={{ foo: 'foo', bar: 'bar' }}
+        onSubmit={onSubmit}
+        transformIn={transformIn}
+      >
+        <Field.String path="/foo" />
+      </Form.Handler>
+    )
+
+    expect(document.querySelector('input')).toHaveValue('FOO')
+
+    fireEvent.submit(document.querySelector('form'))
+    expect(onSubmit).toHaveBeenLastCalledWith(
+      { foo: 'FOO', bar: 'BAR' },
+      expect.anything()
+    )
+
+    rerender(
+      <Form.Handler
+        data={{ foo: 'baz' }}
+        onSubmit={onSubmit}
+        transformIn={transformIn}
+      >
+        <Field.String path="/foo" />
+      </Form.Handler>
+    )
+
+    expect(document.querySelector('input')).toHaveValue('BAZ')
+
+    fireEvent.submit(document.querySelector('form'))
+    expect(onSubmit).toHaveBeenLastCalledWith(
+      { foo: 'BAZ' },
+      expect.anything()
+    )
+  })
+
   it('should transform "defaultData" with "transformIn"', () => {
     const onSubmit = vi.fn()
 
