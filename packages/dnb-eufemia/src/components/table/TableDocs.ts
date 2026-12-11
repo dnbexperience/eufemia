@@ -38,7 +38,7 @@ export const TableProperties: PropertiesTableProps = {
     status: 'optional',
   },
   stickyOffset: {
-    doc: 'Defines the offset (top) from where the header should start to stick. Use a `rem` value like `"3.5rem"`, or a number in pixels. You may define your app header height here, if you have a sticky header on your page.',
+    doc: 'Defines the offset (top) from where the header should start to stick. Use a `rem` value like `"3.5rem"`, or a number in pixels. You may define your app header height here, if you have a sticky header on your page. With `sticky={true}`, the header sticks to the top of a `Table.ScrollView` that has its own vertical scrollbar instead.',
     type: ['string', 'number'],
     defaultValue: '0',
     status: 'optional',
@@ -85,7 +85,7 @@ export const TableProperties: PropertiesTableProps = {
 export const TableEventProperties: PropertiesTableProps = {
   collapseAllHandleRef: {
     doc: 'Ref handle to collapse all expanded accordion rows. Send in a ref and use `.current()` to collapse all rows.',
-    type: 'React.RefObject<() => void>',
+    type: 'React.RefObject<(() => void) | null | undefined>',
     status: 'optional',
   },
 }

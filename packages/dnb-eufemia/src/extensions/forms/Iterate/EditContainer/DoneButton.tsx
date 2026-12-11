@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useRef } from 'react'
+import { useCallback, useContext } from 'react'
 import { clsx } from 'clsx'
 import { Button } from '../../../../components'
 import useTranslation from '../../hooks/useTranslation'
@@ -14,24 +14,13 @@ type Props = ButtonProps
 
 export default function DoneButton(props: Props) {
   const { className, ...restProps } = props
-  const { switchContainerMode, containerMode, arrayValue, index } =
-    useContext(IterateItemContext) || {}
+  const { switchContainerMode } = useContext(IterateItemContext) || {}
   const { hasError, hasVisibleError, setShowBoundaryErrors } =
     useContext(FieldBoundaryContext) || {}
   const { commitHandleRef } = useContext(PushContainerContext) || {}
   const { setShowError } = useContext(ToolbarContext) || {}
 
   const { doneButton } = useTranslation().IterateEditContainer
-  const valueBackupRef = useRef<unknown>(undefined)
-
-  useEffect(() => {
-    if (containerMode === 'edit' && !valueBackupRef.current) {
-      valueBackupRef.current = arrayValue?.[index]
-    }
-    if (containerMode === 'view') {
-      valueBackupRef.current = null
-    }
-  }, [arrayValue, containerMode, index])
 
   const doneHandler = useCallback(() => {
     if (hasError) {

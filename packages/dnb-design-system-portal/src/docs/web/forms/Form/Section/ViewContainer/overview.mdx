@@ -14,9 +14,9 @@ import * as Examples from './Examples'
 
 ## Overview
 
-`Form.Section.ViewContainer` enables users to toggle (with animation) the content of each item between this view and the [Form.Section.EditContainer](/web/forms/Form/Section/EditContainer/) container.
+`Form.Section.ViewContainer` enables users to toggle (with animation) the content of a section between this view and the [Form.Section.EditContainer](/web/forms/Form/Section/EditContainer/) container.
 
-By default, it features the toolbar containing a "Edit" button.
+By default, it features the toolbar containing an "Edit" button.
 
 ```tsx
 import { Form, Field, Value } from '@dnb/eufemia/extensions/forms'
@@ -41,7 +41,12 @@ import { Form } from '@dnb/eufemia/extensions/forms'
 render(<Form.Section.ViewContainer />)
 ```
 
-### Customize the Toolbar
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Form/Section/ViewContainer)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Form/Section/ViewContainer)
+
+### Customize the toolbar
 
 ```tsx
 import { Form, Value } from '@dnb/eufemia/extensions/forms'
@@ -49,7 +54,7 @@ import { Form, Value } from '@dnb/eufemia/extensions/forms'
 render(
   <Form.Section>
     <Form.Section.ViewContainer>
-      <Value.Name.Last itemPath="/name" />
+      <Value.Name.Last path="/name" />
 
       <Form.Section.Toolbar>
         <Form.Section.ViewContainer.EditButton />

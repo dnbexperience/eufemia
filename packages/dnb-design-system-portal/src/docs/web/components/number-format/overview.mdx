@@ -103,7 +103,7 @@ Here are the available options for the `rounding` property:
 - `half-even`: Round to the nearest even number.
 - `half-up` (default): Round up if the fractional part is 0.5 or greater; otherwise, round down.
 
-### Value Components
+### Value components
 
 The formatting helpers power several `Value.*` components:
 
@@ -315,7 +315,7 @@ You can disable this behavior:
 
 <ChangeLocale label="Locale used in the demos:" />
 
-### Default numbers
+### Default
 
 <NumberDefault />
 
@@ -329,7 +329,7 @@ For prominent values, use [Stat](/web/components/stat/) with `Stat.Currency` and
 
 <NumberHeroStyleAmount />
 
-### Compact (shorten) numbers
+### Compact numbers
 
 Shorten numbers should only be used for numbers above 100 000. A small `k` for thousand is not a Norwegian standard, and should not be used in formal contexts.
 
@@ -339,25 +339,31 @@ Shorten numbers should only be used for numbers above 100 000. A small `k` for t
 
 <NumberPercent />
 
-### Phone
+### Phone number
 
 By using `selectAll={false}` you disable the auto-select all feature.
 
 <NumberPhone />
 
-### Bank Account number (Kontonummer)
+### Bank account number
+
+Norwegian bank account number (kontonummer).
 
 <NumberBankAccount />
 
-### National Identification number (Fødselsnummer)
+### National identification number
+
+Norwegian national identification number (fødselsnummer).
 
 <NumberNationalIdentification />
 
-### Organization number (Organisasjonsnummer)
+### Organization number
+
+Norwegian organization number (organisasjonsnummer).
 
 <NumberOrganization />
 
-### Numbers and currencies in different locales
+### Locales
 
 <NumberLocales />
 
@@ -367,7 +373,7 @@ With `locale="auto"`, the value is formatted with the locale of the browser. A s
 
 <NumberBrowserLocale />
 
-### NumberFormat and spacing
+### Spacing
 
 The NumberFormat uses `display: inline-block;` in order to make the [spacing system](/web/layout-and-typography/layout/space) to work.
 
@@ -379,7 +385,7 @@ Control when to display the sign for numbers using the `signDisplay` property. O
 
 <NumberSignDisplay />
 
-### Using the Provider with NumberFormat
+### With Provider
 
 In this example every NumberFormat will receive the Provider defined properties, including `cleanCopyValue`.
 

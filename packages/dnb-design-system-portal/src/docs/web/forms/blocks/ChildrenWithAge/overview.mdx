@@ -13,36 +13,41 @@ import * as Examples from './Examples'
 
 ## Overview
 
-`ChildrenWithAge` is a block for displaying children with age. Check out the [source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/blocks/ChildrenWithAge) for more information.
+`ChildrenWithAge` is a block for entering or displaying children with age. Check out the [source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/blocks/ChildrenWithAge) for more information.
 
 ```tsx
 import { ChildrenWithAge } from '@dnb/eufemia/extensions/forms/blocks'
 render(<ChildrenWithAge />)
 ```
 
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/blocks/ChildrenWithAge)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/blocks/ChildrenWithAge)
+
 ## Demos
 
-### In Wizard
+### In a Wizard
 
 All features, and additional questions (`enableAdditionalQuestions`) and custom translations, are enabled in this example.
 
 <Examples.ChildrenWithAgeWizard />
 
-### Basic
+### Default
 
 <Examples.ChildrenWithAge />
 
-### With `joint-responsibility` question
+### With joint responsibility question
 
 <Examples.ChildrenWithAge
   enableAdditionalQuestions={['joint-responsibility']}
 />
 
-### With `daycare` question
+### With daycare question
 
 <Examples.ChildrenWithAge enableAdditionalQuestions={['daycare']} />
 
-### With `daycare` and `joint-responsibility` question
+### With both questions
 
 <Examples.ChildrenWithAge
   enableAdditionalQuestions={['daycare', 'joint-responsibility']}

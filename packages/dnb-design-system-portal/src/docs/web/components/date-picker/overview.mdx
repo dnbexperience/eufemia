@@ -52,7 +52,7 @@ import { DatePicker } from '@dnb/eufemia'
 - [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/date-picker)
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/date-picker)
 
-### When to use DatePicker vs Eufemia Forms
+### When to use Eufemia Forms
 
 <WhenToUseForms />
 
@@ -73,7 +73,7 @@ When a calendar has focus, these keys move between days:
 
 Days that cannot be selected are skipped. A key that would move the focus past `minDate` or `maxDate` does nothing.
 
-### Date Object
+### Date object
 
 The DatePicker operates with a default JavaScript Date instance as well as a string (ISO 8601) like `date="2019-05-05"` (yyyy-MM-dd).
 
@@ -147,7 +147,7 @@ import { DatePicker } from '@dnb/eufemia'
 import { getOsloDate } from '@dnb/eufemia/components/date-format/DateFormatUtils'
 ```
 
-### Min & Max date
+### Min and max date
 
 The `minDate` and `maxDate` props restrict which dates can be selected in the calendar view. Dates outside the given range will be disabled, both for single dates and ranges. However, the user can still type a date outside these limits directly in the input field — `minDate` and `maxDate` do **not** validate typed input.
 
@@ -165,7 +165,7 @@ If `minDate` or `maxDate` is given, the return object also contains information 
 
 ### Validation for `minDate`, `maxDate`, and invalid dates
 
-If you need validation of typed input against `minDate` and `maxDate`, use [Field.Date](/web/forms/feature-fields/Date/) instead. It has [built-in validation](/web/forms/feature-fields/Date/#date-limit-validation) for `minDate`, `maxDate`, and invalid dates, and will show the user an error message when the entered date is outside the allowed range.
+If you need validation of typed input against `minDate` and `maxDate`, use [Field.Date](/web/forms/feature-fields/Date/) instead. It has [built-in validation](/web/forms/feature-fields/Date/#min-and-max-date) for `minDate`, `maxDate`, and invalid dates, and will show the user an error message when the entered date is outside the allowed range.
 
 Automatically changing the user input leads to worse UX and confusion, as the user might not understand why the date changed. It's best practice to tell the user what is wrong and let them correct it.
 
@@ -183,7 +183,7 @@ Additional event return object properties:
 }
 ```
 
-### Root Element (React Portal)
+### PortalRoot
 
 The DatePicker component uses [PortalRoot](/web/components/portal-root) internally to render its calendar. See the [PortalRoot documentation](/web/components/portal-root) for information on how to control where the portal content appears in the DOM, and for the [BrowserTranslate helper](/web/components/portal-root/#browsertranslate-helper-google-translate) when browser translation tools such as Google Translate should not modify content rendered through PortalRoot.
 
@@ -206,35 +206,35 @@ import enUS from '@dnb/eufemia/shared/locales/en-US'
 </EufemiaProvider>
 ```
 
-### Range DatePicker
+### Range
 
 <VisibleWhenNotVisualTest>
   <DatePickerRange />
 </VisibleWhenNotVisualTest>
 
-### Default DatePicker
+### Default
 
 <DatePickerTrigger />
 
-### Default DatePicker with Input
+### With input
 
 <VisibleWhenNotVisualTest>
   <DatePickerWithInput />
 </VisibleWhenNotVisualTest>
 
-### Hidden Nav
+### Without navigation
 
 <VisibleWhenNotVisualTest>
   <DatePickerHiddenNav />
 </VisibleWhenNotVisualTest>
 
-### Show days in a specific month
+### Single month
 
 <VisibleWhenNotVisualTest>
   <DatePickerMonthOnly />
 </VisibleWhenNotVisualTest>
 
-### With info message
+### Info
 
 <VisibleWhenNotVisualTest>
   <DatePickerStatusMessage />
@@ -246,7 +246,7 @@ import enUS from '@dnb/eufemia/shared/locales/en-US'
   <DatePickerSuffix />
 </VisibleWhenNotVisualTest>
 
-### Linked DatePickers
+### Linked range calendars
 
 <DatePickerLinked />
 
@@ -254,18 +254,18 @@ import enUS from '@dnb/eufemia/shared/locales/en-US'
 
 <DatePickerYearNavigation />
 
-### DatePicker with error status (no input)
+### Error without input
 
 <DatePickerNoInputStatus />
 
-### DatePicker with error
+### Error with input
 
 <DatePickerErrorMessage />
 
-### DatePicker with error status
+### Error without message
 
 <DatePickerErrorStatus />
 
-### Inline DatePicker
+### Inline
 
 <DatePickerCalendarInline />

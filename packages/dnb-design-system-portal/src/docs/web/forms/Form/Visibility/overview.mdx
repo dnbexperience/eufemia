@@ -22,6 +22,11 @@ import { Form } from '@dnb/eufemia/extensions/forms'
 render(<Form.Visibility />)
 ```
 
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Form/Visibility)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Form/Visibility)
+
 ### Iterate.Visibility
 
 You can also use the [Iterate.Visibility](/web/forms/Iterate/Visibility/) component to target relative paths (`itemPath`) within an [Iterate.Array](/web/forms/Iterate/Array/) component.
@@ -74,7 +79,7 @@ import { Form, Field } from '@dnb/eufemia/extensions/forms'
 
 render(
   <>
-    <Field.Boolean path="/myField" />
+    <Field.Email path="/myField" />
     <Form.Visibility
       visibleWhen={{
         path: '/myField',
@@ -94,7 +99,7 @@ To prevent visibility changes during user interactions like typing, it shows the
 You can use the `animate` property to animate the visibility change. It can be used in combination with `keepInDOM`.
 
 ```tsx
-import { Form } from '@dnb/eufemia/extensions/forms'
+import { Form, Field } from '@dnb/eufemia/extensions/forms'
 render(
   <>
     <Field.Boolean path="/myState" />
@@ -110,7 +115,7 @@ render(
 You can use the `keepInDOM` property to keep the content in the DOM, even if it's not visible or accessible. This can be useful for fields that still need to run validation.
 
 ```tsx
-import { Form } from '@dnb/eufemia/extensions/forms'
+import { Form, Field } from '@dnb/eufemia/extensions/forms'
 render(
   <>
     <Field.Boolean path="/myState" />
@@ -126,7 +131,7 @@ render(
 You can disable children fields when they are hidden by using the `fieldPropsWhenHidden` property. It will pass the given properties to the children when the visibility is hidden. It needs to be used in combination with the `keepInDOM` property.
 
 ```tsx
-import { Form } from '@dnb/eufemia/extensions/forms'
+import { Form, Field } from '@dnb/eufemia/extensions/forms'
 render(
   <>
     <Field.Boolean path="/myState" />
@@ -141,7 +146,7 @@ render(
 )
 ```
 
-Check out the [Nested visibility example](#nested-visibility-example) to see how you can use `fieldPropsWhenHidden` and `keepInDOM`.
+Check out the [Nested visibility example](#nested) to see how you can use `fieldPropsWhenHidden` and `keepInDOM`.
 
 #### Why is this useful?
 
@@ -166,7 +171,7 @@ render(
 
 ## Demos
 
-### Boolean example
+### Boolean value
 
 <Examples.BooleanExample />
 
@@ -195,21 +200,21 @@ render(
 
 <Examples.BasedOnContext />
 
-### InferData
+### Infer data
 
 <Examples.InferData />
 
-### Nested visibility example
+### Nested
 
 Use `fieldPropsWhenHidden` and `keepInDOM` to keep the content in the DOM, even if it's not visible.
 
-In this example we filter out all fields that have the `data-exclude-field` attribute. See the console output for the result.
+In this example we filter out all fields that have the `data-exclude-field` attribute. The filtered data is shown in the log below the form.
 
 <Examples.NestedExample />
 
 ### Filter data
 
-**Note:** This example uses `filterData` with `pathDefined` on a Visibility component along, which is a declarative way to describe the data to be shown.
+**Note:** This example uses `filterData` with `pathDefined` on a Visibility component, which is a declarative way to describe the data to be shown.
 
 <Examples.FilterData />
 
@@ -217,6 +222,6 @@ In this example we filter out all fields that have the `data-exclude-field` attr
 
 <Examples.InheritVisibility />
 
-### Show children when field has no errors (validation)
+### Show when field is valid
 
 <Examples.VisibilityOnValidation />

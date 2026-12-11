@@ -4,7 +4,7 @@
  */
 
 import { useContext, useEffect, useRef } from 'react'
-import type { HTMLProps, RefObject } from 'react'
+import type { HTMLProps } from 'react'
 
 import { clsx } from 'clsx'
 import {
@@ -103,9 +103,7 @@ const AccordionGroup = (props: AccordionGroupProps) => {
 
   useEffect(() => {
     if (collapseAllHandleRef) {
-      const mutableCollapseAllHandleRef =
-        collapseAllHandleRef as RefObject<() => void>
-      mutableCollapseAllHandleRef.current = () => {
+      collapseAllHandleRef.current = () => {
         collapseAccordionCallbacks.current.forEach((callback) =>
           callback()
         )

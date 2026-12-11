@@ -3,23 +3,22 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/Value/Selection/properties
   - /web/extensions/forms/Value/Selection/properties
+legacyFragments:
+  general-properties: /web/forms/Value/Selection/properties/#general
+  translations: /web/forms/Value/Selection/properties/#properties
+  value-specific-properties: /web/forms/Value/Selection/properties/#value-specific
 ---
 
-import TranslationsTable from 'dnb-design-system-portal/src/shared/parts/TranslationsTable'
 import PropertiesTable from 'dnb-design-system-portal/src/shared/parts/PropertiesTable'
 import { SelectionProperties } from '@dnb/eufemia/src/extensions/forms/Value/Selection/SelectionDocs'
 import { ValueProperties } from '@dnb/eufemia/src/extensions/forms/Value/ValueDocs'
 
 ## Properties
 
-### Value-specific properties
+### Value-specific
 
 <PropertiesTable props={SelectionProperties} />
 
-### General properties
+### General
 
 <PropertiesTable props={ValueProperties} />
-
-### Translations
-
-<TranslationsTable localeKey="DrawerList" />

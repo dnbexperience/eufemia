@@ -8,7 +8,7 @@ legacyFragments:
   drawerlist: /web/components/fragments/drawer-list/#drawer-list
 legacyDemosFragments:
   drawerlist: /web/components/fragments/drawer-list/#drawer-list
-  default-drawerlist-triggered-by-a-togglebutton: /web/components/fragments/drawer-list/#default-drawerlist-triggered-by-a-button
+  default-drawerlist-triggered-by-a-togglebutton: /web/components/fragments/drawer-list/#triggered-by-a-button
   custom-event-and-link-on-single-item: /web/components/fragments/drawer-list/#custom-event-on-single-item
 ---
 
@@ -108,15 +108,17 @@ html[data-dnb-drawer-list-active='DrawerList-ID'] {
 
 ## Demos
 
-### Default DrawerList, triggered by a Button
+### Triggered by a Button
 
 <DrawerListExampleInteractive />
 
-### DrawerList list - only to visualize
+### Static markup
+
+The markup of a list, only for visual reference.
 
 <DrawerListExampleOnlyToVisualize />
 
-### Default DrawerList
+### Default
 
 <DrawerListExampleDefault />
 
@@ -128,7 +130,7 @@ html[data-dnb-drawer-list-active='DrawerList-ID'] {
 
 <DrawerListExampleSingleItem />
 
-### Using List and Items markup
+### Items as child components
 
 **NB:** By using this method you lose currently a lot of the core functionality like keyboard support and other accessibility features.
 
@@ -138,7 +140,7 @@ html[data-dnb-drawer-list-active='DrawerList-ID'] {
 
 <DrawerListExampleInlineStyling />
 
-### Inline styling using `data`
+### Inline styling using data
 
 <DrawerListExampleInlineStylingData />
 
@@ -148,7 +150,7 @@ If an item has a `groupIndex` property, it will use the groups in the `groups` p
 
 <DrawerListGroups />
 
-### No dividers
+### Without dividers
 
 <DrawerListNoDivider />
 

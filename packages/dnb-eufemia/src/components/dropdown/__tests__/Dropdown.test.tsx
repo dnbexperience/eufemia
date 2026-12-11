@@ -20,6 +20,7 @@ import Dropdown from '../Dropdown'
 import {
   mockImplementationForDirectionObserver,
   testDirectionObserver,
+  waitForAnimationFrame,
 } from '../../../fragments/drawer-list/__tests__/DrawerListTestMocks'
 import type {
   DrawerListDataArrayObject,
@@ -2342,6 +2343,8 @@ describe('Dropdown markup', () => {
       <Dropdown {...snapshotProps} data={mockData} />
     )
 
+    await waitForAnimationFrame()
+
     expect(await axeComponent(CheckComponent)).toHaveNoViolations()
   })
 
@@ -2447,6 +2450,8 @@ describe('Dropdown with List item content', () => {
         data={listData}
       />
     )
+
+    await waitForAnimationFrame()
 
     expect(await axeComponent(Comp)).toHaveNoViolations()
   })
@@ -2586,7 +2591,7 @@ describe('Dropdown key handling', () => {
       expect(getFocusedOption()).toBe('Norge')
 
       vi.useFakeTimers()
-      vi.advanceTimersByTime(1100)
+      advanceTimersByTime(1100)
 
       keydown('n')
       keydown('e')
@@ -2601,7 +2606,7 @@ describe('Dropdown key handling', () => {
 
       keydown('ArrowDown')
       keydown('2')
-      vi.advanceTimersByTime(1100)
+      advanceTimersByTime(1100)
       keydown('1')
 
       expect(getFocusedOption()).toBe('1')
@@ -2630,7 +2635,7 @@ describe('Dropdown key handling', () => {
 
       expect(getFocusedOption()).toBe('Norge')
 
-      vi.advanceTimersByTime(1100)
+      advanceTimersByTime(1100)
       keydown('n')
 
       expect(getFocusedOption()).toBe('Nederland')
@@ -2730,7 +2735,7 @@ describe('Dropdown key handling', () => {
       expect(getFocusedOption()).toBe('Den sentralafrikanske republikk')
       expect(onChange).toHaveBeenCalledTimes(0)
 
-      vi.advanceTimersByTime(1100)
+      advanceTimersByTime(1100)
       keydown(' ')
 
       expect(onChange).toHaveBeenCalledTimes(1)
@@ -2821,16 +2826,24 @@ const keydown = (key) => {
   )
 }
 
+const advanceTimersByTime = (ms: number) => {
+  act(() => {
+    vi.advanceTimersByTime(ms)
+  })
+}
+
 const open = () => {
   fireEvent.click(document.querySelector('button.dnb-dropdown__trigger'))
 }
 
 const dispatchKeyDown = (key) => {
-  document.dispatchEvent(
-    new KeyboardEvent('keydown', {
-      key,
-    })
-  )
+  act(() => {
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key,
+      })
+    )
+  })
 }
 
 describe('Dropdown skeleton', () => {
@@ -2854,5 +2867,28 @@ describe('Dropdown skeleton', () => {
     expect(
       document.querySelector('.dnb-dropdown__icon .dnb-icon')
     ).toHaveClass('dnb-skeleton')
+  })
+
+  it('closes the open list when the Provider enables skeleton', () => {
+    const { rerender } = render(
+      <Provider skeleton={false}>
+        <Dropdown {...mockProps} data={mockData} />
+      </Provider>
+    )
+
+    fireEvent.click(document.querySelector('.dnb-dropdown__trigger'))
+    expect(document.querySelector('.dnb-dropdown')).toHaveClass(
+      'dnb-dropdown--open'
+    )
+
+    rerender(
+      <Provider skeleton>
+        <Dropdown {...mockProps} data={mockData} />
+      </Provider>
+    )
+
+    expect(document.querySelector('.dnb-dropdown')).not.toHaveClass(
+      'dnb-dropdown--open'
+    )
   })
 })

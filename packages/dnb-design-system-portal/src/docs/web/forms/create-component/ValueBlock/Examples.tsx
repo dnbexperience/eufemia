@@ -51,14 +51,14 @@ export const HelpHtml = () => {
       data-visual-test="value-block-help-button-html"
     >
       <ValueBlock
-        label="Label text with a long label label – lorem ipsum
+        label="Label text with a long label – lorem ipsum
         dolor sit"
         help={{
           open: true,
           title: <strong>Help title</strong>,
           content: (
             <>
-              Help content with a <Anchor href="/">Anchor</Anchor>.
+              Help content with an <Anchor href="/">Anchor</Anchor>.
             </>
           ),
         }}

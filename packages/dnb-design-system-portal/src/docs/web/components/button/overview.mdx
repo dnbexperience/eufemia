@@ -73,7 +73,7 @@ centering correction.
 
 ## Demos
 
-### Choose a variant
+### Variants
 
 Choose the visual emphasis to match the importance of the action.
 
@@ -85,37 +85,37 @@ Choose the visual emphasis to match the importance of the action.
 
 Expand **Code** below each example to edit it or copy the implementation.
 
-### Text buttons
+### Text only
 
 Use a short label that describes the action. Set `variant="secondary"` for a secondary action.
 
-#### Primary button
+#### Primary \{#text-only-primary\}
 
 <ButtonPrimary />
 
-#### Secondary button
+#### Secondary \{#text-only-secondary\}
 
 <ButtonSecondary />
 
-### Buttons with icons
+### With icon
 
 Set `icon` to add an icon. Icons appear on the right by default. Use `iconPosition="left"` to place one before the label.
 
-#### Primary button with icon
+#### Icon on right
 
 <ButtonPrimaryWithIcon />
 
-#### Primary button with icon on left
+#### Icon on left
 
 <ButtonPrimaryWithIconLeft />
 
-### Tertiary button
+### Tertiary variant
 
 Use `variant="tertiary"` with an icon for a less prominent action. The label can be plain text or a React element.
 
 <ButtonTertiary />
 
-#### Icon above the label
+#### Icon above label
 
 Use `iconPosition="top"` to place the icon above the label.
 
@@ -129,11 +129,11 @@ Set `wrap` to allow the label to span multiple lines. The icon stays aligned wit
 
 <ButtonTertiaryWrap />
 
-### Icon button
+### Icon only
 
 **Use buttons with visible text by default.** Only use an icon-only button when the action and what it affects are immediately clear to your users, without a tooltip. If there is any doubt, keep the text label.
 
-#### Choose an icon that fits the context
+#### Choose a fitting icon
 
 Use an existing [Eufemia icon](/collections/icons) and keep its meaning consistent throughout your application. Even in the contexts below, only omit the text label if the action and its scope are unambiguous to your users.
 
@@ -175,25 +175,25 @@ The labels above the buttons identify the sizes and states.
 
 Use `size` to set the button dimensions.
 
-#### Primary button sizes
+#### Primary \{#sizes-primary\}
 
 Use `default` or `large` for primary buttons.
 
 <PrimaryButtonSizes />
 
-#### Secondary button sizes
+#### Secondary \{#sizes-secondary\}
 
 Use `default` or `large` for secondary buttons.
 
 <SecondaryButtonSizes />
 
-#### Tertiary button sizes
+#### Tertiary
 
 Use `default` (recommended) or `large` for tertiary buttons with text.
 
 <TertiaryButtonSizes />
 
-#### Icon button sizes
+#### Icon only \{#sizes-icon-only\}
 
 Icon-only buttons support `small`, `medium`, `default` and `large`, including the tertiary variant. When `size` is omitted, an icon-only button uses `medium`.
 
@@ -211,37 +211,37 @@ Icon-only buttons support `small`, `medium`, `default` and `large`, including th
 />
 ```
 
-### Anchor button
+### As a link
 
 Set `href` when navigation needs the visual emphasis of a button. Button renders an anchor element in this case. Prefer [Anchor](/web/components/anchor) for ordinary links.
 
 <ButtonAnchor />
 
-### Disabled buttons
+### Disabled
 
 Set `disabled` to make an action unavailable. Prefer keeping actions available where possible. A disabled button alone does not explain what the user needs to do next.
 
 <ButtonDisabled />
 
-### Error state
+### Error
 
 Set `status="error"` to indicate an error state. When an action fails, also explain the problem and how to recover. A color change alone is not enough.
 
 <ButtonErrorState />
 
-### Button on dark surface
+### Dark surface
 
 Use [Section](/web/components/section/#dark-surface) or [Theme.Context](/web/styling-and-themes/brands-and-dark-mode/theme#surface-property) with `surface="dark"` to provide dark surface context to supporting components.
 
 <ButtonOnDarkSurface />
 
-### Custom button content
+### Custom content
 
 Use `customContent` when the standard label and icon do not cover the content you need. You are responsible for aligning custom content.
 
 <ButtonCustomContent />
 
-### Button with custom SVG
+### Custom SVG
 
 A custom SVG can be part of the button's children. Give meaningful graphics an accessible name and hide decorative graphics from assistive technology. The button still needs a meaningful accessible name.
 

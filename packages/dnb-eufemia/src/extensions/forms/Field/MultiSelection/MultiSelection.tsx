@@ -1,11 +1,4 @@
-import {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type {
   ComponentType,
   CSSProperties,
@@ -16,12 +9,12 @@ import type {
 import * as z from 'zod'
 import { clsx } from 'clsx'
 import { AriaLive, Popover, SkipContent } from '../../../../components'
+import { P } from '../../../../elements'
 import type { FieldBlockProps, FieldBlockWidth } from '../../FieldBlock'
 import FieldBlock from '../../FieldBlock'
 import { useFieldProps } from '../../hooks'
 import type { DefaultErrorMessages, FieldProps, Path } from '../../types'
 import { pickSpacingProps } from '../../../../components/flex/utils'
-import DataContext from '../../DataContext/Context'
 import useDataValue from '../../hooks/useDataValue'
 import useTranslation from '../../hooks/useTranslation'
 import { convertJsxToString } from '../../../../shared/component-helper'
@@ -40,6 +33,10 @@ import { MultiSelectionSelectedTags } from './MultiSelectionSelectedTags'
 import type { MultiSelectionItemInternal } from './MultiSelectionItemList'
 import { MultiSelectionItemList } from './MultiSelectionItemList'
 import { MultiSelectionActions } from './MultiSelectionActions'
+import {
+  getUnavailableChoices,
+  RemoveUnavailableChoices,
+} from '../Selection/RemoveUnavailableChoices'
 
 export type MultiSelectionItem = {
   value: number | string
@@ -225,15 +222,22 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     selectedItemsCollapsibleThreshold = 10,
     openOnFind = false,
     value,
+    hasError,
     disabled,
+    readOnly,
     emptyValue,
     htmlAttributes,
     handleChange,
     setDisplayValue,
+    fieldIdentifier,
+    dataContext,
   } = useFieldProps({ ...props, schema }, { includeItemErrors: true })
 
-  const { MultiSelectionField: translation, formatMessage } =
-    useTranslation()
+  const {
+    Field: fieldTranslation,
+    MultiSelectionField: translation,
+    formatMessage,
+  } = useTranslation()
 
   const formatSelectionCount = useCallback(
     (count: number, total: number) =>
@@ -244,7 +248,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
   const { value: dataPathValue } = useDataValue(dataPath, undefined, {
     pathType: 'absolute',
   })
-  const { setFieldInternals } = useContext(DataContext)
+  const { setFieldInternals } = dataContext
   const dataList = dataPath ? dataPathValue : data
 
   const [isOpen, setIsOpen] = useState(false)
@@ -612,18 +616,25 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     ]
   )
 
+  const updateSelection = useCallback(
+    (next: Array<number | string>, applyImmediately = false) => {
+      pendingCheckedCountAnnouncementRef.current = true
+      setTempValue(next)
+      if (applyImmediately || !showConfirmButton) {
+        applyChange(next)
+      }
+    },
+    [applyChange, showConfirmButton]
+  )
+
   const handleToggleItem = useCallback(
     (itemValue: number | string) => {
       const next = selectedValueSet.has(itemValue)
         ? tempValue.filter((v) => v !== itemValue)
         : [...tempValue, itemValue]
-      pendingCheckedCountAnnouncementRef.current = true
-      setTempValue(next)
-      if (!showConfirmButton) {
-        applyChange(next)
-      }
+      updateSelection(next)
     },
-    [tempValue, selectedValueSet, showConfirmButton, applyChange]
+    [tempValue, selectedValueSet, updateSelection]
   )
 
   // Toggle parent item and all its children
@@ -648,19 +659,9 @@ function MultiSelection(props: FieldMultiSelectionProps) {
         next = Array.from(new Set([...next, ...allChildValues]))
       }
 
-      pendingCheckedCountAnnouncementRef.current = true
-      setTempValue(next)
-      if (!showConfirmButton) {
-        applyChange(next)
-      }
+      updateSelection(next)
     },
-    [
-      tempValue,
-      selectedValueSet,
-      showConfirmButton,
-      applyChange,
-      flattenItems,
-    ]
+    [tempValue, selectedValueSet, updateSelection, flattenItems]
   )
 
   const handleSelectAll = useCallback(() => {
@@ -684,17 +685,12 @@ function MultiSelection(props: FieldMultiSelectionProps) {
           ])
         )
 
-    pendingCheckedCountAnnouncementRef.current = true
-    setTempValue(next)
-    if (!showConfirmButton) {
-      applyChange(next)
-    }
+    updateSelection(next)
   }, [
     filteredItems,
     tempValue,
     selectedValueSet,
-    showConfirmButton,
-    applyChange,
+    updateSelection,
     flattenItems,
   ])
 
@@ -705,13 +701,9 @@ function MultiSelection(props: FieldMultiSelectionProps) {
         return
       }
       const next = tempValue.filter((v) => v !== itemValue)
-      pendingCheckedCountAnnouncementRef.current = true
-      setTempValue(next)
-      if (!showConfirmButton) {
-        applyChange(next)
-      }
+      updateSelection(next)
     },
-    [allItemsByValue, tempValue, showConfirmButton, applyChange]
+    [allItemsByValue, tempValue, updateSelection]
   )
 
   const handleConfirm = useCallback(() => {
@@ -1001,6 +993,38 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     />
   )
 
+  const unavailableChoices =
+    hasError && !disabled && !readOnly && Array.isArray(dataList)
+      ? getUnavailableChoices(
+          value,
+          dataContext,
+          fieldIdentifier,
+          (choice) => allItemsByValue.has(choice)
+        )
+      : undefined
+
+  const removeUnavailable =
+    unavailableChoices &&
+    tempValue.some((choice) => unavailableChoices.has(choice)) ? (
+      <RemoveUnavailableChoices
+        getNextFocus={
+          isInline
+            ? undefined
+            : () =>
+                document.getElementById(confirmButtonId) ??
+                getSearchInput() ??
+                getCheckboxes()[0] ??
+                popoverContentRef.current
+        }
+        onRemove={() => {
+          const next = tempValue.filter(
+            (choice) => !unavailableChoices.has(choice)
+          )
+          updateSelection(next, isInline)
+        }}
+      />
+    ) : null
+
   if (isInline) {
     return (
       <FieldBlock {...fieldBlockProps}>
@@ -1011,11 +1035,15 @@ function MultiSelection(props: FieldMultiSelectionProps) {
             {selectedTagsContent}
             {searchContent}
             {itemListContent}
+            {removeUnavailable}
           </div>
         </div>
       </FieldBlock>
     )
   }
+
+  const recoveryHintId =
+    removeUnavailable && !isOpen ? `${id}-recovery-hint` : undefined
 
   return (
     <FieldBlock {...fieldBlockProps}>
@@ -1041,9 +1069,10 @@ function MultiSelection(props: FieldMultiSelectionProps) {
           autoAlignViewportThreshold={0.75}
           horizontalOffset={width === 'medium' ? 40 : 0}
           hideCloseButton
-          noInnerSpace={!hasFeature}
+          noInnerSpace={!hasFeature && !removeUnavailable}
           hideArrow
           className="dnb-forms-field-multi-selection__popover"
+          triggerProps={{ 'aria-describedby': recoveryHintId }}
           trigger={({ active, ...triggerProps }) => (
             <MultiSelectionTrigger
               id={id}
@@ -1077,6 +1106,8 @@ function MultiSelection(props: FieldMultiSelectionProps) {
 
             {itemListContent}
 
+            {removeUnavailable}
+
             <MultiSelectionActions
               id={confirmButtonId}
               show={showConfirmButton}
@@ -1092,6 +1123,14 @@ function MultiSelection(props: FieldMultiSelectionProps) {
             />
           </div>
         </Popover>
+        {recoveryHintId && (
+          <P id={recoveryHintId}>
+            {formatMessage(
+              'MultiSelectionField.removeUnavailableChoicesHint',
+              { action: fieldTranslation.removeUnavailableChoices }
+            )}
+          </P>
+        )}
       </div>
     </FieldBlock>
   )

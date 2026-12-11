@@ -55,7 +55,7 @@ import { Autocomplete } from '@dnb/eufemia'
 - [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/autocomplete)
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/autocomplete)
 
-### When to use Autocomplete vs Eufemia Forms
+### When to use Eufemia Forms
 
 <WhenToUseForms />
 
@@ -81,7 +81,7 @@ Words found during typing are highlighted. The rules are:
 
 To only match items that begin with the first typed word, set `search={{ match: "starts-with" }}`.
 
-##### Using Components inside content
+##### Using components inside content
 
 It is **not** possible to wrap them inside React Components. The reason is that the Autocomplete component needs to know what data it wants to search for before your React Component has rendered. Additionally, the component cannot update the HTML to make the bold highlighting after your component has rendered.
 
@@ -159,7 +159,7 @@ You can also set the width directly, but then it has to be defined like so (incl
 
 <AutocompleteMethods />
 
-### Root Element (React Portal)
+### PortalRoot
 
 The Autocomplete component uses [PortalRoot](/web/components/portal-root) internally to render its option list. See the [PortalRoot documentation](/web/components/portal-root) for information on how to control where the portal content appears in the DOM, and for the [BrowserTranslate helper](/web/components/portal-root/#browsertranslate-helper-google-translate) when browser translation tools such as Google Translate should not modify content rendered through PortalRoot.
 
@@ -167,7 +167,7 @@ The Autocomplete component uses [PortalRoot](/web/components/portal-root) intern
 
 ## Demos
 
-### Default autocomplete
+### Default
 
 <AutocompleteDefaultExample />
 
@@ -192,7 +192,7 @@ const listDriver = createDrawerListVirtualization()
 
 <AutocompleteVirtualizedExample />
 
-### Autocomplete with numbers
+### With numbers
 
 This example uses `search={{ numbers: true }}` to enable number-optimized matching.
 
@@ -204,14 +204,14 @@ Use the `search` prop to configure search behavior. This example uses `match: 's
 
 <AutocompleteSearchOptionsExample />
 
-### Autocomplete with a custom title
+### Keep value and clear button
 
 - `keepValue` means the input value gets not removed after an input blur happens.
 - `showClearButton` means a clear button will show up when the input field contains a value.
 
 <AutocompleteWithCustomTitle />
 
-### Async usage, dynamically update data during typing
+### Async data
 
 This example simulates server delay with a timeout and - if it gets debounced, we cancel the timeout. Read more about the [debounce method](/web/components/autocomplete/properties/#methods).
 
@@ -219,17 +219,17 @@ Also, you may consider using `search={{ filter: false }}` if you have a backend 
 
 <AutocompleteDynamicallyUpdatedData />
 
-### Update data dynamically on the first focus
+### Update data on first focus
 
 <AutocompleteFirstFocusUpdate />
 
-### With a Button to toggle the open / close state
+### With toggle button
 
 **NB:** Just to show the possibility; the data is given as a function.
 
 <AutocompleteToggleExample />
 
-### With a predefined input/search value
+### Predefined search value
 
 <AutocompletePredefinedInput />
 
@@ -239,13 +239,13 @@ Use the `inline` property to render the results list persistently open in normal
 
 <AutocompleteInlineExample />
 
-### Different sizes
+### Sizes
 
 Four sizes are available: `small`, `default`, `medium` and `large`.
 
 <AutocompleteDifferentSizes />
 
-### Data suffix value
+### With suffix value
 
 Data is provided as such:
 
@@ -274,7 +274,7 @@ const data = [
   <AutocompleteIconRightWithSubmitButton />
 </VisibleWhenVisualTest>
 
-### Autocomplete with status message
+### Info
 
 <AutocompleteStatusInfoExample />
 
@@ -282,7 +282,7 @@ const data = [
   <AutocompleteStatusErrorExample />
 </VisibleWhenVisualTest>
 
-### Autocomplete with List item content
+### List item content
 
 Reuse the [List](/web/components/list) row layout for rich option content. The option is already an `<li>` and wraps its content in `<span>` elements, so use `element="span"` on `List.Item.Basic` and its cells to keep the markup valid. Give the `Autocomplete` a width that fits both the title and the end value. Provide `selectedValue` with the plain text so the input shows a sensible value once an option is selected, and `searchContent` so typing still filters the options. See [rendering a row outside a `List.Container`](/web/components/list/#rendering-a-row-outside-a-listcontainer) for the details.
 
@@ -294,7 +294,7 @@ If an item has a `groupIndex` property, it will use the groups in the `groups` p
 
 <AutocompleteGroups />
 
-### No divider
+### Without dividers
 
 We can remove the divider between items with the `noDivider` prop. Beware that this can make information dense lists difficult to parse.
 

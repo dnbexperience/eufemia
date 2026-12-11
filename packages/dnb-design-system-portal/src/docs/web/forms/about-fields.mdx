@@ -8,7 +8,7 @@ order: 13
 breadcrumb:
   - text: Forms
     href: /web/forms/
-  - text: What are fields?
+  - text: Choose a field
     href: /web/forms/about-fields/
 navigation:
   title: Choose a field
@@ -27,6 +27,7 @@ legacyFragments:
   webextensionsformsbase-fieldsboolean: /web/forms/about-fields/#webformsbase-fieldsboolean
   webextensionsformsbase-fieldsindeterminate: /web/forms/about-fields/#webformsbase-fieldsindeterminate
   webextensionsformsbase-fieldstoggle: /web/forms/about-fields/#webformsbase-fieldstoggle
+  controlled--uncontrolled: /web/forms/about-fields/#controlled-and-uncontrolled
 redirect_from:
   - /uilib/extensions/forms/about-fields
   - /web/extensions/forms/about-fields
@@ -41,7 +42,7 @@ import ListBaseToggleComponents from './fields/ListBaseToggleComponents'
 
 Fields are the building blocks of the form components in Eufemia Forms. They are data-driven React components – named and structured – according to the "type" of data they can display and produce, based on the user's input and action in the interface.
 
-Here's how you import the components from with the `Field` scope:
+Here's how you import the components from within the `Field` scope:
 
 ```jsx
 import { Field } from '@dnb/eufemia/extensions/forms'
@@ -51,9 +52,9 @@ Here is a list of [all available fields](/web/forms/all-fields/).
 
 ## Base fields
 
-These components are data-driven React components—named and structured—according to the "type" of data they can display and produce, based on the user's input and action in the interface.
+The [base fields](/web/forms/base-fields/) are grouped into the following categories:
 
-- **input category**—which consists of field types that accept and produce values based on input from the user, such as text and numbers.
+- **input category**—which consists of field types that accept and produce values based on input from the user, such as text and numbers:
   <ListBaseInputComponents />
 - **selection category**—which consists of field types that allow the user to choose between a fixed set of values (options) represented by different UI components:
   <ListBaseSelectionComponents />
@@ -107,9 +108,9 @@ Not every field merges this way. When a field renders a group of elements and ha
 
 Other Eufemia components also combine the props you give them with their own. See [how given props are merged](/web/get-started/quick-start/#how-given-props-are-merged).
 
-### Controlled & Uncontrolled
+### Controlled and uncontrolled
 
-In React, it's important to be aware of where the states of a given set of data "lives". This can be an entire object that represents an entity the user is going to make changes to (e.g. a user or a bank account), but it also applies to the individual value a form makes changes to. A form field can be [controlled](https://reactjs.org/docs/forms.html#controlled-components) or [uncontrolled](https://reactjs.org/docs/uncontrolled-components.html). The components in this package make it possible to work in both ways.
+In React, it's important to be aware of where the states of a given set of data "lives". This can be an entire object that represents an entity the user is going to make changes to (e.g. a user or a bank account), but it also applies to the individual value a form makes changes to. A form field can be [controlled](https://react.dev/reference/react-dom/components/input#controlling-an-input-with-a-state-variable) or [uncontrolled](https://react.dev/reference/react-dom/components/input#providing-an-initial-value-for-an-input). The components in this package make it possible to work in both ways.
 
 If the functionality is designed so that the state of the data will live outside the form components, you give the components a `value` and an `onChange`, and ensure that all changes that are sent out via `onChange` are fed back via `value` so that it functions as a controlled component. The internal logic in the components will then ensure that the value is kept the same via the changes it receives from the outside.
 
@@ -149,7 +150,7 @@ In this example, all state data, validation process and error handling are done 
 
 ## First steps
 
-You import the components from with scopes, such as `Form` and `Field`:
+You import the components from within scopes, such as `Form` and `Field`:
 
 ```jsx
 import { Form, Field } from '@dnb/eufemia/extensions/forms'

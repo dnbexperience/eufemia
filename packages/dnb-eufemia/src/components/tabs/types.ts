@@ -78,6 +78,9 @@ export type TabsProps = Omit<
      * To modify the inner space of the content wrapper. Defaults to `{ top: 'large' }`.
      */
     contentInnerSpace?: InnerSpaceType | boolean
+    /**
+     * Accessible name of the tab list. Without it, the tab list is named by the selected tab.
+     */
     label?: string
     /**
      * Define what HTML element should be used. You can provide e.g. `tabElement={Link}` – you may then provide the `to` property inside every entry (`data={[{ to: '/url', ... }]}`). Defaults to `<button>`.

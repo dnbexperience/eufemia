@@ -43,13 +43,14 @@ import { Value } from '@dnb/eufemia/extensions/forms'
 
 const MyComponent = () => {
   const { getCurrencyDisplayNameByIso } =
-    Value.SelectCurrency.useCurrency('NOK')
+    Value.SelectCurrency.useCurrency()
+  const currencyName = getCurrencyDisplayNameByIso('NOK')
 }
 ```
 
 ## Demos
 
-### Interactive
+### With Field.SelectCurrency
 
 <Examples.WithFieldAndValue />
 
@@ -61,7 +62,7 @@ const MyComponent = () => {
 
 <Examples.WithValue />
 
-### Use different locale
+### Different locale
 
 <Examples.DifferentLocale />
 

@@ -166,7 +166,7 @@ test.describe('Portal table of contents', () => {
     const lastLink = links.last()
     const footer = page.getByRole('contentinfo')
 
-    await expect(lastLink).toHaveText('Duration with different styles')
+    await expect(lastLink).toHaveText('Duration styles')
     const initialToc = await toc.boundingBox()
     const initialScroll = await scroll.boundingBox()
 
@@ -193,7 +193,7 @@ test.describe('Portal table of contents', () => {
 
     await page.keyboard.press('Enter')
     await expect(lastLink).toHaveAttribute('aria-current', 'location')
-    await expect(page).toHaveURL(/#duration-with-different-styles$/)
+    await expect(page).toHaveURL(/#duration-styles$/)
     await expect(async () => {
       await footer.scrollIntoViewIfNeeded({ timeout: 1000 })
       const finalScroll = await scroll.boundingBox()
@@ -232,7 +232,7 @@ test.describe('Portal table of contents', () => {
   }) => {
     await page.setViewportSize({ width: 1153, height: 900 })
     await page.goto(
-      '/web/forms/Form/schema-validation/#dependent-schema-across-sections'
+      '/web/forms/Form/schema-validation/#dependent-sections'
     )
     const example = page.locator(
       '#DependentSchemaValidation .dnb-live-preview'
@@ -334,7 +334,7 @@ test.describe('Portal table of contents', () => {
     ).not.toBeVisible()
   })
 
-  test('marks Requirements before the exact last scroll pixel, including zoomed text', async ({
+  test('marks the last section before the exact last scroll pixel, including zoomed text', async ({
     page,
   }) => {
     for (const [width, height, fontSize] of [
@@ -343,7 +343,7 @@ test.describe('Portal table of contents', () => {
       [390, 844, 16],
     ]) {
       await page.setViewportSize({ width, height })
-      await page.goto('/web/forms/')
+      await page.goto('/web/forms/getting-started/')
       const toc = page.locator('#portal-page-toc')
       await expect(toc).toBeVisible()
       await expect(page.locator('html')).toHaveAttribute(
@@ -384,7 +384,7 @@ test.describe('Portal table of contents', () => {
           gap
         )
         await expect(
-          toc.getByRole('link', { name: 'Requirements', exact: true })
+          toc.getByRole('link', { name: 'Continue', exact: true })
         ).toHaveAttribute('aria-current', 'location')
       }
     }
@@ -393,10 +393,10 @@ test.describe('Portal table of contents', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
-    await page.goto('/web/forms/#quick-start')
+    await page.goto('/web/forms/best-practices-on-forms/#validation')
     const toc = page.locator('#portal-page-toc')
     await expect(
-      toc.getByRole('link', { name: 'Quick start', exact: true })
+      toc.getByRole('link', { name: 'Validation', exact: true })
     ).toHaveAttribute('aria-current', 'location')
     const expected = await toc.locator('a').allTextContents()
     await page.evaluate(() => {
@@ -437,13 +437,15 @@ test.describe('Portal table of contents', () => {
     })
     expect(observed.down).toEqual(expected)
     expect(observed.up).toEqual([...expected].reverse())
-    await expect(page).toHaveURL(/#quick-start$/)
+    await expect(page).toHaveURL(/#validation$/)
   })
   test('uses a visible arrival hash only until manual scrolling starts', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
-    await page.goto('/web/forms/#create-your-own-component')
+    await page.goto(
+      '/web/forms/getting-started/#create-your-own-component'
+    )
     const toc = page.locator('#portal-page-toc')
     const link = toc.getByRole('link', {
       name: 'Create your own component',
@@ -451,7 +453,7 @@ test.describe('Portal table of contents', () => {
     })
     await expect(link).toHaveAttribute('aria-current', 'location')
     await expect(
-      toc.getByRole('link', { name: 'Requirements', exact: true })
+      toc.getByRole('link', { name: 'Continue', exact: true })
     ).not.toHaveAttribute('aria-current')
     await page.mouse.wheel(0, -1500)
     await expect(link).not.toHaveAttribute('aria-current', 'location')
@@ -463,7 +465,7 @@ test.describe('Portal table of contents', () => {
       })
     )
     await expect(
-      toc.getByRole('link', { name: 'Requirements', exact: true })
+      toc.getByRole('link', { name: 'Continue', exact: true })
     ).toHaveAttribute('aria-current', 'location')
   })
   test('keeps the selection outline aligned after page changes', async ({
@@ -1090,7 +1092,7 @@ test.describe('Portal table of contents', () => {
         await page.goto('/web/components/icon-primary/')
         const toc = page.locator('#content-grid-sidebar nav')
         const link = toc.getByRole('link', {
-          name: 'Default Icon with custom, but fixed size (64)',
+          name: 'Custom fixed size',
           exact: true,
         })
         if (height === 2600) {
@@ -1118,9 +1120,7 @@ test.describe('Portal table of contents', () => {
           })
           return [...result]
         })
-        expect(selected).toEqual([
-          'Default Icon with custom, but fixed size (64)',
-        ])
+        expect(selected).toEqual(['Custom fixed size'])
         expect(
           await page.evaluate(
             () =>
@@ -1133,7 +1133,7 @@ test.describe('Portal table of contents', () => {
         ).toBe(true)
         await expect(
           page.getByRole('heading', {
-            name: 'Default Icon with custom, but fixed size (64)',
+            name: 'Custom fixed size',
             exact: true,
           })
         ).toBeFocused()
@@ -1305,19 +1305,17 @@ test.describe('Portal table of contents', () => {
   })
   test('follows headings with non-ASCII ids', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
-    await page.goto('/web/components/number-format/')
+    await page.goto('/web/forms/feature-fields/NationalIdentityNumber/')
     const link = page.locator('#content-grid-sidebar').getByRole('link', {
-      name: 'National Identification number (Fødselsnummer)',
+      name: 'Fødselsnummer validation',
       exact: true,
     })
     await link.click()
-    await expect(page).toHaveURL(
-      /national-identification-number-f%C3%B8dselsnummer$/
-    )
+    await expect(page).toHaveURL(/f%C3%B8dselsnummer-validation$/)
     await expect(link).toHaveAttribute('aria-current', 'location')
     await expect(
       page.getByRole('heading', {
-        name: 'National Identification number (Fødselsnummer)',
+        name: 'Fødselsnummer validation',
         exact: true,
       })
     ).toBeFocused()

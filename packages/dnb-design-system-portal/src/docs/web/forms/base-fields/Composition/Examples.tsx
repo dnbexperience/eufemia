@@ -93,7 +93,7 @@ export const Alignment = () => {
           defaultValue={0}
           showStepControls
         />
-        <Field.Boolean />
+        <Field.Boolean label="Boolean label" />
       </Field.Composition>
     </ComponentBox>
   )

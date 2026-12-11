@@ -34,7 +34,7 @@ render(<Field.Expiry />)
 
 #### Internal validators exposed
 
-`Field.Expiry` exposes the `expiryValidator` validator through its `onBlurValidator` property. Take a look at [this demo](/web/forms/feature-fields/Expiry/#extend-validation-with-custom-validation-function).
+`Field.Expiry` exposes the `expiryValidator` validator through its `onBlurValidator` property. Take a look at [this demo](/web/forms/feature-fields/Expiry/#custom-validation).
 The `expiryValidator` validator validates invalid months and/or years.
 
 #### Extending validators
@@ -62,7 +62,7 @@ render(<Field.Expiry onBlurValidator={myValidator} />)
 
 ## Demos
 
-The locale is what determines the components `placeholder` format .e.g. `mm/åå` in Norwegian, `mm/yy` in English.
+The locale is what determines the component's `placeholder` format, e.g. `mm/åå` in Norwegian, `mm/yy` in English.
 
 <ChangeLocale
   bottom
@@ -73,10 +73,18 @@ The locale is what determines the components `placeholder` format .e.g. `mm/åå
 English (US) is not included in Eufemia by default. You can include it like:
 
 ```jsx
+import { Provider, mergeTranslations } from '@dnb/eufemia/shared'
 import enUS from '@dnb/eufemia/shared/locales/en-US'
-<EufemiaProvider locale={enUS} ...>
-	App
-</EufemiaProvider>
+import enUS_forms from '@dnb/eufemia/extensions/forms/constants/locales/en-US'
+
+render(
+  <Provider
+    translations={mergeTranslations(enUS, enUS_forms)}
+    locale="en-US"
+  >
+    App
+  </Provider>
+)
 ```
 
 ### Empty
@@ -87,7 +95,7 @@ import enUS from '@dnb/eufemia/shared/locales/en-US'
 
 <Examples.Label />
 
-### With a horizontal layout
+### Horizontal layout
 
 <Examples.HorizontalLayout />
 
@@ -103,7 +111,7 @@ import enUS from '@dnb/eufemia/shared/locales/en-US'
 
 <Examples.WithError />
 
-### Validation - Required
+### Required
 
 <Examples.ValidationRequired />
 
@@ -112,11 +120,11 @@ import enUS from '@dnb/eufemia/shared/locales/en-US'
 This example demonstrates how to transform data when it enters and leaves the form field.
 
 You can use the `transformIn` property to modify the incoming data before it is displayed in the field, and the `transformOut` property to adjust the data before it is submitted or processed.
-When `transformIn` one can either return a simple value `"0835"` or an object `{ month:"08", year:"35" }`.
+With `transformIn`, you can return either a simple value `"0835"` or an object `{ month:"08", year:"35" }`.
 
 <Examples.TransformInAndOut />
 
-### Extend validation with custom validation function
+### Custom validation
 
 You can [extend the existing validation](/web/forms/create-component/useFieldProps/#validators) (`expiryValidator`) with your own validation function.
 

@@ -16,6 +16,7 @@ import * as Examples from './Examples'
 `Form.ButtonRow` is a wrapper for horizontally separated buttons. Use it when you place two or more buttons together; a single button can be rendered directly without a ButtonRow.
 
 ```jsx
+import { Button } from '@dnb/eufemia'
 import { Form } from '@dnb/eufemia/extensions/forms'
 render(
   <Form.Handler onSubmit={submitHandler}>
@@ -35,12 +36,17 @@ import { Form } from '@dnb/eufemia/extensions/forms'
 render(<Form.ButtonRow />)
 ```
 
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Form/ButtonRow)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Form/ButtonRow)
+
 ## Demos
 
-### Without any surrounding layout
+### Default
 
 <Examples.Default />
 
-### In combination with a Layout
+### In a Card
 
 <Examples.WithLayout />

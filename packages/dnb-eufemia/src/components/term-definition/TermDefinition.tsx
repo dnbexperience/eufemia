@@ -74,6 +74,10 @@ export default function TermDefinition(
   const skeletonClasses = createSkeletonClass('font', skeleton, context)
 
   const [active, setActive] = useState(false)
+  if (skeletonClasses && active) {
+    setActive(false)
+  }
+
   const triggerRef = useRef<HTMLSpanElement | null>(null)
   const id = useId()
   const { TermDefinition: tr = {} } = useTranslation()

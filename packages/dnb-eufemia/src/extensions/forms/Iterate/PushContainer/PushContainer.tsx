@@ -345,7 +345,7 @@ function PushContainer(props: IteratePushContainerAllProps) {
               ]
             : [...entries, ...pushContainerItems],
           targetPath && targetPath !== '/'
-            ? structuredClone(getValueByPath('/'))
+            ? structuredClone(getValueByPath('//'))
             : {}
         )
       }}

@@ -1,6 +1,12 @@
 import { useContext, useLayoutEffect } from 'react'
 import { wait } from '../../../../../core/test-utils/testSetup'
-import { fireEvent, render, waitFor, screen } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  waitFor,
+  screen,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { JSONSchema } from '../../..'
 import {
@@ -426,7 +432,9 @@ describe('PushContainer', () => {
 
       // Wait for the internal "refresh" to be called,
       // which is inside a requestAnimationFrame.
-      await new Promise((resolve) => requestAnimationFrame(resolve))
+      await act(
+        () => new Promise((resolve) => requestAnimationFrame(resolve))
+      )
 
       await waitFor(() => {
         expect(
@@ -603,9 +611,11 @@ describe('PushContainer', () => {
       await new Promise((resolve) => requestAnimationFrame(resolve))
 
       // Invalidate the comparison
-      dataReference.refresh()
-      dataReference.update({
-        name: 'Tony',
+      act(() => {
+        dataReference.refresh()
+        dataReference.update({
+          name: 'Tony',
+        })
       })
 
       // Wait for the form to be rendered
@@ -2994,7 +3004,7 @@ describe('PushContainer', () => {
       ).toHaveTextContent('Add no. 2')
     })
 
-    await wait(100) // Wait for the animation to finish
+    await act(() => wait(100)) // Wait for the animation to finish
 
     // Remove the item
     await userEvent.click(
@@ -3526,6 +3536,68 @@ describe('PushContainer', () => {
         document.querySelector('.dnb-form-status')
       ).toBeInTheDocument()
       expect(onChange).toHaveBeenCalledTimes(0)
+    })
+
+    it('should not copy existing section data to the root on commit', async () => {
+      const onSubmit = vi.fn()
+
+      render(
+        <Form.Handler
+          defaultData={{ s: { items: [{ a: 'one' }] } }}
+          onSubmit={onSubmit}
+        >
+          <Form.Section path="/s">
+            <Iterate.Array path="/items">
+              <Value.String itemPath="/a" />
+            </Iterate.Array>
+
+            <Iterate.PushContainer path="/items">
+              <Field.String itemPath="/a" />
+            </Iterate.PushContainer>
+          </Form.Section>
+        </Form.Handler>
+      )
+
+      await userEvent.type(document.querySelector('input'), 'two')
+      await userEvent.click(
+        document.querySelector('.dnb-forms-iterate__done-button')
+      )
+
+      fireEvent.submit(document.querySelector('form'))
+      expect(onSubmit).toHaveBeenLastCalledWith(
+        { s: { items: [{ a: 'one' }, { a: 'two' }] } },
+        expect.anything()
+      )
+    })
+
+    it('should inherit "limit" prop from Array', async () => {
+      render(
+        <Form.Handler>
+          <Form.Section path="/s">
+            <Iterate.Array path="/items" limit={1}>
+              <i />
+            </Iterate.Array>
+
+            <Iterate.PushContainer path="/items">
+              content
+            </Iterate.PushContainer>
+          </Form.Section>
+        </Form.Handler>
+      )
+
+      const doneButton = document.querySelector(
+        '.dnb-forms-iterate__done-button'
+      )
+
+      await userEvent.click(doneButton)
+      await userEvent.click(doneButton)
+
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toHaveTextContent('Du har nådd grensen på: 1')
+        expect(document.querySelectorAll('i')).toHaveLength(1)
+      })
     })
 
     it('should handle root-relative path //items under Form.Section', async () => {

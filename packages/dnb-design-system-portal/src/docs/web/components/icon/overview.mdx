@@ -57,7 +57,7 @@ You will get several advantages when using it, such as:
 - Coloring
 - Accessibility
 
-### Importing Icons
+### Importing icons
 
 In case your environment does not support tree-shaking, import the icons explicitly.
 
@@ -123,9 +123,9 @@ The icon reserves its dimensions during loading and renders the same initial mar
 
 For a Content Security Policy, allow `https://assets.eufemia.dnb.no` in `img-src`. For same-origin self-hosting, allow `'self'`; for a custom cross-origin host, allow that origin instead. A blocked icon stays empty. The CDN supports cross-origin masks through CORS. Custom cross-origin hosts must also return CORS headers when the SVGs are used as masks. Dimensions and mask URLs use React inline styles, so the app's style policy must permit them.
 
-See the [dynamic CDN demos](/web/components/icon/#dynamic-cdn-icons).
+See the [dynamic CDN demos](/web/components/icon/#dynamic-cdn-loading).
 
-### Icon Sizes
+### Icon sizes
 
 _Exists in the [Icon Library](/collections/icons)_
 
@@ -140,7 +140,7 @@ _Additional Sizes_
 - **xx-large** `3rem` (48px)
 - **custom-size** will not be responsive. Width and Height is set as `pixels`
 
-### Filled Icons
+### Filled icons
 
 Some icons support a filled variant where the SVG paths are filled with `currentColor` instead of being stroked outlines. This is useful for visual emphasis — for example, a filled star to indicate a favorited item, or a filled chevron inside a button.
 
@@ -154,13 +154,13 @@ Set `fill` on an `Icon` to fill its SVG paths with `currentColor`:
 
 See the [Icon Library](/collections/icons#filled-icons) for icons that are known to look good when filled.
 
-### Animated Icons
+### Animated icons
 
 Animated icons are an opt-in enhancement. Use them to reinforce nearby feedback, such as a bell moving once when a new notification arrives. Motion must not be the only indication that something changed.
 
 Read the [Motion principles](/design-foundations/motion-principles/) for where, why, and when to use motion, and [Motion examples and implementation](/web/development-guidelines/motion/) for visual examples and implementation guidance.
 
-See the [animated icon demos](#animated-icon-demos) for one-time, replayed, and looping examples.
+See the [animated icon demos](#animated) for one-time, replayed, and looping examples.
 
 Animated icons can be used in buttons when the trigger matches the purpose:
 
@@ -200,7 +200,7 @@ The animation is disabled automatically when the user prefers reduced motion.
 
 Use `animateWhen="hover"` to animate an icon when the icon itself, or an interactive parent such as a button or link, is hovered.
 
-### Custom project Icons
+### Custom project icons
 
 For decorative or functional icons (not illustrations), use `SVG` as it gives the user responsiveness and better accessibility. It also gives you more control, so you can change the color and size inherited by the parent HTML element.
 
@@ -240,7 +240,7 @@ import { ReactComponent as CustomIcon } from './custom_icon.svg'
 render(<Icon size="medium">{CustomIcon}</Icon>)
 ```
 
-### Primary Icon
+### Primary icons
 
 There is also the [IconPrimary](/web/components/icon-primary) component, which comes with all the [Primary Icons](/web/components/icon/usage/#primary-icons) included in `@dnb/eufemia`. You do not have to import the primary icons separately.
 
@@ -248,29 +248,31 @@ There is also the [IconPrimary](/web/components/icon-primary) component, which c
 
 ## Demos
 
-### Default and Medium-sized icons (Responsive)
+### Default and medium sizes
+
+The icons are responsive to the font size.
 
 <IconDefault />
 
-### Dynamic CDN icons
+### Dynamic CDN loading
 
 Select a suggested icon or type any name from the icon library. The standalone Icon examples load from the CDN. The Button uses a bundled primary icon when available and otherwise falls back to the CDN. See [dynamic CDN icons](/web/components/icon#loading-icons-by-name) for version pinning, CSP, and loading guidance.
 
 <IconCdn />
 
-### Icons with border
+### With border
 
 **NB:** Use it with caution. It should not be used where it can confuse users with being a clickable button.
 
 <IconBorder />
 
-### Filled icons \{#filled-icons-demo\}
+### Filled
 
 Use the `fill` prop on a single icon to fill it.
 
 <IconFilled />
 
-### Animated icon demos
+### Animated
 
 Animated icons are static by default and only move when you opt in. Import each animated icon directly using its default export. Named imports are intentionally unavailable so each icon's animation code is only included when it is used.
 
@@ -278,23 +280,23 @@ Use a single animation to reinforce an event. Change `animationKey` to replay it
 
 <IconAnimated />
 
-#### Animated icons in buttons
+#### In a Button
 
 Use hover to invite or preview an action. Play the animation once and keep the button understandable without motion.
 
 <IconAnimatedButtonInvite />
 
-### Responsive to its inherited `font-size`
+### Inherited font size
 
 <IconInheritSized />
 
-### Icon color variations
+### Colors
 
 All of these methods will output the same color
 
 <IconColors />
 
-### Icon size variations
+### Sizes
 
 The official supported sizes are `default` and `medium`.
 
@@ -302,7 +304,7 @@ The official supported sizes are `default` and `medium`.
 
 <IconsSizes />
 
-### Icon transition
+### Transition
 
 Use `Icon.transition()` to animate between SVG icon states. Define named states and use `Icon.transition.activate(element, state)` to switch between them.
 
@@ -310,7 +312,7 @@ When icons have compatible path structures (same number and type of segments), t
 
 <IconTransitionExample />
 
-### Icon transition fallback
+### Transition fallback
 
 When icons have incompatible path structures (e.g. `question` ↔ `close`), `Icon.transition()` automatically falls back to a transform/opacity crossfade using stacked SVGs. The same `Icon.transition.activate()` API works for both modes.
 

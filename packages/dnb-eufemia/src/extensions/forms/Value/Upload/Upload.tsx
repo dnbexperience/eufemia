@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useContext, useMemo, useState } from 'react'
 import { clsx } from 'clsx'
 import { useValueProps } from '../../hooks'
 import type { ValueProps } from '../../types'
@@ -12,9 +12,13 @@ import type { FieldUploadProps as FieldUploadProps } from '../../Field/Upload/Up
 import { transformFiles } from '../../Field/Upload/Upload'
 import { formatNumber } from '../../../../components/number-format/NumberUtils'
 import { UploadFileLink } from '../../../../components/upload/UploadFileListLink'
-import useObjectUrl from '../../../../components/upload/useObjectUrl'
+import useObjectUrl, {
+  canOpenInBrowser,
+} from '../../../../components/upload/useObjectUrl'
 import { isAsync } from '../../../../shared/helpers/isAsync'
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
+import SharedContext from '../../../../shared/Context'
+import type { InternalLocale } from '../../../../shared/Context'
 
 export type ValueUploadProps = ValueProps<Array<UploadFile>> &
   Omit<ListFormatProps, 'value'> &
@@ -40,6 +44,7 @@ function Upload(props: ValueUploadProps) {
     onFileClick,
     ...rest
   } = useValueProps(preparedProps)
+  const { locale: contextLocale } = useContext(SharedContext)
 
   const list = useMemo(() => {
     const valueToUse =
@@ -55,6 +60,7 @@ function Upload(props: ValueUploadProps) {
             download={download}
             displaySize={displaySize}
             onFileClick={onFileClick}
+            locale={locale ?? contextLocale}
           />
         )
       }) || undefined
@@ -78,6 +84,7 @@ function Upload(props: ValueUploadProps) {
     displaySize,
     onFileClick,
     locale,
+    contextLocale,
     format,
     variant,
     listType,
@@ -93,14 +100,17 @@ function Upload(props: ValueUploadProps) {
   )
 }
 
-function getSize(size: number) {
+function getSize(size: number, locale: InternalLocale) {
   if (!size) {
-    return undefined
+    return ''
   }
+
   // Converts from b (binary) to MB (decimal)
   const sizeInMb = size / BYTES_IN_A_MEGA_BYTE
-  return ` (${formatNumber(sizeInMb, {
-    decimals: 0,
+
+  return ` (${formatNumber(Math.max(sizeInMb, 0.1), {
+    locale,
+    options: { maximumFractionDigits: sizeInMb < 1 ? 1 : 0 },
   })} MB)`
 }
 
@@ -111,7 +121,7 @@ withComponentMarkers(Upload, {
 export default Upload
 
 function UploadFileItem(
-  props: { uploadFile: UploadFile } & Pick<
+  props: { uploadFile: UploadFile; locale: InternalLocale } & Pick<
     ValueUploadProps,
     'download' | 'onFileClick' | 'displaySize'
   >
@@ -121,6 +131,7 @@ function UploadFileItem(
     download = false,
     displaySize = false,
     onFileClick,
+    locale,
   } = props
 
   const [loading, setLoading] = useState(false)
@@ -154,7 +165,7 @@ function UploadFileItem(
     }
   }
 
-  const text = file.name + (displaySize ? ' ' + getSize(file.size) : '')
+  const text = file.name + (displaySize ? getSize(file.size, locale) : '')
   const isLoading = fileIsLoading || loading
   return (
     <span className="dnb-forms-value-upload__item">
@@ -163,7 +174,8 @@ function UploadFileItem(
         left="x-small"
         text={text}
         href={imageUrl}
-        download={download}
+        download={download || !canOpenInBrowser(file)}
+        fileName={file.name}
         onClick={onFileClick && onFileClickHandler}
       />
     </span>

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './shared/homeTest'
 import waitForApp from './shared/waitForApp'
 
 for (const width of [320, 390, 640, 800, 1200, 1600]) {

@@ -34,7 +34,7 @@ export type AccordionGroupProps = AccordionProps & {
   /**
    * Ref handle to collapse all expanded accordions. Send in a ref and use `.current()` to collapse all accordions. Defaults to `undefined`.
    */
-  collapseAllHandleRef?: RefObject<() => void>
+  collapseAllHandleRef?: RefObject<(() => void) | null | undefined>
 }
 
 export const accordionDefaultProps: Partial<

@@ -9,7 +9,7 @@ const initialValues = {
   layoutEngine: 'legacy' as 'legacy' | 'css',
   filled: false,
   interactive: false,
-  title: 'Card title',
+  title: 'Related content',
   stack: false,
   direction: 'vertical' as 'vertical' | 'horizontal',
   gap: '' as '' | 'none' | NonNullable<CardProps['gap']>,

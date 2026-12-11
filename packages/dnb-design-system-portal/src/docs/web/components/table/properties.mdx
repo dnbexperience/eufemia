@@ -4,6 +4,13 @@ redirect_from:
   - /uilib/components/table/properties
   - /web/components/table/events
   - /uilib/components/table/events
+legacyFragments:
+  table-component-table: /web/components/table/properties/#table-properties
+  table-data-td: /web/components/table/properties/#td
+  table-data-td-events: /web/components/table/properties/#td-events
+  table-header-th: /web/components/table/properties/#th
+  table-row-tr: /web/components/table/properties/#tr
+  table-row-tr-events: /web/components/table/properties/#tr-events
 ---
 
 import TranslationsTable from 'dnb-design-system-portal/src/shared/parts/TranslationsTable'
@@ -20,19 +27,19 @@ import {
 
 ## Properties
 
-### Table Component `<Table>`
+### Table properties
 
 <PropertiesTable props={TableProperties} showDefaultValue />
 
-### Table Row `<Tr>`
+### Tr
 
 <PropertiesTable props={TrProperties} showDefaultValue />
 
-### Table Header `<Th>`
+### Th
 
 <PropertiesTable props={ThProperties} showDefaultValue />
 
-### Table Data `<Td>`
+### Td
 
 <PropertiesTable props={TdProperties} showDefaultValue />
 
@@ -42,7 +49,7 @@ import {
 
 <PropertiesTable props={TableEventProperties} showDefaultValue />
 
-### Table Row `<Tr>` events
+### Tr events
 
 Table Row `<Tr>` events are a part of the mode feature and needs to be enabled with the `mode` property on the main Table.
 
@@ -52,7 +59,7 @@ Table with accordion mode(`mode="accordion"`) supports all the `<Tr>` events lis
 
 <PropertiesTable props={TrEventProperties} showDefaultValue />
 
-### Table Data `<Td>` events
+### Td events
 
 The `<Td>` `onClick` event renders a native `<button>` inside the cell for accessibility and provides element references in the second argument.
 

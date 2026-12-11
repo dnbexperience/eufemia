@@ -1,20 +1,27 @@
 ---
 title: Debugging forms
-description: Task guidance for debugging forms.
+description: >-
+  Inspect form data and find validation errors with the Tools.Log and
+  Tools.Errors components.
+breadcrumb:
+  - text: Forms
+    href: /web/forms/
+  - text: Debugging forms
+    href: /web/forms/debugging/
 navigation:
   parent: web/forms
   title: Debugging forms
   order: 1.7
+legacyFragments:
+  debugging: /web/forms/debugging/#debugging-forms
 ---
 
-## Debugging
-
-### Logging
+## Logging
 
 You can use the `Tools.Log` component to log data to the console. The whole data context will be logged.
 
 ```tsx
-import { Tools } from '@dnb/eufemia/extensions/forms'
+import { Form, Tools } from '@dnb/eufemia/extensions/forms'
 
 function MyForm() {
   return (
@@ -31,7 +38,7 @@ function MyForm() {
 
 You can also provide your own data to the `Tools.Log` component by using the `data` property.
 
-### Finding errors
+## Finding errors
 
 In order to debug your forms, you can use the `Tools.Errors` component. It will render a list of all errors in your form, including the field path and the error message.
 
@@ -39,7 +46,7 @@ In order to debug your forms, you can use the `Tools.Errors` component. It will 
 - `formErrors` will render all form errors initiated by e.g. `schema`.
 
 ```tsx
-import { Tools } from '@dnb/eufemia/extensions/forms'
+import { Form, Tools } from '@dnb/eufemia/extensions/forms'
 
 function MyForm() {
   return (

@@ -159,7 +159,7 @@ export const StringProperties: PropertiesTableProps = {
 
   // - Additional props
   inputClassName: {
-    doc: 'Class name set on the `<input>` DOM element.',
+    doc: 'Class name set on the input wrapper (`.dnb-input`, or `.dnb-textarea` when `multiline` is used) that contains the `<input>` or `<textarea>` element.',
     type: 'string',
     status: 'optional',
   },

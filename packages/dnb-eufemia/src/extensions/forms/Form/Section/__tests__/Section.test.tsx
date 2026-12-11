@@ -1335,7 +1335,7 @@ describe('Form.Section', () => {
       ).toHaveAttribute('aria-required', 'true')
     })
 
-    it('should overwrite minLength', () => {
+    it('should overwrite minLength', async () => {
       const schema: JSONSchema = {
         type: 'object',
         properties: {
@@ -1365,11 +1365,13 @@ describe('Form.Section', () => {
         </Form.Handler>
       )
 
-      const statusMessage = document.querySelector('.dnb-form-status')
+      await waitFor(() => {
+        const statusMessage = document.querySelector('.dnb-form-status')
 
-      expect(statusMessage).toHaveTextContent(
-        nb.StringField.errorMinLength.replace('{minLength}', '30')
-      )
+        expect(statusMessage).toHaveTextContent(
+          nb.StringField.errorMinLength.replace('{minLength}', '30')
+        )
+      })
     })
   })
 

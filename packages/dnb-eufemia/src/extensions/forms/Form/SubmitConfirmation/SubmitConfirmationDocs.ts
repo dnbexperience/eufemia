@@ -11,6 +11,11 @@ export const SubmitConfirmationProperties: PropertiesTableProps = {
     type: 'function',
     status: 'optional',
   },
+  children: {
+    doc: 'Content rendered before the content returned by `renderWithState`.',
+    type: 'React.ReactNode',
+    status: 'optional',
+  },
 }
 
 export const SubmitConfirmationEvents: PropertiesTableProps = {

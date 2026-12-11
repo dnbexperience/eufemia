@@ -29,6 +29,12 @@ export default defineConfig({
       use: { browserName: 'chromium' },
     },
     {
+      name: 'chromium-hash-refresh',
+      testMatch: '**/pageScrollRefresh.spec.ts',
+      grep: /linked Slider section/,
+      use: { browserName: 'chromium' },
+    },
+    {
       name: 'chromium-hybrid-touch',
       testMatch: '**/portalHeaderTools.spec.ts',
       grep: /both touch and a mouse/,

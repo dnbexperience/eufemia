@@ -15,7 +15,7 @@ import withComponentMarkers from '../../../../shared/helpers/withComponentMarker
 
 export type DataContextAtProps = ComponentProps & {
   /**
-   * JSON Pointer path to where in the outer DataContext source to point at.
+   * JSON Pointer path to where in the outer DataContext source to point at. Defaults to `/`.
    */
   path?: string
   iterate?: boolean

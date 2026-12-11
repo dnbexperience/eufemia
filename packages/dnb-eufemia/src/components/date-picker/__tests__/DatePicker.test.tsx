@@ -4,7 +4,13 @@
  */
 
 import { StrictMode, useLayoutEffect, useState } from 'react'
-import { fireEvent, render, waitFor, screen } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  waitFor,
+  screen,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axeComponent, loadScss } from '../../../core/test-utils/testSetup'
 import {
@@ -119,6 +125,28 @@ describe('DatePicker component', () => {
     expect(day).toHaveAttribute('aria-disabled', 'false')
   })
 
+  it('closes the calendar when the Provider enables skeleton', () => {
+    const { rerender } = render(
+      <Provider skeleton={false}>
+        <DatePicker showInput noAnimation />
+      </Provider>
+    )
+
+    const button = document.querySelector(
+      'button.dnb-input__submit-button__button'
+    )
+    fireEvent.click(button)
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+
+    rerender(
+      <Provider skeleton>
+        <DatePicker showInput noAnimation />
+      </Provider>
+    )
+
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+  })
+
   it('has correct state after "click" trigger', () => {
     render(<DatePicker {...defaultProps} />)
 
@@ -199,7 +227,16 @@ describe('DatePicker component', () => {
 
     expect(getDatePickerRoot()).not.toHaveClass('dnb-date-picker--open')
 
-    await new Promise((resolve) => requestAnimationFrame(resolve))
+    await waitFor(() => {
+      expect(
+        document.querySelector('.dnb-date-picker__calendar')
+      ).not.toBeInTheDocument()
+    })
+
+    // Give a focus restore a frame to run
+    await act(async () => {
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+    })
 
     expect(document.activeElement).toBe(otherField)
   })
@@ -1031,19 +1068,25 @@ describe('DatePicker component', () => {
         document.querySelectorAll('.dnb-date-picker__input')
       ) as HTMLInputElement[]
 
-      day.focus()
+      act(() => {
+        day.focus()
+      })
       fireEvent.keyDown(day, { key: 'ArrowUp' })
       expect(day.value).toBe('13')
       expect(day.selectionStart).toBe(0)
       expect(day.selectionEnd).toBe(2)
 
-      month.focus()
+      act(() => {
+        month.focus()
+      })
       fireEvent.keyDown(month, { key: 'ArrowUp' })
       expect(month.value).toBe('03')
       expect(month.selectionStart).toBe(0)
       expect(month.selectionEnd).toBe(2)
 
-      year.focus()
+      act(() => {
+        year.focus()
+      })
       fireEvent.keyDown(year, { key: 'ArrowUp' })
       expect(year.value).toBe('2026')
       expect(year.selectionStart).toBe(0)
@@ -2280,7 +2323,9 @@ describe('DatePicker component', () => {
 
       expect(next).not.toHaveAttribute('aria-disabled')
 
-      next.focus()
+      act(() => {
+        next.focus()
+      })
       await userEvent.keyboard('{Enter}')
 
       expect(getCalendarTitles()).toEqual([
@@ -2777,7 +2822,9 @@ describe('DatePicker component', () => {
     const oct1Button = document.querySelector(
       '.dnb-date-picker__calendar td[data-date="2024-10-01"] button'
     ) as HTMLButtonElement
-    oct1Button.focus()
+    act(() => {
+      oct1Button.focus()
+    })
     await userEvent.keyboard('{ArrowLeft}')
 
     expect(pickerTitle).toHaveTextContent('september 2024')
@@ -2810,7 +2857,9 @@ describe('DatePicker component', () => {
     const oct1Button = tables[0].querySelector(
       'td[data-date="2024-10-01"] button'
     ) as HTMLButtonElement
-    oct1Button.focus()
+    act(() => {
+      oct1Button.focus()
+    })
     await userEvent.keyboard('{ArrowLeft}')
 
     expect(leftPickerTitle).toHaveTextContent('september 2024')
@@ -2828,7 +2877,9 @@ describe('DatePicker component', () => {
     const oct31Button = tables[0].querySelector(
       'td[data-date="2024-10-31"] button'
     ) as HTMLButtonElement
-    oct31Button.focus()
+    act(() => {
+      oct31Button.focus()
+    })
     await userEvent.keyboard('{ArrowRight}')
 
     expect(leftPickerTitle).toHaveTextContent('oktober 2024')
@@ -2839,7 +2890,9 @@ describe('DatePicker component', () => {
     const nov30Button = tables[1].querySelector(
       'td[data-date="2024-11-30"] button'
     ) as HTMLButtonElement
-    nov30Button.focus()
+    act(() => {
+      nov30Button.focus()
+    })
     await userEvent.keyboard('{ArrowRight}')
 
     expect(leftPickerTitle).toHaveTextContent('oktober 2024')
@@ -2855,7 +2908,9 @@ describe('DatePicker component', () => {
     const nov1Button = tables[1].querySelector(
       'td[data-date="2024-11-01"] button'
     ) as HTMLButtonElement
-    nov1Button.focus()
+    act(() => {
+      nov1Button.focus()
+    })
     await userEvent.keyboard('{ArrowLeft}')
 
     expect(leftPickerTitle).toHaveTextContent('oktober 2024')
@@ -2905,7 +2960,9 @@ describe('DatePicker component', () => {
     const rightTable = tables[1] as HTMLTableElement
 
     // Focus the right calendar table, then navigate to a date
-    rightTable.focus()
+    act(() => {
+      rightTable.focus()
+    })
     await userEvent.keyboard('{ArrowRight}')
 
     // Select the date with Enter — this is the first selection
@@ -2923,6 +2980,45 @@ describe('DatePicker component', () => {
     expect(pickerElement).toBeInTheDocument()
   })
 
+  it.each(['mouse', 'keyboard'])(
+    'should move the nearer end of the range when selecting with %s and resetDate is false',
+    async (input) => {
+      const onChange = vi.fn()
+
+      render(
+        <DatePicker
+          range
+          resetDate={false}
+          startDate="2026-03-10"
+          endDate="2026-03-20"
+          onChange={onChange}
+        />
+      )
+
+      await userEvent.click(getDatePickerTriggerButton())
+
+      const day = document.querySelector(
+        'td[data-date="2026-03-12"] button'
+      ) as HTMLButtonElement
+
+      if (input === 'mouse') {
+        await userEvent.click(day)
+      } else {
+        act(() => {
+          day.focus()
+        })
+        await userEvent.keyboard('{Enter}')
+      }
+
+      expect(onChange).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          startDate: '2026-03-12',
+          endDate: '2026-03-20',
+        })
+      )
+    }
+  )
+
   it('should continue arrow key navigation from selected date in right calendar', async () => {
     render(
       <DatePicker range startDate="2024-10-01" endDate="2024-10-15" />
@@ -2936,7 +3032,9 @@ describe('DatePicker component', () => {
     const rightTable = tables[1] as HTMLTableElement
 
     // Focus the right calendar table and navigate to a date
-    rightTable.focus()
+    act(() => {
+      rightTable.focus()
+    })
     await userEvent.keyboard('{ArrowDown}')
     await userEvent.keyboard('{ArrowRight}')
 
@@ -2965,14 +3063,18 @@ describe('DatePicker component', () => {
     ) as NodeListOf<HTMLTableElement>
 
     // Focus the left calendar and press ArrowDown
-    tables[0].focus()
+    act(() => {
+      tables[0].focus()
+    })
     await userEvent.keyboard('{ArrowDown}')
 
     const leftFocused = document.activeElement
     expect(leftFocused.getAttribute('aria-label')).toContain('1.')
 
     // Focus the right calendar and press ArrowDown
-    tables[1].focus()
+    act(() => {
+      tables[1].focus()
+    })
     await userEvent.keyboard('{ArrowDown}')
 
     const rightFocused = document.activeElement
@@ -3171,11 +3273,13 @@ describe('DatePicker component', () => {
     const focusedDate = () =>
       document.activeElement.closest('td')?.getAttribute('data-date')
 
-    leftTable
-      .querySelector<HTMLButtonElement>(
-        'td[data-date="2025-10-15"] button'
-      )
-      .focus()
+    act(() => {
+      leftTable
+        .querySelector<HTMLButtonElement>(
+          'td[data-date="2025-10-15"] button'
+        )
+        .focus()
+    })
 
     await userEvent.keyboard('{Shift>}{PageDown}{/Shift}')
     expect(focusedDate()).toBe('2025-10-15')
@@ -3205,11 +3309,13 @@ describe('DatePicker component', () => {
     const focusedDate = () =>
       document.activeElement.closest('td')?.getAttribute('data-date')
 
-    document
-      .querySelector<HTMLButtonElement>(
-        'td[data-date="2024-11-15"]:not(.dnb-date-picker__day--outside-month) button'
-      )
-      .focus()
+    act(() => {
+      document
+        .querySelector<HTMLButtonElement>(
+          'td[data-date="2024-11-15"]:not(.dnb-date-picker__day--outside-month) button'
+        )
+        .focus()
+    })
 
     await userEvent.keyboard('{PageDown}')
     expect(getTitles()).toEqual(['november 2024', 'desember 2024'])
@@ -3234,14 +3340,18 @@ describe('DatePicker component', () => {
     const rightTable = tables[1]
 
     // Navigate to Oct 31 in the left calendar
-    leftTable.focus()
+    act(() => {
+      leftTable.focus()
+    })
     await userEvent.keyboard('{ArrowDown}')
 
     // Move right from the last day of October — should jump to the right calendar
     const lastDayButton = leftTable.querySelector(
       'td[data-date="2024-10-31"] button'
     ) as HTMLButtonElement
-    lastDayButton.focus()
+    act(() => {
+      lastDayButton.focus()
+    })
     await userEvent.keyboard('{ArrowRight}')
 
     // Focus should now be in the right calendar on Nov 1
@@ -3299,7 +3409,9 @@ describe('DatePicker component', () => {
       const fromButton = document.querySelector(
         `td[data-date="${from}"]:not(.dnb-date-picker__day--outside-month) button`
       ) as HTMLButtonElement
-      fromButton.focus()
+      act(() => {
+        fromButton.focus()
+      })
       await userEvent.keyboard(key)
 
       expect(
@@ -4396,7 +4508,9 @@ describe('DatePicker component', () => {
       )
 
       const button = getDay('2019-05-12').querySelector('button')
-      button.focus()
+      act(() => {
+        button.focus()
+      })
       await userEvent.keyboard('{ArrowLeft}{ArrowLeft}{Enter}')
 
       expect(onChange).toHaveBeenLastCalledWith(
@@ -5934,11 +6048,13 @@ describe('DatePicker component', () => {
     [
       'pressing Enter on a day',
       async () => {
-        document
-          .querySelector<HTMLButtonElement>(
-            'td[data-date="2025-04-25"] button'
-          )
-          .focus()
+        act(() => {
+          document
+            .querySelector<HTMLButtonElement>(
+              'td[data-date="2025-04-25"] button'
+            )
+            .focus()
+        })
         await userEvent.keyboard('{Enter}')
       },
     ],
@@ -6004,7 +6120,9 @@ describe('DatePicker component', () => {
     )
 
     const [day] = getDatePickerInputs()
-    day.focus()
+    act(() => {
+      day.focus()
+    })
 
     await waitFor(() =>
       expect(
@@ -6893,11 +7011,13 @@ describe('DatePicker component', () => {
       )
 
       await userEvent.click(getDatePickerTriggerButton())
-      document
-        .querySelector<HTMLButtonElement>(
-          `td[data-date="${focusedDate}"] button`
-        )
-        .focus()
+      act(() => {
+        document
+          .querySelector<HTMLButtonElement>(
+            `td[data-date="${focusedDate}"] button`
+          )
+          .focus()
+      })
       await userEvent.keyboard(key)
 
       window.removeEventListener('error', onError)
@@ -6923,11 +7043,13 @@ describe('DatePicker component', () => {
     )
 
     await userEvent.click(getDatePickerTriggerButton())
-    document
-      .querySelector<HTMLButtonElement>(
-        'td[data-date="2025-04-30"] button'
-      )
-      .focus()
+    act(() => {
+      document
+        .querySelector<HTMLButtonElement>(
+          'td[data-date="2025-04-30"] button'
+        )
+        .focus()
+    })
     onDaysRender.mockClear()
     await userEvent.keyboard('{ArrowRight}')
 
@@ -7705,7 +7827,9 @@ describe('Custom text for buttons', () => {
       const setData = vi.fn()
       const clipboardData = { setData }
 
-      day.focus()
+      act(() => {
+        day.focus()
+      })
       day.select()
       fireEvent.copy(day, {
         clipboardData,
@@ -7713,7 +7837,9 @@ describe('Custom text for buttons', () => {
       expect(setData).toHaveBeenLastCalledWith('text/plain', '01.04.2025')
 
       rerender(<DatePicker showInput date="2025-04-02" />)
-      month.focus()
+      act(() => {
+        month.focus()
+      })
       month.select()
       fireEvent.copy(month, {
         clipboardData,
@@ -7721,7 +7847,9 @@ describe('Custom text for buttons', () => {
       expect(setData).toHaveBeenLastCalledWith('text/plain', '02.04.2025')
 
       rerender(<DatePicker showInput date="2025-04-03" />)
-      year.focus()
+      act(() => {
+        year.focus()
+      })
       year.select()
       fireEvent.copy(year, {
         clipboardData,
@@ -7741,7 +7869,9 @@ describe('Custom text for buttons', () => {
       const setData = vi.fn()
       const clipboardData = { setData }
 
-      month.focus()
+      act(() => {
+        month.focus()
+      })
       month.select()
       fireEvent.copy(month, {
         clipboardData,
@@ -7762,7 +7892,9 @@ describe('Custom text for buttons', () => {
       const clipboardData = { getData }
 
       date = '01.04.2025'
-      day.focus()
+      act(() => {
+        day.focus()
+      })
       day.select()
       fireEvent.paste(day, { clipboardData })
       expect(getData).toHaveBeenCalledWith('text/plain')
@@ -7771,7 +7903,9 @@ describe('Custom text for buttons', () => {
       expect(year).toHaveValue('2025')
 
       date = '02.05.2025'
-      month.focus()
+      act(() => {
+        month.focus()
+      })
       month.select()
       fireEvent.paste(month, { clipboardData })
       expect(getData).toHaveBeenCalledWith('text/plain')
@@ -7780,7 +7914,9 @@ describe('Custom text for buttons', () => {
       expect(year).toHaveValue('2025')
 
       date = '03.05.2026'
-      year.focus()
+      act(() => {
+        year.focus()
+      })
       year.select()
       fireEvent.paste(year, { clipboardData })
       expect(getData).toHaveBeenCalledWith('text/plain')
@@ -7805,7 +7941,9 @@ describe('Custom text for buttons', () => {
       const getData = vi.fn(() => '04/01/2019')
       const clipboardData = { getData }
 
-      month.focus()
+      act(() => {
+        month.focus()
+      })
       month.select()
       fireEvent.paste(month, { clipboardData })
 
@@ -7832,7 +7970,9 @@ describe('Custom text for buttons', () => {
       const getData = vi.fn(() => '01.04.2025')
       const clipboardData = { getData }
 
-      day.focus()
+      act(() => {
+        day.focus()
+      })
       day.select()
       fireEvent.paste(day, { clipboardData })
 
@@ -7861,7 +8001,9 @@ describe('Custom text for buttons', () => {
       const getData = vi.fn(() => '20.04.2025')
       const clipboardData = { getData }
 
-      endDay.focus()
+      act(() => {
+        endDay.focus()
+      })
       endDay.select()
       fireEvent.paste(endDay, { clipboardData })
 
@@ -7883,7 +8025,9 @@ describe('Custom text for buttons', () => {
       const getData = vi.fn(() => '12.31')
       const clipboardData = { getData }
 
-      day.focus()
+      act(() => {
+        day.focus()
+      })
       day.select()
       fireEvent.paste(day, { clipboardData })
 
@@ -7904,7 +8048,9 @@ describe('Custom text for buttons', () => {
       const getData = vi.fn(() => '20.11')
       const clipboardData = { getData }
 
-      day.focus()
+      act(() => {
+        day.focus()
+      })
       day.select()
       fireEvent.paste(day, { clipboardData })
 
@@ -7918,6 +8064,148 @@ describe('Custom text for buttons', () => {
       )
 
       mock.mockRestore()
+    })
+
+    it.each([
+      ['01.02.26', '26åå'],
+      ['1.2.26', '26åå'],
+      ['26-02-01', '01åå'],
+    ])(
+      'should not accept a pasted date with a two-digit year (%s)',
+      (value, expectedYear) => {
+        const onChange = vi.fn()
+
+        render(<DatePicker showInput onChange={onChange} />)
+
+        const [day, , year]: Array<HTMLInputElement> = getSegmentedFields()
+
+        const getData = vi.fn(() => value)
+        const clipboardData = { getData }
+
+        act(() => {
+          day.focus()
+        })
+        day.select()
+        fireEvent.paste(day, { clipboardData })
+
+        expect(year).toHaveValue(expectedYear)
+        expect(onChange).not.toHaveBeenCalled()
+      }
+    )
+
+    it.each([
+      ['2026/03/05', '03', '05'],
+      ['2026.03.05', '03', '05'],
+      ['2026-03-05', '03', '05'],
+      ['2026/03/25', '03', '25'],
+    ])(
+      'should paste a year-first date in US English order (%s)',
+      (value, expectedMonth, expectedDay) => {
+        const onChange = vi.fn()
+
+        render(
+          <Provider locale="en-US">
+            <DatePicker showInput onChange={onChange} />
+          </Provider>
+        )
+
+        const [month, day, year]: Array<HTMLInputElement> =
+          getDatePickerInputs()
+
+        const getData = vi.fn(() => value)
+        const clipboardData = { getData }
+
+        act(() => {
+          month.focus()
+        })
+        month.select()
+        fireEvent.paste(month, { clipboardData })
+
+        expect(month).toHaveValue(expectedMonth)
+        expect(day).toHaveValue(expectedDay)
+        expect(year).toHaveValue('2026')
+        expect(onChange).toHaveBeenCalledTimes(1)
+        expect(onChange.mock.calls[0][0]).toMatchObject({
+          date: `2026-${expectedMonth}-${expectedDay}`,
+          isValid: true,
+        })
+      }
+    )
+
+    it.each([
+      ['nb-NO', undefined, ['day', 'month', 'year']],
+      ['en-GB', undefined, ['day', 'month', 'year']],
+      ['sv-SE', svSE, ['year', 'month', 'day']],
+      ['da-DK', daDK, ['day', 'month', 'year']],
+    ])(
+      'should paste day-first and year-first dates in %s',
+      (locale, translations, expectedOrder) => {
+        render(
+          <Provider locale={locale} translations={translations}>
+            <DatePicker showInput />
+          </Provider>
+        )
+
+        const fields = getDatePickerInputs()
+        expect(
+          fields.map(
+            (field) => field.className.match(/__input--(\w+)/)?.[1]
+          )
+        ).toEqual(expectedOrder)
+
+        const [firstField] = fields
+        const day = document.querySelector('.dnb-date-picker__input--day')
+        const month = document.querySelector(
+          '.dnb-date-picker__input--month'
+        )
+        const year = document.querySelector(
+          '.dnb-date-picker__input--year'
+        )
+
+        let value = null
+        const getData = vi.fn(() => value)
+        const clipboardData = { getData }
+
+        for (const [pasted, expectedDay] of [
+          ['05.03.2026', '05'],
+          ['06/03/2026', '06'],
+          ['07-03-2026', '07'],
+          ['2026-03-25', '25'],
+          ['2026/03/26', '26'],
+          ['2026.03.27', '27'],
+        ]) {
+          value = pasted
+          act(() => {
+            firstField.focus()
+          })
+          firstField.select()
+          fireEvent.paste(firstField, { clipboardData })
+
+          expect(day).toHaveValue(expectedDay)
+          expect(month).toHaveValue('03')
+          expect(year).toHaveValue('2026')
+        }
+      }
+    )
+
+    it('should paste a day-first date when the mask is year-first', () => {
+      render(<DatePicker showInput maskOrder="yyyy/mm/dd" />)
+
+      const [year, month, day]: Array<HTMLInputElement> =
+        getSegmentedFields()
+
+      const getData = vi.fn(() => '05.03.2026')
+      const clipboardData = { getData }
+
+      act(() => {
+        year.focus()
+      })
+      year.select()
+      fireEvent.paste(year, { clipboardData })
+
+      expect(year).toHaveValue('2026')
+      expect(month).toHaveValue('03')
+      expect(day).toHaveValue('05')
     })
   })
 })
@@ -8037,7 +8325,9 @@ describe('DatePicker onKeyDown', () => {
 
     render(<DatePicker showInput onKeyDown={onKeyDown} />)
 
-    getDatePickerTriggerButton().focus()
+    act(() => {
+      getDatePickerTriggerButton().focus()
+    })
     await userEvent.keyboard('1')
 
     expect(onKeyDown).toHaveBeenCalledTimes(0)
@@ -8983,7 +9273,9 @@ describe('DatePicker keyboard selection west of UTC', () => {
     const day = document.querySelector(
       'td[data-date="2028-03-10"] button'
     ) as HTMLButtonElement
-    day.focus()
+    act(() => {
+      day.focus()
+    })
     await userEvent.keyboard('{Enter}')
 
     expect(onChange).toHaveBeenLastCalledWith(
@@ -9002,7 +9294,9 @@ describe('DatePicker keyboard selection west of UTC', () => {
     const day = document.querySelector(
       'td[data-date="2028-03-10"] button'
     ) as HTMLButtonElement
-    day.focus()
+    act(() => {
+      day.focus()
+    })
     await userEvent.keyboard('{ArrowRight}{ArrowRight}{Enter}')
 
     expect(onChange).toHaveBeenLastCalledWith(
@@ -9021,7 +9315,9 @@ describe('DatePicker keyboard selection west of UTC', () => {
     const day = document.querySelector(
       'td[data-date="2028-03-10"] button'
     ) as HTMLButtonElement
-    day.focus()
+    act(() => {
+      day.focus()
+    })
     await userEvent.keyboard('{ArrowDown}{Enter}')
 
     expect(onChange).toHaveBeenLastCalledWith(

@@ -90,7 +90,8 @@ it('reviews uncommitted values against the merge base and returns a failing exit
     commit()
     git('switch', 'feature')
 
-    // The preview did not exist in the base revision.
+    // The preview did not exist in the base revision. It is built from the DNB files with
+    // one known change, so the fixture does not depend on the current Birdhouse values.
     const birdhouseDirectory = path.join(
       temporaryRoot,
       themePath,
@@ -102,16 +103,52 @@ it('reviews uncommitted values against the merge base and returns a failing exit
       'tokens.scss',
       'tokens-dark.scss',
     ]) {
-      cpSync(
-        path.join(repositoryRoot, themePath, 'birdhouse', file),
-        path.join(birdhouseDirectory, file)
+      const content = readFileSync(
+        path.join(repositoryRoot, themePath, 'ui', file),
+        'utf8'
+      )
+      writeFileSync(
+        path.join(birdhouseDirectory, file),
+        file === 'tokens.scss'
+          ? content.replace(
+              /--token-color-background-page-background: [^;]+;/,
+              '--token-color-background-page-background: #f6f1e8;'
+            )
+          : content
       )
     }
 
+    mkdirSync(path.join(temporaryRoot, themePath, 'figma'), {
+      recursive: true,
+    })
+    writeFileSync(
+      path.join(
+        temporaryRoot,
+        themePath,
+        'figma/makeProperties.lock.json'
+      ),
+      JSON.stringify([
+        {
+          theme: 'DNB dark',
+          token: '--token-color-stroke-action-focus',
+          keptValue: '#dae8ff',
+          rejectedValue: '#276ace',
+          checkedAgainst: '--token-color-background-neutral',
+          oldContrast: 12.26,
+          rejectedContrast: 2.92,
+          target: 3,
+        },
+      ])
+    )
+
     const output = path.join(temporaryRoot, 'review.md')
+    const regressions = () =>
+      readFileSync(output, 'utf8').split('## Contrast regressions')[1] ??
+      ''
     expect(review('main', output).status).toBe(0)
+    expect(regressions()).toBe('')
     expect(readFileSync(output, 'utf8')).toContain(
-      '## Contrast regressions\n\nNone.'
+      '| DNB dark | --token-color-stroke-action-focus | #dae8ff | #276ace | --token-color-background-neutral | 12.26:1 | 2.92:1 | 3:1 | – |'
     )
     expect(readFileSync(output, 'utf8')).toContain(
       '| Birdhouse light | --token-color-background-page-background | #fff | #f6f1e8 |'

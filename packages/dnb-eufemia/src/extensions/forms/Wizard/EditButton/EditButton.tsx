@@ -27,7 +27,7 @@ function EditButton(props: WizardEditButtonProps) {
     className,
     variant = 'tertiary',
     iconPosition = 'left',
-    icon,
+    icon = edit,
     toStep,
     children = translations.text,
     ...rest
@@ -46,7 +46,7 @@ function EditButton(props: WizardEditButtonProps) {
         className={clsx('dnb-forms-edit-button', className)}
         variant={variant}
         iconPosition={iconPosition}
-        icon={edit || icon}
+        icon={icon}
         {...mergeProps({ onClick: handleClick }, omitSpacingProps(rest))}
       >
         {children}

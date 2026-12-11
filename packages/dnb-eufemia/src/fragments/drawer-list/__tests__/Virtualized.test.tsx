@@ -1,7 +1,16 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderToString } from 'react-dom/server'
-import { axeComponent } from '../../../core/test-utils/testSetup'
+import {
+  axeComponent,
+  spyOnEufemiaWarn,
+} from '../../../core/test-utils/testSetup'
 import Autocomplete from '../../../components/autocomplete/Autocomplete'
 import Dropdown from '../../../components/dropdown/Dropdown'
 import { createDrawerListVirtualization } from '../Virtualized'
@@ -223,7 +232,7 @@ describe('DrawerList virtualization', () => {
     )
 
     const input = document.querySelector('input')
-    input.focus()
+    act(() => input.focus())
 
     for (let index = 0; index < 20; index++) {
       fireEvent.keyDown(input, { key: 'ArrowDown' })
@@ -289,7 +298,7 @@ describe('DrawerList virtualization', () => {
     const list = document.querySelector<HTMLElement>(
       '#virtual-autocomplete-ul'
     )
-    input.focus()
+    act(() => input.focus())
 
     for (let index = 0; index < 4; index++) {
       fireEvent.keyDown(input, { key: 'ArrowDown' })
@@ -299,8 +308,13 @@ describe('DrawerList virtualization', () => {
       'aria-activedescendant',
       'option-virtual-autocomplete-3'
     )
-    await new Promise<void>((resolve) =>
-      requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+    await act(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => resolve())
+          )
+        )
     )
     expect(list.scrollTop).toBe(0)
   })
@@ -569,10 +583,24 @@ describe('DrawerList virtualization', () => {
     await waitFor(() => {
       expect(document.querySelector('[role="option"]')).toBeInTheDocument()
     })
+
+    // Wait for the AriaLive announcement to be made and cleared again
+    const ariaLive = document.querySelector(
+      '.dnb-aria-live[aria-live="assertive"]:not([hidden])'
+    )
+    await waitFor(() => {
+      expect(ariaLive).toHaveTextContent('1000 alternativer')
+    })
+    await waitFor(() => {
+      expect(ariaLive).toBeEmptyDOMElement()
+    })
+
     expect(await axeComponent(result)).toHaveNoViolations()
   })
 
   it('falls back to optionsRender when both APIs are provided', () => {
+    const log = spyOnEufemiaWarn()
+
     render(
       <Autocomplete
         id="virtual-autocomplete"
@@ -590,5 +618,13 @@ describe('DrawerList virtualization', () => {
     )
 
     expect(document.querySelectorAll('[role="option"]')).toHaveLength(3)
+    expect(log).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.stringContaining(
+        '`listDriver` cannot be combined with `optionsRender`'
+      )
+    )
+
+    log.mockRestore()
   })
 })
