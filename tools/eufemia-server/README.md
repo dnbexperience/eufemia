@@ -271,39 +271,26 @@ server.eufemia.dnb.no. It loads a release index from private S3 and keeps
 recent indexes in memory. The response contains up to 20 ranked,
 platform-filtered hits with snippets. The client renders them in that order.
 
-1. Apply the search policies in the OIDC federation repo before deploying the
-   Lambda stack. To provision the API and publisher ahead of the first release,
-   run MCP Lambda from main after merging the Portal change.
-2. The Portal release builds an index and dispatches the internal Publish Portal
-   search index workflow using GHE_DEPLOY_PAT. The token needs Contents write
-   on the MCP deploy repository for the temporary payload ref and dispatch.
-   The internal workflow verifies the digest, uploads the immutable object and
-   updates the latest pointer.
-3. The release checks that the public endpoint returns the expected digest and
-   hit with production and preview CORS before deploying GitHub Pages.
-   Remove the Algolia credentials after confirming live search.
+The Lambda stack and index publisher require the search policies in the OIDC
+federation repo. The Portal release builds an index and dispatches the internal
+**Publish Portal search index** workflow using `GHE_DEPLOY_PAT`. The token
+needs Contents write on the MCP deploy repository for the temporary payload ref
+and dispatch. The internal workflow verifies the digest, uploads the immutable
+index and updates the latest pointer. The release verifies search results and
+CORS for production and preview origins before deploying GitHub Pages.
 
 Published Portal pages reference the index digest from their build. Redeploy a
 previous Pages artifact to restore its matching index. Retain the corresponding
-S3 objects for rollbacks and open browser tabs. Regular PR previews use the
-versioned `v1/latest` pointer and get search when the first Portal release
-publishes it. Use **Portal search preview** to test search before that release.
-Re-running an older release can move the pointer back. To restore preview
-search, publish the current release again. Keep /v1 compatible with published
-Portal builds when changing the index format or response.
+S3 objects for rollbacks and open browser tabs. Regular PR previews use the most
+recently published release index via `v1/latest`. Re-running an older release can
+move the pointer back. Publish the current release again to restore the pointer.
+Keep `/v1` compatible with published Portal builds when changing the index
+format or response.
 
-#### Test search before releasing
+#### Test hosted search
 
-1. After merging to main, run **MCP Lambda** and wait for **Deploy MCP Lambda**
-   to finish in the internal GHE repository. This provisions the search API and
-   installs the publisher without publishing a Portal release.
-2. Run **Portal search preview** from main in GitHub Actions. The run summary
-   links to the Cloudflare preview and shows the index digest and browser
-   versions. The preview uses its own immutable S3 index and leaves the
-   release pointer at `v1/latest` untouched.
-3. The workflow searches for `keyboard shortcut`, opens the Search docs at
-   the matching anchor, and uses `icons` to verify that switching between
-   Web, iOS and Android changes the request and filters Web-only results.
-4. Open the preview in Safari 14.1 on macOS and Safari on iOS 14.5. Repeat
-   those searches and record the actual browser and OS versions and the
-   outcome. CI runs current Playwright WebKit and Chromium.
+Run **Portal search preview** from `main` in GitHub Actions once the search API
+and publisher are deployed. The workflow pins the Cloudflare preview to its
+own immutable index and tests search links and platform filtering in Playwright
+Chromium and WebKit. The run summary links to the preview and shows its index
+digest and browser versions.

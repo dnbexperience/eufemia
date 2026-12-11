@@ -68,7 +68,7 @@ ready() {
       "repos/$GHE_REPO/contents/.github/workflows/portal-search.yml?ref=deploy" --silent 2>/dev/null
 }
 
-# On the first release the MCP deployment installs the workflow and API in parallel.
+# The release can start while the MCP deployment provisions the workflow and API.
 deadline=$((SECONDS + 1500))
 if ! verified; then
   if [[ "$mode" == preview ]]; then
