@@ -48,7 +48,7 @@ const StyledTable = styled(Table)`
     &&& td {
       display: block;
       white-space: normal;
-      overflow-wrap: break-word;
+      overflow-wrap: anywhere;
     }
 
     &&& td[data-locale] {

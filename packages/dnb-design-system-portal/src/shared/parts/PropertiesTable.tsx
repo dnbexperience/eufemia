@@ -64,9 +64,10 @@ const StyledTable = styled(Table)`
       clip-path: inset(50%);
     }
 
+    /* "anywhere" also lets long tokens shrink the cell, so it fits the screen */
     &&& td {
       white-space: normal;
-      overflow-wrap: break-word;
+      overflow-wrap: anywhere;
     }
 
     &&& td.default-value,
