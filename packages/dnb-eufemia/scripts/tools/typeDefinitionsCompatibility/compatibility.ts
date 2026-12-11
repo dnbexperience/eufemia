@@ -35,6 +35,8 @@ export type ModuleAnalysis = {
   removedExports: Array<string>
   addedExports: Array<string>
   lostDeprecations: Array<string>
+  addedAny: Array<string>
+  uncheckedModules: Array<string>
 }
 
 export type CompilerError = {
@@ -303,6 +305,31 @@ function getTypeParameterCount(symbol: ts.Symbol) {
   )
 }
 
+function getExportAssignment(moduleSymbol: ts.Symbol) {
+  return moduleSymbol.exports?.get(ts.InternalSymbolName.ExportEquals)
+}
+
+function countAnyKeywords(text: string) {
+  const scanner = ts.createScanner(
+    ts.ScriptTarget.Latest,
+    true,
+    ts.LanguageVariant.Standard,
+    text
+  )
+  let count = 0
+  for (
+    let kind = scanner.scan();
+    kind !== ts.SyntaxKind.EndOfFileToken;
+    kind = scanner.scan()
+  ) {
+    if (kind === ts.SyntaxKind.AnyKeyword) {
+      count++
+    }
+  }
+
+  return count
+}
+
 /**
  * Collects the deprecated exports of a module, and the deprecated members of
  * each export (such as static sub-components), as `export` or `export.member`.
@@ -323,7 +350,13 @@ function collectDeprecations(
       )
     })
 
-  for (const exportSymbol of checker.getExportsOfModule(moduleSymbol)) {
+  const exportAssignment = getExportAssignment(moduleSymbol)
+  const exportSymbols = [
+    ...checker.getExportsOfModule(moduleSymbol),
+    ...(exportAssignment ? [exportAssignment] : []),
+  ]
+
+  for (const exportSymbol of exportSymbols) {
     const name = String(exportSymbol.escapedName)
     if (isDeprecated(checker, exportSymbol)) {
       result.add(name)
@@ -401,6 +434,8 @@ export function analyzeModules({
     removedExports: [],
     addedExports: [],
     lostDeprecations: [],
+    addedAny: [],
+    uncheckedModules: [],
   }
 
   const assert = (module: string, exportName: string, check: string) => {
@@ -408,6 +443,42 @@ export function analyzeModules({
       `export const check${analysis.assertions.length}: ${check} = true`
     )
     analysis.assertions.push({ line: lines.length, module, exportName })
+  }
+
+  const assertValue = (
+    module: string,
+    exportName: string,
+    target: ts.Symbol,
+    valueA: string,
+    valueB: string
+  ) => {
+    if (target.flags & ts.SymbolFlags.Class) {
+      // Classes with private members are nominal, so compare the public
+      // instance shape, the static members and the constructor parameters.
+      const ctorA = `typeof ${valueA}`
+      const ctorB = `typeof ${valueB}`
+      assert(
+        module,
+        exportName,
+        `Equals<PublicShape<InstanceType<${ctorA}>>, PublicShape<InstanceType<${ctorB}>>>`
+      )
+      assert(
+        module,
+        `${exportName} (static members)`,
+        `Equals<PublicShape<Omit<${ctorA}, 'prototype'>>, PublicShape<Omit<${ctorB}, 'prototype'>>>`
+      )
+      assert(
+        module,
+        `${exportName} (constructor)`,
+        `Equals<ConstructorParameters<${ctorA}>, ConstructorParameters<${ctorB}>>`
+      )
+    } else if (target.flags & ts.SymbolFlags.Value) {
+      assert(
+        module,
+        exportName,
+        `Equals<typeof ${valueA}, typeof ${valueB}>`
+      )
+    }
   }
 
   files.forEach((file, index) => {
@@ -418,7 +489,16 @@ export function analyzeModules({
     const baselineModule = getModule(baselineDir)
     const candidateModule = getModule(candidateTree)
     if (!baselineModule || !candidateModule) {
+      analysis.uncheckedModules.push(file)
       return
+    }
+
+    const readText = (dir: string) =>
+      program.getSourceFile(path.join(dir, file))?.text ?? ''
+    const baselineAny = countAnyKeywords(readText(baselineDir))
+    const candidateAny = countAnyKeywords(readText(candidateTree))
+    if (candidateAny > baselineAny) {
+      analysis.addedAny.push(`${file}: ${baselineAny} → ${candidateAny}`)
     }
 
     const a = `Baseline${index}`
@@ -433,14 +513,25 @@ export function analyzeModules({
     )
     const baselineNames = getExportNames(checker, baselineModule)
     const candidateNames = getExportNames(checker, candidateModule)
-    const usesExportAssignment = baselineNames.has('export=')
+    const exportAssignment = getExportAssignment(baselineModule)
+    const usesExportAssignment = Boolean(exportAssignment)
 
-    if (usesExportAssignment) {
+    if (exportAssignment) {
       lines.push(
         `import ${a} = require('${baselinePath}')`,
         `import ${b} = require('${candidatePath}')`
       )
-      assert(file, 'export=', `Equals<typeof ${a}, typeof ${b}>`)
+      if (!getExportAssignment(candidateModule)) {
+        analysis.removedExports.push(`${file}: export=`)
+      } else {
+        assertValue(
+          file,
+          'export=',
+          resolveAlias(checker, exportAssignment),
+          a,
+          b
+        )
+      }
     } else {
       lines.push(
         `import * as ${a} from '${baselinePath}'`,
@@ -476,29 +567,9 @@ export function analyzeModules({
           ? `${ref}<${Array(typeArguments).fill('any').join(', ')}>`
           : ref
 
+      assertValue(file, name, target, `${a}['${name}']`, `${b}['${name}']`)
       if (target.flags & ts.SymbolFlags.Class) {
-        // Classes with private members are nominal, so compare the public
-        // shape and the constructor parameters instead.
-        const ctorA = `typeof ${a}['${name}']`
-        const ctorB = `typeof ${b}['${name}']`
-        assert(
-          file,
-          name,
-          `Equals<PublicShape<InstanceType<${ctorA}>>, PublicShape<InstanceType<${ctorB}>>>`
-        )
-        assert(
-          file,
-          `${name} (constructor)`,
-          `Equals<ConstructorParameters<${ctorA}>, ConstructorParameters<${ctorB}>>`
-        )
         continue
-      }
-      if (target.flags & ts.SymbolFlags.Value) {
-        assert(
-          file,
-          name,
-          `Equals<typeof ${a}['${name}'], typeof ${b}['${name}']>`
-        )
       }
       if (target.flags & ts.SymbolFlags.Type) {
         assert(
