@@ -2468,14 +2468,17 @@ describe('MultiSelection', () => {
             })
         )
 
-      render(
+      const renderField = () => (
         <Field.MultiSelection
           variant="inline"
           showSearchField
           resolveCustomItem={(query) => ({ value: query, title: query })}
-          validateCustomItem={validateCustomItem}
+          validateCustomItem={(item, signal) =>
+            validateCustomItem(item, signal)
+          }
         />
       )
+      const { rerender } = render(renderField())
 
       const input = document.querySelector('input[type="search"]')
       const list = document.querySelector(
@@ -2484,6 +2487,9 @@ describe('MultiSelection', () => {
       fireEvent.change(input, { target: { value: '123' } })
       const [first, signal] = validateCustomItem.mock.calls[0]
       expect(first).toEqual({ value: '123', title: '123' })
+
+      rerender(renderField())
+      expect(validateCustomItem).toHaveBeenCalledTimes(1)
       expect(signal.aborted).toBe(false)
       expect(list).toHaveTextContent(/^Sjekker$/)
       await waitFor(() => {
@@ -2506,6 +2512,8 @@ describe('MultiSelection', () => {
       await act(async () => {
         finishSecond(true)
       })
+      rerender(renderField())
+      expect(validateCustomItem).toHaveBeenCalledTimes(2)
       expect(
         within(list as HTMLElement).getByRole('checkbox', { name: '456' })
       ).not.toBeChecked()

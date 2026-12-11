@@ -538,20 +538,33 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     customItem &&
     !allItemsByValue.has(customItem.value) &&
     !selectedValueSet.has(customItem.value)
+  const itemToValidate =
+    canOfferCustomItem && validateCustomItem ? customItem : undefined
+  const {
+    value: customItemValue,
+    title,
+    description,
+  } = itemToValidate ?? {}
   const customItemCheck = useMemo(
     () =>
-      canOfferCustomItem && validateCustomItem
-        ? { item: customItem, validate: validateCustomItem }
+      customItemValue !== undefined && title !== undefined
+        ? { value: customItemValue, title, description }
         : undefined,
-    [canOfferCustomItem, customItem, validateCustomItem]
+    [customItemValue, title, description]
   )
   const [customItemValidation, setCustomItemValidation] = useState<{
     check: NonNullable<typeof customItemCheck>
     status: 'valid' | 'invalid'
   }>()
 
+  const validateCustomItemRef = useRef(validateCustomItem)
   useEffect(() => {
-    if (!customItemCheck) {
+    validateCustomItemRef.current = validateCustomItem
+  }, [validateCustomItem])
+
+  useEffect(() => {
+    const validate = validateCustomItemRef.current
+    if (!customItemCheck || !validate) {
       return undefined
     }
 
@@ -566,9 +579,8 @@ function MultiSelection(props: FieldMultiSelectionProps) {
         })
       }
     }
-    const validate = async () =>
-      customItemCheck.validate(customItemCheck.item, signal)
-    void validate().then(finish, () => finish(false))
+    const check = async () => validate(customItemCheck, signal)
+    void check().then(finish, () => finish(false))
 
     return () => {
       controller.abort()
