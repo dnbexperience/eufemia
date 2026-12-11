@@ -18,7 +18,6 @@ load while a version prefix is unavailable. The root sync cannot delete
 historical `v*/` content or independently published prefixes. The `logos/`
 namespace is reserved for the standalone `@eufemia/logos` publisher.
 The `illustrations/` namespace is reserved for the illustration publisher.
-The `og/` and `search/` namespaces are reserved for the Portal publishers.
 
 ## Deployment
 
@@ -115,11 +114,3 @@ from the root; its report is written in the current directory.
 ## Portal social images
 
 The independently published og/ namespace contains content-addressed PNGs, reusable crops, and the current catalogue. The internal social-images.yml workflow publishes it on weekly or manual requests from the public Portal workflow, using AWS OIDC. Set ASSETS_BUCKET_NAME and ASSETS_DISTRIBUTION_ID in the internal assets repository. The workflow uses the OG_AWS_ROLE_ARN role when it is set, otherwise AWS_ROLE_ARN. A dedicated OG role needs only to list, read and write objects under og/ and to create CloudFront invalidations. Only the restore and publish jobs request AWS credentials. The renderer runs in a separate job without them. Immutable images use one-year cache headers; og/manifest.json uses a short cache lifetime. Uploads never delete old images or touch fonts, versioned packages, or logos/.
-
-## Portal search
-
-Production Portal HTML references `https://assets.eufemia.dnb.no/search/<sha256>.json`. The release sends the generated index to the internal assets workflow, which verifies the digest and writes the index to S3 using GitHub OIDC. The release checks the CDN response before deploying Pages. Browsers fetch the index on first search and run queries locally. Assets sync leaves historical indexes available for rollback.
-
-For the first rollout, land the publisher workflow on the internal assets repository's `deploy` branch before promoting the public change to `release`. The regular assets sync picks up the publisher definition from public `main`. The publisher uses the existing `AWS_ROLE_ARN` and `ASSETS_BUCKET_NAME` variables. If publication fails, check the internal **Publish Portal search index** run and rerun the failed release jobs after resolving the error.
-
-Roll back by restoring a previous Portal deployment with its original index URL. After the first AWS-backed Portal release has been verified, retire `ALGOLIA_APP_ID`, `ALGOLIA_API_KEY`, `ALGOLIA_SEARCH_KEY`, and `ALGOLIA_INDEX_NAME` and decommission the old index. Choose an AWS-backed deployment for search-capable rollbacks after retirement.

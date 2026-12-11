@@ -1,11 +1,12 @@
 import MiniSearch from 'minisearch'
-import type { SearchRecord } from './search-records.ts'
-import type { PortalPlatform } from '../../src/shared/menu/MdxSidebarNavigation'
+import type { SearchHit, SearchPlatform } from './search-config.ts'
 
-export type SearchHit = Pick<
-  SearchRecord,
-  'url' | 'title' | 'pageTitle' | 'headings'
-> & { snippet: string }
+type SearchDocument = Omit<SearchHit, 'snippet'> & {
+  id: string
+  keywords: string
+  content: string
+  platform: SearchPlatform[]
+}
 
 const options = {
   fields: ['title', 'pageTitle', 'keywords', 'headings', 'content'],
@@ -26,20 +27,20 @@ function normalize(value: string) {
   return value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
 }
 
-export function serializeSearchIndex(records: SearchRecord[]) {
-  const index = new MiniSearch<SearchRecord>(options)
+export function serializeSearchIndex(records: SearchDocument[]) {
+  const index = new MiniSearch<SearchDocument>(options)
   index.addAll(records)
   return JSON.stringify(index)
 }
 
 export function loadSearchIndex(json: string) {
-  return MiniSearch.loadJSON<SearchRecord>(json, options)
+  return MiniSearch.loadJSON<SearchDocument>(json, options)
 }
 
 export function searchIndex(
-  index: MiniSearch<SearchRecord>,
+  index: MiniSearch<SearchDocument>,
   query: string,
-  platform: PortalPlatform
+  platform: SearchPlatform
 ): SearchHit[] {
   const normalizedQuery = normalize(query.trim())
   const matches = index.search(normalizedQuery, {
@@ -47,6 +48,7 @@ export function searchIndex(
     boost: { title: 8, pageTitle: 2, keywords: 3, headings: 2 },
     boostDocument: (_id, _term, record) => {
       if (
+        !record ||
         typeof record.title !== 'string' ||
         typeof record.url !== 'string'
       ) {

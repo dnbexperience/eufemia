@@ -146,6 +146,7 @@ jobs:
           # Include the deploy workflow so it lives on (and triggers from) the deploy branch
           mkdir -p .github/workflows
           cp "$GITHUB_WORKSPACE/tools/mcp-lambda/ghe-deploy-workflow.yml" .github/workflows/deploy.yml
+          cp "$GITHUB_WORKSPACE/tools/mcp-lambda/ghe-search-workflow.yml" .github/workflows/portal-search.yml
 
           git add -A
           git commit -m "Deploy from ${SOURCE_REF} (${SOURCE_SHA:0:7})"

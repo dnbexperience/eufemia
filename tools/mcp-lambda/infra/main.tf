@@ -235,6 +235,12 @@ resource "aws_apigatewayv2_stage" "mcp" {
     throttling_burst_limit = 200
     throttling_rate_limit  = 400
   }
+
+  route_settings {
+    route_key              = aws_apigatewayv2_route.portal_search.route_key
+    throttling_burst_limit = 15
+    throttling_rate_limit  = 50
+  }
 }
 
 resource "aws_apigatewayv2_integration" "mcp" {

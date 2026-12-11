@@ -73,13 +73,13 @@ In production, `prerender.mjs` builds the client and server bundles, collects ro
 
 ## Documentation Search
 
-The search panel defaults to Web. Changing the platform reruns the current query. Routes under `/web/`, `/ios/`, and `/android/` belong to their platform. Shared routes such as `/collections/icons/` appear on all three. MiniSearch runs in a web worker and ranks matching pages and sections within the selected platform.
+The search panel defaults to Web. Changing the platform reruns the current query. Routes under `/web/`, `/ios/`, and `/android/` belong to their platform. Shared routes such as `/collections/icons/` appear on all three. The search API ranks matching pages and sections within the selected platform, deduplicates results and returns snippets.
 
 Search indexes each routable MDX source once. Imported tabs with their own route stay under that route, so Button properties link to `/web/components/button/properties/#unstyled-variant`. Fragments and first-tab overviews, including their demos, are inlined into their consuming page. The Portal page composition remains unchanged.
 
 Search excludes drafts, non-routes, and pages marked `search: false`. Crawler rules in `robots.txt` apply independently, so a page such as `/collections/icons/` can remain available in Portal search.
 
-The dev server generates its own index on demand. Preview builds ship their index with the site. Production builds verify section anchors against the rendered HTML and reference an immutable index in S3, served through CloudFront. The release workflow verifies that the CDN serves the index before deploying the Portal. See the [publishing and rollback instructions](../../../tools/assets/README.md#portal-search).
+Vite serves the same query API locally. The dev server generates an index on demand. A local production build verifies section anchors against the rendered HTML and stages the index outside the site output for Vite Preview. Hosted PR previews query the latest release index. Production pages query the exact index published for their build. See the [rollout and rollback instructions](../../../tools/mcp-lambda/README.md#portal-search).
 
 ## Current Gaps
 

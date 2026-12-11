@@ -23,9 +23,11 @@ describe('Lambda bundle', () => {
   it('imports only packages that an audited workspace declares as a production dependency', async () => {
     const lambda = readManifest('package.json')
     const eufemia = readManifest('../../packages/dnb-eufemia/package.json')
+    const search = readManifest('../portal-search/package.json')
     const declared = new Set([
       ...Object.keys(lambda.dependencies),
       ...Object.keys(eufemia.dependencies),
+      ...Object.keys(search.dependencies),
     ])
 
     const entryPoints: string[] = [

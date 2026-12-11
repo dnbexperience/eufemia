@@ -1,0 +1,125 @@
+import { createHash } from 'node:crypto'
+import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3'
+import type {
+  APIGatewayProxyEventV2,
+  APIGatewayProxyStructuredResultV2,
+} from 'aws-lambda'
+import { querySearch, SearchRequestError } from 'eufemia-portal-search/api'
+import {
+  maxSearchIndexBytes,
+  searchIndexDigest,
+} from 'eufemia-portal-search/config'
+import { loadSearchIndex } from 'eufemia-portal-search/index'
+import { isEdgeAuthorized } from './transports/edge-auth.js'
+
+const s3 = new S3Client({ maxAttempts: 2 })
+const indexes = new Map<string, ReturnType<typeof loadSearchIndex>>()
+let latest: { digest: string; expiresAt: number } | undefined
+
+async function readObject(key: string, maxBytes: number) {
+  const { Body, ContentLength } = await s3.send(
+    new GetObjectCommand({ Bucket: process.env.SEARCH_BUCKET, Key: key }),
+    { abortSignal: AbortSignal.timeout(2500) }
+  )
+  if (!Body || !ContentLength || ContentLength > maxBytes) {
+    if (Body && 'destroy' in Body) {
+      Body.destroy()
+    }
+    throw new Error('Invalid search object size')
+  }
+  return Body.transformToString()
+}
+
+async function getIndex(id: string) {
+  if (id === 'latest') {
+    if (!latest || latest.expiresAt <= Date.now()) {
+      const digest = (await readObject('v1/latest', 64)).trim()
+      if (!searchIndexDigest.test(digest)) {
+        throw new Error('Invalid search index pointer')
+      }
+      latest = { digest, expiresAt: Date.now() + 60_000 }
+    }
+    id = latest.digest
+  }
+
+  let index = indexes.get(id)
+  if (index) {
+    indexes.delete(id)
+  } else {
+    const json = await readObject(
+      'v1/indexes/' + id + '.json',
+      maxSearchIndexBytes
+    )
+    if (createHash('sha256').update(json).digest('hex') !== id) {
+      throw new Error('Invalid search index digest')
+    }
+    index = loadSearchIndex(json)
+    if (indexes.size >= 2) {
+      const oldest = indexes.keys().next().value
+      if (oldest) {
+        indexes.delete(oldest)
+      }
+    }
+  }
+  indexes.set(id, index)
+  return { id, index }
+}
+
+export async function handler(
+  event: Pick<APIGatewayProxyEventV2, 'headers' | 'rawQueryString'>
+): Promise<APIGatewayProxyStructuredResultV2> {
+  const origin = event.headers.origin
+  const headers: Record<string, string> = {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+    vary: 'Origin',
+  }
+  if (
+    origin &&
+    (origin === 'https://eufemia.dnb.no' ||
+      origin === 'https://eufemia-e25.pages.dev' ||
+      /^https:\/\/[a-z0-9-]{1,63}\.eufemia-e25\.pages\.dev$/.test(origin))
+  ) {
+    headers['access-control-allow-origin'] = origin
+  }
+  if (!isEdgeAuthorized(event.headers['x-edge-auth'])) {
+    return {
+      statusCode: 403,
+      headers,
+      body: JSON.stringify({ error: 'Forbidden' }),
+    }
+  }
+  try {
+    const result = await querySearch(
+      event.rawQueryString,
+      getIndex,
+      'latest'
+    )
+    return { statusCode: 200, headers, body: JSON.stringify(result) }
+  } catch (error) {
+    if (error instanceof SearchRequestError) {
+      return {
+        statusCode: 400,
+        headers,
+        body: JSON.stringify({ error: 'Invalid search request' }),
+      }
+    }
+    if (
+      error instanceof Error &&
+      (error.name === 'NoSuchKey' || error.name === 'AccessDenied')
+    ) {
+      // S3 can report a missing key as AccessDenied when the role cannot list the bucket.
+      return {
+        statusCode: 503,
+        headers,
+        body: JSON.stringify({ error: 'Search unavailable' }),
+      }
+    }
+    console.error('[portal search] Failed to load or search index:', error)
+    return {
+      statusCode: 503,
+      headers,
+      body: JSON.stringify({ error: 'Search unavailable' }),
+    }
+  }
+}
