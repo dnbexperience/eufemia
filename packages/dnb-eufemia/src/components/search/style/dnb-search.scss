@@ -116,6 +116,20 @@
       --input-height--medium: 3.5rem;
     }
 
+    // Keep the same gap between the text and the clear button as the default size, next to the wider submit button.
+    &.dnb-input--medium.dnb-input--has-clear-button:has(
+        .dnb-input__submit-element:not(.dnb-input--clear)
+          .dnb-input__submit-button
+      )
+      input.dnb-input__input,
+    .dnb-input--medium.dnb-input--has-clear-button:has(
+        .dnb-input__submit-element:not(.dnb-input--clear)
+          .dnb-input__submit-button
+      )
+      input.dnb-input__input {
+      padding-right: 4rem;
+    }
+
     @include utilities.allAbove(small) {
       &.dnb-input[data-has-content='false']:has(.dnb-search__shortcut),
       .dnb-input[data-has-content='false']:has(.dnb-search__shortcut) {
