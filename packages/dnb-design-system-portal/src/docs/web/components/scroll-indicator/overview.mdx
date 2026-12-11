@@ -1,0 +1,36 @@
+---
+showTabs: true
+---
+
+import * as Examples from './Examples'
+
+## Overview
+
+ScrollIndicator shows which items are in view with a row of clickable dots. Use it with horizontally scrolling content, such as a table or image gallery, when more content may be hidden. Filled dots represent visible items; outlined dots represent items outside the view. Several dots can be active at once.
+
+Provide an accessible label for each item and handle `onChange` to reveal its content. Update `items` when the visible content changes. The component does not measure or scroll content itself.
+
+Keep the indicators close to their content and right-aligned. Use a small, meaningful set of items. For many items or pages, consider [Pagination](/web/components/pagination/).
+
+### Import
+
+```tsx
+import { ScrollIndicator } from '@dnb/eufemia'
+```
+
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/scroll-indicator)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/scroll-indicator)
+
+<RelatedComponents />
+
+## Demos
+
+### Multiple visible items
+
+<Examples.MultipleVisibleItems />
+
+### Gallery
+
+<Examples.Gallery />
