@@ -682,7 +682,11 @@ describe('extractTokens', () => {
       '/tokens/brand/coconut-light.tokens.json',
       '/tokens/brand/coconut-dark.tokens.json',
     ])
-    expect(fs.outputFile).toHaveBeenCalledTimes(11)
+    expect(fs.outputFile).toHaveBeenCalledTimes(10)
+    expect(fs.outputFile).not.toHaveBeenCalledWith(
+      '/tokens/rawFetchData/variables-local.json',
+      expect.anything()
+    )
   })
 
   it('names the failing collection and mode', async () => {
@@ -713,10 +717,10 @@ describe('extractTokens', () => {
       'Failed to convert the Figma collection "brand" (mode "dnb-dark")'
     )
 
-    expect(fs.outputFile).toHaveBeenCalledOnce()
+    expect(fs.outputFile).not.toHaveBeenCalled()
   })
 
-  it('writes the raw response before converting it', async () => {
+  it('writes the raw response before converting it when asked to', async () => {
     const data = { meta: { ...meta, variableCollections: {} } }
     const get = vi.fn().mockResolvedValue({ data })
     vi.mocked(createFigmaClient).mockReturnValue({
@@ -724,7 +728,11 @@ describe('extractTokens', () => {
     } as unknown as ReturnType<typeof createFigmaClient>)
 
     await expect(
-      extractTokens({ figmaFile: 'filekey123', tokensDir: '/tokens' })
+      extractTokens({
+        figmaFile: 'filekey123',
+        tokensDir: '/tokens',
+        saveRawResponse: true,
+      })
     ).rejects.toThrow()
 
     expect(fs.outputFile).toHaveBeenCalledExactlyOnceWith(

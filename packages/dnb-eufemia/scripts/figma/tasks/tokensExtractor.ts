@@ -601,7 +601,7 @@ export const convertVariablesToTokens = ({
 
 const fetchLocalVariables = async (
   figmaFile: string,
-  rawResponseFile: string
+  rawResponseFile?: string
 ) => {
   const Figma = createFigmaClient({
     personalAccessToken: process.env.FIGMA_TOKEN,
@@ -612,11 +612,13 @@ const fetchLocalVariables = async (
   )
 
   // Written before validation, so a failing response can still be inspected
-  await fs.outputFile(rawResponseFile, JSON.stringify(data, null, 2))
+  if (rawResponseFile) {
+    await fs.outputFile(rawResponseFile, JSON.stringify(data, null, 2))
 
-  log.info(
-    `> Figma: Wrote the raw variables response to ${rawResponseFile}`
-  )
+    log.info(
+      `> Figma: Wrote the raw variables response to ${rawResponseFile}`
+    )
+  }
 
   if (!data?.meta?.variables || !data?.meta?.variableCollections) {
     throw new Error('The Figma variables response was empty')
@@ -632,9 +634,11 @@ const fetchLocalVariables = async (
 export const extractTokens = async ({
   figmaFile,
   tokensDir = path.resolve(__dirname, '../../../src/style/themes/figma'),
+  saveRawResponse = process.env.FIGMA_SAVE_RAW_RESPONSE === 'true',
 }: {
   figmaFile?: string
   tokensDir?: string
+  saveRawResponse?: boolean
 } = {}) => {
   if (!figmaFile) {
     throw new Error(
@@ -651,7 +655,9 @@ export const extractTokens = async ({
 
   const meta = await fetchLocalVariables(
     figmaFile,
-    path.resolve(tokensDir, 'rawFetchData/variables-local.json')
+    saveRawResponse
+      ? path.resolve(tokensDir, 'rawFetchData/variables-local.json')
+      : undefined
   )
 
   warnAboutSkippedModes(meta)

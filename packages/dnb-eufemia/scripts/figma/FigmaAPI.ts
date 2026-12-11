@@ -21,6 +21,7 @@ type FetchFigmaIconsOptions = {
 type FetchFigmaTokensOptions = {
   figmaFile?: string
   tokensDir?: string
+  saveRawResponse?: boolean
 }
 
 export const fetchFigmaIcons = async ({
