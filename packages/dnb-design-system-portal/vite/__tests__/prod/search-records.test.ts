@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  buildSearchRecords,
-  searchIndexSettings,
-} from '../../search/search-records.ts'
+import { buildSearchRecords } from '../../search/search-records.ts'
 
 describe('section search records', () => {
   const page = {
@@ -11,7 +8,7 @@ describe('section search records', () => {
     keywords: 'action',
   }
 
-  it('assigns platform facets to platform pages and includes shared pages on every platform', () => {
+  it('assigns platforms to platform pages and includes shared pages on every platform', () => {
     const slugs = [
       'web/icons',
       'ios/icons',
@@ -33,9 +30,6 @@ describe('section search records', () => {
       ['web', 'ios', 'android'],
       ['web', 'ios', 'android'],
     ])
-    expect(searchIndexSettings.attributesForFaceting).toContain(
-      'filterOnly(platform)'
-    )
   })
 
   it('indexes section prose and inline code, excluding example source and translation dumps', () => {
@@ -132,7 +126,7 @@ describe('section search records', () => {
     expect(records[1].content).toContain('Useful prose.')
   })
 
-  it('chunks long sections within record limits and configures deduplication by URL', () => {
+  it('gives each passage in a long section a distinct ID', () => {
     const records = buildSearchRecords({
       ...page,
       markdown: `# Button\n## First\n${'Long content. '.repeat(1000)}needle\n## Second\nneedle`,
@@ -140,16 +134,7 @@ describe('section search records', () => {
     expect(
       records.filter(({ hash }) => hash === 'first').length
     ).toBeGreaterThan(1)
-    expect(
-      records.every(
-        (record) => Buffer.byteLength(JSON.stringify(record)) < 9000
-      )
-    ).toBe(true)
-    expect(new Set(records.map(({ objectID }) => objectID)).size).toBe(
-      records.length
-    )
-    expect(searchIndexSettings.attributeForDistinct).toBe('url')
-    expect(searchIndexSettings.distinct).toBe(true)
+    expect(new Set(records.map(({ id }) => id)).size).toBe(records.length)
   })
 
   it('shows the page description under the page result', () => {
@@ -162,15 +147,5 @@ describe('section search records', () => {
       ['', 'Use Button to start an action.'],
       ['demos', 'A button demo.'],
     ])
-  })
-
-  it('marks page records for ranking above sections', () => {
-    const records = buildSearchRecords({
-      ...page,
-      markdown: '## Button variants\nA button example.',
-    })
-
-    expect(records.map(({ isPage }) => isPage)).toEqual([true, false])
-    expect(searchIndexSettings.customRanking).toEqual(['desc(isPage)'])
   })
 })

@@ -29,6 +29,11 @@ import {
 } from '../../src/shared/social-image.mjs'
 import { collectMarkdownPaths, getMdPath } from './md-paths.mts'
 import { escapeHtml } from './html-escape.mts'
+import {
+  searchIndexPath,
+  searchIndexOrigin,
+  searchIndexMetaName,
+} from '../search/search-config.ts'
 import { getRoutePreloads, modulePreloadTags } from './route-preloads.mts'
 import {
   createCanonicalUrls,
@@ -267,7 +272,8 @@ async function prerender() {
 
   // Write 404 page from the last render result
   const result404 = renderResults[urls.length]
-  if (result404?.status === 'fulfilled' && result404.value?.html) {
+  const has404 = result404?.status === 'fulfilled' && result404.value?.html
+  if (has404) {
     writeHtml(
       '/404.html',
       injectHtml(
@@ -313,6 +319,44 @@ async function prerender() {
     writeJson(path.resolve(outDir, 'sitemap.json'), sitemap)
     console.log(
       `✓ Generated sitemap for ${sitemap.pages.length} canonical pages`
+    )
+  }
+
+  if (process.env.IS_VISUAL_TEST !== '1') {
+    const { generateSearchRecords } =
+      await import('../search/generate-search-records.ts')
+    const { serializeSearchIndex } =
+      await import('../search/search-index.ts')
+    const records = await generateSearchRecords({
+      renderedDir: outDir,
+      renderedUrls,
+    })
+    const index = serializeSearchIndex(records)
+    if (process.env.PORTAL_SEARCH_CDN === '1') {
+      const digest = createHash('sha256').update(index).digest('hex')
+      const stagedDir = path.resolve(portalRoot, '.search-index')
+      fs.mkdirSync(stagedDir, { recursive: true })
+      fs.writeFileSync(path.join(stagedDir, searchIndexPath), index)
+      const tag =
+        '<meta name="' +
+        searchIndexMetaName +
+        '" content="' +
+        searchIndexOrigin +
+        '/search/' +
+        digest +
+        '.json">'
+      for (const url of has404
+        ? [...renderedUrls, '/404.html']
+        : renderedUrls) {
+        const file = getOutputPath(url, outDir)
+        const html = fs.readFileSync(file, 'utf8')
+        fs.writeFileSync(file, html.replace('</head>', tag + '\n</head>'))
+      }
+    } else {
+      fs.writeFileSync(path.join(outDir, searchIndexPath), index)
+    }
+    console.log(
+      '✓ Generated search index for ' + records.length + ' records'
     )
   }
 

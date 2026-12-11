@@ -28,9 +28,6 @@ permissions:
   pull-requests: read
 
 env:
-  # Only non-secret build flags remain here; the public Algolia config is
-  # scoped to the build step. actions/github-script receives the token
-  # automatically — no env var needed.
   RUN_POST_BUILD: ${{ startsWith(github.ref, 'refs/heads/main') || startsWith(github.ref, 'refs/heads/v') }}
   RUN_VISUAL_TEST: ${{ !startsWith(github.ref, 'refs/heads/icon') }}
   PLAYWRIGHT_SCREENSHOT_WORKERS: 100%
@@ -167,11 +164,6 @@ jobs:
       - name: Build portal
         if: env.RUN_VISUAL_TEST == 'true' && steps.plan.outputs.skip != 'true'
         run: yarn workspace dnb-design-system-portal build:visual-test
-        env:
-          # Public search config embedded into the client bundle at build time.
-          ALGOLIA_APP_ID: ${{ secrets.ALGOLIA_APP_ID }}
-          ALGOLIA_SEARCH_KEY: ${{ secrets.ALGOLIA_SEARCH_KEY }}
-          ALGOLIA_INDEX_NAME: ${{ secrets.ALGOLIA_INDEX_NAME }}
 
       - name: Run visual tests
         if: env.RUN_VISUAL_TEST == 'true' && steps.plan.outputs.skip != 'true'

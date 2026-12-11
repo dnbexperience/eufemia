@@ -3,7 +3,10 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, expect, it } from 'vitest'
-import { generateSearchRecords } from '../../search/generate-search-records.ts'
+import {
+  generateSearchRecords,
+  shouldIncludeInSearch,
+} from '../../search/generate-search-records.ts'
 
 let directory: string
 afterEach(async () => {
@@ -119,7 +122,18 @@ it('converts imported prose, preserves canonical tab routes and applies search e
   await write('public/group/child/index.html', '<main></main>')
   await write('public/searchable/details/index.html', '<main></main>')
   await write('public/blocked/index.html', '<main></main>')
-  const rendered = await generateSearchRecords({ docsDir, renderedDir })
+  const rendered = await generateSearchRecords({
+    docsDir,
+    renderedDir,
+    renderedUrls: [
+      '/web/button/',
+      '/web/button/demos/',
+      '/web/button/properties/',
+    ],
+  })
+  expect(new Set(rendered.map(({ slug }) => slug))).toEqual(
+    new Set(['web/button', 'web/button/demos', 'web/button/properties'])
+  )
   expect(rendered.find(({ hash }) => hash === 'actual-anchor')?.url).toBe(
     '/web/button/#actual-anchor'
   )
@@ -185,4 +199,13 @@ it('preserves independently authored content, unrelated pages and complete secti
     records.filter(({ slug }) => slug === 'web/button/properties').at(-1)
       ?.content
   ).toContain('Additional property guidance.')
+})
+
+it.each([
+  'web/components/list/visual-tests/custom-cells',
+  'web/not_in_use/old-page',
+  'web/releases-and-upgrades/versions/v1',
+  'EUFEMIA_CHANGELOG',
+])('excludes %s from search', (slug) => {
+  expect(shouldIncludeInSearch({ slug })).toBe(false)
 })
