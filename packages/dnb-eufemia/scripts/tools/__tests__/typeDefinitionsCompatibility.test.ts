@@ -141,7 +141,7 @@ describe('typeDefinitionsCompatibility', () => {
   beforeAll(() => {
     root = mkdtempSync(path.join(os.tmpdir(), 'type-compatibility-'))
 
-    const klass = `export declare class Store {\n    private id;\n    constructor(id: string);\n    get(): string;\n}\n`
+    const klass = `export declare class Store {\n    private id;\n    constructor(id: string);\n    get(): "a";\n}\n`
     writeTree(path.join(root, 'baseline'), {
       'Store.d.ts': klass,
       'useStore.d.ts': `import { Store } from "./Store";\nexport declare function useStore(): { store: Store; state: "a" | "b" };\n`,
