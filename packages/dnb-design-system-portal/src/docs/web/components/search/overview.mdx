@@ -134,7 +134,7 @@ All three components expand on focus and display the shortcut inside the input. 
 
 With `labelSrOnly={false}`, a vertical label keeps the expanded width while only the input changes width. This keeps wrapping and the input's vertical position stable.
 
-The Search.Panel example lists recent searches with a heading and a button to clear them.
+The Search.Panel example lists recent searches with a label and a button to clear them.
 
 <SearchCompact />
 
@@ -152,7 +152,7 @@ Use the hero variant for a prominent search field, such as a home page search. I
 
 ### Panel with filtering and sorting
 
-Use a panel when results need additional controls. This example filters by category with [Chip.Group](/web/components/chip/) and sorts by relevance or alphabetically. Set `rowGap="x-small"` on Chip.Group for 8px between wrapped rows. The Sort button reserves the width of its widest label, so it stays beside the chips when they fit and moves below them otherwise, without shifting when the sorting changes. The controls belong to the application, so the component also works with other filters or actions.
+Use a panel when results need additional controls. This example filters by category with [Chip.Group](/web/components/chip/) and sorts by relevance or alphabetically. Set `rowGap="x-small"` on Chip.Group for 8px between wrapped rows. The Sort button reserves the width of its widest label, so it stays beside the chips when they fit and moves to the end of the next row otherwise, without shifting when the sorting changes. The controls belong to the application, so the component also works with other filters or actions.
 
 The required `panelDescription` tells screen reader users what they can find in the panel and how to reach its controls. Describe the controls your application provides and supply the text in the user's language. Result counts are announced separately.
 
