@@ -4,6 +4,7 @@ import { Anchor, P, Table, Td, Th, Tr } from '@dnb/eufemia/src'
 import { extendDeep, warn } from '@dnb/eufemia/src/shared/component-helper'
 import globalTranslations from '@dnb/eufemia/src/shared/locales'
 import formsTranslations from '@dnb/eufemia/src/extensions/forms/constants/locales'
+import chatTranslations from '@dnb/eufemia/src/extensions/chat/constants/locales'
 import { FormattedCode } from './PropertiesTable'
 import type { Translation } from '@dnb/eufemia/src/shared/Context'
 import { mergeTranslations } from '@dnb/eufemia/src/shared'
@@ -13,15 +14,19 @@ import svSE_forms_countries from '@dnb/eufemia/src/shared/constants/locales/coun
 import daDK from '@dnb/eufemia/src/shared/locales/da-DK'
 import daDK_forms from '@dnb/eufemia/src/extensions/forms/constants/locales/da-DK'
 import daDK_forms_countries from '@dnb/eufemia/src/shared/constants/locales/countries/da-DK'
+import svSE_chat from '@dnb/eufemia/src/extensions/chat/constants/locales/sv-SE'
+import daDK_chat from '@dnb/eufemia/src/extensions/chat/constants/locales/da-DK'
 import { languageDisplayNames } from '../../core/ChangeLocale'
 
 const additionalTranslations = mergeTranslations(
   svSE,
   svSE_forms,
   svSE_forms_countries,
+  svSE_chat,
   daDK,
   daDK_forms,
-  daDK_forms_countries
+  daDK_forms_countries,
+  daDK_chat
 )
 
 const StyledTable = styled(Table)`
@@ -41,7 +46,12 @@ export default function TranslationsTable({
     return (
       source ||
       Object.assign(
-        extendDeep({}, globalTranslations, formsTranslations),
+        extendDeep(
+          {},
+          globalTranslations,
+          formsTranslations,
+          chatTranslations
+        ),
         additionalTranslations
       )
     )
