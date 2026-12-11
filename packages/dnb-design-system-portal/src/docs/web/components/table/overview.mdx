@@ -77,7 +77,9 @@ const ChangeCell = ({ value }: { value: number }) => (
 )
 ```
 
-Use the same font weight for plain and colored values. For currency symbols and other affixes, use `auxiliaryWeight` to match the weight of the value.
+Use the same font weight for plain and colored values. When you set `mainWeight`, currency symbols and other affixes inherit the cell's weight by default. If the cell's weight differs from `mainWeight`, set `auxiliaryWeight` to match the value.
+
+When mixing `NumberFormat.Currency` and `Stat.Currency`, set `decimals` explicitly for consistent precision. Their defaults are two and zero decimal places, respectively.
 
 ### Fixed layout
 
