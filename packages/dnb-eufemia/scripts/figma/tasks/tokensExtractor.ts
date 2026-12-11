@@ -520,6 +520,24 @@ const addTokenLeaf = (
   }
 }
 
+const nameCollator = new Intl.Collator('en', { numeric: true })
+
+/** Compares variable names path segment by path segment, with numbers in numeric order */
+const compareVariableNames = (a: string, b: string) => {
+  const aSegments = a.split('/')
+  const bSegments = b.split('/')
+
+  for (let i = 0; i < Math.min(aSegments.length, bSegments.length); i++) {
+    const result = nameCollator.compare(aSegments[i], bSegments[i])
+
+    if (result !== 0) {
+      return result
+    }
+  }
+
+  return aSegments.length - bSegments.length
+}
+
 /**
  * Converts one mode of one Figma variable collection into the
  * DTCG structure used by the committed `*.tokens.json` files.
@@ -539,14 +557,14 @@ export const convertVariablesToTokens = ({
   const modeId = findModeId(collection, modeName)
   const tokens: TokenGroup = {}
 
-  for (const variableId of collection.variableIds) {
-    const variable = meta.variables[variableId]
-
+  // Sort by name, so the generated files do not change when variables are reordered in Figma
+  const variables = collection.variableIds
+    .map((variableId) => meta.variables[variableId])
     // A deleted variable keeps its name, and can collide with the one that replaced it
-    if (!variable || variable.deletedButReferenced) {
-      continue
-    }
+    .filter((variable) => variable && !variable.deletedButReferenced)
+    .sort((a, b) => compareVariableNames(a.name, b.name))
 
+  for (const variable of variables) {
     const webCodeSyntax = variable.codeSyntax?.WEB
     const expectedCodeSyntax = `--token-${variable.name.replaceAll('/', '-')}`
 

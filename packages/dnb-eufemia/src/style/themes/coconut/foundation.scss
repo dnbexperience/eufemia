@@ -2,6 +2,16 @@
 
 :root,
 .eufemia-theme__color-scheme--light {
+  --dnb-blue-50: #f2f2f5;
+  --dnb-blue-100: #e1e9f9;
+  --dnb-blue-600: #276ace;
+  --dnb-greyscale-0: #fff;
+  --dnb-greyscale-1000: #000;
+  --coconut-blue-50: #ebf6ff;
+  --coconut-blue-200: #aeddff;
+  --coconut-blue-500: #34aafe;
+  --coconut-blue-700: #2b6f9f;
+  --coconut-blue-900: #223440;
   --coconut-brown-0: #fff;
   --coconut-brown-25: #f3f4ef;
   --coconut-brown-50: #ecede7;
@@ -20,11 +30,6 @@
   --coconut-brown-900: #221a12;
   --coconut-brown-950: #18110b;
   --coconut-coffee-900: #201206;
-  --coconut-blue-50: #ebf6ff;
-  --coconut-blue-200: #aeddff;
-  --coconut-blue-500: #34aafe;
-  --coconut-blue-700: #2b6f9f;
-  --coconut-blue-900: #223440;
   --coconut-green-50: #ebfbeb;
   --coconut-green-200: #99e999;
   --coconut-green-500: #00c900;
@@ -35,26 +40,21 @@
   --coconut-pink-500: #ff78e8;
   --coconut-pink-700: #a55192;
   --coconut-pink-900: #4a2a3c;
-  --coconut-semantic-success-100: #d6ffd6;
-  --coconut-semantic-success-300: #1fc388;
-  --coconut-semantic-success-500: #047b5e;
-  --coconut-semantic-success-900: #213e36;
-  --coconut-semantic-information-100: #dae8ff;
-  --coconut-semantic-information-300: #7585ff;
-  --coconut-semantic-information-500: #3939ef;
-  --coconut-semantic-information-900: #1c2853;
-  --coconut-semantic-warning-100: #fff1d0;
-  --coconut-semantic-warning-500: #ffc61a;
-  --coconut-semantic-warning-700: #6b4908;
-  --coconut-semantic-warning-900: #312500;
   --coconut-semantic-error-100: #ffe0e0;
   --coconut-semantic-error-300: #ff5a5a;
   --coconut-semantic-error-500: #c82610;
   --coconut-semantic-error-700: #941301;
   --coconut-semantic-error-900: #511713;
-  --dnb-blue-50: #f2f2f5;
-  --dnb-blue-100: #e1e9f9;
-  --dnb-blue-600: #276ace;
-  --dnb-greyscale-0: #fff;
-  --dnb-greyscale-1000: #000;
+  --coconut-semantic-information-100: #dae8ff;
+  --coconut-semantic-information-300: #7585ff;
+  --coconut-semantic-information-500: #3939ef;
+  --coconut-semantic-information-900: #1c2853;
+  --coconut-semantic-success-100: #d6ffd6;
+  --coconut-semantic-success-300: #1fc388;
+  --coconut-semantic-success-500: #047b5e;
+  --coconut-semantic-success-900: #213e36;
+  --coconut-semantic-warning-100: #fff1d0;
+  --coconut-semantic-warning-500: #ffc61a;
+  --coconut-semantic-warning-700: #6b4908;
+  --coconut-semantic-warning-900: #312500;
 }

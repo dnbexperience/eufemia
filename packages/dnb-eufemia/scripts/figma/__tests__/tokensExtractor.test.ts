@@ -383,6 +383,49 @@ describe('convertVariablesToTokens', () => {
     ).toBe('VariableID:1:2')
   })
 
+  it('sorts variables by name, with numbers in numeric order', () => {
+    const brand =
+      meta.variableCollections['VariableCollectionId:53684:1279']
+    const basis = meta.variables[brand.variableIds[3]]
+    const named = (id: string, name: string) => ({ ...basis, id, name })
+
+    const tokens = convertVariablesToTokens({
+      meta: {
+        variableCollections: {
+          ...meta.variableCollections,
+          'VariableCollectionId:53684:1279': {
+            ...brand,
+            variableIds: [
+              ...brand.variableIds,
+              'VariableID:2:1',
+              'VariableID:2:2',
+              'VariableID:2:3',
+            ],
+          },
+        },
+        variables: {
+          ...meta.variables,
+          'VariableID:2:1': named('VariableID:2:1', 'space/step-10'),
+          'VariableID:2:2': named('VariableID:2:2', 'space/step-2'),
+          'VariableID:2:3': named('VariableID:2:3', 'space-alt/step'),
+        },
+      },
+      collection: 'brand',
+      collectionId: 'VariableCollectionId:53684:1279',
+      mode: 'dnb-light',
+    })
+
+    expect(Object.keys(tokens)).toEqual([
+      'color',
+      'font',
+      'radius',
+      'space',
+      'space-alt',
+      '$extensions',
+    ])
+    expect(Object.keys(tokens.space)).toEqual(['step-2', 'step-10'])
+  })
+
   it('throws when the pinned collection is gone', () => {
     expect(() =>
       convertVariablesToTokens({
