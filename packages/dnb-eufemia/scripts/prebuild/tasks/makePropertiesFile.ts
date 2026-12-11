@@ -1038,10 +1038,11 @@ export const convertToTokenList = (
   return tokenList
 }
 
-const makeExpressiveColorSCSS = async () => {
-  const themePath = './src/style/themes/'
+export const makeExpressiveColorSCSS = async (
+  themePath = './src/style/themes'
+) => {
   const tokenList = readFigmaTokenList(
-    themePath + 'figma/' + expressiveTokenFileName,
+    path.join(themePath, 'figma', expressiveTokenFileName),
     expressiveNamespace
   )
 
@@ -1064,7 +1065,7 @@ const makeExpressiveColorSCSS = async () => {
       tokenList: tokenList.filter(
         ({ figmaPath }) => figmaPath[0] === brand
       ),
-      outputPath: themePath + outputPath,
+      outputPath: path.join(themePath, outputPath),
       namespace: expressiveNamespace,
     })
   }
