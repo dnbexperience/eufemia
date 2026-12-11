@@ -17,7 +17,7 @@
   --switch-width--large: 3.25rem;
   --switch-height--large: 2rem;
   --switch-border-width--large: 0.125rem;
-  --switch-border-radius: var(--token-radius-xl);
+  --switch-border-radius: var(--token-radius-full);
   --switch-background: var(--token-color-background-neutral);
   --switch-border: var(--token-color-stroke-action-alternative);
   --switch-button-background: var(
@@ -103,7 +103,7 @@
     align-items: center;
     justify-content: center;
 
-    border-radius: var(--token-radius-xl);
+    border-radius: var(--token-radius-full);
 
     width: var(--switch-button-size-off--medium);
     height: var(--switch-button-size-off--medium);
@@ -455,10 +455,6 @@
     --switch-disabled-checked-icon: var(
       --token-color-icon-action-disabled-ondark
     );
-  }
-
-  .eufemia-theme__carnegie & {
-    --switch-border-radius: 0.5rem;
   }
 
   /*
