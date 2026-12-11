@@ -16,6 +16,7 @@ import {
   createCandidateTree,
   findChangedFiles,
   isSameDeclaration,
+  listFilesToCheck,
   parseCompilerOutput,
 } from '../typeDefinitionsCompatibility/compatibility'
 
@@ -113,7 +114,10 @@ describe('typeDefinitionsCompatibility', () => {
 
     const assertionsFile = path.join(root, 'assertions.ts')
     writeFileSync(assertionsFile, analysis.source)
-    const program = ts.createProgram([assertionsFile], compilerOptions)
+    const program = ts.createProgram(
+      listFilesToCheck({ assertionsFile, candidateTree, files }),
+      compilerOptions
+    )
     const output = ts.formatDiagnostics(
       ts.getPreEmitDiagnostics(program),
       {
@@ -150,6 +154,7 @@ describe('typeDefinitionsCompatibility', () => {
       'Rule.d.cts': `declare class Rule {\n    private id;\n    check(): "a" | "b";\n}\nexport = Rule;\n`,
       'Provider.d.ts': `export declare class Provider {\n    private id;\n    static blurDelay: number;\n}\n`,
       'any.d.ts': `export declare function get(): { value: number };\n`,
+      'underscore.d.ts': `export declare const __x: string;\n/** @deprecated */\nexport declare const __old: string;\n`,
     })
     writeTree(path.join(root, 'emitted'), {
       'Store.d.ts': klass.replace(/"/g, "'"),
@@ -163,6 +168,8 @@ describe('typeDefinitionsCompatibility', () => {
       'Rule.d.cts': `declare class Rule {\n    private id;\n    check(): 'b' | 'a';\n}\nexport = Rule;\n`,
       'Provider.d.ts': `export declare class Provider {\n    private id;\n}\n`,
       'any.d.ts': `export declare function get(): { value: any };\n`,
+      'underscore.d.ts': `export declare const __x: string;\nexport declare const __old: string;\n`,
+      'added.d.ts': `export declare const value: Missing;\n`,
     })
 
     result = check()
@@ -196,7 +203,15 @@ describe('typeDefinitionsCompatibility', () => {
       'narrowed.d.ts: get',
       'plugin.d.cts: export=',
     ])
-    expect(result.other).toEqual([])
+  })
+
+  it('type-checks added files', () => {
+    expect(result.files.added).toEqual(['added.d.ts'])
+    expect(result.other).toEqual([
+      expect.stringMatching(
+        /candidate[\\/]added\.d\.ts\(1\): TS2304: Cannot find name 'Missing'/
+      ),
+    ])
   })
 
   it('reports files where the candidate has more any types', () => {
@@ -220,6 +235,7 @@ describe('typeDefinitionsCompatibility', () => {
   it('reports lost deprecations of static members', () => {
     expect(result.analysis.lostDeprecations).toEqual([
       'Component.d.ts: default.Old',
+      'underscore.d.ts: __old',
     ])
   })
 })

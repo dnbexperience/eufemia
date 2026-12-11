@@ -17,6 +17,7 @@ import {
   createCandidateTree,
   findChangedFiles,
   listDeclarationFiles,
+  listFilesToCheck,
   parseCompilerOutput,
 } from './compatibility'
 
@@ -144,7 +145,7 @@ async function main() {
     JSON.stringify({
       extends: '../tsconfig.definitions-check.json',
       include: [],
-      files: ['assertions.ts'],
+      files: listFilesToCheck({ assertionsFile, candidateTree, files }),
     })
   )
 
