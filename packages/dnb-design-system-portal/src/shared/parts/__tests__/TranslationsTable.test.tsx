@@ -13,12 +13,15 @@ describe('TranslationsTable', () => {
       </MemoryRouter>
     )
 
+    const headers = Array.from(container.querySelectorAll('thead th')).map(
+      (th) => th.textContent
+    )
     const cells = Array.from(container.querySelectorAll('tbody td')).map(
-      (td) => [td.getAttribute('data-locale'), td.textContent]
+      (td, i) => [headers[i], td.textContent]
     )
 
     expect(cells).toEqual([
-      [null, 'Chat.canceled'],
+      ['Key', 'Chat.canceled'],
       ['nb-NO', 'Avbrutt'],
       ['en-GB', 'Cancelled'],
       ['sv-SE', 'Avbruten'],
