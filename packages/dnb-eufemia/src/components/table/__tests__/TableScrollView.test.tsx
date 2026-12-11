@@ -367,7 +367,7 @@ describe('Table.ScrollView', () => {
 
   it('hides the indicators when every column is active and restores them on resize', () => {
     const { element, indicators, resize } = renderColumns()
-    indicators[0].focus()
+    act(() => indicators[0].focus())
     const width = vi
       .spyOn(element, 'clientWidth', 'get')
       .mockReturnValue(360)
@@ -392,7 +392,7 @@ describe('Table.ScrollView', () => {
     const { element, indicators, resize } = renderColumns()
     vi.spyOn(element, 'clientWidth', 'get').mockReturnValue(340)
     resize()
-    indicators[3].focus()
+    act(() => indicators[3].focus())
 
     for (const scrollLeft of [30, 60, 0]) {
       fireEvent.scroll(element, { target: { scrollLeft } })
@@ -405,7 +405,7 @@ describe('Table.ScrollView', () => {
 
   it('removes indicators when content fits and keeps focus in the table', () => {
     const { element, indicators, scrollWidth, resize } = renderColumns()
-    indicators[0].focus()
+    act(() => indicators[0].focus())
     scrollWidth.mockReturnValue(200)
     resize()
     expect(

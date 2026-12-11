@@ -123,7 +123,7 @@ export default function TableScrollView(
   useLayoutEffect(() => {
     const element = ref.current
     let previousColumns: Column[]
-    let hidden = false
+    let hidden: boolean
     const updateIndicator = (updateVisibility: boolean) => {
       const table = element.querySelector('table')
       const viewport = element.getBoundingClientRect()
@@ -176,8 +176,11 @@ export default function TableScrollView(
       })
       // Scrolling updates the active columns without hiding the controls.
       if (updateVisibility) {
-        hidden = next.every((column) => column.active)
-        setIndicatorHidden(hidden)
+        const nextHidden = next.every((column) => column.active)
+        if (nextHidden !== hidden) {
+          hidden = nextHidden
+          setIndicatorHidden(hidden)
+        }
       }
       if (
         hidden &&
