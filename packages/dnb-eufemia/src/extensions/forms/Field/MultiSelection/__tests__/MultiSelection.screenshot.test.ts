@@ -50,6 +50,14 @@ describe('MultiSelection', () => {
   it('should match selected items before search', async () => {
     await makeScreenshot({
       selector: '[data-visual-test="multi-selection-many-selected-items"]',
+      pageViewport: { height: 1100 },
+      executeBeforeSimulate: () => {
+        document
+          .querySelector(
+            '[data-visual-test="multi-selection-many-selected-items"] .dnb-dropdown__trigger'
+          )
+          .scrollIntoView({ block: 'center', behavior: 'instant' })
+      },
       simulate: 'click',
       simulateSelector:
         '[data-visual-test="multi-selection-many-selected-items"] .dnb-dropdown__trigger',
