@@ -1299,6 +1299,7 @@ export const makeTypographyPropertiesSCSS = async ({
 const runDesignTokenFactory = async () => {
   log.start('> PrePublish: transforming figma variables to SCSS')
 
+  // Legacy Sbanken Figma-derived styles are frozen.
   const tokenFiles: Array<{
     theme: string
     in: string
@@ -1321,24 +1322,6 @@ const runDesignTokenFactory = async () => {
       theme: 'ui',
       in: './src/style/themes/figma/brand/dnb-dark.tokens.json',
       out: './src/style/themes/ui/tokens-dark.scss',
-      figmaSetId: TOKEN_SETS.brand.targetVariableSetId,
-      prefix: 'token',
-      scopeSelector: '.eufemia-theme__color-scheme--dark',
-      colorScheme: 'dark',
-    },
-
-    {
-      theme: 'sbanken',
-      in: './src/style/themes/figma/brand/sbanken-light.tokens.json',
-      out: './src/style/themes/sbanken/tokens.scss',
-      figmaSetId: TOKEN_SETS.brand.targetVariableSetId,
-      prefix: 'token',
-      colorScheme: 'light',
-    },
-    {
-      theme: 'sbanken',
-      in: './src/style/themes/figma/brand/sbanken-dark.tokens.json',
-      out: './src/style/themes/sbanken/tokens-dark.scss',
       figmaSetId: TOKEN_SETS.brand.targetVariableSetId,
       prefix: 'token',
       scopeSelector: '.eufemia-theme__color-scheme--dark',
@@ -1399,12 +1382,6 @@ const runDesignTokenFactory = async () => {
       theme: 'ui',
       in: `./src/style/themes/figma/${TOKEN_SETS.colors.fileName}`,
       out: './src/style/themes/ui/foundation.scss',
-      figmaSetId: TOKEN_SETS.colors.targetVariableSetId,
-    },
-    {
-      theme: 'sbanken',
-      in: `./src/style/themes/figma/${TOKEN_SETS.colors.fileName}`,
-      out: './src/style/themes/sbanken/foundation.scss',
       figmaSetId: TOKEN_SETS.colors.targetVariableSetId,
     },
     // @deprecated Transitional "coconut" brand, removed later

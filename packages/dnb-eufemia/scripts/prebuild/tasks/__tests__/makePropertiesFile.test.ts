@@ -314,7 +314,7 @@ describe('makePropertiesFile', () => {
     const { default: stylelint } = await import('stylelint')
     const { setImmediate } = await import('node:timers/promises')
     const outputPath = path.resolve(
-      'src/style/themes/sbanken/foundation.scss'
+      'src/style/themes/coconut/foundation.scss'
     )
     const original = fs.readFileSync(outputPath, 'utf-8')
     const beforeRun = '/* before the run */\n'
@@ -340,7 +340,7 @@ describe('makePropertiesFile', () => {
           throw error
         }
 
-        if (options.code?.includes('--sbanken-purple-50:')) {
+        if (options.code?.includes('--coconut-brown-25:')) {
           startPendingLint()
           // Let the failure propagate before this writer resumes.
           pendingLint = lintFailed

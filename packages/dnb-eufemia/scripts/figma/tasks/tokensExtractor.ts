@@ -148,17 +148,20 @@ export const TOKEN_EXPORTS: ReadonlyArray<{
     mode: 'dnb-dark',
     fileName: 'brand/dnb-dark.tokens.json',
   },
+  // These Figma modes now feed Coconut. Legacy Sbanken exports are frozen.
+  // @deprecated Transitional "coconut" brand, removed later.
   {
     collection: 'brand',
     collectionId: BRAND_COLLECTION_ID,
     mode: 'sbanken-light',
-    fileName: 'brand/sbanken-light.tokens.json',
+    fileName: 'brand/coconut-light.tokens.json',
   },
+  // @deprecated Transitional "coconut" brand, removed later.
   {
     collection: 'brand',
     collectionId: BRAND_COLLECTION_ID,
     mode: 'sbanken-dark',
-    fileName: 'brand/sbanken-dark.tokens.json',
+    fileName: 'brand/coconut-dark.tokens.json',
   },
   {
     collection: 'brand',
@@ -178,22 +181,6 @@ export const TOKEN_EXPORTS: ReadonlyArray<{
     collectionId: BRAND_COLLECTION_ID,
     mode: 'dnbeiendom-dark',
     fileName: 'brand/birdhouse-dark.tokens.json',
-  },
-  // @deprecated Transitional "coconut" brand, removed later.
-  // The Figma modes are still named after the brand it replaces.
-  {
-    collection: 'brand',
-    collectionId: BRAND_COLLECTION_ID,
-    mode: 'sbanken-new-light',
-    fileName: 'brand/coconut-light.tokens.json',
-  },
-  // @deprecated Transitional "coconut" brand, removed later.
-  // The Figma modes are still named after the brand it replaces.
-  {
-    collection: 'brand',
-    collectionId: BRAND_COLLECTION_ID,
-    mode: 'sbanken-new-dark',
-    fileName: 'brand/coconut-dark.tokens.json',
   },
 ]
 

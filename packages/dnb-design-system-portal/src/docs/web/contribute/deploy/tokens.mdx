@@ -27,7 +27,7 @@ The design tokens are synchronized from Figma with the "Design Tokens" GitHub Ac
 
 - Design tokens are synchronized from Figma by a GitHub Action, which opens a draft pull request for review.
 - We generate color tokens and radius values. Font families, body weights, font sizes and line heights use the existing typography properties, without an additional `--token-font-*` layer. Other string values are skipped.
-- We export Foundation colors, plus light and dark brand token modes for DNB and Sbanken (Carnegie is light-only for now)
+- We export Foundation colors and light and dark brand modes for DNB, Coconut and Birdhouse. Carnegie exports its light mode.
 
 ## How to update
 
@@ -60,14 +60,13 @@ We currently export the Figma variable collections for:
 - "💻 Eufemia - Web" collection "brand" with modes:
   - "dnb-light" (`brand/dnb-light.tokens.json`)
   - "dnb-dark" (`brand/dnb-dark.tokens.json`)
-  - "sbanken-light" (`brand/sbanken-light.tokens.json`)
-  - "sbanken-dark" (`brand/sbanken-dark.tokens.json`)
+  - "sbanken-light" (`brand/coconut-light.tokens.json`)
+  - "sbanken-dark" (`brand/coconut-dark.tokens.json`)
   - "dnbcarnegie-light" (`brand/dnbcarnegie-light.tokens.json`)
   - "dnbeiendom-light" (`brand/birdhouse-light.tokens.json`)
   - "dnbeiendom-dark" (`brand/birdhouse-dark.tokens.json`)
 
-These modes generate the opt-in Birdhouse preview. The legacy Eiendom theme
-continues to use the DNB tokens.
+The Sbanken-named modes generate the Coconut preview. The legacy Sbanken exports and Figma-derived styles are frozen. The Eiendom-named modes generate the Birdhouse preview. The legacy Eiendom theme uses the DNB tokens.
 
 Place `color.tokens.json` directly in `packages/dnb-eufemia/src/style/themes/figma`, and place the brand-mode exports in its `brand` subfolder.
 
