@@ -145,7 +145,9 @@ describe('GlobalError', () => {
     render(
       <Heading.Level reset={1}>
         <Heading>Page Title</Heading>
-        <GlobalError {...props} />
+        <Heading.Increase>
+          <GlobalError {...props} />
+        </Heading.Increase>
       </Heading.Level>
     )
 

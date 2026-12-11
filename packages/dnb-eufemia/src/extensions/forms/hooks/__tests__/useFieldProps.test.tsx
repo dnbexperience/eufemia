@@ -1853,6 +1853,7 @@ describe('useFieldProps', () => {
           nb.Field.errorRequired
         )
         expect(log).not.toHaveBeenCalledWith(
+          expect.anything(),
           expect.stringContaining('Could not resolve translation key')
         )
 
@@ -1876,6 +1877,7 @@ describe('useFieldProps', () => {
           nb.StringField.errorMinLength.replace('{minLength}', '6')
         )
         expect(log).not.toHaveBeenCalledWith(
+          expect.anything(),
           expect.stringContaining('Could not resolve translation key')
         )
 
@@ -2370,7 +2372,9 @@ describe('useFieldProps', () => {
 
       expect(result.current.disabled).toBeUndefined()
 
-      result.current.handleChange('123')
+      act(() => {
+        result.current.handleChange('123')
+      })
 
       expect(result.current.disabled).toBeUndefined()
 
@@ -2378,7 +2382,9 @@ describe('useFieldProps', () => {
         expect(result.current.disabled).toBeUndefined()
       })
 
-      result.current.handleChange('456')
+      act(() => {
+        result.current.handleChange('456')
+      })
 
       expect(result.current.disabled).toBeUndefined()
 
@@ -2392,7 +2398,9 @@ describe('useFieldProps', () => {
         onBlurValidator,
       })
 
-      result.current.handleChange('789')
+      act(() => {
+        result.current.handleChange('789')
+      })
 
       expect(result.current.disabled).toBeUndefined()
 
@@ -3014,7 +3022,14 @@ describe('useFieldProps', () => {
 
       expect(events).toEqual(['onChangeValidator'])
 
-      await wait(1)
+      await waitFor(() => {
+        expect(events).toEqual([
+          'onChangeValidator',
+          'onChangeForm',
+          'onChangeField',
+        ])
+        expect(result.current.fieldState).toBe('success')
+      })
 
       act(() => {
         result.current.handleBlur()
@@ -3086,7 +3101,14 @@ describe('useFieldProps', () => {
 
       expect(events).toEqual(['onChangeValidator'])
 
-      await wait(1)
+      await waitFor(() => {
+        expect(events).toEqual([
+          'onChangeValidator',
+          'onChangeForm',
+          'onChangeField',
+        ])
+        expect(result.current.fieldState).toBe('success')
+      })
 
       act(() => {
         result.current.handleBlur()
@@ -4896,6 +4918,12 @@ describe('useFieldProps', () => {
         })
 
         validations.slice(validationCount).forEach((resolve) => resolve())
+
+        await waitFor(() => {
+          expect(valueIndicator).toHaveClass(
+            'dnb-forms-submit-indicator--state-complete'
+          )
+        })
       })
     })
 
@@ -7389,7 +7417,7 @@ describe('useFieldProps', () => {
       )
     })
 
-    it('should always show onBlurValidator over onChangeValidator', () => {
+    it('should always show onBlurValidator over onChangeValidator', async () => {
       const onChangeValidator = vi.fn(
         () => new Error('Error message by onChangeValidator')
       )
@@ -7407,8 +7435,10 @@ describe('useFieldProps', () => {
 
       expect(result.current.error).toBeUndefined()
 
-      act(() => {
+      await act(async () => {
         result.current.handleChange('something')
+      })
+      await act(async () => {
         result.current.handleBlur()
       })
 
@@ -7416,8 +7446,10 @@ describe('useFieldProps', () => {
         'Error message by onBlurValidator'
       )
 
-      act(() => {
+      await act(async () => {
         result.current.handleChange('123')
+      })
+      await act(async () => {
         result.current.handleBlur()
       })
 
@@ -7449,7 +7481,7 @@ describe('useFieldProps', () => {
         result.current.handleChange('')
       })
 
-      await wait(1) // to ensure that "localErrorInitiator" is set to "required"
+      await act(() => wait(1)) // to ensure that "localErrorInitiator" is set to "required"
 
       act(() => {
         result.current.handleBlur()
@@ -7481,7 +7513,7 @@ describe('useFieldProps', () => {
         result.current.handleChange('')
       })
 
-      await wait(1) // to ensure that "localErrorInitiator" is set to "required"
+      await act(() => wait(1)) // to ensure that "localErrorInitiator" is set to "required"
 
       act(() => {
         result.current.handleBlur()
@@ -7514,7 +7546,7 @@ describe('useFieldProps', () => {
         result.current.handleChange('something')
       })
 
-      await wait(1) // to ensure that "localErrorInitiator" is set to "required"
+      await act(() => wait(1)) // to ensure that "localErrorInitiator" is set to "required"
 
       act(() => {
         result.current.handleBlur()

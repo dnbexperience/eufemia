@@ -214,7 +214,7 @@ describe('Tooltip', () => {
       expect(getMainElem()).toHaveClass('dnb-tooltip--active')
     })
 
-    document.dispatchEvent(new Event(MODAL_OPEN_EVENT))
+    act(() => document.dispatchEvent(new Event(MODAL_OPEN_EVENT)))
 
     await waitFor(() => {
       expect(getMainElem()).toHaveClass('dnb-tooltip--hide')
@@ -277,7 +277,7 @@ describe('Tooltip', () => {
 
     const button = document.querySelector('button')
     fireEvent.mouseEnter(button)
-    document.dispatchEvent(new Event(MODAL_OPEN_EVENT))
+    act(() => document.dispatchEvent(new Event(MODAL_OPEN_EVENT)))
 
     await wait(70)
 
@@ -513,7 +513,10 @@ describe('Tooltip', () => {
         const buttonElem = document.querySelector('button')
 
         fireEvent.mouseEnter(buttonElem)
-        await wait(100)
+
+        await waitFor(() => {
+          expect(getMainElem()).toHaveClass('dnb-tooltip--active')
+        })
 
         fireEvent.mouseLeave(buttonElem)
 
@@ -758,7 +761,10 @@ describe('Tooltip', () => {
       const buttonElem = document.querySelector('button')
 
       fireEvent.mouseEnter(buttonElem)
-      await wait(100)
+
+      await waitFor(() => {
+        expect(getMainElem()).toHaveClass('dnb-tooltip--active')
+      })
 
       fireEvent.mouseLeave(buttonElem)
 
@@ -913,23 +919,45 @@ describe('Tooltip', () => {
         attributeFilter: ['class'],
       })
 
-      for (let i = 0; i < 3; i++) {
-        fireEvent.mouseLeave(buttonElem)
+      // Control the time between leaving and re-entering, so it stays below hideDelay
+      vi.useFakeTimers()
 
-        expect(buttonElem).toHaveAttribute('aria-describedby', describedBy)
-        expect(getMainElem()).toHaveClass('dnb-tooltip--active')
+      try {
+        for (let i = 0; i < 3; i++) {
+          fireEvent.mouseLeave(buttonElem)
 
-        await wait(80)
-        fireEvent.mouseEnter(buttonElem)
+          expect(buttonElem).toHaveAttribute(
+            'aria-describedby',
+            describedBy
+          )
+          expect(getMainElem()).toHaveClass('dnb-tooltip--active')
 
-        expect(buttonElem).toHaveAttribute('aria-describedby', describedBy)
-        expect(getMainElem()).toHaveClass('dnb-tooltip--active')
+          await act(async () => {
+            vi.advanceTimersByTime(80)
+          })
+          fireEvent.mouseEnter(buttonElem)
 
-        await wait(20)
+          expect(buttonElem).toHaveAttribute(
+            'aria-describedby',
+            describedBy
+          )
+          expect(getMainElem()).toHaveClass('dnb-tooltip--active')
+
+          await act(async () => {
+            vi.advanceTimersByTime(20)
+          })
+        }
+
+        await act(async () => {
+          vi.runOnlyPendingTimers()
+        })
+      } finally {
+        vi.useRealTimers()
       }
+
       observer.disconnect()
 
-      expect(classNames).not.toContain(
+      expect(classNames).not.toContainEqual(
         expect.stringContaining('dnb-tooltip--hide')
       )
       expect(getMainElem()).toHaveClass('dnb-tooltip--active')

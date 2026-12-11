@@ -414,7 +414,9 @@ describe('Chat.Conversation', () => {
       clientHeight: 400,
       byUser: true,
     })
-    getScrollButton().focus()
+    act(() => {
+      getScrollButton().focus()
+    })
     fireEvent.click(getScrollButton())
     expect(document.querySelector('.dnb-ai-message')).toHaveFocus()
     expect(document.querySelector('.dnb-ai-message')).toHaveAttribute(

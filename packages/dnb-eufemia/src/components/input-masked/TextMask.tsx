@@ -712,11 +712,13 @@ function createMaskitoNumberOptions(mp: MaskParams): MaskitoOptions {
     }
 
     const { value, selection } = elementState
-    let raw = (
-      value.slice(0, selection[0]) +
-      data +
-      value.slice(selection[1])
-    ).replace(stripFormatting, '')
+    let raw = stripAffixes(
+      value.slice(0, selection[0]) + data + value.slice(selection[1]),
+      prefix,
+      postfixToUse
+    )
+      .replaceAll(thousand, '')
+      .replace(stripFormatting, '')
 
     if (decimal !== '.') {
       raw = raw.replace(decimal, '.')

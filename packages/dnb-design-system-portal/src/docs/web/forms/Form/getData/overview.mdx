@@ -59,12 +59,17 @@ import { Form } from '@dnb/eufemia/extensions/forms'
 // Use Form.getData
 ```
 
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Form/DataContext/getData.ts)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Form/getData)
+
 ### Visible data
 
 You can use the `reduceToVisibleFields` function to get only the data of visible (mounted) fields.
 
 ```tsx
-import { Form } from '@dnb/eufemia/extensions/forms'
+import { Form, Field } from '@dnb/eufemia/extensions/forms'
 
 const myFormId = 'unique-id' // or a function, object or React Context reference
 
@@ -87,7 +92,7 @@ const visibleData = reduceToVisibleFields(data)
 
 You can use the `filterData` function to filter your data.
 
-You simply give it the [same kind of filter](/web/forms/Form/Handler/#filter-your-data) as you would within the `onSubmit` event callback.
+You simply give it the [same kind of filter](/web/forms/Form/Handler/#filter-data-demo) as you would within the `onSubmit` event callback.
 
 The callback function receives the following properties in an object:
 
@@ -130,10 +135,10 @@ During server rendering, `Form.getData` does not get the form data, even inside 
 
 ## Demos
 
-### Get data outside of the form
+### Outside the form
 
 <Examples.Default />
 
-### Filter your data
+### Filter data \{#filter-data-demo\}
 
 <Examples.FilterData />

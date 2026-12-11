@@ -203,6 +203,20 @@ describe('UploadFileInput', () => {
     expect(inputElement.accept).toBe('.png,.jpg,.jpeg')
   })
 
+  it('accepts jpeg when jpg is defined in upper case', async () => {
+    render(<UploadFileInput />, {
+      wrapper: makeWrapper({
+        acceptedFileTypes: ['JPG'],
+      }),
+    })
+
+    const inputElement = document.querySelector(
+      '.dnb-upload__file-input'
+    ) as HTMLInputElement
+
+    expect(inputElement.accept).toBe('.JPG,.jpeg')
+  })
+
   it('can upload multiple files', async () => {
     const file1 = createMockFile('fileName1.png', 100, 'image/png')
     const file2 = createMockFile('fileName2.png', 100, 'image/png')

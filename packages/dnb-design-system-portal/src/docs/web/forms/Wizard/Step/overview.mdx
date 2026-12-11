@@ -85,7 +85,7 @@ The same options object also provides `totalSteps`.
       id,
       totalSteps,
       preventNavigation,
-      previousStep: { index },
+      previousStep: { index: previousIndex },
     } = args
   }}
 >
@@ -109,7 +109,7 @@ See [Wizard.Container demo section](/web/forms/Wizard/Container/#demos) for more
 
 <Examples.DynamicSteps />
 
-### Inactive control
+### Inactive
 
 If you need more control over what steps the user can freely navigate to, the `inactive` property allows you to treat a step as non-navigable even if it would be normally.
 

@@ -224,7 +224,7 @@ export const VariantCheckboxButton = () => {
         valueOn="on"
         valueOff="off"
         variant="checkbox-button"
-        label="Toggle checkbox variant"
+        label="Checkbox button variant"
         value="on"
         onChange={(value) => console.log('onChange', value)}
       />

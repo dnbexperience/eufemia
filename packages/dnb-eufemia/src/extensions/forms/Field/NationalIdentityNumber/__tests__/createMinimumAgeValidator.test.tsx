@@ -1,7 +1,10 @@
 import { render, waitFor, screen } from '@testing-library/react'
 import type { Validator } from '../../..'
 import { Field } from '../../..'
-import { createMinimumAgeValidator } from '../NationalIdentityNumber'
+import {
+  createMinimumAgeValidator,
+  getBirthDateByFnrOrDnr,
+} from '../NationalIdentityNumber'
 import { FormError } from '../../../utils'
 
 import nbNO from '../../../constants/locales/nb-NO'
@@ -221,6 +224,33 @@ describe('createMinimumAgeValidator', () => {
             'NationalIdentityNumber.errorMinimumAgeValidator'
           )
           expect(result).toHaveProperty('messageValues', { age: '18' })
+        }
+      )
+
+      it.each([
+        ['15068590091', 'individual number 900 and birth year 85 (1985)'],
+        ['1506859', 'only the first individual digit 9 and birth year 85'],
+        ['15067550002', 'individual number 500 and birth year 75 (1875)'],
+      ])('accepts the adult %s with %s', (value) => {
+        expect(minimum18YearsValidator(value)).toBeUndefined()
+      })
+
+      it('rejects 15061090000 with individual number 900 and birth year 10 (2010)', () => {
+        expect(minimum18YearsValidator('15061090000')).toBeInstanceOf(
+          FormError
+        )
+      })
+
+      // Skatteetaten's examples of numbers issued from 2032:
+      // https://skatteetaten.github.io/folkeregisteret-api-dokumentasjon/nytt-fodselsnummer-fra-2032/
+      it.each([
+        ['02013299997', new Date(2032, 0, 2)],
+        ['30108299920', new Date(1982, 9, 30)],
+        ['30108299939', new Date(1982, 9, 30)],
+      ])(
+        'derives the birth date of the 2032 number %s',
+        (value, birthDate) => {
+          expect(getBirthDateByFnrOrDnr(value)).toEqual(birthDate)
         }
       )
 

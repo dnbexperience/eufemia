@@ -4,7 +4,7 @@
  */
 
 import { LOCALE } from '../../../shared/defaults'
-import { warn } from '../../../shared/component-helper'
+import { warn, escapeRegexChars } from '../../../shared/component-helper'
 import {
   ABSENT_VALUE_FORMAT,
   NUMBER_MINUS_SIGN,
@@ -49,7 +49,7 @@ export function getReturnValueParts(
 }
 
 /**
- * Normalises locale (handles `null` + `auto`).
+ * Normalizes locale (handles `null` + `auto`).
  */
 export function resolveLocale(locale: string | null): string {
   if (!locale) {
@@ -151,7 +151,7 @@ export function buildReturn({
   } else {
     const thousandsSeparator = getThousandsSeparator(locale)
     cleanedValue = String(display).replace(
-      new RegExp(`${thousandsSeparator}(?=\\d{3})`, 'g'),
+      new RegExp(`${escapeRegexChars(thousandsSeparator)}(?=\\d{3})`, 'g'),
       ''
     )
     cleanedValue = cleanedValue.replace(NUMBER_MINUS_SIGN, '-')

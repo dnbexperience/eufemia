@@ -151,9 +151,43 @@ Use `bounding` to make a button easier to click or tap.
 
 The table of contents lists two heading levels by default, such as `## Overview` and its `###` sections. When the Overview tab, before its Demos section, or the Properties or Accessibility tab has `####` headings, add `tocDepth: 3` to the page frontmatter so they're listed as well. This also applies to headings from MDX partials.
 
+## Demo headings
+
+Readers find demos by their headings in the table of contents, where they are listed under the page title and **Demos**, and in search results, such as "Table → Demos → Sticky header". Name each demo after what makes it different from the other demos:
+
+- Leave out the name of the component the page is about. Write "Sticky header", not "Table with sticky header". Name another component only when the demo combines it, such as "In a Card" or "With Pagination".
+- Name the first demo "Default" when it shows the component with its default properties. Leave out words that only say it is a demo, such as "Basic usage", "Example", "Demo" or "To showcase".
+- Write short phrases in sentence case, such as "Sizes", "Disabled" or "Sticky header". Start with "With" when the demo adds something, such as "With icon", and with a verb when it shows a task, such as "Filter data".
+- Keep a heading to about 30 characters, so it fits on one line in the table of contents. Explain details, such as the properties a demo uses, in the text below the heading.
+- Don't put links in headings. Use inline code only for a property or value that has no plain-word name.
+- Don't repeat the parent heading in a `####` heading. When two demos then have the same heading, give them unique ids, such as `#### Value true \{#checkbox-value-true\}`.
+- Use the same words as other pages for the same thing:
+
+| The demo shows                   | Heading                                                        |
+| -------------------------------- | -------------------------------------------------------------- |
+| Several sizes                    | Sizes                                                          |
+| One or more variants             | Variants, or the name of one variant, such as Tertiary variant |
+| A state                          | Disabled, Error, Info, Warning, Loading, Selected, Skeleton    |
+| A dark background                | Dark surface                                                   |
+| The component inside another     | In a Card, In a Dialog, In text                                |
+| Widths                           | Widths, or Custom width for one                                |
+| Form field help                  | With help                                                      |
+| Form field validation            | Required, Pattern validation, Custom validation                |
+| `transformIn` and `transformOut` | Transform in and out                                           |
+
+A heading's text is also its anchor id. When you rename a heading, update the links to it. When a changelog links to the heading, keep the old anchor as a custom id, such as `### Clickable rows \{#table-with-clickable-rows-navigation-mode\}`. The changelog isn't edited, and the build checks that every link points to an anchor on the page.
+
+## Properties tab headings
+
+The Properties tab lists the table of each sub-component under a heading with its name, such as `### Accordion.Content`. Leave out "properties" and backticks, because the heading is already listed under **Properties**. Keep "properties" only when the name would repeat the page title, such as `### Avatar properties` on the Avatar page.
+
+Name the headings in the Events section after the component, followed by "events", such as `### Accordion.Content events`. The suffix keeps the links in the table of contents and their anchors unique when a component has both properties and events.
+
 ## Page table of contents
 
 Portal builds a table of contents from visible documentation headings and their anchor links. Headings inside component demos are excluded. Keep headings descriptive and their anchor ids unique, including when importing MDX partials.
+
+Write headings in sentence case. Capitalize only names, such as component names (`Form.Handler`) and product names (Visual Studio Code). Use the same heading for the same kind of section on different pages, such as "Usage", "When to use Eufemia Forms" or "Keyboard support".
 
 Pages without section headings omit the table of contents. Otherwise, the page title is included as the first link, using TableOfContent.Data's includeH1 option. It links back to the introduction and becomes current before the first section. The configured tocDepth still counts section levels below H1.
 

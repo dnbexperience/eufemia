@@ -205,6 +205,11 @@ describe('MultiSelection', () => {
         expect(screen.getByText('Item 0')).toBeInTheDocument()
       })
 
+      // The virtualized list renders again in the next animation frame
+      await act(async () => {
+        await new Promise((resolve) => requestAnimationFrame(resolve))
+      })
+
       expect(await axeComponent(result)).toHaveNoViolations()
     })
 
@@ -222,7 +227,9 @@ describe('MultiSelection', () => {
       const searchInput = document.querySelector<HTMLInputElement>(
         '.dnb-forms-field-multi-selection__search input'
       )
-      searchInput.focus()
+      act(() => {
+        searchInput.focus()
+      })
       fireEvent.keyDown(searchInput, { key: 'ArrowDown' })
 
       await waitFor(() => {
@@ -1400,7 +1407,9 @@ describe('MultiSelection', () => {
         '.dnb-forms-field-multi-selection__items .dnb-checkbox__input'
       ) as HTMLInputElement
 
-      searchInput.focus()
+      act(() => {
+        searchInput.focus()
+      })
       fireEvent.keyDown(searchInput, { key: 'ArrowDown' })
 
       expect(document.activeElement).toBe(firstCheckbox)
@@ -1490,7 +1499,9 @@ describe('MultiSelection', () => {
         'mouse'
       )
 
-      searchInput.focus()
+      act(() => {
+        searchInput.focus()
+      })
       window.dispatchEvent(
         new KeyboardEvent('keydown', {
           key: 'ArrowDown',
@@ -1527,7 +1538,9 @@ describe('MultiSelection', () => {
         '.dnb-forms-field-multi-selection__popover-content'
       ) as HTMLElement
 
-      searchInput.focus()
+      act(() => {
+        searchInput.focus()
+      })
       window.dispatchEvent(
         new KeyboardEvent('keydown', {
           key: 'ArrowDown',

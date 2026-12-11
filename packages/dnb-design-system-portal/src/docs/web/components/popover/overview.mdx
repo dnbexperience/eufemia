@@ -35,7 +35,7 @@ import { Popover } from '@dnb/eufemia'
 
 The surface exposes `--popover-available-height`, the space available on its resolved side of the trigger. It accounts for the trigger offset and viewport margins, and updates when the surface or viewport changes, including when a mobile keyboard opens. Use it in custom content styles to limit height and provide scrolling when needed. Popover itself keeps its content's natural height unless you opt into a minimum with `minHeight`, for example `minHeight={16}` for 16rem. The minimum shrinks to fit the available space. This sets a minimum, so taller content can still grow beyond it.
 
-### Root Element (React Portal)
+### PortalRoot
 
 The Popover component uses [PortalRoot](/web/components/portal-root) internally to render its content. See the [PortalRoot documentation](/web/components/portal-root) for information on how to control where the portal content appears in the DOM, and for the [BrowserTranslate helper](/web/components/portal-root/#browsertranslate-helper-google-translate) when browser translation tools such as Google Translate should not modify content rendered through PortalRoot.
 
@@ -43,7 +43,7 @@ The Popover component uses [PortalRoot](/web/components/portal-root) internally 
 
 ## Demos
 
-### Basic usage
+### Default
 
 <Examples.PopoverExampleDefault />
 
@@ -58,7 +58,7 @@ fit the available space above or below the trigger.
 
 <Examples.PopoverExampleMinimumHeight />
 
-### Controlled state
+### Controlled
 
 An external trigger can control `open`. Focus returns to the trigger after
 closing, including when the content updates the state directly.

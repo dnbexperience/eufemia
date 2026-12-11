@@ -102,15 +102,15 @@ render(
 
 ### Features
 
-#### Popover Interface
+#### Popover interface
 
 The selection interface appears in a popover overlay, keeping your form clean and maintaining focus on the current field. Click the trigger button to open the selection interface, showing the search field, items list, and action buttons.
 
-#### Selected Items Display
+#### Selected items display
 
 Shows currently selected items as removable tags when `showSelectedTags` is enabled.
 
-#### Collapsible Selected Items (`selectedItemsCollapsibleThreshold`)
+#### Collapsible selected items
 
 When `showSelectedTags` is enabled and the **total number of available items** exceeds `selectedItemsCollapsibleThreshold` (default: `10`), the selected items are hidden by default and a collapsible header appears with two controls:
 
@@ -131,35 +131,35 @@ Set `selectedItemsCollapsibleThreshold` to a custom number to control when the c
 />
 ```
 
-#### Search Functionality
+#### Search
 
-When `showSearchField` is enabled, users can filter through items by typing in the search field. The filtering applies to both the item title and text and description.
+When `showSearchField` is enabled, users can filter through items by typing in the search field. The filtering applies to the item title, text and description.
 
-#### Scrollable Inline Item List
+#### Scrollable inline item list
 
 Use `maxHeight` with the `inline` variant to constrain only the options list. The selected tags and search field remain visible while the options scroll. The property accepts any CSS `max-height` value, such as `maxHeight="28rem"`. Numbers are interpreted as rem.
 
-#### Item Details
+#### Item details
 
 Each item can include optional `text` and `description` content below the main title. `text` renders as black primary lines, while `description` renders as gray secondary lines.
 
-#### Disabled Items
+#### Disabled items
 
 Individual items can be disabled by setting their `disabled` property to `true`.
 
-#### Confirmation Flow
+#### Confirmation flow
 
-When `showConfirmButton` is enabled, users must click "Confirm selection" to apply changes, or "Cancel" to discard them without modifying the form value.
+When `showConfirmButton` is enabled, users must click "Confirm" to apply changes, or "Cancel" to discard them without modifying the form value.
 
 When more than 20 enabled options are available, keyboard users are offered a `SkipContent` action after the optional search field. Activating it skips the option checkboxes and moves focus directly to the confirm button. Filtering the list hides the skip action once 20 or fewer enabled options remain.
 
 ## Demos
 
-### Basic
+### Default
 
 <Examples.Basic />
 
-### With Select all
+### With select all
 
 This example uses field width `medium`.
 
@@ -191,7 +191,7 @@ When `showSelectedTags` is enabled and the number of items exceeds the `selected
 
 <Examples.WithDisabledItems />
 
-### With search options
+### With numbers
 
 Use the `search` prop to configure search behavior. This example uses `numbers: true` so account numbers can be searched by typing digits.
 
@@ -203,17 +203,17 @@ The `inline` variant renders the item list inline without a popover. This is use
 
 <Examples.VariantInline />
 
-### With a scrollable item list
+### With scrollable item list
 
 Set `maxHeight` to constrain the inline item list. Only the options scroll, while selected tags and the search field remain visible.
 
 <Examples.ScrollableInline />
 
-### Using dataPath from Form context
+### Options from a data path
 
 <Examples.WithDataPath />
 
-### Disabled field
+### Disabled
 
 <Examples.Disabled />
 

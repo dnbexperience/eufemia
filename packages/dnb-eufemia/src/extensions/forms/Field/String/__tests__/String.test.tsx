@@ -775,7 +775,9 @@ describe('Field.String', () => {
       const onBlur = vi.fn()
       render(<Field.String value="song2" onBlur={onBlur} />)
       const input = document.querySelector('input')
-      input.focus()
+      act(() => {
+        input.focus()
+      })
       fireEvent.blur(input)
       await waitFor(() => {
         expect(onBlur).toHaveBeenCalledTimes(1)
@@ -984,7 +986,9 @@ describe('Field.String', () => {
           expect(
             document.querySelector('.dnb-form-status')
           ).not.toBeInTheDocument()
-          input.focus()
+          act(() => {
+            input.focus()
+          })
           fireEvent.blur(input)
           await waitFor(() => {
             expect(screen.getByRole('alert')).toBeInTheDocument()
@@ -1024,7 +1028,9 @@ describe('Field.String', () => {
       it('should show error for initially empty value when required and blur event when validateUnchanged is set', async () => {
         render(<Field.String value="" required validateUnchanged />)
         const input = document.querySelector('input')
-        input.focus()
+        act(() => {
+          input.focus()
+        })
         fireEvent.blur(input)
         expect(screen.getByRole('alert')).toBeInTheDocument()
       })
@@ -2608,7 +2614,9 @@ describe('Field.String', () => {
       const input = document.querySelector('input')
 
       await userEvent.type(input, 'foo') // length 3
-      input.blur()
+      act(() => {
+        input.blur()
+      })
 
       await waitFor(() => {
         expect(screen.getByRole('alert')).toBeInTheDocument()
@@ -2629,7 +2637,9 @@ describe('Field.String', () => {
 
       const input = document.querySelector('input')
       await userEvent.type(input, 'hello') // length 5
-      input.blur()
+      act(() => {
+        input.blur()
+      })
 
       await waitFor(() => {
         expect(screen.getByRole('alert')).toBeInTheDocument()
@@ -2646,7 +2656,9 @@ describe('Field.String', () => {
       const input = document.querySelector('input')
 
       await userEvent.type(input, 'four') // length 4 exceeds
-      input.blur()
+      act(() => {
+        input.blur()
+      })
 
       await waitFor(() => {
         expect(screen.getByRole('alert')).toBeInTheDocument()
@@ -2667,7 +2679,9 @@ describe('Field.String', () => {
 
       const input = document.querySelector('input')
       await userEvent.type(input, 'ABC') // length 3
-      input.blur()
+      act(() => {
+        input.blur()
+      })
 
       await waitFor(() => {
         expect(screen.getByRole('alert')).toBeInTheDocument()
@@ -2822,7 +2836,9 @@ describe('Field.String', () => {
           <Field.String value="abc" schema={schema} validateUnchanged />
         )
         const input = document.querySelector('input')
-        input.focus()
+        act(() => {
+          input.focus()
+        })
         fireEvent.blur(input)
         await waitFor(() => {
           expect(screen.getByRole('alert')).toBeInTheDocument()

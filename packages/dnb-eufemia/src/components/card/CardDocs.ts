@@ -168,7 +168,7 @@ export const CardInfoProperties: PropertiesTableProps = {
     status: 'optional',
   },
   'Card.Action properties': {
-    doc: '[Card.Action](/web/components/card/properties/#cardaction-properties) properties are supported for a whole-card link or action. Set href, to, or onClick to make Card.Info interactive. Do not nest Card.Info.CloseButton, Card.Info.MediaButton, or other interactive controls in an interactive card.',
+    doc: '[Card.Action](/web/components/card/properties/#cardaction) properties are supported for a whole-card link or action. Set href, to, or onClick to make Card.Info interactive. Do not nest Card.Info.CloseButton, Card.Info.MediaButton, or other interactive controls in an interactive card.',
     type: 'Various',
     status: 'optional',
   },

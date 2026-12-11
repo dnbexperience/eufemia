@@ -40,7 +40,7 @@ export const ChatResponseProperties: PropertiesTableProps = {
     type: 'string',
     status: 'optional',
   },
-  '[Space](/uilib/layout/space/properties)': {
+  '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],
     status: 'optional',
@@ -75,7 +75,7 @@ export const ChatMessageProperties: PropertiesTableProps = {
     status: 'optional',
   },
   avatar: {
-    doc: 'Decorative avatar shown beside the bubble, e.g. an [Avatar](/uilib/components/avatar/) with `hasLabel`. Provide the sender name in the message or its accessible label; the avatar is hidden from screen readers.',
+    doc: 'Decorative avatar shown beside the bubble, e.g. an [Avatar](/web/components/avatar/) with `hasLabel`. Provide the sender name in the message or its accessible label; the avatar is hidden from screen readers.',
     type: 'React.ReactNode',
     status: 'optional',
   },
@@ -99,7 +99,7 @@ export const ChatMessageProperties: PropertiesTableProps = {
     type: 'React.ReactNode',
     status: 'optional',
   },
-  '[Space](/uilib/layout/space/properties)': {
+  '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],
     status: 'optional',
@@ -124,7 +124,7 @@ export const ChatActionsProperties: PropertiesTableProps = {
     type: 'React.ReactNode',
     status: 'optional',
   },
-  '[Space](/uilib/layout/space/properties)': {
+  '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],
     status: 'optional',
@@ -182,7 +182,7 @@ export const ChatConfirmationProperties: PropertiesTableProps = {
     defaultValue: '3',
     status: 'optional',
   },
-  '[Space](/uilib/layout/space/properties)': {
+  '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],
     status: 'optional',
@@ -218,7 +218,7 @@ export const ChatActionProperties: PropertiesTableProps = {
     type: 'React.ReactNode',
     status: 'required',
   },
-  '[Button](/uilib/components/button/properties)': {
+  '[Button](/web/components/button/properties)': {
     doc: 'Other Button properties like `onClick` or `disabled` are supported. Defaults to small buttons with default-size icons and an expanded touch area.',
     type: 'Various',
     status: 'optional',
@@ -288,11 +288,11 @@ export const ChatPromptInputProperties: PropertiesTableProps = {
     status: 'optional',
   },
   textareaProps: {
-    doc: 'Properties forwarded to the [Textarea](/uilib/components/textarea/properties), e.g. `status` for an error message.',
+    doc: 'Properties forwarded to the [Textarea](/web/components/textarea/properties), e.g. `status` for an error message.',
     type: 'TextareaProps',
     status: 'optional',
   },
-  '[Space](/uilib/layout/space/properties)': {
+  '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],
     status: 'optional',
@@ -334,7 +334,7 @@ export const ChatSuggestionProperties: PropertiesTableProps = {
     type: 'React.ReactNode',
     status: 'optional',
   },
-  '[Space](/uilib/layout/space/properties)': {
+  '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],
     status: 'optional',
@@ -376,7 +376,7 @@ export const ChatWelcomeProperties: PropertiesTableProps = {
     type: 'React.ReactNode',
     status: 'optional',
   },
-  '[Space](/uilib/layout/space/properties)': {
+  '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],
     status: 'optional',
@@ -415,7 +415,7 @@ export const ChatConversationProperties: PropertiesTableProps = {
     type: 'ChatConversationDriver',
     status: 'optional',
   },
-  '[Space](/uilib/layout/space/properties)': {
+  '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],
     status: 'optional',
@@ -433,7 +433,7 @@ export const ChatDateMarkerProperties: PropertiesTableProps = {
     type: 'React.ReactNode',
     status: 'optional',
   },
-  '[Space](/uilib/layout/space/properties)': {
+  '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],
     status: 'optional',
@@ -446,7 +446,7 @@ export const ChatInfoProperties: PropertiesTableProps = {
     type: 'React.ReactNode',
     status: 'optional',
   },
-  '[Space](/uilib/layout/space/properties)': {
+  '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],
     status: 'optional',
@@ -459,7 +459,7 @@ export const ChatSourcesProperties: PropertiesTableProps = {
     type: 'Array<ChatSource>',
     status: 'optional',
   },
-  '[Space](/uilib/layout/space/properties)': {
+  '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],
     status: 'optional',
@@ -487,7 +487,7 @@ export const ChatTaskProperties: PropertiesTableProps = {
     type: 'React.ReactNode',
     status: 'optional',
   },
-  '[Space](/uilib/layout/space/properties)': {
+  '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],
     status: 'optional',
@@ -500,7 +500,7 @@ export const ChatActivityTextProperties: PropertiesTableProps = {
     type: 'React.ReactNode',
     status: 'optional',
   },
-  '[Space](/uilib/layout/space/properties)': {
+  '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],
     status: 'optional',
@@ -609,8 +609,10 @@ export const ChatAgentActionProperties: PropertiesTableProps = {
     defaultValue: 'true',
     status: 'optional',
   },
-  '[Space](/uilib/layout/space/properties)':
-    ChatMessageProperties['[Space](/uilib/layout/space/properties)'],
+  '[Space](/web/layout-and-typography/layout/space/properties)':
+    ChatMessageProperties[
+      '[Space](/web/layout-and-typography/layout/space/properties)'
+    ],
 }
 
 export const ChatAgentActionEvents: PropertiesTableProps = {

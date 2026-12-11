@@ -19,6 +19,7 @@ import tags from '../shared/tags'
 import Heading, { resetLevels } from '@dnb/eufemia/src/components/Heading'
 import { setPortalHeadData, usePortalHead } from './PortalHead'
 import { Breadcrumb, Button, P } from '@dnb/eufemia/src'
+import { Provider } from '@dnb/eufemia/src/shared'
 import { edit as EditIcon } from '@dnb/eufemia/src/icons'
 import PropertiesUsage from '../docs/_shared/_properties-usage.mdx'
 import { resolveEditSourcePath } from './editSourcePath'
@@ -255,44 +256,46 @@ export default function PortalLayout(props: PortalLayoutProps) {
             className={pageLayoutStyles['content-grid__header']}
             id="content-grid-header"
           >
-            {fmData.breadcrumb && (
-              <Breadcrumb
-                key="breadcrumb"
-                top="large"
-                className="dnb-print-hidden"
-              >
-                {fmData.breadcrumb.map((item, i, a) => {
-                  return (
-                    <Breadcrumb.Item
-                      key={item.text}
-                      variant={
-                        (i === 0 && 'home') ||
-                        (i === a.length - 1 && 'current') ||
-                        null
-                      }
-                      // @ts-expect-error -- strictFunctionTypes
-                      element={Link}
-                      text={item.text}
-                      href={item.href}
-                    />
-                  )
-                })}
-              </Breadcrumb>
-            )}
+            <Provider locale="en-GB">
+              {fmData.breadcrumb && (
+                <Breadcrumb
+                  key="breadcrumb"
+                  top="large"
+                  className="dnb-print-hidden"
+                >
+                  {fmData.breadcrumb.map((item, i, a) => {
+                    return (
+                      <Breadcrumb.Item
+                        key={item.text}
+                        variant={
+                          (i === 0 && 'home') ||
+                          (i === a.length - 1 && 'current') ||
+                          null
+                        }
+                        // @ts-expect-error -- strictFunctionTypes
+                        element={Link}
+                        text={item.text}
+                        href={item.href}
+                      />
+                    )
+                  })}
+                </Breadcrumb>
+              )}
 
-            {pageFm.showTabs ? (
-              <TabBar
-                key="tab-bar"
-                location={location}
-                rootPath={rootPath}
-                title={titleNode}
-                tabs={fmData.tabs}
-                defaultTabs={fmData.defaultTabs}
-                hideTabs={fmData.hideTabs}
-              />
-            ) : (
-              titleNode
-            )}
+              {pageFm.showTabs ? (
+                <TabBar
+                  key="tab-bar"
+                  location={location}
+                  rootPath={rootPath}
+                  title={titleNode}
+                  tabs={fmData.tabs}
+                  defaultTabs={fmData.defaultTabs}
+                  hideTabs={fmData.hideTabs}
+                />
+              ) : (
+                titleNode
+              )}
+            </Provider>
           </div>
 
           {desktopToc ? [content, toc] : [toc, content]}

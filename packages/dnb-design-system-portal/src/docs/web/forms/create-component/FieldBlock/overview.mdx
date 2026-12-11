@@ -15,7 +15,7 @@ import * as Examples from './Examples'
 
 `FieldBlock` is a reusable wrapper [for building](/web/forms/create-component/) interactive [Field](/web/forms/feature-fields) components.
 
-It shows surrounding elements through properties from `FieldProps` like `label` and `error`, and ensure that spacing between different fields work as required when put into surrounding components like [Flex.Container](/web/layout-and-typography/layout/flex/container/) or [Form.Card](/web/forms/Form/Card/).
+It shows surrounding elements through properties from `FieldProps` like `label` and `error`, and ensures that spacing between different fields works as required when put into surrounding components like [Flex.Container](/web/layout-and-typography/layout/flex/container/) or [Form.Card](/web/forms/Form/Card/).
 
 It can also be used to group multiple inner FieldBlock components, composing status (error) messages together as one component. Check out the [Field.Composition](/web/forms/base-fields/Composition/) docs for that.
 
@@ -55,11 +55,11 @@ More information about the usage can be found in the [create your own component]
 
 ## Demos
 
-### Label only (default layout)
+### Default
 
 <Examples.Default />
 
-### With info
+### Info
 
 <Examples.WithInfo />
 
@@ -75,21 +75,25 @@ More information about the usage can be found in the [create your own component]
 
 <Examples.HorizontalWithInfo />
 
-### With label and label description (vertical only)
+### Label and description
+
+Only for the vertical layout.
 
 <Examples.WithDescription />
 
-### With label description (vertical only)
+### Description only
+
+Only for the vertical layout.
 
 <Examples.WithDescriptionNoLabel />
 
-### Responsive forms
+### Responsive layout
 
 <Examples.HorizontalAutoSize />
 
 ### Combine error messages
 
-Error messages from all fields inside the FieldBlock are combined as one message below the whole block
+Error messages from all fields inside the FieldBlock are combined as one message below the whole block.
 
 <Examples.CombineErrorMessages />
 
@@ -99,31 +103,33 @@ Shows warning and info visually above the field by using `statusPosition="above"
 
 <Examples.StatusPositionAbove />
 
-### Inline help button (vertical only)
+### Inline help
+
+Only for the vertical layout.
 
 <Examples.InlineHelpButtonVerticalLabel />
 
-### Inline help button (with label and label description)
+### Inline help with description
 
 <Examples.InlineHelpButtonLabelDescription />
 
-### Inline help button (with label description)
+### Inline help without label
 
 <Examples.InlineHelpButtonLabelDescriptionNoLabel />
 
-### Inline help button (vertical label description)
+### Inline help in a Card
 
 <Examples.InlineHelpButtonVerticalLabelDescription />
 
-### Inline help button (horizontal label)
+### Inline help in horizontal layout
 
 <Examples.InlineHelpButtonHorizontalLabel />
 
-### Inline help button (composition fields)
+### Inline help in composition fields
 
 <Examples.InlineHelpButtonCompositionFields />
 
-### Inline help button with HTML
+### Inline help with HTML
 
 <Examples.InlineHelpButtonHTML />
 

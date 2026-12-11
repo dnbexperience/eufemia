@@ -2080,7 +2080,7 @@ function AutocompleteComponent({
     autoComplete,
 
     role: 'combobox',
-    'aria-autocomplete': 'both' as const,
+    'aria-autocomplete': 'list' as const,
     'aria-controls': isExpanded ? `${id}-ul` : undefined,
     'aria-haspopup': 'listbox' as const,
     'aria-expanded': isExpanded,
@@ -2130,7 +2130,6 @@ function AutocompleteComponent({
     onMouseDown: reserveActivityHandler,
     'aria-haspopup': 'listbox' as const,
     'aria-expanded': isExpanded,
-    'aria-label': !hidden ? submitButtonTitle : undefined,
     tooltip: showSubmitButton ? submitButtonTitle : null,
   }
 
@@ -2144,6 +2143,7 @@ function AutocompleteComponent({
       {
         ...submitElement.props,
         ...triggerParams,
+        'aria-label': !hidden ? submitButtonTitle : undefined,
       }
     )
   } else if (!inline && showSubmitButton) {
@@ -2165,6 +2165,7 @@ function AutocompleteComponent({
         statusState={statusState}
         statusProps={statusProps}
         {...triggerParams}
+        aria-label={submitButtonTitle}
       />
     )
   }

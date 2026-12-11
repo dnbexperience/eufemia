@@ -2,12 +2,12 @@ import type { PropertiesTableProps } from '../../shared/types'
 
 export const TimelineProperties: PropertiesTableProps = {
   data: {
-    doc: 'List of [timeline items](/web/components/timeline/properties#timelineitem-properties) to render. Each object in data can include all properties from [Timeline.Item properties](/web/components/timeline/properties#timelineitem-properties).',
+    doc: 'List of [timeline items](/web/components/timeline/properties#timelineitem) to render. Each object in data can include all properties from [Timeline.Item properties](/web/components/timeline/properties#timelineitem).',
     type: 'Array<TimelineItemProps>',
     status: 'optional',
   },
   children: {
-    doc: 'Content of the component. Can be used instead of property `data`, by adding [Timeline Item](/web/components/timeline/properties#timelineitem-properties) as children `<Timeline.Item {...properties} />`.',
+    doc: 'Content of the component. Can be used instead of property `data`, by adding [Timeline Item](/web/components/timeline/properties#timelineitem) as children `<Timeline.Item {...properties} />`.',
     type: 'React.ReactNode',
     status: 'optional',
   },
@@ -40,7 +40,7 @@ export const TimelineItemProperties: PropertiesTableProps = {
     status: 'optional',
   },
   infoMessage: {
-    doc: 'Info message, displayed in a [FormStatus of state information](/web/components/form-status#displaying-information-status), below the `subtitle` if it exists.',
+    doc: 'Info message, displayed in a [FormStatus of state information](/web/components/form-status#info), below the `subtitle` if it exists.',
     type: 'React.ReactNode',
     status: 'optional',
   },

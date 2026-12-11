@@ -83,7 +83,7 @@ Read about the [accessibility of the step controls](/web/forms/base-fields/Numbe
 
 <Examples.LabelAndDescription />
 
-### With a horizontal layout
+### Horizontal layout
 
 This example uses [Field.Provider](/web/forms/feature-fields/Provider/) to set the `layout` to `horizontal` and `layoutOptions` to `{ width: 'medium' }` for all nested fields.
 
@@ -95,21 +95,21 @@ The `width` of the horizontal label can be set to `small`, `medium`, `large` or 
 
 <Examples.Placeholder />
 
-#### With custom mask
+### With custom mask
 
 <Examples.WithCustomMask />
 
-### With a status
+### Status messages
 
 This example demonstrates how the status message width adjusts according to the field width.
 
 <Examples.WithStatus />
 
-### Exclusive minimum and exclusive maximum
+### Exclusive min and max
 
 <Examples.ExclusiveMinMax />
 
-### Prefix and suffix
+### With prefix and suffix
 
 You can also use a function as a prefix or suffix.
 
@@ -123,11 +123,11 @@ You can also use a function as a prefix or suffix.
 
 <Examples.WithHelp />
 
-### With step controls
+### Step controls \{#step-controls-demo\}
 
 <Examples.WithStepControls />
 
-### With step controls in conjunction with Slider
+### Step controls with Slider
 
 <Examples.WithSlider />
 
@@ -135,26 +135,26 @@ You can also use a function as a prefix or suffix.
 
 <Examples.Disabled />
 
-### Validation - Required
+### Required
 
 <Examples.ValidateRequired />
 
-### Validation - Minimum
+### Minimum
 
 <Examples.ValidateMinimum />
 
-### Validation - Maximum and custom error message
+### Maximum with custom error
 
 <Examples.ValidateMaximumCustomError />
 
-### Displaying messages - Conditional info message
+### Conditional info message
 
 You can provide a function to the `info`, `warning` or `error` properties that returns a message based on your conditions.
 
 ```tsx
-<Field.String
+<Field.Number
   info={(value) => {
-    if (value === '123') {
+    if (value === 123) {
       return 'The value is 123'
     }
   }}
@@ -164,9 +164,9 @@ You can provide a function to the `info`, `warning` or `error` properties that r
 Optionally, use the `conditionally` higher order function to show the message only when the field got changed (onChange) and blurred (onBlur).
 
 ```tsx
-<Field.String
+<Field.Number
   info={(value, { conditionally, getValueByPath, getFieldByPath }) => {
-    if (value === '123') {
+    if (value === 123) {
       // Show this message only when the field got changed and blurred.
       return conditionally(() => 'The value is 123')
     }
@@ -191,7 +191,7 @@ You can also pass options to the `conditionally` function:
 />
 ```
 
-Down below you can see an example of how to use the `conditionally` function. There are two input fields which depend on each other. Here we use `info` to show a message when the value of the first field is too low. While we use an error message when the value of the second field is more than what the first field has. The `info` on the first field will only be shown when the user has changed the value and blurred the field.
+Down below you can see an example of how to use the `conditionally` function. There are two input fields which depend on each other. Here we use `info` to show a message when the value of the first field is too low, and an error message when the value of the second field is more than what the first field has. The `info` on the first field will only be shown when the user has changed the value and blurred the field.
 
 Read more about [validation and the user experience](/web/forms/validation/#validation-and-the-user-experience-ux).
 
@@ -201,11 +201,11 @@ Read more about [validation and the user experience](/web/forms/validation/#vali
 
 <Examples.Percentage />
 
-### Allow Negative
+### Allow negative
 
 <Examples.AllowNegative />
 
-### Disallow Leading Zeroes
+### Disallow leading zeroes
 
 <Examples.DisallowLeadingZeroes />
 

@@ -73,7 +73,7 @@ render(
 
 `Table.ScrollView` uses the browser's own scrollbar, so the user's system and browser settings decide whether it is always visible. With overlay scrollbars, such as the default on macOS with a trackpad, on iOS and on Android, the scrollbar only shows while the user scrolls. When the table is wider than the `Table.ScrollView`, users can also reach it with the Tab key and scroll it with the arrow keys.
 
-If you place a `Table.ScrollView` at the bottom of your own element with rounded corners and `overflow: hidden` or `overflow: clip`, the rounded corners can cut off the ends of the horizontal scrollbar. Give the `Table.ScrollView` space below it, e.g. `margin-bottom: 1rem`, or use a [Table.Container](/web/components/table/#several-tables-in-one-container), which keeps the scrollbar clear of its rounded corners.
+If you place a `Table.ScrollView` at the bottom of your own element with rounded corners and `overflow: hidden` or `overflow: clip`, the rounded corners can cut off the ends of the horizontal scrollbar. Give the `Table.ScrollView` space below it, e.g. `margin-bottom: 1rem`, or use a [Table.Container](/web/components/table/#tablecontainer), which keeps the scrollbar clear of its rounded corners.
 
 ### Sticky header
 
@@ -91,7 +91,7 @@ Method no. 2 should be used when a `max-height` is set to the wrapping `Table.Sc
 </Table.ScrollView>
 ```
 
-Have a [look at this example](/web/components/table/#table-with-a-max-height).
+Have a [look at this example](/web/components/table/#max-height).
 
 If a logo in a flex container stops the sticky header from following page scrolling in Firefox, set `verticalAlign="middle"` on the logo cell (`<Td>`).
 
@@ -114,7 +114,7 @@ Use `stickyColumn="first"` or `stickyColumn="last"` to keep the first or last co
 - Cells that span several columns (`colSpan`) do not stick. Avoid `rowSpan` in the sticky column, because the cells of the following rows take its place.
 - In `mode="accordion"`, the chevron column comes first. Use `accordionChevronPlacement="right"` to keep your own first column sticky. In `mode="navigation"`, the chevron column comes last.
 
-Have a [look at this example](/web/components/table/#table-with-a-sticky-column).
+Have a [look at this example](/web/components/table/#sticky-column-demo).
 
 ### Sortable table
 
@@ -233,13 +233,13 @@ The hook accepts an optional options object:
 
 ## Demos
 
-### Basic table
+### Default
 
 **NB:** In this example, the sort buttons do react on your input. But will not change the table data.
 
 <Examples.VariantBasic />
 
-### Complex table
+### Row spans and variants
 
 You can force a row to overwrite the automated odd/even counting by providing e.g. `variant="even"` to a `<Tr />`. You can use this in combination with `rowSpan`.
 
@@ -247,23 +247,23 @@ You can force a row to overwrite the automated odd/even counting by providing e.
 
 <Examples.VariantComplex />
 
-### Row scope headers only
+### Row headers only
 
 This table has only `scope="row"` and `scope="rowgroup"` headers – without the default `scope="col"`.
 
 <Examples.RowScopeOnly />
 
-### Disable striped rows
+### Without stripes
 
 Use `striped={false}` to disable alternating row background colors.
 
 <Examples.NoStriped />
 
-### Fixed table
+### Fixed layout \{#fixed-layout-demo\}
 
 <Examples.VariantFixed />
 
-### Medium and small sized
+### Sizes
 
 <Examples.SizeMedium />
 
@@ -271,45 +271,49 @@ A `small` sized table is only for special circumstances, where a lot of data nee
 
 <Examples.SizeSmall />
 
-### Table with accordion
+### Accordion
 
-#### Expand a single container
+#### Expand content
 
 The second table uses both a `border` and an `outline`.
 
 <Examples.Accordion />
 
-#### Expand additional rows
+#### Expand rows
 
 It's also possible to use accordion to expand the table with more rows.
 
 <Examples.AccordionRow />
 
-##### Collapse all rows at once
+##### Collapse all rows
 
 You can collapse all expanded rows by sending a ref to the `collapseAllHandleRef` property and calling the `.current()` function on your ref.
 
-```jsx
-const myTableCollapseAll = React.useRef<(() => void) | undefined>(undefined)
+```tsx
+const myTableCollapseAll = React.useRef<(() => void) | undefined>(
+  undefined
+)
 
 return (
-  <button onClick={() => myTableCollapseAll.current?.()}>
-    Close all rows
-  </button>
+  <>
+    <button onClick={() => myTableCollapseAll.current?.()}>
+      Close all rows
+    </button>
 
-  <Table mode="accordion" collapseAllHandleRef={myTableCollapseAll}>
-    {/* ... your table code */}
-  </Table>
+    <Table mode="accordion" collapseAllHandleRef={myTableCollapseAll}>
+      {/* ... your table code */}
+    </Table>
+  </>
 )
 ```
 
-### Table with clickable rows (navigation mode)
+### Clickable rows \{#table-with-clickable-rows-navigation-mode\}
 
 Use `mode="navigation"` on the `<Table>` and `onClick` on individual `<Tr>` rows to make them clickable. A chevron icon is rendered in an additional cell at the end of each clickable row for screen reader and keyboard accessibility. Rows respond to click as well as keyboard interaction with Space and Enter. Hover and focus indicators are sufficient to indicate interactivity per WCAG 1.4.1.
 
 <Examples.ClickableRows />
 
-### Table with clickable cells
+### Clickable cells
 
 Use `onClick` on individual `<Td>` cells to make them clickable. A native `<button>` is rendered inside the cell for screen reader and keyboard accessibility. The chevron icon is included by default, but is only shown on hover, active, and keyboard focus. Use `icon={false}` to hide it entirely, or pass a custom icon. Hover and focus indicators are sufficient to indicate interactivity per WCAG 1.4.1.
 
@@ -317,7 +321,7 @@ When the `selected` prop is provided (either `true` or `false`) together with `o
 
 <Examples.ClickableCells />
 
-### Table with keyboard navigation
+### Keyboard navigation \{#keyboard-navigation-demo\}
 
 Use the `useTableKeyboardNavigation` hook to navigate between cells with arrow keys. Focusable elements inside cells (inputs, buttons) receive focus automatically.
 
@@ -329,19 +333,19 @@ import Table, {
 
 <Examples.KeyboardNavigation />
 
-### Table with sticky header
+### Sticky header \{#sticky-header-demo\}
 
 Scroll the page vertically and the table horizontally. The header stays below the page header and keeps its columns aligned with the rows.
 
 <Examples.Sticky />
 
-### Table with a max height
+### Max height
 
 A sticky table header with `sticky="css-position"` and `max-height` on the `Table.ScrollView`.
 
 <Examples.StickyMaxHeight />
 
-### Table with a sticky column
+### Sticky column \{#sticky-column-demo\}
 
 Use `stickyColumn="first"` to keep the first column visible while the table scrolls horizontally. A divider shows while columns are scrolled underneath it. This example also uses a sticky header.
 
@@ -351,13 +355,13 @@ Use `stickyColumn="last"` to keep the last column visible, e.g. for actions.
 
 <Examples.StickyColumnLast />
 
-### Table with a sticky header and an outline
+### Sticky header with outline
 
 The `outline` is drawn on top of the sticky header, so the frame stays unbroken while the header is stuck.
 
 <Examples.StickyOutline />
 
-### Several tables in one container
+### Table.Container
 
 <Details>
   <Summary>How the import and syntax is structured.</Summary>
@@ -370,22 +374,22 @@ With no (empty) `head` and `foot` content.
 
 <Examples.ContainerEmptyHeaderFooter />
 
-### Table with long header text (wrapping)
+### Long header text
 
 <Examples.LongHeader />
 
-### Table with pagination
+### With Pagination
 
 <Examples.PaginationTable />
 
-### Table in Card
+### In a Card
 
 Using the **subtle** `variant` on the `<Th>`.
 The first `<Tr>` has the property `variant="even"` which will ensure a border below it to visually separate it from the body rows.
 
 <Examples.InCard />
 
-### Responsive table in a Card
+### Responsive in a Card
 
 **NB:** For tables with lots of content, it's best to avoid repeating the header for each row. This can be overwhelming for users who rely on screen readers.
 
@@ -416,11 +420,11 @@ render(<Table ref={highlightRef}>...</Table>)
 
 <Examples.ColumnHighlight />
 
-### Multiple table body sections
+### Multiple body sections
 
 <Examples.MultipleTbody />
 
-### Example usage with classes
+### CSS classes
 
 <Examples.ClassHelpers />
 

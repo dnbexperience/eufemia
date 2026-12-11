@@ -53,7 +53,7 @@ export function Update() {
                   path="/count"
                   showStepControls
                 />
-                <Form.SubmitButton
+                <Button
                   onClick={increment}
                   text={`Increment ${data.count}`}
                 />
@@ -132,7 +132,6 @@ export function FilterData() {
                   label="Toggle visible"
                   variant="button"
                   path="/isVisible"
-                  data-exclude-field
                 />
                 <Form.Visibility pathTrue="/isVisible" animate>
                   <Field.Selection

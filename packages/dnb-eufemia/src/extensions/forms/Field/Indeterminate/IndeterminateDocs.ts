@@ -15,11 +15,18 @@ export const IndeterminateProperties: PropertiesTableProps = {
   ...ToggleProperties,
   valueOn: {
     ...ToggleProperties.valueOn,
+    doc: 'Source data value when the checkbox is checked. Defaults to `true`.',
     status: 'optional',
   },
   valueOff: {
     ...ToggleProperties.valueOff,
+    doc: 'Source data value when the checkbox is unchecked. Defaults to `false`.',
     status: 'optional',
+  },
+  size: {
+    ...ToggleProperties.size,
+    doc: 'The size of the checkbox. Can be `default`, `medium` or `large`.',
+    type: ['"default"', '"medium"', '"large"'],
   },
   textOn: undefined,
   textOff: undefined,

@@ -117,7 +117,7 @@ The plugin accepts an options object. The default options are:
 
 CSS Modules are supported including SCSS files.
 
-## CSS Specificity
+## CSS specificity
 
 When extending or overriding styles from Eufemia, it's essential to match the CSS specificity of the original selectors to ensure your styles are applied correctly.
 
@@ -323,7 +323,7 @@ getStyleScopeHash() // 'eufemia-scope--1_2_3'
 
 ### Selector transformation and scoping behavior
 
-#### General Rules
+#### General rules
 
 - CSS `:root` selectors are rewritten to target the scoped container.
   e.g. `:root {}` → `.eufemia-scope--1_2_3 {}`
@@ -332,7 +332,7 @@ getStyleScopeHash() // 'eufemia-scope--1_2_3'
 - A placeholder `[scope-placeholder]` can be used to compose selectors.
   e.g. `[scope-placeholder] .x` → `.eufemia-scope--1_2_3 .x`
 
-#### Additional Cases
+#### Additional cases
 
 - A `html` selector is left untouched and continues to target the global `<html>` element.
   e.g. `html {}` → `html {}`
@@ -377,7 +377,7 @@ getStyleScopeHash() // 'eufemia-scope--1_2_3'
 
 - `@keyframes` are omitted from scoping for now.
 
-#### CSS Modules Specific
+#### CSS Modules specific
 
 - When `runAsCssModule` is `true`, scope classes are injected using `:global(...)`.
   e.g. `.my-class` → `:global(.eufemia-scope--1_2_3) .my-class`
@@ -388,7 +388,7 @@ getStyleScopeHash() // 'eufemia-scope--1_2_3'
 - A leading `:global` selector chain is wrapped accordingly.
   e.g. `:global .x` → `:global(.eufemia-scope--1_2_3) :global .x`
 
-#### Special Configurations
+#### Special configurations
 
 - `replaceClassNames`: Specific class names are renamed before scoping.
   e.g. `.old-name` → `.eufemia-scope--1_2_3 .new-name`

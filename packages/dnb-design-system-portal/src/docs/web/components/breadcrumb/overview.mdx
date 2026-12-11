@@ -40,7 +40,7 @@ import { Breadcrumb } from '@dnb/eufemia'
 
 ## Demos
 
-### Breadcrumb with pages as data
+### Pages as data
 
 To ensure the correct use of the Breadcrumb, we recommend passing down pages as a variable to `data`. If you have other specific cases, check out how to customize with [children in Breadcrumb](/web/components/breadcrumb/#pages-as-child-components).
 
@@ -56,7 +56,7 @@ For customizing the Breadcrumb to fit your needs, you can add each page as a chi
 
 <BreadcrumbChildren />
 
-### Single Breadcrumb
+### Single
 
 When you only want a single button for `back`.
 
@@ -64,12 +64,14 @@ When you only want a single button for `back`.
 
 This can also be forced using the `variant="single"` property.
 
-### Always be collapsed (`variant="collapse"`)
+### Always collapsed
 
-Expands when user clicks
+With `variant="collapse"`, the breadcrumb is always collapsed. It expands when the user clicks it.
 
 <BreadcrumbCollapse />
 
-### Never collapse (`variant="multiple"`)
+### Never collapsed
+
+With `variant="multiple"`, the breadcrumb never collapses.
 
 <BreadcrumbMultiple />

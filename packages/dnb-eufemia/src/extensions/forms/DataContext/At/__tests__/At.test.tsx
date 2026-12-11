@@ -133,9 +133,11 @@ describe('At', () => {
           list: [{ title: 'Object 1' }, { title: 'Object 2' }],
         }}
       >
-        <At path="/list" iterate>
-          <Value.String path="/title" />
-        </At>
+        <Value.SummaryList>
+          <At path="/list" iterate>
+            <Value.String path="/title" />
+          </At>
+        </Value.SummaryList>
         <UpdateData />
       </Form.Handler>
     )

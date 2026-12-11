@@ -190,6 +190,43 @@ legacyFragments:
     }
   )
 
+  it('maps every legacy fragment straight to its section', () => {
+    const files = scanPageFiles(
+      path.resolve(__dirname, '../../../src/docs')
+    )
+    const fragmentsBySlug = new Map(
+      toMdxNodes(files).map(({ fields, frontmatter }) => [
+        fields.slug,
+        frontmatter.legacyFragments ?? {},
+      ])
+    )
+    const resolve = (slug: string, target: string) => {
+      const url = new URL(target, 'https://eufemia.dnb.no/' + slug + '/')
+      return url.pathname.replace(/^\/+|\/+$/g, '') + url.hash
+    }
+    const problems: string[] = []
+
+    for (const [slug, fragments] of fragmentsBySlug) {
+      for (const [key, target] of Object.entries(fragments)) {
+        // Browsers percent-encode the hash, and it is compared as is
+        if (encodeURI(decodeURI(key)) !== key) {
+          problems.push(`${slug}#${key} is not percent-encoded`)
+        }
+
+        const [targetSlug, hash] = resolve(slug, target).split('#')
+        const next = hash && fragmentsBySlug.get(targetSlug)?.[hash]
+        if (
+          next &&
+          resolve(targetSlug, next) !== targetSlug + '#' + hash
+        ) {
+          problems.push(`${slug}#${key} → ${target} → ${next}`)
+        }
+      }
+    }
+
+    expect(problems).toEqual([])
+  })
+
   it('keeps server redirects and client fragment navigation in the generated routes', async () => {
     const plugin = portalPagesPlugin()
     const load = plugin.load as (id: string) => string

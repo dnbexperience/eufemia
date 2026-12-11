@@ -10,6 +10,7 @@ import { hydrateRoot } from 'react-dom/client'
 import { Value, Form, DataContext, Field } from '../../..'
 import { createMockFile } from '../../../../../components/upload/__tests__/testHelpers'
 import { wait } from '../../../../../core/test-utils/testSetup'
+import { Provider } from '../../../../../shared'
 
 global.URL.createObjectURL = vi.fn(() => 'url')
 global.URL.revokeObjectURL = vi.fn()
@@ -619,6 +620,46 @@ describe('Value.Upload', () => {
       expect(element).toHaveAttribute('download', 'file.png')
     })
 
+    it('downloads an HTML file instead of opening it', () => {
+      render(
+        <Value.Upload
+          value={[
+            {
+              file: createMockFile('file.html', 100, 'text/html'),
+              exists: false,
+              id: '1',
+            },
+          ]}
+        />
+      )
+
+      expect(document.querySelector('a')).toHaveAttribute(
+        'download',
+        'file.html'
+      )
+    })
+
+    it('uses the file name, not the size, as the download name', () => {
+      render(
+        <Value.Upload
+          download
+          displaySize
+          value={[
+            {
+              file: createMockFile('file.png', 100, 'image/png'),
+              exists: false,
+              id: '1',
+            },
+          ]}
+        />
+      )
+
+      expect(document.querySelector('a')).toHaveAttribute(
+        'download',
+        'file.png'
+      )
+    })
+
     it('renders the file size', () => {
       const fileName = 'file.png'
 
@@ -636,6 +677,82 @@ describe('Value.Upload', () => {
       )
 
       expect(screen.queryByText(`${fileName} (1 MB)`)).toBeInTheDocument()
+    })
+
+    it('renders the file size of small and empty files', () => {
+      render(
+        <Value.Upload
+          displaySize
+          value={[
+            {
+              file: createMockFile('small.png', 400 * 1024, 'image/png'),
+              exists: false,
+              id: '1',
+            },
+            {
+              file: createMockFile('tiny.png', 100, 'image/png'),
+              exists: false,
+              id: '2',
+            },
+            {
+              file: new File([], 'empty.png', { type: 'image/png' }),
+              exists: false,
+              id: '3',
+            },
+          ]}
+        />
+      )
+
+      const texts = Array.from(
+        document.querySelectorAll('.dnb-forms-value-upload__item')
+      ).map((element) => element.textContent)
+
+      expect(texts).toEqual([
+        'small.png (0,4 MB)',
+        'tiny.png (0,1 MB)',
+        'empty.png',
+      ])
+    })
+
+    it('formats the file size with the given locale', () => {
+      render(
+        <Value.Upload
+          displaySize
+          locale="en-GB"
+          value={[
+            {
+              file: createMockFile('small.png', 400 * 1024, 'image/png'),
+              exists: false,
+              id: '1',
+            },
+          ]}
+        />
+      )
+
+      expect(document.querySelector('a')).toHaveTextContent(
+        'small.png (0.4 MB)'
+      )
+    })
+
+    it('formats the file size with the Provider locale', () => {
+      render(
+        <Provider locale="en-GB">
+          <Value.Upload
+            displaySize
+            value={[
+              {
+                file: createMockFile('small.png', 400 * 1024, 'image/png'),
+                exists: false,
+                id: '1',
+              },
+            ]}
+          />
+        </Provider>
+      )
+
+      expect(document.querySelector('a')).toHaveTextContent(
+        'small.png (0.4 MB)'
+      )
     })
   })
 })

@@ -1568,6 +1568,19 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
     }
   }, [props.open, setVisible, setHidden])
 
+  // Inline lists and lists opened by the open prop stay visible as skeletons
+  const skeleton = skeletonRef.current
+  useEffect(() => {
+    if (
+      skeleton &&
+      stateRef.current.open &&
+      !propsRef.current.open &&
+      !propsRef.current.inline
+    ) {
+      setHidden()
+    }
+  }, [skeleton, setHidden])
+
   // Focus and recalculate scroll observer when data changes
   const prevDataRef = useRef(props.data)
   const prevDirectionRef = useRef(stateRef.current.direction)

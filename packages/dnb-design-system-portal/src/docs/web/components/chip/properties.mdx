@@ -3,6 +3,8 @@ showTabs: true
 redirect_from:
   - /web/components/chip/events
   - /uilib/components/chip/events
+legacyFragments:
+  chipgroup-properties: /web/components/chip/properties/#chipgroup
 ---
 
 import PropertiesTable from 'dnb-design-system-portal/src/shared/parts/PropertiesTable'
@@ -19,7 +21,7 @@ import {
 
 Native input attributes such as `name`, `required`, `aria-label`, and `aria-describedby` are supported.
 
-## `Chip.Group` properties
+### Chip.Group
 
 Chip.Group selects one option by default (`selectionMode="single"`). Use `value` for single selection, or `selectionMode="multiple"` with `values` for multiple selection. Set a shared `variant` on the group, and give every nested Chip a unique value.
 
@@ -29,6 +31,6 @@ Chip.Group selects one option by default (`selectionMode="single"`). Use `value`
 
 <PropertiesTable props={ChipEvents} />
 
-### `Chip.Group` events
+### Chip.Group events
 
 <PropertiesTable props={ChipGroupEvents} />

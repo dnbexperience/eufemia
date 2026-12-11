@@ -173,6 +173,68 @@ describe('Accordion component', () => {
     ).toHaveAttribute('aria-hidden', 'false')
   })
 
+  it('should only set aria-controls when the content is in the DOM', () => {
+    render(
+      <Accordion {...props} id="accordion-id">
+        content
+      </Accordion>
+    )
+
+    const header = document.querySelector('.dnb-accordion__header')
+
+    expect(document.getElementById('accordion-id-content')).toBeNull()
+    expect(header).not.toHaveAttribute('aria-controls')
+
+    fireEvent.click(header)
+
+    expect(document.getElementById('accordion-id-content')).toBeTruthy()
+    expect(header).toHaveAttribute('aria-controls', 'accordion-id-content')
+
+    fireEvent.click(header)
+
+    expect(document.getElementById('accordion-id-content')).toBeNull()
+    expect(header).not.toHaveAttribute('aria-controls')
+  })
+
+  it('should set aria-controls on a closed accordion when "keepInDOM" is true', () => {
+    render(
+      <Accordion {...props} id="accordion-id" keepInDOM>
+        content
+      </Accordion>
+    )
+
+    expect(document.getElementById('accordion-id-content')).toBeTruthy()
+    expect(
+      document.querySelector('.dnb-accordion__header')
+    ).toHaveAttribute('aria-controls', 'accordion-id-content')
+  })
+
+  it('should set aria-controls on a closed accordion when "openOnFind" is true', () => {
+    render(
+      <Accordion {...props} id="accordion-id" openOnFind>
+        content
+      </Accordion>
+    )
+
+    expect(document.getElementById('accordion-id-content')).toBeTruthy()
+    expect(
+      document.querySelector('.dnb-accordion__header')
+    ).toHaveAttribute('aria-controls', 'accordion-id-content')
+  })
+
+  it('should set aria-controls on a closed accordion when "preventRerender" is true', () => {
+    render(
+      <Accordion {...props} id="accordion-id" preventRerender>
+        content
+      </Accordion>
+    )
+
+    expect(document.getElementById('accordion-id-content')).toBeTruthy()
+    expect(
+      document.querySelector('.dnb-accordion__header')
+    ).toHaveAttribute('aria-controls', 'accordion-id-content')
+  })
+
   it('should validate with ARIA rules', async () => {
     const Comp = render(<Accordion {...props} />)
 

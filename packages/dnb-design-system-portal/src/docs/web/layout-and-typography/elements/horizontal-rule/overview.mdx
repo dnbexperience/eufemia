@@ -44,7 +44,7 @@ import { Hr } from '@dnb/eufemia/elements'
 }
 ```
 
-### Horizontal Rule thickness tests
+### Thickness tests
 
 Browsers render borders differently. They also handle sizing differently. For example, `1.5px` will be rounded up to `2px` in Chromium-based browsers (on size-related CSS properties).
 
@@ -52,14 +52,16 @@ In order to address different solutions, [here is a test case](https://r8ljo.csb
 
 ## Demos
 
-### Horizontal Rule default
+### Default
 
 <HorizontalRuleDefaultExample />
 
-### Horizontal Rule dashed
+### Dashed
 
 <HorizontalRuleDashedExample />
 
-### Horizontal Rule in fullscreen
+### Full width
+
+Use `breakout` to let the rule span the full width.
 
 <HorizontalRuleBreakoutExample />

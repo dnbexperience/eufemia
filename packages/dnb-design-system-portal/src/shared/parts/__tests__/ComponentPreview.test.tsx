@@ -1,6 +1,7 @@
 import { fireEvent, render, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { Provider } from '@dnb/eufemia/src/shared'
 import AccordionPreview from '../../../docs/web/components/accordion/Preview'
 import AnchorPreview from '../../../docs/web/components/anchor/Preview'
 import BreadcrumbPreview from '../../../docs/web/components/breadcrumb/Preview'
@@ -102,7 +103,7 @@ it('applies Card layout controls to the interactive card and its example code', 
   await selectOption(user, properties, 'Direction', 'Horizontal')
   await selectOption(user, properties, 'Gap', 'Large')
 
-  const link = preview.getByRole('link', { name: /Card title/ })
+  const link = preview.getByRole('link', { name: /Related content/ })
   expect(link.getAttribute('href')).toBe('#demos')
   expect(
     link.querySelector('.dnb-flex-container--direction-horizontal')
@@ -257,6 +258,26 @@ it('updates the Breadcrumb trail and its generated data when items change', asyn
   expect(document.querySelector('pre').textContent).toContain(
     'href="/web/components/"'
   )
+})
+
+it('labels the property controls in English, while the preview follows the component locale', () => {
+  render(
+    <Provider locale="nb-NO">
+      <BreadcrumbPreview />
+    </Provider>
+  )
+
+  const stepperTitles = Array.from(
+    document.querySelectorAll(
+      'fieldset .dnb-button--control-before, fieldset .dnb-button--control-after'
+    )
+  ).map((button) => button.getAttribute('title'))
+  expect(stepperTitles).toEqual(['Decrease (2)', 'Increase (4)'])
+  expect(
+    document.querySelector(
+      '[aria-label="Live preview"] .dnb-breadcrumb__toggle'
+    ).textContent
+  ).toBe('Gå til ...')
 })
 
 it('keeps the button, code and property controls in sync through reset', async () => {

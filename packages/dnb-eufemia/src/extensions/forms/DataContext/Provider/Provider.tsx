@@ -116,7 +116,7 @@ export type DataContextProviderProps<Data extends JsonObject> =
      */
     defaultData?: Data
     /**
-     * Empty data, used to clear the data set.
+     * Data that replaces the data set when it is cleared with `clearData`. Can be a function that receives the current data and returns the new data.
      */
     emptyData?: unknown
     /**
@@ -124,11 +124,11 @@ export type DataContextProviderProps<Data extends JsonObject> =
      */
     schema?: Schema<Data>
     /**
-     * REQUIRED when using JSON Schema validation. Provide your own custom Ajv instance: `import Ajv from "@dnb/eufemia/extensions/forms"` and pass `ajvInstance={makeAjvInstance()}`. This ensures your bundle only includes AJV when you actually need it. More info in the [Schema validation](/web/forms/Form/schema-validation/#custom-ajv-instance-and-keywords) section.
+     * REQUIRED when using JSON Schema validation. Provide your own custom Ajv instance: `import { makeAjvInstance } from "@dnb/eufemia/extensions/forms"` and pass `ajvInstance={makeAjvInstance()}`. This ensures your bundle only includes AJV when you actually need it. More info in the [Schema validation](/web/forms/Form/schema-validation/#custom-ajv-instance-and-keywords) section.
      */
     ajvInstance?: AjvInstance
     /**
-     * Object containing error messages by either type of JSON Pointer path and type. The messages can be a `React.ReactNode` or a string.
+     * Object containing error messages by message key (e.g. `Field.errorRequired`), or by JSON Pointer path for messages that only apply to the field with that path. The messages can be a `React.ReactNode` or a string.
      */
     errorMessages?: GlobalErrorMessagesWithPaths
     /**
@@ -140,7 +140,7 @@ export type DataContextProviderProps<Data extends JsonObject> =
      */
     transformOut?: TransformData
     /**
-     * Will be called when a value of a field was changed by the user, with the data set (including the changed value) as argument. When an async function is provided, it will show an indicator on the current label during a field change. Related properties: `minimumAsyncBehaviorTime` and `asyncSubmitTimeout`. You can return an error or an object with these keys `{ info: 'Info message', warning: 'Warning message', error: Error('My error') } as const` in addition to { success: 'saved' } indicate the field was saved. Will emit unvalidated by default and validated when an async function is provided (like `onSubmit`). The second parameter is an object containing the `filterData`, `resetForm` and `clearData` functions.
+     * Will be called when a value of a field was changed by the user, with the data set (including the changed value) as argument. When an async function is provided, it will show an indicator on the current label during a field change. Related properties: `minimumAsyncBehaviorTime` and `asyncSubmitTimeout`. You can return an error or an object with these keys `{ info: 'Info message', warning: 'Warning message', error: Error('My error') } as const`, or `{ success: 'saved' }` to indicate the field was saved. Will emit unvalidated by default and validated when an async function is provided (like `onSubmit`). The second parameter is an object containing the `filterData` function.
      */
     onChange?: OnChange<Data>
     /**
@@ -1897,12 +1897,18 @@ export default function Provider<Data extends JsonObject>(
           result = onSubmit?.(data, options)
         }
 
-        const completeResult = await onSubmitComplete?.(data, result)
-        if (completeResult) {
-          result =
-            result && Object.keys(result).length > 0
-              ? { ...result, ...completeResult }
-              : completeResult
+        const hasError =
+          result instanceof Error ||
+          Boolean((result as EventStateObject | undefined)?.error)
+
+        if (!hasError) {
+          const completeResult = await onSubmitComplete?.(data, result)
+          if (completeResult) {
+            result =
+              result && Object.keys(result).length > 0
+                ? { ...result, ...completeResult }
+                : completeResult
+          }
         }
 
         if (

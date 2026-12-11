@@ -605,7 +605,7 @@ interface ValuePropsInterface<
    */
   transformLabel?: (
     label: ReactNode,
-    convertJsxToString: (label: ReactNode) => string
+    parameters: { convertJsxToString: (label: ReactNode) => string }
   ) => ReactNode
 
   /**

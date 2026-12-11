@@ -270,7 +270,10 @@ describe('FormStatus component', () => {
     )
 
     await waitFor(() => {
-      simulateAnimationEnd()
+      // Dispatch without act(), because waitFor disables the act environment
+      document
+        .querySelector('.dnb-height-animation')
+        ?.dispatchEvent(new CustomEvent('transitionend'))
 
       expect(
         document.querySelector('.dnb-global-status__title')

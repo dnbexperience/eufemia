@@ -41,13 +41,23 @@
   }
 
   &.dnb-input[data-has-content='true'] .dnb-search__shortcut,
-  .dnb-input[data-has-content='true'] .dnb-search__shortcut {
+  .dnb-input[data-has-content='true'] .dnb-search__shortcut,
+  &.dnb-input:focus-within .dnb-search__shortcut,
+  .dnb-input:focus-within .dnb-search__shortcut {
     display: none;
   }
 
   &.dnb-input:has(.dnb-search__shortcut) .dnb-input--clear,
   .dnb-input:has(.dnb-search__shortcut) .dnb-input--clear {
     margin-right: 0;
+  }
+
+  // Keep the clear button where it is without a shortcut hint, regardless of the input height.
+  &.dnb-input:not(.dnb-input--small):has(.dnb-search__shortcut)
+    .dnb-input--clear,
+  .dnb-input:not(.dnb-input--small):has(.dnb-search__shortcut)
+    .dnb-input--clear {
+    margin-left: -2.25rem;
   }
 
   &__shortcut {
@@ -79,7 +89,7 @@
 
   &--pill {
     --autocomplete-border-radius: var(--token-radius-xl);
-    --search-shortcut-inset: 1.5rem;
+    --search-shortcut-inset: 1rem;
 
     &.dnb-input,
     .dnb-input.dnb-autocomplete__input {
@@ -88,7 +98,7 @@
 
     .dnb-search__shortcut {
       height: auto;
-      padding: 0.125rem 0.25rem;
+      padding: 0.0625rem 0.25rem;
       border-color: var(--token-color-stroke-neutral-bold);
       line-height: var(--line-height-x-small);
     }
@@ -102,15 +112,36 @@
       --search-shortcut-inset: 1rem;
     }
 
+    // Scale the XL radius with the taller input, so the pill keeps its round ends.
+    &.dnb-search--pill {
+      --autocomplete-border-radius: calc(var(--token-radius-xl) * 7 / 6);
+
+      &.dnb-input,
+      .dnb-input.dnb-autocomplete__input {
+        --input-border-radius--default: calc(
+          var(--token-radius-xl) * 7 / 6
+        );
+      }
+    }
+
     width: 100%;
 
     .dnb-input {
       --input-height--medium: 3.5rem;
     }
 
-    &.dnb-input--medium .dnb-input--clear.dnb-input__submit-element,
-    .dnb-input--medium .dnb-input--clear.dnb-input__submit-element {
-      transform: translateX(0.75rem);
+    // Keep the same gap between the text and the clear button as the default size, next to the wider submit button.
+    &.dnb-input--medium.dnb-input--has-clear-button:has(
+        .dnb-input__submit-element:not(.dnb-input--clear)
+          .dnb-input__submit-button
+      )
+      input.dnb-input__input,
+    .dnb-input--medium.dnb-input--has-clear-button:has(
+        .dnb-input__submit-element:not(.dnb-input--clear)
+          .dnb-input__submit-button
+      )
+      input.dnb-input__input {
+      padding-right: 4rem;
     }
 
     @include utilities.allAbove(small) {
@@ -126,6 +157,80 @@
 
   &__results--hero {
     --drawer-list-height--medium: 3.5rem;
+  }
+
+  &__results .dnb-drawer-list__list {
+    --drawer-list-list-border-radius: var(--token-radius-lg);
+
+    box-shadow:
+      0 0 0 0.0625rem var(--token-color-stroke-neutral-subtle),
+      var(--shadow-sharp);
+  }
+
+  // Result rows in both Search.Autocomplete and Search.Panel.
+  &__results,
+  &__panel {
+    .dnb-drawer-list__options {
+      // Keep units, as DrawerList uses these in calc().
+      --drawer-list-padding: 0rem;
+      --drawer-list-option-gap: 0rem;
+      --drawer-list-option-border-radius: 0;
+      --drawer-list-option-color-bg--hover: var(
+        --token-color-background-neutral
+      );
+      --drawer-list-option-color-bg--active: var(
+        --token-color-background-neutral
+      );
+      --drawer-list-option-color-bg--focus: var(
+        --token-color-background-neutral
+      );
+    }
+
+    // Align group titles with the result text.
+    .dnb-drawer-list__group-title {
+      padding-inline: 1rem;
+    }
+
+    .dnb-drawer-list__option {
+      &__inner {
+        padding: 1rem;
+      }
+
+      @include utilities.hover() {
+        box-shadow: inset 0 0 0 0.125rem
+          var(--token-color-stroke-action-hover);
+
+        .dnb-drawer-list__option__inner::before {
+          background-color: transparent;
+        }
+      }
+
+      @include utilities.active() {
+        box-shadow: inset 0 0 0 0.0625rem
+          var(--token-color-stroke-action-pressed);
+
+        .dnb-drawer-list__option__inner::before {
+          background-color: transparent;
+        }
+      }
+
+      // An inset ring is not clipped by the rounded surface.
+      html[data-whatinput='keyboard']
+        &.dnb-drawer-list__option--focus:not([disabled]):not(:active) {
+        outline: none;
+        color: var(--token-color-text-action-focus);
+        background-color: var(
+          --token-color-background-action-focus-subtle
+        );
+        box-shadow: inset 0 0 0 0.25rem
+          var(--token-color-stroke-action-focus);
+
+        @media (forced-colors: active) {
+          outline: var(--focus-outline-width) solid CanvasText;
+          outline-offset: calc(var(--focus-outline-width) * -1);
+        }
+      }
+    }
   }
 
   &--compact {
@@ -208,7 +313,7 @@
   }
 
   &__panel {
-    --popover-border-radius: var(--token-radius-xl);
+    --popover-border-radius: var(--token-radius-lg);
     --search-panel-close-space: 2.5rem;
     --search-panel-results-min-height: min(
       var(--search-panel-min-height, 10rem),
@@ -228,8 +333,12 @@
     );
 
     width: var(--search-panel-input-width, 17.5rem);
-    min-width: min(21.25rem, calc(100vw - 32px));
-    max-width: min(35rem, calc(100vw - 32px));
+    min-width: 0;
+    max-width: calc(100vw - 32px);
+
+    &.dnb-popover {
+      @include utilities.sharpDropShadow();
+    }
 
     @media (prefers-reduced-motion: reduce) {
       // Avoid delayed inherited visibility when reopening the panel.
@@ -263,9 +372,6 @@
     }
 
     .dnb-drawer-list--inline {
-      --drawer-list-padding: 0.25rem;
-      --drawer-list-option-gap: 0.25rem;
-
       display: block;
       width: calc(100% + 3rem);
       margin: -0.5rem -1.5rem 0;
@@ -294,16 +400,6 @@
 
       min-height: var(--search-panel-results-min-height);
       max-height: var(--search-panel-results-height-limit);
-      padding-inline: var(--drawer-list-padding);
-    }
-
-    .dnb-drawer-list__option__inner {
-      padding: 0.875rem 0.75rem;
-
-      &::before {
-        left: 0.75rem;
-        right: 0.75rem;
-      }
     }
 
     &--no-close {

@@ -28,15 +28,6 @@ export function verifyFiles(
     locale,
   } = context
 
-  const getFileType = (
-    file: File,
-    listOfAcceptedFilesTypes: UploadAcceptedFiles
-  ) => {
-    return hasPreferredMimeType(listOfAcceptedFilesTypes, file)
-      ? file.type
-      : getFileTypeFromExtension(file) || file.type
-  }
-
   const handleSize = (file: File) => {
     const validateFileSize = (
       fileSize: number,
@@ -62,16 +53,16 @@ export function verifyFiles(
     ) {
       return validateFileSize(file.size, fileMaxSize)
     } else if (isArrayOfObjects(acceptedFileTypes)) {
-      const fileType = getFileType(
+      const acceptedFileType = findAcceptedFileType(
         file,
         getAcceptedFileTypesAsListOfStrings(acceptedFileTypes)
       )
 
       const acceptedFileTypeObj = (
         acceptedFileTypes as UploadAcceptedFileTypesWithFileMaxSize
-      ).find((item) => {
-        return item?.fileType?.toLowerCase() === fileType?.toLowerCase()
-      })
+      ).find(
+        (item) => acceptedFileType && item?.fileType === acceptedFileType
+      )
 
       return validateFileSize(
         file.size,
@@ -88,20 +79,10 @@ export function verifyFiles(
       return false
     }
 
-    const listOfAcceptedFilesTypes =
-      getAcceptedFileTypesAsListOfStrings(acceptedFileTypes)
-    const fileType = getFileType(
+    const foundType = findAcceptedFileType(
       file,
-      listOfAcceptedFilesTypes
-    )?.toLowerCase()
-    // A file without an extension falls back to its mime type, e.g. "image/svg+xml"
-    const mimeSubtype = fileType?.split('/')[1]?.split('+')[0]
-    const foundType = extendWithAbbreviation(
-      listOfAcceptedFilesTypes
-    ).some((type) => {
-      const acceptedType = type.toLowerCase()
-      return fileType === acceptedType || mimeSubtype === acceptedType
-    })
+      getAcceptedFileTypesAsListOfStrings(acceptedFileTypes)
+    )
     return !foundType ? errorUnsupportedFile : null
   }
 
@@ -124,9 +105,38 @@ export function getFileTypeFromExtension(file: File) {
   if (!file || !file.name) {
     return null
   }
+  return /\.([^.]+)$/.exec(file.name)?.[1] || null
+}
+
+function findAcceptedFileType(
+  file: File,
+  listOfAcceptedFilesTypes: UploadAcceptedFiles
+) {
+  const fileType = (
+    hasPreferredMimeType(listOfAcceptedFilesTypes, file)
+      ? file.type
+      : getFileTypeFromExtension(file) || file.type
+  )?.toLowerCase()
+
+  // A file without an extension falls back to its mime type, e.g. "image/svg+xml"
+  const mimeSubtype = fileType?.split('/')[1]?.split('+')[0]
+  const matches = (type: string) => {
+    const acceptedType = type?.toLowerCase()
+    return (
+      Boolean(acceptedType) &&
+      (fileType === acceptedType || mimeSubtype === acceptedType)
+    )
+  }
+
+  const isExact = (type: string) =>
+    Boolean(type) && type.toLowerCase() === fileType
+
   return (
-    (file.name.includes('.') && file.name.replace(/.*\.([^.]+)$/, '$1')) ||
-    null
+    listOfAcceptedFilesTypes.find(isExact) ??
+    listOfAcceptedFilesTypes.find(matches) ??
+    listOfAcceptedFilesTypes.find((type) =>
+      extendWithAbbreviation([type]).slice(1).some(matches)
+    )
   )
 }
 
@@ -188,7 +198,7 @@ export function extendWithAbbreviation(
   abbreviations = { jpg: 'jpeg' }
 ) {
   const list = [...acceptedFileTypes]
-  const listSet = new Set(list)
+  const listSet = new Set(list.map((type) => type?.toLowerCase()))
 
   Object.entries(abbreviations).forEach(([type, abbr]) => {
     if (listSet.has(type) && !listSet.has(abbr)) {

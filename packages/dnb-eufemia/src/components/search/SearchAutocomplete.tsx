@@ -19,6 +19,7 @@ function SearchAutocomplete(localProps: SearchAutocompleteProps) {
     <Autocomplete
       {...props}
       drawerClass={clsx(
+        'dnb-search__results',
         variant === 'hero' && 'dnb-search__results--hero',
         props.drawerClass
       )}

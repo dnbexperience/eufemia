@@ -1,6 +1,59 @@
 import { expect, test } from '@playwright/test'
 import waitForApp from './shared/waitForApp'
 
+test('shows the linked Slider section from the first visible frame on refresh', async ({
+  page,
+}) => {
+  const id = 'with-marker'
+  await page.goto('/web/components/slider/#with-marker')
+  await waitForApp(page)
+  await page.addInitScript((id) => {
+    const positions: number[] = []
+    Object.assign(window, { visibleHashPositions: positions })
+    const sample = () => {
+      const content = document.getElementById('dnb-app-content')
+      const target = document.getElementById(id)
+      if (content && target && getComputedStyle(content).opacity === '1') {
+        positions.push(target.getBoundingClientRect().top)
+      }
+      if (!document.documentElement.hasAttribute('data-portal-ready')) {
+        requestAnimationFrame(sample)
+      }
+    }
+    requestAnimationFrame(sample)
+  }, id)
+
+  let resume: () => void
+  const hydration = new Promise<void>((resolve) => {
+    resume = resolve
+  })
+  await page.route(/\.m?js(?:\?|$)/, async (route) => {
+    await hydration
+    await route.continue()
+  })
+  try {
+    await page.reload({ waitUntil: 'commit' })
+    const positions = () =>
+      page.evaluate(() => window['visibleHashPositions'] as number[])
+    await expect
+      .poll(async () => (await positions()).length)
+      .toBeGreaterThan(0)
+    await expect(page.locator('html')).not.toHaveAttribute(
+      'data-portal-ready'
+    )
+    resume()
+    await waitForApp(page)
+
+    for (const top of await positions()) {
+      expect(top).toBeGreaterThanOrEqual(0)
+      expect(top).toBeLessThan(300)
+    }
+  } finally {
+    resume()
+    await page.unrouteAll({ behavior: 'wait' })
+  }
+})
+
 for (const width of [390, 1440]) {
   test(
     'restores a refreshed page before hydration at ' + width,

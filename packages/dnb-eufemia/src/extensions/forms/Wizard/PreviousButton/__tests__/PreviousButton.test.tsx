@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import '../../../../../core/vitest/mockMatchMediaSetup'
 import { wait } from '../../../../../core/test-utils/testSetup'
 import PreviousButton from '../PreviousButton'
@@ -235,6 +235,7 @@ describe('PreviousButton', () => {
       })
       expect(isPending('.dnb-forms-previous-button')).toBe(false)
       resolveStepChange()
+      await waitForStep('Step 2')
     })
 
     it('should show the indicator on the Previous button when going back with the step indicator', async () => {
@@ -409,11 +410,14 @@ describe('PreviousButton', () => {
       fireEvent.click(document.querySelector('.dnb-forms-next-button'))
       await waitForStep('Step 2')
 
-      submit()
+      act(() => {
+        submit()
+      })
 
       await waitFor(() => {
         expect(isPending('.dnb-forms-submit-button')).toBe(true)
       })
+      await waitForStep('Step 2')
     })
   })
 })

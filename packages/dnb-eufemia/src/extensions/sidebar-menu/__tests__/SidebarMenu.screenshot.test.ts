@@ -4,9 +4,13 @@ import {
   setupPageScreenshot,
 } from '../../../core/vitest-screenshots/setupVitestScreenshots'
 
+// Keep the whole screenshot wrapper below the portal's scroll padding.
+// Otherwise taking the screenshot scrolls the page, and the pointer
+// loses its hover target.
 const scrollDeclarativeMenuIntoView = async () => {
   document
     .querySelector('[data-visual-test="sidebar-menu-declarative"]')
+    .closest('[data-visual-test-wrapper]')
     .scrollIntoView({ block: 'start', behavior: 'instant' })
   window.scrollTo({
     top: Math.floor(window.scrollY),

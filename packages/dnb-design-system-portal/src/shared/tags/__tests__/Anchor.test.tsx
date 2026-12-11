@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
+import { Provider } from '@dnb/eufemia/src/shared'
 
 import Anchor, { Link } from '../Anchor'
 
@@ -104,5 +105,22 @@ describe('Anchor', () => {
     expect(anchor.getAttribute('href')).toBe('https://dnb.no')
     expect(anchor.getAttribute('target')).toBe('_blank')
     expect(anchor.getAttribute('rel')).toBe('noreferrer')
+  })
+
+  it('describes a new window link in English, also with the Norwegian component locale', () => {
+    render(
+      <Provider locale="nb-NO">
+        <MemoryRouter>
+          <Anchor href="https://dnb.no">Link</Anchor>
+        </MemoryRouter>
+      </Provider>
+    )
+
+    const describedBy = document
+      .querySelector('a')
+      .getAttribute('aria-describedby')
+    expect(document.getElementById(describedBy).textContent).toBe(
+      'Opens a new window'
+    )
   })
 })

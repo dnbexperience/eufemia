@@ -19,7 +19,7 @@ type AccordionGroupContextProps = {
   onChange?: (...params: unknown[]) => void
   onInit?: (accordion: AccordionInstance) => void
   collapseAccordionCallbacks?: RefObject<(() => void)[]>
-  collapseAllHandleRef?: RefObject<() => void>
+  collapseAllHandleRef?: AccordionGroupProps['collapseAllHandleRef']
   expandBehavior?: AccordionGroupProps['expandBehavior']
   skeleton?: SkeletonShow
 }

@@ -107,6 +107,32 @@ describe('correctNumberValue', () => {
     })
     expect(result).toBe('')
   })
+
+  it('should expand numbers that would be stringified with an exponent', () => {
+    const maskParams = { decimalSymbol: ',', allowDecimal: true }
+
+    expect(
+      correctNumberValue({
+        props: { value: 0.0000005 },
+        locale: 'nb-NO',
+        maskParams,
+      })
+    ).toBe('0,0000005')
+    expect(
+      correctNumberValue({
+        props: { value: -1.5e-7 },
+        locale: 'nb-NO',
+        maskParams,
+      })
+    ).toBe('-0,00000015')
+    expect(
+      correctNumberValue({
+        props: { value: 1e21 },
+        locale: 'nb-NO',
+        maskParams,
+      })
+    ).toBe('1000000000000000000000')
+  })
 })
 
 describe('isRequestingLocaleSupport', () => {

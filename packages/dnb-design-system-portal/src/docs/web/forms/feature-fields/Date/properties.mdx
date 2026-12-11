@@ -7,6 +7,10 @@ redirect_from:
   - /uilib/extensions/forms/feature-fields/Date/events
   - /web/extensions/forms/feature-fields/Date/events
   - /uilib/forms/feature-fields/Date/events
+legacyFragments:
+  date-events: /web/forms/feature-fields/Date/properties/#field-specific-events
+  field-specific-properties: /web/forms/feature-fields/Date/properties/#field-specific
+  general-properties: /web/forms/feature-fields/Date/properties/#general
 ---
 
 import TranslationsTable from 'dnb-design-system-portal/src/shared/parts/TranslationsTable'
@@ -22,17 +26,17 @@ import {
 
 ## Properties
 
-### Field-specific properties
+### Field-specific
 
 <PropertiesTable props={DateProperties} />
 
-### General properties
+### General
 
 <PropertiesTable props={FieldProperties} omit={['onBlurValidator']} />
 
 ## Events
 
-### Date Events
+### Field-specific events
 
 <PropertiesTable props={DateEvents} />
 

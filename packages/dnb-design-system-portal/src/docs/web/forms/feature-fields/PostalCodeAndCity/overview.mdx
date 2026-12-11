@@ -18,7 +18,7 @@ import * as Examples from './Examples'
 These fields are meant for Norwegian postal codes and cities. The postal code input takes a 4-digit string as values, since it's meant for Norwegian postal codes. A Norwegian postal code can have a leading zero, which is why the value is a string and not a number.
 More info about postal codes can be found at [Posten](https://www.bring.no/tjenester/adressetjenester/postnummer).
 
-It supports the HTML [autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete) attribute, and by default set it to `postal-code` for the postal code field, and to `address-level2` for the city field.
+It supports the HTML [autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete) attribute, and by default sets it to `postal-code` for the postal code field, and to `address-level2` for the city field.
 
 There is a corresponding [Value.PostalCodeAndCity](/web/forms/Value/PostalCodeAndCity) component.
 
@@ -104,17 +104,17 @@ By using the `itemPath` property, you can iterate over an array and use the `pos
 
 <Examples.WithError />
 
-### Validation - Required
+### Required
 
 <Examples.ValidationRequired />
 
-### Path Based Country
+### Country from path
 
 The `countryCode` property supports a field path as value. This allows you to set the `countryCode` based on the value of another field.
 
 <Examples.SettingCountryBasedOnPath />
 
-### Non-Norwegian Postal Codes
+### Other countries
 
 If you want to allow for a postal code that is not Norwegian, just set the `countryCode` property to the desired country, and add your own custom validation.
 

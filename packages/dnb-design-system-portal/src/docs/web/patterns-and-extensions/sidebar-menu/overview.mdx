@@ -366,7 +366,7 @@ function App() {
 
 Create the driver once outside rendering, or memoize it. `target` accepts a CSS selector for one or more page surfaces, including a separate sticky header. Keep the Drawer and its portal outside the target surfaces. Keep a menu button available as an alternative to dragging.
 
-The reveal driver provides touch dragging, page opacity, and the menu-facing edge shadow. Drawer keeps focus inside the menu, blocks page interaction, supports Escape, and restores focus on close. Reduced motion is respected. Ordinary Drawer and SidebarMenu imports exclude the reveal JavaScript; only the additional CSS is included by default. See [the demo](/web/patterns-and-extensions/sidebar-menu/#reveal-navigation-on-narrow-screens) and [Drawer setup](/web/components/drawer/#reveal-the-page).
+The reveal driver provides touch dragging, page opacity, and the menu-facing edge shadow. Drawer keeps focus inside the menu, blocks page interaction, supports Escape, and restores focus on close. Reduced motion is respected. Ordinary Drawer and SidebarMenu imports exclude the reveal JavaScript; only the additional CSS is included by default. See [the demo](/web/patterns-and-extensions/sidebar-menu/#reveal-navigation-demo) and [Drawer setup](/web/components/drawer/#reveal-the-page).
 
 #### Dismissible inline navigation
 
@@ -448,7 +448,7 @@ The icon-only hamburger uses the same text for its `aria-label` and `tooltip`, g
 
 <Examples.SidebarMenuResponsiveNavigation />
 
-### Reveal navigation on narrow screens
+### Reveal navigation \{#reveal-navigation-demo\}
 
 Use the optional Drawer reveal driver to keep the menu stationary while the page moves right. The page becomes translucent and cannot be interacted with while the menu is open. The close button sits on the right, with a subtle border below the menu header.
 
@@ -480,7 +480,7 @@ Turn on “Payments needs more space” to make the sidebar compact and select P
 
 <Examples.SidebarMenuPropsController />
 
-### Toggle outside the provider
+### Toggle outside provider
 
 Give `SidebarMenu.Toggle` and `ResponsiveProvider` the same unique `scopeId` to place the toggle elsewhere in your application, such as a header outside the navigation provider. The toggle controls inline dismissal and the Drawer.
 

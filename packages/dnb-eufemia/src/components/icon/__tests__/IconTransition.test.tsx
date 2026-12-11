@@ -1,6 +1,9 @@
 import { render, act } from '@testing-library/react'
 import { createRef } from 'react'
+import { renderToString } from 'react-dom/server'
+import { hydrateRoot } from 'react-dom/client'
 import Icon from '../Icon'
+import IconPrimary from '../../icon-primary/IconPrimary'
 import { transition } from '../IconTransition'
 import arrow_down from '../../../icons/dnb/arrow_down'
 import arrow_up from '../../../icons/dnb/arrow_up'
@@ -277,6 +280,60 @@ describe('Icon.transition', () => {
       expect(svgs[1].classList.contains('dnb-icon__state--active')).toBe(
         true
       )
+    })
+
+    it('does not force a reflow on mount when the markup shows the state', () => {
+      const spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      const icon = Icon.transition({
+        collapsed: chevron_down,
+        expanded: chevron_up,
+      })
+
+      render(
+        <>
+          <Icon icon={icon} transitionState="expanded" />
+          <IconPrimary icon={icon} transitionState="expanded" />
+        </>
+      )
+
+      expect(spy).not.toHaveBeenCalled()
+
+      spy.mockRestore()
+    })
+
+    it('corrects a hydrated state that differs from the server markup', () => {
+      transition.isSupported = false
+      const consoleError = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined)
+      const icon = Icon.transition({
+        collapsed: chevron_down,
+        expanded: chevron_up,
+      })
+
+      const container = document.createElement('div')
+      container.innerHTML = renderToString(
+        <Icon icon={icon} transitionState="collapsed" />
+      )
+      document.body.appendChild(container)
+
+      act(() => {
+        hydrateRoot(
+          container,
+          <Icon icon={icon} transitionState="expanded" />
+        )
+      })
+
+      const svgs = container.querySelectorAll('svg[data-icon-state]')
+      expect(svgs[0].classList.contains('dnb-icon__state--active')).toBe(
+        false
+      )
+      expect(svgs[1].classList.contains('dnb-icon__state--active')).toBe(
+        true
+      )
+
+      consoleError.mockRestore()
+      container.remove()
     })
 
     it('defaults to first state when transitionState is not set', () => {

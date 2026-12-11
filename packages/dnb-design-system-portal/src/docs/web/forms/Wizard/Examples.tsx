@@ -8,11 +8,11 @@ export const IntroExample = () => {
       {() => {
         const MyForm = () => {
           // Routers like "react-router" are supported as well
-          Wizard.useQueryLocator('my-wizard')
+          Wizard.useQueryLocator('intro-wizard')
 
           return (
             <Form.Handler>
-              <Wizard.Container id="my-wizard" omitScrollManagement>
+              <Wizard.Container id="intro-wizard" omitScrollManagement>
                 <Wizard.Step title="Step 1">
                   <Form.MainHeading>Heading</Form.MainHeading>
                   <Form.Card>

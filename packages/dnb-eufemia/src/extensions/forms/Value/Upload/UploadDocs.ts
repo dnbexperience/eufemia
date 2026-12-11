@@ -17,7 +17,7 @@ const {
 
 export const UploadValueProperties: PropertiesTableProps = {
   download: {
-    doc: 'Causes the browser to treat all listed files as downloadable instead of opening them in a new browser tab or window. Defaults to `false`.',
+    doc: 'Causes the browser to treat all listed files as downloadable instead of opening them in a new browser tab or window. Files that a browser cannot display safely, such as HTML or SVG, are always downloaded. Defaults to `false`.',
     type: 'boolean',
     status: 'optional',
   },

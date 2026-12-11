@@ -140,7 +140,7 @@ export const ValidationExtendValidator = () => {
       {() => {
         const myExpiryValidator = (value: string) => {
           if (value?.startsWith('12')) {
-            return new Error('Expiry month cannot be december')
+            return new Error('Expiry month cannot be December')
           }
         }
 

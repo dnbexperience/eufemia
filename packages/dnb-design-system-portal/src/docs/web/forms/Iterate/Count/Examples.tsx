@@ -26,7 +26,7 @@ export const Interactive = () => {
               }}
               top
             >
-              Add item nr. {count('/myList') + 1}
+              Add item no. {count('/myList') + 1}
             </Iterate.PushButton>
           )
         }

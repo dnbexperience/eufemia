@@ -31,10 +31,12 @@ describe('Form.useData', () => {
     const { result } = renderHook(() => useData(identifier))
 
     expect(() => {
-      result.current.getValue('/foo')
-      result.current.update('/foo', 'bar')
-      result.current.remove('/foo')
-      result.current.set({ foo: 'bar' } as never)
+      act(() => {
+        result.current.getValue('/foo')
+        result.current.update('/foo', 'bar')
+        result.current.remove('/foo')
+        result.current.set({ foo: 'bar' } as never)
+      })
     }).not.toThrow()
   })
 

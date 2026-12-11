@@ -10,6 +10,8 @@ navigation:
   order: 1
 redirect_from:
   - /contribute/first-contribution/before-started
+legacyFragments:
+  eufemia-is-a-mono-repository: /web/contribute/first-contribution/before-started/#eufemia-is-a-monorepo
 ---
 
 import InlineImg from 'dnb-design-system-portal/src/shared/tags/Img'
@@ -21,13 +23,13 @@ Before you get started, there are some technical decisions you should know about
 
 ## About technology
 
-The library consists of React components. The newer components are written as functional components with [React hooks](https://reactjs.org/docs/hooks-intro.html). This was added to React version 16.8 and has become the new standard of React.
+The library consists of React components. The newer components are written as functional components with [React hooks](https://react.dev/reference/react/hooks). This was added to React version 16.8 and has become the new standard of React.
 
 Components are written in [TypeScript](https://www.typescriptlang.org/).
 
-Components are styled using [nested CSS class selectors](https://medium.com/@andrew_barnes/bem-and-sass-a-perfect-match-5e48d9bc3894) with SCSS and [BEM](https://getbem.com/naming/) (Block Element Modifier).
+Components are styled using [nested CSS class selectors](https://andrew-barnes.medium.com/bem-and-sass-a-perfect-match-5e48d9bc3894) with SCSS and [BEM](https://en.bem.info/methodology/naming-convention/) (Block Element Modifier).
 
-## Eufemia is a Mono Repository
+## Eufemia is a monorepo
 
 The Eufemia repository is a monorepo consisting of the following workspaces:
 
@@ -58,7 +60,7 @@ All you need to do to add a new page is to create a new markdown (`.mdx`) file w
 - `vitest.config.screenshots.mts` configures [Vitest browser mode](https://vitest.dev/guide/browser/) (driving Playwright under the hood) for screenshot testing (visual assertion).
 - `tsconfig.json` is a file with configurations to [TypeScript](https://www.typescriptlang.org/docs/handbook/tsconfig-json.html).
 
-### About Types
+### About types
 
 The two main purposes of delivering TypeScript types are:
 
@@ -67,7 +69,7 @@ The two main purposes of delivering TypeScript types are:
 
 Components are written in [TypeScript](https://www.typescriptlang.org/) (`.tsx`).
 
-#### Shared Properties docs (legacy)
+#### Shared properties docs (legacy)
 
 If you have one `/properties.md` file, but e.g., two components share most or all of the properties—like a component and a provider for that component (Accordion and AccordionProvider)—then you can define both components in the markdown table header name. You can then provide a second table with more specific properties for a second component.
 
@@ -113,7 +115,7 @@ As an example, we show the folder structure of component Breadcrumb. You can als
 />
 
 1. **`/__tests__`**: Contains the tests (`Breadcrumb.test.tsx`) and screenshot tests (`Breadcrumb.screenshot.test.tsx`) for the component. All screenshots will be placed within the folder `__snapshots__`.
-1. **`/style`**: Contains the styling of the component. The file `_breadcrumb.scss` defines all styling using [BEM](https://getbem.com/naming/). `dnb-breadcrumb.scss` contains the component style exports.
+1. **`/style`**: Contains the styling of the component. The file `_breadcrumb.scss` defines all styling using [BEM](https://en.bem.info/methodology/naming-convention/). `dnb-breadcrumb.scss` contains the component style exports.
 1. **`Breadcrumb.tsx`** and **`BreadcrumbItem.tsx`**: The React components for the Breadcrumb are defined and exported from these files.
 1. **`index.js`**: Contains component exports.
 1. **`style.js`**: Contains component style exports.

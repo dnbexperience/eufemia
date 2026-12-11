@@ -122,6 +122,7 @@ jobs:
         with:
           browsers: firefox
           cache-version: ${{ secrets.CACHE_VERSION }}
+          cache: false
 
       - name: Build library and Portal
         if: steps.changes.outputs.changed == 'true'

@@ -85,11 +85,11 @@ describe('Value.DateOfBirth', () => {
 
     it('should read the value in the custom format', () => {
       render(
-        <>
+        <Value.SummaryList>
           <Value.DateOfBirth value="04/03/1990" dateFormat="dd/MM/yyyy" />
           <Value.DateOfBirth value="04.03.1990" dateFormat="dd.MM.yyyy" />
           <Value.DateOfBirth value="03/04/1990" dateFormat="MM/dd/yyyy" />
-        </>
+        </Value.SummaryList>
       )
 
       const contents = Array.from(

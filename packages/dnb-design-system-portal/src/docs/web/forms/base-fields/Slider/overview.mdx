@@ -45,9 +45,9 @@ render(<Field.Slider value={[30, 60]} />)
 
 ### Min, max and step values
 
-The `min`, `max` and `step` properties can be used to define the minimum and maximum value of the slider.
+The `min`, `max` and `step` properties can be used to define the minimum value, the maximum value and the step size of the slider.
 
-You can provider a JSON Pointer path as well:
+You can provide a JSON Pointer path as well:
 
 ```jsx
 import { Field } from '@dnb/eufemia/extensions/forms'
@@ -56,23 +56,23 @@ render(<Field.Slider min="/minValue" max="/maxValue" step="/stepValue" />)
 
 ## Demos
 
-### Basic usage
+### Default
 
 <Examples.BasicUsage />
 
-### Multi thumb
+### Multiple thumbs
 
 <Examples.MultiThumb />
 
-### Sync with input
+### Sync with Field.Currency
 
 <Examples.SyncWithInput />
 
-### With stepper
+### With step controls
 
 <Examples.WithStepper />
 
-### Path usage for min, max and step
+### Min, max and step from path
 
 <Examples.PathValues />
 
