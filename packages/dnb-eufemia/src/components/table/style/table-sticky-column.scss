@@ -50,6 +50,14 @@ $sticky-cell: ':not([colspan]:not([colspan="1"]))';
   scroll-padding-right: calc(var(--table-sticky-column-width) + 0.5rem);
 }
 
+// The global reduced-motion styles give every property a short transition, the scroll padding too.
+// Firefox would then scroll with the padding that was removed while the sticky column had focus.
+@media (prefers-reduced-motion: reduce) {
+  [data-table-sticky-column] {
+    transition-property: none;
+  }
+}
+
 // Without smooth scrolling, a focused element is in its final position by the next frame, when "useStickyColumn" checks it.
 // The ScrollView scrolls smoothly otherwise.
 .dnb-scroll-view[data-table-sticky-column],
