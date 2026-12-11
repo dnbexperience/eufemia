@@ -189,6 +189,11 @@ describe('Accordion component', () => {
 
     expect(document.getElementById('accordion-id-content')).toBeTruthy()
     expect(header).toHaveAttribute('aria-controls', 'accordion-id-content')
+
+    fireEvent.click(header)
+
+    expect(document.getElementById('accordion-id-content')).toBeNull()
+    expect(header).not.toHaveAttribute('aria-controls')
   })
 
   it('should set aria-controls on a closed accordion when "keepInDOM" is true', () => {
