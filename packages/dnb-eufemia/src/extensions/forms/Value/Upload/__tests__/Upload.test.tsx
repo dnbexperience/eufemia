@@ -10,6 +10,7 @@ import { hydrateRoot } from 'react-dom/client'
 import { Value, Form, DataContext, Field } from '../../..'
 import { createMockFile } from '../../../../../components/upload/__tests__/testHelpers'
 import { wait } from '../../../../../core/test-utils/testSetup'
+import { Provider } from '../../../../../shared'
 
 global.URL.createObjectURL = vi.fn(() => 'url')
 global.URL.revokeObjectURL = vi.fn()
@@ -726,6 +727,27 @@ describe('Value.Upload', () => {
             },
           ]}
         />
+      )
+
+      expect(document.querySelector('a')).toHaveTextContent(
+        'small.png (0.4 MB)'
+      )
+    })
+
+    it('formats the file size with the Provider locale', () => {
+      render(
+        <Provider locale="en-GB">
+          <Value.Upload
+            displaySize
+            value={[
+              {
+                file: createMockFile('small.png', 400 * 1024, 'image/png'),
+                exists: false,
+                id: '1',
+              },
+            ]}
+          />
+        </Provider>
       )
 
       expect(document.querySelector('a')).toHaveTextContent(
