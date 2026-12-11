@@ -3660,6 +3660,62 @@ describe('Iterate.Array', () => {
       )
     })
 
+    it('should write to the root when path starts with "//"', async () => {
+      const onSubmit = vi.fn()
+
+      render(
+        <Form.Handler
+          defaultData={{ items: [{ a: '' }] }}
+          onSubmit={onSubmit}
+        >
+          <Form.Section path="/s">
+            <Iterate.Array path="//items">
+              <Field.String itemPath="/a" />
+            </Iterate.Array>
+          </Form.Section>
+        </Form.Handler>
+      )
+
+      const input = document.querySelector('input')
+      await userEvent.type(input, 'x')
+      expect(input).toHaveValue('x')
+
+      fireEvent.submit(document.querySelector('form'))
+      expect(onSubmit).toHaveBeenLastCalledWith(
+        { items: [{ a: 'x' }] },
+        expect.anything()
+      )
+    })
+
+    it('should write to the parent when path starts with "../"', async () => {
+      const onSubmit = vi.fn()
+
+      render(
+        <Form.Handler
+          defaultData={{ p: { items: [{ a: '' }] } }}
+          onSubmit={onSubmit}
+        >
+          <Form.Section path="/p">
+            <Form.Section path="/child">
+              <Iterate.Array path="../items">
+                <Field.String itemPath="/a" />
+              </Iterate.Array>
+            </Form.Section>
+          </Form.Section>
+        </Form.Handler>
+      )
+
+      const input = document.querySelector('input')
+      await userEvent.type(input, 'x')
+      expect(input).toHaveValue('x')
+
+      fireEvent.submit(document.querySelector('form'))
+      expect(onSubmit).toHaveBeenLastCalledWith(
+        { p: { items: [{ a: 'x' }] } },
+        expect.anything()
+      )
+    })
+
     it('should show error when "minItems" is not met', async () => {
       const schema: JSONSchema = {
         type: 'object',
