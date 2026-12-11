@@ -16,7 +16,7 @@ import {
   ChatPromptInputProperties,
   ChatPromptInputEvents,
 } from '@dnb/eufemia/src/extensions/chat/ChatDocs'
-import ChatTranslationsTable from '../ChatTranslationsTable'
+import TranslationsTable from 'dnb-design-system-portal/src/shared/parts/TranslationsTable'
 
 ## Properties
 
@@ -28,6 +28,11 @@ import ChatTranslationsTable from '../ChatTranslationsTable'
 
 ## Translations
 
-<ChatTranslationsTable
-  keys={['promptLabel', 'promptPlaceholder', 'send', 'stop']}
+<TranslationsTable
+  localeKey={[
+    'Chat.promptLabel',
+    'Chat.promptPlaceholder',
+    'Chat.send',
+    'Chat.stop',
+  ]}
 />
