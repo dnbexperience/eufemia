@@ -13,15 +13,3 @@
   background-color: var(--token-color-background-neutral-subtle);
   border-bottom: 1px solid var(--token-color-stroke-neutral-subtle);
 }
-
-.drawerClassStyle {
-  :global {
-    .search-logo {
-      min-width: 4rem;
-      height: 1rem;
-      margin: 1rem;
-
-      filter: grayscale(1);
-    }
-  }
-}
