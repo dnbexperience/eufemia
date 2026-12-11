@@ -53,7 +53,6 @@ export const REQUIRED_CSS_FILES = [
   'style/dnb-ui-basis.min.css',
   'style/dnb-ui-core.min.css',
   'style/dnb-ui-components.min.css',
-  'style/themes/ui/ui-theme-expressive-colors.min.css',
   'style/themes/sbanken/sbanken-theme-expressive-colors.min.css',
 ]
 

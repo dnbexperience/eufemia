@@ -134,7 +134,7 @@ const expressiveModeId = '3:1'
 const publishedColorId = 'VariableID:3:2'
 const expressiveColor = {
   id: publishedColorId,
-  name: 'DNB/Saga Gold/expressive/deep-umber',
+  name: 'Sbanken/Campaign/expressive/deep-umber',
   variableCollectionId: expressiveCollectionId,
   resolvedType: 'COLOR',
   valuesByMode: {
@@ -143,7 +143,7 @@ const expressiveColor = {
       id: 'VariableID:def/5552:1667',
     },
   },
-  codeSyntax: { WEB: '--expressive-dnb-saga-gold-deep-umber' },
+  codeSyntax: { WEB: '--expressive-sbanken-campaign-deep-umber' },
 } satisfies FigmaLocalVariables['variables'][string]
 
 const expressiveMeta = (
@@ -559,9 +559,12 @@ describe('convertVariablesToTokens', () => {
 
 describe('convertExpressiveColors', () => {
   it.each([
-    ['DNB/deep-umber', 'Invalid Expressive color name'],
-    ['DNB/Saga/expressive/Deep Umber', 'Invalid Expressive color name'],
-    ['DNB/expressive/deep-umber', 'must use WEB code syntax'],
+    ['Sbanken/deep-umber', 'Invalid Expressive color name'],
+    [
+      'Sbanken/Campaign/expressive/Deep Umber',
+      'Invalid Expressive color name',
+    ],
+    ['Sbanken/expressive/deep-umber', 'must use WEB code syntax'],
   ])('rejects %s when its naming is inconsistent', (name, message) => {
     const variable = { ...expressiveColor, name }
     expect(() =>
@@ -573,7 +576,7 @@ describe('convertExpressiveColors', () => {
     const anotherColor = {
       ...expressiveColor,
       id: 'VariableID:3:3',
-      name: 'DNB Saga/Gold/expressive/deep-umber',
+      name: 'Sbanken/expressive/campaign-deep-umber',
     }
 
     expect(() =>
@@ -582,7 +585,7 @@ describe('convertExpressiveColors', () => {
         [expressiveColor, anotherColor]
       )
     ).toThrow(
-      'Multiple Expressive colors map to "--expressive-dnb-saga-gold-deep-umber"'
+      'Multiple Expressive colors map to "--expressive-sbanken-campaign-deep-umber"'
     )
   })
 
@@ -795,7 +798,7 @@ describe('extractTokens', () => {
     tokensDir: '/tokens',
   }
 
-  it('matches published colors by stable ID and skips unpublished variables and published removals', async () => {
+  it('matches published colors by stable ID and skips out-of-scope brands and unpublished colors', async () => {
     const hidden = {
       ...expressiveColor,
       id: 'VariableID:3:3',
@@ -807,9 +810,15 @@ describe('extractTokens', () => {
       deletedButReferenced: true,
     }
     const draft = { ...expressiveColor, id: 'VariableID:3:5' }
+    const dnb = {
+      ...hidden,
+      id: 'VariableID:3:7',
+      name: 'DNB/DNB-new/provisional',
+      valuesByMode: { [expressiveModeId]: white },
+    }
     mockExpressiveFetch(
-      expressiveMeta(expressiveColor, hidden, deleted, draft),
-      [expressiveColor, meta.variables['VariableID:1:2']]
+      expressiveMeta(expressiveColor, hidden, deleted, draft, dnb),
+      [expressiveColor, dnb, meta.variables['VariableID:1:2']]
     )
 
     const files = await extractTokens(withExpressive)
@@ -820,8 +829,8 @@ describe('extractTokens', () => {
       .mocked(fs.outputFile)
       .mock.calls.find(([file]) => file === expressiveFile)
     expect(JSON.parse(String(call?.[1]))).toEqual({
-      dnb: {
-        'saga-gold': {
+      sbanken: {
+        campaign: {
           'deep-umber': {
             $type: 'color',
             $value: {
@@ -852,25 +861,34 @@ describe('extractTokens', () => {
       'renamed',
       {
         ...expressiveColor,
-        name: 'DNB/Saga Gold/expressive/new-name',
+        name: 'Sbanken/Campaign/expressive/new-name',
         codeSyntax: {},
       },
+    ],
+    [
+      'renamed out of Sbanken',
+      { ...expressiveColor, name: 'DNB/expressive/deep-umber' },
+    ],
+    [
+      'renamed into Sbanken',
+      expressiveColor,
+      { ...expressiveColor, name: 'DNB/expressive/deep-umber' },
     ],
     ['hidden', { ...expressiveColor, hiddenFromPublishing: true }],
     ['deleted', { ...expressiveColor, deletedButReferenced: true }],
     ['missing', undefined],
   ] as const)(
     'writes no exports when a published Expressive color is %s locally',
-    async (_, localColor) => {
+    async (_, localColor, publishedColor = expressiveColor) => {
       const otherColor = {
         ...expressiveColor,
         id: 'VariableID:3:6',
-        name: 'DNB/expressive/amber',
-        codeSyntax: { WEB: '--expressive-dnb-amber' },
+        name: 'Sbanken/expressive/amber',
+        codeSyntax: { WEB: '--expressive-sbanken-amber' },
       }
       mockExpressiveFetch(
         expressiveMeta(otherColor, ...(localColor ? [localColor] : [])),
-        [expressiveColor, otherColor]
+        [publishedColor, otherColor]
       )
 
       await expect(extractTokens(withExpressive)).rejects.toThrow(
@@ -901,8 +919,14 @@ describe('extractTokens', () => {
     }
   )
 
-  it('writes no exports when Figma returns no published Expressive colors', async () => {
-    mockExpressiveFetch(expressiveMeta(expressiveColor), [])
+  it('writes no exports when Figma returns no published Sbanken colors', async () => {
+    const dnb = {
+      ...expressiveColor,
+      id: 'VariableID:3:8',
+      name: 'DNB/expressive/gold',
+      codeSyntax: {},
+    }
+    mockExpressiveFetch(expressiveMeta(expressiveColor, dnb), [dnb])
 
     await expect(extractTokens(withExpressive)).rejects.toThrow(
       'has no exportable variables'

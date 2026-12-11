@@ -69,36 +69,27 @@ Use `icon-*` for an icon's role, even when its SVG uses `stroke`. Choose it agai
 
 Use Expressive colors for brand illustrations and program accents that need a specific color. Expressive colors keep the same values in light and dark mode. Use semantic color tokens for text, controls, status, and focus.
 
-For text on a fixed light surface, start with `--token-color-text-neutral-onlight`. For a fixed dark surface, start with `--token-color-text-neutral-ondark`. Check contrast in each supported mode. In DNB, Private Banking Jade and Saga Gold fall below 4.5:1 with these text tokens. Choose another surface for normal-size text.
+For text on a fixed light surface, start with `--token-color-text-neutral-onlight`. For a fixed dark surface, start with `--token-color-text-neutral-ondark`. Check contrast in each supported mode.
 
 ### Import a palette
 
-Expressive palettes are available for DNB and Sbanken. Import your brand's palette once alongside your theme. The DNB palette includes Saga (`--expressive-dnb-saga-*`) and Private Banking (`--expressive-dnb-pb-*`).
-
-For DNB, use the `ui` theme path.
-
-```js
-import '@dnb/eufemia/style/themes/ui/ui-theme-expressive-colors.min.css'
-```
-
-For Sbanken, use the `sbanken` theme path.
+Import the Expressive palette once alongside the Sbanken theme.
 
 ```js
 import '@dnb/eufemia/style/themes/sbanken/sbanken-theme-expressive-colors.min.css'
 ```
 
-Give a Deep Umber Saga illustration a Pale Gold backdrop so the artwork stays visible in both modes.
+Give a campaign illustration a Daylight backdrop in both light and dark mode.
 
 ```css
-.saga-illustration {
-  background-color: var(--expressive-dnb-saga-pale-gold);
-  fill: var(--expressive-dnb-saga-deep-umber);
+.campaign-illustration {
+  background-color: var(--expressive-sbanken-daylight);
 }
 ```
 
 ### Find or request a color
 
-Browse the [Expressive palette in Figma](https://www.figma.com/design/kHiGvNhQnWzHx2GTVv6Xa5/Eufemia-Expressive?node-id=3-9). CSS names follow `--expressive-<brand>[-<program>]-<color-name>`. The color name describes its appearance, such as `deep-umber`.
+Browse the [Expressive palette in Figma](https://www.figma.com/design/kHiGvNhQnWzHx2GTVv6Xa5/Eufemia-Expressive?node-id=3-9). CSS names follow `--expressive-<brand>[-<program>]-<color-name>`. The color name describes its appearance, such as `deep-sea`.
 
 When requesting a color, share where you intend to use it and which brand or program it belongs to. See the [Figma sync and naming rules](/web/contribute/deploy/tokens/#expressive-colors).
 

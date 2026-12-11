@@ -12,6 +12,7 @@ import path from 'path'
 import { log } from '../../lib'
 import {
   expressiveNamespace,
+  expressiveStylePaths,
   expressiveTokenFileName,
 } from '../expressiveColors'
 import { createFigmaClient } from '../helpers/figmaClient'
@@ -615,6 +616,15 @@ const isKebabCase = (name: string) =>
   /^[a-z]/.test(name) &&
   name.split('-').every((part) => /^[a-z0-9]+$/.test(part))
 
+const normalizeExpressiveGroup = (name: string) =>
+  name.toLowerCase().replaceAll(' ', '-')
+
+const isSupportedExpressiveColor = (name: string) =>
+  Object.hasOwn(
+    expressiveStylePaths,
+    normalizeExpressiveGroup(name.split('/')[0] ?? '')
+  )
+
 export const convertExpressiveColors = (
   meta: FigmaLocalVariables,
   published: readonly FigmaPublishedVariable[]
@@ -633,6 +643,13 @@ export const convertExpressiveColors = (
     .filter(
       ({ variableCollectionId }) => variableCollectionId === collection.id
     )
+    .filter(({ id, name }) => {
+      const local = meta.variables[id]
+      return (
+        isSupportedExpressiveColor(name) ||
+        (local && isSupportedExpressiveColor(local.name))
+      )
+    })
     .sort((a, b) => a.name.localeCompare(b.name, 'en'))
     .map(({ id, name }) => {
       const local = meta.variables[id]
@@ -662,9 +679,7 @@ export const convertExpressiveColors = (
     modeId,
     (variable) => {
       const parts = variable.name.split('/')
-      const namespace = parts
-        .slice(0, -2)
-        .map((part) => part.toLowerCase().replaceAll(' ', '-'))
+      const namespace = parts.slice(0, -2).map(normalizeExpressiveGroup)
       const colorName = parts.at(-1) ?? ''
       if (
         (namespace.length !== 1 && namespace.length !== 2) ||
