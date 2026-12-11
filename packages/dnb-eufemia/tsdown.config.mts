@@ -82,7 +82,11 @@ function makeBundleConfig(
     ...pkg.dependencies,
     ...pkg.peerDependencies,
   }).filter((dep) => !alwaysExternal.includes(dep))
-  alwaysBundle.push(/^date-fns(?:\/|$)/, /^ajv\/dist\/2020/)
+  alwaysBundle.push(
+    /^date-fns(?:\/|$)/,
+    /^ajv\/dist\/2020/,
+    /^zod(?:\/|$)/
+  )
 
   const iconsBundle =
     format === 'esm' ? './dnb-ui-icons.min.mjs' : './dnb-ui-icons.min.js'
