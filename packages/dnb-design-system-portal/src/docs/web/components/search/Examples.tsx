@@ -157,6 +157,19 @@ export const SearchCompact = () => (
   </ComponentBox>
 )
 
+export const SearchHeroWithoutShortcut = () => (
+  <Search.Input variant="hero" label="Search components and guidance" />
+)
+
+export const SearchHeroWithSubmitButton = () => (
+  <Search.Input
+    variant="hero"
+    showSubmitButton
+    label="Search components and guidance"
+    value="Search components, patterns, guidance and design tokens across all themes"
+  />
+)
+
 export const SearchFixedPanel = () => (
   <Search.Panel
     variant="compact"
