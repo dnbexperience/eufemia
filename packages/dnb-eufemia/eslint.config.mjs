@@ -306,14 +306,12 @@ export default [
       '@typescript-eslint/no-restricted-imports': [
         'error',
         {
-          paths: [
-            {
-              name: 'zod',
-              allowTypeImports: true,
-              message:
-                "Use `import * as z from 'zod/mini'` instead, so forms without Zod schemas don't bundle classic Zod.",
-            },
-          ],
+          paths: ['zod', 'zod/v4', 'zod/v4/classic'].map((name) => ({
+            name,
+            allowTypeImports: true,
+            message:
+              "Use `import * as z from 'zod/mini'` instead, so forms without Zod schemas don't bundle classic Zod.",
+          })),
         },
       ],
     },
