@@ -55,7 +55,7 @@ describe('enhanceAjvInstance', () => {
 
 describe('multipleOf', () => {
   it.each([
-    [1.1, 0.01],
+    [1234.56, 0.01],
     [0.29, 0.01],
     [19.99, 0.01],
     [1234.5678901, 1e-7],
