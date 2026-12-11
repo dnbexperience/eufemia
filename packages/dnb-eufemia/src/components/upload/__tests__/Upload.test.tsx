@@ -1035,6 +1035,12 @@ describe('Upload', () => {
       { file: file2, id: expect.any(String), exists: false },
     ])
     expect(element.querySelectorAll('li')).toHaveLength(2)
+    expect(
+      element.querySelectorAll('.dnb-upload__file-cell--highlight')
+    ).toHaveLength(1)
+    expect(
+      element.querySelectorAll('.dnb-upload__file-cell')[0]
+    ).toHaveClass('dnb-upload__file-cell--highlight')
   })
 
   it('will not count rejected duplicates towards filesAmountLimit', async () => {
