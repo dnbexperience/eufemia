@@ -120,7 +120,10 @@ describe.each(['ui', 'sbanken', 'carnegie'])(
       'sorting',
       'keyboard',
       'dark keyboard',
-    ]
+    ].filter(
+      // Carnegie has no dark mode, so its dark screenshots match the light ones
+      (mode) => themeName !== 'carnegie' || !mode.startsWith('dark')
+    )
 
     it.each(panelModes)(
       'matches the panel with controls in %s mode',
