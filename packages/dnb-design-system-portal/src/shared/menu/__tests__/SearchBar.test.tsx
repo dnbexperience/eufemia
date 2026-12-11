@@ -12,7 +12,7 @@ import { Autocomplete } from '@dnb/eufemia/src/components'
 import { Provider } from '@dnb/eufemia/src/shared'
 import { formatSearchResultMarkdown } from '../SearchBarMarkdown'
 import { SearchBarInput } from '../SearchBar'
-import type { SearchHit } from '../../../../vite/search/search-index'
+import type { SearchHit } from 'eufemia-portal-search/config'
 
 const { search } = vi.hoisted(() => ({
   search: vi.fn<() => Promise<SearchHit[]>>().mockResolvedValue([]),

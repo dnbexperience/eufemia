@@ -1,11 +1,16 @@
 import { test, expect } from '@playwright/test'
 import waitForApp from './shared/waitForApp'
-import { serializeSearchIndex } from '../../vite/search/search-index'
+import { querySearch } from 'eufemia-portal-search/api'
+import { searchPath } from 'eufemia-portal-search/config'
+import {
+  loadSearchIndex,
+  serializeSearchIndex,
+} from 'eufemia-portal-search/index'
 import type { SearchRecord } from '../../vite/search/search-records'
 
 test.use({ trace: 'retain-on-failure', screenshot: 'only-on-failure' })
 
-const searchIndexUrl = '**/search-index.json'
+const searchApi = (url: URL) => url.pathname === searchPath
 const sections: SearchRecord[] = [
   { title: 'Date picker', hash: 'date-picker' },
   { title: 'Translations', hash: 'translations' },
@@ -48,16 +53,20 @@ const platformButtons: SearchRecord[] = (['web', 'android'] as const).map(
     platform: [platform],
   })
 )
-const index = serializeSearchIndex([
-  ...sections,
-  ...buttons,
-  ...platformButtons,
-])
+const index = loadSearchIndex(
+  serializeSearchIndex([...sections, ...buttons, ...platformButtons])
+)
 
 test.beforeEach(async ({ page }) => {
-  await page.route(searchIndexUrl, (route) =>
-    route.fulfill({ contentType: 'application/json', body: index })
-  )
+  await page.route(searchApi, async (route) => {
+    const { search } = new URL(route.request().url())
+    const json = await querySearch(
+      search,
+      async () => ({ id: 'local', index }),
+      'local'
+    )
+    await route.fulfill({ json })
+  })
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/web/components/overview/')
   await waitForApp(page)
@@ -386,10 +395,10 @@ test('switches platforms with the keyboard and keeps chips available with no res
   await expect(input).toHaveValue('platform switch')
 })
 
-test('loads the built index and opens a real documentation anchor', async ({
+test('queries the built index and opens a real documentation anchor', async ({
   page,
 }) => {
-  await page.unroute(searchIndexUrl)
+  await page.unroute(searchApi)
   const input = page.locator('#portal-search')
   await input.fill('keyboard shortcut')
   const result = page

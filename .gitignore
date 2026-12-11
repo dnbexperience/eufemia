@@ -26,7 +26,7 @@ yarn-debug.log*
 # Terraform local provider and module cache
 **/.terraform/
 
-# Generated Portal search index for CDN publication
+# Generated Portal search index for local preview and AWS publication
 /packages/dnb-design-system-portal/.search-index/
 
 # Generated Portal social image catalogue

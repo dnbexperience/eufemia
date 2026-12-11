@@ -4,7 +4,7 @@ import {
   loadSearchIndex,
   searchIndex,
   serializeSearchIndex,
-} from '../../search/search-index'
+} from 'eufemia-portal-search/index'
 
 const records = [
   ...buildSearchRecords({

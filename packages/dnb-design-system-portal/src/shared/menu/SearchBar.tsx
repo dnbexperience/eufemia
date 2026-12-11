@@ -23,7 +23,7 @@ import { formatSearchResultMarkdown } from './SearchBarMarkdown'
 import { markNextViewFromSearch } from '../../../vite/client/track-page-view'
 import { loadPortalRoutes } from '../../../vite/client/load-portal-routes'
 import type { PortalPlatform } from './MdxSidebarNavigation'
-import type { SearchHit } from '../../../vite/search/search-index'
+import type { SearchHit } from 'eufemia-portal-search/config'
 
 const searchDocs = (query: string, platform: PortalPlatform) =>
   import('../../../vite/client/search-docs').then((module) =>

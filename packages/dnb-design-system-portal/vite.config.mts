@@ -27,7 +27,7 @@ import eufemiaPrebuildPlugin from './vite/client/plugins/eufemia-prebuild.ts'
 import gitBranchPlugin from './vite/client/plugins/git-branch.ts'
 import analyticsCollectDevPlugin from './vite/client/plugins/analytics-collect-dev.ts'
 import productionDependenciesPlugin from './vite/client/plugins/production-dependencies.ts'
-import searchIndexDevPlugin from './vite/client/plugins/search-index-dev.ts'
+import searchApiLocalPlugin from './vite/client/plugins/search-api-local.ts'
 import path from 'node:path'
 
 const nodeRequire = createRequire(import.meta.url)
@@ -86,7 +86,7 @@ const config = defineConfig({
 
     // Dev-only /collect logger so page-view tracking can be exercised locally
     analyticsCollectDevPlugin(),
-    searchIndexDevPlugin(),
+    searchApiLocalPlugin(),
 
     // Prefetch route chunks when internal links are hovered or focused
     withFilter(prefetchOnHoverPlugin(), {
@@ -213,6 +213,17 @@ const config = defineConfig({
 
   server: {
     port: 8000,
+    fs: {
+      deny: [
+        '.env',
+        '.env.*',
+        '*.{crt,pem,key,p12,pfx,cer,der}',
+        '.npmrc',
+        '.yarnrc.yml',
+        '**/.git/**',
+        '**/.search-index/**',
+      ],
+    },
   },
 
   define: {
