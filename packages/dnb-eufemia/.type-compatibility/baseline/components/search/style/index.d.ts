@@ -1,1 +1,0 @@
-import './dnb-search.scss';

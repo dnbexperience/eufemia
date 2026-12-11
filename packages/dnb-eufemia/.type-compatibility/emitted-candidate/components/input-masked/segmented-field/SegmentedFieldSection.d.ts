@@ -1,2 +1,0 @@
-import type { SegmentedFieldSectionProps } from './types';
-export default function SegmentedFieldSection({ groupId, inputId, itemProps, value, overwriteMode, delimiter, groupDelimiter, disabled, valuesRef, inputs, scopeRef, sectionRefs, caretPositionsRef, sectionSelectionModeRef, wholeGroupSelectionUi, clearGroupSelection, clearSectionSelection, selectWholeGroup, selectSection, setSectionCaret, focusSection, onChange, onGroupFocus, onGroupBlur, ...sharedProps }: SegmentedFieldSectionProps): import("react").JSX.Element;

@@ -1,2 +1,0 @@
-import type { MenuButtonProps } from '../../../baseline/components/menu/types';
-export default function MenuButton(props: MenuButtonProps): string | number | bigint | boolean | import("react").JSX.Element | Iterable<import("react").ReactNode> | Promise<string | number | bigint | boolean | Iterable<import("react").ReactNode> | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | import("react").ReactPortal>;

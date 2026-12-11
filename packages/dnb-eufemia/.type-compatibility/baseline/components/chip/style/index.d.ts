@@ -1,1 +1,0 @@
-import './dnb-chip.scss';
