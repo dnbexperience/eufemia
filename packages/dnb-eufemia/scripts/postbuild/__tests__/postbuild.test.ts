@@ -324,6 +324,28 @@ describe('babel build', () => {
     }
   )
 
+  it.each(buildStages)(
+    'ships the forms ajv entry point on stage %s',
+    async (stage) => {
+      stage = makeStagePathException(stage)
+
+      const file = path.resolve(
+        PKG_ROOT,
+        `build${stage}/extensions/forms/ajv.js`
+      )
+      const dtsFile = path.resolve(
+        PKG_ROOT,
+        `build${stage}/extensions/forms/ajv.d.ts`
+      )
+
+      expect(fs.existsSync(file)).toBe(true)
+      expect(fs.existsSync(dtsFile)).toBe(true)
+
+      const { makeAjvInstance } = await import(pathToFileURL(file).href)
+      expect(typeof makeAjvInstance).toBe('function')
+    }
+  )
+
   it('should not contain any .cjs or .mjs files', () => {
     const buildDir = path.resolve(PKG_ROOT, 'build')
     const files = fs.readdirSync(buildDir, { recursive: true })
