@@ -28,7 +28,7 @@ import Context from '../../shared/Context'
 
 import {
   AccordionStore,
-  Store as AccordionStoreInstance,
+  Store as AccordionStateStore,
   rememberWarning,
 } from './AccordionStore'
 import {
@@ -69,7 +69,7 @@ function AccordionDefault({
   const id = useId(props.id)
 
   const store = useMemo(
-    () => new AccordionStoreInstance({ id: props.id, group }),
+    () => new AccordionStateStore({ id: props.id, group }),
     [props.id, group]
   )
 
@@ -385,10 +385,7 @@ const Group = ({
       ? '#' + fallbackGroup
       : undefined
 
-  const store = useMemo(
-    () => new AccordionStoreInstance({ group }),
-    [group]
-  )
+  const store = useMemo(() => new AccordionStateStore({ group }), [group])
 
   // Set stored expandedId on mount
   useEffect(() => {
@@ -454,11 +451,11 @@ Accordion.Content = AccordionContent
 Accordion.Group = Group
 
 Group.Store = (group: string, id: string = null) => {
-  return new AccordionStoreInstance({ group, id })
+  return new AccordionStateStore({ group, id })
 }
 
 Accordion.Store = (id: string) => {
-  return new AccordionStoreInstance({ id })
+  return new AccordionStateStore({ id })
 }
 
 withComponentMarkers(Accordion, {
