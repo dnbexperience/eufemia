@@ -1,7 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-index=$1
+if [[ $# != 2 ]]; then
+  echo "Usage: request-search-publication.sh {release|preview} <index file>" >&2
+  exit 1
+fi
+mode=$1
+index=$2
+case "$mode" in
+  release) origin=https://eufemia.dnb.no; event=portal-search-index ;;
+  preview)
+    origin=$PREVIEW_URL
+    [[ "$origin" =~ ^https://search-preview-[0-9]+-[0-9]+\.eufemia-e25\.pages\.dev$ ]]
+    event=portal-search-preview-index
+    ;;
+  *) echo 'Invalid search publication mode.' >&2; exit 1 ;;
+esac
 [[ "$DIGEST" =~ ^[0-9a-f]{64}$ ]]
 [[ "$GHE_REPO" =~ ^[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+$ ]]
 test -n "$GHE_PAT"
@@ -26,16 +40,22 @@ cleanup() {
 trap cleanup EXIT
 
 verify() {
-  local selector=$1 origin=$2 allow_origin
+  local selector=$1 request_origin=$2 allow_origin
   allow_origin=$(curl --silent --fail --compressed --max-time 10 --get \
-    --header "Origin: $origin" --output "$workdir/body" \
+    --header "Origin: $request_origin" --output "$workdir/body" \
     --write-out '%header{access-control-allow-origin}' \
     --data-urlencode "index=$selector" --data-urlencode 'platform=web' \
     --data-urlencode 'q=keyboard shortcut' "$endpoint") &&
-    [[ "$allow_origin" == "$origin" ]] &&
-    jq -e --arg digest "$DIGEST" \
-      '.index == $digest and (.hits | any(.url == "/web/components/search/#keyboard-shortcut" and .title != ""))' \
-      "$workdir/body" >/dev/null
+    [[ "$allow_origin" == "$request_origin" ]] &&
+    jq -e --arg digest "$DIGEST" --arg mode "$mode" '
+      .index == $digest and (.hits | type == "array") and
+      ($mode == "preview" or (.hits | any(.url == "/web/components/search/#keyboard-shortcut" and .title != "")))
+    ' "$workdir/body" >/dev/null
+}
+
+verified() {
+  verify "$DIGEST" "$origin" &&
+    { [[ "$mode" == preview ]] || verify latest https://pr-1.eufemia-e25.pages.dev; }
 }
 
 ready() {
@@ -50,15 +70,23 @@ ready() {
 
 # On the first release the MCP deployment installs the workflow and API in parallel.
 deadline=$((SECONDS + 1500))
-if ! verify "$DIGEST" https://eufemia.dnb.no || ! verify latest https://pr-1.eufemia-e25.pages.dev; then
-  echo 'Waiting for the Portal search API and publisher'
-  until ready; do
-    if [[ $SECONDS -ge $deadline ]]; then
-      echo '::error::Portal search is not deployed. Check the MCP Lambda deployment and rerun this job.'
+if ! verified; then
+  if [[ "$mode" == preview ]]; then
+    if ! ready; then
+      echo '::error::Run MCP Lambda from main and wait for the internal AWS deployment, then retry.'
       exit 1
     fi
-    sleep 15
-  done
+    deadline=$((SECONDS + 600))
+  else
+    echo 'Waiting for the Portal search API and publisher'
+    until ready; do
+      if [[ $SECONDS -ge $deadline ]]; then
+        echo '::error::Portal search is not deployed. Check the MCP Lambda deployment and rerun this job.'
+        exit 1
+      fi
+      sleep 15
+    done
+  fi
 
   cp "$index" "$workdir/search-index.json"
   git -C "$workdir" init --quiet
@@ -72,12 +100,12 @@ if ! verify "$DIGEST" https://eufemia.dnb.no || ! verify latest https://pr-1.euf
   commit=$candidate
 
   GH_TOKEN="$GHE_PAT" gh api --hostname dnb.ghe.com \
-    "repos/$GHE_REPO/dispatches" -f event_type=portal-search-index \
+    "repos/$GHE_REPO/dispatches" -f "event_type=$event" \
     -f "client_payload[ref]=$ref" -f "client_payload[commit]=$commit" \
     -f "client_payload[digest]=$DIGEST"
 
   echo "Waiting for the Portal search index at $DIGEST"
-  until verify "$DIGEST" https://eufemia.dnb.no && verify latest https://pr-1.eufemia-e25.pages.dev; do
+  until verified; do
     if [[ $SECONDS -ge $deadline ]]; then
       echo '::error::Search did not return the expected results. Check the internal Publish Portal search index workflow and rerun this job.'
       exit 1

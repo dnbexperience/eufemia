@@ -833,7 +833,7 @@ jobs:
           GHE_PAT: ${{ secrets.GHE_DEPLOY_PAT }}
           GHE_REPO: ${{ vars.GHE_MCP_DEPLOY_REPO }}
           DIGEST: ${{ needs.build.outputs.search-index-digest }}
-        run: bash tools/mcp-lambda/request-search-publication.sh "$RUNNER_TEMP/portal-search/search-index.json"
+        run: bash tools/mcp-lambda/request-search-publication.sh release "$RUNNER_TEMP/portal-search/search-index.json"
 
   deploy-portal:
     name: Deploy portal to GitHub Pages
