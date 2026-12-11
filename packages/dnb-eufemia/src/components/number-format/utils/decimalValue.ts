@@ -35,13 +35,13 @@ export function parseDecimal(input: string) {
 }
 
 type Decimal = ReturnType<typeof parseDecimal>
-export type DecimalRounding = 'omit' | 'half-even' | 'half-up'
+export type NumberFormatDecimalRounding = 'omit' | 'half-even' | 'half-up'
 
 /** Round the magnitude so positive and negative ties use the same rule. */
 export function roundDecimal(
   { sign, integer, fraction }: Decimal,
   places: number,
-  mode: DecimalRounding
+  mode: NumberFormatDecimalRounding
 ): string {
   const digits = integer + fraction
   const cut = integer.length + places
