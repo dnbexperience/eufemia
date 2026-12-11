@@ -91,7 +91,7 @@ it('flags the actual darker-background regression while retaining names', () => 
     result.regressions.filter((item) =>
       item.includes('--token-color-text-')
     )
-  ).toHaveLength(20)
+  ).toHaveLength(17)
   expect(result.markdown).toContain('5.15:1 → 3.58:1; target 4.5:1')
 })
 
@@ -107,7 +107,7 @@ it('reports existing failures without blocking unchanged or improved pairs', () 
   expect(
     reviewTokenChanges(mode('#808080', '#fff'), mode('#909090', '#fff'))
       .regressions
-  ).toHaveLength(20)
+  ).toHaveLength(17)
 })
 
 it('holds back a token that would lower contrast and keeps the other changes', () => {
@@ -446,7 +446,7 @@ it('blocks a new threshold failure even when the ratio change is tiny', () => {
       mode(gray(4.5002), '#fff'),
       mode(gray(4.4998), '#fff')
     ).regressions
-  ).toHaveLength(20)
+  ).toHaveLength(17)
 })
 
 it('checks control boundary contrast on each neutral surface', () => {

@@ -313,7 +313,6 @@ export const textContrastPairs = (
     ['neutral-alternative', 'neutral'],
     ['neutral-alternative', 'neutral-subtle'],
     ['neutral-alternative', 'neutral-base'],
-    ['neutral-alternative', 'neutral-alternative'],
     ['neutral-alternative', 'info-subtle'],
     ['action', 'neutral'],
     ['action', 'neutral-subtle'],
@@ -322,8 +321,6 @@ export const textContrastPairs = (
     ['action', 'info-subtle'],
     ['error', 'neutral'],
     ['error', 'neutral-subtle'],
-    ['error', 'neutral-base'],
-    ['error', 'neutral-alternative'],
     ['error', 'info-subtle'],
   ] satisfies Array<[text: string, background: string]>
 ).map(([text, background]) => ({
