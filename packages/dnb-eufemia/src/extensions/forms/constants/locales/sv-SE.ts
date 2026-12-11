@@ -120,8 +120,6 @@ export default {
       searchLabel: 'Sök',
       noOptions: 'Inga alternativ',
       continueTyping: 'Fortsätt skriva',
-      addCustomItem: 'Lägg till <title></title>',
-      addCustomItemButton: 'Lägg till',
       checkingCustomItem: 'Kontrollerar',
       skipToActions: 'Hoppa över alternativ och gå till åtgärder',
       confirmButton: 'Bekräfta ({count} valda)',

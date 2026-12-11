@@ -28,12 +28,6 @@
     display: flex;
     flex-direction: column;
 
-    &:has(.dnb-forms-field-multi-selection__custom-action) {
-      // Make room for the tertiary button's focus outline.
-      margin-inline: -1.5rem;
-      padding-inline: 1.5rem;
-    }
-
     &:focus-visible {
       @include utilities.focusOutline(
         $offset: calc(-1 * var(--focus-outline-width))
@@ -247,17 +241,18 @@
     padding-left: 4rem;
   }
 
-  &__no-options,
-  &__custom-action {
+  &__no-options {
     display: flex;
     align-items: center;
     min-height: calc(var(--line-height-basis) + 2rem);
-  }
-
-  &__no-options {
     justify-content: center;
     padding: 1rem;
   }
+  // Reserve one checkbox row with a description during search and validation.
+  &__custom-result {
+    min-height: calc(2rem + 2 * var(--line-height-basis));
+  }
+
   &__no-options-text {
     color: var(--token-color-text-neutral-alternative);
   }

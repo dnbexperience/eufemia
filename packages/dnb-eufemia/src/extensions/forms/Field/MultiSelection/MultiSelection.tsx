@@ -50,6 +50,7 @@ export type MultiSelectionItem = {
 export type MultiSelectionCustomItem = {
   value: MultiSelectionItem['value']
   title: string
+  description?: string
 }
 
 export type MultiSelectionListDriverRowProps = {
@@ -169,7 +170,7 @@ export type FieldMultiSelectionProps = FieldProps<
   search?: Omit<SearchOptions, 'highlight'>
 
   /**
-   * Return a custom item for a non-empty search with no results, or undefined to show a hint to keep typing. Adding items requires a visible search field with filtering enabled. Also receives saved values missing from the list as strings to resolve their titles.
+   * Return a custom item for a non-empty search with no results, or undefined to show a hint to keep typing. Adding items requires a visible search field with filtering enabled. Also receives saved values missing from the list as strings to resolve their titles and optional descriptions.
    */
   resolveCustomItem?: (
     query: string
@@ -367,7 +368,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
         ) {
           const item = resolveCustomItem(String(value))
           if (item) {
-            items.push({ value, title: item.title })
+            items.push({ ...item, value })
           }
         }
       }
@@ -746,8 +747,48 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     []
   )
 
+  const suggestedItem =
+    canOfferCustomItem &&
+    (!customItemCheck || customItemStatus === 'valid')
+      ? customItem
+      : undefined
+
+  const addCustomItem = useCallback(() => {
+    if (!suggestedItem) {
+      return
+    }
+
+    const { value } = suggestedItem
+    const knownItem = availableCustomItems.find(
+      (item) => item.value === value
+    )
+    const item = knownItem ?? suggestedItem
+    setCustomItems((items) => [
+      item,
+      ...items.filter((item) => item.value !== value),
+    ])
+    updateSelection(
+      [...tempValue, value],
+      false,
+      knownItem ? undefined : item
+    )
+    setSearchValue('')
+    queueMicrotask(() => getSearchInput()?.focus())
+  }, [
+    suggestedItem,
+    availableCustomItems,
+    updateSelection,
+    tempValue,
+    getSearchInput,
+  ])
+
   const handleToggleItem = useCallback(
     (itemValue: number | string) => {
+      if (itemValue === suggestedItem?.value) {
+        addCustomItem()
+        return
+      }
+
       const next = selectedValueSet.has(itemValue)
         ? tempValue.filter((v) => v !== itemValue)
         : [...tempValue, itemValue]
@@ -758,6 +799,8 @@ function MultiSelection(props: FieldMultiSelectionProps) {
       }
     },
     [
+      suggestedItem,
+      addCustomItem,
       tempValue,
       selectedValueSet,
       updateSelection,
@@ -859,38 +902,6 @@ function MultiSelection(props: FieldMultiSelectionProps) {
       ),
     []
   )
-
-  const customAction =
-    canOfferCustomItem &&
-    (!customItemCheck || customItemStatus === 'valid')
-      ? {
-          title: customItem.title,
-          label: convertJsxToString(
-            formatMessage(translation.addCustomItem, {
-              title: () => customItem.title,
-            }),
-            ' '
-          ),
-          onClick: () => {
-            const { value, title } = customItem
-            const knownItem = availableCustomItems.find(
-              (item) => item.value === value
-            )
-            const item = knownItem ?? { value, title }
-            setCustomItems([
-              item,
-              ...customItems.filter((item) => item.value !== value),
-            ])
-            updateSelection(
-              [...tempValue, value],
-              false,
-              knownItem ? undefined : item
-            )
-            setSearchValue('')
-            getSearchInput()?.focus()
-          },
-        }
-      : undefined
 
   const handlePopoverKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLElement>) => {
@@ -1063,7 +1074,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
       value={searchValue}
       disabled={disabled}
       onSearchChange={setSearchValue}
-      onAddCustomItem={customAction?.onClick}
+      onAddCustomItem={suggestedItem ? addCustomItem : undefined}
       customItemPending={customItemPending}
     />
   )
@@ -1072,7 +1083,8 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     <MultiSelectionItemList
       disabled={disabled}
       filteredItems={filteredItems}
-      customAction={customAction}
+      suggestedItem={suggestedItem}
+      allowCustomItems={Boolean(canAddCustomItem)}
       checkingLabel={customItemCheckingLabel}
       animateHeight={!isInline && Boolean(canAddCustomItem)}
       searchValue={searchValue}
@@ -1083,7 +1095,6 @@ function MultiSelection(props: FieldMultiSelectionProps) {
         noOptions: customItemPending
           ? undefined
           : (customItemHint ?? translation.noOptions),
-        addCustomItemButton: translation.addCustomItemButton,
       }}
       getItemState={getItemState}
       onToggleItem={handleToggleItem}
@@ -1173,12 +1184,15 @@ function MultiSelection(props: FieldMultiSelectionProps) {
       <AriaLive priority="high">{ariaLiveCheckedCount}</AriaLive>
       {resolveCustomItem && (
         <AriaLive delay={customItemCheckingLabel ? 0 : undefined}>
-          {customAction?.label ??
-            customItemCheckingLabel ??
-            customItemHint ??
-            (customItemStatus === 'invalid'
-              ? translation.noOptions
-              : undefined)}
+          {suggestedItem
+            ? [suggestedItem.title, suggestedItem.description]
+                .filter(Boolean)
+                .join('. ')
+            : (customItemCheckingLabel ??
+              customItemHint ??
+              (customItemStatus === 'invalid'
+                ? translation.noOptions
+                : undefined))}
         </AriaLive>
       )}
     </>

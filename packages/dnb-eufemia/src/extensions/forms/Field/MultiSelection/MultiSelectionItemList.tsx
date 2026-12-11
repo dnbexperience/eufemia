@@ -1,14 +1,12 @@
-import { Fragment, useCallback, useRef } from 'react'
+import { Fragment, useCallback, useId, useRef } from 'react'
 import type { ReactNode, MouseEvent } from 'react'
 import { clsx } from 'clsx'
 import {
-  Button,
   Checkbox,
-  Flex,
   HeightAnimation,
   ProgressIndicator,
 } from '../../../../components'
-import add from '../../../../icons/add'
+import { combineDescribedBy } from '../../../../shared/component-helper'
 import mergeProps from '../../../../shared/helpers/mergeProps'
 import ScrollView from '../../../../components/scroll-view/ScrollView'
 import { P } from '../../../../elements'
@@ -20,6 +18,7 @@ import type {
   MultiSelectionListDriverRow,
   MultiSelectionListDriverRowProps,
   MultiSelectionItem,
+  MultiSelectionCustomItem,
 } from './MultiSelection'
 
 export type MultiSelectionItemInternal = MultiSelectionItem & {
@@ -32,7 +31,8 @@ export type MultiSelectionItemInternal = MultiSelectionItem & {
 export type MultiSelectionItemListProps = {
   disabled?: boolean
   filteredItems: MultiSelectionItem[]
-  customAction?: { title: string; label: string; onClick: () => void }
+  suggestedItem?: MultiSelectionCustomItem
+  allowCustomItems?: boolean
   checkingLabel?: string
   animateHeight?: boolean
   searchValue: string
@@ -41,7 +41,6 @@ export type MultiSelectionItemListProps = {
   translation: {
     selectAll: string
     noOptions?: string
-    addCustomItemButton: string
   }
   getItemState: (item: MultiSelectionItemInternal) => {
     checked: boolean
@@ -61,7 +60,8 @@ export type MultiSelectionItemListProps = {
 export function MultiSelectionItemList({
   disabled,
   filteredItems,
-  customAction,
+  suggestedItem,
+  allowCustomItems,
   checkingLabel,
   animateHeight,
   searchValue,
@@ -79,6 +79,7 @@ export function MultiSelectionItemList({
   open,
   registerListDriver,
 }: MultiSelectionItemListProps) {
+  const suggestionDescriptionId = useId()
   const scrollRef = useRef<HTMLDivElement>(null)
   const highlight = useHighlightText({
     search: searchValue,
@@ -119,6 +120,11 @@ export function MultiSelectionItemList({
     depth: number,
     itemProps: MultiSelectionListDriverRowProps = {}
   ) => {
+    const isSuggestion = item === suggestedItem
+    const descriptionId =
+      isSuggestion && item.description
+        ? suggestionDescriptionId
+        : undefined
     const { checked, indeterminate } = getItemState(item)
 
     return (
@@ -127,6 +133,7 @@ export function MultiSelectionItemList({
         {...itemProps}
         className={clsx(
           'dnb-forms-field-multi-selection__item',
+          isSuggestion && 'dnb-forms-field-multi-selection__custom-result',
           item.children && 'dnb-forms-field-multi-selection__item--parent',
           checked && 'dnb-forms-field-multi-selection__item--selected',
           item.disabled &&
@@ -141,7 +148,7 @@ export function MultiSelectionItemList({
           checked={checked}
           indeterminate={indeterminate}
           disabled={disabled || item.disabled}
-          label={highlight(item.title)}
+          label={isSuggestion ? item.title : highlight(item.title)}
           {...mergeProps(
             {
               className: 'dnb-forms-field-multi-selection__checkbox',
@@ -152,6 +159,12 @@ export function MultiSelectionItemList({
             },
             htmlAttributes
           )}
+          {...(descriptionId && {
+            'aria-describedby': combineDescribedBy(
+              htmlAttributes,
+              descriptionId
+            ),
+          })}
         />
         {(item.text || item.description) && (
           <div className="dnb-forms-field-multi-selection__item-details">
@@ -161,8 +174,13 @@ export function MultiSelectionItemList({
               </span>
             )}
             {item.description && (
-              <span className="dnb-t__size--small dnb-forms-field-multi-selection__item-description">
-                {highlight(item.description)}
+              <span
+                id={descriptionId}
+                className="dnb-t__size--small dnb-forms-field-multi-selection__item-description"
+              >
+                {isSuggestion
+                  ? item.description
+                  : highlight(item.description)}
               </span>
             )}
           </div>
@@ -267,27 +285,16 @@ export function MultiSelectionItemList({
       <ul className="dnb-forms-field-multi-selection__list">
         {!listDriver && showSelectAll && renderSelectAll()}
 
-        {customAction ? (
-          <li className="dnb-forms-field-multi-selection__custom-action">
-            <Flex.Horizontal
-              layoutEngine="css"
-              align="center"
-              gap="medium"
-            >
-              <Button
-                variant="tertiary"
-                type="button"
-                icon={add}
-                iconPosition="left"
-                text={translation.addCustomItemButton}
-                aria-label={customAction.label}
-                onClick={customAction.onClick}
-              />
-              <span>{customAction.title}</span>
-            </Flex.Horizontal>
-          </li>
+        {suggestedItem ? (
+          renderItem(suggestedItem, 0)
         ) : filteredItems.length === 0 && searchValue ? (
-          <li className="dnb-forms-field-multi-selection__no-options">
+          <li
+            className={clsx(
+              'dnb-forms-field-multi-selection__no-options',
+              allowCustomItems &&
+                'dnb-forms-field-multi-selection__custom-result'
+            )}
+          >
             {checkingLabel ? (
               <ProgressIndicator
                 aria-hidden="true"

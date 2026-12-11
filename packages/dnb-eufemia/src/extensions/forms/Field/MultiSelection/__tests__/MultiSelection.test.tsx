@@ -2221,7 +2221,7 @@ describe('MultiSelection', () => {
     it('only offers valid, unique values when no options match', async () => {
       const resolveCustomItem = vi.fn((query: string) => {
         return /^\d{3}$/.test(query)
-          ? { value: query, title: query }
+          ? { value: query, title: query, description: 'Custom option' }
           : undefined
       })
       render(
@@ -2256,7 +2256,9 @@ describe('MultiSelection', () => {
         '.dnb-forms-field-multi-selection__list'
       )
       expect(list).toHaveTextContent('Fortsett å skrive')
-      expect(list.querySelector('button')).not.toBeInTheDocument()
+      expect(
+        list.querySelector('input[type="checkbox"]')
+      ).not.toBeInTheDocument()
       await waitFor(() => {
         expect(
           document.querySelector('[aria-live="polite"]')
@@ -2269,17 +2271,18 @@ describe('MultiSelection', () => {
       fireEvent.change(input, { target: { value: ' 789 ' } })
       expect(resolveCustomItem).toHaveBeenLastCalledWith('789')
       expect(list.children).toHaveLength(1)
-      const addItem = list.querySelector('button')
-      expect(addItem).toHaveAccessibleName('Legg til 789')
-      expect(addItem).toHaveTextContent(/^Legg til$/)
-      expect(addItem.nextElementSibling).toHaveTextContent('789')
+      const addItem = within(list as HTMLElement).getByRole('checkbox', {
+        name: '789',
+      })
+      expect(addItem).not.toBeChecked()
+      expect(addItem).toHaveAccessibleDescription('Custom option')
       await waitFor(() => {
         expect(
           document.querySelector('[aria-live="polite"]')
-        ).toHaveTextContent('Legg til 789')
+        ).toHaveTextContent('789. Custom option')
       })
       fireEvent.click(addItem)
-      expect(input).toHaveFocus()
+      await waitFor(() => expect(input).toHaveFocus())
       await waitFor(() => {
         expect(
           document.querySelector('[aria-live="assertive"]')
@@ -2496,15 +2499,19 @@ describe('MultiSelection', () => {
       await act(async () => {
         finishFirst(true)
       })
-      expect(list.querySelector('button')).not.toBeInTheDocument()
+      expect(
+        list.querySelector('input[type="checkbox"]')
+      ).not.toBeInTheDocument()
 
       await act(async () => {
         finishSecond(true)
       })
-      expect(list.querySelector('button')).toHaveAccessibleName(
-        'Legg til 456'
-      )
-      fireEvent.keyDown(input, { key: 'Enter' })
+      expect(
+        within(list as HTMLElement).getByRole('checkbox', { name: '456' })
+      ).not.toBeChecked()
+      await act(async () => {
+        fireEvent.keyDown(input, { key: 'Enter' })
+      })
       expect(input).toHaveValue('')
       expect(
         within(list as HTMLElement).getByRole('checkbox', { name: '456' })

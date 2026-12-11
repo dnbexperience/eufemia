@@ -1,5 +1,12 @@
 import { test, expect, type Locator } from '@playwright/test'
 
+// The checkbox input fills the clipped row, so click within its visible label.
+const clickCheckbox = async (label: Locator) => {
+  await expect(label).toBeInViewport({ ratio: 1 })
+  const { x, y, width, height } = await label.boundingBox()
+  await label.page().mouse.click(x + width / 2, y + height / 2)
+}
+
 const scrollTriggerTo = (trigger: Locator, viewportPosition: number) =>
   trigger.evaluate((element, viewportPosition) => {
     window.scrollBy({
@@ -54,13 +61,14 @@ test('adds multiple unmatched account numbers from the search field', async ({
     name: 'Accounts',
     exact: true,
   })
-  await scrollTriggerTo(trigger, 0.45)
+  await scrollTriggerTo(trigger, 0.25)
   await trigger.click()
   const popover = page.locator(
     '.dnb-forms-field-multi-selection__popover-content'
   )
   const search = popover.getByRole('searchbox')
-  const first = popover.getByRole('checkbox', { name: '1234 56 78901' })
+  const list = popover.getByRole('list')
+  const first = popover.getByRole('checkbox', { name: '1234 14 54321' })
   const second = popover.getByRole('checkbox', { name: '0123 45 67890' })
 
   await expect
@@ -73,10 +81,6 @@ test('adds multiple unmatched account numbers from the search field', async ({
     })
     .toBe(true)
 
-  const addAccount = popover.getByRole('button', {
-    name: 'Legg til 1234 56 78901',
-  })
-
   await test.step('finds an existing account by its number', async () => {
     await search.fill('00000000001')
     await expect(
@@ -84,11 +88,10 @@ test('adds multiple unmatched account numbers from the search field', async ({
     ).toBeInViewport()
   })
 
-  await test.step('keeps the popover size during the hint, lookup and add states', async () => {
-    const list = popover.locator('.dnb-forms-field-multi-selection__list')
+  await test.step('keeps the popover size during the hint, lookup and suggestion states', async () => {
     const hint = list.getByText('Skriv inn 11 sifre', { exact: true })
     const checking = list.getByText('Sjekker', { exact: true })
-    await search.fill('1234567890')
+    await search.fill('1234145432')
     await expect(hint).toBeVisible()
     await expect(checking).toHaveCount(0)
     await expect(
@@ -114,48 +117,38 @@ test('adds multiple unmatched account numbers from the search field', async ({
       'animation-duration',
       '0s'
     )
-    await expect(addAccount).toHaveCount(0)
+    await expect(first).toHaveCount(0)
     await expect(search).toBeFocused()
     expect(await getSize()).toEqual(hintSize)
 
-    await expect(addAccount).toBeVisible()
+    await expect(first).toBeVisible()
+    await expect(first).not.toBeChecked()
+    await expect(first).toHaveAccessibleDescription(
+      'Ikke lagret i mottakerlisten'
+    )
     await expect(checking).toHaveCount(0)
     await expect(hint).toHaveCount(0)
-    await expect.poll(getSize).toEqual(hintSize)
-
-    const [iconBox, searchBox] = await Promise.all([
-      addAccount.locator('.dnb-button__icon').boundingBox(),
-      popover
-        .locator('.dnb-forms-field-multi-selection__search')
-        .boundingBox(),
-    ])
-    expect(iconBox.x).toBe(searchBox.x)
+    expect(await getSize()).toEqual(hintSize)
   })
 
-  const accountNumber = popover.getByText('1234 56 78901', { exact: true })
-  await accountNumber.click({ position: { x: 1, y: 8 } })
-  await expect(search).toHaveValue('12345678901')
-  await expect(first).toHaveCount(0)
-
-  await addAccount.click()
+  await clickCheckbox(list.getByText('1234 14 54321', { exact: true }))
   await expect(search).toHaveValue('')
   await expect(search).toBeFocused()
   await expect(first).toBeChecked()
   await expect(
-    popover.getByText('1234 56 78901', { exact: true })
+    list.getByText('1234 14 54321', { exact: true })
   ).toBeInViewport()
 
   await search.fill('0123 45 67890')
-  await expect(
-    popover.getByRole('button', { name: 'Legg til 0123 45 67890' })
-  ).toBeVisible()
+  await expect(second).toBeVisible()
+  await expect(second).not.toBeChecked()
   await search.press('Enter')
   await expect(search).toHaveValue('')
   await expect(search).toBeFocused()
   await expect(first).toBeChecked()
   await expect(second).toBeChecked()
   await expect(
-    popover.getByText('0123 45 67890', { exact: true })
+    list.getByText('0123 45 67890', { exact: true })
   ).toBeInViewport()
   await expect(
     popover.getByRole('checkbox', { name: 'Current account' })
@@ -167,7 +160,7 @@ test('adds multiple unmatched account numbers from the search field', async ({
   await expect(second).toBeChecked()
 })
 
-test('keeps the add action clickable when there is little room below the trigger', async ({
+test('keeps the suggested checkbox clickable when there is little room below the trigger', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 900, height: 520 })
@@ -189,16 +182,12 @@ test('keeps the add action clickable when there is little room below the trigger
   const popover = page.locator(
     '.dnb-forms-field-multi-selection__popover-content'
   )
-  await popover.getByRole('searchbox').fill('12345678901')
+  await popover.getByRole('searchbox').fill('12341454321')
 
-  const addAccount = popover.getByRole('button', {
-    name: 'Legg til 1234 56 78901',
-  })
-  await expect(addAccount).toBeInViewport({ ratio: 1 })
-  await addAccount.click()
-  await expect(
-    popover.getByRole('checkbox', { name: '1234 56 78901' })
-  ).toBeChecked()
+  const account = popover.getByRole('checkbox', { name: '1234 14 54321' })
+  const accountLabel = popover.getByText('1234 14 54321', { exact: true })
+  await clickCheckbox(accountLabel)
+  await expect(account).toBeChecked()
 })
 
 test('smoothly resizes between the account list and typing hint', async ({
@@ -247,7 +236,7 @@ test('smoothly resizes between the account list and typing hint', async ({
     return { heights, observer }
   })
 
-  await search.fill('1234567890')
+  await search.fill('1234145432')
   await expect(hint).toBeInViewport()
   await expect
     .poll(() =>
@@ -292,7 +281,7 @@ test('smoothly resizes between the account list and typing hint', async ({
         element.dispatchEvent(new Event('input', { bubbles: true }))
       }
 
-      updateSearch('1234567890')
+      updateSearch('1234145432')
       await new Promise(requestAnimationFrame)
       updateSearch('')
       await new Promise(requestAnimationFrame)

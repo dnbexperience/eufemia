@@ -120,8 +120,6 @@ export default {
       searchLabel: 'Søg',
       noOptions: 'Ingen muligheder',
       continueTyping: 'Fortsæt med at skrive',
-      addCustomItem: 'Tilføj <title></title>',
-      addCustomItemButton: 'Tilføj',
       checkingCustomItem: 'Kontrollerer',
       skipToActions: 'Spring muligheder over, og gå til handlinger',
       confirmButton: 'Bekræft ({count} valgt)',
