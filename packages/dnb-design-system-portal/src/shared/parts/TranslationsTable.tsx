@@ -4,6 +4,7 @@ import { Anchor, P, Table, Td, Th, Tr } from '@dnb/eufemia/src'
 import { extendDeep, warn } from '@dnb/eufemia/src/shared/component-helper'
 import globalTranslations from '@dnb/eufemia/src/shared/locales'
 import formsTranslations from '@dnb/eufemia/src/extensions/forms/constants/locales'
+import chatTranslations from '@dnb/eufemia/src/extensions/chat/constants/locales'
 import { FormattedCode } from './PropertiesTable'
 import type { Translation } from '@dnb/eufemia/src/shared/Context'
 import { mergeTranslations } from '@dnb/eufemia/src/shared'
@@ -13,20 +14,58 @@ import svSE_forms_countries from '@dnb/eufemia/src/shared/constants/locales/coun
 import daDK from '@dnb/eufemia/src/shared/locales/da-DK'
 import daDK_forms from '@dnb/eufemia/src/extensions/forms/constants/locales/da-DK'
 import daDK_forms_countries from '@dnb/eufemia/src/shared/constants/locales/countries/da-DK'
+import svSE_chat from '@dnb/eufemia/src/extensions/chat/constants/locales/sv-SE'
+import daDK_chat from '@dnb/eufemia/src/extensions/chat/constants/locales/da-DK'
 import { languageDisplayNames } from '../../core/ChangeLocale'
 
 const additionalTranslations = mergeTranslations(
   svSE,
   svSE_forms,
   svSE_forms_countries,
+  svSE_chat,
   daDK,
   daDK_forms,
-  daDK_forms_countries
+  daDK_forms_countries,
+  daDK_chat
 )
 
 const StyledTable = styled(Table)`
   td {
     white-space: nowrap;
+  }
+
+  /* Stack each key with its translations on small screens */
+  @media screen and (max-width: 40em) {
+    &,
+    tbody,
+    tr {
+      display: block;
+    }
+
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    &&& td {
+      display: block;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    &&& td[data-locale] {
+      padding-top: 0;
+
+      &::before {
+        content: attr(data-locale);
+        display: block;
+        font-size: var(--font-size-small);
+        color: var(--token-color-text-neutral-alternative);
+      }
+    }
   }
 `
 
@@ -41,7 +80,12 @@ export default function TranslationsTable({
     return (
       source ||
       Object.assign(
-        extendDeep({}, globalTranslations, formsTranslations),
+        extendDeep(
+          {},
+          globalTranslations,
+          formsTranslations,
+          chatTranslations
+        ),
         additionalTranslations
       )
     )
@@ -97,13 +141,13 @@ export default function TranslationsTable({
   const locales = Object.keys(source)
   const tableRows = Object.entries(entries).map(([key, values]) => {
     return (
-      <Tr key={key}>
-        <Td>
+      <Tr key={key} role="row">
+        <Td role="cell">
           <FormattedCode variant="prop">{key}</FormattedCode>
         </Td>
         {Object.entries(values).map(([locale, value], i) => {
           return (
-            <Td key={i + locale}>
+            <Td key={i + locale} role="cell" data-locale={locale}>
               {typeof value === 'string' ? (
                 value
               ) : (
@@ -137,14 +181,18 @@ export default function TranslationsTable({
         docs.
       </P>
       <Table.ScrollView bottom="medium">
-        <StyledTable border={false}>
+        <StyledTable
+          border={false}
+          // Keep the table semantics when CSS stacks the rows on small screens
+          role="table"
+        >
           <thead>
-            <Tr>
-              <Th>Key</Th>
+            <Tr role="row">
+              <Th role="columnheader">Key</Th>
               {locales.map((locale) => {
                 const { status } = languageDisplayNames[locale]
                 return (
-                  <Th key={locale}>
+                  <Th key={locale} role="columnheader">
                     {locale}
                     {status ? ` (${status})` : null}
                   </Th>

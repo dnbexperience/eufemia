@@ -117,6 +117,21 @@
     padding: 0.5rem 1rem;
   }
 
+  /* Give the expanded search the room of the logo on small screens */
+  @include utilities.allBelow(small) {
+    &:has(:global(.portal-search):focus-within),
+    &:has(:global(.portal-search input[aria-expanded='true'])),
+    &:has(:global(.portal-search .dnb-input[data-has-content='true'])) {
+      .mobileLogoStyle {
+        display: none;
+      }
+
+      :global(.portal-search) {
+        --search-width: calc(100vw - 8.5rem);
+      }
+    }
+  }
+
   html[data-dnb-modal-active] & {
     margin-right: var(--scrollbar-width);
   }
