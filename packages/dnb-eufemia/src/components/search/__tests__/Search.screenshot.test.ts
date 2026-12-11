@@ -71,26 +71,28 @@ describe.each(['ui', 'sbanken', 'carnegie'])(
       })
     })
 
-    it.each(['hero', 'autocomplete-hero', 'hero-without-shortcut'])(
-      'matches the %s clear button',
-      async (variant) => {
-        await makeScreenshot({
-          selector: `[data-visual-test="search-${variant}"]`,
-          style: { width: '40rem', 'max-width': '100%' },
-          wrapperStyle: { width: '42rem' },
-          simulate: [
-            {
-              action: 'focus',
-              selector: `[data-visual-test="search-${variant}"] input`,
-            },
-            { keypress: 'b' },
-            ...(variant === 'autocomplete-hero'
-              ? [{ keypress: 'Escape' }]
-              : []),
-          ],
-        })
-      }
-    )
+    it.each([
+      'hero',
+      'autocomplete-hero',
+      'hero-without-shortcut',
+      'hero-with-submit-button',
+    ])('matches the %s clear button', async (variant) => {
+      await makeScreenshot({
+        selector: `[data-visual-test="search-${variant}"]`,
+        style: { width: '40rem', 'max-width': '100%' },
+        wrapperStyle: { width: '42rem' },
+        simulate: [
+          {
+            action: 'focus',
+            selector: `[data-visual-test="search-${variant}"] input`,
+          },
+          { keypress: 'b' },
+          ...(variant === 'autocomplete-hero'
+            ? [{ keypress: 'Escape' }]
+            : []),
+        ],
+      })
+    })
 
     it('matches the compact autocomplete', async () => {
       await makeScreenshot({

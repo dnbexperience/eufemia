@@ -460,14 +460,6 @@ it('compiles shared search styles with only Input dependencies', () => {
   expect(css).not.toMatch(/^\.dnb-drawer-list \{/m)
 })
 
-it('keeps the hero text clear of the clear button next to a submit button', () => {
-  const css = loadScss(require.resolve('../style/dnb-search.scss'))
-
-  expect(css).toMatch(
-    /\.dnb-search--hero\.dnb-input--medium\.dnb-input--has-clear-button:has\(\.dnb-input__submit-element:not\(\.dnb-input--clear\) \.dnb-input__submit-button\) input\.dnb-input__input,[^{]*\{\s*padding-right: 4rem;/
-  )
-})
-
 describe.each([
   ['Autocomplete', Search.Autocomplete, { panelDescription: undefined }],
   [
