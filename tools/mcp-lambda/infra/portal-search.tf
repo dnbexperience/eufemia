@@ -20,6 +20,24 @@ resource "aws_s3_bucket_public_access_block" "portal_search" {
   restrict_public_buckets = true
 }
 
+resource "aws_s3_bucket_server_side_encryption_configuration" "portal_search" {
+  bucket = aws_s3_bucket.portal_search.id
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+
+resource "aws_s3_bucket_versioning" "portal_search" {
+  bucket = aws_s3_bucket.portal_search.id
+
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
 resource "aws_iam_role" "portal_search" {
   name                 = "${local.portal_search_name}-lambda"
   assume_role_policy   = data.aws_iam_policy_document.lambda_assume.json
