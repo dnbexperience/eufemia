@@ -44,11 +44,11 @@ export type FieldNameCompanyProps = Omit<
     | false
 }
 
-// Pattern for first and last names: must start and end with a letter (or be a single letter),
-// disallow consecutive hyphens/spaces, allow letters, spaces, and hyphens inside,
-// but do not allow digits, dots, or trailing punctuation (e.g. ending with '-').
-export const namePattern =
-  '^(?!.*[-\\s]{2})[\\p{L}]([\\p{L}\\p{M}\\p{Zs}-]*[\\p{L}])?$'
+// Pattern for first and last names: must start with a letter, and each letter may be followed by
+// combining marks (e.g. "e" + U+0301). A single apostrophe (' or ’), space or hyphen may separate
+// two letters, so "O'Connor" and "Anne-Marie" are valid, but "O''Connor" and "Anne- Marie" are not.
+// Digits, dots and trailing separators (e.g. ending with '-') are not allowed.
+export const namePattern = "^\\p{L}\\p{M}*(?:['’\\p{Zs}-]?\\p{L}\\p{M}*)*$"
 
 // Pattern for company names: must start and end with a letter or number.
 // Disallow consecutive hyphens/spaces or dots. Allow letters, numbers, punctuation marks, spaces, and dots in between.
