@@ -533,6 +533,42 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
         expect(filteredData).toEqual({ bar: 'bar value' })
       })
 
+      it('should filter the given data in onSubmit', () => {
+        let filteredData = undefined
+        let visibleData = undefined
+
+        const onSubmit: OnSubmit = vi.fn(
+          (data, { filterData, reduceToVisibleFields }) => {
+            filteredData = filterData({ '/other': false }, data)
+            visibleData = reduceToVisibleFields(filteredData)
+          }
+        )
+
+        render(
+          <Form.Handler
+            defaultData={{ num: 1, other: 'other', hidden: 'hidden' }}
+            onSubmit={onSubmit}
+            transformOut={({ path, value }) => {
+              if (path === '/num') {
+                return (value as number) * 10
+              }
+              return value
+            }}
+          >
+            <Field.Number path="/num" />
+            <Field.String path="/other" />
+            <Form.Visibility visible={false}>
+              <Field.String path="/hidden" />
+            </Form.Visibility>
+          </Form.Handler>
+        )
+
+        fireEvent.submit(document.querySelector('form'))
+
+        expect(filteredData).toEqual({ num: 10, hidden: 'hidden' })
+        expect(visibleData).toEqual({ num: 10 })
+      })
+
       it('should filter data based on the given filterData method', () => {
         const filterDataHandler: FilterData = vi.fn(({ props }) => {
           if (props.disabled === true) {
@@ -7103,7 +7139,7 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
 
       const transformOut = vi.fn(({ path, value }) => {
         if (path === '/interactive') {
-          return 'bar'
+          return `${value}!`
         }
         return value
       })
@@ -7136,7 +7172,7 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
       await userEvent.click(button)
       fireEvent.submit(form)
       expect(submitData).toEqual({
-        interactive: 'bar',
+        interactive: 'I am visible!',
         isVisible: true,
       })
 
@@ -7149,7 +7185,7 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
       await userEvent.click(button)
       fireEvent.submit(form)
       expect(submitData).toEqual({
-        interactive: 'bar',
+        interactive: 'I am visible!',
         isVisible: true,
       })
     })

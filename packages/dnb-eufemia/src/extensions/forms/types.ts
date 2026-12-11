@@ -709,8 +709,8 @@ export type OnSubmitParams<Data = JsonObject> = {
   /** Will call the given function for each data path. The returned `value` will replace each data entry. It's up to you to define the shape of the value. */
   transformData: (data: Data, handler: TransformData) => Partial<Data>
 
-  /** Will filter data based on the given "filterDataHandler" method */
-  filterData: (filterDataHandler: FilterData) => Partial<Data>
+  /** Will filter data based on the given "filterDataHandler" method. Filters the internal data set, unless `data` is given */
+  filterData: (filterDataHandler: FilterData, data?: Data) => Partial<Data>
 
   /** Will remove browser-side stored autocomplete data  */
   resetForm: () => void
@@ -756,7 +756,7 @@ export type OnCommit<Data = JsonObject> = (
 
 export type OnChange<Data = JsonObject> = (
   data: Data,
-  additionalArgs: Pick<OnSubmitParams, 'filterData'>
+  additionalArgs: Pick<OnSubmitParams<Data>, 'filterData'>
 ) => OnChangeReturnType
 
 type OnChangeReturnType =
