@@ -307,6 +307,37 @@ describe('Form.Handler', () => {
     )
   })
 
+  it('should give "transformIn" the new "data" after a "data" property change', () => {
+    const transformIn = ({ path, value, data }) => {
+      if (path === '/full') {
+        return `${data.first}-${data.last}`
+      }
+      return value
+    }
+
+    const { rerender } = render(
+      <Form.Handler
+        data={{ first: 'a', last: 'b', full: '' }}
+        transformIn={transformIn}
+      >
+        <Field.String path="/full" />
+      </Form.Handler>
+    )
+
+    expect(document.querySelector('input')).toHaveValue('a-b')
+
+    rerender(
+      <Form.Handler
+        data={{ first: 'c', last: 'd', full: '' }}
+        transformIn={transformIn}
+      >
+        <Field.String path="/full" />
+      </Form.Handler>
+    )
+
+    expect(document.querySelector('input')).toHaveValue('c-d')
+  })
+
   it('should call preventDefault', () => {
     const onSubmit: OnSubmit = vi.fn()
 

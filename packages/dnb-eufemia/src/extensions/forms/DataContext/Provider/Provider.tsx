@@ -786,7 +786,8 @@ export default function Provider<Data extends JsonObject>(
   const getDataPathHandlerParameters = useCallback(
     (
       path: Path,
-      data: Data = internalDataRef.current
+      data: Data = internalDataRef.current,
+      fullData: Data = internalDataRef.current
     ): DataPathHandlerParameters => {
       const value = pointer.has(data, path)
         ? pointer.get(data, path)
@@ -803,7 +804,7 @@ export default function Provider<Data extends JsonObject>(
         displayValue,
         label,
         props,
-        data: internalDataRef.current, // always use the internal data
+        data: fullData,
         error,
       }
     },
@@ -817,7 +818,17 @@ export default function Provider<Data extends JsonObject>(
     (
       data: Data,
       handler: TransformData | FilterData,
-      { remove = false, mutate = true, fireHandlerWhen = null } = {}
+      {
+        remove = false,
+        mutate = true,
+        fireHandlerWhen = null,
+        fullData = undefined,
+      }: {
+        remove?: boolean
+        mutate?: boolean
+        fireHandlerWhen?: (params: { type: unknown }) => boolean
+        fullData?: Data
+      } = {}
     ) => {
       const freshData = {} as Data
       const mutateEntry = (path: Path, result: boolean | unknown) => {
@@ -844,7 +855,7 @@ export default function Provider<Data extends JsonObject>(
           const { type } = fieldDisplayValueRef.current[path] || {}
           if (fireHandlerWhen?.({ type }) !== false) {
             const result = handler(
-              getDataPathHandlerParameters(path, data)
+              getDataPathHandlerParameters(path, data, fullData)
             )
             mutateEntry(path, result)
           }
@@ -1190,7 +1201,9 @@ export default function Provider<Data extends JsonObject>(
       cacheRef.current.data = data
 
       if (hasChanged) {
-        return transformIn ? mutateDataHandler(data, transformIn) : data
+        return transformIn
+          ? mutateDataHandler(data, transformIn, { fullData: data })
+          : data
       }
     }
 
