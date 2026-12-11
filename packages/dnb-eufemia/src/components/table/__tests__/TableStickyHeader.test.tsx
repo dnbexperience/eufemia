@@ -647,7 +647,7 @@ describe('useStickyHeader', () => {
       document.querySelector('.dnb-scroll-view')
 
     vi.spyOn(scrollElem, 'scrollHeight', 'get').mockReturnValue(1000)
-    vi.spyOn(scrollElem, 'offsetHeight', 'get').mockReturnValue(320)
+    vi.spyOn(scrollElem, 'clientHeight', 'get').mockReturnValue(320)
 
     setSizes()
 
