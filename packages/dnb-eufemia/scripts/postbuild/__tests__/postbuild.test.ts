@@ -404,7 +404,6 @@ describe('babel build', () => {
         'components/input/Input.js': ['json/parse'],
         'components/input-masked/TextMask.js': ['instance/flags'],
         'components/table/TableContainer.js': ['instance/unshift'],
-        'shared/useTranslation.js': ['object/has-own'],
       }
 
       for (const [file, polyfills] of Object.entries(polyfillsByFile)) {
@@ -417,6 +416,20 @@ describe('babel build', () => {
           expect(content).not.toContain(`core-js-pure/stable/${polyfill}`)
         }
       }
+    }
+  )
+
+  it.each(buildStages)(
+    'does not include an Object.hasOwn polyfill, since Eufemia uses hasOwnProperty instead, on stage "%s"',
+    (stage) => {
+      stage = makeStagePathException(stage)
+
+      const content = fs.readFileSync(
+        path.resolve(PKG_ROOT, `build${stage}/shared/useTranslation.js`),
+        'utf-8'
+      )
+
+      expect(content).not.toContain('core-js-pure/stable/object/has-own')
     }
   )
 
