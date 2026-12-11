@@ -75,14 +75,27 @@ async function main() {
   const args = process.argv.slice(2)
   const candidateIndex = args.indexOf('--candidate')
   const keep = args.includes('--keep')
+  const candidatePath =
+    candidateIndex >= 0 ? args[candidateIndex + 1] : undefined
+
+  if (
+    candidateIndex >= 0 &&
+    (!candidatePath || candidatePath.startsWith('--'))
+  ) {
+    console.error(
+      'Usage: yarn workspace @dnb/eufemia test:types:compatibility [--candidate <path to tsc>] [--keep]'
+    )
+    process.exitCode = 1
+    return // stop here
+  }
 
   const baseline = readCompiler(
     requireFromPackage.resolve('typescript/package.json')
   )
   // --candidate takes the bin/tsc of another TypeScript 7 package, such as a beta
   const candidate = readCompiler(
-    candidateIndex >= 0
-      ? path.resolve(args[candidateIndex + 1], '..', '..', 'package.json')
+    candidatePath
+      ? path.resolve(candidatePath, '..', '..', 'package.json')
       : requireFromPackage.resolve('typescript-native/package.json')
   )
 
