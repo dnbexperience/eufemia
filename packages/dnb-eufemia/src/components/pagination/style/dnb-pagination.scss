@@ -79,7 +79,7 @@
     }
 
     // Gives the icon-only links a line box, so their focus and hover area
-    // keeps its size also in HTML v4 (limited-quirks)
+    // keeps its size also in limited-quirks mode (HTML v4) and quirks mode
     .dnb-anchor:is(
       .dnb-pagination__button--prev,
       .dnb-pagination__button--next
