@@ -81,7 +81,7 @@
   },
   "design-system/credits": {
     "to": "about/license",
-    "section": "credits"
+    "section": "third-party-materials"
   },
   "design-system/privacy": {
     "to": "about/license",
