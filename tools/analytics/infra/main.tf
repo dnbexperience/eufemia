@@ -1122,7 +1122,7 @@ resource "aws_lambda_permission" "snapshot_events" {
 # incoming webhook can't complete the SNS subscription handshake) just needs its
 # own aws_sns_topic_subscription pointed at this topic — alarm_actions never
 # change.
-# The MCP usage alarms in tools/mcp-lambda/infra publish here by name.
+# The MCP usage alarms in tools/eufemia-server/infra publish here by name.
 resource "aws_sns_topic" "snapshot_alerts" {
   name = "eufemia-${var.environment}-analytics-snapshot-alerts"
   tags = local.tags

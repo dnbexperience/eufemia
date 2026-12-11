@@ -7,7 +7,11 @@ import { expect, it } from 'vitest'
 
 it.each([
   ['CDN', '../../assets/check-cdn.ts', 'cdn-health-report.json'],
-  ['MCP', '../../mcp-lambda/src/check-http.ts', 'mcp-health-report.json'],
+  [
+    'MCP',
+    '../../eufemia-server/src/check-http.ts',
+    'mcp-health-report.json',
+  ],
   [
     'Analytics',
     '../../analytics/src/monitor/check-analytics.ts',

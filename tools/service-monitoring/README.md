@@ -27,7 +27,7 @@ A failure ending in "(blocked by Akamai, reference …)", in any service, means 
 
 ### MCP
 
-- **HTTP health, negotiation, tools, documentation or metadata:** the MCP server is down or answers incorrectly. Open the service link and the MCP Lambda logs, then the latest MCP deployment ([continuous deployment](../mcp-lambda/README.md#continuous-deployment)).
+- **HTTP health, negotiation, tools, documentation or metadata:** the MCP server is down or answers incorrectly. Open the service link and the MCP Lambda logs, then the latest MCP deployment ([continuous deployment](../eufemia-server/README.md#continuous-deployment)).
 - **deployment source or deployed source:** the latest deployment failed, has run for more than 60 minutes, or the server does not run the commit it published. Check that deployment run.
 
 ### Analytics
@@ -195,4 +195,4 @@ still needs an external uptime service for independent paging.
 
 ## Local validation
 
-Run the service-monitoring workspace scripts: test, test:types, lint and build. The build imports both shipped ESM bundles before packaging the ZIP, catching loader failures. Initialize Terraform with backend disabled and the committed lockfile before validation. Live check commands remain in the assets, mcp-lambda and analytics workspaces (check:cdn, check:http, check:analytics); they send no messages.
+Run the service-monitoring workspace scripts: test, test:types, lint and build. The build imports both shipped ESM bundles before packaging the ZIP, catching loader failures. Initialize Terraform with backend disabled and the committed lockfile before validation. Live check commands remain in the assets, eufemia-server and analytics workspaces (check:cdn, check:http, check:analytics); they send no messages.

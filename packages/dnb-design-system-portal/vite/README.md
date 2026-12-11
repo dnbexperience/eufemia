@@ -79,7 +79,7 @@ Search indexes each routable MDX source once. Imported tabs with their own route
 
 Search excludes drafts, non-routes, and pages marked `search: false`. Crawler rules in `robots.txt` apply independently, so a page such as `/collections/icons/` can remain available in Portal search.
 
-Vite serves the same query API locally. The dev server generates an index on demand. A local production build verifies section anchors against the rendered HTML and stages the index outside the site output for Vite Preview. Hosted PR previews query the latest release index. Production pages query the exact index published for their build. See the [rollout and rollback instructions](../../../tools/mcp-lambda/README.md#portal-search).
+Vite serves the same query API locally. The dev server generates an index on demand. A local production build verifies section anchors against the rendered HTML and stages the index outside the site output for Vite Preview. Hosted PR previews query the latest release index. Production pages query the exact index published for their build. See the [rollout and rollback instructions](../../../tools/eufemia-server/README.md#portal-search).
 
 ## Current Gaps
 

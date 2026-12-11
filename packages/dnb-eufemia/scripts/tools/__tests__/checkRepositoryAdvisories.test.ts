@@ -585,14 +585,14 @@ describe('checkRepositoryAdvisories', () => {
       ],
     })
 
-    const workspaces = ['packages/dnb-eufemia', 'tools/mcp-lambda']
+    const workspaces = ['packages/dnb-eufemia', 'tools/eufemia-server']
     const stubWorkspaces = (extra: Record<string, string> = {}) => {
       const files: Record<string, string> = {
         'yarn.lock': lockfile,
         'packages/dnb-eufemia/package.json': JSON.stringify({
           dependencies: { a: '1.0.0' },
         }),
-        'tools/mcp-lambda/package.json': JSON.stringify({
+        'tools/eufemia-server/package.json': JSON.stringify({
           dependencies: { 'dev-only': '9.0.0' },
         }),
         ...extra,
@@ -688,7 +688,7 @@ describe('checkRepositoryAdvisories', () => {
 
     it('checks the production packages of linked workspaces', async () => {
       stubWorkspaces({
-        'tools/mcp-lambda/package.json': JSON.stringify({
+        'tools/eufemia-server/package.json': JSON.stringify({
           dependencies: { 'eufemia-usage-ingest': 'workspace:*' },
           devDependencies: { 'dev-only': '9.0.0' },
         }),
@@ -703,7 +703,7 @@ describe('checkRepositoryAdvisories', () => {
       ])
 
       const matches = await checkRepositoryAdvisories({
-        workspaces: ['tools/mcp-lambda'],
+        workspaces: ['tools/eufemia-server'],
         accepted: {},
       })
 
@@ -712,14 +712,14 @@ describe('checkRepositoryAdvisories', () => {
 
     it('checks the optional dependencies of a workspace', async () => {
       stubWorkspaces({
-        'tools/mcp-lambda/package.json': JSON.stringify({
+        'tools/eufemia-server/package.json': JSON.stringify({
           optionalDependencies: { 'dev-only': '9.0.0' },
         }),
       })
       stubFetch(200, undefined, [advisoryFor('dev-only')])
 
       const matches = await checkRepositoryAdvisories({
-        workspaces: ['tools/mcp-lambda'],
+        workspaces: ['tools/eufemia-server'],
         accepted: {},
       })
 

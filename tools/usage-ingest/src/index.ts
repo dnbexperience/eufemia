@@ -1,6 +1,6 @@
 // The MCP usage record, its field rules and request-body decoding, shared by
 // the analytics ingest (tools/analytics) and the web MCP Lambda
-// (tools/mcp-lambda).
+// (tools/eufemia-server).
 
 /** Which MCP transport produced the event. Stamped server-side, never trusted from the client. */
 export type McpUsageTransport = 'local' | 'web'
@@ -89,7 +89,7 @@ export const PATH_PATTERN = /^\/[A-Za-z0-9/_.-]*$/
  * slashes, a single leading slash, and no empty, `.` or trailing segments. This
  * mirrors `normalizeDocsPath` in the docs server, so `/uilib/button.md`,
  * `uilib/button.md`, `/uilib/./button.md` and `\uilib\button.md` all name the
- * same document and are stored under one key. A test in tools/mcp-lambda pins
+ * same document and are stored under one key. A test in tools/eufemia-server pins
  * the parity, so this package stays free of dependencies.
  */
 function canonicalDocsPath(value: string): string {

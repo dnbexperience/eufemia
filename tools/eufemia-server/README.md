@@ -1,6 +1,6 @@
-# Eufemia MCP Server (AWS Lambda)
+# Eufemia Server (AWS Lambda)
 
-MCP server that exposes the Eufemia documentation to AI tools, deployed as an AWS Lambda function behind API Gateway.
+AWS Lambda functions behind API Gateway serve the Eufemia MCP server and Portal search.
 
 ## Architecture
 
@@ -10,7 +10,7 @@ POST /mcp/web → API Gateway HTTP API → Lambda (Node.js 22) → MCP SDK → D
 ```
 
 The server is stateless and serves both the MCP 2025 and `2026-07-28`
-protocol eras from the same `/mcp` URL. No session state is kept between
+protocol eras from the same `/mcp/web` URL. No session state is kept between
 invocations. Tool definitions and docs access are shared with the local MCP
 implementation in `packages/dnb-eufemia/src/mcp/`.
 
@@ -174,7 +174,7 @@ aws lambda put-function-concurrency \
 ## Project structure
 
 ```
-tools/mcp-lambda/
+tools/eufemia-server/
 ├── src/
 │   ├── resolve-docs-root.ts   # Docs-root resolution (env + candidates)
 │   ├── server.ts              # Adapter for the shared MCP server factory
@@ -253,12 +253,12 @@ yarn workspace eufemia-mcp-lambda check:http
 ```
 
 This reads public production endpoints and writes
-`tools/mcp-lambda/mcp-health-report.json`. Exit code 1 means unhealthy; a
+`tools/eufemia-server/mcp-health-report.json`. Exit code 1 means unhealthy; a
 pending deployment is reported explicitly and exits 0. To run the same
 read-only production checks outside Yarn, use:
 
 ```sh
-node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/mcp-lambda/src/check-http.ts
+node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/eufemia-server/src/check-http.ts
 ```
 
 The report is written to the current directory. An optional `GH_TOKEN` is sent
