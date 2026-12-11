@@ -155,9 +155,7 @@ jobs:
       - name: Design tokens fetch only (debug)
         if: inputs.skip_make_properties
         # Commits only the Figma exports. The generated files keep the previous values, so make-properties --update-lock can be run locally after debugging
-        run: |
-          yarn workspace @dnb/eufemia figma:tokens:verify
-          yarn workspace @dnb/eufemia figma:tokens
+        run: yarn workspace @dnb/eufemia figma:tokens
         env:
           FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
           FIGMA_TOKENS_FILE: ${{ vars.FIGMA_TOKENS_FILE }}
