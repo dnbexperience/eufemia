@@ -1,10 +1,45 @@
-import { Search, Flex, Chip, Menu, P } from '@dnb/eufemia/src'
-import { useState } from 'react'
+import {
+  Search,
+  Flex,
+  Chip,
+  Menu,
+  P,
+  Button,
+  ToggleButton,
+} from '@dnb/eufemia/src'
+import { useRef, useState } from 'react'
 import styled from '@emotion/styled'
 import ComponentBox from '../../../../shared/tags/ComponentBox'
 
+// Matches the filter area of the Figma Search panel.
+const PanelToolbar = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+
+  padding: 1rem;
+
+  background-color: var(--token-color-background-neutral-subtle);
+  border-bottom: 0.0625rem solid var(--token-color-stroke-neutral-subtle);
+`
+
+const PanelHeader = styled(PanelToolbar)`
+  padding-block: 0.5rem;
+`
+
+const PanelFooter = styled.div`
+  padding: 0.5rem 1rem;
+  border-top: 0.0625rem solid var(--token-color-stroke-neutral-subtle);
+`
+
 export const SearchDefault = () => (
-  <ComponentBox hideCode data-visual-test="search-default-group">
+  <ComponentBox
+    hideCode
+    scope={{ PanelFooter }}
+    data-visual-test="search-default-group"
+  >
     <Flex.Stack layoutEngine="css" wrap={false}>
       <Flex.Stack
         layoutEngine="css"
@@ -40,9 +75,26 @@ export const SearchDefault = () => (
         <Search.Panel
           label="Search components in a panel"
           minHeight={0}
-          panelDescription="Use the arrow keys to navigate search results."
+          panelDescription="Search results with a button to show all results. Use the arrow keys to navigate results and press Tab to reach the button."
           data={['Button', 'Input', 'Table']}
-        />
+        >
+          {({ results, close }) => (
+            <>
+              {results}
+              <PanelFooter>
+                <Button
+                  variant="tertiary"
+                  icon="chevron_right"
+                  text="Show all results"
+                  onClick={() => {
+                    // Show the full results in your application here.
+                    close()
+                  }}
+                />
+              </PanelFooter>
+            </>
+          )}
+        </Search.Panel>
       </Flex.Stack>
     </Flex.Stack>
   </ComponentBox>
@@ -55,105 +107,202 @@ export const SearchRounded = () => (
 )
 
 export const SearchHero = () => (
-  <ComponentBox hideCode data-visual-test="search-hero-group">
-    <Flex.Stack layoutEngine="css" wrap={false}>
-      <Flex.Stack
-        layoutEngine="css"
-        wrap={false}
-        gap="x-small"
-        data-visual-test="search-hero"
-        data-testid="search-hero"
-      >
-        <P>Search.Input</P>
-        <Search.Input
-          variant="hero"
-          shortcut
-          label="Search components and guidance"
-          placeholder="Search components and guidance"
-        />
-      </Flex.Stack>
-      <Flex.Stack
-        layoutEngine="css"
-        wrap={false}
-        gap="x-small"
-        data-visual-test="search-autocomplete-hero"
-        data-testid="search-autocomplete-hero"
-      >
-        <P>Search.Autocomplete</P>
-        <Search.Autocomplete
-          variant="hero"
-          shortcut
-          label="Search components and guidance"
-          placeholder="Search components and guidance"
-          data={['Button', 'Input', 'Table']}
-        />
-      </Flex.Stack>
-      <Flex.Stack
-        layoutEngine="css"
-        wrap={false}
-        gap="x-small"
-        data-visual-test="search-panel-hero"
-        data-testid="search-panel-hero"
-      >
-        <P>Search.Panel</P>
-        <Search.Panel
-          variant="hero"
-          shortcut
-          label="Search components and guidance in a panel"
-          placeholder="Search components and guidance"
-          panelDescription="Use the arrow keys to navigate search results."
-          data={['Button', 'Input', 'Table']}
-        />
-      </Flex.Stack>
-    </Flex.Stack>
+  <ComponentBox
+    hideCode
+    scope={{ PanelToolbar }}
+    data-visual-test="search-hero-group"
+  >
+    {() => {
+      const ScopedSearchPanel = () => {
+        const [scope, setScope] = useState<'components' | 'guidance'>(
+          'components'
+        )
+        const resultsByScope = {
+          components: [
+            { content: ['Button', 'Trigger an action or submit a form'] },
+            { content: ['Input', 'Enter a single line of text'] },
+            { content: ['Table', 'Compare data in rows and columns'] },
+          ],
+          guidance: [
+            {
+              content: [
+                'Accessibility',
+                'Make content usable for everyone',
+              ],
+            },
+            { content: ['Colors', 'Use the color palette and tokens'] },
+            { content: ['Typography', 'Set text with the type scale'] },
+          ],
+        }
+
+        return (
+          <Search.Panel
+            variant="hero"
+            shortcut
+            label="Search components and guidance in a panel"
+            placeholder="Search components and guidance"
+            panelDescription="Search results with a choice between components and guidance. Use the arrow keys to navigate results and press Tab to reach the choice."
+            data={resultsByScope[scope]}
+          >
+            {({ results }) => (
+              <>
+                <PanelToolbar>
+                  <ToggleButton.Group
+                    label="Search in"
+                    labelSrOnly
+                    value={scope}
+                    onChange={({ value }) =>
+                      setScope(value as 'components' | 'guidance')
+                    }
+                  >
+                    <ToggleButton text="Components" value="components" />
+                    <ToggleButton text="Guidance" value="guidance" />
+                  </ToggleButton.Group>
+                </PanelToolbar>
+                {results}
+              </>
+            )}
+          </Search.Panel>
+        )
+      }
+
+      return (
+        <Flex.Stack layoutEngine="css" wrap={false}>
+          <Flex.Stack
+            layoutEngine="css"
+            wrap={false}
+            gap="x-small"
+            data-visual-test="search-hero"
+            data-testid="search-hero"
+          >
+            <P>Search.Input</P>
+            <Search.Input
+              variant="hero"
+              shortcut
+              label="Search components and guidance"
+              placeholder="Search components and guidance"
+            />
+          </Flex.Stack>
+          <Flex.Stack
+            layoutEngine="css"
+            wrap={false}
+            gap="x-small"
+            data-visual-test="search-autocomplete-hero"
+            data-testid="search-autocomplete-hero"
+          >
+            <P>Search.Autocomplete</P>
+            <Search.Autocomplete
+              variant="hero"
+              shortcut
+              label="Search components and guidance"
+              placeholder="Search components and guidance"
+              data={['Button', 'Input', 'Table']}
+            />
+          </Flex.Stack>
+          <Flex.Stack
+            layoutEngine="css"
+            wrap={false}
+            gap="x-small"
+            data-visual-test="search-panel-hero"
+            data-testid="search-panel-hero"
+          >
+            <P>Search.Panel</P>
+            <ScopedSearchPanel />
+          </Flex.Stack>
+        </Flex.Stack>
+      )
+    }}
   </ComponentBox>
 )
 
 export const SearchCompact = () => (
-  <ComponentBox hideCode data-visual-test="search-compact-group">
-    <Flex.Stack layoutEngine="css" wrap={false}>
-      <Flex.Stack
-        layoutEngine="css"
-        wrap={false}
-        gap="x-small"
-        data-visual-test="search-compact"
-        data-testid="search-compact"
-      >
-        <P>Search.Input</P>
-        <Search.Input variant="compact" shortcut label="Search content" />
-      </Flex.Stack>
-      <Flex.Stack
-        layoutEngine="css"
-        wrap={false}
-        gap="x-small"
-        data-visual-test="search-autocomplete-compact"
-        data-testid="search-autocomplete-compact"
-      >
-        <P>Search.Autocomplete</P>
-        <Search.Autocomplete
-          variant="compact"
-          shortcut
-          label="Search components"
-          data={['Button', 'Input', 'Table']}
-        />
-      </Flex.Stack>
-      <Flex.Stack
-        layoutEngine="css"
-        wrap={false}
-        gap="x-small"
-        data-visual-test="search-panel-compact"
-        data-testid="search-panel-compact"
-      >
-        <P>Search.Panel</P>
-        <Search.Panel
-          variant="compact"
-          shortcut
-          label="Search components in a panel"
-          panelDescription="Use the arrow keys to navigate search results."
-          data={['Button', 'Input', 'Table']}
-        />
-      </Flex.Stack>
-    </Flex.Stack>
+  <ComponentBox
+    hideCode
+    scope={{ PanelHeader }}
+    data-visual-test="search-compact-group"
+  >
+    {() => {
+      const RecentSearchesPanel = () => {
+        const [recent, setRecent] = useState(['Button', 'Input', 'Table'])
+        const inputRef = useRef<HTMLInputElement>(null)
+
+        return (
+          <Search.Panel
+            variant="compact"
+            shortcut
+            label="Search components in a panel"
+            minHeight={0}
+            panelDescription="Recent searches with a button to clear them. Use the arrow keys to navigate searches and press Tab to reach the button."
+            data={recent}
+            inputRef={inputRef}
+          >
+            {({ results, close }) => (
+              <>
+                {recent.length > 0 && (
+                  <PanelHeader>
+                    <P>Recent searches</P>
+                    <Button
+                      variant="tertiary"
+                      text="Clear"
+                      onClick={() => {
+                        setRecent([])
+                        close()
+                        inputRef.current?.focus()
+                      }}
+                    />
+                  </PanelHeader>
+                )}
+                {results}
+              </>
+            )}
+          </Search.Panel>
+        )
+      }
+
+      return (
+        <Flex.Stack layoutEngine="css" wrap={false}>
+          <Flex.Stack
+            layoutEngine="css"
+            wrap={false}
+            gap="x-small"
+            data-visual-test="search-compact"
+            data-testid="search-compact"
+          >
+            <P>Search.Input</P>
+            <Search.Input
+              variant="compact"
+              shortcut
+              label="Search content"
+            />
+          </Flex.Stack>
+          <Flex.Stack
+            layoutEngine="css"
+            wrap={false}
+            gap="x-small"
+            data-visual-test="search-autocomplete-compact"
+            data-testid="search-autocomplete-compact"
+          >
+            <P>Search.Autocomplete</P>
+            <Search.Autocomplete
+              variant="compact"
+              shortcut
+              label="Search components"
+              data={['Button', 'Input', 'Table']}
+            />
+          </Flex.Stack>
+          <Flex.Stack
+            layoutEngine="css"
+            wrap={false}
+            gap="x-small"
+            data-visual-test="search-panel-compact"
+            data-testid="search-panel-compact"
+          >
+            <P>Search.Panel</P>
+            <RecentSearchesPanel />
+          </Flex.Stack>
+        </Flex.Stack>
+      )
+    }}
   </ComponentBox>
 )
 
@@ -254,7 +403,7 @@ export const SearchAsync = () => (
 
 const FilteredSearchPanel = styled(Search.Panel)`
   && {
-    --search-width: 28.4375rem;
+    --search-width: 30rem;
   }
 `
 
@@ -264,10 +413,31 @@ const SearchPanelChips = styled(Chip.Group)`
   }
 `
 
+// Reserve the width of the widest label, so Sort keeps its place when the
+// sorting changes. When it wraps, it stays at the end of the row.
+const SortReserve = styled.span`
+  display: inline-grid;
+  justify-items: end;
+  margin-inline-start: auto;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+
+  > [aria-hidden] {
+    visibility: hidden;
+  }
+`
+
 export const SearchPanel = () => (
   <ComponentBox
     hideCode
-    scope={{ FilteredSearchPanel, SearchPanelChips }}
+    scope={{
+      FilteredSearchPanel,
+      SearchPanelChips,
+      PanelToolbar,
+      SortReserve,
+    }}
     data-visual-test="search-panel"
   >
     {() => {
@@ -326,21 +496,7 @@ export const SearchPanel = () => (
             >
               {({ results }) => (
                 <>
-                  <Flex.Container
-                    layoutEngine="css"
-                    data-testid="search-panel-toolbar"
-                    justify="space-between"
-                    align="center"
-                    gap="x-small"
-                    wrap
-                    style={{
-                      padding: '1rem',
-                      backgroundColor:
-                        'var(--token-color-background-neutral-subtle)',
-                      borderBottom:
-                        '1px solid var(--token-color-stroke-neutral-subtle)',
-                    }}
-                  >
+                  <PanelToolbar data-testid="search-panel-toolbar">
                     <SearchPanelChips
                       aria-label="Show results from"
                       rowGap="x-small"
@@ -351,40 +507,51 @@ export const SearchPanel = () => (
                       <Chip value="components">Components</Chip>
                       <Chip value="guidance">Guidance</Chip>
                     </SearchPanelChips>
-                    <Menu.Root
-                      alignOnTarget="right"
-                      arrowPosition="right"
-                      arrowPositionSelector=".dnb-button__icon"
-                    >
-                      <Menu.Button
+                    <SortReserve>
+                      <Menu.Root
+                        alignOnTarget="right"
+                        arrowPosition="right"
+                        arrowPositionSelector=".dnb-button__icon"
+                      >
+                        <Menu.Button
+                          variant="tertiary"
+                          icon="chevron_down"
+                          text={sortLabel}
+                          aria-label={
+                            sort === 'relevance'
+                              ? 'Sort results: Relevance'
+                              : 'Sorted: A–Z (alphabetical)'
+                          }
+                        />
+                        <Menu.List
+                          aria-label="Sort results"
+                          style={{ whiteSpace: 'nowrap' }}
+                        >
+                          <Menu.Action
+                            text="Relevance"
+                            icon={
+                              sort === 'relevance' ? 'check' : undefined
+                            }
+                            onClick={() => setSort('relevance')}
+                          />
+                          <Menu.Action
+                            text="Alphabetical"
+                            icon={
+                              sort === 'alphabetical' ? 'check' : undefined
+                            }
+                            onClick={() => setSort('alphabetical')}
+                          />
+                        </Menu.List>
+                      </Menu.Root>
+                      <Button
+                        aria-hidden
+                        tabIndex={-1}
                         variant="tertiary"
                         icon="chevron_down"
-                        text={sortLabel}
-                        aria-label={
-                          sort === 'relevance'
-                            ? 'Sort results: Relevance'
-                            : 'Sorted: A–Z (alphabetical)'
-                        }
+                        text="Sorted: A–Z"
                       />
-                      <Menu.List
-                        aria-label="Sort results"
-                        style={{ whiteSpace: 'nowrap' }}
-                      >
-                        <Menu.Action
-                          text="Relevance"
-                          icon={sort === 'relevance' ? 'check' : undefined}
-                          onClick={() => setSort('relevance')}
-                        />
-                        <Menu.Action
-                          text="Alphabetical"
-                          icon={
-                            sort === 'alphabetical' ? 'check' : undefined
-                          }
-                          onClick={() => setSort('alphabetical')}
-                        />
-                      </Menu.List>
-                    </Menu.Root>
-                  </Flex.Container>
+                    </SortReserve>
+                  </PanelToolbar>
                   {results}
                 </>
               )}
