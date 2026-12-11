@@ -167,8 +167,15 @@ async function main() {
   const incompatible = new Set<string>()
   const errors = new Map<string, Array<string>>()
   results.forEach((result, index) => {
+    const parsed = parseCompilerOutput(result.output)
+    if (result.code !== 0 && parsed.length === 0) {
+      console.error(result.output)
+      throw new Error(
+        `${compilers[index].label} failed without type errors.`
+      )
+    }
     const classified = classifyErrors({
-      errors: parseCompilerOutput(result.output),
+      errors: parsed,
       assertions: analysis.assertions,
       assertionsFile,
     })
@@ -198,6 +205,8 @@ async function main() {
     'Removed exports': analysis.removedExports,
     'Exports whose types are not equivalent': [...incompatible].sort(),
     'Lost @deprecated tags': analysis.lostDeprecations,
+    'Files with more `any` types': analysis.addedAny,
+    'Changed files that could not be compared': analysis.uncheckedModules,
     'Errors in the candidate type definitions': formatErrors(true),
     'Errors in the compatibility check': formatErrors(false),
   }

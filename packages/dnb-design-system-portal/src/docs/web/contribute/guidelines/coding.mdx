@@ -76,7 +76,7 @@ We publish type definitions emitted by TypeScript 6. TypeScript 7 emits some of 
 yarn workspace @dnb/eufemia test:types:compatibility
 ```
 
-It compares the type definitions emitted by both compilers and reports removed exports, exports whose types are no longer equivalent, lost `@deprecated` tags, and invalid declarations. Use `--candidate <path to bin/tsc>` to test another TypeScript 7 version, and `--keep` to inspect the output in `.type-compatibility/`.
+It compares the type definitions emitted by both compilers and reports removed exports, exports whose types are no longer equivalent, lost `@deprecated` tags, added `any` types, and invalid declarations. Use `--candidate <path to bin/tsc>` to test another TypeScript 7 version, and `--keep` to inspect the output in `.type-compatibility/`.
 
 - **Upgrading tsgo:** tsgo is installed as `typescript-native`, with a Yarn patch that renames its `tsc` bin to `tsgo`. When you upgrade it, regenerate the patch with `yarn patch`, and check whether `--incremental` and watch mode now re-check dependent files correctly. tsgo 7.0 doesn't, which is why `test:types` runs without build info and `test:types:watch` still uses TypeScript 6.
 - **Compiler API:** TypeScript 7.0 has no compiler API, and the one in TypeScript 7.1 is new. These scripts use the TypeScript 6 API: `scripts/tools/runE2eConditionally/planner.ts`, `scripts/tools/runScreenshotsConditionally/tsDependencyGraph.ts` and `scripts/tools/typeDefinitionsCompatibility/` (program and type checker), and `scripts/tools/vitest/findTestsReadingChangedFiles.ts`, `scripts/eslint/plugins/docs-types/rules/sync-docs-jsdoc.js` and the portal's `vite/client/plugins/test-page-filter.ts` (parser only). typescript-eslint needs TypeScript 6 too.

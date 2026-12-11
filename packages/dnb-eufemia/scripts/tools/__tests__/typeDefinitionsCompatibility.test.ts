@@ -146,6 +146,10 @@ describe('typeDefinitionsCompatibility', () => {
       'narrowed.d.ts': `export declare function get(): { value: string | undefined };\n`,
       'types.d.ts': `export type Props = {\n    /** @deprecated use next */\n    old?: string;\n    next?: string;\n};\n`,
       'Input.d.ts': `import type { Props } from "./types";\nexport type * from "./types";\nexport declare function Input(props: Props): "a" | "b";\n`,
+      'plugin.d.cts': `declare const plugin: { create(name: string): void };\nexport = plugin;\n`,
+      'Rule.d.cts': `declare class Rule {\n    private id;\n    check(): "a" | "b";\n}\nexport = Rule;\n`,
+      'Provider.d.ts': `export declare class Provider {\n    private id;\n    static blurDelay: number;\n}\n`,
+      'any.d.ts': `export declare function get(): { value: number };\n`,
     })
     writeTree(path.join(root, 'emitted'), {
       'Store.d.ts': klass.replace(/"/g, "'"),
@@ -155,6 +159,10 @@ describe('typeDefinitionsCompatibility', () => {
       'narrowed.d.ts': `export declare function get(): { value: string };\n`,
       'types.d.ts': `export type Props = {\n    /** @deprecated use next */\n    old?: string;\n    next?: string;\n};\n`,
       'Input.d.ts': `import type { Props } from './types';\nexport type * from './types';\nexport declare function Input(props: Props): 'b' | 'a';\n`,
+      'plugin.d.cts': `declare const plugin: { create(name: number): void };\nexport = plugin;\n`,
+      'Rule.d.cts': `declare class Rule {\n    private id;\n    check(): 'b' | 'a';\n}\nexport = Rule;\n`,
+      'Provider.d.ts': `export declare class Provider {\n    private id;\n}\n`,
+      'any.d.ts': `export declare function get(): { value: any };\n`,
     })
 
     result = check()
@@ -183,13 +191,23 @@ describe('typeDefinitionsCompatibility', () => {
   })
 
   it('reports exports whose types are not equivalent', () => {
-    expect(result.incompatible).toEqual(['narrowed.d.ts: get'])
+    expect(result.incompatible).toEqual([
+      'Provider.d.ts: Provider (static members)',
+      'narrowed.d.ts: get',
+      'plugin.d.cts: export=',
+    ])
     expect(result.other).toEqual([])
+  })
+
+  it('reports files where the candidate has more any types', () => {
+    expect(result.analysis.addedAny).toEqual(['any.d.ts: 0 → 1'])
   })
 
   it('accepts equivalent compound components and classes with private members', () => {
     expect(result.incompatible).not.toContain('Component.d.ts: default')
     expect(result.incompatible).not.toContain('useStore.d.ts: useStore')
+    expect(result.incompatible).not.toContain('Rule.d.cts: export=')
+    expect(result.files.changed).toContain('Rule.d.cts')
   })
 
   it('keeps deprecations of members declared in unchanged files', () => {
