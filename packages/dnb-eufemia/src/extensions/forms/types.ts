@@ -710,7 +710,7 @@ export type OnSubmitParams<Data = JsonObject> = {
   transformData: (data: Data, handler: TransformData) => Partial<Data>
 
   /** Will filter data based on the given "filterDataHandler" method. Filters the internal data set, unless `data` is given */
-  filterData: (filterDataHandler: FilterData, data?: Data) => Partial<Data>
+  filterData(filterDataHandler: FilterData, data?: Data): Partial<Data>
 
   /** Will remove browser-side stored autocomplete data  */
   resetForm: () => void

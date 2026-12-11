@@ -2124,8 +2124,7 @@ export default function Provider<Data extends JsonObject>(
       filterDataHandler as ContextState['filterDataHandler'],
     getSubmitData,
     getSubmitParams: getSubmitParams as ContextState['getSubmitParams'],
-    addOnChangeHandler:
-      addOnChangeHandler as ContextState['addOnChangeHandler'],
+    addOnChangeHandler,
     scrollToTop,
     registerSectionSchema,
 
