@@ -285,7 +285,7 @@ platform-filtered hits with snippets. The client renders them in that order.
 
 Published Portal pages reference the index digest from their build. Redeploy a
 previous Pages artifact to restore its matching index. Retain the corresponding
-S3 objects for rollbacks and open browser tabs. Hosted previews use v1/latest.
-Re-running an older release can also move that pointer back. To restore preview
-search, publish the current release again. Keep /v1 compatible with published
-Portal builds when changing the index format or response.
+S3 objects for rollbacks and open browser tabs. Hosted previews use the versioned
+`v1/latest` pointer. Re-running an older release can move that pointer back. To
+restore preview search, publish the current release again. Keep /v1 compatible
+with published Portal builds when changing the index format or response.
