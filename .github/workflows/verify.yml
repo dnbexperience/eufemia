@@ -163,8 +163,10 @@ jobs:
           cache-version: ${{ secrets.CACHE_VERSION }}
 
       - name: Run type checks
-        # Every workspace with a type-check script runs here — keep this list
-        # complete when adding one. The checks use tsgo (TypeScript 7) without
+        # Every workspace with a type-check script runs here, except
+        # eufemia-assets-hosting and eufemia-service-monitoring, which run in
+        # assets.yml and service-monitoring.yml — keep this list complete when
+        # adding one. The checks use tsgo (TypeScript 7) without
         # build info, because tsgo 7.0 can skip files that need a re-check when
         # it reuses one. test:types:definitions emits the published .d.ts files
         # with TypeScript 6 and checks them with both compilers.
