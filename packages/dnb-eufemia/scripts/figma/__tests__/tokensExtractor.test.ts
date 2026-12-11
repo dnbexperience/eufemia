@@ -20,7 +20,7 @@ const white = { r: 1, g: 1, b: 1, a: 1 }
 const green = { r: 0, g: 0.4470588266849518, b: 0.4470588266849518, a: 1 }
 
 /** The remaining brand modes only exist so every configured export can be written */
-const restModes = ['1:2', '1:3', '1:4', '1:5', '1:6', '1:7', '1:8']
+const restModes = ['1:2', '1:3', '1:4', '1:5', '1:6']
 const inAllModes = <Value>(value: Value) =>
   Object.fromEntries(restModes.map((modeId) => [modeId, value]))
 
@@ -37,8 +37,6 @@ const meta: FigmaLocalVariables = {
         { modeId: '1:4', name: 'dnbcarnegie-light' },
         { modeId: '1:5', name: 'dnbeiendom-light' },
         { modeId: '1:6', name: 'dnbeiendom-dark' },
-        { modeId: '1:7', name: 'sbanken-new-light' },
-        { modeId: '1:8', name: 'sbanken-new-dark' },
       ],
       defaultModeId: '1:0',
       variableIds: [
@@ -674,15 +672,13 @@ describe('extractTokens', () => {
       '/tokens/color.tokens.json',
       '/tokens/brand/dnb-light.tokens.json',
       '/tokens/brand/dnb-dark.tokens.json',
-      '/tokens/brand/sbanken-light.tokens.json',
-      '/tokens/brand/sbanken-dark.tokens.json',
+      '/tokens/brand/coconut-light.tokens.json',
+      '/tokens/brand/coconut-dark.tokens.json',
       '/tokens/brand/dnbcarnegie-light.tokens.json',
       '/tokens/brand/birdhouse-light.tokens.json',
       '/tokens/brand/birdhouse-dark.tokens.json',
-      '/tokens/brand/coconut-light.tokens.json',
-      '/tokens/brand/coconut-dark.tokens.json',
     ])
-    expect(fs.outputFile).toHaveBeenCalledTimes(10)
+    expect(fs.outputFile).toHaveBeenCalledTimes(8)
     expect(fs.outputFile).not.toHaveBeenCalledWith(
       '/tokens/rawFetchData/variables-local.json',
       expect.anything()
