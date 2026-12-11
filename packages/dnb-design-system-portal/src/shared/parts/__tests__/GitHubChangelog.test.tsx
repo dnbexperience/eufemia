@@ -14,7 +14,10 @@ import GitHubChangelog, {
 import type { GitHubRelease } from '../../../../vite/client/plugins/github-releases'
 
 beforeEach(() => resetLevels(2))
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  delete Element.prototype.scrollIntoView
+})
 
 const releases: GitHubRelease[] = Array.from(
   { length: 11 },
@@ -83,8 +86,6 @@ describe('GitHubChangelog', () => {
     })
     expect(document.querySelectorAll('article')).toHaveLength(11)
     expect(document.getElementById('v11100-features')).not.toBeNull()
-
-    delete Element.prototype.scrollIntoView
   })
 
   it('does not reveal more releases for unrelated links', () => {
