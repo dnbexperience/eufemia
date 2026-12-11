@@ -1,10 +1,16 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLocation } from 'react-router'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Button, Hr, P } from '@dnb/eufemia/src'
+import decodeHashId from '@dnb/eufemia/src/shared/helpers/decodeHashId'
 import AutoLinkHeader from '../../../../shared/tags/AutoLinkHeader'
 import basicComponents from '../../../../shared/tags/markdownComponents'
-import { getSlugFromReactHeading } from '../../../../uilib/utils/slug.mjs'
+import {
+  getSlugFromReactHeading,
+  getSlugFromText,
+} from '../../../../uilib/utils/slug.mjs'
+import { applyRouteFocus } from '../../../../../vite/client/route-focus'
 import type { GitHubRelease } from '../../../../../vite/client/plugins/github-releases'
 
 const pageSize = 10
@@ -18,6 +24,34 @@ export function prepareReleaseNotes(body: string) {
   return body
     .replace(leadingHeading, '')
     .replace(/^###\s+:[^:\n]+:\s*/gm, '### ')
+    .split('\n')
+    .map(removeColorCodeClosures)
+    .join('\n')
+}
+
+// Color codes in commit messages, such as #EBEBEB, end up in the generated
+// release notes as closed issues.
+function removeColorCodeClosures(line: string) {
+  const index = line.indexOf(', closes [#')
+  if (index === -1) {
+    return line
+  }
+
+  const refs = Array.from(
+    line.slice(index).matchAll(/\[#([^\]]+)\]/g),
+    ([, ref]) => ref
+  )
+  return refs.some((ref) => !/^\d+$/.test(ref))
+    ? line.slice(0, index)
+    : line
+}
+
+function findLinkedRelease(releases: GitHubRelease[], hash: string) {
+  const id = decodeHashId(hash.slice(1))
+  return releases.findIndex(({ tagName }) => {
+    const slug = getSlugFromText(tagName)
+    return id === slug || id.startsWith(`${slug}-`)
+  })
 }
 
 export function getReleaseType(release: GitHubRelease) {
@@ -54,8 +88,27 @@ export default function GitHubChangelog({
 }: {
   releases: GitHubRelease[]
 }) {
+  const { hash } = useLocation()
   const [visibleCount, setVisibleCount] = useState(pageSize)
   const visibleReleases = releases.slice(0, visibleCount)
+  const linkedIndex = useMemo(
+    () => findLinkedRelease(releases, hash),
+    [releases, hash]
+  )
+
+  const focusAfterReveal = useRef(false)
+
+  // Server-rendered pages don't know the hash, so a linked older release is
+  // revealed after hydration.
+  useEffect(() => {
+    if (linkedIndex >= visibleCount) {
+      focusAfterReveal.current = true
+      setVisibleCount(Math.ceil((linkedIndex + 1) / pageSize) * pageSize)
+    } else if (focusAfterReveal.current) {
+      focusAfterReveal.current = false
+      applyRouteFocus(hash)
+    }
+  }, [hash, linkedIndex, visibleCount])
 
   const componentsByReleaseTag = useMemo(() => {
     return new Map(
