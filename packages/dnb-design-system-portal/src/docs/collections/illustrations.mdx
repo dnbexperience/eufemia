@@ -11,8 +11,6 @@ Eufemia maintains a shared library of brand illustrations as SVG files, with opt
 
 [Browse the Eufemia Illustrations gallery](https://eufemia-illustrations.pages.dnb.ghe.com/) (DNB sign-in required) to search in English or Norwegian, filter by brand and category, preview animations, and copy import paths or download files.
 
-Sbanken is the default collection. Choose illustrations for the brand you're working with. Other brands become available when their illustrations are added.
-
 ## Sources and colors
 
 The library uses approved illustrations from [DNB Brand Centre](https://bc.dnb.no/). Each collection's source is linked in the gallery. The illustrations retain their original colors and proportions across application themes. Use categories and search tags to find illustrations.
@@ -27,31 +25,31 @@ yarn add --exact @eufemia/illustrations
 
 ### SVG illustrations
 
-Import an SVG directly from its asset path. For example, in a React application using Vite:
+Copy the SVG import path from the gallery and use it in place of the path below. In Vite, append `?url` to import the SVG as a URL.
 
 ```tsx
-import illustrationUrl from '@eufemia/illustrations/assets/sbanken/bank-account.svg?url'
+import illustrationUrl from '@eufemia/illustrations/assets/<brand>/<slug>.svg?url'
 
-export function BankAccountIllustration() {
+export function Illustration() {
   return <img src={illustrationUrl} alt="" />
 }
 ```
 
 Use `alt=""` for decorative illustrations. If the illustration conveys information, describe its meaning in context.
 
-Paths follow `assets/<brand>/<slug>.svg`. Copy the path from the gallery. Installing the package downloads the collection, but application builds include only the assets you import. The package has no runtime dependencies and includes no gallery or animation player code in your application.
+Installing the package downloads the collection, but application builds include only the assets you import. The package has no runtime dependencies and includes no gallery or animation player code in your application.
 
 For public URLs without package installation or authentication, use the [Asset CDN](/web/ai-tools-and-resources/asset-cdn/#illustrations). Pin a release version so updates cannot change your illustrations unexpectedly.
 
 ### Animations
 
-Animations are separate Lottie JSON files at `animations/<brand>/<slug>.json`. Install a player separately, such as `lottie-react` for React or `lottie-web` for other frameworks. For example, with `lottie-react`:
+Copy the Lottie JSON import path from the gallery and use it in place of the path below. Install a player separately, such as `lottie-react` for React or `lottie-web` for other frameworks.
 
 ```tsx
 import Lottie from 'lottie-react'
-import animationData from '@eufemia/illustrations/animations/sbanken/confetti.json'
+import animationData from '@eufemia/illustrations/animations/<brand>/<slug>.json'
 
-export function ConfettiAnimation() {
+export function IllustrationAnimation() {
   return (
     <Lottie animationData={animationData} autoplay={false} loop={false} />
   )
