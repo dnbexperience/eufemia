@@ -141,7 +141,10 @@ export default function Popover(props: PopoverProps) {
   const showDelay = showDelayProp ?? 0
   const hideDelay = hideDelayProp ?? 0
 
-  const hasExplicitTargetElement = Object.hasOwn(props, 'targetElement')
+  const hasExplicitTargetElement = Object.prototype.hasOwnProperty.call(
+    props,
+    'targetElement'
+  )
 
   const shouldRenderTrigger =
     !hasExplicitTargetElement && typeof targetSelector !== 'string'

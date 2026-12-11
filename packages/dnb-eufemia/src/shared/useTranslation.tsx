@@ -106,12 +106,15 @@ export default function useTranslation<
       | undefined
     let hasExplicitCurrent = false
     let currentMessages = undefined as T | undefined
-    if (explicitMessages && Object.hasOwn(explicitMessages, locale)) {
+    if (
+      explicitMessages &&
+      Object.prototype.hasOwnProperty.call(explicitMessages, locale)
+    ) {
       hasExplicitCurrent = true
       currentMessages = explicitMessages[locale] as T | undefined
     } else if (
       contextTranslations &&
-      Object.hasOwn(contextTranslations, locale)
+      Object.prototype.hasOwnProperty.call(contextTranslations, locale)
     ) {
       hasExplicitCurrent = true
       currentMessages = contextTranslations[locale] as T | undefined

@@ -404,6 +404,7 @@ describe('babel build', () => {
         'components/input/Input.js': ['json/parse'],
         'components/input-masked/TextMask.js': ['instance/flags'],
         'components/table/TableContainer.js': ['instance/unshift'],
+        'shared/useTranslation.js': ['object/has-own'],
       }
 
       for (const [file, polyfills] of Object.entries(polyfillsByFile)) {
@@ -530,8 +531,7 @@ describe('babel build', () => {
             expect(content).toContain(
               'import defaultLocales from "./locales/index.js";'
             )
-            expect(content).toContain('_Object$hasOwn')
-            expect(content).not.toContain('Object.hasOwn')
+            expect(content).toContain('Object.prototype.hasOwnProperty')
           }
         }
         break
@@ -580,8 +580,7 @@ describe('babel build', () => {
               ),
               'utf-8'
             )
-            expect(content).toContain('Object.hasOwn')
-            expect(content).not.toContain('_Object$hasOwn')
+            expect(content).toContain('Object.prototype.hasOwnProperty')
             expect(content).toContain(
               'import Context from "./Context.js";'
             )

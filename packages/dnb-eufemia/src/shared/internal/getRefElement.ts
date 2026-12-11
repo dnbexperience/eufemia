@@ -19,7 +19,10 @@ export default function getRefElement(
     element = getRefElement(unknownTarget.current._ref)
   }
 
-  if (element && Object.hasOwn(element, 'current')) {
+  if (
+    element &&
+    Object.prototype.hasOwnProperty.call(element, 'current')
+  ) {
     element = (element as RefObject<HTMLElement>).current
   }
 

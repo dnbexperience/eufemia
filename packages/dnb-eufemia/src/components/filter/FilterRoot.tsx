@@ -274,7 +274,9 @@ function FilterRoot({
       if (isManual) {
         const appliedFilters = getCommittedState().filters
 
-        if (Object.hasOwn(appliedFilters, filterKey)) {
+        if (
+          Object.prototype.hasOwnProperty.call(appliedFilters, filterKey)
+        ) {
           submitFilterRemoval(filterKey)
         } else {
           setFilter(filterKey, undefined)
