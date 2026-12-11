@@ -497,24 +497,15 @@ test.describe('Table sticky column', () => {
 
     await page.emulateMedia({ reducedMotion: 'reduce' })
 
-    // Like in "keeps wide focused elements clear of the sticky column", WebKit may scroll a wide element into view only after "useStickyColumn" checks it in the next frame
-    const wideStep = (title: string, body: () => Promise<void>) =>
-      (browserName === 'webkit' ? test.step.skip : test.step)(title, body)
-
     await test.step('with an element hidden underneath the sticky column', async () => {
       await focusTargetFromStickyColumn('first')
       await expect.poll(() => hiddenWidth('first')).toBeLessThanOrEqual(0)
     })
 
-    await wideStep(
-      'with a wide element hidden underneath the sticky column',
-      async () => {
-        await focusTargetFromStickyColumn('first', { wide: true })
-        await expect
-          .poll(() => hiddenWidth('first'))
-          .toBeLessThanOrEqual(0)
-      }
-    )
+    await test.step('with a wide element hidden underneath the sticky column', async () => {
+      await focusTargetFromStickyColumn('first', { wide: true })
+      await expect.poll(() => hiddenWidth('first')).toBeLessThanOrEqual(0)
+    })
 
     await test.step('with the last column, when tabbing backwards', async () => {
       await page
@@ -527,13 +518,10 @@ test.describe('Table sticky column', () => {
       await expect.poll(() => hiddenWidth('last')).toBeLessThanOrEqual(0)
     })
 
-    await wideStep(
-      'with a wide element and the last column, when tabbing backwards',
-      async () => {
-        await focusTargetFromStickyColumn('last', { wide: true })
-        await expect.poll(() => hiddenWidth('last')).toBeLessThanOrEqual(0)
-      }
-    )
+    await test.step('with a wide element and the last column, when tabbing backwards', async () => {
+      await focusTargetFromStickyColumn('last', { wide: true })
+      await expect.poll(() => hiddenWidth('last')).toBeLessThanOrEqual(0)
+    })
   })
 
   test('keeps the scroll position when an app focuses an element underneath the sticky column without scrolling', async ({
