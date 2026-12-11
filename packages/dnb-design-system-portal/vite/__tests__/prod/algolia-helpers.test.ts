@@ -18,9 +18,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const portalRoot = path.resolve(__dirname, '../..')
 
 describe('algolia-helpers', () => {
-  it('prepares settings and records before atomically replacing the live index', async () => {
+  it('updates the live index in place without duplicating records', async () => {
     const content = 'Use `<button>` & `<Td>` and keep &lt;literal&gt;.'
-    const records = [{ objectID: 'web/components/button', content }]
+    const records = [{ objectID: '/button:0', content }]
     const settings = { attributeForDistinct: 'url', distinct: true }
     const operations: string[] = []
     const operation = (name: string, result = {}) =>
@@ -30,30 +30,29 @@ describe('algolia-helpers', () => {
           return result
         }),
       }))
-    const temporary = {
-      setSettings: operation('settings'),
-      saveObjects: operation('records', {
-        objectIDs: ['web/components/button'],
+    const index = {
+      browseObjects: vi.fn(async ({ batch }) => {
+        operations.push('browse')
+        batch([{ objectID: '/button:0' }, { objectID: '/removed:0' }])
       }),
-      delete: operation('delete'),
+      deleteObjects: operation('delete'),
+      setSettings: operation('settings'),
+      saveObjects: operation('records', { objectIDs: ['/button:0'] }),
     }
     const client = {
-      initIndex: vi.fn((_name: string) => temporary),
-      copyIndex: operation('copy'),
-      moveIndex: operation('move'),
+      initIndex: vi.fn(() => index),
+      copyIndex: vi.fn(),
     }
+
     await expect(
       replaceAlgoliaRecords(client, 'docs', records, settings)
-    ).resolves.toEqual({
-      objectIDs: ['web/components/button'],
-    })
-    const temporaryName = client.initIndex.mock.calls[0][0]
-    expect(temporaryName).not.toBe('docs')
-    expect(client.copyIndex).toHaveBeenCalledWith('docs', temporaryName, {
-      scope: ['settings', 'synonyms', 'rules'],
-    })
-    expect(temporary.setSettings).toHaveBeenCalledWith(settings)
-    expect(temporary.saveObjects).toHaveBeenCalledWith([
+    ).resolves.toEqual({ objectIDs: ['/button:0'] })
+
+    expect(client.initIndex).toHaveBeenCalledWith('docs')
+    expect(client.copyIndex).not.toHaveBeenCalled()
+    expect(index.deleteObjects).toHaveBeenCalledWith(['/removed:0'])
+    expect(index.setSettings).toHaveBeenCalledWith(settings)
+    expect(index.saveObjects).toHaveBeenCalledWith([
       {
         ...records[0],
         content:
@@ -61,32 +60,25 @@ describe('algolia-helpers', () => {
       },
     ])
     expect(records[0].content).toBe(content)
-    expect(client.moveIndex).toHaveBeenCalledWith(temporaryName, 'docs')
-    expect(operations).toEqual(['copy', 'settings', 'records', 'move'])
-    expect(temporary.delete).not.toHaveBeenCalled()
+    expect(operations).toEqual(['browse', 'delete', 'settings', 'records'])
   })
 
-  it('keeps the live index untouched and cleans up when preparation fails', async () => {
-    const error = new Error('Upload failed')
-    const wait = vi.fn().mockResolvedValue({})
-    const temporary = {
+  it('creates a missing index without deleting records', async () => {
+    const wait = vi.fn().mockResolvedValue({ objectIDs: [] })
+    const index = {
+      browseObjects: vi.fn().mockRejectedValue({ status: 404 }),
+      deleteObjects: vi.fn(() => ({ wait })),
       setSettings: vi.fn(() => ({ wait })),
-      saveObjects: vi.fn(() => ({
-        wait: vi.fn().mockRejectedValue(error),
-      })),
-      delete: vi.fn(() => ({ wait })),
+      saveObjects: vi.fn(() => ({ wait })),
     }
-    const client = {
-      initIndex: vi.fn(() => temporary),
-      copyIndex: vi.fn(() => ({ wait })),
-      moveIndex: vi.fn(),
-    }
-    await expect(
-      replaceAlgoliaRecords(client, 'docs', [], {})
-    ).rejects.toBe(error)
-    expect(client.moveIndex).not.toHaveBeenCalled()
-    expect(temporary.delete).toHaveBeenCalledOnce()
+    const client = { initIndex: vi.fn(() => index) }
+
+    await replaceAlgoliaRecords(client, 'docs', [], {})
+
+    expect(index.deleteObjects).not.toHaveBeenCalled()
+    expect(index.saveObjects).toHaveBeenCalledWith([])
   })
+
   describe('heading slugs', () => {
     // Mirrors how push-algolia walks a document: it holds an mdast node.
     function firstHeading(markdown: string) {

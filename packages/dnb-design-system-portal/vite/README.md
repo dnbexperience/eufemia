@@ -71,7 +71,7 @@ In production, `prerender.mjs` builds the client and server bundles, collects ro
 
 - `prerender.mjs` runs the full production build and prerender flow.
 - `prerender-utils.ts` contains shared HTML injection and markdown path helpers.
-- `push-algolia.mjs` reuses the MCP/llms.txt MDX converter to index each documentation section and its prose. Production indexing verifies anchors against prerendered HTML and atomically replaces records and search settings, preserving synonyms and rules. Use `--dry-run` to inspect source records without publishing.
+- `push-algolia.mjs` reuses the MCP/llms.txt MDX converter to index each documentation section and its prose. Production indexing verifies anchors against prerendered HTML and updates records and search settings in place, deleting stale records first to stay within the Algolia record quota and preserving synonyms and rules. Use `--dry-run` to inspect source records without publishing.
 - `generate-llm-metadata.mts` creates `llms.txt` and markdown copies for documentation entries.
 
 The search panel offers Web, iOS, and Android platform chips, defaulting to Web. Changing the platform reruns the current query. Each section record carries a `platform` facet. Routes under `/web/`, `/ios/`, and `/android/` belong to their platform; all other routes, such as `/collections/icons/`, belong to all three. Algolia applies the selected `platform` filter before ranking and limiting results.
