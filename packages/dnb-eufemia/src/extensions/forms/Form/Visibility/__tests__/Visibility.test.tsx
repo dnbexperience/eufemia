@@ -191,6 +191,32 @@ describe('Visibility', () => {
       })
       expect(onSubmit).toHaveBeenCalledTimes(0)
     })
+
+    it('should validate fields in a nested Visibility with keepInDOM={false} when the parent is hidden', async () => {
+      const onSubmit = vi.fn()
+      const onSubmitRequest = vi.fn()
+
+      render(
+        <Form.Handler
+          defaultData={{ foo: 'x' }}
+          onSubmit={onSubmit}
+          onSubmitRequest={onSubmitRequest}
+        >
+          <Form.Visibility visible={false} keepInDOM>
+            <Form.Visibility visible keepInDOM={false}>
+              <Field.String path="/foo" minLength={3} />
+            </Form.Visibility>
+          </Form.Visibility>
+        </Form.Handler>
+      )
+
+      fireEvent.submit(document.querySelector('form'))
+
+      await waitFor(() => {
+        expect(onSubmitRequest).toHaveBeenCalledTimes(1)
+      })
+      expect(onSubmit).toHaveBeenCalledTimes(0)
+    })
   })
 
   describe('pathDefined', () => {

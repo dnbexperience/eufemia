@@ -157,7 +157,10 @@ function Visibility(props: FormVisibilityProps) {
     <VisibilityContext
       value={{
         isVisible: open && parentVisibility?.isVisible !== false,
-        keepInDOM,
+        keepInDOM:
+          keepInDOM ||
+          (parentVisibility?.isVisible === false &&
+            parentVisibility.keepInDOM),
         props, // Used by ValueBlock and for when nested in a Visibility
       }}
     >
