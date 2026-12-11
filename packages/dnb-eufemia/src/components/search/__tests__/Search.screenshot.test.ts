@@ -113,7 +113,16 @@ describe.each(['ui', 'sbanken', 'carnegie'])(
       })
     })
 
-    it.each(['default', 'dark', 'small', 'sorting', 'keyboard'])(
+    const panelModes = [
+      'default',
+      'dark',
+      'small',
+      'sorting',
+      'keyboard',
+      'dark keyboard',
+    ]
+
+    it.each(panelModes)(
       'matches the panel with controls in %s mode',
       async (mode) => {
         await makeScreenshot({
@@ -137,7 +146,9 @@ describe.each(['ui', 'sbanken', 'carnegie'])(
                   },
                 ]
               : []),
-            ...(mode === 'keyboard' ? [{ keypress: 'ArrowDown' }] : []),
+            ...(mode.endsWith('keyboard')
+              ? [{ keypress: 'ArrowDown' }]
+              : []),
           ],
           style: {
             'padding-bottom': '36rem',
@@ -148,7 +159,7 @@ describe.each(['ui', 'sbanken', 'carnegie'])(
           ...(mode === 'small'
             ? { wrapperStyle: { width: '20rem' } }
             : {}),
-          ...(mode === 'dark' ? { colorScheme: 'dark' } : {}),
+          ...(mode.startsWith('dark') ? { colorScheme: 'dark' } : {}),
           pageViewport: {
             height: 640,
             ...(mode === 'small' ? { width: 320 } : {}),

@@ -29,7 +29,7 @@ export type SearchProps = Pick<
    */
   shape?: 'pill' | 'rounded'
   /**
-   * Enable Cmd+K on Mac and Ctrl+K elsewhere to focus the first visible, enabled Search with a shortcut. Leaves shortcuts to other focused text fields and editors. Shows a platform-specific hint when the input is empty. Defaults to `false`.
+   * Enable Cmd+K on Mac and Ctrl+K elsewhere to focus the first visible, enabled Search with a shortcut. Leaves shortcuts to other focused text fields and editors. Shows a platform-specific hint when the input is empty and not focused. Defaults to `false`.
    */
   shortcut?: boolean
 }
