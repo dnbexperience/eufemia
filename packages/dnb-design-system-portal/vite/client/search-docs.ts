@@ -20,7 +20,11 @@ export async function searchDocs(query: string, platform: SearchPlatform) {
     params.set('index', index)
   }
   const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 8000)
+  // The local dev server may need to rebuild the index before it can respond.
+  const timeout = setTimeout(
+    () => controller.abort(),
+    index ? 8000 : 60_000
+  )
   try {
     const response = await fetch(
       (index ? searchOrigin : '') + searchPath + '?' + params,

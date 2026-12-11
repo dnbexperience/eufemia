@@ -42,4 +42,4 @@ it('serves ranked hits from the local docs over the search API', async () => {
   } finally {
     await server.close()
   }
-}, 30_000)
+}, 60_000)
