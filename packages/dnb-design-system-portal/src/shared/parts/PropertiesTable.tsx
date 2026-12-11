@@ -82,6 +82,7 @@ const StyledTable = styled(Table)`
 
     td.default-value:has(> code)::before {
       content: 'Default: ';
+      content: 'Default: ' / '';
     }
   }
 `

@@ -61,6 +61,7 @@ const StyledTable = styled(Table)`
 
       &::before {
         content: attr(data-locale);
+        content: attr(data-locale) / '';
         display: block;
         font-size: var(--font-size-small);
         color: var(--token-color-text-neutral-alternative);
