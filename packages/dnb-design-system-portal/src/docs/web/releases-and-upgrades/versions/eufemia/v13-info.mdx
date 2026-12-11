@@ -369,6 +369,16 @@ After:
  }
 ```
 
+### [Schema validation](/web/forms/Form/schema-validation/)
+
+- `Ajv`, `makeAjvInstance` and `enhanceAjvInstance` are no longer exported from `@dnb/eufemia/extensions/forms`. Import them from `@dnb/eufemia/extensions/forms/ajv` instead. This keeps Ajv out of the bundle in apps that don't use JSON Schema validation.
+
+```diff
+-import { Form, makeAjvInstance } from '@dnb/eufemia/extensions/forms'
++import { Form } from '@dnb/eufemia/extensions/forms'
++import { makeAjvInstance } from '@dnb/eufemia/extensions/forms/ajv'
+```
+
 ## Chat extension
 
 The `Ai` extension is now named [Chat](/web/patterns-and-extensions/chat/) because the components support human-to-human conversations as well as AI experiences.

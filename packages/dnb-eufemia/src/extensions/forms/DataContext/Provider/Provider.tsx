@@ -124,7 +124,7 @@ export type DataContextProviderProps<Data extends JsonObject> =
      */
     schema?: Schema<Data>
     /**
-     * REQUIRED when using JSON Schema validation. Provide your own custom Ajv instance: `import { makeAjvInstance } from "@dnb/eufemia/extensions/forms"` and pass `ajvInstance={makeAjvInstance()}`. This ensures your bundle only includes AJV when you actually need it. More info in the [Schema validation](/web/forms/Form/schema-validation/#custom-ajv-instance-and-keywords) section.
+     * REQUIRED when using JSON Schema validation. Provide your own custom Ajv instance: `import { makeAjvInstance } from "@dnb/eufemia/extensions/forms/ajv"` and pass `ajvInstance={makeAjvInstance()}`. This ensures your bundle only includes AJV when you actually need it. More info in the [Schema validation](/web/forms/Form/schema-validation/#custom-ajv-instance-and-keywords) section.
      */
     ajvInstance?: AjvInstance
     /**
@@ -317,7 +317,7 @@ export default function Provider<Data extends JsonObject>(
   useEffect(() => {
     if (schema && !isZodSchema(schema) && !ajvInstance) {
       warn(
-        'Form.Handler received a JSON Schema but no ajvInstance. Provide ajvInstance={makeAjvInstance()} to enable schema validation.'
+        'Form.Handler received a JSON Schema but no ajvInstance. Provide ajvInstance={makeAjvInstance()} (from "@dnb/eufemia/extensions/forms/ajv") to enable schema validation.'
       )
     }
   }, [schema, ajvInstance])

@@ -111,13 +111,11 @@ render(
 
 **Using JSON Schema (Ajv)**
 
+JSON Schema validation needs an Ajv instance on the `Form.Handler`. Import `makeAjvInstance` from `@dnb/eufemia/extensions/forms/ajv`, so Ajv is only bundled when you use it.
+
 ```tsx
-import {
-  Form,
-  Field,
-  JSONSchema,
-  makeAjvInstance,
-} from '@dnb/eufemia/extensions/forms'
+import { Form, Field, JSONSchema } from '@dnb/eufemia/extensions/forms'
+import { makeAjvInstance } from '@dnb/eufemia/extensions/forms/ajv'
 
 const ajv = makeAjvInstance()
 const schema: JSONSchema = {
@@ -235,7 +233,7 @@ You can provide your custom `validate` function with your own keywords to your s
 First, you need to create your own instance of Ajv:
 
 ```ts
-import { makeAjvInstance } from '@dnb/eufemia/extensions/forms'
+import { makeAjvInstance } from '@dnb/eufemia/extensions/forms/ajv'
 import Ajv from 'ajv/dist/2020'
 
 const ajv = makeAjvInstance(
@@ -289,11 +287,8 @@ render(
 Here is another example of a custom keyword, used in one field only:
 
 ```tsx
-import {
-  Form,
-  Field,
-  makeAjvInstance,
-} from '@dnb/eufemia/extensions/forms'
+import { Form, Field } from '@dnb/eufemia/extensions/forms'
+import { makeAjvInstance } from '@dnb/eufemia/extensions/forms/ajv'
 import Ajv from 'ajv/dist/2020'
 
 const ajv = makeAjvInstance(

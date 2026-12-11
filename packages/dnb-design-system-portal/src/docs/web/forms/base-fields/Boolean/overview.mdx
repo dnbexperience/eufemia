@@ -63,11 +63,8 @@ render(
 **Using JSON Schema (Ajv)**
 
 ```tsx
-import {
-  Form,
-  Field,
-  makeAjvInstance,
-} from '@dnb/eufemia/extensions/forms'
+import { Form, Field } from '@dnb/eufemia/extensions/forms'
+import { makeAjvInstance } from '@dnb/eufemia/extensions/forms/ajv'
 
 const ajv = makeAjvInstance()
 const schema = {
