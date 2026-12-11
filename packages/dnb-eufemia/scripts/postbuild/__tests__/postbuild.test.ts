@@ -997,6 +997,25 @@ describe('tsdown build', () => {
     expect(output).toContain('<svg')
   })
 
+  it('imports only React by bare module name in the ESM bundles', () => {
+    for (const name of Object.keys(bundleGlobals)) {
+      const content = fs.readFileSync(
+        path.resolve(PKG_ROOT, `build/esm/dnb-ui-${name}.min.mjs`),
+        'utf-8'
+      )
+      const bareImports = Array.from(
+        content.matchAll(
+          /\b(?:from|import)\s*\(?\s*["']([^"'.][^"']*)["']/g
+        ),
+        (match) => match[1]
+      )
+
+      expect(
+        bareImports.filter((id) => id !== 'react' && id !== 'react-dom')
+      ).toEqual([])
+    }
+  })
+
   it('loads every UMD bundle from browser globals', () => {
     const context = vm.createContext({ React, ReactDOM })
     for (const [name, globalName] of Object.entries(bundleGlobals)) {
