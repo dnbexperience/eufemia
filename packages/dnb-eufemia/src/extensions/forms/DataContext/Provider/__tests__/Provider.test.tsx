@@ -824,7 +824,9 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
           results.push(
             filterData({ '/list/0': false, '/list/1': false }),
             filterData(({ value }) => value !== 'a' && value !== 'b'),
-            filterData({ '/items/*': ({ value }) => !value.skip })
+            filterData({ '/items/*': ({ value }) => !value.skip }),
+            filterData({ '/list/0': false, '/list/2': false }),
+            filterData({ '/items/0': false, '/items/1/skip': false })
           )
         })
 
@@ -850,6 +852,8 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
         expect(results[0].list).toEqual(['c'])
         expect(results[1].list).toEqual(['c'])
         expect(results[2].items).toEqual([{ id: 3 }])
+        expect(results[3].list).toEqual(['b'])
+        expect(results[4].items).toEqual([{ id: 2 }, { id: 3 }])
       })
 
       it('should add and remove fieldProps properly', async () => {
