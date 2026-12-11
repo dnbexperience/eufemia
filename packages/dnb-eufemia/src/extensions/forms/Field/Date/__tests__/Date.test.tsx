@@ -21,6 +21,7 @@ import {
 } from '../../..'
 import nbNO from '../../../constants/locales/nb-NO'
 import enGB from '../../../constants/locales/en-GB'
+import { globalConfig as zodGlobalConfig } from 'zod/v4/core'
 import type { DateFormatOptions } from '../../../../../components/date-format/DateFormatUtils'
 import { formatDate } from '../../../../../components/date-format/DateFormatUtils'
 
@@ -461,6 +462,27 @@ describe('Field.Date', () => {
   })
 
   describe('validation', () => {
+    it('shows the translated pattern error when no Zod locale is configured', () => {
+      const { localeError } = zodGlobalConfig
+      zodGlobalConfig.localeError = undefined
+
+      try {
+        render(
+          <Field.Date
+            value="2025-01-01"
+            pattern="^2024"
+            validateInitially
+          />
+        )
+
+        expect(
+          document.querySelector('.dnb-form-status--error')
+        ).toHaveTextContent(nb.Date.errorRequired)
+      } finally {
+        zodGlobalConfig.localeError = localeError
+      }
+    })
+
     it('should display error on first form submit', async () => {
       render(
         <Form.Handler>

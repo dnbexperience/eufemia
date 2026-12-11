@@ -1,13 +1,26 @@
 // @vitest-environment node
 
 import * as z from 'zod'
+import * as zMini from 'zod/mini'
 import {
-  extractZodSubSchema,
+  extractZodSubSchema as extractSubSchema,
   unwrap,
   decodePointerSegment,
 } from '../extractZodSubSchema'
 
+const extractZodSubSchema = (root: z.ZodTypeAny, pointer: string) =>
+  extractSubSchema(root, pointer) as z.ZodTypeAny
+
 describe('extractZodSubSchema', () => {
+  it('traverses Zod Mini schemas', () => {
+    const element = zMini.string()
+    const schema = zMini.object({
+      list: zMini.optional(zMini.array(element)),
+    })
+
+    expect(extractSubSchema(schema, '/list/0')).toBe(element)
+  })
+
   // Base schema used across tests
   const base = z.object({
     mySchema: z.object({
@@ -227,7 +240,7 @@ describe('unwrap', () => {
     // make it optional first, then nonoptional(), result should unwrap to the true inner
     const inner = z.string()
     const non = inner.optional().nonoptional()
-    const unwrapped = unwrap(non)
+    const unwrapped = unwrap(non) as z.ZodTypeAny
     expect(unwrapped).toBeInstanceOf(z.ZodString)
     // Test that they have the same behavior
     expect(unwrapped.parse('test')).toBe('test')

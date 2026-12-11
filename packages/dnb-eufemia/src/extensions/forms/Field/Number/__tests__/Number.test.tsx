@@ -25,6 +25,7 @@ import {
   formatNumber,
 } from '../../../../../components/number-format/NumberUtils'
 import { Provider as SharedProvider } from '../../../../../shared'
+import { globalConfig as zodGlobalConfig } from 'zod/v4/core'
 import nbNO from '../../../constants/locales/nb-NO'
 import enGB from '../../../constants/locales/en-GB'
 
@@ -3098,6 +3099,29 @@ describe('Field.Number', () => {
   })
 
   describe('Zod validation', () => {
+    it('shows the English type error when no Zod locale is configured', () => {
+      const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+      const { localeError } = zodGlobalConfig
+      zodGlobalConfig.localeError = undefined
+
+      try {
+        render(
+          <Form.Handler data={{ amount: 'abc' }}>
+            <Field.Number path="/amount" validateInitially />
+          </Form.Handler>
+        )
+
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toHaveTextContent(
+          'Invalid input: expected number, received string'
+        )
+      } finally {
+        zodGlobalConfig.localeError = localeError
+        log.mockRestore()
+      }
+    })
+
     it('shows localized min error when Zod schema has min without custom message (direct)', async () => {
       const schema = z.number().min(5)
 

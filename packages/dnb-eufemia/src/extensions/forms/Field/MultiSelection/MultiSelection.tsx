@@ -6,7 +6,8 @@ import type {
   Ref,
   RefObject,
 } from 'react'
-import * as z from 'zod'
+import * as z from 'zod/mini'
+import { ensureZodLocale } from '../../utils/zodMini'
 import { clsx } from 'clsx'
 import { AriaLive, Popover, SkipContent } from '../../../../components'
 import { P } from '../../../../elements'
@@ -173,20 +174,26 @@ function MultiSelection(props: FieldMultiSelectionProps) {
   const schema = useMemo(() => {
     if (typeof minItems === 'number' || typeof maxItems === 'number') {
       return (p: FieldMultiSelectionProps) => {
+        ensureZodLocale()
+
         let s = z.array(z.union([z.string(), z.number()]))
         if (typeof p.minItems === 'number') {
-          s = s.min(p.minItems, {
-            message:
-              p.errorMessages?.minItems ??
-              'MultiSelectionField.errorMinItems',
-          })
+          s = s.check(
+            z.minLength(p.minItems, {
+              message:
+                p.errorMessages?.minItems ??
+                'MultiSelectionField.errorMinItems',
+            })
+          )
         }
         if (typeof p.maxItems === 'number') {
-          s = s.max(p.maxItems, {
-            message:
-              p.errorMessages?.maxItems ??
-              'MultiSelectionField.errorMaxItems',
-          })
+          s = s.check(
+            z.maxLength(p.maxItems, {
+              message:
+                p.errorMessages?.maxItems ??
+                'MultiSelectionField.errorMaxItems',
+            })
+          )
         }
         return s
       }

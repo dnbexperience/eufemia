@@ -32,7 +32,8 @@ import { clamp } from '../../../../shared/helpers/clamp'
 import DataContext from '../../DataContext/Context'
 import { FormError } from '../../utils'
 import mergeProps from '../../../../shared/helpers/mergeProps'
-import * as z from 'zod'
+import * as z from 'zod/mini'
+import { ensureZodLocale } from '../../utils/zodMini'
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
 
 export type FieldNumberProps = FieldProps<number, undefined | number> & {
@@ -189,10 +190,10 @@ function NumberComponent(props: FieldNumberProps) {
           return formatNumber(value, formatOptions)
         }
 
-        return z
-          .number()
-          .nullish()
-          .superRefine((val, ctx) => {
+        ensureZodLocale()
+
+        return z.nullish(z.number()).check(
+          z.superRefine((val, ctx) => {
             // Skip validation for null/undefined values (they are treated as empty)
             if (val === null || val === undefined) {
               return
@@ -327,6 +328,7 @@ function NumberComponent(props: FieldNumberProps) {
               })
             }
           })
+        )
       })
     )
 

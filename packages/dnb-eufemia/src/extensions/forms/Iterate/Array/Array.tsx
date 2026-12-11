@@ -8,7 +8,8 @@ import {
   useRef,
 } from 'react'
 import type { ReactNode, RefObject } from 'react'
-import * as z from 'zod'
+import * as z from 'zod/mini'
+import { ensureZodLocale } from '../../utils/zodMini'
 import { clsx } from 'clsx'
 import pointer from '../../utils/json-pointer'
 import { useFieldProps } from '../../hooks'
@@ -116,12 +117,22 @@ function ArrayComponent(props: IterateArrayProps) {
       typeof props.maxItems === 'number'
     ) {
       shared.schema = (p: IterateArrayProps) => {
+        ensureZodLocale()
+
         let s = z.array(z.any())
         if (typeof p.minItems === 'number') {
-          s = s.min(p.minItems, { message: 'IterateArray.errorMinItems' })
+          s = s.check(
+            z.minLength(p.minItems, {
+              message: 'IterateArray.errorMinItems',
+            })
+          )
         }
         if (typeof p.maxItems === 'number') {
-          s = s.max(p.maxItems, { message: 'IterateArray.errorMaxItems' })
+          s = s.check(
+            z.maxLength(p.maxItems, {
+              message: 'IterateArray.errorMaxItems',
+            })
+          )
         }
         return s
       }

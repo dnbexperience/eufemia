@@ -295,6 +295,29 @@ export default [
       ],
     },
   },
+  {
+    files: ['**/src/extensions/forms/**/*.{ts,tsx}'],
+    ignores: [
+      '**/src/extensions/forms/utils/zod.ts',
+      '**/__tests__/**',
+      '**/stories/**',
+    ],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'zod',
+              allowTypeImports: true,
+              message:
+                "Use `import * as z from 'zod/mini'` instead, so forms without Zod schemas don't bundle classic Zod.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   ...tsPlugin.configs['flat/recommended'].map((config) => ({
     ...config,
     files: tsConfigFiles,

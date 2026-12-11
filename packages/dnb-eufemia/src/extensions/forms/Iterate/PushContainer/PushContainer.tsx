@@ -11,8 +11,9 @@ import { clsx } from 'clsx'
 import type { IsolationProps } from '../../Form/Isolation'
 import Isolation from '../../Form/Isolation'
 import { extractZodSubSchema } from '../../Form/Isolation/extractZodSubSchema'
-import * as z from 'zod'
 import { isZodSchema } from '../../utils/zod'
+import * as z from 'zod/mini'
+import { ensureZodLocale } from '../../utils/zodMini'
 import pointer from '../../utils/json-pointer'
 import useHandleStatus from '../../Form/Isolation/useHandleStatus'
 import SectionContext from '../../Form/Section/SectionContext'
@@ -290,10 +291,8 @@ function PushContainer(props: IteratePushContainerAllProps) {
 
     if (isZodSchema(parentSchema)) {
       // Extract array element subschema: e.g. "/entries/0" → item schema
-      const element = extractZodSubSchema(
-        parentSchema as unknown as z.ZodTypeAny,
-        `${targetPath}/0`
-      ) as z.ZodTypeAny
+      const element = extractZodSubSchema(parentSchema, `${targetPath}/0`)
+      ensureZodLocale()
       return z.object({ pushContainerItems: z.array(element) })
     } else {
       // JSON Schema: find items schema at the target path

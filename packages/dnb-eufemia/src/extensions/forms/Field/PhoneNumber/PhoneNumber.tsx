@@ -1,6 +1,7 @@
 import { useCallback, useContext, useEffect, useMemo, useRef } from 'react'
 import type { ReactNode, RefObject } from 'react'
-import * as z from 'zod'
+import * as z from 'zod/mini'
+import { ensureZodLocale } from '../../utils/zodMini'
 import { Autocomplete } from '../../../../components'
 import type { InputMaskedProps } from '../../../../components/InputMasked'
 import { clsx } from 'clsx'
@@ -233,10 +234,14 @@ function PhoneNumber(props: FieldPhoneNumberProps = {}) {
     if (!props.pattern) return undefined
     // Use Zod internally when only pattern is provided
     return (p: FieldPhoneNumberProps) => {
+      ensureZodLocale()
+
       let s = z.string()
       if (p?.pattern) {
         try {
-          s = s.regex(new RegExp(p.pattern, 'u'), 'Field.errorPattern')
+          s = s.check(
+            z.regex(new RegExp(p.pattern, 'u'), 'Field.errorPattern')
+          )
         } catch (_e) {
           // Ignore invalid regex patterns
         }
