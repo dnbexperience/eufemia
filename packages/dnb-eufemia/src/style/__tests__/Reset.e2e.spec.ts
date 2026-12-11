@@ -172,6 +172,27 @@ for (const theme of ['ui', 'sbanken']) {
           '0px'
         )
       })
+
+      test('lets app styles loaded before Eufemia set the form margin', async ({
+        page,
+      }) => {
+        await page.evaluate(
+          (selector) => {
+            const style = document.createElement('style')
+            style.textContent = `${selector} { margin-bottom: 10px; }`
+            document.head.prepend(style)
+          },
+          // Isolated apps run their own styles through the same scope plugin
+          mode.startsWith('isolated')
+            ? '.eufemia-scope--reset-test form'
+            : 'form'
+        )
+
+        await expect(page.locator('#reset-test-form')).toHaveCSS(
+          'margin-bottom',
+          '10px'
+        )
+      })
     })
   }
 }
