@@ -20,7 +20,7 @@ The Accordion follows the [WAI-ARIA Accordion Pattern](https://www.w3.org/WAI/AR
 
 ### Screen readers
 
-The header uses a semantic button with `aria-expanded` to communicate the expanded/collapsed state. The content panel is associated with its header using `aria-labelledby`. The header references the content panel with `aria-controls` only while the panel is rendered: when expanded, or when `keepInDOM`, `openOnFind` or `preventRerender` is set.
+The header uses a semantic button with `aria-expanded` to communicate the expanded/collapsed state. The content panel is associated with its header using `aria-labelledby`. The header references the content panel with `aria-controls` only while the panel is rendered: when expanded, or when `keepInDOM`, `openOnFind` or `preventRerender` is set. With `variant="tertiary"`, the button always references its content region, which stays mounted.
 
 ### Find in page
 
