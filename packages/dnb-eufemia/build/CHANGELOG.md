@@ -3,6 +3,58 @@
 All notable changes to @dnb/eufemia will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.19.2](https://github.com/dnbexperience/eufemia/compare/v11.19.1...v11.19.2) (2026-12-11)
+
+### :bug: Bug Fixes
+
+* **Accordion, Table, Form.Isolation:** accept nullable handle refs in strict TypeScript ([#11431](https://github.com/dnbexperience/eufemia/issues/11431)) ([b0558aa](https://github.com/dnbexperience/eufemia/commit/b0558aa7bb670ed1286469949e20776d150be6bd))
+* **Accordion:** only reference the content with aria-controls while it is rendered ([#11454](https://github.com/dnbexperience/eufemia/issues/11454)) ([f62b70f](https://github.com/dnbexperience/eufemia/commit/f62b70fb0df94a1062b89a06e6255c12be6bdb7a))
+* **Autocomplete, Dropdown:** close the open list when skeleton is turned on ([#11386](https://github.com/dnbexperience/eufemia/issues/11386)) ([1ae874c](https://github.com/dnbexperience/eufemia/commit/1ae874c0a325a0ce3df656754679bbcdb141cff7))
+* **Autocomplete:** announce list suggestions, not inline completion ([#11453](https://github.com/dnbexperience/eufemia/issues/11453)) ([ced7029](https://github.com/dnbexperience/eufemia/commit/ced70293d5c7eaf69fe6d45a313e0b32ae441607))
+* **Autocomplete:** keep the options button accessible after closing ([#11362](https://github.com/dnbexperience/eufemia/issues/11362)) ([6dd9734](https://github.com/dnbexperience/eufemia/commit/6dd9734518e00c8ef7aea43c0dc5b0d2a71d0953))
+* **DateFormat:** return an empty string for invalid dates and keep the day of date-only values ([#11420](https://github.com/dnbexperience/eufemia/issues/11420)) ([3e83628](https://github.com/dnbexperience/eufemia/commit/3e8362808bb20824e5109c2c7835b673bdd1f8ca))
+* **DateFormat:** switch relative time to the next unit when it rounds up ([#11419](https://github.com/dnbexperience/eufemia/issues/11419)) ([de968e5](https://github.com/dnbexperience/eufemia/commit/de968e5871446d6a1a8ed4f1b4e3d34f1138041c))
+* **DatePicker:** change the nearer end of a range with the keyboard, as with the mouse ([#11422](https://github.com/dnbexperience/eufemia/issues/11422)) ([30ccff8](https://github.com/dnbexperience/eufemia/commit/30ccff864644f867b069e68898e28b5477da95f7))
+* **DatePicker:** close the calendar when skeleton is turned on ([#11388](https://github.com/dnbexperience/eufemia/issues/11388)) ([ea7723d](https://github.com/dnbexperience/eufemia/commit/ea7723d293fd301f822ccb9507dd1e1414e645ab))
+* **DatePicker:** reject two-digit years and keep the day and month order when pasting dates ([#11421](https://github.com/dnbexperience/eufemia/issues/11421)) ([a63fee2](https://github.com/dnbexperience/eufemia/commit/a63fee2b562953363e5c4af4a5dfd3fd4f845455))
+* **Field.Name:** accept apostrophes and preserve accented names ([#11146](https://github.com/dnbexperience/eufemia/issues/11146)) ([533db2f](https://github.com/dnbexperience/eufemia/commit/533db2fd2c55f516df1332fbf154f28952894cc5))
+* **Field.NationalIdentityNumber:** derive the right birth date in createMinimumAgeValidator ([#11411](https://github.com/dnbexperience/eufemia/issues/11411)) ([ea8e143](https://github.com/dnbexperience/eufemia/commit/ea8e143684b90586f05571557023a636f6a5efb6))
+* **Field.Number:** avoid float artifacts when stepping with the buttons or arrow keys ([#11413](https://github.com/dnbexperience/eufemia/issues/11413)) ([48d70a3](https://github.com/dnbexperience/eufemia/commit/48d70a39808ca67135cb8a5e21a89cfa51e75277))
+* **Form.Handler:** skip onSubmitComplete when onSubmit returns an error ([#11457](https://github.com/dnbexperience/eufemia/issues/11457)) ([668fb20](https://github.com/dnbexperience/eufemia/commit/668fb203bf46e680f9b687baae34c5f497059736))
+* **Form.Visibility:** treat nested content as hidden when a parent is hidden with keepInDOM ([#11459](https://github.com/dnbexperience/eufemia/issues/11459)) ([d399e51](https://github.com/dnbexperience/eufemia/commit/d399e51de0a059fed0cb52cf7043f92d6aa322e4))
+* **Forms:** type the second transformLabel parameter of Value components as an object ([#11394](https://github.com/dnbexperience/eufemia/issues/11394)) ([eb674d8](https://github.com/dnbexperience/eufemia/commit/eb674d8d1afffa3d99aefde01297f4dd5f224d02))
+* **Icon, HeightAnimation:** stop blocking the page while many instances mount ([#11402](https://github.com/dnbexperience/eufemia/issues/11402)) ([a3285fa](https://github.com/dnbexperience/eufemia/commit/a3285fa0b8e7ff3b9520699e5f205f9ddd5c75d3))
+* **InputMasked:** reject numbers beyond the safe range in locales that group with a dot ([#11415](https://github.com/dnbexperience/eufemia/issues/11415)) ([7e94cfb](https://github.com/dnbexperience/eufemia/commit/7e94cfb7a10296328ae4abda6137a233673efe9e))
+* **InputMasked:** reject numbers beyond the safe range when the mask has a suffix ([#11433](https://github.com/dnbexperience/eufemia/issues/11433)) ([c8015ec](https://github.com/dnbexperience/eufemia/commit/c8015ecf97b13c16b1836906175dd5c5f1e934be))
+* **InputMasked:** show very small and very large numbers without exponent notation ([#11414](https://github.com/dnbexperience/eufemia/issues/11414)) ([4cdb3db](https://github.com/dnbexperience/eufemia/commit/4cdb3db134701b77a331d21adf52e717999b47cb))
+* **Iterate.Array:** resolve root and parent paths inside Form.Section ([#11460](https://github.com/dnbexperience/eufemia/issues/11460)) ([1202f7e](https://github.com/dnbexperience/eufemia/commit/1202f7e3295938acff78614e305a9b635be73f59))
+* **Iterate.EditContainer:** restore 0, empty and false values on cancel ([#11462](https://github.com/dnbexperience/eufemia/issues/11462)) ([4ac375b](https://github.com/dnbexperience/eufemia/commit/4ac375b068b5984526696a474b37349fadcbd33e))
+* **Iterate.PushContainer:** keep section data out of the root and enforce the limit inside Form.Section ([#11461](https://github.com/dnbexperience/eufemia/issues/11461)) ([23f5246](https://github.com/dnbexperience/eufemia/commit/23f52463817f2baa8242a73d1900fb3c9f3c9e6d))
+* **NumberFormat:** copy the right value in locales that group with a dot ([#11417](https://github.com/dnbexperience/eufemia/issues/11417)) ([cc0bb25](https://github.com/dnbexperience/eufemia/commit/cc0bb2542ba5fbbf7e92c5a05f142dd09f44957d))
+* **NumberFormat:** round percent numbers the same way as percent strings ([#11418](https://github.com/dnbexperience/eufemia/issues/11418)) ([128ab41](https://github.com/dnbexperience/eufemia/commit/128ab414c23d1498175531027e77c15fe5da73fe))
+* **PaymentCard:** fit the card on screens narrower than 343px ([#11403](https://github.com/dnbexperience/eufemia/issues/11403)) ([07f5ca9](https://github.com/dnbexperience/eufemia/commit/07f5ca9e57c32c1e15fe230893d7de648acff367))
+* **Search:** align the hero clear button with the input padding ([#11440](https://github.com/dnbexperience/eufemia/issues/11440)) ([7cc8c97](https://github.com/dnbexperience/eufemia/commit/7cc8c970f442c36a7b0f8c055943ac97e9ca479c))
+* **Slider:** end drags released outside the body or canceled by touch ([#11168](https://github.com/dnbexperience/eufemia/issues/11168)) ([b75e253](https://github.com/dnbexperience/eufemia/commit/b75e253e99b215d85543c2e2c22d9ecfa213c6a6))
+* **Table:** keep focused elements clear of the sticky column in Firefox with reduced motion ([#11302](https://github.com/dnbexperience/eufemia/issues/11302)) ([222f62a](https://github.com/dnbexperience/eufemia/commit/222f62a990a30c901120bd93930d2aaa47186f66))
+* **TableOfContent:** apply the media query as a style attribute in the pre-hydration script ([#11397](https://github.com/dnbexperience/eufemia/issues/11397)) ([fb3288e](https://github.com/dnbexperience/eufemia/commit/fb3288ed28a39c6ca89f36338e92ac9a7399574b))
+* **Tabs:** use the label prop as the accessible name of the tab list ([#11455](https://github.com/dnbexperience/eufemia/issues/11455)) ([65534b5](https://github.com/dnbexperience/eufemia/commit/65534b5217378964d08dd26ffe3288b919a1736f))
+* **TermDefinition:** hide popover when skeleton ([#11382](https://github.com/dnbexperience/eufemia/issues/11382)) ([5961929](https://github.com/dnbexperience/eufemia/commit/5961929dab569f98aedaab2a414aa48f75db11c7))
+* **Textarea:** show the character counter error also with status={false} or a non-error status ([#11366](https://github.com/dnbexperience/eufemia/issues/11366)) ([6b5c75e](https://github.com/dnbexperience/eufemia/commit/6b5c75e5bfdfcad3829c1bfd25b53779d581bebc))
+* **Upload:** apply the per-type size limit to every matching file and ignore letter case for jpg ([#11449](https://github.com/dnbexperience/eufemia/issues/11449)) ([d728e28](https://github.com/dnbexperience/eufemia/commit/d728e28d15bec7e62a90585bb8f271f43bdcefdc))
+* **Upload:** detect duplicates within one drop and leave them out of the amount limit ([#11450](https://github.com/dnbexperience/eufemia/issues/11450)) ([3f88e8d](https://github.com/dnbexperience/eufemia/commit/3f88e8db92c024c8adee1d39e95ac2b2921d3712))
+* **Upload:** download files that browsers cannot display safely ([#11396](https://github.com/dnbexperience/eufemia/issues/11396)) ([c508ca5](https://github.com/dnbexperience/eufemia/commit/c508ca573467b48d0673391ba02285cbd10ee610))
+* **useTranslation:** stop reporting translated sentences as missing translation keys ([#11430](https://github.com/dnbexperience/eufemia/issues/11430)) ([aec8514](https://github.com/dnbexperience/eufemia/commit/aec8514fb009f6237372b79f4b7d01ba47227d5d))
+* **Value.Upload:** show the size of empty and small files correctly ([#11451](https://github.com/dnbexperience/eufemia/issues/11451)) ([89d9bae](https://github.com/dnbexperience/eufemia/commit/89d9baeb9225bad5002ad316c0f5d930ad7bfa2d))
+* **Wizard.EditButton:** use the given icon ([#11393](https://github.com/dnbexperience/eufemia/issues/11393)) ([51c1bf6](https://github.com/dnbexperience/eufemia/commit/51c1bf6086650806e132467163c47ed8f05ccd7c))
+
+### :barber: Style Changes
+
+* **Switch:** rounded switch design for carnegie and birdhouse ([#11442](https://github.com/dnbexperience/eufemia/issues/11442)) ([1e8c825](https://github.com/dnbexperience/eufemia/commit/1e8c825ca01116167d0ec286881f75787fc460b9))
+
+### :art: Design Changes
+
+* **Search:** align the input, panel and results with the Figma Search component ([#11443](https://github.com/dnbexperience/eufemia/issues/11443)) ([03a0733](https://github.com/dnbexperience/eufemia/commit/03a073306ae11619807b6b46eda3dba4c963006b))
+
 ## [11.19.1](https://github.com/dnbexperience/eufemia/compare/v11.19.0...v11.19.1) (2026-12-07)
 
 ### :bug: Bug Fixes
