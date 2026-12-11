@@ -1,4 +1,4 @@
-// Allows for the rounding error of binary floats, e.g. 1.1 / 0.01 = 110.00000000000001
+// Allows for the rounding error of binary floats, e.g. 0.29 / 0.01 = 28.999999999999996
 export function isMultipleOf(value: number, multipleOf: number) {
   const quotient = value / multipleOf
   return (
