@@ -186,6 +186,11 @@
       );
     }
 
+    // Align group titles with the result text.
+    .dnb-drawer-list__group-title {
+      padding-inline: 1rem;
+    }
+
     .dnb-drawer-list__option {
       &__inner {
         padding: 1rem;
@@ -213,6 +218,7 @@
       html[data-whatinput='keyboard']
         &.dnb-drawer-list__option--focus:not([disabled]):not(:active) {
         outline: none;
+        color: var(--token-color-text-action-focus);
         background-color: var(
           --token-color-background-action-focus-subtle
         );
