@@ -357,7 +357,7 @@ function collectDeprecations(
   ]
 
   for (const exportSymbol of exportSymbols) {
-    const name = String(exportSymbol.escapedName)
+    const name = exportSymbol.name
     if (isDeprecated(checker, exportSymbol)) {
       result.add(name)
     }
@@ -377,7 +377,7 @@ function collectDeprecations(
           (isInTree(member) || isInTree(resolveAlias(checker, member))) &&
           isDeprecated(checker, member)
         ) {
-          result.add(`${name}.${String(member.escapedName)}`)
+          result.add(`${name}.${member.name}`)
         }
       }
     }
@@ -388,9 +388,7 @@ function collectDeprecations(
 
 function getExportNames(checker: ts.TypeChecker, moduleSymbol: ts.Symbol) {
   return new Set(
-    checker
-      .getExportsOfModule(moduleSymbol)
-      .map((symbol) => String(symbol.escapedName))
+    checker.getExportsOfModule(moduleSymbol).map((symbol) => symbol.name)
   )
 }
 
@@ -548,7 +546,7 @@ export function analyzeModules({
     for (const exportSymbol of checker.getExportsOfModule(
       baselineModule
     )) {
-      const name = String(exportSymbol.escapedName)
+      const name = exportSymbol.name
       if (name === 'export=') {
         continue
       }
@@ -662,4 +660,23 @@ export function classifyErrors({
   }
 
   return { incompatible: [...incompatible].sort(), other }
+}
+
+/**
+ * Lists the files to type-check: the assertions, and the added candidate
+ * files, which the assertions do not import.
+ */
+export function listFilesToCheck({
+  assertionsFile,
+  candidateTree,
+  files,
+}: {
+  assertionsFile: string
+  candidateTree: string
+  files: ChangedFiles
+}) {
+  return [
+    assertionsFile,
+    ...files.added.map((file) => path.join(candidateTree, file)),
+  ]
 }
