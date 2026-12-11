@@ -2080,7 +2080,7 @@ function AutocompleteComponent({
     autoComplete,
 
     role: 'combobox',
-    'aria-autocomplete': 'both' as const,
+    'aria-autocomplete': 'list' as const,
     'aria-controls': isExpanded ? `${id}-ul` : undefined,
     'aria-haspopup': 'listbox' as const,
     'aria-expanded': isExpanded,

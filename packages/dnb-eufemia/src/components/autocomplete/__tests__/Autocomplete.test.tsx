@@ -202,7 +202,7 @@ describe('Autocomplete component', () => {
     expect(input).toHaveAttribute('spellcheck', 'false')
     expect(input).toHaveAttribute('autocorrect', 'off')
     expect(input).toHaveAttribute('role', 'combobox')
-    expect(input).toHaveAttribute('aria-autocomplete', 'both')
+    expect(input).toHaveAttribute('aria-autocomplete', 'list')
     expect(input).toHaveAttribute('aria-haspopup', 'listbox')
     expect(input).toHaveAttribute('aria-controls', 'autocomplete-id-ul')
     expect(input).toHaveAttribute('aria-expanded', 'true')
