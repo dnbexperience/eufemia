@@ -820,7 +820,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-          sparse-checkout: tools/mcp-lambda
+          sparse-checkout: tools/eufemia-server
 
       - name: Download the search index artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -833,7 +833,7 @@ jobs:
           GHE_PAT: ${{ secrets.GHE_DEPLOY_PAT }}
           GHE_REPO: ${{ vars.GHE_MCP_DEPLOY_REPO }}
           DIGEST: ${{ needs.build.outputs.search-index-digest }}
-        run: bash tools/mcp-lambda/request-search-publication.sh release "$RUNNER_TEMP/portal-search/search-index.json"
+        run: bash tools/eufemia-server/request-search-publication.sh release "$RUNNER_TEMP/portal-search/search-index.json"
 
   deploy-portal:
     name: Deploy portal to GitHub Pages

@@ -9920,9 +9920,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"eufemia-mcp-lambda@workspace:tools/mcp-lambda":
+"eufemia-mcp-lambda@workspace:tools/eufemia-server":
   version: 0.0.0-use.local
-  resolution: "eufemia-mcp-lambda@workspace:tools/mcp-lambda"
+  resolution: "eufemia-mcp-lambda@workspace:tools/eufemia-server"
   dependencies:
     "@aws-sdk/client-s3": "npm:3.1161.0"
     "@aws-sdk/client-sqs": "npm:3.1161.0"

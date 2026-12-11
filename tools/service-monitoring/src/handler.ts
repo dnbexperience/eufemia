@@ -6,7 +6,7 @@ import {
 } from '@aws-sdk/client-dynamodb'
 import { readSecret } from './secrets.ts'
 import { checkCdn } from '../../assets/check-cdn.ts'
-import { checkHttpMcp } from '../../mcp-lambda/src/check-http.ts'
+import { checkHttpMcp } from '../../eufemia-server/src/check-http.ts'
 import { checkAnalytics } from '../../analytics/src/monitor/check-analytics.ts'
 import { checkScheduledWorkflows } from './check-scheduled-workflows.ts'
 import { runMonitor, services } from './monitor.ts'
