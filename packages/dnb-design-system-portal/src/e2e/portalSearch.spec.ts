@@ -395,6 +395,37 @@ test('switches platforms with the keyboard and keeps chips available with no res
   await expect(input).toHaveValue('platform switch')
 })
 
+test('shows an outage in the search panel and recovers on the next query', async ({
+  page,
+}) => {
+  await page.route(searchApi, async (route) => {
+    const { searchParams } = new URL(route.request().url())
+    if (searchParams.get('q') === 'button') {
+      await route.fulfill({ status: 503 })
+    } else {
+      await route.fallback()
+    }
+  })
+
+  const input = page.locator('#portal-search')
+  const panel = page.locator('.dnb-search__panel:visible')
+  await input.fill('button')
+  const message = panel.getByText(
+    'Search is temporarily unavailable. Try again.'
+  )
+  await expect(message).toBeVisible()
+  await expect(panel.getByText('No options')).toHaveCount(0)
+  await expect(panel.getByRole('radio', { name: 'Web' })).toBeVisible()
+  await input.press('ArrowDown')
+  await input.press('Enter')
+  await expect(page).toHaveURL('/web/components/overview/')
+  await expect(input).toBeFocused()
+
+  await input.fill('platform switch')
+  await expect(panel.getByRole('option')).toHaveText('web button')
+  await expect(message).toHaveCount(0)
+})
+
 test('queries the built index and opens a documentation anchor without AbortSignal.timeout', async ({
   page,
 }) => {

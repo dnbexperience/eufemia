@@ -3,7 +3,13 @@
  *
  */
 
-import { useEffect, useRef, useState } from 'react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 import type { KeyboardEvent, MouseEvent } from 'react'
 import Search from '@dnb/eufemia/src/components/search/Search'
 import { Provider } from '@dnb/eufemia/src/shared'
@@ -31,6 +37,15 @@ const searchDocs = (query: string, platform: PortalPlatform) =>
   )
 
 const searchInputId = 'portal-search'
+const SearchUnavailableContext = createContext(false)
+
+// Autocomplete stores the empty row content. Context keeps its message current.
+function SearchEmptyMessage() {
+  const unavailable = useContext(SearchUnavailableContext)
+  return unavailable
+    ? 'Search is temporarily unavailable. Try again.'
+    : 'No options'
+}
 
 export const SearchBarInput = ({
   id = searchInputId,
@@ -47,6 +62,7 @@ export const SearchBarInput = ({
   const latestQuery = useRef<AutocompleteOnTypeParams>(null)
   const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const [status, setStatus] = useState<string>(null)
+  const [searchUnavailable, setSearchUnavailable] = useState(false)
   const [platform, setPlatform] = useState<PortalPlatform>('web')
 
   useEffect(() => () => clearTimeout(hideTimer.current), [])
@@ -69,6 +85,7 @@ export const SearchBarInput = ({
     const revision = ++searchRevision.current
     clearTimeout(hideTimer.current)
     setStatus(null)
+    setSearchUnavailable(false)
     if (queryChanged && onQuery?.(value)) {
       hideTimer.current = setTimeout(() => {
         if (revision === searchRevision.current) {
@@ -117,7 +134,7 @@ export const SearchBarInput = ({
               return
             }
             updateData([])
-            setStatus('Search is temporarily unavailable. Try again.')
+            setSearchUnavailable(true)
             hideIndicator()
             showNoOptionsItem()
           })
@@ -161,65 +178,69 @@ export const SearchBarInput = ({
 
   return (
     <Provider locale="en-GB">
-      <Search.Panel
-        id={id}
-        variant={variant}
-        shortcut
-        className="portal-search"
-        mode="async"
-        search={{ filter: false }}
-        align={variant === 'compact' ? 'right' : 'left'}
-        panelDescription="Documentation results with a platform filter. While the search input is focused, use the arrow keys to browse results and Enter to open a section. Press Tab to reach the platform chips, then use the arrow keys to change platform. Press Shift+Tab to return, or Escape to close the panel."
-        popoverProps={{
-          fixedPosition: variant === 'compact',
-          placement: 'bottom',
-          autoAlignMode: variant === 'compact' ? 'never' : 'initial',
-          className: panelClassStyle,
-        }}
-        placeholder={placeholder}
-        label="Search the Eufemia documentation"
-        status={status}
-        onType={(params) => {
-          latestQuery.current = params
-          searchForQuery(params, platform)
-        }}
-        onChange={onChangeHandler}
-        onFocus={onFocusHandler}
-        onClear={() => {
-          clearTimeout(hideTimer.current)
-          searchRevision.current++
-          latestQuery.current = null
-          onQuery?.('')
-        }}
-      >
-        {({ results }) => (
-          <>
-            <div className={toolbarClassStyle}>
-              <Chip.Group
-                aria-label="Search platform"
-                rowGap="x-small"
-                value={platform}
-                onChange={({ value }) => {
-                  const nextPlatform = value as PortalPlatform
-                  setPlatform(nextPlatform)
-                  if (latestQuery.current) {
-                    searchForQuery(
-                      latestQuery.current,
-                      nextPlatform,
-                      false
-                    )
-                  }
-                }}
-              >
-                <Chip value="web">Web</Chip>
-                <Chip value="ios">iOS</Chip>
-                <Chip value="android">Android</Chip>
-              </Chip.Group>
-            </div>
-            {results}
-          </>
-        )}
-      </Search.Panel>
+      <SearchUnavailableContext value={searchUnavailable}>
+        <Search.Panel
+          id={id}
+          variant={variant}
+          shortcut
+          className="portal-search"
+          mode="async"
+          search={{ filter: false }}
+          align={variant === 'compact' ? 'right' : 'left'}
+          panelDescription="Documentation results with a platform filter. While the search input is focused, use the arrow keys to browse results and Enter to open a section. Press Tab to reach the platform chips, then use the arrow keys to change platform. Press Shift+Tab to return, or Escape to close the panel."
+          popoverProps={{
+            fixedPosition: variant === 'compact',
+            placement: 'bottom',
+            autoAlignMode: variant === 'compact' ? 'never' : 'initial',
+            className: panelClassStyle,
+          }}
+          placeholder={placeholder}
+          label="Search the Eufemia documentation"
+          noOptions={<SearchEmptyMessage />}
+          status={status}
+          onType={(params) => {
+            latestQuery.current = params
+            searchForQuery(params, platform)
+          }}
+          onChange={onChangeHandler}
+          onFocus={onFocusHandler}
+          onClear={() => {
+            clearTimeout(hideTimer.current)
+            searchRevision.current++
+            latestQuery.current = null
+            setSearchUnavailable(false)
+            onQuery?.('')
+          }}
+        >
+          {({ results }) => (
+            <>
+              <div className={toolbarClassStyle}>
+                <Chip.Group
+                  aria-label="Search platform"
+                  rowGap="x-small"
+                  value={platform}
+                  onChange={({ value }) => {
+                    const nextPlatform = value as PortalPlatform
+                    setPlatform(nextPlatform)
+                    if (latestQuery.current) {
+                      searchForQuery(
+                        latestQuery.current,
+                        nextPlatform,
+                        false
+                      )
+                    }
+                  }}
+                >
+                  <Chip value="web">Web</Chip>
+                  <Chip value="ios">iOS</Chip>
+                  <Chip value="android">Android</Chip>
+                </Chip.Group>
+              </div>
+              {results}
+            </>
+          )}
+        </Search.Panel>
+      </SearchUnavailableContext>
     </Provider>
   )
 }
