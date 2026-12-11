@@ -152,11 +152,15 @@ function Visibility(props: FormVisibilityProps) {
     filterData,
   })
   const open = check()
+  const parentVisibility = useContext(VisibilityContext)
   const content = (
     <VisibilityContext
       value={{
-        isVisible: open,
-        keepInDOM,
+        isVisible: open && parentVisibility?.isVisible !== false,
+        keepInDOM:
+          keepInDOM ||
+          (parentVisibility?.isVisible === false &&
+            parentVisibility.keepInDOM),
         props, // Used by ValueBlock and for when nested in a Visibility
       }}
     >
