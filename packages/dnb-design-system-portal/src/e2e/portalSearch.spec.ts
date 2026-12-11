@@ -395,10 +395,11 @@ test('switches platforms with the keyboard and keeps chips available with no res
   await expect(input).toHaveValue('platform switch')
 })
 
-test('queries the built index and opens a real documentation anchor', async ({
+test('queries the built index and opens a documentation anchor without AbortSignal.timeout', async ({
   page,
 }) => {
   await page.unroute(searchApi)
+  await page.evaluate(() => Reflect.deleteProperty(AbortSignal, 'timeout'))
   const input = page.locator('#portal-search')
   await input.fill('keyboard shortcut')
   const result = page

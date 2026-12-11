@@ -10,6 +10,7 @@ export default defineConfig({
     ['json', { outputFile: 'test-results/e2e-results.json' }],
   ],
   testDir: './src/e2e',
+  testIgnore: '**/portalSearchPreview.spec.ts',
   projects: [
     { name: 'firefox' },
     {

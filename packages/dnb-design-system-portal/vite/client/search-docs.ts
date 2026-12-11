@@ -19,16 +19,19 @@ export async function searchDocs(query: string, platform: SearchPlatform) {
   if (index) {
     params.set('index', index)
   }
-  const response = await fetch(
-    (index ? searchOrigin : '') + searchPath + '?' + params,
-    {
-      credentials: 'omit',
-      signal: AbortSignal.timeout(8000),
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 8000)
+  try {
+    const response = await fetch(
+      (index ? searchOrigin : '') + searchPath + '?' + params,
+      { credentials: 'omit', signal: controller.signal }
+    )
+    if (!response.ok) {
+      throw new Error('Search is unavailable')
     }
-  )
-  if (!response.ok) {
-    throw new Error('Search is unavailable')
+    const result: SearchResponse = await response.json()
+    return result.hits
+  } finally {
+    clearTimeout(timeout)
   }
-  const result: SearchResponse = await response.json()
-  return result.hits
 }

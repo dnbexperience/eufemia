@@ -285,7 +285,23 @@ platform-filtered hits with snippets. The client renders them in that order.
 
 Published Portal pages reference the index digest from their build. Redeploy a
 previous Pages artifact to restore its matching index. Retain the corresponding
-S3 objects for rollbacks and open browser tabs. Hosted previews use the versioned
+S3 objects for rollbacks and open browser tabs. PR previews use the versioned
 `v1/latest` pointer. Re-running an older release can move that pointer back. To
 restore preview search, publish the current release again. Keep /v1 compatible
 with published Portal builds when changing the index format or response.
+
+#### Test search before releasing
+
+1. After merging to main, run **MCP Lambda** and wait for **Deploy MCP Lambda**
+   to finish in the internal GHE repository. This provisions the search API and
+   installs the publisher without publishing a Portal release.
+2. Run **Portal search preview** from main in GitHub Actions. The run summary
+   links to the Cloudflare preview and shows the index digest and browser
+   versions. The preview uses its own immutable S3 index and leaves the
+   release pointer at `v1/latest` untouched.
+3. The workflow searches for `keyboard shortcut`, opens the Search docs at
+   the matching anchor, and uses `icons` to verify that switching between
+   Web, iOS and Android changes the request and filters Web-only results.
+4. Open the preview in Safari 14.1 on macOS and Safari on iOS 14.5. Repeat
+   those searches and record the actual browser and OS versions and the
+   outcome. CI runs current Playwright WebKit and Chromium.
