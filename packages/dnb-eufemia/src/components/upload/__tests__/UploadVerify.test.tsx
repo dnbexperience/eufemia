@@ -367,6 +367,38 @@ describe('verifyFiles', () => {
       expect(files[0].errorMessage).toBeUndefined()
     })
 
+    it('prefers an exact mime type match over a matching short file type', () => {
+      const fiveMegabytes = 5 * 1048576
+      const context = {
+        fileMaxSize: 99,
+        errorLargeFile: 'error message %size',
+        errorUnsupportedFile: 'error unsupported file',
+      }
+      const file = createMockFile(
+        'report.pdf',
+        fiveMegabytes,
+        'application/pdf'
+      )
+
+      const shortFirst = verifyFiles([{ file }], {
+        ...context,
+        acceptedFileTypes: [
+          { fileType: 'pdf', fileMaxSize: 1 },
+          { fileType: 'application/pdf', fileMaxSize: 10 },
+        ],
+      })
+      const mimeFirst = verifyFiles([{ file }], {
+        ...context,
+        acceptedFileTypes: [
+          { fileType: 'application/pdf', fileMaxSize: 10 },
+          { fileType: 'pdf', fileMaxSize: 1 },
+        ],
+      })
+
+      expect(shortFirst[0].errorMessage).toBeUndefined()
+      expect(mimeFirst[0].errorMessage).toBeUndefined()
+    })
+
     it('returns file size error based on fileMaxSize of Upload as a fallback', () => {
       const file1 = createMockFile('fileName1.png', 100000000, 'image/png')
 

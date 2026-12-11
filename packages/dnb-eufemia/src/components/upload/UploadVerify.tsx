@@ -128,7 +128,11 @@ function findAcceptedFileType(
     )
   }
 
+  const isExact = (type: string) =>
+    Boolean(type) && type.toLowerCase() === fileType
+
   return (
+    listOfAcceptedFilesTypes.find(isExact) ??
     listOfAcceptedFilesTypes.find(matches) ??
     listOfAcceptedFilesTypes.find((type) =>
       extendWithAbbreviation([type]).slice(1).some(matches)
