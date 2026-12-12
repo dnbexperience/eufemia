@@ -2624,12 +2624,8 @@ function MyApp() {
 After (v11):
 
 ```tsx
-import {
-  Form,
-  Field,
-  JSONSchema,
-  makeAjvInstance,
-} from '@dnb/eufemia/extensions/forms'
+import { Form, Field, JSONSchema } from '@dnb/eufemia/extensions/forms'
+import { makeAjvInstance } from '@dnb/eufemia/extensions/forms/ajv'
 
 const ajvInstance = makeAjvInstance()
 const schema: JSONSchema = {
