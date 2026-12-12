@@ -252,7 +252,7 @@ jobs:
 
           # Kept apart from the token change, so the screenshot noise can be
           # reviewed, or dropped, on its own
-          git add ':(glob)packages/dnb-eufemia/src/**/__image_snapshots__/**'
+          git add ':(glob)packages/dnb-eufemia/src/**/__image_snapshots__/*.png'
 
           if ! git diff --cached --quiet; then
             git commit --no-verify \
@@ -379,7 +379,7 @@ jobs:
           allowed-paths: |
             packages/dnb-eufemia/src/style/themes
             packages/dnb-eufemia/scripts/prebuild/tasks/__tests__/__snapshots__/makePropertiesFile.test.ts.snap
-            packages/dnb-eufemia/src/**/__image_snapshots__/**
+            packages/dnb-eufemia/src/**/__image_snapshots__/*.png
 
       # Reported as soon as it is true, so a later failure cannot leave a
       # pushed branch unmentioned

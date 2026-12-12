@@ -160,7 +160,7 @@ jobs:
           # shellcheck disable=SC2086 # SYNC_PATHS is a space-separated list
           git add $SYNC_PATHS
           git add \
-            ':(glob)packages/dnb-eufemia/src/components/country-flag/__tests__/__image_snapshots__/**' \
+            ':(glob)packages/dnb-eufemia/src/components/country-flag/__tests__/__image_snapshots__/*.png' \
             ':(glob)packages/dnb-eufemia/src/components/avatar/__tests__/__image_snapshots__/*country-flag-as-a-badge*.png'
 
           git commit -m "Synchronize country flags from flag-icons"
@@ -249,7 +249,7 @@ jobs:
             packages/dnb-eufemia/package.json
             packages/dnb-eufemia/assets/flags
             packages/dnb-eufemia/src/components/country-flag/style/dnb-country-flag-icons.scss
-            packages/dnb-eufemia/src/components/country-flag/__tests__/__image_snapshots__/**
+            packages/dnb-eufemia/src/components/country-flag/__tests__/__image_snapshots__/*.png
             packages/dnb-eufemia/src/components/avatar/__tests__/__image_snapshots__/*country-flag-as-a-badge*.png
           # The check from this run's commit, not from the commits it checks
           verify: |
