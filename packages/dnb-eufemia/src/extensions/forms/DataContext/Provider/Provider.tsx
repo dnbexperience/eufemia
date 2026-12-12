@@ -885,24 +885,11 @@ export default function Provider<Data extends JsonObject>(
 
         Object.entries(handler).forEach(([path, condition]) => {
           if (path.includes('*')) {
-            const parts = path.split(/\/\*/g)
-            const traverse = (subPath: string, idx: number) => {
-              if (idx === parts.length - 1) {
-                wildcardPaths.push({ path: subPath, condition })
-                return // stop here
+            resolveWildcardPath(data, path as Path).forEach(
+              (resolvedPath) => {
+                wildcardPaths.push({ path: resolvedPath, condition })
               }
-
-              // subPath is always absolute, so resolve it from the root data
-              const list = pointer.has(data, subPath)
-                ? pointer.get(data, subPath)
-                : undefined
-              if (Array.isArray(list)) {
-                list.forEach((_, i) => {
-                  traverse(`${subPath}/${i}${parts[idx + 1]}`, idx + 1)
-                })
-              }
-            }
-            traverse(parts[0], 0)
+            )
           } else {
             runFilter({ path, condition })
           }

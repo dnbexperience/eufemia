@@ -577,6 +577,36 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
         })
       })
 
+      it('should filter keys that contain a wildcard character', () => {
+        let filteredData = undefined
+        const onSubmit: OnSubmit = vi.fn((data, { filterData }) => {
+          filteredData = filterData({
+            '/*list/*/secret': false,
+          })
+        })
+
+        render(
+          <DataContext.Provider
+            onSubmit={onSubmit}
+            data={{
+              '*list': [
+                { name: 'a', secret: 'x' },
+                { name: 'b', secret: 'y' },
+              ],
+            }}
+          >
+            <Form.SubmitButton />
+          </DataContext.Provider>
+        )
+
+        fireEvent.click(document.querySelector('button'))
+
+        expect(onSubmit).toHaveBeenCalledTimes(1)
+        expect(filteredData).toEqual({
+          '*list': [{ name: 'a' }, { name: 'b' }],
+        })
+      })
+
       it('should filter data based on the given filterData method', () => {
         const filterDataHandler: FilterData = vi.fn(({ props }) => {
           if (props.disabled === true) {
