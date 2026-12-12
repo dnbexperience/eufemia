@@ -818,6 +818,96 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
         expect(filteredData).toMatchObject({})
       })
 
+      it('should remove the correct array items when removing several', () => {
+        const results = []
+        const onSubmit: OnSubmit = vi.fn((data, { filterData }) => {
+          results.push(
+            filterData({ '/list/0': false, '/list/1': false }),
+            filterData(({ value }) => value !== 'a' && value !== 'b'),
+            filterData({ '/items/*': ({ value }) => !value.skip }),
+            filterData({ '/list/0': false, '/list/2': false }),
+            filterData({ '/items/0': false, '/items/1/skip': false })
+          )
+        })
+
+        render(
+          <Form.Handler
+            defaultData={{
+              list: ['a', 'b', 'c'],
+              items: [
+                { id: 1, skip: true },
+                { id: 2, skip: true },
+                { id: 3 },
+              ],
+            }}
+            onSubmit={onSubmit}
+          >
+            <Form.SubmitButton />
+          </Form.Handler>
+        )
+
+        fireEvent.submit(document.querySelector('form'))
+
+        expect(onSubmit).toHaveBeenCalledTimes(1)
+        expect(results[0].list).toEqual(['c'])
+        expect(results[1].list).toEqual(['c'])
+        expect(results[2].items).toEqual([{ id: 3 }])
+        expect(results[3].list).toEqual(['b'])
+        expect(results[4].items).toEqual([{ id: 2 }, { id: 3 }])
+      })
+
+      it('should remove the correct array items next to object keys that start with a digit', () => {
+        let filteredData = undefined
+        const onSubmit: OnSubmit = vi.fn((data, { filterData }) => {
+          filteredData = filterData(
+            Object.fromEntries(
+              [
+                '/2/0',
+                '/1a',
+                '/9',
+                '/9/0',
+                '/9/1',
+                '/9/2',
+                '/1b',
+                '/3c/2',
+                '/11',
+                '/11/0',
+                '/20/1',
+                '/20/2',
+              ].map((path) => [path, false])
+            )
+          )
+        })
+
+        render(
+          <Form.Handler
+            defaultData={{
+              '2': ['2-0', '2-1', '2-2'],
+              '9': ['9-0', '9-1', '9-2', '9-3'],
+              '10': ['10-0'],
+              '11': ['11-0', '11-1', '11-2'],
+              '20': ['20-0', '20-1', '20-2'],
+              '1a': ['1a-0'],
+              '1b': ['1b-0', '1b-1', '1b-2'],
+              '3c': ['3c-0', '3c-1', '3c-2'],
+            }}
+            onSubmit={onSubmit}
+          >
+            <Form.SubmitButton />
+          </Form.Handler>
+        )
+
+        fireEvent.submit(document.querySelector('form'))
+
+        expect(onSubmit).toHaveBeenCalledTimes(1)
+        expect(filteredData).toEqual({
+          '2': ['2-1', '2-2'],
+          '10': ['10-0'],
+          '20': ['20-0'],
+          '3c': ['3c-0', '3c-1'],
+        })
+      })
+
       it('should add and remove fieldProps properly', async () => {
         let filteredData = undefined
         const onSubmit: OnSubmit = vi.fn((data, { filterData }) => {
