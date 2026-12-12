@@ -2887,7 +2887,7 @@ __metadata:
     eslint-plugin-security: "npm:4.2.1"
     express: "npm:5.3.0"
     fflate: "npm:0.8.3"
-    flag-icons: "npm:7.6.0"
+    flag-icons: "npm:7.8.0"
     fonteditor-core: "npm:2.6.3"
     fs-extra: "npm:10.0.0"
     globals: "npm:17.13.0"
@@ -10605,10 +10605,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"flag-icons@npm:7.6.0":
-  version: 7.6.0
-  resolution: "flag-icons@npm:7.6.0"
-  checksum: 10/0c343d61b9f7101748ed57d8e9cb3820f7b2754df241faf2bedd40a0c5c39da324938a0936a9ca7fb2985d132b03d0fd7e4634bede6e3efaff6109eecb463560
+"flag-icons@npm:7.8.0":
+  version: 7.8.0
+  resolution: "flag-icons@npm:7.8.0"
+  checksum: 10/d6697406089a3e24329ea15dfbd6bff504705ab19d52995c8171216b9365e6d26272c82aa6bee0b8c70ab1d9a0efe4c2436a2f7079cc6b4bd06fc7c9876401e3
   languageName: node
   linkType: hard
 
