@@ -463,7 +463,7 @@ describe('MDX-defined Portal navigation', () => {
       'Contact and support',
       'Our story',
       'How Eufemia evolves',
-      'License, credits and privacy',
+      'License and privacy',
     ])
     for (const path of ['about/eufemia', 'about/contact']) {
       const item = about.subheadings.find((item) => item.path === path)
@@ -493,6 +493,13 @@ describe('MDX-defined Portal navigation', () => {
         expect.objectContaining({
           from: '/design-system/about/living-system',
           to: '/about/how-eufemia-evolves/',
+        }),
+        expect.objectContaining({
+          from: '/design-system/credits',
+          to: '/about/license/',
+          fragments: expect.objectContaining({
+            credits: '/about/license/#third-party-materials',
+          }),
         }),
       ])
     )

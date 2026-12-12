@@ -1,30 +1,72 @@
 import { test, expect } from '@playwright/test'
 import waitForApp from './shared/waitForApp'
+import { querySearch } from 'eufemia-portal-search/api'
+import { searchPath } from 'eufemia-portal-search/config'
+import {
+  loadSearchIndex,
+  serializeSearchIndex,
+} from 'eufemia-portal-search/index'
+import type { SearchRecord } from '../../vite/search/search-records'
 
 test.use({ trace: 'retain-on-failure', screenshot: 'only-on-failure' })
 
-const algoliaSearchUrl =
-  /algolia(net)?\.(net|com)\/1\/indexes\/[^/]+\/query/
+const searchApi = (url: URL) => url.pathname === searchPath
+const sections: SearchRecord[] = [
+  { title: 'Date picker', hash: 'date-picker' },
+  { title: 'Translations', hash: 'translations' },
+  { title: 'Shortcuts', hash: 'shortcuts' },
+].map(({ title, hash }, index) => ({
+  id: hash,
+  slug: 'web/components/date-picker/properties',
+  url: '/web/components/date-picker/properties/#' + hash,
+  title,
+  hash,
+  pageTitle: 'Date picker',
+  headings: [],
+  content: 'Custom update behavior described in the section body.',
+  keywords: 'custom update '.repeat(2 - index).trim(),
+  platform: ['web'],
+}))
+const buttons: SearchRecord[] = [1, 2, 3].map((index) => ({
+  id: 'button-' + index,
+  slug: 'web/components/button',
+  url: '/web/components/button/#button-' + index,
+  title: 'Button',
+  hash: 'button-' + index,
+  pageTitle: 'Button',
+  headings: [],
+  content: 'Use Button to confirm an action.',
+  keywords: '',
+  platform: ['web'],
+}))
+const platformButtons: SearchRecord[] = (['web', 'android'] as const).map(
+  (platform) => ({
+    id: platform,
+    slug: platform + '/components/button',
+    url: '/' + platform + '/components/button/',
+    title: platform + ' button',
+    hash: '',
+    pageTitle: platform + ' button',
+    headings: [],
+    content: '',
+    keywords: 'platform switch',
+    platform: [platform],
+  })
+)
+const index = loadSearchIndex(
+  serializeSearchIndex([...sections, ...buttons, ...platformButtons])
+)
 
 test.beforeEach(async ({ page }) => {
-  const hits = [
-    { title: 'Date picker', hash: 'date-picker' },
-    { title: 'Translations', hash: 'translations' },
-    { title: 'Shortcuts', hash: 'shortcuts' },
-  ].map((section) => ({
-    ...section,
-    objectID: section.hash,
-    slug: 'web/components/date-picker/properties',
-    pageTitle: 'Date picker',
-    _snippetResult: {
-      content: {
-        value: 'Custom update behavior described in the section body.',
-      },
-    },
-  }))
-  await page.route(algoliaSearchUrl, (route) =>
-    route.fulfill({ json: { hits } })
-  )
+  await page.route(searchApi, async (route) => {
+    const { search } = new URL(route.request().url())
+    const json = await querySearch(
+      search,
+      async () => ({ id: 'local', index }),
+      'local'
+    )
+    await route.fulfill({ json })
+  })
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/web/components/overview/')
   await waitForApp(page)
@@ -164,22 +206,6 @@ test('keeps header and hero results aligned across screen sizes', async ({
   }
 
   await test.step('shows a complete hero result in a short mobile viewport', async () => {
-    await page.route(algoliaSearchUrl, (route) =>
-      route.fulfill({
-        json: {
-          hits: [1, 2, 3].map((index) => ({
-            objectID: String(index),
-            title: 'Button',
-            hash: `button-${index}`,
-            slug: 'web/components/button',
-            pageTitle: 'Button',
-            _snippetResult: {
-              content: { value: 'Use Button to confirm an action.' },
-            },
-          })),
-        },
-      })
-    )
     const input = page.locator('#portal-home-search')
     for (const width of [390, 320]) {
       await page.setViewportSize({ width, height: 495 })
@@ -189,7 +215,7 @@ test('keeps header and hero results aligned across screen sizes', async ({
           element.getBoundingClientRect().top + window.scrollY - 264
         )
       })
-      await input.fill('butto')
+      await input.fill('confirm')
       const options = page.getByRole('option')
       await expect(options).toHaveCount(3)
       await expect(options.first()).toBeInViewport({ ratio: 1 })
@@ -276,7 +302,7 @@ test('opens the third section with the keyboard and focuses its anchor', async (
   await expect(heading).toBeFocused()
 
   await test.step('focuses the section again when it is already open', async () => {
-    await input.fill('custom update again')
+    await input.fill('custom update behavior')
     await expect(options).toHaveCount(3)
     await options.nth(2).click()
     await expect(heading).toBeFocused()
@@ -317,31 +343,9 @@ test('clears sections and tabs out of results without scrolling the page', async
 test('switches platforms with the keyboard and keeps chips available with no results', async ({
   page,
 }) => {
-  const requests: string[] = []
-  await page.route(algoliaSearchUrl, (route) => {
-    const request = route.request()
-    // Algolia sends a JSON body with a form content type.
-    const platform = JSON.parse(request.postData()).filters.split(':')[1]
-    requests.push(platform)
-    return route.fulfill({
-      json: {
-        hits:
-          platform === 'ios'
-            ? []
-            : [
-                {
-                  objectID: platform,
-                  slug: `${platform}/components/button`,
-                  title: `${platform} button`,
-                },
-              ],
-      },
-    })
-  })
   const input = page.locator('#portal-search')
-  await input.fill('button')
+  await input.fill('platform switch')
   await expect(page.getByRole('option')).toHaveText('web button')
-  await expect.poll(() => requests.at(-1)).toBe('web')
   const web = page.getByRole('radio', { name: 'Web', exact: true })
   const ios = page.getByRole('radio', { name: 'iOS', exact: true })
   const android = page.getByRole('radio', {
@@ -364,12 +368,10 @@ test('switches platforms with the keyboard and keeps chips available with no res
   await web.press('ArrowDown')
   await expect(ios).toBeFocused()
   await expect(ios).toBeChecked()
-  await expect.poll(() => requests.at(-1)).toBe('ios')
   await expect(page.locator('[data-item="noOptions"]')).toBeVisible()
   await ios.press('ArrowRight')
   await expect(android).toBeFocused()
   await expect(android).toBeChecked()
-  await expect.poll(() => requests.at(-1)).toBe('android')
   await expect(page.getByRole('option')).toHaveText('android button')
   await expect(android).toBeFocused()
   await android.press('ArrowUp')
@@ -390,6 +392,55 @@ test('switches platforms with the keyboard and keeps chips available with no res
     'option-portal-search-0'
   )
   await expect(web).toBeChecked()
-  await expect(input).toHaveValue('button')
-  expect([...new Set(requests)]).toEqual(['web', 'ios', 'android'])
+  await expect(input).toHaveValue('platform switch')
+})
+
+test('shows an outage in the search panel and recovers on the next query', async ({
+  page,
+}) => {
+  await page.route(searchApi, async (route) => {
+    const { searchParams } = new URL(route.request().url())
+    if (searchParams.get('q') === 'button') {
+      await route.fulfill({ status: 503 })
+    } else {
+      await route.fallback()
+    }
+  })
+
+  const input = page.locator('#portal-search')
+  const panel = page.locator('.dnb-search__panel:visible')
+  await input.fill('button')
+  const message = panel.getByText(
+    'Search is temporarily unavailable. Try again.'
+  )
+  await expect(message).toBeVisible()
+  await expect(panel.getByText('No options')).toHaveCount(0)
+  await expect(panel.getByRole('radio', { name: 'Web' })).toBeVisible()
+  await input.press('ArrowDown')
+  await input.press('Enter')
+  await expect(page).toHaveURL('/web/components/overview/')
+  await expect(input).toBeFocused()
+
+  await input.fill('platform switch')
+  await expect(panel.getByRole('option')).toHaveText('web button')
+  await expect(message).toHaveCount(0)
+})
+
+test('queries the built index and opens a documentation anchor without AbortSignal.timeout', async ({
+  page,
+}) => {
+  await page.unroute(searchApi)
+  await page.evaluate(() => Reflect.deleteProperty(AbortSignal, 'timeout'))
+  const input = page.locator('#portal-search')
+  await input.fill('keyboard shortcut')
+  const result = page
+    .getByRole('option')
+    .filter({ hasText: 'Keyboard shortcut' })
+    .filter({ hasText: 'Search' })
+    .first()
+  await result.click()
+  await expect(page).toHaveURL('/web/components/search/#keyboard-shortcut')
+  await expect(
+    page.getByRole('heading', { name: 'Keyboard shortcut', level: 4 })
+  ).toBeFocused()
 })

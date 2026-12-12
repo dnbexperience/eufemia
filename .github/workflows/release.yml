@@ -59,6 +59,8 @@ jobs:
       prepared-package-artifact-id: ${{ steps.upload-prepared-package.outputs.artifact-id }}
       pages-artifact: github-pages-${{ github.run_attempt }}
       pages-artifact-id: ${{ steps.upload-pages.outputs.artifact_id }}
+      search-index-id: ${{ steps.upload-search-index.outputs.artifact-id }}
+      search-index-digest: ${{ steps.search-index.outputs.digest }}
 
     steps:
       - name: Git checkout
@@ -108,22 +110,32 @@ jobs:
         if: github.ref == 'refs/heads/release'
         run: yarn workspace dnb-design-system-portal build:ci
         env:
-          # Public search config embedded into the client bundle at build time.
-          ALGOLIA_APP_ID: ${{ secrets.ALGOLIA_APP_ID }}
-          ALGOLIA_SEARCH_KEY: ${{ secrets.ALGOLIA_SEARCH_KEY }}
-          ALGOLIA_INDEX_NAME: ${{ secrets.ALGOLIA_INDEX_NAME }}
+          PORTAL_SEARCH_MODE: release
           # Anonymous page-view tracking. Only set here, so preview/dev builds
           # stay dark; the endpoint is public and origin-gated.
           VITE_ANALYTICS_ENDPOINT: https://server.eufemia.dnb.no/analytics/collect-portal-views
           VITE_ANALYTICS_ENV: prod
 
-      - name: Push Algolia search index
+      - name: Record the search index digest
+        id: search-index
         if: github.ref == 'refs/heads/release'
-        run: yarn workspace dnb-design-system-portal build:algolia
-        env:
-          ALGOLIA_APP_ID: ${{ secrets.ALGOLIA_APP_ID }}
-          ALGOLIA_API_KEY: ${{ secrets.ALGOLIA_API_KEY }}
-          ALGOLIA_INDEX_NAME: ${{ secrets.ALGOLIA_INDEX_NAME }}
+        run: |
+          set -euo pipefail
+          file=packages/dnb-design-system-portal/.search-index/search-index.json
+          digest=$(sha256sum "$file" | cut -d ' ' -f1)
+          grep -Fq "name=\"portal-search-index\" content=\"$digest\"" packages/dnb-design-system-portal/public/index.html
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the search index artifact
+        id: upload-search-index
+        if: github.ref == 'refs/heads/release'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: portal-search-${{ github.run_attempt }}
+          path: packages/dnb-design-system-portal/.search-index/search-index.json
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error
 
       - name: Record Portal snapshot
         if: github.ref == 'refs/heads/release'
@@ -560,10 +572,6 @@ jobs:
       GH_TOKEN: ''
       FIGMA_TOKEN: ''
       FIGMA_ICONS_FILE: ''
-      ALGOLIA_APP_ID: ''
-      ALGOLIA_INDEX_NAME: ''
-      ALGOLIA_SEARCH_KEY: ''
-      ALGOLIA_API_KEY: ''
 
     steps:
       - name: Git checkout
@@ -797,12 +805,43 @@ jobs:
             ${PACKED_TARBALL:+"$PACKED_TARBALL"} \
             --clobber --repo "$GITHUB_REPOSITORY"
 
+  publish-portal-search:
+    name: Publish Portal search index
+    needs: build
+    if: github.ref == 'refs/heads/release' && github.repository == 'dnbexperience/eufemia'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ghe-deploy
+    permissions:
+      contents: read
+
+    steps:
+      - name: Git checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/eufemia-server
+
+      - name: Download the search index artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.search-index-id || 'missing' }}
+          path: ${{ runner.temp }}/portal-search
+
+      - name: Publish and verify the search index
+        env:
+          GHE_PAT: ${{ secrets.GHE_DEPLOY_PAT }}
+          GHE_REPO: ${{ vars.GHE_MCP_DEPLOY_REPO }}
+          DIGEST: ${{ needs.build.outputs.search-index-digest }}
+        run: bash tools/eufemia-server/request-search-publication.sh release "$RUNNER_TEMP/portal-search/search-index.json"
+
   deploy-portal:
     name: Deploy portal to GitHub Pages
-    needs: [build, action]
+    needs: [build, action, publish-portal-search]
     # Also when the publish job failed after npm had the version, so the
     # release still finishes without a re-run.
     if: ${{ !cancelled() && github.ref == 'refs/heads/release' &&
+      needs.build.result == 'success' && needs.publish-portal-search.result == 'success' &&
       (needs.action.result == 'success' || needs.action.outputs.released != '') }}
 
     runs-on: ubuntu-latest

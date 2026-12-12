@@ -1,0 +1,95 @@
+name: Portal search preview
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    if: github.repository == 'dnbexperience/eufemia' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: ghe-deploy
+    env:
+      PREVIEW_BRANCH: search-preview-${{ github.run_id }}-${{ github.run_attempt }}
+      PREVIEW_URL: https://search-preview-${{ github.run_id }}-${{ github.run_attempt }}.eufemia-e25.pages.dev
+
+    steps:
+      - name: Git checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Setup dependencies
+        uses: ./.github/actions/setup
+        with:
+          cache: false
+
+      - name: Restore Portal social images
+        run: |
+          node packages/dnb-design-system-portal/scripts/og-images/cdn.mts --optional
+          node packages/dnb-design-system-portal/scripts/og-images/install.mts
+
+      - name: Build a Portal pinned to its search index
+        run: yarn workspace dnb-design-system-portal build
+        env:
+          PORTAL_SEARCH_MODE: release
+          PORTAL_PUBLIC_ORIGIN: ${{ env.PREVIEW_URL }}
+
+      - name: Record the search index digest
+        id: index
+        run: |
+          set -euo pipefail
+          file=packages/dnb-design-system-portal/.search-index/search-index.json
+          digest=$(sha256sum "$file" | cut -d ' ' -f1)
+          grep -Fq "name=\"portal-search-index\" content=\"$digest\"" packages/dnb-design-system-portal/public/index.html
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Upload and verify the preview index
+        env:
+          GHE_PAT: ${{ secrets.GHE_DEPLOY_PAT }}
+          GHE_REPO: ${{ vars.GHE_MCP_DEPLOY_REPO }}
+          DIGEST: ${{ steps.index.outputs.digest }}
+        run: bash tools/eufemia-server/request-search-publication.sh preview packages/dnb-design-system-portal/.search-index/search-index.json
+
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DIGEST: ${{ steps.index.outputs.digest }}
+        run: |
+          set -euo pipefail
+          yarn workspace dnb-design-system-portal wrangler pages deploy ./public \
+            --project-name eufemia --branch "$PREVIEW_BRANCH" --commit-dirty=true
+          {
+            echo '## Portal search preview'
+            echo
+            echo "[Open the preview]($PREVIEW_URL/web/components/overview/)"
+            echo
+            echo "Index digest: $DIGEST"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Setup Playwright
+        uses: ./.github/actions/setup-playwright
+        with:
+          browsers: chromium webkit
+          cache: false
+
+      - name: Smoke test hosted search
+        id: smoke
+        env:
+          PORTAL_SEARCH_PREVIEW_URL: ${{ env.PREVIEW_URL }}
+          PORTAL_SEARCH_PREVIEW_DIGEST: ${{ steps.index.outputs.digest }}
+        run: yarn workspace dnb-design-system-portal playwright test --config=playwright.config.search-preview.ts
+
+      - name: Store browser traces on failure
+        if: failure() && steps.smoke.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: portal-search-preview-traces
+          path: packages/dnb-design-system-portal/test-results/search-preview
+          retention-days: 7

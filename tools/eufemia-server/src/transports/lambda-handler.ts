@@ -2,7 +2,7 @@ import type {
   APIGatewayProxyEventV2,
   APIGatewayProxyResultV2,
 } from 'aws-lambda'
-import { timingSafeEqual } from 'node:crypto'
+import { isEdgeAuthorized } from './edge-auth.js'
 import {
   createMcpHandler,
   isLegacyRequest,
@@ -65,31 +65,6 @@ function toWebRequest(event: APIGatewayProxyEventV2): Request {
   })
 }
 
-// Verifies the X-Edge-Auth header against the configured secret.
-function isEdgeAuthorized(event: APIGatewayProxyEventV2): boolean {
-  const expected = process.env.EDGE_AUTH_SECRET
-  if (!expected) {
-    // Fail closed: reject all requests when the secret is not configured.
-    console.error(
-      '[eufemia] EDGE_AUTH_SECRET is not set — rejecting request'
-    )
-    return false
-  }
-
-  const provided = event.headers['x-edge-auth']
-  if (!provided) {
-    return false
-  }
-
-  const expectedBuf = Buffer.from(expected)
-  const providedBuf = Buffer.from(provided)
-  if (expectedBuf.length !== providedBuf.length) {
-    return false
-  }
-
-  return timingSafeEqual(expectedBuf, providedBuf)
-}
-
 async function toApiGatewayResult(
   response: Response
 ): Promise<APIGatewayProxyResultV2> {
@@ -108,7 +83,7 @@ async function toApiGatewayResult(
 export async function handler(
   event: APIGatewayProxyEventV2
 ): Promise<APIGatewayProxyResultV2> {
-  if (!isEdgeAuthorized(event)) {
+  if (!isEdgeAuthorized(event.headers['x-edge-auth'])) {
     return {
       statusCode: 403,
       headers: { 'Content-Type': 'application/json' },

@@ -29,6 +29,11 @@ import {
 } from '../../src/shared/social-image.mjs'
 import { collectMarkdownPaths, getMdPath } from './md-paths.mts'
 import { escapeHtml } from './html-escape.mts'
+import {
+  maxSearchIndexBytes,
+  searchIndexFile,
+  searchIndexMetaName,
+} from 'eufemia-portal-search/config'
 import { getRoutePreloads, modulePreloadTags } from './route-preloads.mts'
 import {
   createCanonicalUrls,
@@ -267,7 +272,8 @@ async function prerender() {
 
   // Write 404 page from the last render result
   const result404 = renderResults[urls.length]
-  if (result404?.status === 'fulfilled' && result404.value?.html) {
+  const has404 = result404?.status === 'fulfilled' && result404.value?.html
+  if (has404) {
     writeHtml(
       '/404.html',
       injectHtml(
@@ -314,6 +320,53 @@ async function prerender() {
     console.log(
       `✓ Generated sitemap for ${sitemap.pages.length} canonical pages`
     )
+  }
+
+  const searchMode = process.env.PORTAL_SEARCH_MODE ?? 'local'
+  if (!['local', 'release', 'preview'].includes(searchMode)) {
+    throw new Error('Invalid PORTAL_SEARCH_MODE')
+  }
+  let searchIndexId = searchMode === 'preview' ? 'latest' : undefined
+  if (searchMode !== 'preview' && process.env.IS_VISUAL_TEST !== '1') {
+    const { generateSearchRecords } =
+      await import('../search/generate-search-records.ts')
+    const { serializeSearchIndex } =
+      await import('eufemia-portal-search/index')
+    const records = await generateSearchRecords({
+      renderedDir: outDir,
+      renderedUrls,
+    })
+    const index = serializeSearchIndex(records)
+    if (
+      !records.length ||
+      Buffer.byteLength(index) > maxSearchIndexBytes
+    ) {
+      throw new Error('Invalid Portal search index size')
+    }
+    const stagedFile = path.resolve(portalRoot, searchIndexFile)
+    fs.mkdirSync(path.dirname(stagedFile), { recursive: true })
+    fs.writeFileSync(stagedFile, index)
+    if (searchMode === 'release') {
+      searchIndexId = createHash('sha256').update(index).digest('hex')
+    }
+    console.log(
+      '✓ Generated search index for ' + records.length + ' records'
+    )
+  }
+  if (searchIndexId) {
+    const tag =
+      '<meta name="' +
+      searchIndexMetaName +
+      '" content="' +
+      searchIndexId +
+      '">'
+    for (const url of has404
+      ? [...renderedUrls, '/404.html']
+      : renderedUrls) {
+      const file = getOutputPath(url, outDir)
+      const html = fs.readFileSync(file, 'utf8')
+      fs.writeFileSync(file, html.replace('</head>', tag + '\n</head>'))
+    }
   }
 
   function getInitialRoute(url) {

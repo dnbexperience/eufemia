@@ -9,32 +9,16 @@ import type { PortalTocHeading } from '../../src/shared/parts/PortalTocData'
 import type { PortalPlatform } from '../../src/shared/menu/MdxSidebarNavigation'
 
 export type SearchRecord = {
-  objectID: string
+  id: string
   url: string
   slug: string
   hash: string
-  isPage: boolean
   pageTitle: string
   title: string
   headings: string[]
   keywords: string
   content: string
   platform: PortalPlatform[]
-}
-
-export const searchIndexSettings = {
-  searchableAttributes: [
-    'title',
-    'pageTitle',
-    'keywords',
-    'headings',
-    'content',
-  ],
-  customRanking: ['desc(isPage)'],
-  attributeForDistinct: 'url',
-  attributesForFaceting: ['filterOnly(platform)'],
-  distinct: true,
-  attributesToSnippet: ['content:24'],
 }
 
 const parser = unified().use(remarkParse).use(remarkGfm)
@@ -221,13 +205,12 @@ export function buildSearchRecords({
 
   return sections.flatMap(({ hash, title, headings, text }) => {
     const url = `/${slug}${slug ? '/' : ''}${hash ? `#${hash}` : ''}`
-    // Keep well below Algolia's record limit, including multibyte content.
+    // Keep long sections in passages so matches rank near their context.
     return splitContent(text.join(' ')).map((content, index) => ({
-      objectID: `${url}:${index}`,
+      id: `${url}:${index}`,
       url,
       slug,
       hash,
-      isPage: !hash,
       pageTitle,
       title,
       headings,

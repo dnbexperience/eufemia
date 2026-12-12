@@ -58,7 +58,7 @@ export function storePortalViews(
 
 /**
  * Persist a batch of anonymous MCP usage events under the mcp-usage/ prefix,
- * shared with the web MCP producer (tools/mcp-lambda) and told apart by
+ * shared with the web MCP producer (tools/eufemia-server) and told apart by
  * `transport`. The transport is stamped here (not taken from the client), so
  * the local ingest route can only ever write `local` rows.
  */

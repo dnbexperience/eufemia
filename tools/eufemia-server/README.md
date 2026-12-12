@@ -1,6 +1,6 @@
-# Eufemia MCP Server (AWS Lambda)
+# Eufemia Server (AWS Lambda)
 
-MCP server that exposes the Eufemia documentation to AI tools, deployed as an AWS Lambda function behind API Gateway.
+AWS Lambda functions behind API Gateway serve the Eufemia MCP server and Portal search.
 
 ## Architecture
 
@@ -10,7 +10,7 @@ POST /mcp/web → API Gateway HTTP API → Lambda (Node.js 22) → MCP SDK → D
 ```
 
 The server is stateless and serves both the MCP 2025 and `2026-07-28`
-protocol eras from the same `/mcp` URL. No session state is kept between
+protocol eras from the same `/mcp/web` URL. No session state is kept between
 invocations. Tool definitions and docs access are shared with the local MCP
 implementation in `packages/dnb-eufemia/src/mcp/`.
 
@@ -65,14 +65,14 @@ EUFEMIA_DOCS_ROOT=/path/to/docs yarn dev
 
 ## Scripts
 
-| Script             | Description                            |
-| ------------------ | -------------------------------------- |
-| `yarn dev`         | Run locally via stdio transport        |
-| `yarn test`        | Run tests                              |
-| `yarn typecheck`   | Type-check without emitting            |
-| `yarn build`       | Build docs and create both Lambda ZIPs |
-| `yarn deploy:plan` | Build and run `terraform plan`         |
-| `yarn deploy`      | Build and run `terraform apply`        |
+| Script             | Description                           |
+| ------------------ | ------------------------------------- |
+| `yarn dev`         | Run locally via stdio transport       |
+| `yarn test`        | Run tests                             |
+| `yarn typecheck`   | Type-check without emitting           |
+| `yarn build`       | Build docs and create the Lambda ZIPs |
+| `yarn deploy:plan` | Build and run `terraform plan`        |
+| `yarn deploy`      | Build and run `terraform apply`       |
 
 ## Build
 
@@ -80,9 +80,9 @@ The build script does the following:
 
 1. Builds Eufemia docs (`yarn workspace @dnb/eufemia build:docs`). Without
    release tags, as in a shallow clone, the docs report `0.0.0-development`.
-2. Bundles the MCP and usage-consumer handlers into separate ESM files
+2. Bundles the MCP, usage-consumer and Portal search handlers into separate ESM files
 3. Copies the built docs into `dist/docs/`
-4. Creates `dist/lambda.zip` and `dist/usage-consumer.zip`
+4. Creates `dist/lambda.zip`, `dist/usage-consumer.zip`, and `dist/portal-search.zip`
 
 ```bash
 yarn build
@@ -104,7 +104,7 @@ Terraform state is stored in S3 (`eufemia-mcp-terraform-state`) with the S3 nati
 
 Deployment is a two-stage pipeline that spans public GitHub and GitHub Enterprise:
 
-1. **Build & push** — [`.github/workflows/mcp-lambda.yml`](https://github.com/dnbexperience/eufemia/blob/main/.github/workflows/mcp-lambda.yml) runs on public GitHub. It tests, builds both Lambda artifacts, and force-pushes them with `infra/` and the deploy workflow to the `deploy` branch of the internal GHE repo. It reads `GHE_DEPLOY_PAT` from the `ghe-deploy` environment. The job skips the push on forks, where the secret is not set, and fails in this repository when it is missing.
+1. **Build & push** — [`.github/workflows/mcp-lambda.yml`](https://github.com/dnbexperience/eufemia/blob/main/.github/workflows/mcp-lambda.yml) runs on public GitHub. It tests, builds the Lambda artifacts, and force-pushes them with `infra/` and the internal workflows to the `deploy` branch of the internal GHE repo. It reads `GHE_DEPLOY_PAT` from the `ghe-deploy` environment. The job skips the push on forks, where the secret is not set, and fails in this repository when it is missing.
 2. **Deploy** — `ghe-deploy-workflow.yml` (shipped as `.github/workflows/deploy.yml` on the GHE `deploy` branch) runs on push to `deploy`. It authenticates to AWS via OIDC, runs `terraform apply`, then fails the run unless https://server.eufemia.dnb.no/mcp/web answers `initialize`, `tools/list` and (on the newer protocol) `server/discover`.
 
 The build & push workflow triggers on:
@@ -118,7 +118,7 @@ The deploy tokens (`GHE_DEPLOY_PAT` and `GHE_MONITORING_DEPLOY_PAT`) are secrets
 
 The jobs that read a token run in the `ghe-deploy` environment, and the workflow check (`lint:workflows`) fails when a job that reads one runs outside it. The environment only accepts `main`, `release` and release tags (`v*`), so a manual run from any other branch stops before the job starts. To set it up, create the environment in **Settings → Environments**, limit its deployment branches and tags to those three, and add both tokens as environment secrets.
 
-The deploy creates both Lambda execution roles with the OIDC permissions
+The deploy creates the Lambda execution roles with the OIDC permissions
 boundary. Each gets one policy from the OIDC federation repo, and the deploy
 role may attach no others. That policy also allows writes to the role's own
 Lambda log group, which Terraform creates:
@@ -128,6 +128,8 @@ Lambda log group, which Terraform creates:
 - `eufemia-<env>-mcp-usage-consumer-lambda`: `eufemia-<env>-mcp-usage-consume`
   (`sqs:ReceiveMessage`/`DeleteMessage`/`GetQueueAttributes` on that queue and
   `s3:PutObject` on the analytics bucket's `mcp-usage/*` prefix).
+- `eufemia-<env>-mcp-portal-search-lambda` gets `eufemia-<env>-mcp-portal-search-read`
+  (`s3:GetObject` on the search index objects and the latest pointer).
 
 The deploy role can't change a role's trust policy, description or maximum
 session duration; such a change fails the deploy until the OIDC federation repo
@@ -172,7 +174,7 @@ aws lambda put-function-concurrency \
 ## Project structure
 
 ```
-tools/mcp-lambda/
+tools/eufemia-server/
 ├── src/
 │   ├── resolve-docs-root.ts   # Docs-root resolution (env + candidates)
 │   ├── server.ts              # Adapter for the shared MCP server factory
@@ -251,13 +253,44 @@ yarn workspace eufemia-mcp-lambda check:http
 ```
 
 This reads public production endpoints and writes
-`tools/mcp-lambda/mcp-health-report.json`. Exit code 1 means unhealthy; a
+`tools/eufemia-server/mcp-health-report.json`. Exit code 1 means unhealthy; a
 pending deployment is reported explicitly and exits 0. To run the same
 read-only production checks outside Yarn, use:
 
 ```sh
-node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/mcp-lambda/src/check-http.ts
+node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/eufemia-server/src/check-http.ts
 ```
 
 The report is written to the current directory. An optional `GH_TOKEN` is sent
 only to the GitHub API for rate limiting; MCP endpoints receive no credentials.
+
+### Portal search
+
+The dedicated search Lambda serves `GET /portal-search/v1` on
+server.eufemia.dnb.no. It loads a release index from private S3 and keeps
+recent indexes in memory. The response contains up to 20 ranked,
+platform-filtered hits with snippets. The client renders them in that order.
+
+The Lambda stack and index publisher require the search policies in the OIDC
+federation repo. The Portal release builds an index and dispatches the internal
+**Publish Portal search index** workflow using `GHE_DEPLOY_PAT`. The token
+needs Contents write on the MCP deploy repository for the temporary payload ref
+and dispatch. The internal workflow verifies the digest, uploads the immutable
+index and updates the latest pointer. The release verifies search results and
+CORS for production and preview origins before deploying GitHub Pages.
+
+Published Portal pages reference the index digest from their build. Redeploy a
+previous Pages artifact to restore its matching index. Retain the corresponding
+S3 objects for rollbacks and open browser tabs. Regular PR previews use the most
+recently published release index via `v1/latest`. Re-running an older release can
+move the pointer back. Publish the current release again to restore the pointer.
+Keep `/v1` compatible with published Portal builds when changing the index
+format or response.
+
+#### Test hosted search
+
+Run **Portal search preview** from `main` in GitHub Actions once the search API
+and publisher are deployed. The workflow pins the Cloudflare preview to its
+own immutable index and tests search links and platform filtering in Playwright
+Chromium and WebKit. The run summary links to the preview and shows its index
+digest and browser versions.

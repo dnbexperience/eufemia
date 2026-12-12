@@ -44,7 +44,7 @@ const STARTUP_NOTICE =
 // The registered docs-server tools. A record is emitted only for a call to one
 // of these, so an unknown method never produces a record. This list and the
 // tool sets, length limits and patterns below must equal those in
-// tools/usage-ingest; a test in tools/mcp-lambda checks it.
+// tools/usage-ingest; a test in tools/eufemia-server checks it.
 export const KNOWN_TOOLS: ReadonlySet<string> = new Set([
   'docs_entry',
   'docs_meta',
