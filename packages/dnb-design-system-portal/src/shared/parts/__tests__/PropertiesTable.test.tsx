@@ -35,7 +35,7 @@ describe('PropertiesTable', () => {
           showDefaultValue={false}
           props={{
             id: { doc: 'The ID.', type: 'string', status: 'optional' },
-            '[Space](/uilib/layout/space/properties)': {
+            '[SpaceProperties](/uilib/layout/space/properties)': {
               doc: 'Spacing properties.',
               type: 'Various',
               status: 'optional',
@@ -46,6 +46,22 @@ describe('PropertiesTable', () => {
     )
 
     const table = container.querySelector('table')
-    expect(table.style.getPropertyValue('--property-chars')).toBe('5')
+    expect(table.style.getPropertyValue('--property-chars')).toBe('15')
+  })
+
+  it('keeps the property column wide enough for its header', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <PropertiesTable
+          showDefaultValue={false}
+          props={{
+            id: { doc: 'The ID.', type: 'string', status: 'optional' },
+          }}
+        />
+      </MemoryRouter>
+    )
+
+    const table = container.querySelector('table')
+    expect(table.style.getPropertyValue('--property-chars')).toBe('7')
   })
 })

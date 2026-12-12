@@ -200,8 +200,9 @@ export default function PropertiesTable({
     )
   }
 
+  // At least 7 characters, so the "Property" header and its sort icon fit
   const propertyChars = Math.max(
-    0,
+    7,
     ...entries.map(([key]) => getVisiblePropertyName(key).length)
   )
 
