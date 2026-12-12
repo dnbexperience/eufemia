@@ -589,6 +589,101 @@ describe('useStickyHeader', () => {
     )
   })
 
+  it('should use the height of a new first header cell that spans several rows', () => {
+    const GroupedTable = ({ spanned }: { spanned: boolean }) => (
+      <Table sticky>
+        <thead>
+          <Tr>
+            <Th
+              key={spanned ? 'spanned' : 'single'}
+              rowSpan={spanned ? 2 : 1}
+            >
+              Name
+            </Th>
+            <Th>Amount</Th>
+          </Tr>
+        </thead>
+        <tbody>
+          <Tr>
+            <Td>Row 1</Td>
+          </Tr>
+        </tbody>
+      </Table>
+    )
+
+    const { rerender } = render(<GroupedTable spanned={false} />)
+
+    const trElem = document.querySelector('tr')
+    const previousThElem = document.querySelector('th')
+
+    setSizes()
+
+    // React replaces only the first cell, with one that spans two rows
+    rerender(<GroupedTable spanned />)
+    expect(document.querySelector('th')).not.toBe(previousThElem)
+
+    vi.spyOn(previousThElem, 'offsetHeight', 'get').mockReturnValue(0)
+    vi.spyOn(
+      document.querySelector('th'),
+      'offsetHeight',
+      'get'
+    ).mockReturnValue(120)
+    vi.spyOn(trElem, 'offsetHeight', 'get').mockReturnValue(72)
+    fireEvent.resize(window)
+    simulateScroll(700)
+
+    // 480 - 120 (the height of the spanning cell) = 360
+    expect(trElem.style.getPropertyValue('--table-offset')).toEqual(
+      '360px'
+    )
+  })
+
+  it('should update the header height when React replaces only the first header cell', async () => {
+    const GroupedTable = ({ spanned }: { spanned: boolean }) => (
+      <Table sticky>
+        <thead>
+          <Tr>
+            <Th
+              key={spanned ? 'spanned' : 'single'}
+              rowSpan={spanned ? 2 : 1}
+            >
+              Name
+            </Th>
+            <Th>Amount</Th>
+          </Tr>
+        </thead>
+        <tbody>
+          <Tr>
+            <Td>Row 1</Td>
+          </Tr>
+        </tbody>
+      </Table>
+    )
+
+    const { rerender } = render(<GroupedTable spanned={false} />)
+
+    const trElem = document.querySelector('tr')
+
+    setSizes()
+
+    // The table keeps its height, so no resize event shows the new cell
+    rerender(<GroupedTable spanned />)
+    vi.spyOn(
+      document.querySelector('th'),
+      'offsetHeight',
+      'get'
+    ).mockReturnValue(120)
+
+    await Promise.resolve() // let the mutation observer run
+
+    simulateScroll(700)
+
+    // 480 - 120 (the height of the spanning cell) = 360
+    expect(trElem.style.getPropertyValue('--table-offset')).toEqual(
+      '360px'
+    )
+  })
+
   it('should stop the header at the last row when its first cell is hidden', () => {
     render(
       <Table sticky>

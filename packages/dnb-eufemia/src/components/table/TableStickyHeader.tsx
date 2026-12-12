@@ -212,8 +212,10 @@ export const useStickyHeader = ({
           }
         }
 
-        // React replaces the header row, e.g. when its key changes
+        // React replaces the header row or its first cell, e.g. when a key changes
         const updateElements = () => {
+          thElem = getThElement(tableElem) || thElem
+
           const nextTrElem = getTrElement(tableElem)
           if (nextTrElem && nextTrElem !== trElem) {
             // e.g. a row was inserted above it
@@ -222,7 +224,6 @@ export const useStickyHeader = ({
             }
 
             trElem = nextTrElem
-            thElem = getThElement(tableElem) || thElem
             trElem.setAttribute('data-sticky', String(sticky))
             isSticky = false
             isAtEnd = false
@@ -252,7 +253,7 @@ export const useStickyHeader = ({
               resizeObserver.observe(tableElem)
             }
 
-            // A replaced header row may have the same size, so a resize does not show it.
+            // A replaced header row or first cell may have the same size, so a resize does not show it.
             // Only the header is observed, as sorting many rows would create many mutation records.
             const observeHeader = () => {
               mutationObserver.observe(tableElem, { childList: true })
@@ -264,7 +265,7 @@ export const useStickyHeader = ({
               }
             }
             mutationObserver = new MutationObserver(() => {
-              if (!trElem.isConnected) {
+              if (!trElem.isConnected || !thElem.isConnected) {
                 onResize()
                 observeHeader()
               }
