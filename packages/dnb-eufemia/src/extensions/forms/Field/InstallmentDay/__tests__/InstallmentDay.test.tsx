@@ -290,6 +290,22 @@ describe('Field.InstallmentDay', () => {
     expect(options[29]).toHaveTextContent(nb.lastDayLabel)
   })
 
+  it('should display an out-of-range day stored as a string', () => {
+    render(<Field.InstallmentDay value={'29' as unknown as number} />)
+
+    const text = document.querySelector('.dnb-dropdown__text__inner')
+    expect(text).toHaveTextContent(nb.dayDisplay.replace('{day}', '29.'))
+
+    const button = document.querySelector(
+      '.dnb-dropdown__trigger'
+    ) as HTMLElement
+    fireEvent.click(button)
+
+    const options = document.querySelectorAll('.dnb-drawer-list__option')
+    expect(options).toHaveLength(30)
+    expect(options[28]).toHaveTextContent('29')
+  })
+
   it('should display a value not present in a custom days array', () => {
     render(
       <Field.InstallmentDay days={[1, 15]} showLastDay={false} value={7} />
