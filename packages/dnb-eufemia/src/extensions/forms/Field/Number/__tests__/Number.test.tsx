@@ -2247,6 +2247,96 @@ describe('Field.Number', () => {
         })
       })
     })
+
+    describe('validation based on decimal multipleOf', () => {
+      it.each([
+        [1.1, 0.01],
+        [0.29, 0.01],
+        [19.99, 0.01],
+        [1234.56, 0.01],
+        [0.3, 0.1],
+      ])(
+        'should not show error for %s with multipleOf %s',
+        (value, multipleOf) => {
+          render(
+            <Field.Number
+              value={value}
+              multipleOf={multipleOf}
+              validateInitially
+            />
+          )
+
+          expect(
+            document.querySelector('.dnb-form-status')
+          ).not.toBeInTheDocument()
+        }
+      )
+
+      it.each([
+        [1.105, 0.01],
+        [0.35, 0.1],
+        [7, 2],
+      ])(
+        'should show error for %s with multipleOf %s',
+        (value, multipleOf) => {
+          render(
+            <Field.Number
+              value={value}
+              multipleOf={multipleOf}
+              validateInitially
+            />
+          )
+
+          expect(
+            document.querySelector('.dnb-form-status')
+          ).toHaveTextContent(
+            nb.NumberField.errorMultipleOf.replace(
+              '{multipleOf}',
+              String(formatNumber(multipleOf, { locale: 'nb-NO' }))
+            )
+          )
+        }
+      )
+
+      it.each([0.29, 1.15, 19.99])(
+        'should not show error for %s with Ajv schema multipleOf 0.01',
+        (value) => {
+          const schema: JSONSchema = { type: 'number', multipleOf: 0.01 }
+
+          render(
+            <DataContext.Provider ajvInstance={makeAjvInstance()}>
+              <Field.Number
+                schema={schema}
+                value={value}
+                validateInitially
+              />
+            </DataContext.Provider>
+          )
+
+          expect(
+            document.querySelector('.dnb-form-status')
+          ).not.toBeInTheDocument()
+        }
+      )
+
+      it('should show error for non-multiple with Ajv schema multipleOf 0.01', () => {
+        const schema: JSONSchema = { type: 'number', multipleOf: 0.01 }
+
+        render(
+          <DataContext.Provider ajvInstance={makeAjvInstance()}>
+            <Field.Number
+              schema={schema}
+              value={1.105}
+              validateInitially
+            />
+          </DataContext.Provider>
+        )
+
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toBeInTheDocument()
+      })
+    })
   })
 
   describe('with step controls', () => {
