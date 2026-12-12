@@ -36,7 +36,10 @@ export const useStickyHeader = ({
       let scrollTargetElem: HTMLElement | Document = null
       let timeout: NodeJS.Timeout = null
       let resizeObserver: ResizeObserver = null
+      let pageResizeObserver: ResizeObserver = null
+      let pageResizeFrame = 0
       let usesScrollTimeline = false
+      let scrollSyncStep = 0
 
       try {
         const supportsScrollTimeline =
@@ -44,7 +47,17 @@ export const useStickyHeader = ({
           typeof CSS.supports === 'function' &&
           CSS.supports('animation-timeline: scroll(root block)') &&
           CSS.supports('animation-range: 0 1px')
+
+        // Only WebKit, which every browser on iOS uses, needs the copy of the scroll animation refreshed
+        const syncsScrollTimeline =
+          typeof navigator !== 'undefined' &&
+          navigator.vendor === 'Apple Computer, Inc.'
+
         const tableElem = elementRef.current
+        const scrollElem = getClosestParent(
+          '.dnb-scroll-view',
+          tableElem
+        ) as HTMLElement
 
         const trElem = getTrElement(tableElem)
         const thElem = getThElement(tableElem)
@@ -57,6 +70,8 @@ export const useStickyHeader = ({
 
           if (usesScrollTimeline) {
             trElem.style.removeProperty('--table-offset')
+          } else {
+            trElem.style.removeProperty('--table-scroll-sync')
           }
 
           if (!usesPageScroll) {
@@ -66,18 +81,18 @@ export const useStickyHeader = ({
             return // stop here
           }
 
-          trElem.style.setProperty(
-            '--table-scroll-start',
-            `${totalOffset}px`
-          )
-          trElem.style.setProperty(
-            '--table-scroll-end',
-            `${totalOffset + tableHeight - thHeight}px`
-          )
-          trElem.style.setProperty(
-            '--table-scroll-distance',
-            `${tableHeight - thHeight}px`
-          )
+          const range = {
+            '--table-scroll-start': `${totalOffset}px`,
+            '--table-scroll-end': `${totalOffset + tableHeight - thHeight}px`,
+            '--table-scroll-distance': `${tableHeight - thHeight}px`,
+          }
+
+          // Every resize of an ancestor ends here, so only values the row does not have yet are written
+          for (const [name, value] of Object.entries(range)) {
+            if (trElem.style.getPropertyValue(name) !== value) {
+              trElem.style.setProperty(name, value)
+            }
+          }
         }
 
         const setSizes = () => {
@@ -108,13 +123,10 @@ export const useStickyHeader = ({
                   ) as HTMLElement
                 ).offsetHeight || 0
             }
-          } else {
-            const scrollElem = getClosestParent(
-              '.dnb-scroll-view',
-              tableElem
-            ) as HTMLElement
-
-            if (scrollElem) {
+          } else if (scrollElem) {
+            // A scroll view without height is hidden, like in a closed tab of Tabs with keepInDOM.
+            // Observers inside it do not report when it is shown again, so it keeps its scroll mode.
+            if (scrollElem.offsetHeight > 0) {
               hasScrollbar =
                 scrollElem.scrollHeight - 1 > scrollElem.offsetHeight
 
@@ -139,6 +151,51 @@ export const useStickyHeader = ({
             trElem.style.removeProperty('--table-offset')
           } else {
             trElem.style.removeProperty('--table-top')
+          }
+        }
+
+        // WebKit keeps a copy of the scroll animation to move the header while scrolling.
+        // It does not update the copy when it changes the scroll range, like on many frames
+        // while the toolbar of Safari on iOS collapses, so the header would jump.
+        // A change to the transform underneath the animation makes WebKit copy it again in the same frame.
+        // Each scroll or resize can change the scroll range without a change that JavaScript can see,
+        // so the value changes on every one of them.
+        const syncScrollTimeline = () => {
+          // Several handlers can run in one frame. With ten steps, the value still differs
+          // from the one at the start of the frame, which is what WebKit compares.
+          scrollSyncStep = (scrollSyncStep % 10) + 1
+          trElem.style.setProperty(
+            '--table-scroll-sync',
+            `${scrollSyncStep / 1000}px`
+          )
+        }
+
+        // When the page height changes, the copy of the scroll animation in Safari keeps the old scroll range.
+        // And older versions do not anchor the scroll position, so no scroll event follows when content above the table changes height.
+        // Other browsers need no observer, which would report a "ResizeObserver loop"
+        // when another observer on the page changes the page height.
+        const needsPageObserver = () =>
+          usesScrollTimeline && syncsScrollTimeline
+
+        const observePage = () => {
+          if (needsPageObserver() && !pageResizeObserver) {
+            if (typeof ResizeObserver !== 'undefined') {
+              pageResizeObserver = new ResizeObserver(onResize)
+
+              // The root element may keep the height of the viewport, so all ancestors are observed
+              for (
+                let elem = tableElem.parentElement;
+                elem;
+                elem = elem.parentElement
+              ) {
+                if (elem !== scrollElem) {
+                  pageResizeObserver.observe(elem)
+                }
+              }
+            }
+          } else if (!needsPageObserver() && pageResizeObserver) {
+            pageResizeObserver.disconnect()
+            pageResizeObserver = null
           }
         }
 
@@ -198,6 +255,16 @@ export const useStickyHeader = ({
             isAtEnd = isAtLastRow
             trElem.toggleAttribute('data-is-at-end', isAtEnd)
           }
+
+          // Only a header within a viewport height of where it moves can be in view
+          if (
+            usesScrollTimeline &&
+            syncsScrollTimeline &&
+            offset > -window.innerHeight &&
+            offset < maxOffset + window.innerHeight
+          ) {
+            syncScrollTimeline()
+          }
         }
 
         // the scroll target can change, because a scrollbar may appear first on a resize
@@ -214,6 +281,21 @@ export const useStickyHeader = ({
           setSizes()
           bindScroll()
           onScroll()
+
+          if (needsPageObserver() && !pageResizeObserver) {
+            // WebKit can report a resize loop when observing ancestors during resize delivery.
+            if (
+              !pageResizeFrame &&
+              typeof ResizeObserver !== 'undefined'
+            ) {
+              pageResizeFrame = window.requestAnimationFrame(() => {
+                pageResizeFrame = 0
+                observePage()
+              })
+            }
+          } else {
+            observePage()
+          }
         }
 
         const applyObservers = () => {
@@ -225,12 +307,21 @@ export const useStickyHeader = ({
 
             bindScroll()
             window.addEventListener('resize', onResize)
+            window.visualViewport?.addEventListener('resize', onResize)
 
             // Rows can be added or removed without a scroll or resize event
             if (typeof ResizeObserver !== 'undefined') {
               resizeObserver = new ResizeObserver(onResize)
               resizeObserver.observe(tableElem)
+
+              // The scroll view can switch scroll modes without resizing the table
+              if (scrollElem) {
+                resizeObserver.observe(scrollElem)
+              }
             }
+
+            // The page height can change without a scroll or resize event, which changes the scroll range
+            observePage()
           } catch (e) {
             stickyWarning(String(e))
           }
@@ -240,9 +331,12 @@ export const useStickyHeader = ({
 
         return () => {
           clearTimeout(timeout)
+          window.cancelAnimationFrame(pageResizeFrame)
           resizeObserver?.disconnect()
+          pageResizeObserver?.disconnect()
           scrollTargetElem?.removeEventListener('scroll', onScroll)
           window.removeEventListener('resize', onResize)
+          window.visualViewport?.removeEventListener('resize', onResize)
         }
       } catch (e) {
         stickyWarning(String(e))
@@ -274,6 +368,7 @@ const resetStickyHeader = (tableElem: HTMLTableElement) => {
   trElem.style.removeProperty('--table-scroll-start')
   trElem.style.removeProperty('--table-scroll-end')
   trElem.style.removeProperty('--table-scroll-distance')
+  trElem.style.removeProperty('--table-scroll-sync')
 }
 
 const stickyWarning = (message = '') => {
