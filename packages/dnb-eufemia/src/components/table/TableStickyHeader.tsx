@@ -210,6 +210,135 @@ export const useStickyHeader = ({
           }
         }
 
+        // Browsers scroll focused elements only to the edge of the scroll container, where the stuck header covers them
+        let stopFocusCheck: () => void = null
+
+        // Text inputs match :focus-visible also when they are clicked, so focus on the pressed element is left alone
+        let pointerTarget: EventTarget = null
+        const onPointerDown = (event: PointerEvent) => {
+          // The document sees the shadow host as the target of a click inside a shadow root
+          pointerTarget = event.composedPath?.()[0] || event.target
+        }
+        const onKeyDown = () => {
+          pointerTarget = null
+        }
+        const isPressed = (element: HTMLElement) =>
+          pointerTarget instanceof Node &&
+          (element.contains(pointerTarget) ||
+            Array.from((element as HTMLInputElement).labels || []).some(
+              (label) => label.contains(pointerTarget as Node)
+            ))
+
+        const onFocusIn = ({ target }: FocusEvent) => {
+          const element = target as HTMLElement
+
+          if (
+            element.closest?.('table') !== tableElem ||
+            !element.closest('tbody') ||
+            !element.matches(':focus-visible') ||
+            isPressed(element)
+          ) {
+            return // stop here
+          }
+
+          const scrollIntoView = () => {
+            // Inside a shadow root, the document only knows the host as the active element
+            const root = element.getRootNode() as Document | ShadowRoot
+            if (root.activeElement !== element) {
+              return // stop here
+            }
+
+            // At the last row, the header moves along with the rows until it is stuck again
+            const headerBottom =
+              trElem.getBoundingClientRect().bottom +
+              (isAtEnd ? offset - Math.max(0, tableHeight - thHeight) : 0)
+
+            // Includes a gap for the focus ring
+            const rem =
+              parseFloat(
+                window.getComputedStyle(document.documentElement).fontSize
+              ) || 16
+            const covered =
+              headerBottom +
+              0.5 * rem -
+              element.getBoundingClientRect().top
+
+            const viewTop = scrollViewElem
+              ? scrollViewElem.getBoundingClientRect().top
+              : 0
+            const isInView =
+              element.getBoundingClientRect().bottom > viewTop
+
+            // The header covers rows only while it is stuck or rests on the last row
+            if (covered > 0 && isInView && (isSticky || isAtEnd)) {
+              // iOS Safari moves twice as far with an instant scrollBy
+              if (scrollViewElem) {
+                scrollViewElem.scrollTo({
+                  top: scrollViewElem.scrollTop - covered,
+                })
+              } else {
+                window.scrollTo({ top: window.scrollY - covered })
+              }
+            }
+          }
+
+          // A scroll would stop any scrolling that is still running, e.g. the browser scrolling the element into view sideways,
+          // or the sticky column moving it clear of the column. So wait until nothing scrolls anymore.
+          // WebKit starts scrolling an element into view itself about 150ms after focus, so wait for that when the element is outside the visible area.
+          stopFocusCheck?.()
+
+          const start = performance.now()
+          let frame: number
+          let frames = 0
+          let quietFrames = 0
+          let lastScroll = start
+          const onAnyScroll = () => {
+            quietFrames = 0
+            lastScroll = performance.now()
+          }
+          const stop = () => {
+            window.cancelAnimationFrame(frame)
+            document.removeEventListener('scroll', onAnyScroll, true)
+            for (const type of userInput) {
+              window.removeEventListener(type, stop, true)
+            }
+            stopFocusCheck = null
+          }
+          const check = () => {
+            frames++
+            quietFrames++
+
+            // Scroll events are dispatched before the animation frame callbacks
+            const now = performance.now()
+            // A scroll event from before the focus does not mean that the browser has scrolled the element into view
+            const isWaiting =
+              now - start < 500 &&
+              isOutsideView(element, tableElem, scrollViewElem)
+            const isQuiet = quietFrames >= 3 && now - lastScroll >= 100
+            if ((isWaiting || !isQuiet) && frames < 300) {
+              frame = window.requestAnimationFrame(check)
+              return // stop here
+            }
+
+            stop()
+            scrollIntoView()
+          }
+
+          document.addEventListener('scroll', onAnyScroll, {
+            capture: true,
+            passive: true,
+          })
+          // Scrolling by the user is left alone
+          for (const type of userInput) {
+            window.addEventListener(type, stop, {
+              capture: true,
+              passive: true,
+            })
+          }
+          frame = window.requestAnimationFrame(check)
+          stopFocusCheck = stop
+        }
+
         const onResize = () => {
           setSizes()
           bindScroll()
@@ -225,6 +354,15 @@ export const useStickyHeader = ({
 
             bindScroll()
             window.addEventListener('resize', onResize)
+            tableElem.addEventListener('focusin', onFocusIn)
+            document.addEventListener('pointerdown', onPointerDown, {
+              capture: true,
+              passive: true,
+            })
+            document.addEventListener('keydown', onKeyDown, {
+              capture: true,
+              passive: true,
+            })
 
             // Rows can be added or removed without a scroll or resize event
             if (typeof ResizeObserver !== 'undefined') {
@@ -243,6 +381,10 @@ export const useStickyHeader = ({
           resizeObserver?.disconnect()
           scrollTargetElem?.removeEventListener('scroll', onScroll)
           window.removeEventListener('resize', onResize)
+          tableElem.removeEventListener('focusin', onFocusIn)
+          document.removeEventListener('pointerdown', onPointerDown, true)
+          document.removeEventListener('keydown', onKeyDown, true)
+          stopFocusCheck?.()
         }
       } catch (e) {
         stickyWarning(String(e))
@@ -274,6 +416,48 @@ const resetStickyHeader = (tableElem: HTMLTableElement) => {
   trElem.style.removeProperty('--table-scroll-start')
   trElem.style.removeProperty('--table-scroll-end')
   trElem.style.removeProperty('--table-scroll-distance')
+}
+
+// Stops waiting for the scrolling to end
+const userInput = ['wheel', 'touchstart', 'pointerdown', 'keydown']
+
+// Whether the browser scrolls the focused element into view itself, also sideways and with the scroll padding of a sticky column
+const isOutsideView = (
+  element: HTMLElement,
+  tableElem: HTMLElement,
+  scrollViewElem: HTMLElement
+) => {
+  const rect = element.getBoundingClientRect()
+  const view = scrollViewElem?.getBoundingClientRect() || {
+    top: 0,
+    bottom: window.innerHeight,
+  }
+
+  if (rect.top < view.top - 1 || rect.bottom > view.bottom + 1) {
+    return true
+  }
+
+  const sideways = getClosestParent(
+    '.dnb-scroll-view',
+    tableElem
+  ) as HTMLElement
+
+  if (!sideways) {
+    return false
+  }
+
+  const style = window.getComputedStyle(sideways)
+  const left =
+    sideways.getBoundingClientRect().left +
+    sideways.clientLeft +
+    (parseFloat(style.scrollPaddingLeft) || 0)
+  const right =
+    sideways.getBoundingClientRect().left +
+    sideways.clientLeft +
+    sideways.clientWidth -
+    (parseFloat(style.scrollPaddingRight) || 0)
+
+  return rect.left < left - 1 || rect.right > right + 1
 }
 
 const stickyWarning = (message = '') => {
