@@ -1,7 +1,31 @@
 // @vitest-environment node
 
+import { createRequire } from 'node:module'
+import path from 'node:path'
 import standaloneCode from 'ajv/dist/standalone'
 import { Ajv, makeAjvInstance, enhanceAjvInstance } from '../ajv'
+
+/**
+ * Loads a second copy of Ajv, like an app that depends on another Ajv version than Eufemia.
+ */
+function requireOtherAjvCopy(): typeof Ajv {
+  const require = createRequire(__filename)
+  const ajvDir = path.dirname(require.resolve('ajv/package.json'))
+  const isAjvFile = (file: string) => file.startsWith(ajvDir + path.sep)
+  const cached = Object.keys(require.cache).filter(isAjvFile)
+  const saved = cached.map((file) => [file, require.cache[file]] as const)
+
+  cached.forEach((file) => delete require.cache[file])
+
+  try {
+    return require('ajv/dist/2020.js').default
+  } finally {
+    Object.keys(require.cache)
+      .filter(isAjvFile)
+      .forEach((file) => delete require.cache[file])
+    saved.forEach(([file, module]) => (require.cache[file] = module))
+  }
+}
 
 describe('makeAjvInstance', () => {
   it('should return a new Ajv instance', () => {
@@ -124,6 +148,21 @@ describe('multipleOf', () => {
 
     expect(validate(1.0000001)).toBe(true)
     expect(validate(1.1)).toBe(false)
+  })
+
+  it('should keep the built-in keyword for an instance from another copy of Ajv', () => {
+    const OtherAjv = requireOtherAjvCopy()
+    const instance = new OtherAjv({ allErrors: true })
+
+    expect(instance).not.toBeInstanceOf(Ajv)
+
+    const validate = makeAjvInstance(instance).compile({
+      type: 'number',
+      multipleOf: 3,
+    })
+
+    expect(validate(9)).toBe(true)
+    expect(validate(10)).toBe(false)
   })
 
   it('should support standalone code generation', () => {

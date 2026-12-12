@@ -37,6 +37,12 @@ const multipleOfKeyword: CodeKeywordDefinition = {
 }
 
 /**
+ * The base class of every Ajv instance from this copy of Ajv.
+ * The multipleOf keyword code is built with this copy, so an instance from another copy can't compile it.
+ */
+const AjvCore = Object.getPrototypeOf(Ajv)
+
+/**
  * Creates or enhances an Ajv instance.
  * If no instance is provided, a new one is created with allErrors option enabled.
  * The ajv-errors plugin is added to the instance if it hasn't been added yet.
@@ -48,7 +54,7 @@ export function makeAjvInstance(instance?: Ajv): AjvInstance {
 /**
  * Enhances an Ajv instance by adding the ajv-errors plugin if it hasn't been added yet,
  * and by replacing the multipleOf keyword with one that supports decimal values,
- * unless the multipleOfPrecision option is set.
+ * unless the multipleOfPrecision option is set or the instance comes from another copy of Ajv.
  *
  * @param instance - Optional custom instance of Ajv.
  * @returns The created or provided instance of Ajv.
@@ -59,7 +65,11 @@ export function enhanceAjvInstance(instance?: Ajv): AjvInstance {
     instance['__ajvErrors__'] = true
   }
 
-  if (!instance['__multipleOf__'] && !instance.opts.multipleOfPrecision) {
+  if (
+    !instance['__multipleOf__'] &&
+    !instance.opts.multipleOfPrecision &&
+    instance instanceof AjvCore
+  ) {
     instance.removeKeyword('multipleOf')
     instance.addKeyword(multipleOfKeyword)
     instance['__multipleOf__'] = true
