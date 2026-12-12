@@ -235,7 +235,10 @@ function AccordionContentComponent(props: AccordionContentProps) {
   }, [children, expanded, singleContainer, setContainerHeight])
 
   useState(() => {
-    if (instance && Object.hasOwn(instance, 'current')) {
+    if (
+      instance &&
+      Object.prototype.hasOwnProperty.call(instance, 'current')
+    ) {
       const mutableInstance = instance as RefObject<unknown>
       mutableInstance.current = {
         setContainerHeight,

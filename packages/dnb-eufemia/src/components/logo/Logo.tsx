@@ -73,7 +73,7 @@ function Logo(localProps: LogoProps) {
   }, [hasTheme, themeBrand, size])
 
   const svg = useMemo(() => {
-    if (Object.hasOwn(svgProp, 'brand')) {
+    if (Object.prototype.hasOwnProperty.call(svgProp, 'brand')) {
       return svgProp as LogoSvgComponent
     }
     if (theme && typeof svgProp === 'function' && svgProp.length === 1) {
@@ -94,7 +94,7 @@ function Logo(localProps: LogoProps) {
   const sharedClasses = classNameProp
 
   const detectedBrand = useMemo(() => {
-    if (Object.hasOwn(svg, 'brand')) {
+    if (Object.prototype.hasOwnProperty.call(svg, 'brand')) {
       const brand = (svg as LogoSvgComponent).brand
       return brand
     }
