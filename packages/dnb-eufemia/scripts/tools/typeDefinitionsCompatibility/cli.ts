@@ -220,7 +220,8 @@ async function main() {
     'Exports whose types are not equivalent': [...incompatible].sort(),
     'Lost @deprecated tags': analysis.lostDeprecations,
     'Files with more `any` types': analysis.addedAny,
-    'Changed files that could not be compared': analysis.uncheckedModules,
+    'Changed files and exports that could not be compared':
+      analysis.uncheckedModules,
     'Errors in the candidate type definitions': formatErrors(true),
     'Errors in the compatibility check': formatErrors(false),
   }
