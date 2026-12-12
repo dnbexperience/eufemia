@@ -7,6 +7,19 @@ afterEach(cleanup)
 
 const Code = tags.code
 
+function getInjectedCss() {
+  return Array.from(document.querySelectorAll('style'))
+    .map(
+      (style) =>
+        style.textContent ||
+        Array.from(style.sheet?.cssRules || [])
+          .map((rule) => rule.cssText)
+          .join('')
+    )
+    .join('')
+    .replace(/\s+/g, '')
+}
+
 describe('Table', () => {
   it('lets long paths wrap at slashes and copies them unchanged', () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
@@ -110,5 +123,26 @@ describe('Table', () => {
     )
 
     expect(document.querySelector('td code span[style]')).toBeNull()
+  })
+
+  it('uses the line break hints on small screens only', () => {
+    render(
+      <Table>
+        <table>
+          <tbody>
+            <tr>
+              <td>
+                <Code>@dnb/eufemia/components/input/InputPassword</Code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </Table>
+    )
+
+    // Chromium breaks at <wbr> even in text that does not wrap
+    expect(getInjectedCss()).toMatch(
+      /@mediascreenand\(min-width:40\.00625em\)\{[^}]*wbr\{display:none;\}/
+    )
   })
 })
