@@ -146,6 +146,18 @@ Use the `timeStyle` property to include a time value alongside the date. Add
 
 <Examples.DateAndTime />
 
+### Time only
+
+Use `hideDate` to show only the time from a timestamp. It defaults to `timeStyle="short"`. The tooltip still shows the date and time, and the `<time>` element retains the full timestamp.
+
+A UTC timestamp string ending in `Z` displays the time in UTC. To display it in the browser's local time zone, pass a `Date` object instead.
+
+```tsx
+<DateFormat value={new Date(apiValue)} hideDate />
+```
+
+<Examples.TimeOnly />
+
 ### Relative time
 
 <Examples.RelativeTime />
