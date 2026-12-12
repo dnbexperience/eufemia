@@ -1,6 +1,10 @@
 function BorderGlow() {
   return (
-    <span className="dnb-indicator-border-glow__ring" hidden aria-hidden />
+    <span
+      className="dnb-indicator-border-glow__ring"
+      aria-hidden
+      style={{ position: 'absolute' }}
+    />
   )
 }
 

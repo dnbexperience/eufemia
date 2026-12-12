@@ -95,9 +95,13 @@ test('pending submit button displays its border glow', async ({
     .getByRole('button', { name: 'Send' })
   const ring = button.locator('.dnb-indicator-border-glow__ring')
 
+  await page.addStyleTag({
+    content: '[hidden] { display: none !important; }',
+  })
   await expect(button).not.toHaveClass(/dnb-indicator-border-glow--active/)
   await button.click()
   await expect(button).toHaveClass(/dnb-indicator-border-glow--active/)
+  await expect(ring).toBeVisible()
   await expect(ring).toHaveCSS('opacity', '1')
   expect(
     await ring.evaluate((element) =>
