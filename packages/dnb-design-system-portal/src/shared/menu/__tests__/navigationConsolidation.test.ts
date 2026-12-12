@@ -19,7 +19,7 @@ it('aligns the proposed names and redirects consolidated pages', () => {
   ) as Array<{ slug: string; menu: string; h1: string }>
   const combinedTitles: Record<string, string> = {
     'collections/logos': 'Logos',
-    'web/styling-and-themes/legacy-colors': 'Legacy colors',
+    'web/styling-and-themes/legacy-colors': 'Legacy colors (deprecated)',
   }
   for (const { slug, menu, h1 } of alignments) {
     if (merges[slug] || slug.endsWith('/changelog')) {
