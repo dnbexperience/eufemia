@@ -5,7 +5,7 @@ import { isCI } from 'repo-utils'
 const shardEnv = process.env.E2E_SHARD
 const shardMatch = shardEnv?.match(/^(\d+)\/(\d+)$/)
 
-if (shardEnv && !shardMatch) {
+if (shardEnv !== undefined && !shardMatch) {
   throw new Error(`E2E_SHARD must look like "2/3", but got "${shardEnv}"`)
 }
 
