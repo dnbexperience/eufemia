@@ -7,6 +7,7 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import {
   cpSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -18,6 +19,10 @@ import path from 'node:path'
 import { load } from 'js-yaml'
 
 const actions = path.resolve(__dirname, '../../../../../.github/actions')
+const workflows = path.resolve(
+  __dirname,
+  '../../../../../.github/workflows'
+)
 
 type Step = { id?: string; name?: string; run?: string }
 
@@ -40,6 +45,26 @@ const pushScript = readScript(
   'push-sync-commits',
   (step) => step.id === 'push'
 )
+
+// The allowed paths that a workflow gives push-sync-commits
+function readAllowedPaths(workflow: string) {
+  const { jobs } = load(
+    readFileSync(path.join(workflows, workflow), 'utf8')
+  ) as {
+    jobs: Record<
+      string,
+      { steps: { uses?: string; with?: Record<string, string> }[] }
+    >
+  }
+  const allowedPaths = Object.values(jobs)
+    .flatMap(({ steps }) => steps)
+    .find(({ uses }) => uses === './.github/actions/push-sync-commits')
+    ?.with?.['allowed-paths']
+  if (!allowedPaths) {
+    throw new Error(`No allowed paths found in ${workflow}`)
+  }
+  return allowedPaths
+}
 
 let root: string
 
@@ -121,6 +146,7 @@ type PushOptions = {
   remoteSha?: string
   // The commit the workflow run started from
   githubSha?: string
+  allowedPaths?: string
 }
 
 function bundleAndPush(
@@ -130,6 +156,7 @@ function bundleAndPush(
     branch = 'sync',
     remoteSha = branchTip,
     githubSha = '',
+    allowedPaths = 'allowed',
   }: PushOptions = {}
 ) {
   const buildTemp = path.join(root, 'build-temp')
@@ -168,7 +195,7 @@ function bundleAndPush(
         GH_TOKEN: 'token',
         BRANCH: branch,
         REMOTE_SHA: remoteSha,
-        ALLOWED_PATHS: 'allowed',
+        ALLOWED_PATHS: allowedPaths,
         VERIFY: '',
         GIT_NAME: '',
         GIT_EMAIL: '',
@@ -225,6 +252,55 @@ describe('push-sync-commits', () => {
     expect(git(repo.origin, 'rev-parse', 'sync')).toBe(repo.base)
   }, 30_000)
 
+  // A later step must not be able to load a rejected change, such as a local
+  // action
+  it('leaves a rejected change out of the working tree', () => {
+    const repo = setUp()
+    commit(
+      repo.build,
+      '.github/actions/x/action.yml',
+      'changed',
+      'Change an action'
+    )
+
+    const result = bundleAndPush(repo)
+
+    expect(result.stdout).toContain(
+      '::error::The commits change files outside the allowed paths:'
+    )
+    expect(result.status).toBe(1)
+    expect(
+      existsSync(path.join(root, 'push', '.github/actions/x/action.yml'))
+    ).toBe(false)
+  }, 30_000)
+
+  // Test files next to the screenshots would run in CI
+  it.each([
+    ['tokens-sync.yml', 'packages/dnb-eufemia/src/components/x'],
+    [
+      'country-flags-sync.yml',
+      'packages/dnb-eufemia/src/components/country-flag',
+    ],
+  ])(
+    'allows only screenshots in __image_snapshots__ in %s',
+    (workflow, component) => {
+      const repo = setUp()
+      const snapshots = `${component}/__tests__/__image_snapshots__`
+      commit(repo.build, `${snapshots}/x.png`, 'png', 'Add a screenshot')
+      commit(repo.build, `${snapshots}/x.test.ts`, 'test', 'Add a test')
+
+      const result = bundleAndPush(repo, {
+        allowedPaths: readAllowedPaths(workflow),
+      })
+
+      expect(result.stdout).toContain(
+        `::error::The commits change files outside the allowed paths:\n${snapshots}/x.test.ts\n`
+      )
+      expect(result.status).toBe(1)
+    },
+    30_000
+  )
+
   // git log lists no files for a merge commit, so without this rule a merge
   // could change any file
   it('rejects a merge commit', () => {
@@ -271,6 +347,52 @@ describe('push-sync-commits', () => {
     expect(result.stdout).toContain('::error::The commits start on')
     expect(result.status).toBe(1)
     expect(git(repo.origin, 'rev-parse', 'sync')).toBe(repo.base)
+  }, 30_000)
+
+  // The build job rebases the existing branch when main has moved
+  it('pushes commits on the existing branch rebased onto main', () => {
+    const repo = setUp()
+    commit(repo.seed, 'other/b.txt', 'main moved', 'Change main')
+    git(repo.seed, 'push', '-q', repo.origin, 'main')
+    git(repo.build, 'fetch', '-q', 'origin')
+    git(repo.build, 'rebase', '-q', 'origin/main')
+    const base = git(repo.build, 'rev-parse', 'HEAD')
+    commit(
+      repo.build,
+      'allowed/a.txt',
+      'updated',
+      'Update the allowed file'
+    )
+
+    const result = bundleAndPush(repo, { base })
+
+    expect(result.stdout).not.toContain('::error::')
+    expect(result.status).toBe(0)
+    expect(git(repo.origin, 'show', 'sync:allowed/a.txt')).toBe('updated')
+    expect(git(repo.origin, 'show', 'sync:allowed/s.txt')).toBe('s')
+    expect(git(repo.origin, 'show', 'sync:other/b.txt')).toBe('main moved')
+    expect(git(repo.origin, 'rev-list', '--count', 'main..sync')).toBe('2')
+  }, 30_000)
+
+  it('rejects a branch that moved since the build job read it', () => {
+    const repo = setUp()
+    git(repo.seed, 'switch', '-q', 'sync')
+    commit(repo.seed, 'allowed/h.txt', 'h', 'Add a commit by hand')
+    git(repo.seed, 'push', '-q', repo.origin, 'sync')
+    const human = git(repo.seed, 'rev-parse', 'HEAD')
+    git(repo.seed, 'switch', '-q', 'main')
+    commit(
+      repo.build,
+      'allowed/a.txt',
+      'updated',
+      'Update the allowed file'
+    )
+
+    const result = bundleAndPush(repo)
+
+    expect(result.stderr).toContain('stale info')
+    expect(result.status).not.toBe(0)
+    expect(git(repo.origin, 'rev-parse', 'sync')).toBe(human)
   }, 30_000)
 
   it('pushes a new branch that starts on main', () => {
