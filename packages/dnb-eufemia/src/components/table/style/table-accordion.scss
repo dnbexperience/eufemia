@@ -70,6 +70,12 @@
     user-select: none; // prevent selection on double-click
   }
 
+  // The cell has no text to align on its baseline, so we center the icon
+  // in the row instead. Lower specificity than verticalAlign on Tr and Td.
+  & &__td__button-icon {
+    vertical-align: middle;
+  }
+
   &__tr--clickable &__button {
     display: flex; // to ensure we inherit the correct size from its content
     justify-content: center;

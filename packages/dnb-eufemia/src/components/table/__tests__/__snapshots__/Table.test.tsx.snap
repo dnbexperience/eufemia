@@ -1330,6 +1330,10 @@ caption:first-child + tbody) > tr:first-of-type {
   user-select: none;
 }
 
+.dnb-table .dnb-table__td__button-icon {
+  vertical-align: middle;
+}
+
 .dnb-table__tr--clickable .dnb-table__button {
   display: flex;
   justify-content: center;
