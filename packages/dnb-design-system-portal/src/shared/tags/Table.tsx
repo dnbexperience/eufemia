@@ -7,10 +7,24 @@ import { Children, cloneElement, isValidElement } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import styled from '@emotion/styled'
 import { Table as TableElement } from '@dnb/eufemia/src/components'
+import { Tr } from '@dnb/eufemia/src'
 
 const StyledTable = styled(TableElement)`
   td {
     white-space: nowrap;
+  }
+
+  /* Let text wrap on small screens, so more columns fit the screen */
+  @media screen and (max-width: 40em) {
+    td {
+      min-width: 6rem;
+      white-space: normal;
+    }
+
+    td code {
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
   }
 `
 
@@ -23,6 +37,14 @@ export default function Table({ children }) {
         : false
     ) || children
 
+  const columnCount =
+    recursiveFind(children, (child) =>
+      child.type === 'tr' || child.type === Tr
+        ? Children.toArray(child.props.children).filter(isValidElement)
+            .length
+        : false
+    ) || 0
+
   children = recursiveMap(
     children,
     (child: ReactNode, isValid: boolean) => {
@@ -30,6 +52,24 @@ export default function Table({ children }) {
         const checkChild = String(child).trim()
         if (checkChild.length === 0) {
           return null
+        }
+
+        if (!/\s/.test(checkChild)) {
+          if (isLongPath(checkChild)) {
+            return addPathBreaks(child, { keepSegments: true })
+          }
+
+          if (isLongIdentifier(checkChild)) {
+            return addIdentifierBreaks(child)
+          }
+
+          // In wide tables, which scroll anyway, keep tokens like
+          // "--token-color-text" from breaking at every hyphen
+          if (checkChild.includes('-') && columnCount > 4) {
+            return <span style={noWrapStyle}>{child}</span>
+          }
+        } else if (checkChild.split(/\s+/).some(isLongPath)) {
+          return addPathBreaks(child)
         }
       }
 
@@ -145,6 +185,53 @@ function recursiveMap(
 
     return func ? func(child, true) : child
   }) as ReactNode[]
+}
+
+const noWrapStyle = { whiteSpace: 'nowrap' } as const
+
+// Long paths like "@dnb/eufemia/components/input" have no spaces to wrap at
+function isLongPath(text: string) {
+  return text.length > 20 && text.includes('/')
+}
+
+// Long names like "useNumberFormatWithParts" wrap at word boundaries
+function isLongIdentifier(text: string) {
+  return (
+    text.length > 16 && !text.includes('-') && /[a-z][A-Z]|\./.test(text)
+  )
+}
+
+// Splits after each match. Regex lookbehind would be simpler, but older
+// Safari versions the portal supports cannot parse it.
+function splitAfter(text: string, pattern: RegExp) {
+  return text.replace(pattern, '$&\u0000').split('\u0000').filter(Boolean)
+}
+
+function addIdentifierBreaks(text: string) {
+  return (
+    <>
+      {splitAfter(text, /[a-z0-9](?=[A-Z])|\./g).flatMap((part, i) =>
+        i > 0 ? [<wbr key={`wbr${i}`} />, part] : [part]
+      )}
+    </>
+  )
+}
+
+function addPathBreaks(text: string, { keepSegments = false } = {}) {
+  return (
+    <>
+      {splitAfter(text, /\//g).flatMap((part, i) => {
+        const segment = keepSegments ? (
+          <span key={i} style={noWrapStyle}>
+            {part}
+          </span>
+        ) : (
+          part
+        )
+        return i > 0 ? [<wbr key={`wbr${i}`} />, segment] : [segment]
+      })}
+    </>
+  )
 }
 
 function prepareStyleWithSameColor(hex: string) {
