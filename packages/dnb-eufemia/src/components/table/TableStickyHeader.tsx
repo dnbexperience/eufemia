@@ -161,6 +161,7 @@ export const useStickyHeader = ({
           // A scroll can come before the resize observer when the table is shown
           if (hasStaleSizes) {
             setSizes()
+            bindScroll()
           }
 
           if (scrollViewElem) {

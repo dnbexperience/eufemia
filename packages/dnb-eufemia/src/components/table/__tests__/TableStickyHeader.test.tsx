@@ -558,6 +558,34 @@ describe('useStickyHeader', () => {
       )
     })
 
+    it('should follow the scroll view when a table that was hidden from the start scrolls before the resize observer', () => {
+      render(
+        <Table.ScrollView style={{ maxHeight: '20rem' }}>
+          <Table sticky>
+            <BasicTable />
+          </Table>
+        </Table.ScrollView>
+      )
+
+      vi.runAllTimers() // run applyObservers, while the table has no height
+
+      // Shown with a scrollbar, and a page scroll comes before the resize observer
+      const scrollElem: HTMLElement =
+        document.querySelector('.dnb-scroll-view')
+      vi.spyOn(scrollElem, 'scrollHeight', 'get').mockReturnValue(1000)
+      vi.spyOn(scrollElem, 'offsetHeight', 'get').mockReturnValue(320)
+      setSizes()
+      simulateScroll(0)
+
+      simulateScroll(320, scrollElem)
+
+      expect(
+        document
+          .querySelector('tr')
+          .style.getPropertyValue('--table-offset')
+      ).toEqual('320px')
+    })
+
     it('should warn and not observe the table when the header row has no header cell', () => {
       const log = vi.spyOn(console, 'log').mockImplementation(() => null)
 
