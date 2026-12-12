@@ -16,7 +16,8 @@ import {
   wait,
 } from '../../../../../core/test-utils/testSetup'
 import type { JSONSchema, JSONSchemaType, OnSubmit } from '../../..'
-import { Form, Field, Iterate, makeAjvInstance } from '../../..'
+import { Form, Field, Iterate } from '../../..'
+import { makeAjvInstance } from '../../../ajv'
 import type { FieldStringProps as StringFieldProps } from '../../../Field/String'
 import type { ContextProps } from '../../../../../shared/Context'
 import nbNO from '../../../constants/locales/nb-NO'

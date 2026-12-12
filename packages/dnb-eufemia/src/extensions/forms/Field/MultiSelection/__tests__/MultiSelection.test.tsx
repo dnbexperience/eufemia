@@ -8,7 +8,8 @@ import {
 import { afterAll, beforeEach, vi } from 'vitest'
 import { axeComponent } from '../../../../../core/test-utils/testSetup'
 import { Provider } from '../../../../../shared'
-import { Field, Form, makeAjvInstance } from '../../..'
+import { Field, Form } from '../../..'
+import { makeAjvInstance } from '../../../ajv'
 import { createMultiSelectionVirtualization } from '../Virtualization'
 
 const originalScrollIntoView = Object.getOwnPropertyDescriptor(

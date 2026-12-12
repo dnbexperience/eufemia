@@ -8,14 +8,8 @@ import {
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axeComponent } from '../../../../../core/test-utils/testSetup'
-import {
-  Field,
-  FieldBlock,
-  Form,
-  Iterate,
-  makeAjvInstance,
-  DataContext,
-} from '../../..'
+import { Field, FieldBlock, Form, Iterate, DataContext } from '../../..'
+import { makeAjvInstance } from '../../../ajv'
 import nbNO from '../../../constants/locales/nb-NO'
 import Chip from '../../../../../components/Chip'
 const nb = nbNO['nb-NO']

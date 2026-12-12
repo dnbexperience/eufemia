@@ -10,14 +10,8 @@ import { act, render, fireEvent, waitFor } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import userEvent from '@testing-library/user-event'
 import type { FieldStatus, JSONSchema } from '../../..'
-import {
-  Field,
-  FieldBlock,
-  Form,
-  FormError,
-  Iterate,
-  makeAjvInstance,
-} from '../../..'
+import { Field, FieldBlock, Form, FormError, Iterate } from '../../..'
+import { makeAjvInstance } from '../../../ajv'
 import {
   axeComponent,
   wait,

@@ -214,11 +214,8 @@ render(
 **Using JSON Schema (Ajv)**
 
 ```tsx
-import {
-  Form,
-  Field,
-  makeAjvInstance,
-} from '@dnb/eufemia/extensions/forms'
+import { Form, Field } from '@dnb/eufemia/extensions/forms'
+import { makeAjvInstance } from '@dnb/eufemia/extensions/forms/ajv'
 
 const ajv = makeAjvInstance()
 const schema = {
@@ -306,11 +303,8 @@ render(
 **Using JSON Schema (Ajv)**
 
 ```tsx
-import {
-  Form,
-  Field,
-  makeAjvInstance,
-} from '@dnb/eufemia/extensions/forms'
+import { Form, Field } from '@dnb/eufemia/extensions/forms'
+import { makeAjvInstance } from '@dnb/eufemia/extensions/forms/ajv'
 
 const ajv = makeAjvInstance()
 const schema = {
@@ -348,11 +342,8 @@ The levels are prioritized in the order above, so the field level error message 
 Here is an example of how to expose a custom error message for the `Field.errorRequired` validation rule on all levels:
 
 ```tsx
-import {
-  Form,
-  Field,
-  makeAjvInstance,
-} from '@dnb/eufemia/extensions/forms'
+import { Form, Field } from '@dnb/eufemia/extensions/forms'
+import { makeAjvInstance } from '@dnb/eufemia/extensions/forms/ajv'
 
 const ajv = makeAjvInstance()
 

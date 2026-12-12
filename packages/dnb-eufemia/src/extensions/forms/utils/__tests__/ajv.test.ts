@@ -1,6 +1,23 @@
 // @vitest-environment node
 
 import { Ajv, makeAjvInstance, enhanceAjvInstance } from '../ajv'
+import * as ajvEntry from '../../ajv'
+import * as formsUtils from '..'
+
+describe('extensions/forms/ajv entry', () => {
+  it('provides a working makeAjvInstance', () => {
+    const ajv = ajvEntry.makeAjvInstance()
+
+    expect(ajv.validate({ type: 'string' }, 'foo')).toBe(true)
+    expect(ajv.validate({ type: 'string' }, 1)).toBe(false)
+  })
+
+  it('exports the same helpers as the deprecated forms exports', () => {
+    expect(formsUtils.Ajv).toBe(ajvEntry.Ajv)
+    expect(formsUtils.makeAjvInstance).toBe(ajvEntry.makeAjvInstance)
+    expect(formsUtils.enhanceAjvInstance).toBe(ajvEntry.enhanceAjvInstance)
+  })
+})
 
 describe('makeAjvInstance', () => {
   it('should return a new Ajv instance', () => {

@@ -310,12 +310,8 @@ function MyForm() {
 **Using JSON (Ajv):**
 
 ```tsx
-import {
-  Form,
-  Field,
-  JSONSchema,
-  makeAjvInstance,
-} from '@dnb/eufemia/extensions/forms'
+import { Form, Field, JSONSchema } from '@dnb/eufemia/extensions/forms'
+import { makeAjvInstance } from '@dnb/eufemia/extensions/forms/ajv'
 
 const ajv = makeAjvInstance()
 const MySection = (props) => {
@@ -384,12 +380,8 @@ function MyForm() {
 **Using JSON (Ajv):**
 
 ```tsx
-import {
-  Form,
-  Field,
-  JSONSchema,
-  makeAjvInstance,
-} from '@dnb/eufemia/extensions/forms'
+import { Form, Field, JSONSchema } from '@dnb/eufemia/extensions/forms'
+import { makeAjvInstance } from '@dnb/eufemia/extensions/forms/ajv'
 
 const sectionSchema: JSONSchema = {
   type: 'object',

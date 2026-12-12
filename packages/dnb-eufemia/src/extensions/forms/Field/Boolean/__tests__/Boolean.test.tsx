@@ -1,14 +1,8 @@
 import { axeComponent } from '../../../../../core/test-utils/testSetup'
 import { screen, render, waitFor, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import {
-  DataContext,
-  Field,
-  Form,
-  Iterate,
-  makeAjvInstance,
-  z,
-} from '../../..'
+import { DataContext, Field, Form, Iterate, z } from '../../..'
+import { makeAjvInstance } from '../../../ajv'
 import nbNO from '../../../constants/locales/nb-NO'
 
 const nb = nbNO['nb-NO']
