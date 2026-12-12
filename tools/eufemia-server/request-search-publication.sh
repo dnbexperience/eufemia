@@ -24,7 +24,7 @@ printf '%s  %s\n' "$DIGEST" "$index" | sha256sum --check
 workdir=$(mktemp -d)
 ref="refs/heads/portal-search/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
 remote="https://dnb.ghe.com/$GHE_REPO.git"
-endpoint=https://server.eufemia.dnb.no/mcp/portal-search/v1
+endpoint=https://server.eufemia.dnb.no/portal-search/v1
 header=$(printf 'x-access-token:%s' "$GHE_PAT" | base64 -w0)
 echo "::add-mask::$header"
 

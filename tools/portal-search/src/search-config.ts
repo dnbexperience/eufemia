@@ -1,4 +1,4 @@
-export const searchPath = '/mcp/portal-search/v1'
+export const searchPath = '/portal-search/v1'
 export const searchOrigin = 'https://server.eufemia.dnb.no'
 export const searchIndexMetaName = 'portal-search-index'
 export const searchIndexFile = '.search-index/search-index.json'
