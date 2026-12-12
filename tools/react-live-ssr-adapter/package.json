@@ -12,7 +12,7 @@
   "scripts": {
     "lint": "eslint --quiet .",
     "test": "vitest run",
-    "test:types": "tsc --noEmit"
+    "test:types": "node ../../node_modules/typescript-native/bin/tsc --noEmit"
   },
   "types": "src/index.ts",
   "peerDependencies": {
