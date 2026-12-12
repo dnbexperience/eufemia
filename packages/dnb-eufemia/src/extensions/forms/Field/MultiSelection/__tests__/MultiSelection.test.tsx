@@ -4,11 +4,13 @@ import {
   fireEvent,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react'
 import { afterAll, beforeEach, vi } from 'vitest'
 import { axeComponent } from '../../../../../core/test-utils/testSetup'
 import { Provider } from '../../../../../shared'
-import { Field, Form, makeAjvInstance } from '../../..'
+import { Field, Form, Value, makeAjvInstance } from '../../..'
+import type { MultiSelectionCustomItem } from '../MultiSelection'
 import { createMultiSelectionVirtualization } from '../Virtualization'
 
 const originalScrollIntoView = Object.getOwnPropertyDescriptor(
@@ -2215,6 +2217,360 @@ describe('MultiSelection', () => {
     expect(screen.queryByText('Option 1')).not.toBeInTheDocument()
   })
 
+  describe('resolveCustomItem', () => {
+    it('only offers valid, unique values when no options match', async () => {
+      const resolveCustomItem = vi.fn((query: string) => {
+        return /^\d{3}$/.test(query)
+          ? { value: query, title: query, description: 'Custom option' }
+          : undefined
+      })
+      render(
+        <Field.MultiSelection
+          variant="inline"
+          showSearchField
+          showSelectAll
+          resolveCustomItem={resolveCustomItem}
+          data={[
+            {
+              value: 'parent',
+              title: 'Group',
+              children: [
+                { value: '123', title: 'Existing', disabled: true },
+              ],
+            },
+            { value: '456', title: '456' },
+          ]}
+        />
+      )
+
+      const input = document.querySelector('input[type="search"]')
+      expect(resolveCustomItem).not.toHaveBeenCalled()
+      fireEvent.change(input, { target: { value: '456' } })
+      expect(resolveCustomItem).not.toHaveBeenCalled()
+      expect(
+        document.querySelector('input[type="checkbox"]')
+      ).toBeInTheDocument()
+
+      fireEvent.change(input, { target: { value: '78' } })
+      const list = document.querySelector(
+        '.dnb-forms-field-multi-selection__list'
+      )
+      expect(list).toHaveTextContent('Fortsett å skrive')
+      expect(
+        list.querySelector('input[type="checkbox"]')
+      ).not.toBeInTheDocument()
+      await waitFor(() => {
+        expect(
+          document.querySelector('[aria-live="polite"]')
+        ).toHaveTextContent('Fortsett å skrive')
+      })
+
+      fireEvent.change(input, { target: { value: '123' } })
+      expect(list).toHaveTextContent('Ingen alternativer')
+
+      fireEvent.change(input, { target: { value: ' 789 ' } })
+      expect(resolveCustomItem).toHaveBeenLastCalledWith('789')
+      expect(list.children).toHaveLength(1)
+      const addItem = within(list as HTMLElement).getByRole('checkbox', {
+        name: '789',
+      })
+      expect(addItem).not.toBeChecked()
+      expect(addItem).toHaveAccessibleDescription('Custom option')
+      await waitFor(() => {
+        expect(
+          document.querySelector('[aria-live="polite"]')
+        ).toHaveTextContent('789. Custom option')
+      })
+      fireEvent.click(addItem)
+      await waitFor(() => expect(input).toHaveFocus())
+      await waitFor(() => {
+        expect(
+          document.querySelector('[aria-live="assertive"]')
+        ).toHaveTextContent('1 av 4 valgt')
+      })
+
+      fireEvent.change(input, { target: { value: '789' } })
+      expect(list.querySelector('button')).not.toBeInTheDocument()
+      expect(list.querySelector('input[type="checkbox"]')).toBeChecked()
+    })
+
+    it('shows saved custom items and preserves their stored values when submitted', async () => {
+      const onSubmit = vi.fn()
+      const resolveCustomItem = vi.fn((query: string) => {
+        if (query === '123') {
+          return { value: query, title: 'Custom account' }
+        }
+        return undefined
+      })
+
+      render(
+        <Form.Handler
+          locale="en-GB"
+          defaultData={{ accounts: [123, 'current', 'unavailable'] }}
+          onSubmit={onSubmit}
+        >
+          <Field.MultiSelection
+            path="/accounts"
+            data={[{ value: 'current', title: 'Current account' }]}
+            resolveCustomItem={resolveCustomItem}
+            showSearchField
+            showSelectedTags
+          />
+          <Value.MultiSelection path="/accounts" />
+        </Form.Handler>
+      )
+
+      const trigger = document.querySelector('.dnb-dropdown__trigger')
+      const output = document.querySelector(
+        '.dnb-forms-value-multi-selection'
+      )
+      expect(trigger).toHaveAccessibleDescription(
+        expect.stringContaining('2 of 2 selected')
+      )
+      expect(output).toHaveTextContent('Custom account')
+      expect(resolveCustomItem).not.toHaveBeenCalledWith('current')
+
+      const form = document.querySelector('form')
+      fireEvent.submit(form)
+      await waitFor(() => {
+        expect(onSubmit).toHaveBeenLastCalledWith(
+          { accounts: [123, 'current', 'unavailable'] },
+          expect.anything()
+        )
+      })
+
+      fireEvent.click(trigger)
+      const tags = await waitFor(() => {
+        const element = document.querySelector(
+          '.dnb-forms-field-multi-selection__selected-items'
+        )
+        expect(element).toHaveTextContent('Custom account')
+        return element
+      })
+      const checkbox = within(
+        document.querySelector('.dnb-forms-field-multi-selection__list')
+      ).getByRole('checkbox', { name: 'Custom account' })
+      expect(checkbox).toBeChecked()
+      fireEvent.click(checkbox)
+      expect(checkbox).not.toBeInTheDocument()
+      expect(tags).not.toHaveTextContent('Custom account')
+
+      fireEvent.submit(form)
+      await waitFor(() => {
+        expect(onSubmit).toHaveBeenLastCalledWith(
+          { accounts: ['current', 'unavailable'] },
+          expect.anything()
+        )
+      })
+    })
+
+    it('commits custom titles on confirmation and restores removed items on cancel', async () => {
+      const onChange = vi.fn()
+      render(
+        <Form.Handler locale="en-GB">
+          <Field.MultiSelection
+            label="Accounts"
+            path="/accounts"
+            showSearchField
+            showConfirmButton
+            showSelectedTags
+            resolveCustomItem={(query) => ({
+              value: query,
+              title: 'Custom account',
+            })}
+            onChange={onChange}
+          />
+          <Value.MultiSelection path="/accounts" />
+        </Form.Handler>
+      )
+
+      const trigger = document.querySelector('.dnb-dropdown__trigger')
+      const search = () => document.querySelector('input[type="search"]')
+      const output = () =>
+        document.querySelector('.dnb-forms-value-multi-selection')
+
+      fireEvent.click(trigger)
+      await waitFor(() => expect(search()).toBeInTheDocument())
+      fireEvent.change(search(), { target: { value: '123' } })
+      expect(fireEvent.keyDown(search(), { key: 'Enter' })).toBe(false)
+      expect(search()).toHaveValue('')
+      expect(trigger).toHaveAccessibleDescription(
+        expect.stringContaining('0 of 0 selected')
+      )
+      expect(document.querySelector('.dnb-tag')).toHaveTextContent(
+        'Custom account'
+      )
+      expect(onChange).not.toHaveBeenCalled()
+
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Cancel' })
+      )
+      fireEvent.click(trigger)
+      await waitFor(() => expect(search()).toBeInTheDocument())
+      expect(
+        document.querySelector('input[type="checkbox"]')
+      ).not.toBeInTheDocument()
+      expect(onChange).not.toHaveBeenCalled()
+
+      fireEvent.change(search(), { target: { value: '123' } })
+      fireEvent.keyDown(search(), { key: 'Enter' })
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Confirm (1 selected)' })
+      )
+      expect(onChange).toHaveBeenCalledWith(['123'], expect.any(Object))
+      expect(output()).toHaveTextContent('Custom account')
+      expect(trigger).toHaveAccessibleDescription(
+        expect.stringContaining('1 of 1 selected')
+      )
+
+      fireEvent.click(trigger)
+      const checkbox = await screen.findByRole('checkbox', {
+        name: 'Custom account',
+      })
+      fireEvent.click(checkbox)
+      expect(
+        document.querySelector('input[type="checkbox"]')
+      ).not.toBeInTheDocument()
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Cancel' })
+      )
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(output()).toHaveTextContent('Custom account')
+
+      fireEvent.click(trigger)
+      expect(
+        await screen.findByRole('checkbox', { name: 'Custom account' })
+      ).toBeChecked()
+    })
+  })
+
+  describe('validateCustomItem', () => {
+    it('only offers the current suggestion after its check succeeds', async () => {
+      let finishFirst: (valid: boolean) => void
+      let finishSecond: (valid: boolean) => void
+      const validateCustomItem = vi
+        .fn<
+          (
+            item: MultiSelectionCustomItem,
+            signal: AbortSignal
+          ) => Promise<boolean>
+        >()
+        .mockImplementationOnce(
+          () =>
+            new Promise((resolve) => {
+              finishFirst = resolve
+            })
+        )
+        .mockImplementationOnce(
+          () =>
+            new Promise((resolve) => {
+              finishSecond = resolve
+            })
+        )
+
+      const renderField = () => (
+        <Field.MultiSelection
+          variant="inline"
+          showSearchField
+          resolveCustomItem={(query) => ({ value: query, title: query })}
+          validateCustomItem={(item, signal) =>
+            validateCustomItem(item, signal)
+          }
+        />
+      )
+      const { rerender } = render(renderField())
+
+      const input = document.querySelector('input[type="search"]')
+      const list = document.querySelector(
+        '.dnb-forms-field-multi-selection__list'
+      )
+      fireEvent.change(input, { target: { value: '123' } })
+      const [first, signal] = validateCustomItem.mock.calls[0]
+      expect(first).toEqual({ value: '123', title: '123' })
+
+      rerender(renderField())
+      expect(validateCustomItem).toHaveBeenCalledTimes(1)
+      expect(signal.aborted).toBe(false)
+      expect(list).toHaveTextContent(/^Sjekker$/)
+      await waitFor(() => {
+        expect(
+          document.querySelector('[aria-live="polite"]')
+        ).toHaveTextContent('Sjekker')
+      })
+      expect(fireEvent.keyDown(input, { key: 'Enter' })).toBe(false)
+      expect(input).toHaveValue('123')
+
+      fireEvent.change(input, { target: { value: '456' } })
+      expect(signal.aborted).toBe(true)
+      await act(async () => {
+        finishFirst(true)
+      })
+      expect(
+        list.querySelector('input[type="checkbox"]')
+      ).not.toBeInTheDocument()
+
+      await act(async () => {
+        finishSecond(true)
+      })
+      rerender(renderField())
+      expect(validateCustomItem).toHaveBeenCalledTimes(2)
+      expect(
+        within(list as HTMLElement).getByRole('checkbox', { name: '456' })
+      ).not.toBeChecked()
+      await act(async () => {
+        fireEvent.keyDown(input, { key: 'Enter' })
+      })
+      expect(input).toHaveValue('')
+      expect(
+        within(list as HTMLElement).getByRole('checkbox', { name: '456' })
+      ).toBeChecked()
+    })
+
+    it('clears failed checks and aborts pending checks on close', async () => {
+      const validateCustomItem = vi
+        .fn<
+          (
+            item: MultiSelectionCustomItem,
+            signal: AbortSignal
+          ) => Promise<boolean>
+        >()
+        .mockResolvedValueOnce(false)
+        .mockRejectedValueOnce(new Error('Lookup unavailable'))
+        .mockImplementationOnce(() => new Promise(() => {}))
+
+      render(
+        <Field.MultiSelection
+          showSearchField
+          resolveCustomItem={(query) => ({ value: query, title: query })}
+          validateCustomItem={validateCustomItem}
+        />
+      )
+
+      fireEvent.click(document.querySelector('.dnb-dropdown__trigger'))
+      const input = await waitFor(() => {
+        const element = document.querySelector('input[type="search"]')
+        expect(element).toBeInTheDocument()
+        return element
+      })
+      const list = document.querySelector(
+        '.dnb-forms-field-multi-selection__list'
+      )
+
+      for (const value of ['123', '456']) {
+        fireEvent.change(input, { target: { value } })
+        await waitFor(() =>
+          expect(list).toHaveTextContent('Ingen alternativer')
+        )
+      }
+
+      fireEvent.change(input, { target: { value: '789' } })
+      const [, signal] = validateCustomItem.mock.calls[2]
+      expect(signal.aborted).toBe(false)
+      fireEvent.keyDown(input, { key: 'Escape' })
+      await waitFor(() => expect(signal.aborted).toBe(true))
+    })
+  })
+
   it('displays accessible no options message with proper structure', async () => {
     const data = [
       { value: 'option1', title: 'Option 1' },
@@ -2895,214 +3251,6 @@ describe('MultiSelection', () => {
       // Collapse
       fireEvent.click(toggleButton)
       expect(toggleButton).toHaveAttribute('aria-expanded', 'false')
-    })
-  })
-
-  describe('adaptive popover max-height', () => {
-    const mockLayout = ({
-      popoverTop,
-      popoverBottom = popoverTop + 200,
-      viewportHeight = 800,
-    }: {
-      popoverTop: number
-      popoverBottom?: number
-      viewportHeight?: number
-    }) => {
-      const originalInnerHeight = window.innerHeight
-
-      Object.defineProperty(window, 'innerHeight', {
-        configurable: true,
-        value: viewportHeight,
-      })
-
-      const getBoundingClientRectMock = vi
-        .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
-        .mockImplementation(function (this: HTMLElement) {
-          if (
-            this.classList.contains(
-              'dnb-forms-field-multi-selection__popover-content'
-            )
-          ) {
-            return {
-              top: popoverTop,
-              left: 0,
-              width: 320,
-              height: popoverBottom - popoverTop,
-              bottom: popoverBottom,
-              right: 320,
-              x: 0,
-              y: popoverTop,
-              toJSON: () => null,
-            } as DOMRect
-          }
-
-          if (this.classList.contains('dnb-dropdown__trigger')) {
-            return {
-              top: 100,
-              left: 0,
-              width: 200,
-              height: 40,
-              bottom: 140,
-              right: 200,
-              x: 0,
-              y: 100,
-              toJSON: () => null,
-            } as DOMRect
-          }
-
-          return {
-            top: 0,
-            left: 0,
-            width: 1024,
-            height: 768,
-            bottom: 768,
-            right: 1024,
-            x: 0,
-            y: 0,
-            toJSON: () => null,
-          } as DOMRect
-        })
-
-      return () => {
-        getBoundingClientRectMock.mockRestore()
-
-        Object.defineProperty(window, 'innerHeight', {
-          configurable: true,
-          value: originalInnerHeight,
-        })
-      }
-    }
-
-    it('sets --popover-max-height CSS variable when popover opens', async () => {
-      const data = [
-        { value: 'option1', title: 'Option 1' },
-        { value: 'option2', title: 'Option 2' },
-      ]
-
-      const cleanup = mockLayout({ popoverTop: 200 })
-
-      try {
-        render(
-          <Provider locale="en-GB">
-            <Field.MultiSelection data={data} />
-          </Provider>
-        )
-
-        const trigger = document.querySelector('button')
-        fireEvent.click(trigger)
-
-        await waitFor(
-          () => {
-            const popoverContent = document.querySelector(
-              '.dnb-forms-field-multi-selection__popover-content'
-            ) as HTMLElement
-            expect(popoverContent).toBeInTheDocument()
-          },
-          { timeout: 3000 }
-        )
-
-        await waitFor(
-          () => {
-            const popoverContent = document.querySelector(
-              '.dnb-forms-field-multi-selection__popover-content'
-            ) as HTMLElement
-            const maxHeightValue = popoverContent?.style.getPropertyValue(
-              '--popover-max-height'
-            )
-            expect(maxHeightValue).toBe(`${800 - 200 - 16}px`)
-          },
-          { timeout: 3000 }
-        )
-
-        return
-      } finally {
-        cleanup()
-      }
-    })
-
-    it('only sets max-height if calculated value is greater than 100px', async () => {
-      const data = [
-        { value: 'option1', title: 'Option 1' },
-        { value: 'option2', title: 'Option 2' },
-      ]
-
-      const cleanup = mockLayout({ popoverTop: 200 })
-
-      try {
-        render(
-          <Provider locale="en-GB">
-            <Field.MultiSelection data={data} />
-          </Provider>
-        )
-
-        const trigger = document.querySelector('button')
-        fireEvent.click(trigger)
-
-        await waitFor(
-          () => {
-            const popoverContent = document.querySelector(
-              '.dnb-forms-field-multi-selection__popover-content'
-            ) as HTMLElement
-            expect(popoverContent).toBeInTheDocument()
-          },
-          { timeout: 3000 }
-        )
-
-        await waitFor(
-          () => {
-            const popoverContent = document.querySelector(
-              '.dnb-forms-field-multi-selection__popover-content'
-            ) as HTMLElement
-            const maxHeightValue = popoverContent?.style.getPropertyValue(
-              '--popover-max-height'
-            )
-
-            expect(parseInt(maxHeightValue, 10)).toBeGreaterThan(100)
-          },
-          { timeout: 3000 }
-        )
-
-        return
-      } finally {
-        cleanup()
-      }
-    })
-
-    it('keeps --popover-max-height unset when the calculated value is 100px or less', async () => {
-      const data = [
-        { value: 'option1', title: 'Option 1' },
-        { value: 'option2', title: 'Option 2' },
-      ]
-
-      const cleanup = mockLayout({ popoverTop: 700 })
-
-      try {
-        render(
-          <Provider locale="en-GB">
-            <Field.MultiSelection data={data} />
-          </Provider>
-        )
-
-        fireEvent.click(document.querySelector('button'))
-
-        await waitFor(
-          () => {
-            const popoverContent = document.querySelector(
-              '.dnb-forms-field-multi-selection__popover-content'
-            ) as HTMLElement
-
-            expect(popoverContent).toBeInTheDocument()
-            expect(
-              popoverContent.style.getPropertyValue('--popover-max-height')
-            ).toBe('')
-          },
-          { timeout: 3000 }
-        )
-
-        return
-      } finally {
-        cleanup()
-      }
     })
   })
 

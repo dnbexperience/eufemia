@@ -118,6 +118,8 @@ export default {
       searchPlaceholder: 'Search...',
       searchLabel: 'Search',
       noOptions: 'No options',
+      continueTyping: 'Keep typing',
+      checkingCustomItem: 'Checking',
       skipToActions: 'Skip options and go to actions',
       confirmButton: 'Confirm ({count} selected)',
       cancelButton: 'Cancel',

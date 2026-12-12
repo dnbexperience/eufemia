@@ -198,17 +198,22 @@
     display: flex;
     flex-direction: column;
 
-    --inner-space: 2.5rem;
-    width: calc(var(--forms-field-width--large) - var(--inner-space, 0));
+    --content-width-offset: -2.5rem;
+    --content-padding: calc(var(--inner-space) * 4);
+
+    width: calc(
+      var(--forms-field-width--large) + var(--content-width-offset)
+    );
     @include utilities.allBelow('x-small') {
       width: 70dvw;
     }
     max-height: calc(
-      var(--popover-max-height, 90dvh) - var(--inner-space, 0)
+      var(--popover-available-height, 90dvh) - var(--content-padding)
     );
 
     .dnb-popover--no-inner-space & {
-      --inner-space: -0.5rem;
+      --content-width-offset: 0.5rem;
+      --content-padding: 0rem;
     }
 
     &:focus {
@@ -239,9 +244,15 @@
   &__no-options {
     display: flex;
     align-items: center;
+    min-height: calc(var(--line-height-basis) + 2rem);
     justify-content: center;
     padding: 1rem;
   }
+  // Reserve one checkbox row with a description during search and validation.
+  &__custom-result {
+    min-height: calc(2rem + 2 * var(--line-height-basis));
+  }
+
   &__no-options-text {
     color: var(--token-color-text-neutral-alternative);
   }

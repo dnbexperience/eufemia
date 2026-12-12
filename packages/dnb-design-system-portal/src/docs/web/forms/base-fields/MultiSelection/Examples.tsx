@@ -1,6 +1,7 @@
 import ComponentBox from '../../../../../shared/tags/ComponentBox'
 import { Form, Field } from '@dnb/eufemia/src/extensions/forms'
 import { NumberFormat } from '@dnb/eufemia/src'
+import { Provider, useTranslation } from '@dnb/eufemia/src/shared'
 import { createMultiSelectionVirtualization } from '@dnb/eufemia/src/extensions/forms/Field/MultiSelection/Virtualization'
 
 const virtualizedMultiSelection = createMultiSelectionVirtualization()
@@ -547,6 +548,88 @@ export const WithSearchOptions = () => (
           showSearchField
           search={{ numbers: true }}
         />
+      )
+    }}
+  </ComponentBox>
+)
+
+export const WithCustomItems = () => (
+  <ComponentBox scope={{ useTranslation }}>
+    {() => {
+      const AccountFilter = () => {
+        const { formatMessage } = useTranslation()
+        const notSaved = formatMessage('AccountFilter.notSaved', {})
+        return (
+          <Field.MultiSelection
+            label="Accounts"
+            data={[
+              {
+                value: '00000000000',
+                title: 'Current account',
+                text: '0000 00 00000',
+              },
+              {
+                value: '00000000001',
+                title: 'Savings account',
+                text: '0000 00 00001',
+              },
+              {
+                value: '00000000002',
+                title: 'Tax account',
+                text: '0000 00 00002',
+              },
+              {
+                value: '00000000003',
+                title: 'Payroll account',
+                text: '0000 00 00003',
+              },
+            ]}
+            showSearchField
+            search={{ numbers: true }}
+            showSelectedTags
+            showConfirmButton
+            resolveCustomItem={(query) => {
+              const value = query.replace(/\s/g, '')
+              const match = /^(\d{4})(\d{2})(\d{5})$/.exec(value)
+              if (match) {
+                return {
+                  value,
+                  title: match.slice(1).join(' '),
+                  description: notSaved,
+                }
+              }
+            }}
+            validateCustomItem={async () => {
+              await new Promise((resolve) => setTimeout(resolve, 1500))
+              return true
+            }}
+          />
+        )
+      }
+
+      return (
+        <Provider
+          translations={{
+            'nb-NO': {
+              'MultiSelectionField.continueTyping': 'Skriv inn 11 sifre',
+              'AccountFilter.notSaved': 'Ikke lagret i mottakerlisten',
+            },
+            'en-GB': {
+              'MultiSelectionField.continueTyping': 'Enter 11 digits',
+              'AccountFilter.notSaved': 'Not saved in the recipient list',
+            },
+            'da-DK': {
+              'MultiSelectionField.continueTyping': 'Indtast 11 cifre',
+              'AccountFilter.notSaved': 'Ikke gemt på modtagerlisten',
+            },
+            'sv-SE': {
+              'MultiSelectionField.continueTyping': 'Ange 11 siffror',
+              'AccountFilter.notSaved': 'Inte sparat i mottagarlistan',
+            },
+          }}
+        >
+          <AccountFilter />
+        </Provider>
       )
     }}
   </ComponentBox>
