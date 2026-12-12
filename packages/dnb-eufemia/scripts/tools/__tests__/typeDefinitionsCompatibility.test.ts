@@ -155,6 +155,7 @@ describe('typeDefinitionsCompatibility', () => {
       'Provider.d.ts': `export declare class Provider {\n    private id;\n    static blurDelay: number;\n}\n`,
       'any.d.ts': `export declare function get(): { value: number };\n`,
       'underscore.d.ts': `export declare const __x: string;\n/** @deprecated */\nexport declare const __old: string;\n`,
+      'namespace.d.ts': `export declare namespace Types {\n    type Value = string;\n}\n`,
     })
     writeTree(path.join(root, 'emitted'), {
       'Store.d.ts': klass.replace(/"/g, "'"),
@@ -169,6 +170,7 @@ describe('typeDefinitionsCompatibility', () => {
       'Provider.d.ts': `export declare class Provider {\n    private id;\n}\n`,
       'any.d.ts': `export declare function get(): { value: any };\n`,
       'underscore.d.ts': `export declare const __x: string;\nexport declare const __old: string;\n`,
+      'namespace.d.ts': `export declare namespace Types {\n    type Value = number;\n}\n`,
       'added.d.ts': `export declare const value: Missing;\n`,
     })
 
@@ -202,6 +204,13 @@ describe('typeDefinitionsCompatibility', () => {
       'Provider.d.ts: Provider (static members)',
       'narrowed.d.ts: get',
       'plugin.d.cts: export=',
+    ])
+  })
+
+  it('reports namespaces that only hold types as not compared', () => {
+    expect(result.files.changed).toContain('namespace.d.ts')
+    expect(result.analysis.uncheckedModules).toEqual([
+      'namespace.d.ts: Types',
     ])
   })
 

@@ -559,6 +559,11 @@ export function analyzeModules({
       }
 
       const target = resolveAlias(checker, exportSymbol)
+      if (!(target.flags & (ts.SymbolFlags.Value | ts.SymbolFlags.Type))) {
+        // A namespace that only holds types has no value or type to compare.
+        analysis.uncheckedModules.push(`${file}: ${name}`)
+        continue
+      }
       const typeArguments = getTypeParameterCount(target)
       const instantiate = (ref: string) =>
         typeArguments > 0
