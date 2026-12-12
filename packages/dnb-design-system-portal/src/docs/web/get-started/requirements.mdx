@@ -76,7 +76,7 @@ Use the HTML5 doctype `<!DOCTYPE html>` on pages that use Eufemia. Many legacy d
 
 In these modes, browsers calculate line heights differently, so icons and other inline content can end up misaligned.
 
-`document.compatMode` only detects Quirks mode (`BackCompat`). It returns `CSS1Compat` in both standards mode and Limited Quirks mode.
+`document.compatMode` only detects Quirks mode (`BackCompat`). It returns `CSS1Compat` in both standards mode and Limited Quirks mode. To tell these two apart, check the doctype in the page source.
 
 Eufemia is built for standards mode, and Quirks mode is not supported. We fix issues in Limited Quirks mode when we find them, but switching to `<!DOCTYPE html>` is the reliable solution.
 
