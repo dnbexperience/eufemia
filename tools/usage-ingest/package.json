@@ -11,7 +11,7 @@
   },
   "scripts": {
     "lint": "node ../../node_modules/.bin/eslint --quiet 'src/**/*.ts' && node ../../node_modules/.bin/prettier --check 'src/**/*.ts'",
-    "typecheck": "../../node_modules/.bin/tsc --noEmit"
+    "typecheck": "node ../../node_modules/typescript-native/bin/tsc --noEmit"
   },
   "volta": {
     "extends": "../../package.json"

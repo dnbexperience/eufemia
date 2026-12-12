@@ -123,6 +123,8 @@ ruleFunction.ruleName = RULE_NAME
 ruleFunction.messages = messages
 ruleFunction.meta = meta
 
-module.exports = stylelint.createPlugin(RULE_NAME, ruleFunction)
-module.exports.ruleName = RULE_NAME
-module.exports.messages = messages
+const plugin = stylelint.createPlugin(RULE_NAME, ruleFunction)
+plugin.ruleName = RULE_NAME
+plugin.messages = messages
+
+module.exports = plugin

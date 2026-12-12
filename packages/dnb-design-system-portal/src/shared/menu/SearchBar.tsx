@@ -172,20 +172,6 @@ export const SearchBarInput = ({
 
   const onFocusHandler = () => {
     void loadPortalRoutes().catch(() => undefined)
-    if (import.meta.env.DEV && import.meta.env.MODE !== 'test') {
-      searchIndex.current = {
-        search: async (value, platform) => {
-          const response = await fetch(
-            `/_search?q=${encodeURIComponent(value)}&platform=${platform}`
-          )
-          if (!response.ok) {
-            throw new Error('Documentation search is unavailable')
-          }
-          return response.json()
-        },
-      }
-      return
-    }
     const searchClient = algoliasearch(
       process.env.ALGOLIA_APP_ID,
       process.env.ALGOLIA_SEARCH_KEY

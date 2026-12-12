@@ -57,6 +57,7 @@ beforeAll(() => {
 afterEach(() => {
   cleanup()
   search.mockReset().mockResolvedValue({ hits: [] })
+  vi.unstubAllEnvs()
 })
 
 describe('SearchBar', () => {
@@ -125,6 +126,22 @@ describe('SearchBar', () => {
 })
 
 describe('SearchBarInput', () => {
+  it('uses Algolia in the development server', async () => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('MODE', 'development')
+
+    render(<SearchBarInput />)
+    const input = document.querySelector('#portal-search')
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: 'button' } })
+
+    await waitFor(() =>
+      expect(search).toHaveBeenCalledWith('button', {
+        filters: 'platform:web',
+      })
+    )
+  })
+
   it('defaults to Web and searches the current query again when the platform changes, including with no results', async () => {
     const onQuery = vi.fn()
     render(
