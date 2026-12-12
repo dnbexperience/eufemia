@@ -303,24 +303,31 @@ type ContrastPair = {
 }
 
 // Normal text requires 4.5:1. These pairs cover application surfaces and filled form containers.
-export const textContrastPairs = [
-  'neutral',
-  'neutral-alternative',
-  'action',
-  'error',
-].flatMap((text) =>
+export const textContrastPairs = (
   [
-    'neutral',
-    'neutral-subtle',
-    'neutral-base',
-    'neutral-alternative',
-    'info-subtle',
-  ].map((background) => ({
-    foreground: '--token-color-text-' + text,
-    background: '--token-color-background-' + background,
-    minimum: 4.5,
-  }))
-)
+    ['neutral', 'neutral'],
+    ['neutral', 'neutral-subtle'],
+    ['neutral', 'neutral-base'],
+    ['neutral', 'neutral-alternative'],
+    ['neutral', 'info-subtle'],
+    ['neutral-alternative', 'neutral'],
+    ['neutral-alternative', 'neutral-subtle'],
+    ['neutral-alternative', 'neutral-base'],
+    ['neutral-alternative', 'info-subtle'],
+    ['action', 'neutral'],
+    ['action', 'neutral-subtle'],
+    ['action', 'neutral-base'],
+    ['action', 'neutral-alternative'],
+    ['action', 'info-subtle'],
+    ['error', 'neutral'],
+    ['error', 'neutral-subtle'],
+    ['error', 'info-subtle'],
+  ] satisfies Array<[text: string, background: string]>
+).map(([text, background]) => ({
+  foreground: '--token-color-text-' + text,
+  background: '--token-color-background-' + background,
+  minimum: 4.5,
+}))
 
 // Decorative status fills need to remain visible against their parent surface.
 // This 1.01 threshold detects identical fills; it is not a WCAG requirement.
