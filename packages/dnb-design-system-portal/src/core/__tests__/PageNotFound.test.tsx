@@ -1,4 +1,5 @@
 import { render } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Provider } from '@dnb/eufemia/src/shared'
@@ -49,5 +50,18 @@ describe('PageNotFound', () => {
     expect(
       container.querySelector('.dnb-global-error').textContent
     ).toContain("There's no page at the address: /does-not-exist/")
+  })
+
+  it('leaves the address out of the prerendered markup', () => {
+    // The prerendered 404 page is served for every unknown address, so it
+    // must not show the address it was prerendered at
+    const html = renderToString(
+      <MemoryRouter initialEntries={['/404/']}>
+        <PageNotFound />
+      </MemoryRouter>
+    )
+
+    expect(html).toContain('dnb-global-error')
+    expect(html).not.toContain('/404/')
   })
 })
