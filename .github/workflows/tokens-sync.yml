@@ -24,6 +24,10 @@ on:
         description: Skip make-properties and lock file generation (debug)
         type: boolean
         default: false
+      save_raw_fetch_data:
+        description: Commit the raw Figma variables response (debug)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -68,6 +72,7 @@ jobs:
           CONTINUE_ON_TOKEN_REVIEW_FAILURE: ${{ inputs.continue_on_token_review_failure }}
           SKIP_SNAPSHOT_UPDATE: ${{ inputs.skip_snapshot_update }}
           SKIP_MAKE_PROPERTIES: ${{ inputs.skip_make_properties }}
+          SAVE_RAW_FETCH_DATA: ${{ inputs.save_raw_fetch_data }}
         run: |
           if [ -n "$OUTPUT_BRANCH" ]; then
             branch=$OUTPUT_BRANCH
@@ -98,6 +103,7 @@ jobs:
             echo "- Continue on token review failure: $CONTINUE_ON_TOKEN_REVIEW_FAILURE"
             echo "- Skip snapshot update: $SKIP_SNAPSHOT_UPDATE"
             echo "- Skip make-properties and lock file generation: $SKIP_MAKE_PROPERTIES"
+            echo "- Save raw fetch data: $SAVE_RAW_FETCH_DATA"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Check if branch has PR
@@ -144,16 +150,16 @@ jobs:
         env:
           FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
           FIGMA_TOKENS_FILE: ${{ vars.FIGMA_TOKENS_FILE }}
+          FIGMA_SAVE_RAW_RESPONSE: ${{ inputs.save_raw_fetch_data }}
 
       - name: Design tokens fetch only (debug)
         if: inputs.skip_make_properties
         # Commits only the Figma exports. The generated files keep the previous values, so make-properties --update-lock can be run locally after debugging
-        run: |
-          yarn workspace @dnb/eufemia figma:tokens:verify
-          yarn workspace @dnb/eufemia figma:tokens
+        run: yarn workspace @dnb/eufemia figma:tokens
         env:
           FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
           FIGMA_TOKENS_FILE: ${{ vars.FIGMA_TOKENS_FILE }}
+          FIGMA_SAVE_RAW_RESPONSE: ${{ inputs.save_raw_fetch_data }}
 
       - name: Detect design token changes
         id: changes

@@ -191,7 +191,7 @@ describe('convertVariablesToTokens', () => {
         mode: 'dnb-light',
       })
     ).toThrow(
-      'The Figma variable "color/background/page-background" must use WEB code syntax "--token-color-background-page-background"'
+      'The Figma variable "color/background/page-background" must use WEB code syntax "--token-color-background-page-background", but has "--token-color-background-neutral"'
     )
   })
 
@@ -381,6 +381,49 @@ describe('convertVariablesToTokens', () => {
         'com.figma.variableId'
       ]
     ).toBe('VariableID:1:2')
+  })
+
+  it('sorts variables by name, with numbers in numeric order', () => {
+    const brand =
+      meta.variableCollections['VariableCollectionId:53684:1279']
+    const basis = meta.variables[brand.variableIds[3]]
+    const named = (id: string, name: string) => ({ ...basis, id, name })
+
+    const tokens = convertVariablesToTokens({
+      meta: {
+        variableCollections: {
+          ...meta.variableCollections,
+          'VariableCollectionId:53684:1279': {
+            ...brand,
+            variableIds: [
+              ...brand.variableIds,
+              'VariableID:2:1',
+              'VariableID:2:2',
+              'VariableID:2:3',
+            ],
+          },
+        },
+        variables: {
+          ...meta.variables,
+          'VariableID:2:1': named('VariableID:2:1', 'space/step-10'),
+          'VariableID:2:2': named('VariableID:2:2', 'space/step-2'),
+          'VariableID:2:3': named('VariableID:2:3', 'space-alt/step'),
+        },
+      },
+      collection: 'brand',
+      collectionId: 'VariableCollectionId:53684:1279',
+      mode: 'dnb-light',
+    })
+
+    expect(Object.keys(tokens)).toEqual([
+      'color',
+      'font',
+      'radius',
+      'space',
+      'space-alt',
+      '$extensions',
+    ])
+    expect(Object.keys(tokens.space)).toEqual(['step-2', 'step-10'])
   })
 
   it('throws when the pinned collection is gone', () => {
@@ -640,6 +683,10 @@ describe('extractTokens', () => {
       '/tokens/brand/coconut-dark.tokens.json',
     ])
     expect(fs.outputFile).toHaveBeenCalledTimes(10)
+    expect(fs.outputFile).not.toHaveBeenCalledWith(
+      '/tokens/rawFetchData/variables-local.json',
+      expect.anything()
+    )
   })
 
   it('names the failing collection and mode', async () => {
@@ -671,6 +718,27 @@ describe('extractTokens', () => {
     )
 
     expect(fs.outputFile).not.toHaveBeenCalled()
+  })
+
+  it('writes the raw response before converting it when asked to', async () => {
+    const data = { meta: { ...meta, variableCollections: {} } }
+    const get = vi.fn().mockResolvedValue({ data })
+    vi.mocked(createFigmaClient).mockReturnValue({
+      client: { get },
+    } as unknown as ReturnType<typeof createFigmaClient>)
+
+    await expect(
+      extractTokens({
+        figmaFile: 'filekey123',
+        tokensDir: '/tokens',
+        saveRawResponse: true,
+      })
+    ).rejects.toThrow()
+
+    expect(fs.outputFile).toHaveBeenCalledExactlyOnceWith(
+      '/tokens/rawFetchData/variables-local.json',
+      JSON.stringify(data, null, 2)
+    )
   })
 })
 
