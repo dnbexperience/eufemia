@@ -105,3 +105,42 @@ test('pending submit button displays its border glow', async ({
     )
   ).toBe('BUTTON')
 })
+
+test('a custom field glows while pending', async ({ page }) => {
+  await page.goto('/web/forms/Form/SubmitIndicator/')
+  await waitForApp(page)
+  await page.clock.install({ time: 0 })
+  await page.clock.pauseAt(1000)
+
+  const block = page.locator('.dnb-forms-field-block').filter({
+    has: page.getByRole('textbox', { name: 'Custom input' }),
+  })
+  const input = block.getByRole('textbox')
+  const ring = block.locator(
+    '.dnb-forms-field-block__contents > .dnb-indicator-border-glow__ring'
+  )
+  await expect(ring).toHaveCount(0)
+  await input.focus()
+  await page.keyboard.type('Ada')
+  await expect(ring).toHaveCSS('opacity', '1')
+  await expect(input).toBeFocused()
+  await expect(ring).toHaveAttribute('aria-hidden', 'true')
+  await expect(block.getByRole('status')).toHaveAttribute(
+    'aria-busy',
+    'true'
+  )
+  await expect(block.locator('.dnb-dots-indicator__dot')).toHaveCount(0)
+
+  const animationName = () =>
+    ring.evaluate(
+      (element) => getComputedStyle(element, '::before').animationName
+    )
+  await expect.poll(animationName).toBe('border-glow-spin')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect.poll(animationName).toBe('none')
+  await expect(ring).toHaveCSS('opacity', '1')
+
+  await page.clock.runFor(1500)
+  await expect(block.getByRole('status')).toHaveCount(0)
+  await expect(ring).toHaveCSS('opacity', '0')
+})

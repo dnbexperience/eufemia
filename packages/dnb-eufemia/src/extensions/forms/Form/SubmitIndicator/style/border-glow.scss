@@ -199,67 +199,78 @@
     }
   }
 
-  &--active {
-    :is(
-      .dnb-input__shell,
-      .dnb-textarea__state,
-      .dnb-dropdown__shell,
-      .dnb-autocomplete__shell,
-      .dnb-date-picker__shell,
-      .dnb-toggle-button__button
-    ) {
-      border-color: transparent;
-    }
+  @supports selector(:has(*)) and (mask-composite: exclude) and
+    (width: 1cqw) {
+    &--active {
+      :is(
+        .dnb-input__shell,
+        .dnb-textarea__state,
+        .dnb-dropdown__shell,
+        .dnb-autocomplete__shell,
+        .dnb-date-picker__shell,
+        .dnb-toggle-button__button
+      ) {
+        border-color: transparent;
+      }
 
-    .dnb-date-picker .dnb-input__shell {
-      border-color: inherit;
-    }
+      .dnb-date-picker .dnb-input__shell {
+        border-color: inherit;
+      }
 
-    .dnb-chip
-      :is(.dnb-radio__row, .dnb-checkbox__order, .dnb-chip__button),
-    .dnb-indicator-border-glow__target:not(
-      :where(
-        .dnb-indicator-border-glow__target
+      .dnb-chip
+        :is(.dnb-radio__row, .dnb-checkbox__order, .dnb-chip__button),
+      .dnb-indicator-border-glow__target:not(
+        :where(
           .dnb-indicator-border-glow__target
-      )
-    ) {
-      > .dnb-indicator-border-glow__ring {
-        @include glow-ring-active();
+            .dnb-indicator-border-glow__target
+        )
+      ) {
+        > .dnb-indicator-border-glow__ring {
+          @include glow-ring-active();
+        }
+
+        &:focus-within {
+          --border-glow-interaction-offset: var(
+            --border-glow-focus-offset
+          );
+        }
+
+        &:not(.dnb-radio__button, .dnb-switch__row):not(
+            :has(:disabled, [aria-disabled='true'])
+          ):hover {
+          --border-glow-interaction-offset: var(
+            --border-glow-hover-offset
+          );
+        }
       }
 
-      &:focus-within {
+      .dnb-indicator-border-glow__target--row:focus-within {
+        --border-glow-interaction-offset: var(--border-glow-hover-offset);
+      }
+
+      .dnb-dropdown__row:focus-within {
         --border-glow-interaction-offset: var(--border-glow-focus-offset);
       }
 
-      &:not(.dnb-radio__button, .dnb-switch__row):not(
-          :has(:disabled, [aria-disabled='true'])
-        ):hover {
-        --border-glow-interaction-offset: var(--border-glow-hover-offset);
-      }
-    }
+      .dnb-radio:not(.dnb-radio--disabled) {
+        .dnb-radio__input:focus ~ .dnb-radio__button {
+          --border-glow-interaction-offset: var(
+            --border-glow-focus-offset
+          );
+        }
 
-    .dnb-indicator-border-glow__target--row:focus-within {
-      --border-glow-interaction-offset: var(--border-glow-hover-offset);
-    }
-
-    .dnb-dropdown__row:focus-within {
-      --border-glow-interaction-offset: var(--border-glow-focus-offset);
-    }
-
-    .dnb-radio:not(.dnb-radio--disabled) {
-      .dnb-radio__input:focus ~ .dnb-radio__button {
-        --border-glow-interaction-offset: var(--border-glow-focus-offset);
+        &:hover .dnb-radio__button {
+          --border-glow-interaction-offset: var(
+            --border-glow-hover-offset
+          );
+        }
       }
 
-      &:hover .dnb-radio__button {
-        --border-glow-interaction-offset: var(--border-glow-hover-offset);
+      .dnb-radio--disabled
+        .dnb-radio__button
+        > .dnb-indicator-border-glow__ring {
+        display: none;
       }
-    }
-
-    .dnb-radio--disabled
-      .dnb-radio__button
-      > .dnb-indicator-border-glow__ring {
-      display: none;
     }
   }
 
@@ -283,6 +294,53 @@
 
       &:not([disabled]):hover {
         --border-glow-interaction-offset: var(--border-glow-hover-offset);
+      }
+    }
+  }
+}
+
+.dnb-forms-field-block__contents.dnb-indicator-border-glow {
+  @supports selector(:has(*)) and (mask-composite: exclude) and
+    (width: 1cqw) {
+    // Built-in controls and pending child fields draw their own glow.
+    &:not(
+      :has(
+        .dnb-indicator-border-glow__target,
+        .dnb-chip__button,
+        .dnb-forms-field-block__contents.dnb-indicator-border-glow--active
+      )
+    ) {
+      position: relative;
+
+      > .dnb-indicator-border-glow__ring {
+        @include glow-ring();
+      }
+
+      &.dnb-indicator-border-glow--active {
+        > .dnb-indicator-border-glow__ring {
+          @include glow-ring-active();
+        }
+
+        &:focus-within {
+          --border-glow-interaction-offset: var(
+            --border-glow-focus-offset
+          );
+        }
+      }
+    }
+  }
+
+  @supports not (
+    selector(:has(*)) and (mask-composite: exclude) and (width: 1cqw)
+  ) {
+    &.dnb-indicator-border-glow--active {
+      border-radius: var(--border-glow-radius-base);
+      outline: var(--border-glow-padding) solid
+        var(--border-glow-color-start);
+      outline-offset: var(--border-glow-interaction-offset);
+
+      &:focus-within {
+        --border-glow-interaction-offset: var(--border-glow-focus-offset);
       }
     }
   }

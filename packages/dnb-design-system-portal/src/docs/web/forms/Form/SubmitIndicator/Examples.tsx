@@ -1,6 +1,11 @@
 import { Button, Flex, FormLabel } from '@dnb/eufemia/src'
 import ComponentBox from '../../../../../shared/tags/ComponentBox'
-import { Field, FieldBlock, Form } from '@dnb/eufemia/src/extensions/forms'
+import {
+  Field,
+  FieldBlock,
+  Form,
+  useFieldProps,
+} from '@dnb/eufemia/src/extensions/forms'
 import { debounceAsync } from '@dnb/eufemia/src/shared/helpers/debounce'
 
 export const Default = () => {
@@ -139,6 +144,52 @@ export const WithinOtherComponents = () => {
           </FormLabel>
         </Flex.Horizontal>
       </Form.Handler>
+    </ComponentBox>
+  )
+}
+
+export const CustomFieldBorderGlow = () => {
+  return (
+    <ComponentBox scope={{ useFieldProps }}>
+      {() => {
+        const CustomInput = () => {
+          const {
+            fieldBlockProps,
+            id,
+            value,
+            handleChange,
+            handleFocus,
+            handleBlur,
+            htmlAttributes,
+          } = useFieldProps({
+            label: 'Custom input',
+            defaultValue: '',
+            onChangeValidator: async () => {
+              await new Promise((resolve) => setTimeout(resolve, 1500))
+            },
+          })
+
+          return (
+            <FieldBlock
+              {...fieldBlockProps}
+              forId={id}
+              contentWidth="14rem"
+            >
+              <input
+                {...htmlAttributes}
+                id={id}
+                value={value ?? ''}
+                onChange={(event) => handleChange(event.target.value)}
+                onFocus={handleFocus}
+                onBlur={handleBlur}
+                style={{ width: '100%' }}
+              />
+            </FieldBlock>
+          )
+        }
+
+        return <CustomInput />
+      }}
     </ComponentBox>
   )
 }

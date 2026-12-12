@@ -52,7 +52,9 @@ render(
 )
 ```
 
-For custom compositions, apply `dnb-indicator-border-glow` to the wrapper and add `dnb-indicator-border-glow--active` while the operation is pending.
+For custom fields, spread `fieldBlockProps` from `useFieldProps` onto `FieldBlock`. The glow follows the bounds of the field contents while validation is pending.
+
+To activate the glow on built-in controls in a custom composition, apply `dnb-indicator-border-glow` to the wrapper and add `dnb-indicator-border-glow--active` while the operation is pending.
 
 ## Demos
 
@@ -85,3 +87,9 @@ Make a change in the input field.
 ### Border glow on all fields
 
 <Examples.BorderGlow />
+
+### Border glow on a custom field
+
+Type in the input to see the glow while the field validates.
+
+<Examples.CustomFieldBorderGlow />

@@ -49,6 +49,7 @@ import type { HelpProps } from '../../../components/help-button/HelpButtonInline
 import HelpButtonInline, {
   HelpButtonInlineContent,
 } from '../../../components/help-button/HelpButtonInline'
+import BorderGlow from '../../../shared/internal/BorderGlow'
 import SubmitIndicatorGlow from '../Form/SubmitIndicator/SubmitIndicatorGlow'
 import { useFieldBlockPropsHandoff } from './useFieldBlockPropsHandoff'
 import useTranslation from '../hooks/useTranslation'
@@ -799,6 +800,7 @@ function FieldBlock<Value = unknown>(props: FieldBlockProps<Value>) {
             ref={contentsRef}
           >
             {children}
+            {fieldState && <BorderGlow />}
           </div>
 
           {statusPosition !== 'above' && getSummaryElement()}
