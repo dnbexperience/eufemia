@@ -49,7 +49,8 @@ import type { HelpProps } from '../../../components/help-button/HelpButtonInline
 import HelpButtonInline, {
   HelpButtonInlineContent,
 } from '../../../components/help-button/HelpButtonInline'
-import SubmitIndicator from '../Form/SubmitIndicator/SubmitIndicator'
+import BorderGlow from '../../../shared/internal/BorderGlow'
+import SubmitIndicatorGlow from '../Form/SubmitIndicator/SubmitIndicatorGlow'
 import { useFieldBlockPropsHandoff } from './useFieldBlockPropsHandoff'
 import useTranslation from '../hooks/useTranslation'
 import { FormError } from '../utils'
@@ -172,7 +173,7 @@ export type FieldBlockProps<Value = unknown> = SharedFieldBlockProps &
      */
     contentClassName?: string
     /**
-     * Shows the inline [SubmitIndicator](/web/forms/Form/SubmitIndicator/) with the given state, such as `pending` during async validation.
+     * Shows a border glow around the field while the state is `pending`, such as during async validation.
      */
     fieldState?: SubmitState
     /**
@@ -665,6 +666,9 @@ function FieldBlock<Value = unknown>(props: FieldBlockProps<Value>) {
     return null
   }
 
+  const indicatorState =
+    fieldState ?? getAggregateFieldState(fieldStatesRef.current)
+
   const hasLabelDescription = isFragment(labelDescription)
     ? fragmentHasChildren(labelDescription) &&
       !fragmentHasOnlyUndefinedChildren(labelDescription)
@@ -788,21 +792,20 @@ function FieldBlock<Value = unknown>(props: FieldBlockProps<Value>) {
                   hasCustomContentWidth ? 'custom' : contentWidth
                 }`,
               align && `dnb-forms-field-block__contents--align-${align}`,
+              fieldState && 'dnb-indicator-border-glow',
+              fieldState === 'pending' &&
+                'dnb-indicator-border-glow--active',
               contentClassName
             )}
             ref={contentsRef}
           >
             {children}
+            {fieldState && <BorderGlow />}
           </div>
 
           {statusPosition !== 'above' && getSummaryElement()}
 
-          <SubmitIndicator
-            state={
-              fieldState ?? getAggregateFieldState(fieldStatesRef.current)
-            }
-            className="dnb-forms-field-block__indicator dnb-forms-submit-indicator--inline-wrap"
-          />
+          <SubmitIndicatorGlow state={indicatorState} />
         </div>
       </Space>
     </FieldBlockContext>

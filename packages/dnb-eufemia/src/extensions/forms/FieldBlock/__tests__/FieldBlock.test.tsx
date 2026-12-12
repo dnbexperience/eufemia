@@ -1767,15 +1767,64 @@ describe('FieldBlock', () => {
       )
 
       const elements = document.querySelectorAll(
-        '.dnb-forms-submit-indicator'
+        '.dnb-forms-submit-indicator-glow__status'
       )
       expect(elements).toHaveLength(1)
       expect(elements[0]).toHaveClass(
-        'dnb-forms-submit-indicator--state-pending'
+        'dnb-forms-submit-indicator-glow__status--state-pending'
+      )
+
+      const content = document.querySelector(
+        '.dnb-forms-field-block__contents'
+      )
+      expect(content).toHaveClass(
+        'dnb-indicator-border-glow',
+        'dnb-indicator-border-glow--active'
       )
     })
 
-    it('should show indicator with a label when fieldState is set to pending', async () => {
+    it('keeps the glow on the pending field in a group', async () => {
+      let finishValidation: (value: undefined) => void
+      const onChangeValidator: Validator<string> = () =>
+        new Promise((resolve) => {
+          finishValidation = resolve
+        })
+
+      render(
+        <Form.Handler>
+          <FieldBlock>
+            <Field.String
+              path="/first"
+              onChangeValidator={onChangeValidator}
+            />
+            <Field.String path="/second" />
+          </FieldBlock>
+        </Form.Handler>
+      )
+
+      fireEvent.change(document.querySelector('input'), {
+        target: { value: '1' },
+      })
+
+      const [group, first, second] = document.querySelectorAll(
+        '.dnb-forms-field-block__contents'
+      )
+      const activeClass = 'dnb-indicator-border-glow--active'
+      await waitFor(() => expect(first).toHaveClass(activeClass))
+      const groupStatus = group.parentElement.querySelector(
+        ':scope > .dnb-forms-submit-indicator-glow__status'
+      )
+      expect(groupStatus).toHaveClass(
+        'dnb-forms-submit-indicator-glow__status--state-pending'
+      )
+      expect(group).not.toHaveClass(activeClass)
+      expect(second).not.toHaveClass(activeClass)
+
+      finishValidation(undefined)
+      await waitFor(() => expect(first).not.toHaveClass(activeClass))
+    })
+
+    it('should not show visual indicator when fieldState is set to pending', async () => {
       render(
         <FieldBlock fieldState="pending">
           <MockComponent />
@@ -1783,9 +1832,11 @@ describe('FieldBlock', () => {
       )
 
       const element = document.querySelector('.dnb-forms-submit-indicator')
+
+      expect(element).toBeNull()
       expect(
-        element.querySelectorAll('.dnb-forms-submit-indicator__content b')
-      ).toHaveLength(3)
+        document.querySelectorAll('.dnb-forms-submit-indicator__content b')
+      ).toHaveLength(0)
     })
 
     it('should show indicator two (2) times when nested', async () => {
@@ -1796,14 +1847,14 @@ describe('FieldBlock', () => {
       )
 
       const elements = document.querySelectorAll(
-        '.dnb-forms-submit-indicator'
+        '.dnb-forms-submit-indicator-glow__status'
       )
       expect(elements).toHaveLength(2)
       expect(elements[0]).toHaveClass(
-        'dnb-forms-submit-indicator--state-pending'
+        'dnb-forms-submit-indicator-glow__status--state-pending'
       )
       expect(elements[1]).toHaveClass(
-        'dnb-forms-submit-indicator--state-pending'
+        'dnb-forms-submit-indicator-glow__status--state-pending'
       )
     })
 
@@ -1831,16 +1882,16 @@ describe('FieldBlock', () => {
       )
 
       const elements = document.querySelectorAll(
-        '.dnb-forms-submit-indicator'
+        '.dnb-forms-submit-indicator-glow__status'
       )
       expect(elements).toHaveLength(2)
 
       await waitFor(() => {
         expect(elements[0].className).not.toContain(
-          'dnb-forms-submit-indicator--state-'
+          'dnb-forms-submit-indicator-glow__status--state-'
         )
         expect(elements[1].className).not.toContain(
-          'dnb-forms-submit-indicator--state-'
+          'dnb-forms-submit-indicator-glow__status--state-'
         )
       })
 
@@ -1850,20 +1901,20 @@ describe('FieldBlock', () => {
       })
 
       expect(elements[0]).toHaveClass(
-        'dnb-forms-submit-indicator--state-pending'
+        'dnb-forms-submit-indicator-glow__status--state-pending'
       )
       expect(elements[1]).toHaveClass(
-        'dnb-forms-submit-indicator--state-pending'
+        'dnb-forms-submit-indicator-glow__status--state-pending'
       )
 
       await waitFor(() => {
         expect(elements[0]).toHaveClass(
-          'dnb-forms-submit-indicator--state-complete'
+          'dnb-forms-submit-indicator-glow__status--state-complete'
         )
       })
       await waitFor(() => {
         expect(elements[1]).toHaveClass(
-          'dnb-forms-submit-indicator--state-complete'
+          'dnb-forms-submit-indicator-glow__status--state-complete'
         )
       })
     })

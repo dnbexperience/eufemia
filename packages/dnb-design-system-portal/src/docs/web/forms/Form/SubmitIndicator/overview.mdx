@@ -35,13 +35,36 @@ render(<Form.SubmitIndicator />)
 
 ### Integration
 
-The indicator is implemented by default in the [Form.SubmitButton](/web/forms/Form/SubmitButton/) and [FieldBlock](/web/forms/create-component/FieldBlock/) label. It will be displayed when the `onSubmit` event handler on the [Form.Handler](/web/forms/Form/Handler/) component is an async function. You can find some examples down below.
+A border glow is shown by default around [Form.SubmitButton](/web/forms/Form/SubmitButton/) and the fields inside [FieldBlock](/web/forms/create-component/FieldBlock/) while pending. It will be displayed when the `onSubmit` event handler on the [Form.Handler](/web/forms/Form/Handler/) component is an async function. You can find some examples down below.
+
+### Border glow
+
+To show the border glow on a field, set `fieldState="pending"` on [FieldBlock](/web/forms/create-component/FieldBlock/). This adds the glow styling around the field contents and includes the status text for screen readers. When hover or focus styling is visible, the glow is adjusted so both states remain visible.
+
+```tsx
+import { Input } from '@dnb/eufemia'
+import { FieldBlock } from '@dnb/eufemia/extensions/forms'
+
+render(
+  <FieldBlock label="Label" fieldState="pending">
+    <Input defaultValue="Value" />
+  </FieldBlock>
+)
+```
+
+For custom fields, spread `fieldBlockProps` from `useFieldProps` onto `FieldBlock`. The glow follows the bounds of the field contents while validation is pending.
+
+To activate the glow on built-in controls in a custom composition, apply `dnb-indicator-border-glow` to the wrapper and add `dnb-indicator-border-glow--active` while the operation is pending.
 
 ## Demos
 
-### Default
+### Dot indicator appearance
 
 <Examples.Default />
+
+### Border glow in submit button
+
+<Examples.SubmitButton />
 
 ### In a form
 
@@ -53,16 +76,20 @@ Press the "Send" button to see the submit indicator.
 
 This example shows a combination of async validation and async change behavior, which could be used for e.g. **autosaving** the field value.
 
-**NB:** if the indicator in the label does not have enough room, it will animate to a new line.
-
 Make a change in the input field.
 
 <Examples.AsyncChangeBehavior />
 
-### In other components
+### Dot indicator in other components
 
 <Examples.WithinOtherComponents />
 
-### With label
+### Border glow on all fields
 
-<Examples.WithinALabel />
+<Examples.BorderGlow />
+
+### Border glow on a custom field
+
+Type in the input to see the glow while the field validates.
+
+<Examples.CustomFieldBorderGlow />
