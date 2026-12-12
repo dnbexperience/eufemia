@@ -63,7 +63,7 @@ export const useStickyColumn = (
         return // stop here
       }
 
-      const keepClearOfStickyColumn = () => {
+      const keepClearOfStickyColumn = (isScrolling = false) => {
         // The focus may have moved on before the element was scrolled into view
         if (document.activeElement !== element) {
           return // stop here
@@ -74,7 +74,17 @@ export const useStickyColumn = (
 
         // WebKit may scroll the element into view only after this frame
         if (rect.left >= view.right || rect.right <= view.left) {
-          checkAfterScroll = keepClearOfStickyColumn
+          checkAfterScroll = () => keepClearOfStickyColumn(true)
+
+          // Check only during the scroll that follows the focus, not during a later one by the user
+          if (isScrolling) {
+            frame = window.requestAnimationFrame(() => {
+              frame = window.requestAnimationFrame(() => {
+                checkAfterScroll = null
+              })
+            })
+          }
+
           return // stop here
         }
 
@@ -99,7 +109,7 @@ export const useStickyColumn = (
 
       // WebKit would stop the scrolling when it scrolls the focused element into view itself
       window.cancelAnimationFrame(frame)
-      frame = window.requestAnimationFrame(keepClearOfStickyColumn)
+      frame = window.requestAnimationFrame(() => keepClearOfStickyColumn())
     }
 
     const onResize = () => {
