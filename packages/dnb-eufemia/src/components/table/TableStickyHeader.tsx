@@ -33,9 +33,15 @@ export const useStickyHeader = ({
       let totalOffset = 0
       let hasScrollbar = null
       let scrollViewElem = null
+      let contentFitsElem: HTMLElement = null
       let scrollTargetElem: HTMLElement | Document = null
       let timeout: NodeJS.Timeout = null
       let resizeObserver: ResizeObserver = null
+      let resizeFrame = 0
+      let contentFitsObserver: MutationObserver = null
+      let contentFrame = 0
+      let fits = false
+      let measuredSizes = ''
       let usesScrollTimeline = false
 
       try {
@@ -115,8 +121,40 @@ export const useStickyHeader = ({
             ) as HTMLElement
 
             if (scrollElem) {
-              hasScrollbar =
-                scrollElem.scrollHeight - 1 > scrollElem.offsetHeight
+              // clientHeight leaves out a horizontal scrollbar, which could hide a few pixels of overflow
+              const overflows =
+                scrollElem.scrollHeight - 1 > scrollElem.clientHeight
+
+              // The check reads every element, so it only runs again when the sizes change, and not on every resize event
+              const sizes = getSizes(scrollElem)
+              if (sizes !== measuredSizes) {
+                measuredSizes = sizes
+                fits = overflows && contentFits(scrollElem, tableElem)
+              }
+              hasScrollbar = overflows && !fits
+
+              // Firefox would still scroll the overflow, e.g. with the mouse wheel, and move the table away from the header
+              scrollElem.toggleAttribute('data-table-content-fits', fits)
+              if (fits) {
+                // The scroll view scrolls smoothly, and a smooth scroll may never reach the top once the overflow is hidden
+                scrollElem.scrollTo?.({ top: 0, behavior: 'instant' })
+                contentFitsElem = scrollElem
+              }
+
+              // An inline menu can open without resizing the table, and must not stay hidden
+              if (
+                contentFitsElem &&
+                !contentFitsObserver &&
+                typeof MutationObserver !== 'undefined'
+              ) {
+                contentFitsObserver = new MutationObserver(onContentChange)
+                contentFitsObserver.observe(scrollElem, {
+                  childList: true,
+                  subtree: true,
+                  attributes: true,
+                  characterData: true,
+                })
+              }
 
               // without a scrollbar the page scrolls, not the scroll view
               scrollViewElem = hasScrollbar ? scrollElem : null
@@ -216,6 +254,20 @@ export const useStickyHeader = ({
           onScroll()
         }
 
+        const onContentChange = (records: MutationRecord[]) => {
+          // The header row changes on every scroll
+          if (records.every(({ target }) => target === trElem)) {
+            return // stop here
+          }
+
+          cancelAnimationFrame(contentFrame)
+          contentFrame = requestAnimationFrame(() => {
+            if (getSizes(contentFitsElem) !== measuredSizes) {
+              onResize()
+            }
+          })
+        }
+
         const applyObservers = () => {
           try {
             // Unlike classes, data attributes are kept when React re-renders the row
@@ -228,8 +280,21 @@ export const useStickyHeader = ({
 
             // Rows can be added or removed without a scroll or resize event
             if (typeof ResizeObserver !== 'undefined') {
-              resizeObserver = new ResizeObserver(onResize)
+              // Measuring in the next frame avoids a ResizeObserver loop error, when hiding the overflow adds or removes a scrollbar
+              resizeObserver = new ResizeObserver(() => {
+                cancelAnimationFrame(resizeFrame)
+                resizeFrame = requestAnimationFrame(onResize)
+              })
               resizeObserver.observe(tableElem)
+
+              // A max-height can make the scroll view scroll, without resizing the table
+              const scrollElem = getClosestParent(
+                '.dnb-scroll-view',
+                tableElem
+              )
+              if (scrollElem) {
+                resizeObserver.observe(scrollElem)
+              }
             }
           } catch (e) {
             stickyWarning(String(e))
@@ -241,6 +306,10 @@ export const useStickyHeader = ({
         return () => {
           clearTimeout(timeout)
           resizeObserver?.disconnect()
+          cancelAnimationFrame(resizeFrame)
+          contentFitsObserver?.disconnect()
+          cancelAnimationFrame(contentFrame)
+          contentFitsElem?.removeAttribute('data-table-content-fits')
           scrollTargetElem?.removeEventListener('scroll', onScroll)
           window.removeEventListener('resize', onResize)
         }
@@ -279,6 +348,53 @@ const resetStickyHeader = (tableElem: HTMLTableElement) => {
 const stickyWarning = (message = '') => {
   warn('Could not enable Sticky mode in table:', message)
 }
+
+// Firefox may report overflow below the content, e.g. when baseline aligned cells sit next to a logo in a flex container
+const contentFits = (
+  element: HTMLElement,
+  tableElem: HTMLTableElement
+) => {
+  const top = element.getBoundingClientRect().top - element.scrollTop
+  const visibleBottom = element.clientTop + element.clientHeight
+  const getBottom = (item: Element | Range) =>
+    item.getBoundingClientRect().bottom - top
+
+  // An element without a box, like a hidden input or a collapsed row, reports an all-zero rect, which says nothing about its position
+  const reachesBelow = (item: Element | Range) =>
+    getBottom(item) - 1 > visibleBottom && item.getClientRects().length > 0
+
+  const children = Array.from(element.children)
+  if (
+    !children.some((child) => getBottom(child) > 0) ||
+    children.some(reachesBelow)
+  ) {
+    return false // stop here
+  }
+
+  // The text of the last row can extend below the table, e.g. in cells without spacing. It must stay readable.
+  const lastRow = tableElem.rows[tableElem.rows.length - 1]
+  if (lastRow) {
+    const range = document.createRange()
+    range.selectNodeContents(lastRow)
+    if (reachesBelow(range)) {
+      return false // stop here
+    }
+  }
+
+  // Positioned content, like an inline menu, can reach below the rows without resizing them. It must stay reachable.
+  const descendants = element.getElementsByTagName('*')
+  for (let i = 0; i < descendants.length; i++) {
+    if (reachesBelow(descendants[i])) {
+      return false // stop here
+    }
+  }
+
+  return true
+}
+
+const getSizes = (element: HTMLElement) =>
+  `${element.scrollHeight} ${element.clientHeight}`
+
 const getThElement = (element: HTMLTableElement): HTMLTableCellElement => {
   return element.querySelector(
     'thead > tr:first-of-type > th:first-of-type, thead > .dnb-table__tr:first-of-type > .dnb-table__th:first-of-type'

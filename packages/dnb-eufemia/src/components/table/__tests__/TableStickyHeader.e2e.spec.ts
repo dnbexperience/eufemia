@@ -2,7 +2,7 @@ import path from 'node:path'
 import { compile } from 'sass'
 import postcss from 'postcss'
 import { PNG } from 'pngjs'
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 import isolateStyles from '../../../plugins/postcss-isolated-style-scope'
 import { transformCssnano } from '../../../../scripts/prebuild/tasks/transformUtils'
 
@@ -199,6 +199,168 @@ test.describe('Table sticky header with minified CSS', () => {
     await expect(header).not.toHaveAttribute('style', /--table-/)
   })
 
+  // In Firefox, a logo next to baseline aligned cells adds empty space below the rows
+  test('follows page scrolling when the scroll view only overflows with empty space', async ({
+    page,
+  }) => {
+    const header = page.locator('thead tr')
+
+    await addLogoToLastRow(page, { size: '2rem' })
+    await expect(header).toHaveAttribute('data-page-scroll')
+
+    await expectWheelToScrollThePage(page)
+  })
+
+  // Classic scrollbars take up space, like on Windows. A horizontal scrollbar must not hide the empty space.
+  test('follows page scrolling with classic scrollbars when the scroll view only overflows with empty space', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(
+      browserName !== 'webkit',
+      'Firefox and Chromium hide scrollbars in headless mode'
+    )
+
+    const header = page.locator('thead tr')
+    const scrollView = page.locator('.dnb-table__scroll-view')
+
+    await page.evaluate(() => {
+      window.addEventListener('error', (event) => {
+        document.body.dataset.error = event.message
+      })
+    })
+    await page.addStyleTag({
+      content: `
+        ::-webkit-scrollbar { width: 15px; height: 15px; }
+        ::-webkit-scrollbar-thumb { background: gray; }
+      `,
+    })
+    await scrollView.evaluate((element: HTMLElement) => {
+      // "scrollbar-color" would replace the styled scrollbars
+      element.style.scrollbarColor = 'auto'
+
+      // The scrollbars are only styled when they are rendered again
+      element.style.display = 'none'
+      element.getBoundingClientRect()
+      element.style.removeProperty('display')
+    })
+
+    await addEmptySpaceBelowLastRow(page)
+    await addLogoToLastRow(page, { size: '2rem' })
+
+    // The empty space is smaller than the horizontal scrollbar
+    const { scrollbar, overflow } = await scrollView.evaluate(
+      (element: HTMLElement) => ({
+        scrollbar: element.offsetHeight - element.clientHeight,
+        overflow: element.scrollHeight - element.clientHeight,
+      })
+    )
+    expect(overflow).toBeGreaterThan(1)
+    expect(overflow).toBeLessThan(scrollbar)
+
+    await expect(header).toHaveAttribute('data-page-scroll')
+    await expect
+      .poll(() =>
+        scrollView.evaluate(
+          (element: HTMLElement) =>
+            element.offsetWidth - element.clientWidth
+        )
+      )
+      .toBe(0)
+
+    await expectWheelToScrollThePage(page)
+    await expect(page.locator('body')).not.toHaveAttribute('data-error')
+  })
+
+  // A menu that is not rendered in a portal can open in the last row, without resizing the table
+  test('keeps an inline menu in the last row reachable when the scroll view overflows with empty space', async ({
+    page,
+  }) => {
+    const header = page.locator('thead tr')
+    const scrollView = page.locator('.dnb-table__scroll-view')
+
+    await addEmptySpaceBelowLastRow(page)
+    await addLogoToLastRow(page, { size: '2rem' })
+    await expect(header).toHaveAttribute('data-page-scroll')
+
+    await page
+      .locator('tbody tr')
+      .last()
+      .evaluate((tr: HTMLTableRowElement) => {
+        tr.cells[1].insertAdjacentHTML(
+          'beforeend',
+          '<span style="position: relative"><span id="inline-menu" style="position: absolute; top: 1.5rem; left: 0; width: 10rem; height: 8rem">Menu</span></span>'
+        )
+      })
+    await expect(header).not.toHaveAttribute('data-page-scroll')
+
+    // The mouse wheel scrolls to the end of the menu. WebKit leaves part of an absolutely positioned box out of the overflow, also without a sticky header.
+    await page
+      .locator('tbody tr')
+      .last()
+      .evaluate((tr) => {
+        window.scrollTo({
+          top: window.scrollY + tr.getBoundingClientRect().top - 300,
+          behavior: 'instant',
+        })
+      })
+    const box = await page.locator('tbody tr').last().boundingBox()
+    await page.mouse.move(box.x + 20, box.y + 10)
+    await expect
+      .poll(async () => {
+        await page.mouse.wheel(0, 100)
+        return scrollView.evaluate(
+          (element) =>
+            element.scrollHeight - element.clientHeight - element.scrollTop
+        )
+      })
+      .toBeLessThanOrEqual(1)
+    expect(
+      await scrollView.evaluate((element) => element.scrollTop)
+    ).toBeGreaterThan(20)
+
+    // When the menu closes, the page scrolls again
+    await page.locator('#inline-menu').evaluate((menu) => menu.remove())
+    await expect(header).toHaveAttribute('data-page-scroll')
+  })
+
+  // In Firefox, the text next to a logo can extend below the table, e.g. in cells without spacing
+  test('keeps the text of the last row readable when it extends below the table', async ({
+    page,
+  }) => {
+    const scrollView = page.locator('.dnb-table__scroll-view')
+
+    await addLogoToLastRow(page, { size: '3rem', noSpacing: true })
+
+    // The mouse wheel scrolls the line into view, when it extends below the scroll view
+    await page
+      .locator('tbody tr')
+      .last()
+      .evaluate((tr) => {
+        window.scrollTo({
+          top: window.scrollY + tr.getBoundingClientRect().top - 300,
+          behavior: 'instant',
+        })
+      })
+    const box = await page.locator('tbody tr').last().boundingBox()
+    await page.mouse.move(box.x + 20, box.y + 10)
+    await page.mouse.wheel(0, 100)
+    await expect
+      .poll(() =>
+        scrollView.evaluate((element) => {
+          const line = document
+            .getElementById('last-line')
+            .getBoundingClientRect()
+          const bottom =
+            element.getBoundingClientRect().top +
+            element.clientTop +
+            element.clientHeight
+          return line.bottom - bottom
+        })
+      )
+      .toBeLessThanOrEqual(0.5)
+  })
+
   // The outline of the header row must not add a column in the fixed table layout
   test('keeps the columns across the whole width of a fixed table with an outline', async ({
     page,
@@ -288,3 +450,86 @@ test.describe('Table sticky header with minified CSS', () => {
     expect(await headerOffset()).toBeCloseTo(printedOffset, 0)
   })
 })
+
+async function addLogoToLastRow(
+  page: Page,
+  { size, noSpacing = false }: { size: string; noSpacing?: boolean }
+) {
+  await page
+    .locator('tbody tr')
+    .last()
+    .evaluate(
+      (tr: HTMLTableRowElement, { size, noSpacing }) => {
+        const logo = document.createElement('span')
+        logo.style.cssText = `width: ${size}; height: ${size}; flex-shrink: 0`
+        const name = document.createElement('span')
+        name.style.cssText =
+          'display: flex; align-items: center; white-space: nowrap'
+        name.append(logo, 'DNB Bank ASA')
+        tr.cells[0].replaceChildren(name)
+        tr.cells[1].innerHTML = '326,10<br><span id="last-line">NOK</span>'
+        if (noSpacing) {
+          tr.cells[0].classList.add('dnb-table__td--no-spacing')
+          tr.cells[1].classList.add('dnb-table__td--no-spacing')
+        }
+      },
+      { size, noSpacing }
+    )
+
+  // The table resizes, and the scroll view is measured in the frame after
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve))
+        )
+      )
+  )
+}
+
+// No element covers the empty space, like the space Firefox adds next to a logo
+async function addEmptySpaceBelowLastRow(page: Page) {
+  await page.addStyleTag({
+    content: `
+      .empty-space-cell { position: relative; }
+      .empty-space::after {
+        content: '';
+        position: absolute;
+        bottom: -1rem;
+        width: 1px;
+        height: 1px;
+      }
+    `,
+  })
+  await page
+    .locator('tbody tr')
+    .last()
+    .evaluate((tr: HTMLTableRowElement) => {
+      const space = document.createElement('span')
+      space.className = 'empty-space'
+      tr.cells[2].classList.add('empty-space-cell')
+      tr.cells[2].append(space)
+    })
+}
+
+async function expectWheelToScrollThePage(page: Page) {
+  // hover() would scroll the scroll view itself, so the mouse is moved directly
+  const box = await page.locator('tbody tr').nth(2).boundingBox()
+  await page.mouse.move(box.x + 20, box.y + 10)
+  await page.mouse.wheel(0, 400)
+
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBeGreaterThan(200)
+  await expect(page.locator('.dnb-table__scroll-view')).toHaveJSProperty(
+    'scrollTop',
+    0
+  )
+  await expect
+    .poll(() =>
+      page
+        .locator('thead tr')
+        .evaluate((element) => element.getBoundingClientRect().top)
+    )
+    .toBeCloseTo(56, 0)
+}

@@ -426,6 +426,7 @@ describe('useStickyHeader', () => {
     // The rows are removed, so only the header row is left
     vi.spyOn(tableElement, 'offsetHeight', 'get').mockReturnValue(72)
     triggerResize()
+    vi.advanceTimersToNextFrame() // the sizes are measured in the next frame
 
     expect(trElem.style.getPropertyValue('--table-scroll-end')).toEqual(
       '96px'
@@ -434,6 +435,7 @@ describe('useStickyHeader', () => {
 
     vi.spyOn(tableElement, 'offsetHeight', 'get').mockReturnValue(480)
     triggerResize()
+    vi.advanceTimersToNextFrame()
 
     expect(trElem.style.getPropertyValue('--table-scroll-end')).toEqual(
       '504px'
@@ -502,7 +504,7 @@ describe('useStickyHeader', () => {
 
     // Make ScrollView have a scrollbar
     vi.spyOn(scrollElem, 'scrollHeight', 'get').mockReturnValue(120)
-    vi.spyOn(scrollElem, 'offsetHeight', 'get').mockReturnValue(80)
+    vi.spyOn(scrollElem, 'clientHeight', 'get').mockReturnValue(80)
 
     setSizes()
 
@@ -645,7 +647,7 @@ describe('useStickyHeader', () => {
       document.querySelector('.dnb-scroll-view')
 
     vi.spyOn(scrollElem, 'scrollHeight', 'get').mockReturnValue(1000)
-    vi.spyOn(scrollElem, 'offsetHeight', 'get').mockReturnValue(320)
+    vi.spyOn(scrollElem, 'clientHeight', 'get').mockReturnValue(320)
 
     setSizes()
 
@@ -670,7 +672,7 @@ describe('useStickyHeader', () => {
       document.querySelector('.dnb-scroll-view')
 
     vi.spyOn(scrollElem, 'scrollHeight', 'get').mockReturnValue(100)
-    vi.spyOn(scrollElem, 'offsetHeight', 'get').mockReturnValue(100)
+    vi.spyOn(scrollElem, 'clientHeight', 'get').mockReturnValue(100)
 
     setSizes()
 
@@ -718,7 +720,7 @@ describe('useStickyHeader', () => {
       document.querySelector('.dnb-scroll-view')
 
     vi.spyOn(scrollElem, 'scrollHeight', 'get').mockReturnValue(1000)
-    vi.spyOn(scrollElem, 'offsetHeight', 'get').mockReturnValue(100)
+    vi.spyOn(scrollElem, 'clientHeight', 'get').mockReturnValue(100)
 
     setSizes()
     simulateScroll(320, scrollElem)
@@ -730,6 +732,7 @@ describe('useStickyHeader', () => {
     // The rows shrink before the scroll position is updated
     vi.spyOn(tableElement, 'offsetHeight', 'get').mockReturnValue(200)
     triggerResize()
+    vi.advanceTimersToNextFrame() // the sizes are measured in the next frame
 
     // 200 - 72 (the header height) = 128
     expect(trElem.style.getPropertyValue('--table-offset')).toEqual(
@@ -760,7 +763,7 @@ describe('useStickyHeader', () => {
         document.querySelector('.dnb-scroll-view')
 
       vi.spyOn(scrollElem, 'scrollHeight', 'get').mockReturnValue(1000)
-      vi.spyOn(scrollElem, 'offsetHeight', 'get').mockReturnValue(100)
+      vi.spyOn(scrollElem, 'clientHeight', 'get').mockReturnValue(100)
 
       setSizes()
 
@@ -784,6 +787,236 @@ describe('useStickyHeader', () => {
       )
     }
   )
+
+  describe('when the scroll view overflows with empty space', () => {
+    const mockOverflow = (scrollHeight: number) => {
+      const scrollElem: HTMLElement =
+        document.querySelector('.dnb-scroll-view')
+      vi.spyOn(scrollElem, 'scrollHeight', 'get').mockReturnValue(
+        scrollHeight
+      )
+      vi.spyOn(scrollElem, 'clientHeight', 'get').mockReturnValue(100)
+      vi.spyOn(
+        document.querySelector('table'),
+        'getBoundingClientRect'
+      ).mockReturnValue({ bottom: 90 } as DOMRect)
+
+      // the text of the last row
+      vi.spyOn(document, 'createRange').mockReturnValue({
+        selectNodeContents: () => null,
+        getBoundingClientRect: () => ({ bottom: 90 }),
+      } as unknown as Range)
+    }
+
+    const addMenu = () => {
+      const menu = document.createElement('span')
+      menu.style.position = 'absolute'
+      vi.spyOn(menu, 'getBoundingClientRect').mockReturnValue({
+        bottom: 200,
+      } as DOMRect)
+      vi.spyOn(menu, 'getClientRects').mockReturnValue([
+        {},
+      ] as unknown as DOMRectList)
+      document.querySelector('tbody tr:last-of-type td').append(menu)
+      return menu
+    }
+
+    it('should let the page scroll', () => {
+      render(
+        <Table.ScrollView>
+          <Table sticky>
+            <BasicTable />
+          </Table>
+        </Table.ScrollView>
+      )
+
+      mockOverflow(106)
+      setSizes()
+
+      expect(document.querySelector('.dnb-scroll-view')).toHaveAttribute(
+        'data-table-content-fits'
+      )
+      expect(document.querySelector('tr')).toHaveAttribute(
+        'data-page-scroll'
+      )
+    })
+
+    it('should reset the scroll position without a smooth scroll', () => {
+      render(
+        <Table.ScrollView>
+          <Table sticky>
+            <BasicTable />
+          </Table>
+        </Table.ScrollView>
+      )
+
+      // The scroll view scrolls smoothly, and a smooth scroll may never reach the top once the overflow is hidden
+      const scrollElem: HTMLElement =
+        document.querySelector('.dnb-scroll-view')
+      const scrollTo = vi.fn()
+      scrollElem.scrollTo = scrollTo
+
+      mockOverflow(106)
+      setSizes()
+
+      expect(scrollElem).toHaveAttribute('data-table-content-fits')
+      expect(scrollTo).toHaveBeenCalledWith({
+        top: 0,
+        behavior: 'instant',
+      })
+    })
+
+    it('should keep positioned content below the rows reachable', () => {
+      render(
+        <Table.ScrollView>
+          <Table sticky>
+            <BasicTable />
+          </Table>
+        </Table.ScrollView>
+      )
+
+      mockOverflow(200)
+      addMenu()
+      setSizes()
+
+      expect(
+        document.querySelector('.dnb-scroll-view')
+      ).not.toHaveAttribute('data-table-content-fits')
+      expect(document.querySelector('tr')).not.toHaveAttribute(
+        'data-page-scroll'
+      )
+    })
+
+    it('should measure again when positioned content opens or closes later', async () => {
+      render(
+        <Table.ScrollView>
+          <Table sticky>
+            <BasicTable />
+          </Table>
+        </Table.ScrollView>
+      )
+
+      const scrollElem = document.querySelector('.dnb-scroll-view')
+      const trElem = document.querySelector('tr')
+
+      mockOverflow(106)
+      setSizes()
+      expect(scrollElem).toHaveAttribute('data-table-content-fits')
+
+      // An inline menu opens, without resizing the table
+      mockOverflow(200)
+      const menu = addMenu()
+      await Promise.resolve() // deliver the mutation records
+      vi.advanceTimersToNextFrame()
+
+      expect(scrollElem).not.toHaveAttribute('data-table-content-fits')
+      expect(trElem).not.toHaveAttribute('data-page-scroll')
+
+      // The menu closes again
+      mockOverflow(106)
+      menu.remove()
+      await Promise.resolve()
+      vi.advanceTimersToNextFrame()
+
+      expect(scrollElem).toHaveAttribute('data-table-content-fits')
+      expect(trElem).toHaveAttribute('data-page-scroll')
+    })
+
+    describe('above the viewport', () => {
+      const mockAboveViewport = ({ lastRowHasBox = true } = {}) => {
+        mockOverflow(106)
+
+        // The scroll view is 500px above the viewport
+        vi.spyOn(
+          document.querySelector('.dnb-scroll-view'),
+          'getBoundingClientRect'
+        ).mockReturnValue({ top: -500 } as DOMRect)
+        const table = document.querySelector('table')
+        vi.spyOn(table, 'getBoundingClientRect').mockReturnValue({
+          bottom: -410,
+        } as DOMRect)
+        vi.spyOn(table, 'getClientRects').mockReturnValue([
+          {},
+        ] as unknown as DOMRectList)
+
+        // A collapsed row has no box, and reports an all-zero rect
+        vi.spyOn(document, 'createRange').mockReturnValue({
+          selectNodeContents: () => null,
+          getBoundingClientRect: () =>
+            lastRowHasBox ? { bottom: -410 } : { bottom: 0 },
+          getClientRects: () => (lastRowHasBox ? [{}] : []),
+        } as unknown as Range)
+      }
+
+      it.each([
+        ['in a row', 'tbody tr td'],
+        ['next to the table', '.dnb-scroll-view'],
+      ])(
+        'should ignore an element without a box %s',
+        (_name, selector) => {
+          render(
+            <Table.ScrollView>
+              <Table sticky>
+                <BasicTable />
+              </Table>
+            </Table.ScrollView>
+          )
+
+          const input = document.createElement('input')
+          input.type = 'hidden'
+          document.querySelector(selector).append(input)
+
+          mockAboveViewport()
+          setSizes()
+
+          expect(
+            document.querySelector('.dnb-scroll-view')
+          ).toHaveAttribute('data-table-content-fits')
+          expect(document.querySelector('tr')).toHaveAttribute(
+            'data-page-scroll'
+          )
+        }
+      )
+
+      it('should ignore a last row without a box', () => {
+        render(
+          <Table.ScrollView>
+            <Table sticky>
+              <BasicTable />
+            </Table>
+          </Table.ScrollView>
+        )
+
+        mockAboveViewport({ lastRowHasBox: false })
+        setSizes()
+
+        expect(document.querySelector('.dnb-scroll-view')).toHaveAttribute(
+          'data-table-content-fits'
+        )
+      })
+
+      it('should keep positioned content below the rows reachable', () => {
+        render(
+          <Table.ScrollView>
+            <Table sticky>
+              <BasicTable />
+            </Table>
+          </Table.ScrollView>
+        )
+
+        mockAboveViewport()
+        const menu = addMenu()
+        vi.spyOn(menu, 'getBoundingClientRect').mockReturnValue({
+          bottom: -300,
+        } as DOMRect)
+        setSizes()
+
+        expect(
+          document.querySelector('.dnb-scroll-view')
+        ).not.toHaveAttribute('data-table-content-fits')
+      })
+    })
+  })
 
   it('should stop listening on the scroll view when unmounted', () => {
     const { unmount } = render(
