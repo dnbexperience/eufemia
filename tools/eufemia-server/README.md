@@ -266,7 +266,7 @@ only to the GitHub API for rate limiting; MCP endpoints receive no credentials.
 
 ### Portal search
 
-The dedicated search Lambda serves GET /mcp/portal-search/v1 on
+The dedicated search Lambda serves `GET /portal-search/v1` on
 server.eufemia.dnb.no. It loads a release index from private S3 and keeps
 recent indexes in memory. The response contains up to 20 ranked,
 platform-filtered hits with snippets. The client renders them in that order.

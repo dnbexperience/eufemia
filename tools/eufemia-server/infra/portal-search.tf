@@ -1,6 +1,6 @@
 locals {
   portal_search_name = "${local.function_name}-portal-search"
-  portal_search_path = "/mcp/portal-search/v1"
+  portal_search_path = "/portal-search/v1"
 }
 
 resource "aws_s3_bucket" "portal_search" {
