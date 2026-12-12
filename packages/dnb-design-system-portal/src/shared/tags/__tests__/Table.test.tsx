@@ -114,7 +114,7 @@ describe('Table', () => {
       .replace(/\s+/g, '')
 
     expect(css).toMatch(
-      /@mediascreenand\(min-width:40\.0625em\)\{[^}]*tdwbr\{display:none;\}/
+      /@mediascreenand\(min-width:40\.00625em\)\{[^}]*tdwbr\{display:none;\}/
     )
   })
 

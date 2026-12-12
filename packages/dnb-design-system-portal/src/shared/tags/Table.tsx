@@ -27,7 +27,7 @@ const StyledTable = styled(TableElement)`
   }
 
   /* Chromium breaks at <wbr> even inside white-space: nowrap */
-  @media screen and (min-width: 40.0625em) {
+  @media screen and (min-width: 40.00625em) {
     td wbr {
       display: none;
     }
