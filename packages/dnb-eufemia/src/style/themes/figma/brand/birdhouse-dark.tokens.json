@@ -1097,12 +1097,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0,
-            0.21960784494876862,
-            0.25882354378700256
+            0.062745101749897,
+            0.3450980484485626,
+            0.4000000059604645
           ],
           "alpha": 1,
-          "hex": "#003842"
+          "hex": "#105866"
         },
         "$extensions": {
           "com.figma.variableId": "VariableID:55036:11723",
@@ -1114,8 +1114,8 @@
             "WEB": "--token-color-background-selected-subtle"
           },
           "com.figma.aliasData": {
-            "targetVariableId": "VariableID:1116568476f233083a4d3323cf88c9b1f0ca3dba/6948:357",
-            "targetVariableName": "dnb-eiendom/emeraldgreen/700",
+            "targetVariableId": "VariableID:1fdf97986cd7c88f35929611e402728d8d188e40/6948:354",
+            "targetVariableName": "dnb-eiendom/emeraldgreen/500",
             "targetVariableSetId": "VariableCollectionId:e5cc40ef8bbcdb0b7df7793463523846b0a81d09/6948:19",
             "targetVariableSetName": "colors"
           }
@@ -1210,6 +1210,189 @@
       }
     },
     "component": {
+      "avatar": {
+        "background": {
+          "first": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.545098066329956,
+                0.6941176652908325,
+                0.7333333492279053
+              ],
+              "alpha": 1,
+              "hex": "#8BB1BB"
+            },
+            "$description": "Avatar-specific color. Preserves all original mode aliases from color/decorative/first/bold independently of brand colors.",
+            "$extensions": {
+              "com.figma.variableId": "VariableID:73660:835",
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ],
+              "com.figma.codeSyntax": {
+                "WEB": "--token-color-component-avatar-background-first"
+              },
+              "com.figma.aliasData": {
+                "targetVariableId": "VariableID:6f657a261e77fc0176a9f865635a6ee6c0406d9c/6948:360",
+                "targetVariableName": "dnb-eiendom/emeraldgreen/200",
+                "targetVariableSetId": "VariableCollectionId:e5cc40ef8bbcdb0b7df7793463523846b0a81d09/6948:19",
+                "targetVariableSetName": "colors"
+              }
+            }
+          },
+          "second": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.062745101749897,
+                0.3450980484485626,
+                0.4000000059604645
+              ],
+              "alpha": 1,
+              "hex": "#105866"
+            },
+            "$description": "Avatar-specific color. Preserves all original mode aliases from color/decorative/first/base independently of brand colors.",
+            "$extensions": {
+              "com.figma.variableId": "VariableID:73660:836",
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ],
+              "com.figma.codeSyntax": {
+                "WEB": "--token-color-component-avatar-background-second"
+              },
+              "com.figma.aliasData": {
+                "targetVariableId": "VariableID:1fdf97986cd7c88f35929611e402728d8d188e40/6948:354",
+                "targetVariableName": "dnb-eiendom/emeraldgreen/500",
+                "targetVariableSetId": "VariableCollectionId:e5cc40ef8bbcdb0b7df7793463523846b0a81d09/6948:19",
+                "targetVariableSetName": "colors"
+              }
+            }
+          },
+          "third": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0,
+                0.21960784494876862,
+                0.25882354378700256
+              ],
+              "alpha": 1,
+              "hex": "#003842"
+            },
+            "$description": "Avatar-specific color. Preserves all original mode aliases from color/decorative/first/subtle independently of brand colors.",
+            "$extensions": {
+              "com.figma.variableId": "VariableID:73660:837",
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ],
+              "com.figma.codeSyntax": {
+                "WEB": "--token-color-component-avatar-background-third"
+              },
+              "com.figma.aliasData": {
+                "targetVariableId": "VariableID:1116568476f233083a4d3323cf88c9b1f0ca3dba/6948:357",
+                "targetVariableName": "dnb-eiendom/emeraldgreen/700",
+                "targetVariableSetId": "VariableCollectionId:e5cc40ef8bbcdb0b7df7793463523846b0a81d09/6948:19",
+                "targetVariableSetName": "colors"
+              }
+            }
+          }
+        },
+        "text": {
+          "first": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.14901961386203766,
+                0.14901961386203766,
+                0.14901961386203766
+              ],
+              "alpha": 1,
+              "hex": "#262626"
+            },
+            "$extensions": {
+              "com.figma.variableId": "VariableID:73693:75054",
+              "com.figma.scopes": [
+                "SHAPE_FILL",
+                "TEXT_FILL",
+                "STROKE_COLOR"
+              ],
+              "com.figma.codeSyntax": {
+                "WEB": "--token-color-component-avatar-text-first"
+              },
+              "com.figma.aliasData": {
+                "targetVariableId": "VariableID:060499181d857843e12b48b7e69d4510f473d4f8/6948:385",
+                "targetVariableName": "dnb-eiendom/greyscale/800",
+                "targetVariableSetId": "VariableCollectionId:e5cc40ef8bbcdb0b7df7793463523846b0a81d09/6948:19",
+                "targetVariableSetName": "colors"
+              }
+            }
+          },
+          "second": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9647058844566345,
+                0.9450980424880981,
+                0.9098039269447327
+              ],
+              "alpha": 1,
+              "hex": "#F6F1E8"
+            },
+            "$extensions": {
+              "com.figma.variableId": "VariableID:73693:75055",
+              "com.figma.scopes": [
+                "SHAPE_FILL",
+                "TEXT_FILL",
+                "STROKE_COLOR"
+              ],
+              "com.figma.codeSyntax": {
+                "WEB": "--token-color-component-avatar-text-second"
+              },
+              "com.figma.aliasData": {
+                "targetVariableId": "VariableID:ed07b90ca8016eaec2653e93330a690566492f1d/6948:382",
+                "targetVariableName": "dnb-eiendom/beige/50",
+                "targetVariableSetId": "VariableCollectionId:e5cc40ef8bbcdb0b7df7793463523846b0a81d09/6948:19",
+                "targetVariableSetName": "colors"
+              }
+            }
+          },
+          "third": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9647058844566345,
+                0.9450980424880981,
+                0.9098039269447327
+              ],
+              "alpha": 1,
+              "hex": "#F6F1E8"
+            },
+            "$extensions": {
+              "com.figma.variableId": "VariableID:73693:75053",
+              "com.figma.scopes": [
+                "SHAPE_FILL",
+                "TEXT_FILL",
+                "STROKE_COLOR"
+              ],
+              "com.figma.codeSyntax": {
+                "WEB": "--token-color-component-avatar-text-third"
+              },
+              "com.figma.aliasData": {
+                "targetVariableId": "VariableID:ed07b90ca8016eaec2653e93330a690566492f1d/6948:382",
+                "targetVariableName": "dnb-eiendom/beige/50",
+                "targetVariableSetId": "VariableCollectionId:e5cc40ef8bbcdb0b7df7793463523846b0a81d09/6948:19",
+                "targetVariableSetName": "colors"
+              }
+            }
+          }
+        }
+      },
       "button": {
         "background": {
           "action": {
@@ -2509,7 +2692,7 @@
             "hex": "#8BB1BB"
           },
           "$extensions": {
-            "com.figma.variableId": "VariableID:53820:6401",
+            "com.figma.variableId": "VariableID:74207:855",
             "com.figma.scopes": [
               "ALL_SCOPES"
             ],
@@ -2537,7 +2720,7 @@
             "hex": "#105866"
           },
           "$extensions": {
-            "com.figma.variableId": "VariableID:53820:6405",
+            "com.figma.variableId": "VariableID:74207:856",
             "com.figma.scopes": [
               "ALL_SCOPES"
             ],
@@ -2706,7 +2889,7 @@
             "hex": "#E8F0F2"
           },
           "$extensions": {
-            "com.figma.variableId": "VariableID:53820:6397",
+            "com.figma.variableId": "VariableID:74207:857",
             "com.figma.scopes": [
               "ALL_SCOPES"
             ],
@@ -2762,7 +2945,7 @@
             "hex": "#8BB1BB"
           },
           "$extensions": {
-            "com.figma.variableId": "VariableID:53820:6400",
+            "com.figma.variableId": "VariableID:74207:858",
             "com.figma.scopes": [
               "ALL_SCOPES"
             ],
@@ -2792,7 +2975,7 @@
             "hex": "#DE8961"
           },
           "$extensions": {
-            "com.figma.variableId": "VariableID:53820:6417",
+            "com.figma.variableId": "VariableID:74207:859",
             "com.figma.scopes": [
               "ALL_SCOPES"
             ],
@@ -2800,7 +2983,7 @@
               "WEB": "--token-color-decorative-second-base"
             },
             "com.figma.aliasData": {
-              "targetVariableId": "VariableID:e8751d87c4f9f336bbef27a471d209b0a1e925d4/6948:367",
+              "targetVariableId": "VariableID:e8751d87c4f9f336bbef27a471d209b0a1e925d4/7098:38",
               "targetVariableName": "dnb-eiendom/terracotta/500",
               "targetVariableSetId": "VariableCollectionId:e5cc40ef8bbcdb0b7df7793463523846b0a81d09/6948:19",
               "targetVariableSetName": "colors"
@@ -2820,7 +3003,7 @@
             "hex": "#DE8961"
           },
           "$extensions": {
-            "com.figma.variableId": "VariableID:53820:6418",
+            "com.figma.variableId": "VariableID:74207:860",
             "com.figma.scopes": [
               "ALL_SCOPES"
             ],
@@ -2828,7 +3011,7 @@
               "WEB": "--token-color-decorative-second-base-static"
             },
             "com.figma.aliasData": {
-              "targetVariableId": "VariableID:e8751d87c4f9f336bbef27a471d209b0a1e925d4/6948:367",
+              "targetVariableId": "VariableID:e8751d87c4f9f336bbef27a471d209b0a1e925d4/7098:38",
               "targetVariableName": "dnb-eiendom/terracotta/500",
               "targetVariableSetId": "VariableCollectionId:e5cc40ef8bbcdb0b7df7793463523846b0a81d09/6948:19",
               "targetVariableSetName": "colors"
@@ -2848,7 +3031,7 @@
             "hex": "#E5A181"
           },
           "$extensions": {
-            "com.figma.variableId": "VariableID:53820:6419",
+            "com.figma.variableId": "VariableID:74207:861",
             "com.figma.scopes": [
               "ALL_SCOPES"
             ],
@@ -2856,7 +3039,7 @@
               "WEB": "--token-color-decorative-second-bold"
             },
             "com.figma.aliasData": {
-              "targetVariableId": "VariableID:48ab250a5ee0150473f6fffeeb6f7b7a15babc42/6948:368",
+              "targetVariableId": "VariableID:48ab250a5ee0150473f6fffeeb6f7b7a15babc42/7098:37",
               "targetVariableName": "dnb-eiendom/terracotta/400",
               "targetVariableSetId": "VariableCollectionId:e5cc40ef8bbcdb0b7df7793463523846b0a81d09/6948:19",
               "targetVariableSetName": "colors"
@@ -2876,7 +3059,7 @@
             "hex": "#CA7D58"
           },
           "$extensions": {
-            "com.figma.variableId": "VariableID:53820:6420",
+            "com.figma.variableId": "VariableID:74207:862",
             "com.figma.scopes": [
               "ALL_SCOPES"
             ],
@@ -2884,7 +3067,7 @@
               "WEB": "--token-color-decorative-second-bold-static"
             },
             "com.figma.aliasData": {
-              "targetVariableId": "VariableID:89c479bc8cb6d270587c311919e1fb351a908f35/6948:366",
+              "targetVariableId": "VariableID:89c479bc8cb6d270587c311919e1fb351a908f35/7098:39",
               "targetVariableName": "dnb-eiendom/terracotta/600",
               "targetVariableSetId": "VariableCollectionId:e5cc40ef8bbcdb0b7df7793463523846b0a81d09/6948:19",
               "targetVariableSetName": "colors"
@@ -2904,7 +3087,7 @@
             "hex": "#F5DACE"
           },
           "$extensions": {
-            "com.figma.variableId": "VariableID:53820:6421",
+            "com.figma.variableId": "VariableID:74207:863",
             "com.figma.scopes": [
               "ALL_SCOPES"
             ],
@@ -2932,7 +3115,7 @@
             "hex": "#A25836"
           },
           "$extensions": {
-            "com.figma.variableId": "VariableID:53820:6422",
+            "com.figma.variableId": "VariableID:74207:864",
             "com.figma.scopes": [
               "ALL_SCOPES"
             ],
@@ -2988,7 +3171,7 @@
             "hex": "#F5DACE"
           },
           "$extensions": {
-            "com.figma.variableId": "VariableID:53820:6414",
+            "com.figma.variableId": "VariableID:74207:865",
             "com.figma.scopes": [
               "ALL_SCOPES"
             ],
@@ -3016,7 +3199,7 @@
             "hex": "#CA7D58"
           },
           "$extensions": {
-            "com.figma.variableId": "VariableID:53820:6415",
+            "com.figma.variableId": "VariableID:74207:866",
             "com.figma.scopes": [
               "ALL_SCOPES"
             ],
@@ -3024,7 +3207,7 @@
               "WEB": "--token-color-decorative-second-subtle"
             },
             "com.figma.aliasData": {
-              "targetVariableId": "VariableID:89c479bc8cb6d270587c311919e1fb351a908f35/6948:366",
+              "targetVariableId": "VariableID:89c479bc8cb6d270587c311919e1fb351a908f35/7098:39",
               "targetVariableName": "dnb-eiendom/terracotta/600",
               "targetVariableSetId": "VariableCollectionId:e5cc40ef8bbcdb0b7df7793463523846b0a81d09/6948:19",
               "targetVariableSetName": "colors"
@@ -3044,7 +3227,7 @@
             "hex": "#E5A181"
           },
           "$extensions": {
-            "com.figma.variableId": "VariableID:53820:6416",
+            "com.figma.variableId": "VariableID:74207:867",
             "com.figma.scopes": [
               "ALL_SCOPES"
             ],
@@ -3052,7 +3235,7 @@
               "WEB": "--token-color-decorative-second-subtle-static"
             },
             "com.figma.aliasData": {
-              "targetVariableId": "VariableID:48ab250a5ee0150473f6fffeeb6f7b7a15babc42/6948:368",
+              "targetVariableId": "VariableID:48ab250a5ee0150473f6fffeeb6f7b7a15babc42/7098:37",
               "targetVariableName": "dnb-eiendom/terracotta/400",
               "targetVariableSetId": "VariableCollectionId:e5cc40ef8bbcdb0b7df7793463523846b0a81d09/6948:19",
               "targetVariableSetName": "colors"
@@ -3074,7 +3257,7 @@
             "hex": "#105866"
           },
           "$extensions": {
-            "com.figma.variableId": "VariableID:53820:6433",
+            "com.figma.variableId": "VariableID:74207:868",
             "com.figma.scopes": [
               "ALL_SCOPES"
             ],
@@ -3102,7 +3285,7 @@
             "hex": "#E3DED4"
           },
           "$extensions": {
-            "com.figma.variableId": "VariableID:53820:6434",
+            "com.figma.variableId": "VariableID:74207:869",
             "com.figma.scopes": [
               "ALL_SCOPES"
             ],
@@ -3130,7 +3313,7 @@
             "hex": "#EDE8DE"
           },
           "$extensions": {
-            "com.figma.variableId": "VariableID:53820:6435",
+            "com.figma.variableId": "VariableID:74207:870",
             "com.figma.scopes": [
               "ALL_SCOPES"
             ],
@@ -3158,7 +3341,7 @@
             "hex": "#D0CABE"
           },
           "$extensions": {
-            "com.figma.variableId": "VariableID:53820:6436",
+            "com.figma.variableId": "VariableID:74207:871",
             "com.figma.scopes": [
               "ALL_SCOPES"
             ],
@@ -3186,7 +3369,7 @@
             "hex": "#F6F1E8"
           },
           "$extensions": {
-            "com.figma.variableId": "VariableID:53820:6437",
+            "com.figma.variableId": "VariableID:74207:872",
             "com.figma.scopes": [
               "ALL_SCOPES"
             ],
@@ -3214,7 +3397,7 @@
             "hex": "#BEB7A9"
           },
           "$extensions": {
-            "com.figma.variableId": "VariableID:53820:6438",
+            "com.figma.variableId": "VariableID:74207:873",
             "com.figma.scopes": [
               "ALL_SCOPES"
             ],
@@ -3222,7 +3405,7 @@
               "WEB": "--token-color-decorative-third-intense-static"
             },
             "com.figma.aliasData": {
-              "targetVariableId": "VariableID:24e5ddc37aa30dcf95c0518054ecfb671b5cc251/6948:376",
+              "targetVariableId": "VariableID:24e5ddc37aa30dcf95c0518054ecfb671b5cc251/7098:36",
               "targetVariableName": "dnb-eiendom/beige/600",
               "targetVariableSetId": "VariableCollectionId:e5cc40ef8bbcdb0b7df7793463523846b0a81d09/6948:19",
               "targetVariableSetName": "colors"
@@ -3270,7 +3453,7 @@
             "hex": "#F6F1E8"
           },
           "$extensions": {
-            "com.figma.variableId": "VariableID:53820:6430",
+            "com.figma.variableId": "VariableID:74207:874",
             "com.figma.scopes": [
               "ALL_SCOPES"
             ],
@@ -3298,7 +3481,7 @@
             "hex": "#0A4E5A"
           },
           "$extensions": {
-            "com.figma.variableId": "VariableID:53820:6431",
+            "com.figma.variableId": "VariableID:74207:875",
             "com.figma.scopes": [
               "ALL_SCOPES"
             ],
@@ -3326,7 +3509,7 @@
             "hex": "#EDE8DE"
           },
           "$extensions": {
-            "com.figma.variableId": "VariableID:53820:6432",
+            "com.figma.variableId": "VariableID:74207:876",
             "com.figma.scopes": [
               "ALL_SCOPES"
             ],
@@ -4221,12 +4404,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.34117648005485535,
-            0.5607843399047852,
-            0.6078431606292725
+            0.545098066329956,
+            0.6941176652908325,
+            0.7333333492279053
           ],
           "alpha": 1,
-          "hex": "#578F9B"
+          "hex": "#8BB1BB"
         },
         "$extensions": {
           "com.figma.variableId": "VariableID:53718:712",
@@ -4237,8 +4420,8 @@
             "WEB": "--token-color-stroke-action"
           },
           "com.figma.aliasData": {
-            "targetVariableId": "VariableID:91a63dd471fc6a7f30c38be1bbdb3c182a701316/6948:359",
-            "targetVariableName": "dnb-eiendom/emeraldgreen/300",
+            "targetVariableId": "VariableID:6f657a261e77fc0176a9f865635a6ee6c0406d9c/6948:360",
+            "targetVariableName": "dnb-eiendom/emeraldgreen/200",
             "targetVariableSetId": "VariableCollectionId:e5cc40ef8bbcdb0b7df7793463523846b0a81d09/6948:19",
             "targetVariableSetName": "colors"
           }
@@ -4361,12 +4544,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.15294118225574493,
-            0.4156862795352936,
-            0.8078431487083435
+            0.27843138575553894,
+            0.5176470875740051,
+            0.8823529481887817
           ],
           "alpha": 1,
-          "hex": "#276ACE"
+          "hex": "#4784E1"
         },
         "$extensions": {
           "com.figma.variableId": "VariableID:53785:729",
@@ -4377,8 +4560,8 @@
             "WEB": "--token-color-stroke-action-focus"
           },
           "com.figma.aliasData": {
-            "targetVariableId": "VariableID:33c7740ba59394f9128151bc91acebaf6cc6e226/6948:114",
-            "targetVariableName": "dnb/blue/600",
+            "targetVariableId": "VariableID:f3dfaeb548e1f3aaf1ee5d02f87430be742446ca/6948:113",
+            "targetVariableName": "dnb/blue/500",
             "targetVariableSetId": "VariableCollectionId:e5cc40ef8bbcdb0b7df7793463523846b0a81d09/6948:19",
             "targetVariableSetName": "colors"
           }
@@ -4389,12 +4572,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.15294118225574493,
-            0.4156862795352936,
-            0.8078431487083435
+            0.27843138575553894,
+            0.5176470875740051,
+            0.8823529481887817
           ],
           "alpha": 1,
-          "hex": "#276ACE"
+          "hex": "#4784E1"
         },
         "$extensions": {
           "com.figma.variableId": "VariableID:73675:32987",
@@ -4405,8 +4588,8 @@
             "WEB": "--token-color-stroke-action-focus-inverse"
           },
           "com.figma.aliasData": {
-            "targetVariableId": "VariableID:33c7740ba59394f9128151bc91acebaf6cc6e226/6948:114",
-            "targetVariableName": "dnb/blue/600",
+            "targetVariableId": "VariableID:f3dfaeb548e1f3aaf1ee5d02f87430be742446ca/6948:113",
+            "targetVariableName": "dnb/blue/500",
             "targetVariableSetId": "VariableCollectionId:e5cc40ef8bbcdb0b7df7793463523846b0a81d09/6948:19",
             "targetVariableSetName": "colors"
           }
@@ -5427,12 +5610,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            1,
-            0.3490196168422699,
-            0.3490196168422699
+            0.9647058844566345,
+            0.5333333611488342,
+            0.5333333611488342
           ],
           "alpha": 1,
-          "hex": "#FF5959"
+          "hex": "#F68888"
         },
         "$extensions": {
           "com.figma.variableId": "VariableID:53690:1328",
@@ -5443,8 +5626,8 @@
             "WEB": "--token-color-text-error"
           },
           "com.figma.aliasData": {
-            "targetVariableId": "VariableID:7f9baf946ea77b1b3beed96bf00735952bee29f1/6948:68",
-            "targetVariableName": "dnb/red/500",
+            "targetVariableId": "VariableID:1385c4d0e798e80725951c33eea5dc3aa8540b91/6948:69",
+            "targetVariableName": "dnb/red/400",
             "targetVariableSetId": "VariableCollectionId:e5cc40ef8bbcdb0b7df7793463523846b0a81d09/6948:19",
             "targetVariableSetName": "colors"
           }
@@ -5847,6 +6030,26 @@
   },
   "font": {
     "family": {
+      "action": {
+        "$type": "string",
+        "$value": "DNB",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:74049:429",
+          "com.figma.scopes": [
+            "FONT_FAMILY"
+          ],
+          "com.figma.codeSyntax": {
+            "WEB": "--token-font-family-action"
+          },
+          "com.figma.type": "string",
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:ee9a6ef2739acc58ed6381ff4b3f2e2619076eb0/6687:2",
+            "targetVariableName": "Font/Family/DNB Eiendom/Secondary",
+            "targetVariableSetId": "VariableCollectionId:d00e91884fb9b3877858490e6b8fd6fcb0c60111/5552:1045",
+            "targetVariableSetName": "typography"
+          }
+        }
+      },
       "body": {
         "$type": "string",
         "$value": "DNB",
@@ -5877,6 +6080,26 @@
           ],
           "com.figma.codeSyntax": {
             "WEB": "--token-font-family-heading"
+          },
+          "com.figma.type": "string",
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:ee9a6ef2739acc58ed6381ff4b3f2e2619076eb0/6687:2",
+            "targetVariableName": "Font/Family/DNB Eiendom/Secondary",
+            "targetVariableSetId": "VariableCollectionId:d00e91884fb9b3877858490e6b8fd6fcb0c60111/5552:1045",
+            "targetVariableSetName": "typography"
+          }
+        }
+      },
+      "lead": {
+        "$type": "string",
+        "$value": "DNB",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:74089:1046",
+          "com.figma.scopes": [
+            "FONT_FAMILY"
+          ],
+          "com.figma.codeSyntax": {
+            "WEB": "--token-font-family-lead"
           },
           "com.figma.type": "string",
           "com.figma.aliasData": {

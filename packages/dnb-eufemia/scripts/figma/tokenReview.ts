@@ -8,8 +8,6 @@ import { foundationPrefixMap } from '../prebuild/tasks/foundationPrefixMap.ts'
 export const tokenModes = [
   { brand: 'ui', mode: 'light', name: 'DNB light' },
   { brand: 'ui', mode: 'dark', name: 'DNB dark' },
-  { brand: 'sbanken', mode: 'light', name: 'Sbanken light' },
-  { brand: 'sbanken', mode: 'dark', name: 'Sbanken dark' },
   // @deprecated Transitional "coconut" brand, removed later
   { brand: 'coconut', mode: 'light', name: 'Coconut light' },
   // @deprecated Transitional "coconut" brand, removed later
