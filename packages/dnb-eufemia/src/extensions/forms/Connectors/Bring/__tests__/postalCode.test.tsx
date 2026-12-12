@@ -951,7 +951,7 @@ describe('postalCode', () => {
       await waitFor(() => {
         expect(
           document.querySelector(
-            '.dnb-forms-submit-indicator--state-complete'
+            '.dnb-forms-submit-indicator-glow__status--state-complete'
           )
         ).toBeInTheDocument()
       })

@@ -30,8 +30,8 @@
   --border-glow-z-index: 1;
 }
 
-@mixin glow-ring() {
-  display: block;
+.dnb-indicator-border-glow__ring {
+  display: none;
   position: absolute;
   container-type: size;
   inset: calc(
@@ -82,7 +82,7 @@
     linear-gradient(#fff 0 0);
   mask-composite: exclude;
 
-  opacity: 0;
+  opacity: var(--border-glow-opacity, 0);
   pointer-events: none;
 
   transition:
@@ -104,6 +104,11 @@
       transparent var(--border-glow-gap-end)
     );
     transform: translate(-50%, -50%);
+    animation: var(--border-glow-animation, none);
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
 
     @media (forced-colors: active) {
       background: CanvasText;
@@ -117,18 +122,9 @@
 }
 
 @mixin glow-ring-active() {
-  opacity: 1;
-  &::before {
-    animation: border-glow-spin var(--border-glow-speed) linear infinite;
-
-    @media (prefers-reduced-motion: reduce) {
-      animation: none;
-    }
-  }
-}
-
-.dnb-indicator-border-glow__ring {
-  display: none;
+  --border-glow-opacity: 1;
+  --border-glow-animation: border-glow-spin var(--border-glow-speed) linear
+    infinite;
 }
 
 .dnb-indicator-border-glow {
@@ -141,7 +137,7 @@
     position: relative;
 
     > .dnb-indicator-border-glow__ring {
-      @include glow-ring();
+      display: block;
     }
   }
 
@@ -278,7 +274,7 @@
     --border-glow-radius-base: var(--button-border-radius, 2rem);
 
     > .dnb-indicator-border-glow__ring {
-      @include glow-ring();
+      display: block;
     }
 
     &.dnb-indicator-border-glow--active {
@@ -313,7 +309,7 @@
       position: relative;
 
       > .dnb-indicator-border-glow__ring {
-        @include glow-ring();
+        display: block;
       }
 
       &.dnb-indicator-border-glow--active {

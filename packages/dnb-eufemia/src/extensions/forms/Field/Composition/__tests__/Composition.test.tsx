@@ -1851,10 +1851,10 @@ describe('Field.Composition', () => {
 
     await waitFor(() => {
       expect(firstIndicator).toHaveClass(
-        'dnb-forms-submit-indicator--state-complete'
+        'dnb-forms-submit-indicator-glow__status--state-complete'
       )
       expect(outerIndicator).toHaveClass(
-        'dnb-forms-submit-indicator--state-complete'
+        'dnb-forms-submit-indicator-glow__status--state-complete'
       )
     })
   })
@@ -1890,7 +1890,7 @@ describe('Field.Composition', () => {
 
     await waitFor(() => {
       expect(indicator).not.toHaveClass(
-        'dnb-forms-submit-indicator--state-pending'
+        'dnb-forms-submit-indicator-glow__status--state-pending'
       )
     })
   })

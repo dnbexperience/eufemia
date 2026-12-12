@@ -4921,7 +4921,7 @@ describe('useFieldProps', () => {
 
         await waitFor(() => {
           expect(valueIndicator).toHaveClass(
-            'dnb-forms-submit-indicator--state-complete'
+            'dnb-forms-submit-indicator-glow__status--state-complete'
           )
         })
       })
