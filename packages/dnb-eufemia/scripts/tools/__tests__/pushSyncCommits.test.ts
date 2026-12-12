@@ -374,6 +374,32 @@ describe('push-sync-commits', () => {
     expect(git(repo.origin, 'rev-list', '--count', 'main..sync')).toBe('2')
   }, 30_000)
 
+  // Only the files of the build job's rebase are checked, so the push job
+  // pushes its own rebase of the branch
+  it('pushes its own rebase of the existing branch', () => {
+    const repo = setUp()
+    commit(repo.seed, 'other/b.txt', 'main moved', 'Change main')
+    git(repo.seed, 'push', '-q', repo.origin, 'main')
+    git(repo.build, 'fetch', '-q', 'origin')
+    git(repo.build, 'rebase', '-q', 'origin/main')
+    git(repo.build, 'commit', '-q', '--amend', '-m', 'Another message')
+    const base = git(repo.build, 'rev-parse', 'HEAD')
+    commit(
+      repo.build,
+      'allowed/a.txt',
+      'updated',
+      'Update the allowed file'
+    )
+
+    const result = bundleAndPush(repo, { base })
+
+    expect(result.stdout).not.toContain('::error::')
+    expect(result.status).toBe(0)
+    expect(git(repo.origin, 'log', '--format=%s', 'main..sync')).toBe(
+      'Update the allowed file\nStart the sync branch'
+    )
+  }, 30_000)
+
   it('rejects a branch that moved since the build job read it', () => {
     const repo = setUp()
     git(repo.seed, 'switch', '-q', 'sync')
