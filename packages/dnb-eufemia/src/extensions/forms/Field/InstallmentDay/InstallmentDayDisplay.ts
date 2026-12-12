@@ -45,6 +45,17 @@ export function formatOrdinalDay(day: number, locale: string): string {
 }
 
 /**
+ * Reads a whole-number string from untyped data, such as `'01'` or `'29'`,
+ * as a number, so the field and the value show the same day.
+ */
+export function toInstallmentDay<T>(value: T): T | number {
+  if (typeof value === 'string' && /^\d+$/.test(value)) {
+    return Number(value)
+  }
+  return value
+}
+
+/**
  * Resolves the human-readable display value for an installment day, shared by
  * `Field.InstallmentDay` (collapsed trigger) and `Value.InstallmentDay`.
  *
@@ -66,5 +77,8 @@ export function getInstallmentDayDisplayValue(
   if (value === 'last') {
     return lastDayLabel
   }
-  return dayDisplay.replace('{day}', formatOrdinalDay(value, locale))
+  return dayDisplay.replace(
+    '{day}',
+    formatOrdinalDay(toInstallmentDay(value), locale)
+  )
 }

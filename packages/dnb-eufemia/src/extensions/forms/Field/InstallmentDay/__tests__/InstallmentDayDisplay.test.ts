@@ -65,6 +65,15 @@ describe('getInstallmentDayDisplayValue', () => {
     )
   })
 
+  it('reads a whole-number string as a number', () => {
+    expect(
+      getInstallmentDayDisplayValue('01' as unknown as number, nb)
+    ).toBe('1. dagen i måneden')
+    expect(
+      getInstallmentDayDisplayValue('29' as unknown as number, nb)
+    ).toBe('29. dagen i måneden')
+  })
+
   it('interpolates the locale-aware ordinal into the template', () => {
     expect(getInstallmentDayDisplayValue(3, nb)).toBe('3. dagen i måneden')
     expect(

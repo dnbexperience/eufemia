@@ -306,6 +306,22 @@ describe('Field.InstallmentDay', () => {
     expect(options[28]).toHaveTextContent('29')
   })
 
+  it('should display a zero-padded day stored as a string', () => {
+    render(<Field.InstallmentDay value={'01' as unknown as number} />)
+
+    const text = document.querySelector('.dnb-dropdown__text__inner')
+    expect(text.textContent).toBe(nb.dayDisplay.replace('{day}', '1.'))
+
+    const button = document.querySelector(
+      '.dnb-dropdown__trigger'
+    ) as HTMLElement
+    fireEvent.click(button)
+
+    const options = document.querySelectorAll('.dnb-drawer-list__option')
+    expect(options).toHaveLength(29)
+    expect(options[0]).toHaveClass('dnb-drawer-list__option--selected')
+  })
+
   it('should display a value not present in a custom days array', () => {
     render(
       <Field.InstallmentDay days={[1, 15]} showLastDay={false} value={7} />
@@ -525,6 +541,33 @@ describe('Field.InstallmentDay', () => {
       '/installmentDay': {
         type: 'field',
         value: nb.dayDisplay.replace('{day}', '15.'),
+      },
+    })
+  })
+
+  it('should store the same "displayValue" as the trigger for a zero-padded string', () => {
+    let dataContext = null
+
+    render(
+      <Form.Handler defaultData={{ installmentDay: '01' }}>
+        <Field.InstallmentDay path="/installmentDay" />
+        <DataContext.Consumer>
+          {(context) => {
+            dataContext = context
+            return null
+          }}
+        </DataContext.Consumer>
+      </Form.Handler>
+    )
+
+    const expected = nb.dayDisplay.replace('{day}', '1.')
+    expect(
+      document.querySelector('.dnb-dropdown__text__inner').textContent
+    ).toBe(expected)
+    expect(dataContext.fieldDisplayValueRef.current).toEqual({
+      '/installmentDay': {
+        type: 'field',
+        value: expected,
       },
     })
   })

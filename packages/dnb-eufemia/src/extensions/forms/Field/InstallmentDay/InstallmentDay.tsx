@@ -11,7 +11,10 @@ import withComponentMarkers from '../../../../shared/helpers/withComponentMarker
 import mergeProps from '../../../../shared/helpers/mergeProps'
 import SharedContext from '../../../../shared/Context'
 import { LOCALE } from '../../../../shared/defaults'
-import { getInstallmentDayDisplayValue } from './InstallmentDayDisplay'
+import {
+  getInstallmentDayDisplayValue,
+  toInstallmentDay,
+} from './InstallmentDayDisplay'
 import type { DropdownAllProps } from '../../../../components/Dropdown'
 import type {
   DrawerListChangeEvent,
@@ -100,11 +103,8 @@ function InstallmentDay(props: FieldInstallmentDayProps) {
   // from a stored record, or a value missing from a custom `days` array).
   // Track it separately so the option list is only rebuilt when this extra
   // day changes – not on every in-range value change.
-  // Untyped backend data may store the day as a string, such as '29'.
-  const day =
-    typeof value === 'string' && /^[1-9]\d*$/.test(value)
-      ? Number(value)
-      : value
+  // Untyped backend data may store the day as a string, such as '29' or '01'.
+  const day = toInstallmentDay(value)
   const extraDay =
     typeof day === 'number' && !dayList.includes(day) ? day : undefined
 
@@ -151,11 +151,11 @@ function InstallmentDay(props: FieldInstallmentDayProps) {
   }, [dayList, extraDay, includeLastDay, lastDayLabel, dayDisplay, locale])
 
   const dropdownValue = useMemo(() => {
-    if (value == null) {
+    if (day == null) {
       return undefined
     }
-    return String(value)
-  }, [value])
+    return String(day)
+  }, [day])
 
   const displayValue = useMemo(() => {
     return getInstallmentDayDisplayValue(value, {

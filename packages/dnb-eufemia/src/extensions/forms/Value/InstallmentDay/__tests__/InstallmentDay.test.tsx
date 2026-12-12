@@ -80,6 +80,15 @@ describe('Value.InstallmentDay', () => {
     expect(element).toHaveTextContent(nb.dayDisplay.replace('{day}', '1.'))
   })
 
+  it('should render a zero-padded day stored as a string', () => {
+    render(<Value.InstallmentDay value={'01' as unknown as number} />)
+
+    const content = document.querySelector(
+      '.dnb-forms-value-installment-day .dnb-forms-value-block__content'
+    )
+    expect(content.textContent).toBe(nb.dayDisplay.replace('{day}', '1.'))
+  })
+
   it('should render value 31', () => {
     render(<Value.InstallmentDay value={31} />)
 
