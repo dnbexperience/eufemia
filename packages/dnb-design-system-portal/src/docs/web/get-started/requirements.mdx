@@ -67,6 +67,19 @@ Use the [Asset CDN](/web/ai-tools-and-resources/asset-cdn/) when a web, native, 
 
 See the [DNB browser support report](https://browsers-support-report.pages.dnb.ghe.com/) for more information (DNB sign-in required).
 
+### Doctype and rendering mode
+
+Use the HTML5 doctype `<!DOCTYPE html>` on pages that use Eufemia. Many legacy doctypes make browsers leave standards mode:
+
+- [Limited Quirks mode](https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Quirks_mode_and_standards_mode): XHTML 1.0 Transitional and Frameset, and HTML 4.01 Transitional and Frameset with the DTD URL.
+- Quirks mode: HTML 4.01 Transitional and Frameset without the DTD URL, older doctypes such as HTML 4.0 Transitional and HTML 3.2, and pages without a doctype.
+
+In these modes, browsers calculate line heights differently, so icons and other inline content can end up misaligned.
+
+`document.compatMode` only detects Quirks mode (`BackCompat`). It returns `CSS1Compat` in both standards mode and Limited Quirks mode. To tell these two apart, check the doctype in the page source.
+
+Eufemia is built for standards mode, and Quirks mode is not supported. We fix issues in Limited Quirks mode when we find them, but switching to `<!DOCTYPE html>` is the reliable solution.
+
 ### Configuration and Browserslist
 
 Eufemia uses the [@dnb/browserslist-config](https://github.com/dnbexperience/browserslist-config) configuration for bundle output, defined in `.browserslistrc`:
