@@ -533,6 +533,80 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
         expect(filteredData).toEqual({ bar: 'bar value' })
       })
 
+      it('should filter data with several wildcards in the paths', () => {
+        let filteredData = undefined
+        const onSubmit: OnSubmit = vi.fn((data, { filterData }) => {
+          filteredData = filterData({
+            '/items/*/children/*/secret': false,
+            '/items/*/children/*/tags/*': ({ value }) =>
+              value !== 'hidden',
+          })
+        })
+
+        render(
+          <DataContext.Provider
+            onSubmit={onSubmit}
+            data={{
+              items: [
+                {
+                  children: [
+                    { name: 'a', secret: 'x', tags: ['shown', 'hidden'] },
+                    { name: 'b', secret: 'y' },
+                  ],
+                },
+                { name: 'no children' },
+                { children: [{ name: 'c', secret: 'z' }] },
+              ],
+            }}
+          >
+            <Form.SubmitButton />
+          </DataContext.Provider>
+        )
+
+        fireEvent.click(document.querySelector('button'))
+
+        expect(onSubmit).toHaveBeenCalledTimes(1)
+        expect(filteredData).toEqual({
+          items: [
+            {
+              children: [{ name: 'a', tags: ['shown'] }, { name: 'b' }],
+            },
+            { name: 'no children' },
+            { children: [{ name: 'c' }] },
+          ],
+        })
+      })
+
+      it('should filter keys that contain a wildcard character', () => {
+        let filteredData = undefined
+        const onSubmit: OnSubmit = vi.fn((data, { filterData }) => {
+          filteredData = filterData({
+            '/*list/*/secret': false,
+          })
+        })
+
+        render(
+          <DataContext.Provider
+            onSubmit={onSubmit}
+            data={{
+              '*list': [
+                { name: 'a', secret: 'x' },
+                { name: 'b', secret: 'y' },
+              ],
+            }}
+          >
+            <Form.SubmitButton />
+          </DataContext.Provider>
+        )
+
+        fireEvent.click(document.querySelector('button'))
+
+        expect(onSubmit).toHaveBeenCalledTimes(1)
+        expect(filteredData).toEqual({
+          '*list': [{ name: 'a' }, { name: 'b' }],
+        })
+      })
+
       it('should filter data based on the given filterData method', () => {
         const filterDataHandler: FilterData = vi.fn(({ props }) => {
           if (props.disabled === true) {
