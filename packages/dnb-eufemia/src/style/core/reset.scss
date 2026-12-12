@@ -59,6 +59,8 @@
   /**
    * Remove the bottom margin browsers add to forms in Quirks mode.
    * Zero specificity, so form styles of the app take precedence.
+   * Isolated builds add the scope class to this rule,
+   * so apps that use them need to scope their own form styles too.
    */
 
   :where(#{$selector}) {
