@@ -75,6 +75,28 @@ runs:
         git config user.name "${GIT_NAME:-github-actions[bot]}"
         git config user.email "${GIT_EMAIL:-41898282+github-actions[bot]@users.noreply.github.com}"
 
+        # These checks run before any of the commits is checked out, so a
+        # rejected change never reaches the working tree. git log lists no
+        # files for a merge commit, so the paths check cannot see what a merge
+        # changes. The sync jobs never merge.
+        if [ -n "$(git rev-list --merges "$base..$head")" ]; then
+          echo "::error::The commits include a merge commit, which the allowed paths check cannot read."
+          exit 1
+        fi
+
+        excludes=()
+        while IFS= read -r pathspec; do
+          if [ -n "$pathspec" ]; then
+            excludes+=(":(exclude,glob)$pathspec")
+          fi
+        done <<< "$ALLOWED_PATHS"
+        outside=$(git log --format= --name-only "$base..$head" -- . "${excludes[@]}" | sort -u)
+        if [ -n "$outside" ]; then
+          echo "::error::The commits change files outside the allowed paths:"
+          echo "$outside"
+          exit 1
+        fi
+
         if [ -n "$REMOTE_SHA" ] &&
           ! git merge-base --is-ancestor "$REMOTE_SHA" "refs/remotes/origin/$BRANCH"; then
           echo "::error::$REMOTE_SHA is not a commit of $BRANCH."
@@ -83,7 +105,7 @@ runs:
 
         # The build job may only add commits below its own by rebasing the
         # existing branch onto main. Redo that rebase here, and use it when it
-        # has the same files.
+        # has the same files. The replayed commits are the ones checked above.
         if [ -n "$(git rev-list "$base" --not --remotes)" ]; then
           if [ -z "$REMOTE_SHA" ]; then
             echo "::error::The commits start on $base, which is on no branch, and $BRANCH is new."
@@ -108,26 +130,6 @@ runs:
             exit 1
           fi
           git switch -q -C "$BRANCH" "$head"
-        fi
-
-        # git log lists no files for a merge commit, so the check below
-        # cannot see what a merge changes. The sync jobs never merge.
-        if [ -n "$(git rev-list --merges "$base..HEAD")" ]; then
-          echo "::error::The commits include a merge commit, which the allowed paths check cannot read."
-          exit 1
-        fi
-
-        excludes=()
-        while IFS= read -r pathspec; do
-          if [ -n "$pathspec" ]; then
-            excludes+=(":(exclude,glob)$pathspec")
-          fi
-        done <<< "$ALLOWED_PATHS"
-        outside=$(git log --format= --name-only "$base..HEAD" -- . "${excludes[@]}" | sort -u)
-        if [ -n "$outside" ]; then
-          echo "::error::The commits change files outside the allowed paths:"
-          echo "$outside"
-          exit 1
         fi
 
         if [ -n "$VERIFY" ]; then
