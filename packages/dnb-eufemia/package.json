@@ -52,7 +52,6 @@
     "figma:tokens": "babel-node --extensions .js,.ts,.tsx ./scripts/figma/updateTokens",
     "figma:tokens:verify": "yarn make-properties && git diff --exit-code --stat -- src/style/themes",
     "flags:sync": "babel-node --extensions .js,.ts,.tsx ./scripts/tools/syncCountryFlags",
-    "icons:commit": "babel-node --extensions .js,.ts,.tsx ./scripts/figma/tasks/commitChanges",
     "icons:convert": "babel-node --extensions .js,.ts,.tsx ./scripts/tools/convertIcons && babel-node --extensions .js,.ts,.tsx ./scripts/figma/updateIcons",
     "icons:dev": "nodemon --exec 'babel-node --extensions .js,.ts,.tsx ./scripts/tools/convertIcons' --ext ts --ignore '/icons/**' --ignore '*.json'",
     "icons:downloads": "babel-node --extensions .js,.ts,.tsx ./scripts/figma/buildIconDownloads",
