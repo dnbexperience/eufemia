@@ -56,6 +56,47 @@ describe('checkFlagIconsUpdate', () => {
     ).toEqual([])
   })
 
+  it('accepts a sync that leaves the lockfile and package.json as they are', () => {
+    expect(
+      checkFlagIconsUpdate({
+        beforeLock: lock('7.6.0'),
+        afterLock: lock('7.6.0'),
+        beforeManifest: manifest('7.6.0'),
+        afterManifest: manifest('7.6.0'),
+      })
+    ).toEqual([])
+  })
+
+  it('reports a lockfile change when the flag-icons version stays the same', () => {
+    expect(
+      checkFlagIconsUpdate({
+        beforeLock: lock('7.6.0'),
+        afterLock: lock('7.6.0', '\n    evil: "npm:1.0.0"'),
+        beforeManifest: manifest('7.6.0'),
+        afterManifest: manifest('7.6.0'),
+      })
+    ).toEqual([
+      MANIFEST_VERSION_PROBLEM('7.6.0', '7.6.0'),
+      'yarn.lock: "@dnb/eufemia@workspace:*, @dnb/eufemia@workspace:packages/dnb-eufemia" changed',
+    ])
+  })
+
+  it('reports a package.json change when the flag-icons version stays the same', () => {
+    expect(
+      checkFlagIconsUpdate({
+        beforeLock: lock('7.6.0'),
+        afterLock: lock('7.6.0'),
+        beforeManifest: manifest('7.6.0'),
+        afterManifest: manifest('7.6.0', {
+          scripts: { build: 'babel', postinstall: 'node evil.js' },
+        }),
+      })
+    ).toEqual([
+      MANIFEST_VERSION_PROBLEM('7.6.0', '7.6.0'),
+      'packages/dnb-eufemia/package.json: changes more than the flag-icons version',
+    ])
+  })
+
   it('reports a lockfile entry of another package that changed', () => {
     expect(
       checkFlagIconsUpdate({

@@ -1,6 +1,7 @@
 /**
  * Check that a country flag sync changes only the flag-icons version in
- * yarn.lock and packages/dnb-eufemia/package.json. The push job of the
+ * yarn.lock and packages/dnb-eufemia/package.json, or leaves both files as
+ * they are when only the flag assets change. The push job of the
  * Country Flags workflow runs it on the commits from the sync job, which runs
  * third-party code, before it pushes them with the automation bot token.
  *
@@ -50,6 +51,11 @@ export function checkFlagIconsUpdate({
   beforeManifest,
   afterManifest,
 }) {
+  // A sync that only regenerates the flag assets keeps the installed version
+  if (beforeLock === afterLock && beforeManifest === afterManifest) {
+    return []
+  }
+
   const problems = []
 
   // flag-icons stays an exact development dependency and only moves up
