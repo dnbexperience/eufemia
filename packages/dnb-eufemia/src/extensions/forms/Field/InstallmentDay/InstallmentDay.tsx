@@ -100,10 +100,13 @@ function InstallmentDay(props: FieldInstallmentDayProps) {
   // from a stored record, or a value missing from a custom `days` array).
   // Track it separately so the option list is only rebuilt when this extra
   // day changes – not on every in-range value change.
+  // Untyped backend data may store the day as a string, such as '29'.
+  const day =
+    typeof value === 'string' && /^[1-9]\d*$/.test(value)
+      ? Number(value)
+      : value
   const extraDay =
-    typeof value === 'number' && !dayList.includes(value)
-      ? value
-      : undefined
+    typeof day === 'number' && !dayList.includes(day) ? day : undefined
 
   // Also surface the last-day option whenever the value is 'last', even if
   // showLastDay is disabled. The value can come from stored data while the
