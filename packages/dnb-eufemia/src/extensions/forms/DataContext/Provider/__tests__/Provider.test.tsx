@@ -778,6 +778,28 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
         })
       })
 
+      it('should filter every path of the given data, not only the paths of the form data', () => {
+        let filteredData = undefined
+        const onSubmit = vi.fn((data, { filterData }) => {
+          filteredData = filterData(
+            ({ path }) => (path === '/extra' ? false : undefined),
+            { foo: 'foo', extra: 'Exclude this value' }
+          )
+        })
+
+        render(
+          <DataContext.Provider onSubmit={onSubmit} data={{ foo: 'foo' }}>
+            <Field.String path="/foo" />
+            <Form.SubmitButton />
+          </DataContext.Provider>
+        )
+
+        fireEvent.click(document.querySelector('button'))
+
+        expect(onSubmit).toHaveBeenCalledTimes(1)
+        expect(filteredData).toEqual({ foo: 'foo' })
+      })
+
       it('onChange should return filterData', async () => {
         const filterDataHandler: FilterData = vi.fn(({ value }) => {
           if (value === 'remove me') {
