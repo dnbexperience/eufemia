@@ -1,6 +1,8 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
+import createCache from '@emotion/cache'
+import { CacheProvider } from '@emotion/react'
 import PropertiesTable from '../PropertiesTable'
 
 afterEach(cleanup)
@@ -63,5 +65,34 @@ describe('PropertiesTable', () => {
 
     const table = container.querySelector('table')
     expect(table.style.getPropertyValue('--property-chars')).toBe('7')
+  })
+
+  it('uses selectors that Emotion considers safe for server-side rendering', () => {
+    const consoleError = vi.spyOn(console, 'error')
+
+    // A new cache inserts the styles again, so Emotion checks them in this test
+    render(
+      <CacheProvider value={createCache({ key: 'ssr-check' })}>
+        <MemoryRouter>
+          <PropertiesTable
+            showDefaultValue
+            props={{
+              id: { doc: 'The ID.', type: 'string', status: 'optional' },
+            }}
+          />
+        </MemoryRouter>
+      </CacheProvider>
+    )
+
+    expect(
+      document.querySelector('style[data-emotion^="ssr-check"]')
+    ).not.toBeNull()
+    expect(
+      consoleError.mock.calls.filter(([message]) =>
+        String(message).includes('potentially unsafe')
+      )
+    ).toEqual([])
+
+    consoleError.mockRestore()
   })
 })

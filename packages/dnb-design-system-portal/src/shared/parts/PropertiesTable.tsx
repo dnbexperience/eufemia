@@ -33,13 +33,15 @@ const StyledTable = styled(Table)`
       flex-wrap: wrap;
     }
 
+    /* The hidden cell borders reach 1px past each cell, so clip them, or the table scrolls sideways */
     tbody tr {
+      overflow-x: clip;
       border-top: var(--table-border-width) solid var(--table-border-color);
       background-color: var(--table-td-background);
     }
 
     /* Fit the longest monospaced property name, so all rows align */
-    &&& :is(th, td):first-child {
+    &&& :is(th, td):first-of-type {
       flex: 0 0 auto;
       width: min(
         calc(var(--property-chars, 12) * 0.525em + 0.5em + 2rem + 2px),
@@ -49,7 +51,7 @@ const StyledTable = styled(Table)`
 
     /* The type moves below the property when there is no room */
     &&& :is(th, td).type,
-    &&& th:nth-child(2) {
+    &&& th:nth-of-type(2) {
       flex: 1 1 8rem;
     }
 
