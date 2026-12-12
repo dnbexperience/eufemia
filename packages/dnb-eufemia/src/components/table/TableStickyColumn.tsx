@@ -26,18 +26,27 @@ export const useStickyColumn = (
     let maxScroll = 0
     let isDisabled = false
     let observedCell: HTMLTableCellElement = null
+    let frame: number
+    let checkAfterScroll: () => void = null
 
     const onScroll = () => {
       const offset = Math.abs(scrollElem.scrollLeft)
       const overlaps =
         !isDisabled && (isFirst ? offset >= 1 : maxScroll - offset >= 1)
       tableElem.toggleAttribute('data-sticky-column-overlap', overlaps)
+
+      if (checkAfterScroll) {
+        window.cancelAnimationFrame(frame)
+        frame = window.requestAnimationFrame(checkAfterScroll)
+        checkAfterScroll = null
+      }
     }
 
     // Browsers scroll only fully hidden elements into view, so the sticky column may still cover a part of them.
     // The scroll padding includes a gap for the focus ring.
-    let frame: number
     const onFocusIn = ({ target }: FocusEvent) => {
+      checkAfterScroll = null
+
       const element = target as HTMLElement
       const cell = element.closest?.('td, th')
 
@@ -54,16 +63,37 @@ export const useStickyColumn = (
         return // stop here
       }
 
-      // WebKit would stop the scrolling when it scrolls the focused element into view itself
-      window.cancelAnimationFrame(frame)
-      frame = window.requestAnimationFrame(() => {
+      const keepClearOfStickyColumn = (isScrolling = false) => {
+        // The focus may have moved on before the element was scrolled into view
+        if (document.activeElement !== element) {
+          return // stop here
+        }
+
+        const view = scrollElem.getBoundingClientRect()
+        const rect = element.getBoundingClientRect()
+
+        // WebKit may scroll the element into view only after this frame
+        if (rect.left >= view.right || rect.right <= view.left) {
+          checkAfterScroll = () => keepClearOfStickyColumn(true)
+
+          // Check only during the scroll that follows the focus, not during a later one by the user
+          if (isScrolling) {
+            frame = window.requestAnimationFrame(() => {
+              frame = window.requestAnimationFrame(() => {
+                checkAfterScroll = null
+              })
+            })
+          }
+
+          return // stop here
+        }
+
         const style = window.getComputedStyle(scrollElem)
         const padding =
           parseFloat(
             isFirst ? style.scrollPaddingLeft : style.scrollPaddingRight
           ) || 0
         const sticky = observedCell.getBoundingClientRect()
-        const rect = element.getBoundingClientRect()
         const offset = isFirst
           ? Math.min(0, rect.left - sticky.left - padding)
           : Math.max(0, rect.right - sticky.right + padding)
@@ -75,7 +105,11 @@ export const useStickyColumn = (
           // iOS Safari moves twice as far with an instant scrollBy
           scrollElem.scrollTo({ left: scrollElem.scrollLeft + offset })
         }
-      })
+      }
+
+      // WebKit would stop the scrolling when it scrolls the focused element into view itself
+      window.cancelAnimationFrame(frame)
+      frame = window.requestAnimationFrame(() => keepClearOfStickyColumn())
     }
 
     const onResize = () => {
