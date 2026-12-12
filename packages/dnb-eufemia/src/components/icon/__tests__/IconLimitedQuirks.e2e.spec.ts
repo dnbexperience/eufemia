@@ -19,8 +19,8 @@ const limitedQuirksDoctype =
 const svg =
   '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="M2 2h12v12H2z"/></svg>'
 
-function icon(size: string) {
-  return `<span role="presentation" aria-hidden="true" class="dnb-icon dnb-icon--${size}">${svg}</span>`
+function icon(size: string, className = '') {
+  return `<span role="presentation" aria-hidden="true" class="dnb-icon dnb-icon--${size}${className}">${svg}</span>`
 }
 
 function textCounter({ exceeded = false, width = 'auto' } = {}) {
@@ -38,6 +38,7 @@ const fixtures = `
         `<p class="dnb-p" data-case="icon-${size}">${icon(size)}<span>Text</span></p>`
     )
     .join('')}
+  <p class="dnb-p" data-case="icon-skeleton">${icon('default', ' dnb-skeleton')}<span>Text</span></p>
   <div data-case="text-counter">${textCounter()}</div>
   <div data-case="text-counter-exceeded">${textCounter({ exceeded: true })}</div>
   <div data-case="text-counter-exceeded-wrapped">${textCounter({ exceeded: true, width: '10rem' })}</div>

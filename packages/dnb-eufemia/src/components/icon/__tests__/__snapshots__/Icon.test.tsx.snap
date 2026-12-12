@@ -144,7 +144,7 @@ p > .dnb-icon::before {
 p > .dnb-icon::before {
   font-size: inherit;
 }
-.dnb-icon.dnb-skeleton::before, .dnb-icon.dnb-skeleton::after {
+.dnb-icon.dnb-skeleton::after {
   content: none !important;
 }
 .dnb-icon.dnb-skeleton {
