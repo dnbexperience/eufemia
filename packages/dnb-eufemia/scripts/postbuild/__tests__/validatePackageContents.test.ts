@@ -21,6 +21,7 @@ import {
   getNpmCli,
   getPackedFiles,
   MIN_FILE_COUNT,
+  parsePackOutput,
 } from '../validatePackageContents.mjs'
 
 const PKG_ROOT = path.resolve(__dirname, '../../..')
@@ -255,6 +256,47 @@ describe('findSizeViolations', () => {
 
   it('skips the check when the unpacked size is unavailable', () => {
     expect(findSizeViolations(undefined)).toEqual([])
+  })
+})
+
+describe('parsePackOutput', () => {
+  const entry = {
+    id: 'pkg@1.0.0',
+    unpackedSize: 33,
+    files: [{ path: 'lib/a.js' }, { path: 'package.json' }],
+  }
+  const expected = {
+    files: ['lib/a.js', 'package.json'],
+    unpackedSize: 33,
+  }
+
+  it('reads the array that npm 11 prints', () => {
+    expect(parsePackOutput(JSON.stringify([entry], null, 2))).toEqual(
+      expected
+    )
+  })
+
+  it('reads the object keyed by package name that npm 12 prints', () => {
+    expect(
+      parsePackOutput(JSON.stringify({ pkg: entry }, null, 2))
+    ).toEqual(expected)
+  })
+
+  it('skips output before the JSON', () => {
+    expect(
+      parsePackOutput(
+        `> pkg@1.0.0 notice\n${JSON.stringify({ pkg: entry })}`
+      )
+    ).toEqual(expected)
+  })
+
+  it('fails on output without a package', () => {
+    expect(() => parsePackOutput('npm notice nothing')).toThrow(
+      'Could not parse `npm pack --json` output'
+    )
+    expect(() => parsePackOutput('{}')).toThrow(
+      'Unexpected `npm pack --json` output shape'
+    )
   })
 })
 
