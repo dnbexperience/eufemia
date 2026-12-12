@@ -33,6 +33,11 @@
     white-space: nowrap;
   }
 
+  // Leaves room for the focus ring when "useScrollFocusIntoView" scrolls a focused element into view
+  & :focus-visible {
+    scroll-margin-inline: 1rem;
+  }
+
   & > caption {
     position: relative;
     caption-side: bottom;

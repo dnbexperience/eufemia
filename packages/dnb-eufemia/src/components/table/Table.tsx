@@ -13,6 +13,7 @@ import ScrollView from './TableScrollView'
 import { TableContext } from './TableContext'
 import { useStickyHeader } from './TableStickyHeader'
 import { useStickyColumn } from './TableStickyColumn'
+import { useScrollFocusIntoView } from './useScrollFocusIntoView'
 
 import type { TableStickyHeaderProps } from './TableStickyHeader'
 import type { TableStickyColumnProps } from './TableStickyColumn'
@@ -145,6 +146,7 @@ const Table = (componentProps: TableAllProps) => {
 
   const { elementRef } = useStickyHeader(allProps)
   useStickyColumn(elementRef, allProps)
+  useScrollFocusIntoView(elementRef)
   const mergedRef = useCombinedRef(elementRef, ref)
 
   const { trCountRef, rerenderAlias, lastRows, onHiddenChange } =
