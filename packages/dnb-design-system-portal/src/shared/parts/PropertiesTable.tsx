@@ -23,7 +23,6 @@ const StyledTable = styled(Table)`
       --table-border: none;
     }
 
-    &,
     thead,
     tbody {
       display: block;

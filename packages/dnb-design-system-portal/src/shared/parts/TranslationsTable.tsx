@@ -36,7 +36,6 @@ const StyledTable = styled(Table)`
 
   /* Stack each key with its translations on small screens */
   @media screen and (max-width: 40em) {
-    &,
     tbody,
     tr {
       display: block;
