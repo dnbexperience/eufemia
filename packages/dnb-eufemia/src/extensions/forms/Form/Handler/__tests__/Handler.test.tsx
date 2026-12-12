@@ -15,7 +15,12 @@ import {
   spyOnEufemiaWarn,
   wait,
 } from '../../../../../core/test-utils/testSetup'
-import type { JSONSchema, JSONSchemaType, OnSubmit } from '../../..'
+import type {
+  JSONSchema,
+  JSONSchemaType,
+  OnChange,
+  OnSubmit,
+} from '../../..'
 import { Form, Field, Iterate, makeAjvInstance } from '../../..'
 import type { FieldStringProps as StringFieldProps } from '../../../Field/String'
 import type { ContextProps } from '../../../../../shared/Context'
@@ -1813,6 +1818,48 @@ describe('Form.Handler TypeScript type validation', () => {
       }
 
       render(<Form.Handler onSubmit={submitHandler}>...</Form.Handler>)
+    })
+  })
+
+  describe('for the OnChange type', () => {
+    type MyInterface = {
+      foo: string
+    }
+
+    const changeHandler: OnChange = (data, { filterData }) => {
+      filterData({ '/foo': false }, data)
+    }
+
+    it('should accept an untyped handler with a typed Form.Handler', () => {
+      render(
+        <Form.Handler<MyInterface> onChange={changeHandler}>
+          ...
+        </Form.Handler>
+      )
+    })
+
+    it('should accept an untyped handler together with a typed onSubmit', () => {
+      const submitHandler: OnSubmit<MyInterface> = (data) => {
+        data.foo satisfies string
+      }
+
+      render(
+        <Form.Handler onChange={changeHandler} onSubmit={submitHandler}>
+          ...
+        </Form.Handler>
+      )
+    })
+
+    it('should type the filterData result with the given data type', () => {
+      render(
+        <Form.Handler<MyInterface>
+          onChange={(data, { filterData }) => {
+            filterData({}, data) satisfies Partial<MyInterface>
+          }}
+        >
+          ...
+        </Form.Handler>
+      )
     })
   })
 
