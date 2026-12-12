@@ -1,4 +1,4 @@
-import * as z from 'zod'
+import * as core from 'zod/v4/core'
 import type { Path } from '../../types'
 
 /**
@@ -6,38 +6,38 @@ import type { Path } from '../../types'
  * Supports objects, arrays, tuples, and records. For unions/intersections,
  */
 export function extractZodSubSchema(
-  root: z.ZodTypeAny,
+  root: core.$ZodType,
   pointer: Path
-): z.ZodTypeAny {
+): core.$ZodType {
   if (!pointer) return root
   const normalized = pointer.startsWith('#') ? pointer.slice(1) : pointer
   if (normalized === '/' || normalized === '') return root
 
   const parts = normalized.split('/').slice(1).map(decodePointerSegment)
-  let cur: z.ZodTypeAny = root
+  let cur: core.$ZodType = root
 
   for (const part of parts) {
     cur = unwrap(cur)
 
-    if (cur instanceof z.ZodObject) {
-      const shape = cur.shape
+    if (cur instanceof core.$ZodObject) {
+      const { shape } = cur._zod.def
       if (!Object.hasOwn(shape, part)) {
         throw new Error(`Key '${part}' not found in object shape`)
       }
-      cur = shape[part as keyof typeof shape] as z.ZodTypeAny
+      cur = shape[part]
       continue
     }
 
-    if (cur instanceof z.ZodArray) {
+    if (cur instanceof core.$ZodArray) {
       // JSON Pointer into arrays is typically a numeric index; for schema traversal
       // every index points to the element type
-      cur = cur.element as z.ZodTypeAny
+      cur = cur._zod.def.element
       continue
     }
 
-    if (cur instanceof z.ZodTuple) {
+    if (cur instanceof core.$ZodTuple) {
       const idx = Number(part)
-      const items = cur.def.items as unknown as z.ZodTypeAny[] | undefined
+      const items = cur._zod.def.items as core.$ZodType[] | undefined
       if (!Array.isArray(items)) {
         throw new Error('Tuple items are unavailable for traversal')
       }
@@ -48,15 +48,15 @@ export function extractZodSubSchema(
       continue
     }
 
-    if (cur instanceof z.ZodRecord) {
+    if (cur instanceof core.$ZodRecord) {
       // All keys share the same value schema
-      cur = cur.valueType as z.ZodTypeAny
+      cur = cur._zod.def.valueType
       continue
     }
 
     if (
-      cur instanceof z.ZodUnion ||
-      cur instanceof z.ZodDiscriminatedUnion
+      cur instanceof core.$ZodUnion ||
+      cur instanceof core.$ZodDiscriminatedUnion
     ) {
       // Ambiguous: which branch?
       throw new Error(
@@ -64,14 +64,14 @@ export function extractZodSubSchema(
       )
     }
 
-    if (cur instanceof z.ZodIntersection) {
+    if (cur instanceof core.$ZodIntersection) {
       // Also ambiguous: intersection has two sides; you must specify policy.
       throw new Error(
         'Pointer into intersection is ambiguous. Decide how to traverse.'
       )
     }
 
-    const typeName = (cur as z.ZodTypeAny).type || cur.constructor.name
+    const typeName = cur._zod.def.type || cur.constructor.name
     throw new Error(
       `Unsupported traversal at '${part}' for schema type '${typeName}'`
     )
@@ -81,21 +81,22 @@ export function extractZodSubSchema(
 }
 
 // Minimal unwrapping so pointers work "through" wrappers
-export function unwrap(t: z.ZodTypeAny | unknown): z.ZodTypeAny {
-  return t instanceof z.ZodOptional ||
-    t instanceof z.ZodNullable ||
-    t instanceof z.ZodDefault ||
-    t instanceof z.ZodCatch ||
-    t instanceof z.ZodNonOptional ||
-    t instanceof z.ZodPrefault ||
-    t instanceof z.ZodSuccess ||
-    t instanceof z.ZodReadonly ||
-    t instanceof z.ZodLazy ||
-    t instanceof z.ZodPromise
-    ? unwrap(t.unwrap())
-    : t instanceof z.ZodPipe
-      ? unwrap(t.out)
-      : (t as z.ZodTypeAny)
+export function unwrap(t: core.$ZodType | unknown): core.$ZodType {
+  return t instanceof core.$ZodOptional ||
+    t instanceof core.$ZodNullable ||
+    t instanceof core.$ZodDefault ||
+    t instanceof core.$ZodCatch ||
+    t instanceof core.$ZodNonOptional ||
+    t instanceof core.$ZodPrefault ||
+    t instanceof core.$ZodSuccess ||
+    t instanceof core.$ZodReadonly ||
+    t instanceof core.$ZodPromise
+    ? unwrap(t._zod.def.innerType)
+    : t instanceof core.$ZodLazy
+      ? unwrap(t._zod.def.getter())
+      : t instanceof core.$ZodPipe
+        ? unwrap(t._zod.def.out)
+        : (t as core.$ZodType)
 }
 
 export function decodePointerSegment(seg: string): string {

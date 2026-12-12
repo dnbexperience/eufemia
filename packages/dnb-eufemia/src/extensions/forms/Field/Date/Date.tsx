@@ -4,7 +4,8 @@ import type {
   MouseEvent as ReactMouseEvent,
   ReactElement,
 } from 'react'
-import * as z from 'zod'
+import * as z from 'zod/mini'
+import { ensureZodLocale } from '../../utils/zodMini'
 import { DatePicker } from '../../../../components'
 import { useFieldProps, usePath } from '../../hooks'
 import useIsomorphicLayoutEffect from '../../../../shared/helpers/useIsomorphicLayoutEffect'
@@ -149,10 +150,12 @@ function DateComponent(props: DateProps): ReactElement {
       }
 
       return (p: DateProps) => {
+        ensureZodLocale()
+
         let s = z.string()
         if (p?.pattern) {
           try {
-            s = s.regex(new RegExp(p.pattern, 'u'))
+            s = s.check(z.regex(new RegExp(p.pattern, 'u')))
           } catch (_e) {
             // Ignore invalid regex patterns
           }
