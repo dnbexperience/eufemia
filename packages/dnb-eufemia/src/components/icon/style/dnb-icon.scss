@@ -181,7 +181,7 @@
   }
 
   &.dnb-skeleton {
-    &::before,
+    // Keep the ::before alignment helper of icons in paragraphs
     &::after {
       content: none !important;
     }
