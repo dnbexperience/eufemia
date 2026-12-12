@@ -13,6 +13,7 @@ type RenderPortalAppOptions = {
   rootStore?: RootStore
   createRootFn?: CreateRootFn
   hydrateRootFn?: HydrateRootFn
+  hydrate?: boolean
 }
 
 export function renderPortalApp<Props extends object>(
@@ -22,6 +23,7 @@ export function renderPortalApp<Props extends object>(
     rootStore = globalThis as RootStore,
     createRootFn = createRoot,
     hydrateRootFn = hydrateRoot,
+    hydrate = true,
     props,
   }: RenderPortalAppOptions & { props?: Props } = {}
 ) {
@@ -42,7 +44,7 @@ export function renderPortalApp<Props extends object>(
 
   let root: Root
 
-  if (hasPreRenderedContent) {
+  if (hasPreRenderedContent && hydrate) {
     // The pre-rendered HTML from SSG is already in the DOM. Use
     // hydrateRoot so React adopts the existing nodes without
     // rebuilding the tree. The current route's lazy chunk was

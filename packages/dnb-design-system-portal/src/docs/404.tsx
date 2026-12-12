@@ -16,45 +16,25 @@ export default function PageNotFound() {
   usePortalHead({ title: 'Page not found', description: null })
 
   return (
-    <Provider
-      translations={{
-        'nb-NO': {
-          GlobalError: {
-            404: {
-              text: `Det er ingen side på adressen: ${pathname}`,
-            },
-          },
-        },
-        'en-GB': {
-          GlobalError: {
-            404: {
-              text: `There's no page at the address: ${pathname}`,
-            },
-          },
-        },
-        'sv-SE': {
-          GlobalError: {
-            404: {
-              text: `Det finns ingen sida på adressen: ${pathname}`,
-            },
-          },
-        },
-        'da-DK': {
-          GlobalError: {
-            404: {
-              text: `Det findes ingen side på adressen: ${pathname}`,
-            },
-          },
-        },
-      }}
+    <Layout
+      key="layout"
+      location={location as unknown as Location}
+      hideSidebar
     >
-      <Layout
-        key="layout"
-        location={location as unknown as Location}
-        hideSidebar
+      <Provider
+        locale="en-GB"
+        translations={{
+          'en-GB': {
+            GlobalError: {
+              404: {
+                text: `There's no page at the address: ${pathname}`,
+              },
+            },
+          },
+        }}
       >
         <GlobalError center statusCode="404" />
-      </Layout>
-    </Provider>
+      </Provider>
+    </Layout>
   )
 }

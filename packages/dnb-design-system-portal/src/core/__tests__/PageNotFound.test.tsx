@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { Provider } from '@dnb/eufemia/src/shared'
 import PageNotFound from '../../docs/404'
 
 vi.mock('../../shared/parts/Layout', () => ({
@@ -34,5 +35,19 @@ describe('PageNotFound', () => {
     expect(
       container.querySelector('.dnb-global-error').textContent
     ).toContain('/404/')
+  })
+
+  it('is in English when the demos use another locale', () => {
+    const { container } = render(
+      <Provider locale="nb-NO">
+        <MemoryRouter initialEntries={['/does-not-exist/']}>
+          <PageNotFound />
+        </MemoryRouter>
+      </Provider>
+    )
+
+    expect(
+      container.querySelector('.dnb-global-error').textContent
+    ).toContain("There's no page at the address: /does-not-exist/")
   })
 })
