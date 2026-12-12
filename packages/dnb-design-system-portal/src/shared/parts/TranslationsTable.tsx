@@ -33,6 +33,40 @@ const StyledTable = styled(Table)`
   td {
     white-space: nowrap;
   }
+
+  /* Stack each key with its translations on small screens */
+  @media screen and (max-width: 40em) {
+    tbody,
+    tr {
+      display: block;
+    }
+
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    &&& td {
+      display: block;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    &&& td[data-locale] {
+      padding-top: 0;
+
+      &::before {
+        content: attr(data-locale);
+        content: attr(data-locale) / '';
+        display: block;
+        font-size: var(--font-size-small);
+        color: var(--token-color-text-neutral-alternative);
+      }
+    }
+  }
 `
 
 export default function TranslationsTable({
@@ -107,13 +141,13 @@ export default function TranslationsTable({
   const locales = Object.keys(source)
   const tableRows = Object.entries(entries).map(([key, values]) => {
     return (
-      <Tr key={key}>
-        <Td>
+      <Tr key={key} role="row">
+        <Td role="cell">
           <FormattedCode variant="prop">{key}</FormattedCode>
         </Td>
         {Object.entries(values).map(([locale, value], i) => {
           return (
-            <Td key={i + locale}>
+            <Td key={i + locale} role="cell" data-locale={locale}>
               {typeof value === 'string' ? (
                 value
               ) : (
@@ -147,14 +181,18 @@ export default function TranslationsTable({
         docs.
       </P>
       <Table.ScrollView bottom="medium">
-        <StyledTable border={false}>
+        <StyledTable
+          border={false}
+          // Keep the table semantics when CSS stacks the rows on small screens
+          role="table"
+        >
           <thead>
-            <Tr>
-              <Th>Key</Th>
+            <Tr role="row">
+              <Th role="columnheader">Key</Th>
               {locales.map((locale) => {
                 const { status } = languageDisplayNames[locale]
                 return (
-                  <Th key={locale}>
+                  <Th key={locale} role="columnheader">
                     {locale}
                     {status ? ` (${status})` : null}
                   </Th>
