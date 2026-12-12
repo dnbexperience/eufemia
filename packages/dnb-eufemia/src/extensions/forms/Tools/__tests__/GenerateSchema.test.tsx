@@ -1,6 +1,7 @@
 import type { RefObject } from 'react'
 import { render } from '@testing-library/react'
-import { Field, Form, Value, Tools, makeAjvInstance } from '../../'
+import { Field, Form, Value, Tools } from '../../'
+import { makeAjvInstance } from '../../ajv'
 import type { GenerateRef } from '../GenerateSchema'
 
 describe('Tools.GenerateSchema', () => {

@@ -17,7 +17,8 @@ import {
 } from '../../../../../core/test-utils/testSetup'
 import { Translation } from '../../../../../shared'
 import type { OnSubmit, OnSubmitRequest } from '../../..'
-import { Field, Form, Iterate, Wizard, makeAjvInstance } from '../../..'
+import { Field, Form, Iterate, Wizard } from '../../..'
+import { makeAjvInstance } from '../../../ajv'
 import DataContext from '../../../DataContext/Context'
 import WizardContext from '../../Context'
 

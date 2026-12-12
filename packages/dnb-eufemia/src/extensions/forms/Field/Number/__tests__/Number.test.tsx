@@ -10,15 +10,8 @@ import {
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { JSONSchema } from '../../..'
-import {
-  DataContext,
-  Field,
-  FieldBlock,
-  Form,
-  Iterate,
-  makeAjvInstance,
-  z,
-} from '../../..'
+import { DataContext, Field, FieldBlock, Form, Iterate, z } from '../../..'
+import { makeAjvInstance } from '../../../ajv'
 import {
   formatCurrency,
   formatPercent,

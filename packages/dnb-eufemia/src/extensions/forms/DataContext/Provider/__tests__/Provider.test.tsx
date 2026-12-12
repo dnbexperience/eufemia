@@ -38,14 +38,13 @@ import {
   Form,
   DataContext,
   Field,
-  Ajv,
   Iterate,
   Wizard,
   Value,
-  makeAjvInstance,
   withValidatorOptions,
   z,
 } from '../../../'
+import { Ajv, makeAjvInstance } from '../../../ajv'
 import { isCI } from 'repo-utils'
 import { useFieldProps } from '../../../hooks'
 import type { FieldStringProps as StringFieldProps } from '../../../Field/String'

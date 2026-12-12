@@ -4,14 +4,8 @@ import userEvent from '@testing-library/user-event'
 import { Flex } from '../../../../../components'
 import IterateItemContext from '../../IterateItemContext'
 import { useItem } from '../../hooks'
-import {
-  Ajv,
-  Field,
-  Form,
-  Iterate,
-  makeAjvInstance,
-  Value,
-} from '../../..'
+import { Field, Form, Iterate, Value } from '../../..'
+import { Ajv, makeAjvInstance } from '../../../ajv'
 import nbNO from '../../../constants/locales/nb-NO'
 
 const tr = {

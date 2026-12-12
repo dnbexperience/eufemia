@@ -16,11 +16,11 @@ import {
   Field,
   FieldBlock,
   Form,
-  makeAjvInstance,
   Value,
   ValueBlock,
   Wizard,
 } from '../../..'
+import { makeAjvInstance } from '../../../ajv'
 import * as z from 'zod'
 import type { ContextState } from '../../../DataContext'
 

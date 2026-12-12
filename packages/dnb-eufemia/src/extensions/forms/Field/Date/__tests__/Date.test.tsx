@@ -11,14 +11,8 @@ import {
   axeComponent,
   spyOnEufemiaWarn,
 } from '../../../../../core/test-utils/testSetup'
-import {
-  DataContext,
-  Field,
-  FieldBlock,
-  Form,
-  makeAjvInstance,
-  Wizard,
-} from '../../..'
+import { DataContext, Field, FieldBlock, Form, Wizard } from '../../..'
+import { makeAjvInstance } from '../../../ajv'
 import nbNO from '../../../constants/locales/nb-NO'
 import enGB from '../../../constants/locales/en-GB'
 import type { DateFormatOptions } from '../../../../../components/date-format/DateFormatUtils'
