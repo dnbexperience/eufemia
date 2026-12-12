@@ -44,6 +44,28 @@
   body {
     margin: 0;
   }
+
+  @include formReset();
+}
+
+// Pass a $scope to limit the rule to a wrapper element and its content
+@mixin formReset($scope: null) {
+  $selector: 'form';
+
+  @if $scope {
+    $selector: '#{$scope} form';
+  }
+
+  /**
+   * Remove the bottom margin browsers add to forms in Quirks mode.
+   * Zero specificity, so form styles of the app take precedence.
+   * Isolated builds add the scope class to this rule,
+   * so apps that use them need to scope their own form styles too.
+   */
+
+  :where(#{$selector}) {
+    margin-block-end: 0;
+  }
 }
 
 @mixin coreReset() {

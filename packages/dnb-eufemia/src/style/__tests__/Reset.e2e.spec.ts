@@ -81,6 +81,7 @@ for (const theme of ['ui', 'sbanken']) {
                 <button class="dnb-sidebar-menu__item__action" hidden>Hidden</button>
                 <button class="dnb-sidebar-menu__item__action" aria-busy="true">Busy</button>
                 <button class="dnb-sidebar-menu__item__action" disabled>Disabled</button>
+                <form id="reset-test-form"></form>
               </div>
             </div>
           `,
@@ -156,6 +157,40 @@ for (const theme of ['ui', 'sbanken']) {
         await expect(page.locator('[disabled]')).toHaveCSS(
           'cursor',
           'not-allowed'
+        )
+      })
+
+      test('removes the bottom margin of forms in Quirks mode', async ({
+        page,
+      }) => {
+        // The content has no doctype, so browsers apply their quirks styles
+        expect(await page.evaluate(() => document.compatMode)).toBe(
+          'BackCompat'
+        )
+        await expect(page.locator('#reset-test-form')).toHaveCSS(
+          'margin-bottom',
+          '0px'
+        )
+      })
+
+      test('lets app styles loaded before Eufemia set the form margin', async ({
+        page,
+      }) => {
+        await page.evaluate(
+          (selector) => {
+            const style = document.createElement('style')
+            style.textContent = `${selector} { margin-bottom: 10px; }`
+            document.head.prepend(style)
+          },
+          // Isolated apps run their own styles through the same scope plugin
+          mode.startsWith('isolated')
+            ? '.eufemia-scope--reset-test form'
+            : 'form'
+        )
+
+        await expect(page.locator('#reset-test-form')).toHaveCSS(
+          'margin-bottom',
+          '10px'
         )
       })
     })
