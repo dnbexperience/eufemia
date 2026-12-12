@@ -2,15 +2,20 @@ import { defineConfig } from '@playwright/test'
 import { isCI } from 'repo-utils'
 
 // CI splits the portal tests into parallel jobs, e.g. E2E_SHARD=2/3
-const [shardCurrent, shardTotal] = (process.env.E2E_SHARD || '')
-  .split('/')
-  .map(Number)
+const shardEnv = process.env.E2E_SHARD
+const shardMatch = shardEnv?.match(/^(\d+)\/(\d+)$/)
+
+if (shardEnv && !shardMatch) {
+  throw new Error(`E2E_SHARD must look like "2/3", but got "${shardEnv}"`)
+}
 
 export default defineConfig({
   timeout: 30_000,
   globalTimeout: 30 * 60_000,
   retries: 3,
-  shard: shardTotal ? { current: shardCurrent, total: shardTotal } : null,
+  shard: shardMatch
+    ? { current: Number(shardMatch[1]), total: Number(shardMatch[2]) }
+    : null,
   reporter: [
     ['list'],
     ['json', { outputFile: 'test-results/e2e-results.json' }],
