@@ -118,6 +118,38 @@ describe('Table', () => {
     )
   })
 
+  it('gives cells a minimum width on small screens only in tables with up to 4 columns', () => {
+    const renderRow = (count: number) => (
+      <Table>
+        <table>
+          <tbody>
+            <tr>
+              {Array.from({ length: count }, (_, i) => (
+                <td key={i}>Cell</td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </Table>
+    )
+
+    const { container: narrow } = render(renderRow(4))
+    const { container: wide } = render(renderRow(5))
+
+    const css = Array.from(document.querySelectorAll('style'))
+      .map((style) => style.textContent)
+      .join('')
+      .replace(/\s+/g, '')
+
+    const hasMinWidth = (table: HTMLTableElement) =>
+      Array.from(table.classList).some((className) =>
+        new RegExp(`\\.${className}td\\{[^}]*min-width:6rem`).test(css)
+      )
+
+    expect(hasMinWidth(narrow.querySelector('table'))).toBe(true)
+    expect(hasMinWidth(wide.querySelector('table'))).toBe(false)
+  })
+
   it('lets hyphenated tokens wrap in narrow tables', () => {
     render(
       <Table>

@@ -17,7 +17,6 @@ const StyledTable = styled(TableElement)`
   /* Let text wrap on small screens, so more columns fit the screen */
   @media screen and (max-width: 40em) {
     td {
-      min-width: 6rem;
       white-space: normal;
     }
 
@@ -31,6 +30,15 @@ const StyledTable = styled(TableElement)`
   @media screen and (min-width: 40.0625em) {
     td wbr {
       display: none;
+    }
+  }
+`
+
+// Tables with more columns scroll anyway, so they do not get a minimum width
+const NarrowStyledTable = styled(StyledTable)`
+  @media screen and (max-width: 40em) {
+    td {
+      min-width: 6rem;
     }
   }
 `
@@ -125,11 +133,13 @@ export default function Table({ children }) {
     }
   )
 
+  const TableComponent = columnCount > 4 ? StyledTable : NarrowStyledTable
+
   return (
     <TableElement.ScrollView bottom="medium">
-      <StyledTable border outline>
+      <TableComponent border outline>
         {children}
-      </StyledTable>
+      </TableComponent>
     </TableElement.ScrollView>
   )
 }
