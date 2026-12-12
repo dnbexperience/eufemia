@@ -93,6 +93,31 @@ describe('Table', () => {
     )
   })
 
+  it('hides the line break hints on larger screens', () => {
+    render(
+      <Table>
+        <table>
+          <tbody>
+            <tr>
+              <td>
+                <Code>@dnb/eufemia/components/input/InputPassword</Code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </Table>
+    )
+
+    const css = Array.from(document.querySelectorAll('style'))
+      .map((style) => style.textContent)
+      .join('')
+      .replace(/\s+/g, '')
+
+    expect(css).toMatch(
+      /@mediascreenand\(min-width:40\.0625em\)\{[^}]*tdwbr\{display:none;\}/
+    )
+  })
+
   it('lets hyphenated tokens wrap in narrow tables', () => {
     render(
       <Table>

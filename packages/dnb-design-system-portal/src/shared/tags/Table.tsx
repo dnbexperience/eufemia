@@ -26,6 +26,13 @@ const StyledTable = styled(TableElement)`
       overflow-wrap: break-word;
     }
   }
+
+  /* Chromium breaks at <wbr> even inside white-space: nowrap */
+  @media screen and (min-width: 40.0625em) {
+    td wbr {
+      display: none;
+    }
+  }
 `
 
 export default function Table({ children }) {
