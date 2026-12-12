@@ -68,6 +68,7 @@ jobs:
           CONTINUE_ON_TOKEN_REVIEW_FAILURE: ${{ inputs.continue_on_token_review_failure }}
           SKIP_SNAPSHOT_UPDATE: ${{ inputs.skip_snapshot_update }}
           SKIP_MAKE_PROPERTIES: ${{ inputs.skip_make_properties }}
+          FIGMA_EXPRESSIVE_FILE: ${{ vars.FIGMA_EXPRESSIVE_FILE }}
         run: |
           if [ -n "$OUTPUT_BRANCH" ]; then
             branch=$OUTPUT_BRANCH
@@ -98,6 +99,11 @@ jobs:
             echo "- Continue on token review failure: $CONTINUE_ON_TOKEN_REVIEW_FAILURE"
             echo "- Skip snapshot update: $SKIP_SNAPSHOT_UPDATE"
             echo "- Skip make-properties and lock file generation: $SKIP_MAKE_PROPERTIES"
+            if [ -n "$FIGMA_EXPRESSIVE_FILE" ]; then
+              echo "- Expressive colors: included in the Figma sync"
+            else
+              echo "- Expressive colors: using the committed export. Set FIGMA_EXPRESSIVE_FILE to include them in the sync."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Check if branch has PR
@@ -144,6 +150,7 @@ jobs:
         env:
           FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
           FIGMA_TOKENS_FILE: ${{ vars.FIGMA_TOKENS_FILE }}
+          FIGMA_EXPRESSIVE_FILE: ${{ vars.FIGMA_EXPRESSIVE_FILE }}
 
       - name: Design tokens fetch only (debug)
         if: inputs.skip_make_properties
@@ -154,6 +161,7 @@ jobs:
         env:
           FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
           FIGMA_TOKENS_FILE: ${{ vars.FIGMA_TOKENS_FILE }}
+          FIGMA_EXPRESSIVE_FILE: ${{ vars.FIGMA_EXPRESSIVE_FILE }}
 
       - name: Detect design token changes
         id: changes
@@ -298,11 +306,12 @@ jobs:
         run: |
           token_scss='packages/dnb-eufemia/src/style/themes/*/tokens*.scss'
           foundation_scss='packages/dnb-eufemia/src/style/themes/*/foundation.scss'
+          expressive_scss='packages/dnb-eufemia/src/style/themes/*/*-theme-expressive-colors.scss'
 
           # Declarations on the added (+) or removed (-) side of the diff
           token_names() {
-            git diff -U0 "$BASE_SHA..HEAD" -- "$token_scss" |
-              sed -n "s/^$1[[:space:]]*\(--token-[a-z0-9-]*\):.*/\1/p" |
+            git diff -U0 "$BASE_SHA..HEAD" -- "$token_scss" "$expressive_scss" |
+              sed -nE "s/^[$1][[:space:]]*(--(token|expressive)-[a-z0-9-]+):.*/\1/p" |
               sort -u
           }
 
@@ -317,7 +326,7 @@ jobs:
           added=$(comm -23 <(token_names '+') <(token_names '-'))
           removed=$(comm -13 <(token_names '+') <(token_names '-'))
           themes=$(git diff --name-only "$BASE_SHA..HEAD" \
-            -- "$token_scss" "$foundation_scss" |
+            -- "$token_scss" "$foundation_scss" "$expressive_scss" |
             cut -d/ -f6 |
             sed 's/^ui$/DNB/; s/^sbanken$/Sbanken/; s/^carnegie$/Carnegie/' |
             sort -u | paste -sd, - | sed 's/,/, /g')
@@ -418,7 +427,7 @@ jobs:
             synced_branch=$GITHUB_REF_NAME
           fi
 
-          message="Design tokens are already synchronized with Figma on branch \`$synced_branch\`. Nothing was committed to \`$BRANCH\`."
+          message="No changes from the configured Figma files on branch \`$synced_branch\`. Nothing was committed to \`$BRANCH\`."
 
           if [ "$BRANCH_EXISTS" != true ] && [ "$BRANCH_CREATED" != true ]; then
             message="$message Branch \`$BRANCH\` was not created."

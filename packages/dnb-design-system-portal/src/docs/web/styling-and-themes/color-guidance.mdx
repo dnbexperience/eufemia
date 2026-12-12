@@ -20,7 +20,7 @@ Choose a color by its role, state, and background. A token name describes its pu
 1. Use semantic `--token-color-*` tokens: `text` for content, `background` for surfaces, `stroke` for borders, and `icon` for icons. `component` tokens are internal to Eufemia.
 2. Let base tokens adapt to light and dark mode. Use `inverse` on surfaces that reverse with the scheme, `ondark` on fixed dark surfaces, and `onlight` where available on fixed light surfaces. `static` fixes the value, not its contrast.
 3. Use `text-neutral-alternative` for secondary text and placeholders. Avoid `text-neutral-subtle` for readable content. Disabled tokens belong only on inactive controls; read-only content still needs readable contrast.
-4. Reserve decorative tokens for branded fills. Keep each decorative set together; use semantic tokens for text and states.
+4. Use decorative tokens for branded fills that should adapt to the color scheme. Keep each decorative set together. Use semantic tokens for text and states.
 
 ## Text and background pairs
 
@@ -64,6 +64,34 @@ Use `icon-*` for an icon's role, even when its SVG uses `stroke`. Choose it agai
 - **Status:** FormStatus uses neutral message text, a subtle status background, and a matching status icon and optional outline. Input keeps its value neutral; its border and message carry errors. Include text or another visible cue alongside color.
 - **Focus:** Use the shared focus outline and keep text, icons, and backgrounds unchanged. Input uses its own border treatment. Follow the [focus guidance](/web/accessibility/focus/#keyboard-focus-styling) for surface variants and exceptions.
 - **Selection:** Keep selected separate from pressed. ToggleButton retains its selected pair during hover and press. Selected Dropdown options retain inverse text as their fill changes.
+
+## Expressive colors
+
+Use Expressive colors for brand illustrations and program accents that need a specific color. Expressive colors keep the same values in light and dark mode. Use semantic color tokens for text, controls, status, and focus.
+
+For text on a fixed light surface, start with `--token-color-text-neutral-onlight`. For a fixed dark surface, start with `--token-color-text-neutral-ondark`. Check contrast in each supported mode.
+
+### Import a palette
+
+Import the Expressive palette once alongside the Sbanken theme.
+
+```js
+import '@dnb/eufemia/style/themes/sbanken/sbanken-theme-expressive-colors.min.css'
+```
+
+Give a campaign illustration a Daylight backdrop in both light and dark mode.
+
+```css
+.campaign-illustration {
+  background-color: var(--expressive-sbanken-daylight);
+}
+```
+
+### Find or request a color
+
+Browse the [Expressive palette in Figma](https://www.figma.com/design/kHiGvNhQnWzHx2GTVv6Xa5/Eufemia-Expressive?node-id=3-9). CSS names follow `--expressive-<brand>[-<program>]-<color-name>`. The color name describes its appearance, such as `deep-sea`.
+
+When requesting a color, share where you intend to use it and which brand or program it belongs to. See the [Figma sync and naming rules](/web/contribute/deploy/tokens/#expressive-colors).
 
 ## Check the result
 

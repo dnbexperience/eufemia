@@ -1,8 +1,12 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import * as sass from 'sass'
 import postcss from 'postcss'
+import {
+  expressiveNamespace,
+  expressiveStylePaths,
+} from './expressiveColors.ts'
 import { foundationPrefixMap } from '../prebuild/tasks/foundationPrefixMap.ts'
 
 export const tokenModes = [
@@ -186,7 +190,10 @@ const collectDeclarations = (css: string): TokenValues => {
   return declarations
 }
 
-export const resolveTokenValues = (css: string): TokenValues => {
+export const resolveTokenValues = (
+  css: string,
+  prefix = '--token-'
+): TokenValues => {
   const declarations = collectDeclarations(css)
   const resolve = (name: string, chain: string[] = []): string => {
     if (chain.includes(name)) {
@@ -204,9 +211,51 @@ export const resolveTokenValues = (css: string): TokenValues => {
   }
   return Object.fromEntries(
     Object.keys(declarations)
-      .filter((name) => name.startsWith('--token-'))
+      .filter((name) => name.startsWith(prefix))
       .sort()
       .map((name) => [name, resolve(name)])
+  )
+}
+
+const themeRoot = 'packages/dnb-eufemia/src/style/themes/'
+
+const readThemeFile = (
+  repositoryRoot: string,
+  file: string,
+  revision?: string
+) =>
+  revision
+    ? execFileSync('git', ['show', revision + ':' + file], {
+        cwd: repositoryRoot,
+        encoding: 'utf8',
+      })
+    : readFileSync(path.join(repositoryRoot, file), 'utf8')
+
+export const loadExpressiveColors = (
+  repositoryRoot: string,
+  revision?: string
+) => {
+  const files = Object.values(expressiveStylePaths).map(
+    (file) => themeRoot + file
+  )
+  const existingFiles = revision
+    ? execFileSync(
+        'git',
+        ['ls-tree', '--name-only', revision, '--', ...files],
+        {
+          cwd: repositoryRoot,
+          encoding: 'utf8',
+        }
+      )
+        .split('\n')
+        .filter(Boolean)
+    : files.filter((file) => existsSync(path.join(repositoryRoot, file)))
+
+  return resolveTokenValues(
+    existingFiles
+      .map((file) => readThemeFile(repositoryRoot, file, revision))
+      .join('\n'),
+    '--' + expressiveNamespace + '-'
   )
 }
 
@@ -215,14 +264,8 @@ export const loadTokenModes = (
   revision?: string
 ): TokenMode[] => {
   const read = (file: string) =>
-    revision
-      ? execFileSync('git', ['show', revision + ':' + file], {
-          cwd: repositoryRoot,
-          encoding: 'utf8',
-        })
-      : readFileSync(path.join(repositoryRoot, file), 'utf8')
+    readThemeFile(repositoryRoot, file, revision)
   return tokenModes.map(({ brand, mode, name }) => {
-    const themeRoot = 'packages/dnb-eufemia/src/style/themes/'
     let sourceBrand: string = brand
     if (revision && brand === 'birdhouse') {
       const existing = execFileSync(
@@ -270,8 +313,12 @@ export const loadTokenModes = (
   })
 }
 
+const isColorToken = (name: string) =>
+  name.startsWith('--token-color-') ||
+  name.startsWith('--' + expressiveNamespace + '-')
+
 const sameValue = (name: string, a: string, b: string) =>
-  name.startsWith('--token-color-')
+  isColorToken(name)
     ? JSON.stringify(parseColor(a)) === JSON.stringify(parseColor(b))
     : a === b
 
@@ -280,7 +327,7 @@ export const changedTokens = (before: TokenValues, after: TokenValues) =>
     .sort()
     .flatMap((name) => {
       for (const value of [before[name], after[name]]) {
-        if (name.startsWith('--token-color-') && value !== undefined) {
+        if (isColorToken(name) && value !== undefined) {
           parseColor(value)
         }
       }
@@ -676,7 +723,8 @@ const ratioText = (ratio: number) => ratio.toFixed(2) + ':1'
 export const reviewTokenChanges = (
   before: ReturnType<typeof loadTokenModes>,
   after: ReturnType<typeof loadTokenModes>,
-  heldBack: HeldBackToken[] = []
+  heldBack: HeldBackToken[] = [],
+  expressiveChanges: ReturnType<typeof changedTokens> = []
 ) => {
   const changes: string[][] = []
   const regressions: string[] = []
@@ -778,6 +826,18 @@ export const reviewTokenChanges = (
       'Semantic tokens whose generated value changed, compared with the base.',
       ['Theme / mode', 'Token', 'Before', 'After'],
       changes
+    ),
+    '',
+    '## Expressive color changes',
+    '',
+    ...table(
+      'Changes to the opt-in Expressive palette.',
+      ['Color', 'Before', 'After'],
+      expressiveChanges.map(({ name, before, after }) => [
+        name,
+        before ?? 'Not present',
+        after ?? 'Removed',
+      ])
     ),
     '',
     '## New cross-brand foundation references',

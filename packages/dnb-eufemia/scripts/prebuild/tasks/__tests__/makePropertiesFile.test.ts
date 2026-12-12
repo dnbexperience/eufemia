@@ -9,10 +9,15 @@ import makePropertiesFile, {
   syncTypographyProperties,
   getTypographyFontProperties,
   makeTypographyPropertiesSCSS,
+  makeExpressiveColorSCSS,
   generateColorMixFallback,
   readLockedTokens,
 } from '../makePropertiesFile'
 import { log } from '../../../lib'
+import {
+  expressiveStylePaths,
+  expressiveTokenFileName,
+} from '../../../figma/expressiveColors'
 
 const colorsVariableSetId =
   'VariableCollectionId:e5cc40ef8bbcdb0b7df7793463523846b0a81d09/6948:19'
@@ -366,6 +371,16 @@ describe('makePropertiesFile', () => {
   })
 
   describe('Tokens snapshots for', () => {
+    it("Expressive colors for 'sbanken'", async () => {
+      const { readFileSync } = await import('fs')
+      const styles = readFileSync(
+        'src/style/themes/' + expressiveStylePaths.sbanken,
+        'utf-8'
+      )
+
+      expect(styles).toMatchSnapshot()
+    })
+
     it('ui', () => {
       expect(global.uiTokens).toMatchSnapshot()
       expect(global.uiTokensDark).toMatchSnapshot()
@@ -1918,4 +1933,41 @@ describe('makePropertiesFile', () => {
       ).toEqual([])
     })
   })
+})
+
+it.each([
+  [
+    {
+      dnb: {
+        gold: { $type: 'color', $value: { alpha: 1, hex: '#fdbb31' } },
+      },
+    },
+    'Unsupported Expressive color brand "dnb"',
+  ],
+  [
+    { sbanken: { size: { $type: 'number', $value: 1 } } },
+    'Expressive tokens must be colors',
+  ],
+])('rejects invalid Expressive exports (%j)', async (tokens, message) => {
+  const fs = await import('fs/promises')
+  const path = await import('path')
+  const { tmpdir } = await import('os')
+  const directory = await fs.mkdtemp(
+    path.join(tmpdir(), 'eufemia-expressive-')
+  )
+
+  try {
+    const figmaPath = path.join(directory, 'figma')
+    await fs.mkdir(figmaPath)
+    await fs.writeFile(
+      path.join(figmaPath, expressiveTokenFileName),
+      JSON.stringify(tokens)
+    )
+
+    await expect(makeExpressiveColorSCSS(directory)).rejects.toThrow(
+      message
+    )
+  } finally {
+    await fs.rm(directory, { force: true, recursive: true })
+  }
 })

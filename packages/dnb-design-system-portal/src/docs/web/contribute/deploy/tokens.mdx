@@ -50,6 +50,16 @@ The workflow writes `color.tokens.json` with only the foundation colors the bran
 
 The workflow needs the repository secret `FIGMA_TOKEN` (a personal access token with the `file_variables:read` scope) and the repository variable `FIGMA_TOKENS_FILE` (the key of the "💻 Eufemia - Web" file). The Figma variables API is only available to Enterprise organizations.
 
+#### Expressive colors
+
+Set the repository variable `FIGMA_EXPRESSIVE_FILE` to the main file key of Eufemia Expressive. The same `FIGMA_TOKEN` account needs access to both files. Without the variable, the workflow uses the committed Expressive export.
+
+In the `Expressive colors` collection, use one mode and alias each variable directly to a Foundation color in the `colors` collection. Use `Brand/expressive/color-name` or `Brand/Program/expressive/color-name`. The color name describes its visual identity in lowercase kebab case. For brand and program names, the sync lowercases letters and replaces spaces with hyphens. When providing Web code syntax, use the generated CSS name. For example, `Sbanken/expressive/deep-sea` becomes `--expressive-sbanken-deep-sea`.
+
+The web sync currently exports the Sbanken palette to its own stylesheet.
+
+Publish Expressive changes in Figma before syncing. The workflow exports only published Sbanken colors and stops if one has been renamed, hidden, or deleted in the main file. Figma's REST API supplies current values from the main file, so publish value edits before running the workflow too. Review Expressive additions, value changes, and removals in the same pull request as the brand token updates. Expressive colors have no predefined foreground and background pairs.
+
 ### 2. Exporting design tokens manually
 
 As a fallback, the same files can be exported by hand.
@@ -93,7 +103,7 @@ When a new Figma value would lower the contrast of a token pair below its target
 
 To generate the files manually you can run the command `yarn workspace @dnb/eufemia make-properties`.
 
-To fetch the tokens from Figma locally, add `FIGMA_TOKEN` and `FIGMA_TOKENS_FILE` to your `.env` file and run `yarn workspace @dnb/eufemia figma:tokens`.
+To fetch the tokens from Figma locally, add `FIGMA_TOKEN` and `FIGMA_TOKENS_FILE` to your `.env` file and run `yarn workspace @dnb/eufemia figma:tokens`. Set `FIGMA_EXPRESSIVE_FILE` in the same file to include the Expressive palette.
 
 ### Typography mapping
 

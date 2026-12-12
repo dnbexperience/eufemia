@@ -1,6 +1,6 @@
+import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import {
-  cpSync,
   mkdtempSync,
   mkdirSync,
   readFileSync,
@@ -11,16 +11,28 @@ import os from 'node:os'
 import path from 'node:path'
 import { tokenModes } from '../tokenReview'
 
-it('reviews uncommitted values against the merge base and returns a failing exit code for a regression', () => {
+it(
+  'reviews uncommitted values against the merge base and returns a failing exit code for a regression',
+  { timeout: 15_000 },
+  verifyTokenReport
+)
+
+function verifyTokenReport() {
   const repositoryRoot = path.resolve(__dirname, '../../../../..')
   const temporaryRoot = mkdtempSync(
     path.join(os.tmpdir(), 'eufemia-token-review-')
   )
   const themePath = 'packages/dnb-eufemia/src/style/themes'
+  // Generator tests can rewrite the theme files in the working tree.
+  const readCommittedThemeFile = (file: string) =>
+    execFileSync('git', ['show', 'HEAD:' + themePath + '/' + file], {
+      cwd: repositoryRoot,
+      encoding: 'utf8',
+    })
   const git = (...args: string[]) =>
     execFileSync('git', args, { cwd: temporaryRoot, stdio: 'pipe' })
-  const commit = () => {
-    git('add', '.')
+  const commit = (...files: string[]) => {
+    git('add', ...(files.length ? files : ['.']))
     git(
       '-c',
       'user.name=Token test',
@@ -31,8 +43,8 @@ it('reviews uncommitted values against the merge base and returns a failing exit
       'Token fixture'
     )
   }
-  const review = (base: string, output: string) =>
-    spawnSync(
+  const review = (base: string, output: string, expectedStatus = 0) => {
+    const result = spawnSync(
       process.execPath,
       [
         '--experimental-strip-types',
@@ -45,6 +57,13 @@ it('reviews uncommitted values against the merge base and returns a failing exit
       ],
       { cwd: temporaryRoot, encoding: 'utf8' }
     )
+    assert.equal(
+      result.status,
+      expectedStatus,
+      result.error?.message ?? result.stderr
+    )
+    return result
+  }
 
   try {
     for (const brand of new Set(tokenModes.map(({ brand }) => brand))) {
@@ -58,9 +77,9 @@ it('reviews uncommitted values against the merge base and returns a failing exit
         'tokens.scss',
         ...(brand === 'carnegie' ? [] : ['tokens-dark.scss']),
       ]) {
-        cpSync(
-          path.join(repositoryRoot, themePath, brand, file),
-          path.join(directory, file)
+        writeFileSync(
+          path.join(directory, file),
+          readCommittedThemeFile(brand + '/' + file)
         )
       }
     }
@@ -77,7 +96,6 @@ it('reviews uncommitted values against the merge base and returns a failing exit
     git('init', '--initial-branch=main')
     commit()
     git('branch', 'feature')
-
     const tokenFile = path.join(temporaryRoot, themePath, 'ui/tokens.scss')
     const source = readFileSync(tokenFile, 'utf8')
     writeFileSync(
@@ -90,6 +108,19 @@ it('reviews uncommitted values against the merge base and returns a failing exit
     commit()
     git('switch', 'feature')
 
+    const sbankenExpressiveFile = path.join(
+      temporaryRoot,
+      themePath,
+      'sbanken/sbanken-theme-expressive-colors.scss'
+    )
+    const writeExpressiveColors = (declarations: string) =>
+      writeFileSync(
+        sbankenExpressiveFile,
+        ':root {\n' + declarations + '\n}'
+      )
+    writeExpressiveColors(
+      '--expressive-sbanken-dew: #ccf4cc; --expressive-sbanken-coffee: #201206;'
+    )
     // The preview did not exist in the base revision. It is built from the DNB files with
     // one known change, so the fixture does not depend on the current Birdhouse values.
     const birdhouseDirectory = path.join(
@@ -103,10 +134,7 @@ it('reviews uncommitted values against the merge base and returns a failing exit
       'tokens.scss',
       'tokens-dark.scss',
     ]) {
-      const content = readFileSync(
-        path.join(repositoryRoot, themePath, 'ui', file),
-        'utf8'
-      )
+      const content = readCommittedThemeFile('ui/' + file)
       writeFileSync(
         path.join(birdhouseDirectory, file),
         file === 'tokens.scss'
@@ -145,13 +173,35 @@ it('reviews uncommitted values against the merge base and returns a failing exit
     const regressions = () =>
       readFileSync(output, 'utf8').split('## Contrast regressions')[1] ??
       ''
-    expect(review('main', output).status).toBe(0)
+    review('main', output)
     expect(regressions()).toBe('')
     expect(readFileSync(output, 'utf8')).toContain(
       '| DNB dark | --token-color-stroke-action-focus | #dae8ff | #276ace | --token-color-background-neutral | 12.26:1 | 2.92:1 | 3:1 | – |'
     )
     expect(readFileSync(output, 'utf8')).toContain(
       '| Birdhouse light | --token-color-background-page-background | #fff | #f6f1e8 |'
+    )
+
+    expect(readFileSync(output, 'utf8')).toContain(
+      '| --expressive-sbanken-dew | Not present | #ccf4cc |'
+    )
+
+    commit(sbankenExpressiveFile)
+    writeExpressiveColors(
+      '--expressive-sbanken-coffee: #211307; --expressive-sbanken-plum: #4a2a3c;'
+    )
+    review('HEAD', output)
+    const paletteReport = readFileSync(output, 'utf8').split(
+      '## Expressive color changes'
+    )[1]
+    expect(paletteReport).toContain(
+      '| --expressive-sbanken-coffee | #201206 | #211307 |'
+    )
+    expect(paletteReport).toContain(
+      '| --expressive-sbanken-plum | Not present | #4a2a3c |'
+    )
+    expect(paletteReport).toContain(
+      '| --expressive-sbanken-dew | #ccf4cc | Removed |'
     )
 
     writeFileSync(
@@ -161,8 +211,7 @@ it('reviews uncommitted values against the merge base and returns a failing exit
         '--token-color-text-action: #aaa'
       )
     )
-    const result = review('main', output)
-    expect(result.status).toBe(1)
+    const result = review('main', output, 1)
     expect(result.stderr).toContain('reduce contrast')
     expect(readFileSync(output, 'utf8')).toContain(
       '--token-color-text-action | #007272 | #aaa'
@@ -173,4 +222,4 @@ it('reviews uncommitted values against the merge base and returns a failing exit
   } finally {
     rmSync(temporaryRoot, { recursive: true, force: true })
   }
-})
+}

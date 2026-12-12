@@ -195,6 +195,7 @@ describe('findMissingEntryPoints', () => {
     'style/dnb-ui-basis.min.css',
     'style/dnb-ui-core.min.css',
     'style/dnb-ui-components.min.css',
+    'style/themes/sbanken/sbanken-theme-expressive-colors.min.css',
   ]
 
   it('returns no violations when entry points and CSS bundles are present', () => {
@@ -221,6 +222,9 @@ describe('findMissingEntryPoints', () => {
     expect(errors).toHaveLength(1)
     expect(errors[0]).toContain('CSS bundle')
     expect(errors[0]).toContain('dnb-ui-components.min.css')
+    expect(errors[0]).toContain(
+      'style/themes/sbanken/sbanken-theme-expressive-colors.min.css'
+    )
   })
 
   it('normalises leading ./ and backslashes before matching', () => {

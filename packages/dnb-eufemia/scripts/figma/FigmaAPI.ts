@@ -20,6 +20,7 @@ type FetchFigmaIconsOptions = {
 
 type FetchFigmaTokensOptions = {
   figmaFile?: string
+  expressiveFile?: string
   tokensDir?: string
 }
 
@@ -74,11 +75,16 @@ export const fetchFigmaAll = async ({
 
 export const fetchFigmaTokens = async ({
   figmaFile = process.env.FIGMA_TOKENS_FILE,
+  expressiveFile = process.env.FIGMA_EXPRESSIVE_FILE,
   ...args
 }: FetchFigmaTokensOptions = {}) => {
   try {
     log.start('> Figma: Starting the design tokens fetch')
-    const files = await extractTokens({ figmaFile, ...args })
+    const files = await extractTokens({
+      figmaFile,
+      expressiveFile,
+      ...args,
+    })
     log.succeed(
       `> Figma: Design tokens conversion done (${files.length} files)`
     )
