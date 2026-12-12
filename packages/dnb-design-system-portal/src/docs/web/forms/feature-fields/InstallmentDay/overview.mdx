@@ -1,0 +1,81 @@
+---
+showTabs: true
+---
+
+import * as Examples from './Examples'
+
+## Overview
+
+`Field.InstallmentDay` is a dropdown-based field for selecting which day of the month a recurring monthly payment is made, such as a loan installment or standing order.
+
+The dropdown lists the available days as plain numbers, while the selected value is shown as a readable ordinal phrase (for example "15th day of the month").
+
+The value type is `number | 'last'`.
+
+There is a corresponding [Value.InstallmentDay](/web/forms/Value/InstallmentDay) component.
+
+### Import
+
+```tsx
+import { Field } from '@dnb/eufemia/extensions/forms'
+render(<Field.InstallmentDay />)
+```
+
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Field/InstallmentDay)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/feature-fields/InstallmentDay)
+
+### Available days
+
+By default, `Field.InstallmentDay` shows days 1–28 plus a "Last day of the month" option. Days 29–31 are excluded because they do not exist in every month. The "Last day of the month" option serves customers paid at month end. Use the `days` prop to override the available days, and `showLastDay={false}` to remove the last day option.
+
+## Demos
+
+### Default
+
+Days 1–28 with "Last day of the month".
+
+<Examples.Default />
+
+### With a value
+
+<Examples.WithValue />
+
+### Constrained days
+
+Use the `days` prop to limit available options to specific days.
+
+<Examples.ConstrainedDays />
+
+### Without last day of the month
+
+Use `showLastDay={false}` to hide the "Last day of the month" option.
+
+<Examples.WithoutLastDay />
+
+### Constrained days without last day
+
+Combine `days` and `showLastDay={false}` for a compact selection without the "Last day of the month" option.
+
+<Examples.ConstrainedWithoutLastDay />
+
+### Required
+
+<Examples.Required />
+
+### Disabled
+
+<Examples.Disabled />
+
+### With help
+
+<Examples.WithHelp />
+
+### Transform in and out
+
+Internally the field works with clean values – a number (`1`–`28`) or `'last'`. When the backend expects a different wire format, such as a fixed two-digit day (`'01'`–`'28'`) with a sentinel for the last day of the month, use `transformOut` to convert the value at the API boundary. The converted value is what gets stored in the form data and passed to `onChange` and `onSubmit`. Use `transformIn` to convert incoming data (for example initial values) back to the field's internal value so it displays correctly.
+
+When you show the same value with [Value.InstallmentDay](/web/forms/Value/InstallmentDay), give it the same `transformIn`. Without it, the stored `'01'` and `'last-day'` are shown as "01st day of the month" and "last-dayth day of the month".
+
+<Examples.TransformToBackendFormat />
