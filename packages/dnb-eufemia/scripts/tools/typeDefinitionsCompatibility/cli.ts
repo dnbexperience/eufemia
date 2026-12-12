@@ -27,13 +27,13 @@ const requireFromPackage = createRequire(
   path.join(packageRoot, 'package.json')
 )
 
-function readCompiler(packageJsonPath: string) {
+function readCompiler(
+  packageJsonPath: string,
+  bin = path.join(path.dirname(packageJsonPath), 'bin', 'tsc')
+) {
   const { version } = JSON.parse(readFileSync(packageJsonPath, 'utf8'))
 
-  return {
-    bin: path.join(path.dirname(packageJsonPath), 'bin', 'tsc'),
-    version: String(version),
-  }
+  return { bin, version: String(version) }
 }
 
 function run(bin: string, args: Array<string>) {
@@ -93,11 +93,14 @@ async function main() {
     requireFromPackage.resolve('typescript/package.json')
   )
   // --candidate takes the bin/tsc of another TypeScript 7 package, such as a beta
-  const candidate = readCompiler(
-    candidatePath
-      ? path.resolve(candidatePath, '..', '..', 'package.json')
-      : requireFromPackage.resolve('typescript-native/package.json')
-  )
+  const candidate = candidatePath
+    ? readCompiler(
+        path.resolve(candidatePath, '..', '..', 'package.json'),
+        path.resolve(candidatePath)
+      )
+    : readCompiler(
+        requireFromPackage.resolve('typescript-native/package.json')
+      )
 
   console.log(
     `Comparing type definitions: TypeScript ${baseline.version} (baseline) and ${candidate.version} (candidate)`
