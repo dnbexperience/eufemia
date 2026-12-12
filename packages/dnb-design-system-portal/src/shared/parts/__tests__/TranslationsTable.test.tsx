@@ -5,6 +5,19 @@ import TranslationsTable from '../TranslationsTable'
 
 afterEach(cleanup)
 
+function getInjectedCss() {
+  return Array.from(document.querySelectorAll('style'))
+    .map(
+      (style) =>
+        style.textContent ||
+        Array.from(style.sheet?.cssRules || [])
+          .map((rule) => rule.cssText)
+          .join('')
+    )
+    .join('')
+    .replace(/\s+/g, '')
+}
+
 describe('TranslationsTable', () => {
   it('renders Chat translations from the default source', () => {
     const { container } = render(
@@ -24,5 +37,15 @@ describe('TranslationsTable', () => {
       ['sv-SE', 'Avbruten'],
       ['da-DK', 'Annulleret'],
     ])
+  })
+
+  it('hides the stacked locale labels from screen readers, which read the column header', () => {
+    render(
+      <MemoryRouter>
+        <TranslationsTable localeKey={['Chat.canceled']} />
+      </MemoryRouter>
+    )
+
+    expect(getInjectedCss()).toContain("content:attr(data-locale)/'';")
   })
 })

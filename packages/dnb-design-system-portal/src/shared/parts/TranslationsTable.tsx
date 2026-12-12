@@ -60,7 +60,10 @@ const StyledTable = styled(Table)`
       padding-top: 0;
 
       &::before {
+        /* Hide the label from screen readers, which read the column
+        header. The first line is for browsers without this syntax. */
         content: attr(data-locale);
+        content: attr(data-locale) / '';
         display: block;
         font-size: var(--font-size-small);
         color: var(--token-color-text-neutral-alternative);
