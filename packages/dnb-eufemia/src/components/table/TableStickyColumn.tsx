@@ -9,6 +9,7 @@ export type TableStickyColumnProps = {
 }
 
 const minRoomForOtherColumnsInRem = 8
+const maxWaitForScrollAfterFocusInMs = 500
 
 export const useStickyColumn = (
   elementRef: RefObject<HTMLTableElement>,
@@ -27,6 +28,7 @@ export const useStickyColumn = (
     let isDisabled = false
     let observedCell: HTMLTableCellElement = null
     let frame: number
+    let timeout: ReturnType<typeof setTimeout>
     let checkAfterScroll: () => void = null
 
     const onScroll = () => {
@@ -36,6 +38,7 @@ export const useStickyColumn = (
       tableElem.toggleAttribute('data-sticky-column-overlap', overlaps)
 
       if (checkAfterScroll) {
+        clearTimeout(timeout)
         window.cancelAnimationFrame(frame)
         frame = window.requestAnimationFrame(checkAfterScroll)
         checkAfterScroll = null
@@ -46,6 +49,7 @@ export const useStickyColumn = (
     // The scroll padding includes a gap for the focus ring.
     const onFocusIn = ({ target }: FocusEvent) => {
       checkAfterScroll = null
+      clearTimeout(timeout)
 
       const element = target as HTMLElement
       const cell = element.closest?.('td, th')
@@ -83,6 +87,10 @@ export const useStickyColumn = (
                 checkAfterScroll = null
               })
             })
+          } else {
+            timeout = setTimeout(() => {
+              checkAfterScroll = null
+            }, maxWaitForScrollAfterFocusInMs)
           }
 
           return // stop here
@@ -178,6 +186,7 @@ export const useStickyColumn = (
     onResize()
 
     return () => {
+      clearTimeout(timeout)
       window.cancelAnimationFrame(frame)
       observer?.disconnect()
       window.removeEventListener('resize', onResize)

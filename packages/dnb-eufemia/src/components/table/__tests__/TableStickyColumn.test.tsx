@@ -25,7 +25,9 @@ const StickyColumnTable = ({
       <tbody>
         <Tr>
           <Td>Row</Td>
-          <Td>1</Td>
+          <Td>
+            <button>Wide</button>
+          </Td>
           <Td>Edit</Td>
         </Tr>
       </tbody>
@@ -222,6 +224,96 @@ describe('useStickyColumn', () => {
 
     simulateScroll(150)
     expect(tableElement).toHaveAttribute('data-sticky-column-overlap')
+  })
+
+  describe('when a focused element is scrolled into view after the focus', () => {
+    const view = { left: 0, right: 300 }
+    const stickyCell = { left: 10, right: 130 }
+    const hidden = { left: 400, right: 600 }
+    let buttonRect: { left: number; right: number }
+
+    // The first part of the button is outside the view, the rest is next to the sticky column
+    const partlyUnderneath = { left: 5, right: 205 }
+
+    const nextFrames = () =>
+      new Promise((resolve) => {
+        window.requestAnimationFrame(() => {
+          window.requestAnimationFrame(resolve)
+        })
+      })
+
+    const wait = (ms: number) =>
+      new Promise((resolve) => setTimeout(resolve, ms))
+
+    const renderAndFocus = async () => {
+      buttonRect = hidden
+      vi.spyOn(
+        Element.prototype,
+        'getBoundingClientRect'
+      ).mockImplementation(function (this: Element) {
+        const rect =
+          this.tagName === 'BUTTON'
+            ? buttonRect
+            : this.id === 'scroll-container'
+              ? view
+              : stickyCell
+        return { ...rect, top: 0, bottom: 20 } as DOMRect
+      })
+
+      render(<StickyColumnTable stickyColumn="first" />)
+
+      const scrollTo = vi.fn()
+      getScrollContainer().scrollTo = scrollTo
+
+      const button = document.querySelector('button')
+      vi.spyOn(button, 'matches').mockImplementation(
+        (selector) => selector === ':focus-visible'
+      )
+      button.focus()
+
+      // Once "useStickyColumn" has found the button hidden
+      await nextFrames()
+
+      return scrollTo
+    }
+
+    const scrollButtonIntoView = async () => {
+      buttonRect = partlyUnderneath
+      simulateScroll(200)
+      await nextFrames()
+    }
+
+    it('should move the element clear of the sticky column', async () => {
+      const scrollTo = await renderAndFocus()
+
+      await scrollButtonIntoView()
+
+      expect(scrollTo).toHaveBeenCalledTimes(1)
+      expect(scrollTo).toHaveBeenCalledWith({ left: 195 })
+    })
+
+    it('should not move the element during a later scroll, when no scroll followed the focus', async () => {
+      const scrollTo = await renderAndFocus()
+
+      await wait(600)
+      await scrollButtonIntoView()
+
+      expect(scrollTo).not.toHaveBeenCalled()
+    })
+
+    it('should still move the element when it is focused again after an earlier focus waited', async () => {
+      const scrollTo = await renderAndFocus()
+
+      await wait(400)
+      const button = document.querySelector('button')
+      button.blur()
+      button.focus()
+      await nextFrames()
+      await wait(300)
+      await scrollButtonIntoView()
+
+      expect(scrollTo).toHaveBeenCalledTimes(1)
+    })
   })
 
   it('should reset the table when stickyColumn is removed', () => {
