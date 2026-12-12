@@ -851,9 +851,15 @@ export default function Provider<Data extends JsonObject>(
           .sort((a, b) => {
             for (let i = 0; i < Math.min(a.length, b.length); i++) {
               if (a[i] !== b[i]) {
-                const diff = Number(b[i]) - Number(a[i])
-                if (!isNaN(diff)) {
-                  return diff
+                // Compare as numbers only when both are array indexes,
+                // so object keys like "1a" keep the order consistent
+                const aIsIndex = /^\d+$/.test(a[i])
+                const bIsIndex = /^\d+$/.test(b[i])
+                if (aIsIndex && bIsIndex) {
+                  return Number(b[i]) - Number(a[i])
+                }
+                if (aIsIndex !== bIsIndex) {
+                  return aIsIndex ? 1 : -1
                 }
                 return b[i] > a[i] ? 1 : -1
               }
