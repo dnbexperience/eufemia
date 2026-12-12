@@ -421,15 +421,27 @@ describe('babel build', () => {
 
   it.each(buildStages)(
     'does not include an Object.hasOwn polyfill, since Eufemia uses hasOwnProperty instead, on stage "%s"',
-    (stage) => {
+    async (stage) => {
       stage = makeStagePathException(stage)
 
-      const content = fs.readFileSync(
-        path.resolve(PKG_ROOT, `build${stage}/shared/useTranslation.js`),
-        'utf-8'
+      const buildDir = path.resolve(PKG_ROOT, `build${stage}`)
+      const files = await globby('**/*.js', {
+        cwd: buildDir,
+        ignore: ['cjs/**', 'es/**', 'esm/**', 'umd/**'],
+      })
+
+      expect(files).toContain('shared/useTranslation.js')
+
+      const contents = await Promise.all(
+        files.map((file) =>
+          fs.readFile(path.join(buildDir, file), 'utf-8')
+        )
+      )
+      const filesWithPolyfill = files.filter((file, index) =>
+        contents[index].includes('core-js-pure/stable/object/has-own')
       )
 
-      expect(content).not.toContain('core-js-pure/stable/object/has-own')
+      expect(filesWithPolyfill).toEqual([])
     }
   )
 
