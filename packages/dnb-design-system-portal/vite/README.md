@@ -7,7 +7,6 @@ Current notes for the Eufemia documentation portal's Vite-based development and 
 ```bash
 yarn start              # Vite dev server
 yarn build              # Production prerender build
-yarn build:algolia      # Push search index to Algolia
 yarn serve              # Preview the production build locally
 yarn test:e2e:portal    # Run e2e tests against a preview server
 ```
@@ -37,7 +36,6 @@ vite/
 │   ├── prerender.mjs
 │   ├── prerender-worker.mjs
 │   ├── prerender-utils.ts
-│   ├── push-algolia.mjs
 │   └── generate-llm-metadata.mts
 ├── vite-env.d.ts
 └── README.md
@@ -71,16 +69,17 @@ In production, `prerender.mjs` builds the client and server bundles, collects ro
 
 - `prerender.mjs` runs the full production build and prerender flow.
 - `prerender-utils.ts` contains shared HTML injection and markdown path helpers.
-- `push-algolia.mjs` reuses the MCP/llms.txt MDX converter to index each documentation section and its prose. Production indexing verifies anchors against prerendered HTML and atomically replaces records and search settings, preserving synonyms and rules. Use `--dry-run` to inspect source records without publishing.
 - `generate-llm-metadata.mts` creates `llms.txt` and markdown copies for documentation entries.
 
-The search panel offers Web, iOS, and Android platform chips, defaulting to Web. Changing the platform reruns the current query. Each section record carries a `platform` facet. Routes under `/web/`, `/ios/`, and `/android/` belong to their platform; all other routes, such as `/collections/icons/`, belong to all three. Algolia applies the selected `platform` filter before ranking and limiting results.
+## Documentation Search
+
+The search panel defaults to Web. Changing the platform reruns the current query. Routes under `/web/`, `/ios/`, and `/android/` belong to their platform. Shared routes such as `/collections/icons/` appear on all three. The search API ranks matching pages and sections within the selected platform, deduplicates results and returns snippets.
 
 Search indexes each routable MDX source once. Imported tabs with their own route stay under that route, so Button properties link to `/web/components/button/properties/#unstyled-variant`. Fragments and first-tab overviews, including their demos, are inlined into their consuming page. The Portal page composition remains unchanged.
 
 Search excludes drafts, non-routes, and pages marked `search: false`. Crawler rules in `robots.txt` apply independently, so a page such as `/collections/icons/` can remain available in Portal search.
 
-The dev server, local builds, and pull request previews query the production Algolia index by default. Search results reflect the latest indexed release. The release workflow updates the index before deploying the Portal.
+Vite serves the same query API locally. The dev server generates an index on demand. A local production build verifies section anchors against the rendered HTML and stages the index outside the site output for Vite Preview. Hosted PR previews query the latest release index. Production pages query the exact index published for their build. See the [rollout and rollback instructions](../../../tools/mcp-lambda/README.md#portal-search).
 
 ## Current Gaps
 

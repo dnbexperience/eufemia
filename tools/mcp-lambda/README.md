@@ -65,14 +65,14 @@ EUFEMIA_DOCS_ROOT=/path/to/docs yarn dev
 
 ## Scripts
 
-| Script             | Description                            |
-| ------------------ | -------------------------------------- |
-| `yarn dev`         | Run locally via stdio transport        |
-| `yarn test`        | Run tests                              |
-| `yarn typecheck`   | Type-check without emitting            |
-| `yarn build`       | Build docs and create both Lambda ZIPs |
-| `yarn deploy:plan` | Build and run `terraform plan`         |
-| `yarn deploy`      | Build and run `terraform apply`        |
+| Script             | Description                           |
+| ------------------ | ------------------------------------- |
+| `yarn dev`         | Run locally via stdio transport       |
+| `yarn test`        | Run tests                             |
+| `yarn typecheck`   | Type-check without emitting           |
+| `yarn build`       | Build docs and create the Lambda ZIPs |
+| `yarn deploy:plan` | Build and run `terraform plan`        |
+| `yarn deploy`      | Build and run `terraform apply`       |
 
 ## Build
 
@@ -80,9 +80,9 @@ The build script does the following:
 
 1. Builds Eufemia docs (`yarn workspace @dnb/eufemia build:docs`). Without
    release tags, as in a shallow clone, the docs report `0.0.0-development`.
-2. Bundles the MCP and usage-consumer handlers into separate ESM files
+2. Bundles the MCP, usage-consumer and Portal search handlers into separate ESM files
 3. Copies the built docs into `dist/docs/`
-4. Creates `dist/lambda.zip` and `dist/usage-consumer.zip`
+4. Creates `dist/lambda.zip`, `dist/usage-consumer.zip`, and `dist/portal-search.zip`
 
 ```bash
 yarn build
@@ -104,7 +104,7 @@ Terraform state is stored in S3 (`eufemia-mcp-terraform-state`) with the S3 nati
 
 Deployment is a two-stage pipeline that spans public GitHub and GitHub Enterprise:
 
-1. **Build & push** — [`.github/workflows/mcp-lambda.yml`](https://github.com/dnbexperience/eufemia/blob/main/.github/workflows/mcp-lambda.yml) runs on public GitHub. It tests, builds both Lambda artifacts, and force-pushes them with `infra/` and the deploy workflow to the `deploy` branch of the internal GHE repo. It reads `GHE_DEPLOY_PAT` from the `ghe-deploy` environment. The job skips the push on forks, where the secret is not set, and fails in this repository when it is missing.
+1. **Build & push** — [`.github/workflows/mcp-lambda.yml`](https://github.com/dnbexperience/eufemia/blob/main/.github/workflows/mcp-lambda.yml) runs on public GitHub. It tests, builds the Lambda artifacts, and force-pushes them with `infra/` and the internal workflows to the `deploy` branch of the internal GHE repo. It reads `GHE_DEPLOY_PAT` from the `ghe-deploy` environment. The job skips the push on forks, where the secret is not set, and fails in this repository when it is missing.
 2. **Deploy** — `ghe-deploy-workflow.yml` (shipped as `.github/workflows/deploy.yml` on the GHE `deploy` branch) runs on push to `deploy`. It authenticates to AWS via OIDC, runs `terraform apply`, then fails the run unless https://server.eufemia.dnb.no/mcp/web answers `initialize`, `tools/list` and (on the newer protocol) `server/discover`.
 
 The build & push workflow triggers on:
@@ -118,7 +118,7 @@ The deploy tokens (`GHE_DEPLOY_PAT` and `GHE_MONITORING_DEPLOY_PAT`) are secrets
 
 The jobs that read a token run in the `ghe-deploy` environment, and the workflow check (`lint:workflows`) fails when a job that reads one runs outside it. The environment only accepts `main`, `release` and release tags (`v*`), so a manual run from any other branch stops before the job starts. To set it up, create the environment in **Settings → Environments**, limit its deployment branches and tags to those three, and add both tokens as environment secrets.
 
-The deploy creates both Lambda execution roles with the OIDC permissions
+The deploy creates the Lambda execution roles with the OIDC permissions
 boundary. Each gets one policy from the OIDC federation repo, and the deploy
 role may attach no others. That policy also allows writes to the role's own
 Lambda log group, which Terraform creates:
@@ -128,6 +128,8 @@ Lambda log group, which Terraform creates:
 - `eufemia-<env>-mcp-usage-consumer-lambda`: `eufemia-<env>-mcp-usage-consume`
   (`sqs:ReceiveMessage`/`DeleteMessage`/`GetQueueAttributes` on that queue and
   `s3:PutObject` on the analytics bucket's `mcp-usage/*` prefix).
+- `eufemia-<env>-mcp-portal-search-lambda` gets `eufemia-<env>-mcp-portal-search-read`
+  (`s3:GetObject` on the search index objects and the latest pointer).
 
 The deploy role can't change a role's trust policy, description or maximum
 session duration; such a change fails the deploy until the OIDC federation repo
@@ -261,3 +263,29 @@ node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/mcp-lambda/src/check-h
 
 The report is written to the current directory. An optional `GH_TOKEN` is sent
 only to the GitHub API for rate limiting; MCP endpoints receive no credentials.
+
+### Portal search
+
+The dedicated search Lambda serves GET /mcp/portal-search/v1 on
+server.eufemia.dnb.no. It loads a release index from private S3 and keeps
+recent indexes in memory. The response contains up to 20 ranked,
+platform-filtered hits with snippets. The client renders them in that order.
+
+1. Apply the search policies in the OIDC federation repo before deploying the
+   Lambda stack. To provision the API and publisher ahead of the first release,
+   run MCP Lambda from main after merging the Portal change.
+2. The Portal release builds an index and dispatches the internal Publish Portal
+   search index workflow using GHE_DEPLOY_PAT. The token needs Contents write
+   on the MCP deploy repository for the temporary payload ref and dispatch.
+   The internal workflow verifies the digest, uploads the immutable object and
+   updates the latest pointer.
+3. The release checks that the public endpoint returns the expected digest and
+   hit with production and preview CORS before deploying GitHub Pages.
+   Remove the Algolia credentials after confirming live search.
+
+Published Portal pages reference the index digest from their build. Redeploy a
+previous Pages artifact to restore its matching index. Retain the corresponding
+S3 objects for rollbacks and open browser tabs. Hosted previews use v1/latest.
+Re-running an older release can also move that pointer back. To restore preview
+search, publish the current release again. Keep /v1 compatible with published
+Portal builds when changing the index format or response.

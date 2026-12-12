@@ -1,0 +1,66 @@
+name: Publish Portal search index
+on:
+  repository_dispatch:
+    types: [portal-search-index]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PAYLOAD_REF: ${{ github.event.client_payload.ref }}
+      PAYLOAD_COMMIT: ${{ github.event.client_payload.commit }}
+      DIGEST: ${{ github.event.client_payload.digest }}
+    steps:
+      - name: Read and verify the index payload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$PAYLOAD_REF" =~ ^refs/heads/portal-search/[0-9]+-[0-9]+$ ]]
+          [[ "$PAYLOAD_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          git init "$RUNNER_TEMP/search-payload"
+          cd "$RUNNER_TEMP/search-payload"
+          AUTH_HEADER=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$AUTH_HEADER"
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH_HEADER" \
+            fetch --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$PAYLOAD_REF"
+          test "$(git rev-parse FETCH_HEAD)" = "$PAYLOAD_COMMIT"
+          # Read the blob without checking out or running anything from the payload ref.
+          test "$(git cat-file -s FETCH_HEAD:search-index.json)" -le 16777216
+          git cat-file blob FETCH_HEAD:search-index.json > "$RUNNER_TEMP/search-index.json"
+          printf '%s  %s\n' "$DIGEST" "$RUNNER_TEMP/search-index.json" | sha256sum --check
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@e7f100cf4c008499ea8adda475de1042d6975c7b # v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: eu-north-1
+          inline-session-policy: >-
+            {"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["s3:GetObject","s3:PutObject"],"Resource":["arn:aws:s3:::eufemia-dev-mcp-portal-search-*/v1/indexes/${{ github.event.client_payload.digest }}.json","arn:aws:s3:::eufemia-dev-mcp-portal-search-*/v1/latest"]}]}
+
+      - name: Publish the index
+        run: |
+          set -euo pipefail
+          ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+          BUCKET="eufemia-dev-mcp-portal-search-$ACCOUNT"
+          INDEX="$RUNNER_TEMP/search-index.json"
+          KEY="v1/indexes/$DIGEST.json"
+          CHECKSUM=$(openssl dgst -sha256 -binary "$INDEX" | base64 -w0)
+          if ! aws s3api put-object --bucket "$BUCKET" --key "$KEY" \
+            --body "$INDEX" --checksum-sha256 "$CHECKSUM" --if-none-match '*' \
+            --content-type 'application/json' >/dev/null; then
+            # A retry may find the same object already published.
+            actual=$(aws s3api head-object --bucket "$BUCKET" --key "$KEY" \
+              --checksum-mode ENABLED --query ChecksumSHA256 --output text)
+            test "$actual" = "$CHECKSUM"
+          fi
+
+          printf '%s' "$DIGEST" > "$RUNNER_TEMP/latest"
+          aws s3api put-object --bucket "$BUCKET" --key v1/latest \
+            --body "$RUNNER_TEMP/latest" --content-type 'text/plain' >/dev/null

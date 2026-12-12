@@ -1,0 +1,14 @@
+{
+  "name": "eufemia-portal-search",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./api": "./src/search-api.ts",
+    "./config": "./src/search-config.ts",
+    "./index": "./src/search-index.ts"
+  },
+  "dependencies": {
+    "minisearch": "7.2.0"
+  }
+}
