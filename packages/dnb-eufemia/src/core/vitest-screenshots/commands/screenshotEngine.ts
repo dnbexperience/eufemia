@@ -28,6 +28,7 @@ import {
 import { clearBrowserStorages } from '../storageReset.ts'
 import { forceFontDisplayBlock } from '../fontDisplay.ts'
 import { recordFailure, recordNavigation } from '../failures.ts'
+import { createPhaseTimer, type ScreenshotPhase } from '../phaseTimings.ts'
 import { createSizeMismatchDiff } from '../sizeMismatchDiff.ts'
 
 // ── shared types ─────────────────────────────────────────────────────
@@ -1571,7 +1572,8 @@ const isCI =
 
 async function performScreenshot(
   state: SessionState,
-  payload: MakeScreenshotPayload
+  payload: MakeScreenshotPayload,
+  mark: (phase: ScreenshotPhase) => void
 ): Promise<Buffer> {
   const effectiveWithWrapper = payload.withWrapper ?? true
 
@@ -1601,6 +1603,7 @@ async function performScreenshot(
     await page.waitForFunction(() =>
       document.documentElement.hasAttribute('data-portal-ready')
     )
+    mark('ready')
 
     const elementResult = await handleElement(state, payload)
     styleCleanup = elementResult.styleCleanup
@@ -1622,6 +1625,7 @@ async function performScreenshot(
       )()
       await page.evaluate(fn)
     }
+    mark('prepare')
 
     const simRes = await handleSimulation(
       state,
@@ -1638,6 +1642,7 @@ async function performScreenshot(
     if (payload.recalculateHeightAfterSimulate) {
       await syncWrapperBounds(page, payload.selector)
     }
+    mark('simulate')
 
     await waitForVisualStability(page)
 
@@ -1657,6 +1662,7 @@ async function performScreenshot(
           requestAnimationFrame(() => requestAnimationFrame(() => r()))
         )
     )
+    mark('settle')
 
     const buffer = await takeScreenshot(
       page,
@@ -1665,6 +1671,7 @@ async function performScreenshot(
       payload.screenshotSelector,
       payload.selector
     )
+    mark('capture')
 
     if (payload.simulateAfter) {
       const after = await handleSimulation(
@@ -1685,6 +1692,7 @@ async function performScreenshot(
     if (delaySimulation > 0) {
       await page.waitForTimeout(delaySimulation)
     }
+    mark('after')
 
     state.mutationKind = shouldReloadAfter ? 'structural' : 'none'
 
@@ -1732,6 +1740,7 @@ async function performScreenshot(
       .catch(() => {
         state.mutationKind = 'structural'
       })
+    mark('cleanup')
   }
 }
 
@@ -1903,7 +1912,9 @@ const captureSelectorHtml = async (
 export const makeScreenshot = defineBrowserCommand<
   [MakeScreenshotPayload]
 >(async (ctx, payload): Promise<MakeScreenshotResult> => {
+  const mark = createPhaseTimer()
   const state = await ensureSession(ctx.sessionId, ctx.page)
+  mark('session')
 
   // performScreenshot returns the raw PNG buffer; diffAndPersist owns
   // it from there. We deliberately drop the local reference between
@@ -1911,7 +1922,7 @@ export const makeScreenshot = defineBrowserCommand<
   // diff/encoder is done with it. Long runs (hundreds of tests in a
   // single Node process) accumulate enough Buffers to push V8 over its
   // default heap, so being explicit here pays off in practice.
-  let buffer: Buffer | null = await performScreenshot(state, payload)
+  let buffer: Buffer | null = await performScreenshot(state, payload, mark)
   let result: MakeScreenshotResult
   try {
     result = await diffAndPersist(payload, buffer)
@@ -1941,6 +1952,7 @@ export const makeScreenshot = defineBrowserCommand<
   } else {
     await removeIfExists(payload.htmlDumpPath)
   }
+  mark('compare')
 
   return result
 })
