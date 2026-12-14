@@ -11,10 +11,7 @@ on:
         default: ''
 
 permissions:
-  actions: read
   contents: read
-  deployments: read
-  issues: write
 
 concurrency:
   group: portal-accessibility-and-duplicate-ids
@@ -25,6 +22,12 @@ jobs:
     name: Scan Portal
     runs-on: ubuntu-latest
     timeout-minutes: 90
+
+    permissions:
+      actions: read # Download the previous report
+      contents: read
+      deployments: read # Find the production deployment
+      issues: write # Update the rolling report issue
 
     steps:
       - name: Resolve scan target

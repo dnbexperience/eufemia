@@ -27,7 +27,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -46,6 +45,10 @@ jobs:
     runs-on: macos-26
 
     timeout-minutes: 60
+
+    permissions:
+      contents: read
+      pull-requests: write # Create or comment on the design token pull request
 
     steps:
       - name: Git checkout
