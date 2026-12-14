@@ -31,7 +31,7 @@ export const GlobalInfoOverlayError = () => (
       items={[
         {
           text: 'List item',
-          statusAnchorUrl: '/web/components/global-status',
+          statusAnchorUrl: '/web/components/global-status/',
           statusAnchorLabel: 'eksempel',
         },
       ]}

@@ -747,6 +747,25 @@ describe('prerender-utils', () => {
       )
     })
 
+    it('asks search engines not to index a page when meta.noindex is set', () => {
+      const meta = {
+        url: '/web/components/button/visual-tests/',
+        title: 'Button',
+        description: 'A button',
+      }
+      const robots = '<meta name="robots" content="noindex">'
+
+      expect(
+        injectHtml(template, '', { js: [], css: [] }, '', {
+          ...meta,
+          noindex: true,
+        })
+      ).toContain(robots)
+      expect(
+        injectHtml(template, '', { js: [], css: [] }, '', meta)
+      ).not.toContain(robots)
+    })
+
     it('uses the preview page origin and shared CDN image URLs', () => {
       vi.stubEnv(
         'PORTAL_PUBLIC_ORIGIN',

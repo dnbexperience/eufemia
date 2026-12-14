@@ -3,7 +3,16 @@ type MdxNode = {
   frontmatter?: { draft?: boolean; route?: boolean }
 }
 
+/** Visual test fixtures are rendered for screenshots, not for readers. */
+export function isVisualTestPage(url: string): boolean {
+  return url.split('/').includes('visual-tests')
+}
+
 export function createCanonicalUrls(allMdxNodes: MdxNode[]): Set<string> {
+  const draftSlugs = allMdxNodes
+    .filter(({ frontmatter }) => frontmatter?.draft === true)
+    .map(({ fields }) => fields.slug)
+
   return new Set([
     '/',
     '/500/',
@@ -11,8 +20,11 @@ export function createCanonicalUrls(allMdxNodes: MdxNode[]): Set<string> {
       .filter(
         ({ fields, frontmatter }) =>
           fields.slug &&
-          frontmatter?.draft !== true &&
-          frontmatter?.route !== false
+          frontmatter?.route !== false &&
+          !draftSlugs.some(
+            (slug) =>
+              fields.slug === slug || fields.slug.startsWith(`${slug}/`)
+          )
       )
       .map(({ fields }) => `/${fields.slug}/`),
   ])
@@ -25,7 +37,7 @@ export function createPortalSitemap(
   return {
     schemaVersion: 1,
     pages: Array.from(new Set(renderedUrls))
-      .filter((url) => canonicalUrls.has(url))
+      .filter((url) => canonicalUrls.has(url) && !isVisualTestPage(url))
       .sort(),
   }
 }

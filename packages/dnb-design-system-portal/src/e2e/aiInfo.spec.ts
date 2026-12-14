@@ -30,7 +30,7 @@ test('keeps Chat.Info and the AI overview on separate routes', async ({
     })
   ).toBeVisible()
 
-  await page.goto('/web/patterns-and-extensions/chat/about/')
+  await page.goto('/web/patterns-and-extensions/chat/')
   await waitForApp(page)
   await expect(page.locator('h1')).toHaveAccessibleName('Using Chat')
   await page

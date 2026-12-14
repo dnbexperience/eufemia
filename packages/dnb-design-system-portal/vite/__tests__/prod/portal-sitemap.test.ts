@@ -8,8 +8,8 @@ describe('Portal sitemap', () => {
   it('lists successfully rendered documentation pages in stable order', () => {
     expect(
       createPortalSitemap(
-        ['/new/', '/helper/', '/404/', '/', '/new/'],
-        new Set(['/', '/new/', '/old/', '/failed/'])
+        ['/new/', '/helper/', '/404/', '/', '/new/', '/new/visual-tests/'],
+        new Set(['/', '/new/', '/old/', '/failed/', '/new/visual-tests/'])
       )
     ).toEqual({
       schemaVersion: 1,
@@ -26,6 +26,10 @@ describe('Portal sitemap', () => {
         {
           fields: { slug: 'web/contribute/draft' },
           frontmatter: { draft: true },
+        },
+        {
+          fields: { slug: 'web/contribute/draft/properties' },
+          frontmatter: {},
         },
       ])
     ).toEqual(new Set(['/', '/500/', '/uilib/button/', '/uilib/anchor/']))

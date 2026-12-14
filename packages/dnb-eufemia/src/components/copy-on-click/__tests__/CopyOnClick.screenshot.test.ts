@@ -33,7 +33,7 @@ describe('CopyOnClick in drawer', () => {
     height: 200,
   }
   setupPageScreenshot({
-    url: '/web/components/copy-on-click/screenshot-test/',
+    url: '/web/components/copy-on-click/visual-tests/',
     pageViewport,
   })
 

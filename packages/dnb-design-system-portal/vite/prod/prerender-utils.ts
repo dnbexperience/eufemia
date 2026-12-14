@@ -165,6 +165,7 @@ export function injectHtml(
     title: string
     description: string
     mdPath?: string
+    noindex?: boolean
   },
   themeCssPaths?: Record<string, string>
 ): string {
@@ -283,6 +284,10 @@ export function injectHtml(
       ogTags.push(
         `<link rel="alternate" type="text/markdown" title="Markdown documentation" href="${mdPath}">`
       )
+    }
+
+    if (meta.noindex) {
+      ogTags.push(`<meta name="robots" content="noindex">`)
     }
 
     html = html.replace(

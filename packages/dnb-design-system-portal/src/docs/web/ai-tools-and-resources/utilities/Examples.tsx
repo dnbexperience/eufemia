@@ -33,7 +33,7 @@ export function CoreStyle() {
             Read more about{' '}
             <code className="dnb-code">.dnb-core-style</code> and{' '}
             <a
-              href="/web/styling-and-themes/css#core-style"
+              href="/web/styling-and-themes/css/#core-style"
               className="dnb-anchor"
             >
               Use Eufemia Styles elsewhere
