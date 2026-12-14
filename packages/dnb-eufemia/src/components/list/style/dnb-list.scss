@@ -52,6 +52,7 @@
 .dnb-list {
   &--variant-basic {
     --list-item-padding: 1rem;
+    --list-item-padding-block: var(--list-item-padding);
     --list-item-height: 4rem;
     --list-item-rounded-corner: var(--token-radius-xl);
     --list-item-row-gap: 0.5rem;
@@ -60,7 +61,7 @@
     // --list-item-height still makes the rows lower
     --list-item-cell-height: clamp(
       var(--line-height-basis),
-      calc(var(--list-item-height) - 2 * var(--list-item-padding)),
+      calc(var(--list-item-height) - 2 * var(--list-item-padding-block)),
       2rem
     );
     --list-item-chevron-margin: 1rem;
@@ -85,6 +86,12 @@
     );
 
     border-radius: var(--list-item-rounded-corner);
+  }
+
+  &--size-small {
+    --list-item-padding-block: 0.5rem;
+    --list-item-height: 2.5rem;
+    --list-item-rounded-corner: var(--token-radius-sm);
   }
 
   &__item {
@@ -163,7 +170,7 @@
       align-items: center; // Center vertically
 
       min-height: var(--list-item-height);
-      padding: calc(var(--list-item-padding)) 0;
+      padding: var(--list-item-padding-block) 0;
     }
 
     // Keep rows findable without reserving row height or Flex gaps.
@@ -193,7 +200,7 @@
       // Place the text like a title: its first line is centered in the cell
       // box at the top of the row
       padding-top: calc(
-        var(--list-item-padding) +
+        var(--list-item-padding-block) +
           (var(--list-item-cell-height) - var(--line-height-basis)) / 2
       );
       align-content: start;
@@ -351,6 +358,14 @@
     $chevron: '#{&}__chevron';
     $row-grid: ':is(#{&}, #{&}__accordion__header, #{&}__action__button, #{&}__action--href > a)';
 
+    // A compact row's usual cell box is shorter than a medium avatar.
+    @at-root #{$row-grid}:where(
+          .dnb-list--variant-basic.dnb-list--size-small,
+          .dnb-list--variant-basic.dnb-list--size-small > *
+        ):has(> .dnb-list__item__start .dnb-avatar--size-medium) {
+      --list-item-cell-height: 2rem;
+    }
+
     // Large start avatars define the title's alignment box. Scope this to
     // the same row so nested lists and standalone options keep their sizing.
     @each $size, $height in (large: 4rem, x-large: 5rem) {
@@ -470,17 +485,17 @@
     }
     &__footer-separator {
       grid-area: footer;
-      margin-top: var(--list-item-padding);
+      margin-top: var(--list-item-padding-block);
       place-self: flex-start;
 
       &.dnb-space__top--zero {
-        margin-top: var(--list-item-padding);
+        margin-top: var(--list-item-padding-block);
       }
     }
     &__footer {
       grid-area: footer;
-      margin-top: var(--list-item-padding);
-      padding: var(--list-item-padding);
+      margin-top: var(--list-item-padding-block);
+      padding: var(--list-item-padding-block) var(--list-item-padding);
     }
     &:not([hidden]):has(+ [hidden]):not(#{&}__accordion--open) &__footer,
     &:last-of-type:not([hidden]):not(#{&}__accordion--open) &__footer {
@@ -625,7 +640,7 @@
           position: relative;
           grid-area: action;
           min-height: var(--list-item-height);
-          padding-block: var(--list-item-padding);
+          padding-block: var(--list-item-padding-block);
           cursor: pointer;
         }
 

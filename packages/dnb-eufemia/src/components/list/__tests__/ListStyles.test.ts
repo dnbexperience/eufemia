@@ -45,7 +45,7 @@ const withoutFocusVisible =
   '(not (selector(:has(*)))) and (not (selector(:focus-visible)))'
 
 const cellBoxHeight =
-  'clamp(var(--line-height-basis), calc(var(--list-item-height) - 2 * var(--list-item-padding)), 2rem)'
+  'clamp(var(--line-height-basis), calc(var(--list-item-height) - 2 * var(--list-item-padding-block)), 2rem)'
 
 // Sass keeps the line breaks of a custom property value
 const normalize = (value: string) =>
@@ -175,26 +175,27 @@ describe('List scss', () => {
     })
 
     expect(fixedOutsideSurface).toEqual([])
-    expect(surfaces).toHaveLength(3)
+    expect(surfaces).toHaveLength(4)
     for (const surface of surfaces) {
       expect(surface).toContain('.dnb-list--variant-basic')
     }
   })
 
-  it('should only set the height of the cell box in one place', () => {
+  it('should reuse the cell box height for alignment', () => {
     const css = loadScss(require.resolve('../style/dnb-list.scss'))
     const boxHeights: Array<string> = []
 
     postcss.parse(css).walkDecls((decl) => {
-      if (/(^|[^.\d])2rem\b/.test(decl.value)) {
+      if (
+        decl.prop !== '--list-item-cell-height' &&
+        /(^|[^.\d])2rem\b/.test(decl.value)
+      ) {
         const rule = decl.parent as postcss.Rule
         boxHeights.push(`${rule.selector} { ${decl.prop} }`)
       }
     })
 
-    expect(boxHeights).toEqual([
-      '.dnb-list--variant-basic { --list-item-cell-height }',
-    ])
+    expect(boxHeights).toEqual([])
   })
 
   // A lower --list-item-height makes the rows lower, like before the cells

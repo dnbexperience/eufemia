@@ -64,9 +64,13 @@ import {
   <List.Item.Basic>Hidden by visibleCount</List.Item.Basic>
 </List.Container>
 
-{['large', 'x-large'].map((size) => (
+{['medium', 'large', 'x-large'].map((size) => (
 
-  <List.Container key={size} data-testid={'avatar-alignment-' + size}>
+  <List.Container
+    key={size}
+    size={size === 'medium' ? 'small' : 'default'}
+    data-testid={'avatar-alignment-' + size}
+  >
     <List.Item.Basic title="Avatar owner">
       <List.Cell.Start><Avatar size={size}>A</Avatar></List.Cell.Start>
       <List.Cell.End>Value</List.Cell.End>
