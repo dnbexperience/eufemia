@@ -7,14 +7,12 @@ import {
 } from '../tasks/tokensExtractor'
 import { createFigmaClient } from '../helpers/figmaClient'
 import { existsSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import path from 'path'
 import fs from 'fs-extra'
 import { log } from '../../lib'
 
 vi.mock('../helpers/figmaClient', () => ({ createFigmaClient: vi.fn() }))
-vi.mock('fs-extra', () => ({
-  default: { outputFile: vi.fn() },
-}))
 
 const white = { r: 1, g: 1, b: 1, a: 1 }
 const green = { r: 0, g: 0.4470588266849518, b: 0.4470588266849518, a: 1 }
@@ -130,6 +128,8 @@ const meta: FigmaLocalVariables = {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  vi.spyOn(fs, 'outputFile').mockResolvedValue(undefined)
+  vi.stubEnv('FIGMA_RAW_RESPONSE_FILE', undefined)
   vi.spyOn(log, 'info').mockImplementation(vi.fn())
   vi.spyOn(log, 'warn').mockImplementation(vi.fn())
   // On CI, a warning would otherwise add a real annotation to the run
@@ -191,7 +191,7 @@ describe('convertVariablesToTokens', () => {
         mode: 'dnb-light',
       })
     ).toThrow(
-      'The Figma variable "color/background/page-background" must use WEB code syntax "--token-color-background-page-background"'
+      'The Figma variable "color/background/page-background" must use WEB code syntax "--token-color-background-page-background", but has "--token-color-background-neutral"'
     )
   })
 
@@ -381,6 +381,49 @@ describe('convertVariablesToTokens', () => {
         'com.figma.variableId'
       ]
     ).toBe('VariableID:1:2')
+  })
+
+  it('sorts variables by name, with numbers in numeric order', () => {
+    const brand =
+      meta.variableCollections['VariableCollectionId:53684:1279']
+    const basis = meta.variables[brand.variableIds[3]]
+    const named = (id: string, name: string) => ({ ...basis, id, name })
+
+    const tokens = convertVariablesToTokens({
+      meta: {
+        variableCollections: {
+          ...meta.variableCollections,
+          'VariableCollectionId:53684:1279': {
+            ...brand,
+            variableIds: [
+              ...brand.variableIds,
+              'VariableID:2:1',
+              'VariableID:2:2',
+              'VariableID:2:3',
+            ],
+          },
+        },
+        variables: {
+          ...meta.variables,
+          'VariableID:2:1': named('VariableID:2:1', 'space/step-10'),
+          'VariableID:2:2': named('VariableID:2:2', 'space/step-2'),
+          'VariableID:2:3': named('VariableID:2:3', 'space-alt/step'),
+        },
+      },
+      collection: 'brand',
+      collectionId: 'VariableCollectionId:53684:1279',
+      mode: 'dnb-light',
+    })
+
+    expect(Object.keys(tokens)).toEqual([
+      'color',
+      'font',
+      'radius',
+      'space',
+      'space-alt',
+      '$extensions',
+    ])
+    expect(Object.keys(tokens.space)).toEqual(['step-2', 'step-10'])
   })
 
   it('throws when the pinned collection is gone', () => {
@@ -616,6 +659,9 @@ describe('extractTokens', () => {
   })
 
   it('writes one file per configured collection mode', async () => {
+    const writeFile = vi
+      .spyOn(fs, 'writeFile')
+      .mockResolvedValue(undefined)
     const get = vi.fn().mockResolvedValue({ data: { meta } })
     vi.mocked(createFigmaClient).mockReturnValue({
       client: { get },
@@ -640,6 +686,7 @@ describe('extractTokens', () => {
       '/tokens/brand/coconut-dark.tokens.json',
     ])
     expect(fs.outputFile).toHaveBeenCalledTimes(10)
+    expect(writeFile).not.toHaveBeenCalled()
   })
 
   it('names the failing collection and mode', async () => {
@@ -671,6 +718,38 @@ describe('extractTokens', () => {
     )
 
     expect(fs.outputFile).not.toHaveBeenCalled()
+  })
+
+  it('writes a private raw response before validating it and refuses to overwrite it', async () => {
+    vi.mocked(fs.outputFile).mockRestore()
+    const data = { meta: {} }
+    const get = vi.fn().mockResolvedValue({ data })
+    vi.mocked(createFigmaClient).mockReturnValue({
+      client: { get },
+    } as unknown as ReturnType<typeof createFigmaClient>)
+
+    const tempDir = await fs.mkdtemp(path.join(tmpdir(), 'eufemia-figma-'))
+    const rawResponseFile = path.join(tempDir, 'variables-local.json')
+    const options = { figmaFile: 'filekey123', rawResponseFile }
+
+    try {
+      await expect(extractTokens(options)).rejects.toThrow(
+        'The Figma variables response was empty'
+      )
+      expect(await fs.readJson(rawResponseFile)).toEqual(data)
+
+      get.mockResolvedValue({ data: { meta: null } })
+      await expect(extractTokens(options)).rejects.toMatchObject({
+        code: 'EEXIST',
+      })
+      expect(await fs.readJson(rawResponseFile)).toEqual(data)
+
+      if (process.platform !== 'win32') {
+        expect((await fs.stat(rawResponseFile)).mode & 0o777).toBe(0o600)
+      }
+    } finally {
+      await fs.remove(tempDir)
+    }
   })
 })
 

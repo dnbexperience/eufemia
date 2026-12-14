@@ -2,6 +2,12 @@
 
 :root,
 .eufemia-theme__color-scheme--light {
+  --dnb-blue-50: #f2f2f5;
+  --dnb-blue-100: #e1e9f9;
+  --dnb-blue-300: #a9c0ef;
+  --dnb-blue-600: #276ace;
+  --dnb-blue-700: #1955a9;
+  --dnb-blue-950: #152640;
   --dnb-coldgreen-100: #d8f3ec;
   --dnb-coldgreen-200: #bce8dc;
   --dnb-coldgreen-300: #a5e1d2;
@@ -12,12 +18,6 @@
   --dnb-coldgreen-800: #08454d;
   --dnb-coldgreen-900: #023939;
   --dnb-coldgreen-950: #00343e;
-  --dnb-warmgreen-50: #f2f4ec;
-  --dnb-warmgreen-100: #e4eed7;
-  --dnb-warmgreen-300: #bce5ac;
-  --dnb-warmgreen-500: #80ba77;
-  --dnb-warmgreen-700: #5d7650;
-  --dnb-warmgreen-900: #3b4736;
   --dnb-green-50: #ebf4f2;
   --dnb-green-100: #dcf3e8;
   --dnb-green-300: #b9e7ce;
@@ -26,25 +26,6 @@
   --dnb-green-700: #007b5e;
   --dnb-green-900: #0d4637;
   --dnb-green-950: #1c342d;
-  --dnb-red-50: #fceeee;
-  --dnb-red-100: #fcdddd;
-  --dnb-red-500: #ff5959;
-  --dnb-red-600: #d52525;
-  --dnb-red-700: #b21e1e;
-  --dnb-red-900: #541515;
-  --dnb-red-950: #401a1a;
-  --dnb-orange-500: #ff7633;
-  --dnb-orange-600: #ff5400;
-  --dnb-yellow-50: #fbf6ec;
-  --dnb-yellow-500: #fdbb31;
-  --dnb-yellow-800: #805b0e;
-  --dnb-yellow-950: #3d2e0f;
-  --dnb-blue-50: #f2f2f5;
-  --dnb-blue-100: #e1e9f9;
-  --dnb-blue-300: #a9c0ef;
-  --dnb-blue-600: #276ace;
-  --dnb-blue-700: #1955a9;
-  --dnb-blue-950: #152640;
   --dnb-greyscale-0: #fff;
   --dnb-greyscale-50: #f8f8f8;
   --dnb-greyscale-100: #ebebeb;
@@ -59,4 +40,23 @@
   --dnb-greyscale-900: #2c2c2e;
   --dnb-greyscale-950: #1c1c1e;
   --dnb-greyscale-1000: #000;
+  --dnb-orange-500: #ff7633;
+  --dnb-orange-600: #ff5400;
+  --dnb-red-50: #fceeee;
+  --dnb-red-100: #fcdddd;
+  --dnb-red-500: #ff5959;
+  --dnb-red-600: #d52525;
+  --dnb-red-700: #b21e1e;
+  --dnb-red-900: #541515;
+  --dnb-red-950: #401a1a;
+  --dnb-warmgreen-50: #f2f4ec;
+  --dnb-warmgreen-100: #e4eed7;
+  --dnb-warmgreen-300: #bce5ac;
+  --dnb-warmgreen-500: #80ba77;
+  --dnb-warmgreen-700: #5d7650;
+  --dnb-warmgreen-900: #3b4736;
+  --dnb-yellow-50: #fbf6ec;
+  --dnb-yellow-500: #fdbb31;
+  --dnb-yellow-800: #805b0e;
+  --dnb-yellow-950: #3d2e0f;
 }
