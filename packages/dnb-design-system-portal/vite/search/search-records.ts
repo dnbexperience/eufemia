@@ -214,7 +214,8 @@ export function buildSearchRecords({
       pageTitle,
       title,
       headings,
-      keywords,
+      // Keywords lead to the page, so sections don't crowd out other results.
+      keywords: hash || index ? '' : keywords,
       content,
       platform: platform ? [platform] : platforms,
     }))
