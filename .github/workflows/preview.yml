@@ -8,12 +8,19 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
-# No secrets in a job-wide `env:` on purpose: the build needs no repository
-# secrets, and the Cloudflare credentials are scoped to the deploy step that
-# uses them.
+permissions:
+  contents: read
+
+# No secrets in a workflow or job-wide `env:` on purpose: the build needs no
+# repository secrets, and the Cloudflare credentials are only available to the
+# deploy job, scoped to the steps that use them.
+env:
+  # The stable alias of the `pr-<number>` branch deployed below.
+  PREVIEW_URL: 'https://pr-${{ github.event.pull_request.number }}.eufemia-e25.pages.dev'
 
 jobs:
-  deploy-preview:
+  build:
+    # A required status check: this job runs on every PR, so keep its name.
     name: Build and deploy (branch preview)
 
     # `branches:` would match the base branch, so the head branch is filtered here.
@@ -26,13 +33,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
-    env:
-      # The stable alias of the `pr-<number>` branch deployed below.
-      PREVIEW_URL: 'https://pr-${{ github.event.pull_request.number }}.eufemia-e25.pages.dev'
-
     permissions:
       contents: read
-      deployments: write
+
+    outputs:
+      should-deploy: ${{ steps.changes.outputs.packages-unaffected != 'true' }}
+      portal-id: ${{ steps.upload-portal.outputs.artifact-id }}
 
     steps:
       - name: Git checkout
@@ -80,13 +86,36 @@ jobs:
         if: steps.changes.outputs.packages-unaffected != 'true'
         run: yarn workspace dnb-design-system-portal validate:links
 
+      - name: Upload the Portal artifact
+        id: upload-portal
+        if: steps.changes.outputs.packages-unaffected != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: portal-preview-${{ github.run_attempt }}
+          path: packages/dnb-design-system-portal/public
+          include-hidden-files: true
+          retention-days: 1
+          if-no-files-found: error
+
+  deploy:
+    name: Deploy (branch preview)
+    needs: build
+    if: needs.build.outputs.should-deploy == 'true'
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    permissions:
+      contents: read
+      deployments: write
+
+    steps:
       # Cloudflare credentials are not exposed to Dependabot-triggered runs or
       # forked PRs. Detect their absence and skip the deploy instead of failing,
       # so those PRs still go green. Only the presence of the token is checked,
       # never its value.
       - name: Skip if Cloudflare credentials are missing
         id: gate
-        if: steps.changes.outputs.packages-unaffected != 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -98,9 +127,31 @@ jobs:
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Git checkout
+        if: steps.gate.outputs.skip != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # Provides the wrangler version pinned in yarn.lock. Installs from the
+      # lockfile without the shared cache; nothing is built in this job, and
+      # the deploy uses the build job's artifact.
+      - name: Setup dependencies
+        if: steps.gate.outputs.skip != 'true'
+        uses: ./.github/actions/setup
+        with:
+          cache: false
+
+      - name: Download the Portal artifact
+        if: steps.gate.outputs.skip != 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.portal-id || 'missing' }}
+          path: packages/dnb-design-system-portal/public
+
       - name: Deploy to Cloudflare Pages (branch preview)
         id: pages_deploy
-        if: steps.changes.outputs.packages-unaffected != 'true' && steps.gate.outputs.skip != 'true'
+        if: steps.gate.outputs.skip != 'true'
         run: |
           set -euo pipefail
 
@@ -121,7 +172,7 @@ jobs:
 
       # Shows the preview in the pull request's Deployments section and timeline.
       - name: Create GitHub deployment
-        if: steps.changes.outputs.packages-unaffected != 'true' && steps.gate.outputs.skip != 'true'
+        if: steps.gate.outputs.skip != 'true'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         env:
           DEPLOYMENT_URL: ${{ steps.pages_deploy.outputs.deployment_url }}
