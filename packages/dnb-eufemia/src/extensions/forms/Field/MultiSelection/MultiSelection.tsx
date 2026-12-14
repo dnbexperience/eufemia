@@ -1098,7 +1098,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
       suggestedItem={suggestedItem}
       allowCustomItems={Boolean(canAddCustomItem)}
       checkingLabel={customItemCheckingLabel}
-      animateHeight={!isInline && Boolean(canAddCustomItem)}
+      animateHeight={!isInline && !listDriver && Boolean(canAddCustomItem)}
       searchValue={searchValue}
       showSelectAll={showSelectAll && selectableFilteredFlat.length > 0}
       htmlAttributes={htmlAttributes}
