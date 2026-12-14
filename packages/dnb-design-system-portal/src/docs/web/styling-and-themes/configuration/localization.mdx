@@ -1123,6 +1123,41 @@ render(
 )
 ```
 
+#### Render values as plain text
+
+By default, formatting markers in the values you pass in are rendered too. When a value can contain user-provided text, such as a name or a message from another user, use `valuesAsText` to render the values as plain text. Formatting in the translation string itself is still applied.
+
+```tsx
+import {
+  Translation,
+  Provider as EufemiaProvider,
+} from '@dnb/eufemia/shared'
+
+const translations = {
+  'en-GB': {
+    message: '**{name}** sent you a message',
+  },
+}
+
+render(
+  <EufemiaProvider translations={translations} locale="en-GB">
+    <P>
+      <Translation id="message" name={userProvidedName} valuesAsText />
+    </P>
+  </EufemiaProvider>
+)
+```
+
+To use it for all nested `Translation` components, set `Translation={{ valuesAsText: true }}` on the Provider. An explicit `valuesAsText` property overrides the Provider value.
+
+```tsx
+<EufemiaProvider Translation={{ valuesAsText: true }}>
+  <App />
+</EufemiaProvider>
+```
+
+With [ICU messages](#icu-message-format), `valuesAsText` applies to string values in simple placeholders such as `{name}`. Arguments such as `select`, `plural` and `number` receive the original value.
+
 ## How to add Eufemia provided locales
 
 ### Eufemia components

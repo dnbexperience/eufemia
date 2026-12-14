@@ -1,11 +1,12 @@
 import { isValidElement, useContext } from 'react'
-import type { JSX } from 'react'
+import type { JSX, ReactNode } from 'react'
 import type {
   TranslationArguments,
   TranslationId,
   TranslationIdAsFunction,
+  TranslationValueTokens,
 } from './useTranslation'
-import { formatMessage } from './useTranslation'
+import { formatMessage, restoreValueTokens } from './useTranslation'
 import type {
   TranslationCustomLocales,
   TranslationFlatToObject,
@@ -16,15 +17,32 @@ import renderWithFormatting from './renderWithFormatting'
 export type TranslationProps<T = TranslationCustomLocales> = {
   id?: TranslationId | TranslationIdAsFunction<TranslationFlatToObject<T>>
   children?: TranslationId
+
+  /**
+   * Render the given values as plain text, so formatting markers, such as links or bold text, in a value are not rendered. Formatting in the translation string itself is still applied. Use it when values contain user-provided text. Can also be set for all nested `Translation` components with `Translation={{ valuesAsText: true }}` on [Provider](/web/styling-and-themes/configuration/provider/). An explicit property overrides Provider. Defaults to `false`.
+   */
+  valuesAsText?: boolean
 } & TranslationArguments
 
 const TranslationImpl = <T = TranslationCustomLocales,>({
   id,
   children,
+  valuesAsText,
   ...params
 }: TranslationProps<T>) => {
-  const { translation, locale, messageFormatter } =
-    useContext(SharedContext)
+  const {
+    translation,
+    locale,
+    messageFormatter,
+    Translation: translationProps,
+  } = useContext(SharedContext)
+  const valueTokens: TranslationValueTokens | undefined =
+    (valuesAsText ?? translationProps?.valuesAsText)
+      ? new Map()
+      : undefined
+  const restore = (node: ReactNode) =>
+    valueTokens ? restoreValueTokens(node, valueTokens) : node
+
   const result = formatMessage(
     (id || children) as
       | string
@@ -32,18 +50,19 @@ const TranslationImpl = <T = TranslationCustomLocales,>({
     params,
     translation,
     locale,
-    messageFormatter
+    messageFormatter,
+    valueTokens
   )
 
   if (isValidElement(result) || Array.isArray(result)) {
-    return <>{result}</>
+    return <>{restore(result)}</>
   }
 
   if (typeof result !== 'string') {
     return <>{String(id)}</>
   }
 
-  return <>{renderWithFormatting(result)}</>
+  return <>{restore(renderWithFormatting(result))}</>
 }
 
 type TranslationFn = <T = TranslationCustomLocales>(

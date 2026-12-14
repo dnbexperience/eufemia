@@ -1,4 +1,12 @@
-import { Fragment, useCallback, useContext, useMemo, useRef } from 'react'
+import {
+  Fragment,
+  cloneElement,
+  isValidElement,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+} from 'react'
 import type { ReactNode } from 'react'
 import type {
   Translation,
@@ -23,6 +31,7 @@ export type TranslationIdAsFunction<T = TranslationCustomLocales> = (
   messages: T & Translation
 ) => string
 export type TranslationArguments = Record<TranslationId, unknown>
+export type TranslationValueTokens = Map<string, string>
 export type UseTranslationMessages<T = Translation> =
   | TranslationId
   | Translation
@@ -331,7 +340,8 @@ export function formatMessage(
   args?: TranslationArguments,
   messages?: TranslationCustomLocales,
   locale?: string,
-  messageFormatter?: ICUFormatMessage
+  messageFormatter?: ICUFormatMessage,
+  valueTokens?: TranslationValueTokens
 ) {
   let str = undefined
 
@@ -370,7 +380,11 @@ export function formatMessage(
   if (typeof str === 'string') {
     if (args && messageFormatter && messageFormatter.isICU(str)) {
       try {
-        const result = messageFormatter.format(str, args, locale || LOCALE)
+        const result = messageFormatter.format(
+          str,
+          valueTokens ? tokenizeICUValues(str, args, valueTokens) : args,
+          locale || LOCALE
+        )
 
         if (Array.isArray(result)) {
           return (
@@ -405,7 +419,11 @@ export function formatMessage(
       const regex = new RegExp(`{${escapeRegexChars(t)}}`, 'g')
       // A replacer function inserts the value as-is, so `$&` and friends
       // in the value are not treated as replacement patterns.
-      str = str.replace(regex, () => String(value))
+      str = str.replace(regex, () =>
+        valueTokens
+          ? createValueToken(String(value), valueTokens)
+          : String(value)
+      )
     }
 
     // Warn about unreplaced placeholders (e.g. missing variables).
@@ -418,11 +436,81 @@ export function formatMessage(
     }
 
     if (hasTagHandlers) {
-      return renderTags(str, args)
+      return renderTags(str, args, valueTokens)
     }
   }
 
   return str ?? id
+}
+
+const valueTokenPattern = /x\uE000[a-z0-9]*\uE001\d+\uE000x/g
+
+// Values are replaced by tokens that formatting markers do not match,
+// so they can be restored as plain text after the message is formatted.
+function createValueToken(
+  value: string,
+  valueTokens: TranslationValueTokens
+) {
+  const nonce = Math.random().toString(36).slice(2)
+  const token = `x\uE000${nonce}\uE001${valueTokens.size}\uE000x`
+  valueTokens.set(token, value)
+  return token
+}
+
+function tokenizeICUValues(
+  message: string,
+  args: TranslationArguments,
+  valueTokens: TranslationValueTokens
+) {
+  const result = { ...args }
+
+  for (const key in args) {
+    const value = args[key]
+
+    // Arguments such as select or plural need the original value
+    const isFormatArgument = new RegExp(
+      `\\{\\s*${escapeRegexChars(key)}\\s*,`
+    ).test(message)
+
+    if (typeof value === 'string' && !isFormatArgument) {
+      result[key] = createValueToken(value, valueTokens)
+    }
+  }
+
+  return result
+}
+
+export function restoreValueTokens(
+  node: ReactNode,
+  valueTokens: TranslationValueTokens
+): ReactNode {
+  if (typeof node === 'string') {
+    return node.replace(
+      valueTokenPattern,
+      (token) => valueTokens.get(token) ?? token
+    )
+  }
+
+  if (Array.isArray(node)) {
+    return node.map((child) => restoreValueTokens(child, valueTokens))
+  }
+
+  if (isValidElement<{ children?: ReactNode; href?: unknown }>(node)) {
+    const { children, href } = node.props
+    const props: { children?: ReactNode; href?: ReactNode } = {}
+
+    if (typeof href === 'string') {
+      props.href = restoreValueTokens(href, valueTokens)
+    }
+
+    if (children !== undefined) {
+      props.children = restoreValueTokens(children, valueTokens)
+    }
+
+    return cloneElement(node, props)
+  }
+
+  return node
 }
 
 export function renderMessage(
@@ -448,7 +536,8 @@ export function renderMessage(
 
 function renderTags(
   str: string,
-  args: Record<string, unknown>
+  args: Record<string, unknown>,
+  valueTokens?: TranslationValueTokens
 ): ReactNode {
   const TAG_RE = /<(\w+)>([\s\S]*?)<\/\1>/
   const parts: ReactNode[] = []
@@ -464,7 +553,11 @@ function renderTags(
 
     const handler = args[tagName]
     if (typeof handler === 'function') {
-      parts.push(handler(content))
+      parts.push(
+        handler(
+          valueTokens ? restoreValueTokens(content, valueTokens) : content
+        )
+      )
     } else {
       parts.push(fullMatch)
     }

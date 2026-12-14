@@ -369,6 +369,15 @@ After:
  }
 ```
 
+### [Translation](/web/styling-and-themes/configuration/localization/#render-values-as-plain-text)
+
+- `Translation` renders values as plain text by default (`valuesAsText`), so formatting markers in values, such as links or bold text, are no longer rendered. Formatting in the translation string itself is still applied. If a value intentionally contains formatting markers, set `valuesAsText={false}`, or set it for all nested `Translation` components on the Provider.
+
+```diff
+-<Translation id="message" name={name} />
++<Translation id="message" name={name} valuesAsText={false} />
+```
+
 ## Chat extension
 
 The `Ai` extension is now named [Chat](/web/patterns-and-extensions/chat/) because the components support human-to-human conversations as well as AI experiences.

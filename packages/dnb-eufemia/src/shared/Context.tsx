@@ -73,10 +73,12 @@ import type { ThemeProps } from './Theme'
 import type { FormsTranslation } from '../extensions/forms/hooks/useTranslation'
 import type { DeepPartial } from './types'
 import type { DatePickerAllProps } from '../components/DatePicker'
+import type { TranslationProps } from './Translation'
 
 export type ContextComponents = {
   Button?: Partial<ButtonProps>
   Flex?: Pick<FlexContainerProps, 'layoutEngine'>
+  Translation?: Pick<TranslationProps, 'valuesAsText'>
   Anchor?: Partial<AnchorProps>
   Autocomplete?: Partial<AutocompleteProps>
   Search?: Partial<SearchProps>

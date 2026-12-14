@@ -4,6 +4,7 @@ import { spyOnEufemiaWarn } from '../../core/test-utils/testSetup'
 
 import Context from '../Context'
 import Provider from '../Provider'
+import { icu } from '../icuFormatMessage'
 
 import nbNO from '../locales/nb-NO'
 import enGB from '../locales/en-GB'
@@ -248,6 +249,211 @@ describe('Translation', () => {
         next line
       </output>
     `)
+  })
+
+  describe('valuesAsText', () => {
+    const translations = {
+      'nb-NO': {
+        msg: '**Message** from {name}: {note}',
+      },
+    }
+    const name = '[click](https://example.com)'
+    const note = '**x** _y_ `z` https://example.com{br}'
+
+    it('should apply formatting to values by default', () => {
+      render(
+        <Provider translations={translations}>
+          <output>
+            <Translation id="msg" name={name} note={note} />
+          </output>
+        </Provider>
+      )
+
+      const output = document.querySelector('output')
+      expect(output.querySelectorAll('a')).toHaveLength(2)
+      expect(output.querySelectorAll('strong')).toHaveLength(2)
+    })
+
+    it('should render values as plain text while keeping template formatting', () => {
+      render(
+        <Provider translations={translations}>
+          <output>
+            <Translation id="msg" name={name} note={note} valuesAsText />
+          </output>
+        </Provider>
+      )
+
+      const output = document.querySelector('output')
+      expect(output.textContent).toBe(`Message from ${name}: ${note}`)
+      expect(output.querySelectorAll('strong')).toHaveLength(1)
+      expect(output.querySelector('strong').textContent).toBe('Message')
+      expect(output.querySelector('a')).toBeNull()
+      expect(output.querySelector('em')).toBeNull()
+      expect(output.querySelector('code')).toBeNull()
+      expect(output.querySelector('br')).toBeNull()
+    })
+
+    it('should support multiple and repeated placeholders', () => {
+      render(
+        <Provider
+          translations={{
+            'nb-NO': { msg: '{a} and **{b}**, then {a} again' },
+          }}
+        >
+          <output>
+            <Translation id="msg" a="**a**" b="_b_" valuesAsText />
+          </output>
+        </Provider>
+      )
+
+      const output = document.querySelector('output')
+      expect(output.textContent).toBe('**a** and _b_, then **a** again')
+      expect(output.querySelector('strong').textContent).toBe('_b_')
+      expect(output.querySelector('em')).toBeNull()
+    })
+
+    it('should render values inside template links as text', () => {
+      render(
+        <Provider
+          translations={{
+            'nb-NO': {
+              msg: '[{label}](https://example.com/{path}) or https://example.com/{path}',
+            },
+          }}
+        >
+          <output>
+            <Translation
+              id="msg"
+              label="**label**"
+              path="page"
+              valuesAsText
+            />
+          </output>
+        </Provider>
+      )
+
+      const links = document.querySelectorAll('output a')
+      expect(links).toHaveLength(2)
+      expect(links[0].getAttribute('href')).toBe(
+        'https://example.com/page'
+      )
+      expect(links[0].textContent).toBe('**label**')
+      expect(links[1].getAttribute('href')).toBe(
+        'https://example.com/page'
+      )
+      expect(links[1].textContent).toBe('https://example.com/page')
+      expect(document.querySelector('output strong')).toBeNull()
+    })
+
+    it('should render values that look like internal placeholders as text', () => {
+      const tokenLike = 'x\uE000\uE0010\uE000x x\uE000\uE0011\uE000x'
+
+      render(
+        <Provider translations={{ 'nb-NO': { msg: '{a} - {b}' } }}>
+          <output>
+            <Translation id="msg" a={tokenLike} b="**b**" valuesAsText />
+          </output>
+        </Provider>
+      )
+
+      expect(document.querySelector('output').textContent).toBe(
+        `${tokenLike} - **b**`
+      )
+    })
+
+    it('should support value functions and tag handlers', () => {
+      render(
+        <Provider
+          translations={{ 'nb-NO': { msg: '<b>{name}</b> wrote {note}' } }}
+        >
+          <output>
+            <Translation
+              id="msg"
+              name={() => '**name**'}
+              note="[note](https://example.com)"
+              b={(content) => <b title={content}>{content}</b>}
+              valuesAsText
+            />
+          </output>
+        </Provider>
+      )
+
+      const output = document.querySelector('output')
+      expect(output.textContent).toBe(
+        '**name** wrote [note](https://example.com)'
+      )
+      expect(output.querySelector('b').textContent).toBe('**name**')
+      expect(output.querySelector('b').getAttribute('title')).toBe(
+        '**name**'
+      )
+      expect(output.querySelector('a')).toBeNull()
+    })
+
+    it('should support ICU messages', () => {
+      render(
+        <Provider
+          messageFormatter={icu}
+          locale="en-GB"
+          translations={{
+            'en-GB': {
+              msg: '**{name}** {kind, select, gift {sent you a gift} other {sent you a message}}: {count, plural, one {# item} other {# items}} {note}',
+            },
+          }}
+        >
+          <output>
+            <Translation
+              id="msg"
+              name="_name_"
+              kind="gift"
+              count={2}
+              note="https://example.com"
+              valuesAsText
+            />
+          </output>
+        </Provider>
+      )
+
+      const output = document.querySelector('output')
+      expect(output.textContent).toBe(
+        '_name_ sent you a gift: 2 items https://example.com'
+      )
+      expect(output.querySelector('strong').textContent).toBe('_name_')
+      expect(output.querySelector('em')).toBeNull()
+      expect(output.querySelector('a')).toBeNull()
+    })
+
+    it('should support valuesAsText on Provider', () => {
+      const { rerender } = render(
+        <Provider
+          translations={translations}
+          Translation={{ valuesAsText: true }}
+        >
+          <output>
+            <Translation id="msg" name={name} note={note} />
+          </output>
+        </Provider>
+      )
+
+      expect(document.querySelector('output a')).toBeNull()
+
+      rerender(
+        <Provider
+          translations={translations}
+          Translation={{ valuesAsText: true }}
+        >
+          <output>
+            <Translation
+              id="msg"
+              name={name}
+              note={note}
+              valuesAsText={false}
+            />
+          </output>
+        </Provider>
+      )
+
+      expect(document.querySelectorAll('output a')).toHaveLength(2)
+    })
   })
 })
 
