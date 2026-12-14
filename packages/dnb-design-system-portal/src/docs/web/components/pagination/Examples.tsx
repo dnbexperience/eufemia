@@ -49,7 +49,7 @@ export const PaginationExampleWithTransformNavigationItem = () => (
       pageCount={10}
       currentPage={3}
       transformNavigationItem={(pageNumber, navigationItemProps) => (
-        <Anchor href={`/page/${pageNumber}`} {...navigationItemProps} />
+        <Anchor href={`?page=${pageNumber}`} {...navigationItemProps} />
       )}
       onChange={({ pageNumber }) => {
         console.log('onChange:', pageNumber)
