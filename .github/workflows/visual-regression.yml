@@ -46,6 +46,10 @@ jobs:
 
     timeout-minutes: 60
 
+    outputs:
+      has-report: ${{ steps.report.outputs.has_report }}
+      report-artifact-id: ${{ steps.upload-report.outputs.artifact-id }}
+
     steps:
       - name: Git checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -184,6 +188,7 @@ jobs:
           yarn workspace dnb-design-system-portal test:screenshots:ci:conditional theme=-coconut,-birdhouse
 
       - name: Store visual test artifacts
+        id: upload-report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: failure()
         with:
@@ -192,13 +197,10 @@ jobs:
             ./packages/dnb-eufemia/visual-diff-report/**
 
       # The visual diff report is a self-contained folder (index.html +
-      # images/). Only proceed when it actually exists (a non-screenshot
-      # failure produces none), and detect whether Cloudflare credentials are
-      # available so the deploy is skipped gracefully on forked PRs (no
-      # secrets) or when the token is not configured. The secret comparison
-      # yields only a boolean; the secret value itself is never emitted.
-      - name: Detect report hosting capability
-        id: report_host
+      # images/). A non-screenshot failure produces none, so the report job
+      # below only runs when it exists.
+      - name: Detect visual report
+        id: report
         if: failure()
         run: |
           if [ -f packages/dnb-eufemia/visual-diff-report/report.json ]; then
@@ -206,22 +208,88 @@ jobs:
           else
             echo "has_report=false" >> "$GITHUB_OUTPUT"
           fi
-          echo "enabled=${{ secrets.CLOUDFLARE_API_TOKEN != '' }}" >> "$GITHUB_OUTPUT"
+
+      # Print clickable links in the failing job's log so you can jump
+      # straight to the run summary without hunting. GitHub linkifies bare
+      # URLs in step logs.
+      - name: Run visual tests info
+        if: failure() && steps.report.outputs.has_report == 'true'
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          echo '👉 Visual regression failed — where to see why:'
+          echo "   • Run summary (failed-test table + artifact): ${RUN_URL}"
+          echo "   • Hosted report (before / after / diff): in the 'Publish visual report' job log, when hosting is available."
+          echo "   • Offline: download the 'visual-test-artifact' ZIP from the run summary."
+
+  # Hosts the report and renders the job summary. This job holds the
+  # Cloudflare credentials, so it does not run the tested branch's code: it
+  # checks out the default branch, and the only input from the test job is the
+  # report artifact, downloaded by ID.
+  visual-report:
+    name: Publish visual report
+    needs: visual-regression
+    if: ${{ !cancelled() && needs.visual-regression.result == 'failure' && needs.visual-regression.outputs.has-report == 'true' && needs.visual-regression.outputs.report-artifact-id != '' }}
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 15
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Git checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # The default branch rather than a pull request's base, because the
+          # beta, alpha and next branches predate this tooling.
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      # Installs wrangler from the checked-out yarn.lock, without the shared
+      # cache. Nothing is built in this job.
+      - name: Setup dependencies
+        uses: ./.github/actions/setup
+        with:
+          cache: false
+
+      # Downloaded outside the workspace, so the report stays apart from the
+      # checked-out code.
+      - name: Download the visual report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.visual-regression.outputs.report-artifact-id }}
+          path: ${{ runner.temp }}/visual-report-artifact
 
       - name: Deploy visual report to Cloudflare Pages
         id: report_deploy
-        if: failure() && steps.report_host.outputs.has_report == 'true' && steps.report_host.outputs.enabled == 'true'
         # Best-effort: a hosting hiccup must not add a red step to a run that
         # already failed on the real visual regression.
         continue-on-error: true
         run: |
           set -euo pipefail
 
-          # Extract the deployment URL from wrangler's stdout. Uses POSIX
-          # [[:space:]] (not \s) because this job runs on macOS, whose BSD sed
-          # does not support \s.
+          # Cloudflare credentials are not exposed to Dependabot-triggered runs
+          # or forked PRs. Skip the deploy then, so the summary still lists the
+          # failed screenshots. Only the presence of the token is checked, never
+          # its value.
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+            echo "Cloudflare credentials are not set; skipping deploy."
+            exit 0
+          fi
+
+          # Deploy only the report files (index.html, report.json, images/).
+          SITE_DIR="$RUNNER_TEMP/visual-diff-report"
+          mkdir -p "$SITE_DIR"
+          cp "$ARTIFACT_DIR/index.html" "$ARTIFACT_DIR/report.json" "$SITE_DIR/"
+          if [ -d "$ARTIFACT_DIR/images" ]; then
+            cp -R "$ARTIFACT_DIR/images" "$SITE_DIR/"
+          fi
+
+          # Extract the deployment URL from wrangler's stdout.
           OUTPUT="$(yarn workspace dnb-design-system-portal wrangler pages deploy \
-            "$GITHUB_WORKSPACE/packages/dnb-eufemia/visual-diff-report" \
+            "$SITE_DIR" \
             --project-name eufemia \
             --branch "vr-$BRANCH" \
             --commit-dirty=true)"
@@ -238,6 +306,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ARTIFACT_DIR: ${{ runner.temp }}/visual-report-artifact
           # Passed via env (not inlined into the script) so an untrusted PR
           # branch name cannot inject shell commands into the run step.
           BRANCH: ${{ github.head_ref || github.ref_name }}
@@ -247,7 +316,6 @@ jobs:
       # full-size image; otherwise the list still points to the artifact. The
       # Markdown is built by a small, unit-tested Node module.
       - name: Publish visual report to job summary
-        if: failure() && steps.report_host.outputs.has_report == 'true'
         # Best-effort: rendering the summary must not add a red step to an
         # already-failed run.
         continue-on-error: true
@@ -256,13 +324,11 @@ jobs:
         run: |
           node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types \
             packages/dnb-eufemia/scripts/tools/visualReport/summaryCli.ts \
-            packages/dnb-eufemia/visual-diff-report/report.json >> "$GITHUB_STEP_SUMMARY"
+            "$RUNNER_TEMP/visual-report-artifact/report.json" >> "$GITHUB_STEP_SUMMARY"
 
-      # Print clickable links in the failing job's log so you can jump
-      # straight to the hosted report (or the run summary) without hunting.
-      # GitHub linkifies bare URLs in step logs.
-      - name: Run visual tests info
-        if: failure() && steps.report_host.outputs.has_report == 'true'
+      # Print clickable links in the log so you can jump straight to the
+      # hosted report (or the run summary) without hunting.
+      - name: Visual report info
         env:
           REPORT_URL: ${{ steps.report_deploy.outputs.report_url }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
