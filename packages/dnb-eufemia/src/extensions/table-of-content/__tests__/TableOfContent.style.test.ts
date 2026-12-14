@@ -1,11 +1,11 @@
 // @vitest-environment node
 
 import path from 'node:path'
-import postcss from 'postcss'
+import { parse } from 'postcss'
 import { loadScss } from '../../../core/test-utils/testSetup'
 
 it('keeps the current section visible in forced colors', () => {
-  const css = postcss.parse(
+  const css = parse(
     loadScss(path.resolve(__dirname, '../style/dnb-table-of-content.scss'))
   )
   const declarations: Record<string, string> = {}

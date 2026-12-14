@@ -789,6 +789,7 @@ test('panel keeps its opening direction while scrolling', async ({
   await scrollInputTo(600)
   await input.focus()
   await expectFit('top')
+
   await test.step('keeps the panel anchored on each scroll frame', async () => {
     const gaps = await panel.evaluate(async (element) => {
       const input = document.querySelector(
@@ -821,6 +822,7 @@ test('panel keeps its opening direction while scrolling', async ({
       expect(gap).toBeCloseTo(8, 0)
     }
   })
+
   await scrollInputTo(400)
   await expectFit('top')
   await scrollInputTo(24)

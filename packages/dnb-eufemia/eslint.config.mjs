@@ -184,6 +184,7 @@ export default [
       'import-x/export': 'off',
       'import-x/no-duplicates': 'error',
       'import-x/no-named-as-default': 'error',
+      'import-x/no-named-as-default-member': 'error',
       'import-x/no-anonymous-default-export': [
         'error',
         {
@@ -562,6 +563,11 @@ export default [
     },
     rules: {
       ...playwrightPlugin.configs['flat/recommended'].rules,
+      'playwright/consistent-spacing-between-blocks': 'error',
+      'playwright/expect-expect': [
+        'error',
+        { assertFunctionPatterns: ['^expect'] },
+      ],
       'playwright/prefer-to-have-length': 'error',
       'playwright-extras/no-identical-title': 'error',
     },
