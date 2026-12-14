@@ -20,7 +20,8 @@
     "build": "node prepare-eufemia.mjs && vite build --configLoader runner",
     "lint": "eslint .",
     "remove-src": "node remove-src.mjs",
-    "preview": "node prepare-eufemia.mjs && vite preview --configLoader runner"
+    "preview": "node prepare-eufemia.mjs && vite preview --configLoader runner",
+    "test:types:published": "tsc -p tsconfig.published.json"
   },
   "dependencies": {
     "@dnb/eufemia": "workspace:*",

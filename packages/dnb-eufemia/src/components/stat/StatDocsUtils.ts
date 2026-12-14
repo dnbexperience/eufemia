@@ -24,7 +24,7 @@ export const mainSizeProperty: PropertiesTableProps[string] = {
   status: 'optional',
 }
 
-export const fontSizeProperty: PropertiesTableProps[string] = {
+export const fontSizeProperty = {
   doc: 'Typography size fallback used for both main and auxiliary content. `mainSize` and `auxiliarySize` override this value. If omitted, default is `large` (`basis` when nested inside `Stat.Trend` or `Stat.Info`, unless any size prop is set).',
   type: [
     '"x-small"',
@@ -36,18 +36,24 @@ export const fontSizeProperty: PropertiesTableProps[string] = {
     '"xx-large"',
   ],
   status: 'optional',
+} satisfies PropertiesTableProps[string]
+
+export const amountFontSizeProperty: PropertiesTableProps[string] = {
+  ...fontSizeProperty,
+  doc: 'Typography size fallback used for both main and auxiliary content. Use `inherit` to match the font size and line height of the parent element. To match its font weight as well, set `mainWeight="inherit"`. `mainSize` and `auxiliarySize` override the size. If omitted, the default is `large` (`basis` when nested inside `Stat.Trend` or `Stat.Info`, unless any size prop is set).',
+  type: [...fontSizeProperty.type, '"inherit"'],
 }
 
 export const mainWeightProperty: PropertiesTableProps[string] = {
-  doc: 'Typography weight for the main content.',
-  type: ['"regular"', '"medium"'],
-  defaultValue: 'medium',
+  doc: 'Typography weight for the amount and its sign. Use `inherit` to match the font weight of the parent element.',
+  type: ['"light"', '"regular"', '"medium"', '"bold"', '"inherit"'],
+  defaultValue: 'medium (`regular` inside `Stat.Info`)',
   status: 'optional',
 }
 
 export const auxiliaryWeightProperty: PropertiesTableProps[string] = {
-  doc: 'Typography weight for secondary content like currency sign and affixes. If omitted, and `mainSize` equals `auxiliarySize` while `mainWeight` is omitted, `medium` is used.',
-  type: ['"regular"', '"medium"'],
+  doc: 'Typography weight for secondary content like the currency symbol and affixes. If omitted, it inherits the font weight of the parent element. If both parts resolve to the same size and `mainWeight` is also omitted, it defaults to `medium`.',
+  type: ['"light"', '"regular"', '"medium"', '"bold"'],
   status: 'optional',
 }
 
@@ -80,6 +86,13 @@ export const colorizeBySignProperty: PropertiesTableProps[string] = {
   status: 'optional',
 }
 
+export const animateProperty: PropertiesTableProps[string] = {
+  doc: 'Cascades digits from left to right on Stat.Number, Stat.Currency, and Stat.Percent, 25 ms apart with a 160 ms slide per digit. New leading digits enter immediately. The direction follows the value; the unit slides horizontally only when its position changes. Initial values, newly available data and locale changes appear immediately. Respects reduced motion and exposes the final accessible value immediately. Use for selected metrics, avoiding dense tables and frequent updates. Set `{ reserveWidth: "9ch" }` to reserve enough space for the largest expected amount. The digits follow the surrounding text alignment. See [Animated updates](/web/components/stat/#animated-updates).',
+  type: ['boolean', '{ reserveWidth?: string }'],
+  defaultValue: 'false',
+  status: 'optional',
+}
+
 export const spacingProperties: PropertiesTableProps[string] = {
   doc: 'Spacing properties like `top` or `bottom` are supported.',
   type: ['string', 'object'],
@@ -100,12 +113,13 @@ export const SharedValueProperties: PropertiesTableProps = {
     'skeleton',
     'options',
   ]),
-  fontSize: fontSizeProperty,
+  fontSize: amountFontSizeProperty,
   mainSize: mainSizeProperty,
   mainWeight: mainWeightProperty,
   auxiliaryWeight: auxiliaryWeightProperty,
   auxiliarySize: auxiliarySizeProperty,
   colorizeBySign: colorizeBySignProperty,
+  animate: animateProperty,
   '[Space](/web/layout-and-typography/layout/space/properties)':
     spacingProperties,
 }

@@ -1273,7 +1273,7 @@ test('panel supports results, chip filters, sorting, and natural keyboard focus'
 
   await input.focus()
   await input.fill('zzzz')
-  await expect(results).toContainText('Ingen alternativer')
+  await expect(results).toContainText('Ingen resultater')
   await input.press('Escape')
   await expect(input).toHaveAttribute('aria-expanded', 'false')
   await expect(input).toBeFocused()

@@ -93,6 +93,7 @@ export default {
     Search: {
       label: 'Søk',
       placeholder: 'Søk ...',
+      noOptions: 'Ingen resultater',
     },
     Autocomplete: {
       title: 'Skriv og velg',

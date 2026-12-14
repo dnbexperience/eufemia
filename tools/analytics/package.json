@@ -8,7 +8,7 @@
   "license": "SEE LICENSE IN LICENSE FILE",
   "scripts": {
     "test": "vitest run",
-    "test:types": "../../node_modules/.bin/tsc --noEmit",
+    "test:types": "node ../../node_modules/typescript-native/bin/tsc --noEmit",
     "lint": "node ../../node_modules/.bin/eslint --quiet 'src/**/*.ts' '__tests__/**/*.{js,ts}' && node ../../node_modules/.bin/prettier --check 'src/**/*.ts' '__tests__/**/*.{js,ts}'",
     "audit:ci": "yarn npm audit --recursive --environment production --severity high",
     "check:analytics": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/monitor/check-analytics.ts",

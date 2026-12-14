@@ -100,7 +100,7 @@ public GitHub (.github/workflows/analytics-lambda.yml)
 
 ### Required configuration
 
-The deploy token is a secret of the `ghe-deploy` environment (see [Continuous deployment](../mcp-lambda/README.md#continuous-deployment)), and the internal repository name is a repository variable. Both are managed in the repository settings, not stored in this repo.
+The deploy token is a secret of the `ghe-deploy` environment (see [Continuous deployment](../eufemia-server/README.md#continuous-deployment)), and the internal repository name is a repository variable. Both are managed in the repository settings, not stored in this repo.
 
 The internal deployment repository holds two origin secrets, each matching a value Akamai sends: `EDGE_AUTH_SECRET` (`X-Edge-Auth`, checked by the ingest Lambda) and `DASHBOARD_EDGE_AUTH_SECRET` (`X-Origin-Verify`, checked by the dashboard's CloudFront function, at least 32 characters).
 

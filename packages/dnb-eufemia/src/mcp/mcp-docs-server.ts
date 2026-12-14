@@ -506,7 +506,13 @@ function createDocsContext(source: DocsSource) {
           .replace(/```json\s*([\s\S]*?)```/g, (block, json) => {
             try {
               const metadata = JSON.parse(json)
-              if (metadata && Object.hasOwn(metadata, 'usageGuidance')) {
+              if (
+                metadata &&
+                Object.prototype.hasOwnProperty.call(
+                  metadata,
+                  'usageGuidance'
+                )
+              ) {
                 delete metadata.usageGuidance
                 return JSON.stringify(metadata)
               }

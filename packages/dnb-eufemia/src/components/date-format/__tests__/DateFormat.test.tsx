@@ -349,6 +349,47 @@ describe('DateFormat', () => {
       expect(dateFormat).toHaveTextContent('1. august 2025 kl. 14:30')
     })
 
+    it('should show only the UTC time with hideDate and keep the full timestamp', async () => {
+      onTestFinished(() => {
+        vi.restoreAllMocks()
+      })
+      formatInTimeZone('Europe/Oslo')
+
+      const timestamp = '2026-10-07T22:30:45.123Z'
+      render(
+        <DateFormat
+          value={timestamp}
+          locale="en-GB"
+          hideDate
+          timeStyle="medium"
+        />
+      )
+
+      const time = document.querySelector('time')
+
+      expect(time.textContent).toBe('22:30:45')
+      expect(time).toHaveAttribute('dateTime', timestamp)
+
+      fireEvent.mouseEnter(time)
+
+      await waitFor(() => {
+        const tooltipId = time.getAttribute('aria-describedby')
+        const tooltip = document.getElementById(tooltipId)
+
+        expect(tooltip).toHaveTextContent('Wednesday, 7 October 2026')
+        expect(tooltip).toHaveTextContent('22:30:45')
+      })
+    })
+
+    it('should default to short time formatting with hideDate', () => {
+      const date = new Date(2025, 7, 1, 14, 30, 45)
+      render(<DateFormat value={date} hideDate />)
+
+      const time = document.querySelector('time')
+      expect(time.textContent).toBe('14:30')
+      expect(time).toHaveAttribute('dateTime', date.toISOString())
+    })
+
     it('should use a custom `dateTimeSeparator` when provided', () => {
       render(
         <DateFormat
