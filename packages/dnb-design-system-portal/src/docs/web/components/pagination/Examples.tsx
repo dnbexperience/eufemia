@@ -284,9 +284,8 @@ const InfinityPagination = ({
   ...props
 }) => {
   const mountedItems = []
-  if (onMounted) {
-    useEffect(() => onMounted && onMounted(mountedItems), []) // eslint-disable-line
-  }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- Only report the items rendered on mount
+  useEffect(() => onMounted && onMounted(mountedItems), [])
 
   items = items.filter((cur, idx) => {
     const floor = (currentPage - 1) * perPageCount

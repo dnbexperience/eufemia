@@ -2,6 +2,7 @@ import { fixupConfigRules } from '@eslint/compat'
 import js from '@eslint/js'
 import globals from 'globals'
 
+import eslintCommentsPlugin from '@eslint-community/eslint-plugin-eslint-comments'
 import tsPlugin from '@typescript-eslint/eslint-plugin'
 import vitestPlugin from '@vitest/eslint-plugin'
 import compatPlugin from 'eslint-plugin-compat'
@@ -106,6 +107,7 @@ export default [
     },
     plugins: {
       security: securityPlugin,
+      '@eslint-community/eslint-comments': eslintCommentsPlugin,
     },
     settings: {
       react: {
@@ -128,6 +130,7 @@ export default [
     },
     rules: {
       ...securityRecommendedRules,
+      '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
 
       // React Compiler rules added to plugin:react-hooks/recommended in v7 –
       // disable them until the React Compiler is adopted.
