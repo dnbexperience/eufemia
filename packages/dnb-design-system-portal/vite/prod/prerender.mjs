@@ -14,7 +14,7 @@
  * prerender-utils.ts so they can be unit-tested independently.
  */
 
-import { build } from 'vite'
+import { build, loadEnv } from 'vite'
 import { execSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import fs from 'node:fs'
@@ -33,8 +33,10 @@ import {
   maxSearchIndexBytes,
   searchIndexFile,
   searchIndexMetaName,
+  searchOrigin,
   searchPreviewIndex,
 } from 'eufemia-portal-search/config'
+import { injectContentSecurityPolicy } from './content-security-policy.mts'
 import { getRoutePreloads, modulePreloadTags } from './route-preloads.mts'
 import {
   createCanonicalUrls,
@@ -188,6 +190,7 @@ async function prerender() {
   let rendered = 0
   let errors = 0
   const renderedUrls = []
+  const htmlFiles = new Set()
 
   // Render pages in parallel using worker threads.
   // renderToString is synchronous/CPU-bound, so worker threads
@@ -384,6 +387,22 @@ async function prerender() {
     }
   }
 
+  // Runs last, so the script hashes match the final HTML
+  const { VITE_ANALYTICS_ENDPOINT } = loadEnv(
+    'production',
+    path.resolve(viteRoot, 'client'),
+    'VITE_ANALYTICS_ENDPOINT'
+  )
+  const connectUrls = [
+    searchIndexId && searchOrigin,
+    VITE_ANALYTICS_ENDPOINT,
+  ]
+  for (const file of htmlFiles) {
+    const html = fs.readFileSync(file, 'utf8')
+    fs.writeFileSync(file, injectContentSecurityPolicy(html, connectUrls))
+  }
+  console.log(`✓ Added Content Security Policy to ${htmlFiles.size} pages`)
+
   function getInitialRoute(url) {
     const pathname = url.replace(/\/+$/, '') || '/'
     return routesByPath.get(pathname)
@@ -513,6 +532,7 @@ async function prerender() {
    */
   function writeHtml(url, html) {
     const filePath = getOutputPath(url, outDir)
+    htmlFiles.add(filePath)
     const dir = path.dirname(filePath)
     fs.mkdirSync(dir, { recursive: true })
     fs.writeFileSync(filePath, html)
