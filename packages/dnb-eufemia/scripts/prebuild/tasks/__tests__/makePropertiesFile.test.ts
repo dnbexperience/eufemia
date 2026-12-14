@@ -512,7 +512,7 @@ describe('makePropertiesFile', () => {
       expect(read('birdhouse')).toContain('--font-size-basis: 1.125rem;')
       expect(read('ui')).toContain('--font-size-xx-large: 3rem;')
       expect(read('sbanken')).toContain('--font-size-xx-large: 3rem;')
-      expect(read('coconut')).toContain('--font-size-xx-large: 3rem;')
+      expect(read('coconut')).toContain('--font-size-xx-large: 4.5rem;')
       expect(read('carnegie')).toContain('--font-size-xx-large: 3.5rem;')
       expect(read('carnegie')).toContain(
         '--line-height-xx-large: 4.25rem;'
@@ -568,7 +568,7 @@ describe('makePropertiesFile', () => {
       expect(getValues('eiendom')).toEqual(['3rem', '3rem'])
       expect(getValues('birdhouse')).toEqual(['3rem', '3rem'])
       expect(getValues('sbanken')).toEqual(['3rem', '3rem'])
-      expect(getValues('coconut')).toEqual(['3rem', '3rem'])
+      expect(getValues('coconut')).toEqual(['3rem', '4.5rem'])
       expect(getValues('carnegie')).toEqual(['3rem', '3.5rem'])
     })
 

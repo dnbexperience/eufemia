@@ -486,6 +486,20 @@ exports[`makePropertiesFile > Tokens snapshots for > birdhouse 1`] = `
   );
   --token-color-background-warning: var(--dnb-yellow-500);
   --token-color-background-warning-subtle: var(--dnb-yellow-200);
+  --token-color-component-avatar-background-first: var(
+    --birdhouse-emeraldgreen-700
+  );
+  --token-color-component-avatar-background-second: var(
+    --birdhouse-emeraldgreen-500
+  );
+  --token-color-component-avatar-background-third: var(
+    --birdhouse-emeraldgreen-200
+  );
+  --token-color-component-avatar-text-first: var(--birdhouse-beige-50);
+  --token-color-component-avatar-text-second: var(--birdhouse-beige-50);
+  --token-color-component-avatar-text-third: var(
+    --birdhouse-greyscale-800
+  );
   --token-color-component-button-background-action: var(
     --birdhouse-emeraldgreen-700
   );
@@ -765,7 +779,7 @@ exports[`makePropertiesFile > Tokens snapshots for > birdhouse 1`] = `
   --token-color-text-action-pressed-inverse: var(--birdhouse-beige-300);
   --token-color-text-action-pressed-ondark: var(--birdhouse-beige-300);
   --token-color-text-error: var(--dnb-red-700);
-  --token-color-text-error-inverse: var(--dnb-red-500);
+  --token-color-text-error-inverse: var(--dnb-red-400);
   --token-color-text-neutral: var(--birdhouse-greyscale-800);
   --token-color-text-neutral-alternative: var(--birdhouse-greyscale-600);
   --token-color-text-neutral-alternative-inverse: var(
@@ -892,13 +906,27 @@ exports[`makePropertiesFile > Tokens snapshots for > birdhouse 2`] = `
   --token-color-background-selected: var(--birdhouse-beige-200);
   --token-color-background-selected-ondark: var(--birdhouse-beige-200);
   --token-color-background-selected-subtle: var(
-    --birdhouse-emeraldgreen-700
+    --birdhouse-emeraldgreen-500
   );
   --token-color-background-selected-subtle-ondark: var(
     --birdhouse-emeraldgreen-500
   );
   --token-color-background-warning: var(--dnb-yellow-500);
   --token-color-background-warning-subtle: var(--dnb-yellow-950);
+  --token-color-component-avatar-background-first: var(
+    --birdhouse-emeraldgreen-200
+  );
+  --token-color-component-avatar-background-second: var(
+    --birdhouse-emeraldgreen-500
+  );
+  --token-color-component-avatar-background-third: var(
+    --birdhouse-emeraldgreen-700
+  );
+  --token-color-component-avatar-text-first: var(
+    --birdhouse-greyscale-800
+  );
+  --token-color-component-avatar-text-second: var(--birdhouse-beige-50);
+  --token-color-component-avatar-text-third: var(--birdhouse-beige-50);
   --token-color-component-button-background-action: var(
     --birdhouse-beige-50
   );
@@ -1124,7 +1152,7 @@ exports[`makePropertiesFile > Tokens snapshots for > birdhouse 2`] = `
     --birdhouse-greyscale-600
   );
   --token-color-stroke-action-focus: var(--dnb-blue-100);
-  --token-color-stroke-action-focus-inverse: var(--dnb-blue-600);
+  --token-color-stroke-action-focus-inverse: var(--dnb-blue-500);
   --token-color-stroke-action-focus-ondark: var(--dnb-blue-100);
   --token-color-stroke-action-focus-subtle: var(--dnb-greyscale-1000);
   --token-color-stroke-action-hover: var(--birdhouse-beige-100);
@@ -1173,7 +1201,7 @@ exports[`makePropertiesFile > Tokens snapshots for > birdhouse 2`] = `
     --birdhouse-emeraldgreen-500
   );
   --token-color-text-action-pressed-ondark: var(--birdhouse-beige-300);
-  --token-color-text-error: var(--dnb-red-100);
+  --token-color-text-error: var(--dnb-red-400);
   --token-color-text-error-inverse: var(--dnb-red-700);
   --token-color-text-neutral: var(--birdhouse-beige-50);
   --token-color-text-neutral-alternative: var(--birdhouse-beige-300);
@@ -1225,6 +1253,7 @@ exports[`makePropertiesFile > Tokens snapshots for > birdhouse 3`] = `
   --dnb-blue-50: #f2f2f5;
   --dnb-blue-100: #e1e9f9;
   --dnb-blue-300: #a9c0ef;
+  --dnb-blue-500: #4784e1;
   --dnb-blue-600: #276ace;
   --dnb-blue-700: #1955a9;
   --dnb-blue-900: #16315a;
@@ -1238,6 +1267,7 @@ exports[`makePropertiesFile > Tokens snapshots for > birdhouse 3`] = `
   --dnb-greyscale-1000: #000;
   --dnb-red-50: #fceeee;
   --dnb-red-100: #fcdddd;
+  --dnb-red-400: #f68888;
   --dnb-red-500: #ff5959;
   --dnb-red-600: #d52525;
   --dnb-red-700: #b21e1e;
@@ -1363,6 +1393,22 @@ exports[`makePropertiesFile > Tokens snapshots for > carnegie 1`] = `
   );
   --token-color-background-warning: var(--carnegie-yellow-500);
   --token-color-background-warning-subtle: var(--carnegie-yellow-50);
+  --token-color-component-avatar-background-first: var(
+    --carnegie-beige-800
+  );
+  --token-color-component-avatar-background-second: var(
+    --carnegie-beige-500
+  );
+  --token-color-component-avatar-background-third: var(
+    --carnegie-beige-200
+  );
+  --token-color-component-avatar-text-first: var(--carnegie-greyscale-0);
+  --token-color-component-avatar-text-second: var(
+    --carnegie-greyscale-1000
+  );
+  --token-color-component-avatar-text-third: var(
+    --carnegie-greyscale-1000
+  );
   --token-color-component-button-background-action: var(
     --carnegie-greyscale-1000
   );
@@ -1781,6 +1827,14 @@ exports[`makePropertiesFile > Tokens snapshots for > coconut 1`] = `
   --token-color-background-warning-subtle: var(
     --coconut-semantic-warning-100
   );
+  --token-color-component-avatar-background-first: var(--coconut-blue-500);
+  --token-color-component-avatar-background-second: var(
+    --coconut-green-500
+  );
+  --token-color-component-avatar-background-third: var(--coconut-pink-500);
+  --token-color-component-avatar-text-first: var(--coconut-coffee-900);
+  --token-color-component-avatar-text-second: var(--coconut-coffee-900);
+  --token-color-component-avatar-text-third: var(--coconut-coffee-900);
   --token-color-component-button-background-action: var(
     --coconut-coffee-900
   );
@@ -2095,7 +2149,7 @@ exports[`makePropertiesFile > Tokens snapshots for > coconut 2`] = `
   );
   --token-color-background-selected: var(--coconut-brown-25);
   --token-color-background-selected-ondark: var(--coconut-brown-25);
-  --token-color-background-selected-subtle: var(--coconut-brown-850);
+  --token-color-background-selected-subtle: var(--coconut-brown-700);
   --token-color-background-selected-subtle-ondark: var(
     --coconut-brown-850
   );
@@ -2103,6 +2157,14 @@ exports[`makePropertiesFile > Tokens snapshots for > coconut 2`] = `
   --token-color-background-warning-subtle: var(
     --coconut-semantic-warning-900
   );
+  --token-color-component-avatar-background-first: var(--coconut-blue-500);
+  --token-color-component-avatar-background-second: var(
+    --coconut-green-500
+  );
+  --token-color-component-avatar-background-third: var(--coconut-pink-500);
+  --token-color-component-avatar-text-first: var(--coconut-coffee-900);
+  --token-color-component-avatar-text-second: var(--coconut-coffee-900);
+  --token-color-component-avatar-text-third: var(--coconut-coffee-900);
   --token-color-component-button-background-action: var(
     --coconut-brown-25
   );
@@ -2287,10 +2349,8 @@ exports[`makePropertiesFile > Tokens snapshots for > coconut 2`] = `
   --token-color-stroke-action-alternative-ondark: var(--coconut-brown-100);
   --token-color-stroke-action-disabled: var(--coconut-brown-600);
   --token-color-stroke-action-disabled-ondark: var(--coconut-brown-600);
-  --token-color-stroke-action-focus: var(
-    --coconut-semantic-information-100
-  );
-  --token-color-stroke-action-focus-inverse: var(--dnb-blue-600);
+  --token-color-stroke-action-focus: var(--dnb-blue-500);
+  --token-color-stroke-action-focus-inverse: var(--dnb-blue-500);
   --token-color-stroke-action-focus-ondark: var(--dnb-blue-100);
   --token-color-stroke-action-focus-subtle: var(--dnb-greyscale-1000);
   --token-color-stroke-action-hover: var(--coconut-brown-25);
@@ -2368,6 +2428,7 @@ exports[`makePropertiesFile > Tokens snapshots for > coconut 3`] = `
 .eufemia-theme__color-scheme--light {
   --dnb-blue-50: #f2f2f5;
   --dnb-blue-100: #e1e9f9;
+  --dnb-blue-500: #4784e1;
   --dnb-blue-600: #276ace;
   --dnb-greyscale-0: #fff;
   --dnb-greyscale-1000: #000;
@@ -3206,6 +3267,18 @@ exports[`makePropertiesFile > Tokens snapshots for > ui 1`] = `
   --token-color-background-selected-subtle-ondark: var(--dnb-green-900);
   --token-color-background-warning: var(--dnb-yellow-500);
   --token-color-background-warning-subtle: var(--dnb-yellow-50);
+  --token-color-component-avatar-background-first: var(
+    --dnb-coldgreen-700
+  );
+  --token-color-component-avatar-background-second: var(
+    --dnb-coldgreen-500
+  );
+  --token-color-component-avatar-background-third: var(
+    --dnb-coldgreen-300
+  );
+  --token-color-component-avatar-text-first: var(--dnb-greyscale-0);
+  --token-color-component-avatar-text-second: var(--dnb-greyscale-0);
+  --token-color-component-avatar-text-third: var(--dnb-greyscale-800);
   --token-color-component-button-background-action: var(
     --dnb-coldgreen-600
   );
@@ -3518,6 +3591,18 @@ exports[`makePropertiesFile > Tokens snapshots for > ui 2`] = `
   --token-color-background-selected-subtle-ondark: var(--dnb-green-900);
   --token-color-background-warning: var(--dnb-yellow-500);
   --token-color-background-warning-subtle: var(--dnb-yellow-950);
+  --token-color-component-avatar-background-first: var(
+    --dnb-coldgreen-300
+  );
+  --token-color-component-avatar-background-second: var(
+    --dnb-coldgreen-500
+  );
+  --token-color-component-avatar-background-third: var(
+    --dnb-coldgreen-700
+  );
+  --token-color-component-avatar-text-first: var(--dnb-greyscale-800);
+  --token-color-component-avatar-text-second: var(--dnb-greyscale-0);
+  --token-color-component-avatar-text-third: var(--dnb-greyscale-0);
   --token-color-component-button-background-action: var(
     --dnb-coldgreen-300
   );

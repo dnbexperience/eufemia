@@ -79,6 +79,22 @@
   );
   --token-color-background-warning: var(--carnegie-yellow-500);
   --token-color-background-warning-subtle: var(--carnegie-yellow-50);
+  --token-color-component-avatar-background-first: var(
+    --carnegie-beige-800
+  );
+  --token-color-component-avatar-background-second: var(
+    --carnegie-beige-500
+  );
+  --token-color-component-avatar-background-third: var(
+    --carnegie-beige-200
+  );
+  --token-color-component-avatar-text-first: var(--carnegie-greyscale-0);
+  --token-color-component-avatar-text-second: var(
+    --carnegie-greyscale-1000
+  );
+  --token-color-component-avatar-text-third: var(
+    --carnegie-greyscale-1000
+  );
   --token-color-component-button-background-action: var(
     --carnegie-greyscale-1000
   );

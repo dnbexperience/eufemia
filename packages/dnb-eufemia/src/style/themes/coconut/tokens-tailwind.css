@@ -50,6 +50,12 @@
   --color-background-selected-subtle-ondark: var(--coconut-brown-850);
   --color-background-warning: var(--coconut-semantic-warning-500);
   --color-background-warning-subtle: var(--coconut-semantic-warning-100);
+  --color-component-avatar-background-first: var(--coconut-blue-500);
+  --color-component-avatar-background-second: var(--coconut-green-500);
+  --color-component-avatar-background-third: var(--coconut-pink-500);
+  --color-component-avatar-text-first: var(--coconut-coffee-900);
+  --color-component-avatar-text-second: var(--coconut-coffee-900);
+  --color-component-avatar-text-third: var(--coconut-coffee-900);
   --color-component-button-background-action: var(--coconut-coffee-900);
   --color-component-button-background-action-destructive: var(
     --coconut-semantic-error-500

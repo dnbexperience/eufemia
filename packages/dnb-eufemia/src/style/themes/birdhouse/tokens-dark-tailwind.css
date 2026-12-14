@@ -67,12 +67,24 @@
   --color-background-positive-subtle: var(--dnb-green-950);
   --color-background-selected: var(--birdhouse-beige-200);
   --color-background-selected-ondark: var(--birdhouse-beige-200);
-  --color-background-selected-subtle: var(--birdhouse-emeraldgreen-700);
+  --color-background-selected-subtle: var(--birdhouse-emeraldgreen-500);
   --color-background-selected-subtle-ondark: var(
     --birdhouse-emeraldgreen-500
   );
   --color-background-warning: var(--dnb-yellow-500);
   --color-background-warning-subtle: var(--dnb-yellow-950);
+  --color-component-avatar-background-first: var(
+    --birdhouse-emeraldgreen-200
+  );
+  --color-component-avatar-background-second: var(
+    --birdhouse-emeraldgreen-500
+  );
+  --color-component-avatar-background-third: var(
+    --birdhouse-emeraldgreen-700
+  );
+  --color-component-avatar-text-first: var(--birdhouse-greyscale-800);
+  --color-component-avatar-text-second: var(--birdhouse-beige-50);
+  --color-component-avatar-text-third: var(--birdhouse-beige-50);
   --color-component-button-background-action: var(--birdhouse-beige-50);
   --color-component-button-background-action-destructive: var(
     --dnb-red-600
@@ -248,7 +260,7 @@
   --color-stroke-action-disabled: var(--birdhouse-greyscale-600);
   --color-stroke-action-disabled-ondark: var(--birdhouse-greyscale-600);
   --color-stroke-action-focus: var(--dnb-blue-100);
-  --color-stroke-action-focus-inverse: var(--dnb-blue-600);
+  --color-stroke-action-focus-inverse: var(--dnb-blue-500);
   --color-stroke-action-focus-ondark: var(--dnb-blue-100);
   --color-stroke-action-focus-subtle: var(--dnb-greyscale-1000);
   --color-stroke-action-hover: var(--birdhouse-beige-100);
@@ -285,7 +297,7 @@
   --color-text-action-pressed: var(--birdhouse-beige-300);
   --color-text-action-pressed-inverse: var(--birdhouse-emeraldgreen-500);
   --color-text-action-pressed-ondark: var(--birdhouse-beige-300);
-  --color-text-error: var(--dnb-red-100);
+  --color-text-error: var(--dnb-red-400);
   --color-text-error-inverse: var(--dnb-red-700);
   --color-text-neutral: var(--birdhouse-beige-50);
   --color-text-neutral-alternative: var(--birdhouse-beige-300);
