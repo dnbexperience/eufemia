@@ -71,6 +71,9 @@
       transparent 50%
     );
     background-size: 1.5rem 2rem;
+
+    // The core reset disables repeat on pseudo-elements.
+    background-repeat: repeat;
     animation: dnb-home-bergen-rain 0.7s linear infinite;
     content: '';
   }
