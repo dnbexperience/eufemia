@@ -110,10 +110,9 @@ test('keeps step links intact when an app reset makes SVGs blocks', async ({
       <a href="#1" aria-label="Page 1" class="dnb-a dnb-anchor dnb-pagination__button">1</a>
     </div>`
 
-  const measure = async (appReset: string) => {
+  const measure = async (styles: string) => {
     await page.setContent(`<!DOCTYPE html>
-      <style>${appReset}</style>
-      <style>${css}</style>
+      ${styles}
       <div class="dnb-core-style">${bar}</div>`)
 
     return page.evaluate(() => {
@@ -127,9 +126,19 @@ test('keeps step links intact when an app reset makes SVGs blocks', async ({
   }
 
   // Like Tailwind preflight and other popular CSS resets
+  const appReset = 'svg { display: block; vertical-align: middle; }'
+  const withoutReset = await measure(`<style>${css}</style>`)
+
   expect(
-    await measure('svg { display: block; vertical-align: middle; }')
-  ).toEqual(await measure(''))
+    await measure(`<style>${appReset}</style><style>${css}</style>`)
+  ).toEqual(withoutReset)
+
+  // Also when Eufemia is in a cascade layer, where unlayered app styles win
+  const layered = await measure(
+    `<style>@layer eufemia { ${css} }</style><style>${appReset}</style>`
+  )
+  expect(layered.barHeight).toBe(withoutReset.barHeight)
+  expect(Math.abs(layered.svgTop - withoutReset.svgTop)).toBeLessThan(1)
 })
 
 test('keeps the size of step links when the page uses ISO-8859-1', async ({

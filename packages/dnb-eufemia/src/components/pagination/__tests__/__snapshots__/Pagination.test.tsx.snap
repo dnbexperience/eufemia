@@ -1670,8 +1670,8 @@ html[data-visual-test] .dnb-progress-indicator {
   white-space: nowrap;
 }
 .dnb-pagination__bar__inner:has(.dnb-anchor) .dnb-anchor:not(.dnb-skeleton):is(.dnb-pagination__button--prev,
-.dnb-pagination__button--next) .dnb-icon > svg {
-  display: inline-block;
+.dnb-pagination__button--next) .dnb-icon > svg:first-of-type {
+  display: inline-block !important;
 }
 .dnb-pagination__bar__inner:has(.dnb-anchor) .dnb-pagination__button--current {
   color: var(--token-color-text-neutral);

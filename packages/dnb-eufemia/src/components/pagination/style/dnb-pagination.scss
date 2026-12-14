@@ -92,9 +92,10 @@
         white-space: nowrap; // keep the character on one line in case of ISO-8859-1 encoding
       }
 
-      // App resets that make SVGs blocks would move them below the helper
-      .dnb-icon > svg {
-        display: inline-block;
+      // App resets that make SVGs blocks would move them below the helper.
+      // Important, so it also applies when Eufemia is in a cascade layer.
+      .dnb-icon > svg:first-of-type {
+        display: inline-block !important;
       }
     }
 
