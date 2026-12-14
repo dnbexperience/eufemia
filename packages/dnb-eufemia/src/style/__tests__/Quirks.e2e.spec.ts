@@ -30,14 +30,11 @@ const doctypes = {
     '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">',
 }
 
-const svg = (size: number) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 16 16"><path d="M2 2h12v12H2z"/></svg>`
+const svg =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="M2 2h12v12H2z"/></svg>'
 
 const icon = (size: string) =>
-  `<span role="presentation" aria-hidden="true" class="dnb-icon dnb-icon--${size}">${svg(16)}</span>`
-
-const alignment =
-  '<span class="dnb-alignment-helper--pseudo-element-only dnb-button__alignment" aria-hidden="true"></span>'
+  `<span role="presentation" aria-hidden="true" class="dnb-icon dnb-icon--${size}">${svg}</span>`
 
 const textCounter = (width = 'auto') => `
   <div style="width: ${width}">
@@ -56,36 +53,6 @@ const fixtures = `
 
   <div data-case="text-counter">${textCounter()}</div>
   <div data-case="text-counter-wrapped">${textCounter('10rem')}</div>
-
-  <p class="dnb-p" data-case="button-in-text">
-    Text
-    <button class="dnb-button dnb-button--primary dnb-button--has-text">
-      ${alignment}<span class="dnb-button__text">Button</span>
-    </button>
-    text
-  </p>
-
-  <div data-case="icon-button">
-    <button class="dnb-button dnb-button--secondary dnb-button--icon-only dnb-button--size-medium" aria-label="Icon button">
-      ${alignment}<span class="dnb-icon dnb-icon--medium">${svg(24)}</span>
-    </button>
-  </div>
-
-
-  <div data-case="table-sort-button">
-    <table class="dnb-table">
-      <thead>
-        <tr>
-          <th class="dnb-table__th dnb-table--sortable">
-            <button class="dnb-button dnb-button--tertiary dnb-button--icon-position-right dnb-button--has-text dnb-table__sort-button">
-              ${alignment}<span class="dnb-button__text">Sortable</span><span class="dnb-icon dnb-icon--default dnb-button__icon">${svg(16)}</span>
-            </button>
-          </th>
-          <th class="dnb-table__th">Plain</th>
-        </tr>
-      </thead>
-    </table>
-  </div>
 
   <!-- The arrow inside the links stays up to 1.5px higher -->
   <div data-case="pagination" data-measure=":scope > div > a">

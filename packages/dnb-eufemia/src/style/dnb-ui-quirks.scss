@@ -12,29 +12,8 @@
   @include utilities.alignmentHelper();
 
   &::before {
-    height: 100%;
-    font-size: inherit;
+    font-size: inherit; // keep the line height of the icon size
   }
-}
-
-// Alignment helper in Button, Input and other form components
-.dnb-alignment-helper::before,
-.dnb-alignment-helper--pseudo-element-only::before {
-  height: 100%;
-}
-
-// The full-height alignment helper would make sortable Table headers taller
-.dnb-table
-  > thead
-  > tr
-  > th.dnb-table--sortable
-  .dnb-table__sort-button.dnb-button
-  .dnb-button__alignment,
-.dnb-table
-  .dnb-table__th.dnb-table--sortable
-  .dnb-table__sort-button.dnb-button
-  .dnb-button__alignment {
-  vertical-align: top;
 }
 
 // Icons in paragraphs, like in TextCounter

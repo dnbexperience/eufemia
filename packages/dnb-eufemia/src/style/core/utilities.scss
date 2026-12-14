@@ -407,6 +407,9 @@ $breakpoint-offset: 0;
     content: '\2060'; // zero-width non-breaking space
     @include alignmentHelperClass();
 
+    // For supporting HTML v4 (limited-quirks)
+    height: 100%;
+
     opacity: 0; // hide the element in case ISO-8859-1 encoding is used
   }
 }
