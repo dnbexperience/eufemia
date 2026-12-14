@@ -11,6 +11,9 @@ on:
       - 'tools/assets/**'
       - 'tools/monitoring/**'
       - '.github/workflows/assets.yml'
+      - 'package.json'
+      - 'yarn.lock'
+      - '.yarnrc.yml'
   release:
     types: [published]
   workflow_dispatch:
