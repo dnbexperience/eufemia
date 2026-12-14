@@ -855,10 +855,15 @@ export const readLockedTokens = (lockPath: string): LockedToken[] => {
     }
   }
 
-  for (const { theme, token, declaration } of lockedTokens) {
+  for (const { theme, token, declaration, type } of lockedTokens) {
     if (!declaration) {
       throw new Error(
         `The lock entry for ${token} in ${theme} has no declaration. See scripts/figma/TOKEN_REVIEW.md.`
+      )
+    }
+    if (type && type !== 'lock' && type !== 'accept') {
+      throw new Error(
+        `The lock entry for ${token} in ${theme} has an unknown type "${type}". See scripts/figma/TOKEN_REVIEW.md.`
       )
     }
   }
@@ -1481,10 +1486,30 @@ const runDesignTokenFactory = async () => {
         )
       )
     ).main
-    lockedTokens = []
+    const manualTokens = lockedTokens.filter(({ type }) => type)
+    lockedTokens = manualTokens.filter(({ type }) => type === 'lock')
 
     for (const file of tokenFiles) {
       const name = modeName(file)
+      const manual = manualTokens.filter(({ theme }) => theme === name)
+      const lightFile = tokenFiles.find(
+        ({ theme, colorScheme }) =>
+          theme === file.theme && colorScheme === 'light'
+      )
+
+      // The files on disk now hold the Figma values, so an accepted entry is kept while Figma still gives its declaration
+      const figmaSources = [file, lightFile].map(({ out }) =>
+        parseGeneratedDeclarations(fs.readFileSync(out, 'utf-8'))
+      )
+      for (const entry of manual) {
+        const figmaValue = figmaSources
+          .find(({ main }) => main.has(entry.token))
+          ?.main.get(entry.token)
+        if (entry.type === 'accept' && figmaValue === entry.declaration) {
+          lockedTokens.push(entry)
+        }
+      }
+
       const previous = previousModes.find((mode) => mode.name === name)
       const current = currentModes.find((mode) => mode.name === name)
 
@@ -1503,15 +1528,13 @@ const runDesignTokenFactory = async () => {
         )
       ).main
       // Dark files may inherit a token from the light file
-      const sources = [
-        file,
-        tokenFiles.find(
-          ({ theme, colorScheme }) =>
-            theme === file.theme && colorScheme === 'light'
-        ),
-      ].map(({ out }) => parseGeneratedDeclarations(readPrevious(out)))
+      const sources = [file, lightFile].map(({ out }) =>
+        parseGeneratedDeclarations(readPrevious(out))
+      )
 
-      for (const heldBackToken of heldBack) {
+      for (const heldBackToken of heldBack.filter(
+        ({ token }) => !manual.some((entry) => entry.token === token)
+      )) {
         const source = sources.find(({ main }) =>
           main.has(heldBackToken.token)
         )
@@ -1547,7 +1570,7 @@ const runDesignTokenFactory = async () => {
     const name = modeName(file)
     const declarations: HeldBackDeclarations = new Map(
       lockedTokens
-        .filter(({ theme }) => theme === name)
+        .filter(({ theme, type }) => theme === name && type !== 'accept')
         .map(({ token, declaration, fallback }) => [
           token,
           { value: declaration, fallback },
@@ -1559,7 +1582,7 @@ const runDesignTokenFactory = async () => {
     }
 
     log.info(
-      `Holding back ${declarations.size} token(s) in ${name}: ${Array.from(
+      `Applying ${declarations.size} locked or held back token(s) in ${name}: ${Array.from(
         declarations.keys()
       ).join(', ')}`
     )

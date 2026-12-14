@@ -253,6 +253,21 @@ describe('makePropertiesFile', () => {
     expect(() => readLockedTokens(lockPath)).toThrow(
       'The lock entry for --token-color-icon-info in DNB light has no declaration'
     )
+
+    writeFileSync(
+      lockPath,
+      JSON.stringify([
+        {
+          theme: 'DNB light',
+          token: '--token-color-icon-info',
+          declaration: 'var(--dnb-white)',
+          type: 'override',
+        },
+      ])
+    )
+    expect(() => readLockedTokens(lockPath)).toThrow(
+      'The lock entry for --token-color-icon-info in DNB light has an unknown type "override"'
+    )
   })
 
   it('restores the written files when a run fails', async () => {

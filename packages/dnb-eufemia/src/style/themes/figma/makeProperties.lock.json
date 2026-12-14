@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "theme": "Birdhouse dark",
+    "token": "--token-color-stroke-action-focus",
+    "declaration": "var(--dnb-blue-500)",
+    "type": "accept"
+  }
+]
