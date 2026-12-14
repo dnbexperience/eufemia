@@ -2410,6 +2410,10 @@ describe('MultiSelection', () => {
         const content = document.querySelector<HTMLElement>(
           `.dnb-forms-field-multi-selection__${variant}-content`
         )
+        if (variant === 'popover') {
+          await waitFor(() => expect(content).toHaveFocus())
+        }
+
         const field = within(content)
         const checkbox = field.getByRole('checkbox', {
           name: 'Custom account',
