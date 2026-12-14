@@ -57,7 +57,7 @@ Use e.g. `align="right"` on a `<Th>`, `<Td>` or `<Tr>` to align a table header o
 
 Right-align numeric values and their column headers with `align="right"`. Use `NumberFormat.Number`, `NumberFormat.Percent` or `NumberFormat.Currency` to format values with the table's typography. See [NumberFormat](/web/components/number-format/).
 
-For columns that show an increase or decrease, use `colorizeBySign` on the matching `Stat` formatter. Show the sign as well as color so readers can tell the direction without relying on color. Set `fontSize="inherit"` to use the cell's font size and line height. See [Stat](/web/components/stat/).
+For columns that show an increase or decrease, use `colorizeBySign` on the matching `Stat` formatter. Show the sign as well as color so readers can tell the direction without relying on color. Use `fontSize="inherit"` and `mainWeight="inherit"` to match the cell's font size, line height, and weight. See [Stat](/web/components/stat/).
 
 ```tsx
 import { Stat } from '@dnb/eufemia'
@@ -69,7 +69,7 @@ const ChangeCell = ({ value }: { value: number }) => (
       value={value}
       decimals={1}
       fontSize="inherit"
-      mainWeight="regular"
+      mainWeight="inherit"
       colorizeBySign
       signDisplay="exceptZero"
     />
@@ -77,9 +77,11 @@ const ChangeCell = ({ value }: { value: number }) => (
 )
 ```
 
-Use the same font weight for plain and colored values. When you set `mainWeight`, currency symbols and other affixes inherit the cell's weight by default. If the cell's weight differs from `mainWeight`, set `auxiliaryWeight` to match the value.
+With `mainWeight="inherit"`, currency symbols and other affixes also inherit the cell's weight unless you set `auxiliaryWeight`.
 
-When mixing `NumberFormat.Currency` and `Stat.Currency`, set `decimals` explicitly for consistent precision. Their defaults are two and zero decimal places, respectively.
+Set `decimals` explicitly for consistent precision when mixing `NumberFormat` and `Stat` in a column. For example, `NumberFormat.Currency` defaults to two decimal places and `Stat.Currency` defaults to zero.
+
+In narrow columns, `Stat` can wrap between the amount and the currency symbol or suffix.
 
 ### Fixed layout
 
