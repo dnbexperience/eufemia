@@ -833,17 +833,31 @@ export default function Provider<Data extends JsonObject>(
       } = {}
     ) => {
       const freshData = {} as Data
+
+      // Clone once, and again after an object is set, so neither the
+      // given data nor objects returned by the handler get mutated
+      let ownsData = false
+      const cloneData = () => {
+        if (!ownsData) {
+          data = structuredClone(data)
+          ownsData = true
+        }
+      }
+
       const mutateEntry = (path: Path, result: boolean | unknown) => {
         if (remove) {
           if (result === false) {
-            data = structuredClone(data)
+            cloneData()
             pointer.remove(data, path)
           }
         } else {
           if (typeof result !== 'undefined') {
             if (mutate) {
-              data = structuredClone(data)
+              cloneData()
               pointer.set(data, path, result)
+              if (typeof result === 'object' && result !== null) {
+                ownsData = false
+              }
             } else {
               pointer.set(freshData, path, result)
             }
