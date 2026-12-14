@@ -179,6 +179,11 @@
     &::before {
       font-size: inherit; // keep the line box of the icon size
     }
+
+    // App resets that make SVGs blocks would move them below the helper
+    > svg {
+      display: inline-block;
+    }
   }
 
   // In quirks mode, the full height would resolve against the viewport
@@ -198,6 +203,12 @@
       content: none !important;
     }
     color: var(--skeleton-color) !important;
+  }
+
+  // Other ::before content, like the icon separator in Anchor,
+  // would be painted as a block by the skeleton font
+  :not(p) > &.dnb-skeleton::before {
+    content: none !important;
   }
 
   // Icon.transition() — animate between SVG path states via CSS d property.

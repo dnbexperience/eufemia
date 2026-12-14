@@ -6,6 +6,7 @@ const css = compileString(
   `@use 'style/dnb-ui-core.scss';
    @use 'style/themes/ui/ui-theme-basis.scss';
    @use 'components/icon/style/dnb-icon.scss';
+   @use 'components/anchor/style/dnb-anchor.scss';
    @use 'fragments/text-counter/style/dnb-text-counter.scss';`,
   { loadPaths: [path.resolve(__dirname, '../../..')], quietDeps: true }
 ).css
@@ -158,4 +159,47 @@ test('leaves icons in skeleton text without the alignment character', async ({
     )
 
   expect(contents).toEqual(['"\u2060"', 'none', 'none'])
+})
+
+test('keeps the SVG inside icons in paragraphs when an app reset makes SVGs blocks', async ({
+  page,
+}) => {
+  // Like Tailwind preflight and other popular CSS resets
+  const appReset = 'svg { display: block; vertical-align: middle; }'
+
+  await page.setContent(`<!DOCTYPE html>
+    <style>${appReset}</style>
+    <style>${css}</style>
+    <p class="dnb-p">${icon('default')}Text</p>
+    <p class="dnb-p">${icon('medium')}Text</p>`)
+
+  const offsets = await page
+    .locator('p > .dnb-icon')
+    .evaluateAll((icons) =>
+      icons.map(
+        (element) =>
+          element.querySelector('svg').getBoundingClientRect().top -
+          element.getBoundingClientRect().top
+      )
+    )
+
+  expect(offsets).toEqual([0, 0])
+})
+
+test('keeps the icon separator of skeleton links hidden', async ({
+  page,
+}) => {
+  await page.setContent(`<!DOCTYPE html>
+    <style>${css}</style>
+    <a class="dnb-a dnb-anchor dnb-anchor--icon-right" href="#">Link ${icon('default', ' dnb-skeleton')}</a>
+    <p class="dnb-p">${icon('default', ' dnb-skeleton')}Text</p>`)
+
+  // Chromium would paint the separator character with the skeleton font
+  const contents = await page
+    .locator('.dnb-icon')
+    .evaluateAll((icons) =>
+      icons.map((element) => getComputedStyle(element, '::before').content)
+    )
+
+  expect(contents).toEqual(['none', '"\u2060"'])
 })

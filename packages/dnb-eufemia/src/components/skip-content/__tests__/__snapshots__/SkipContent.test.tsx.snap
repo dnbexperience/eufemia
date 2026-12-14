@@ -153,6 +153,9 @@ p > .dnb-icon::before {
 p > .dnb-icon::before {
   font-size: inherit;
 }
+p > .dnb-icon > svg {
+  display: inline-block;
+}
 p > .dnb-icon--custom-size::before {
   height: auto;
 }
@@ -164,6 +167,9 @@ p > .dnb-icon--custom-size::before {
 }
 .dnb-icon.dnb-skeleton {
   color: var(--skeleton-color) !important;
+}
+:not(p) > .dnb-icon.dnb-skeleton::before {
+  content: none !important;
 }
 @supports (d: path("")) {
   .dnb-icon--transition-fallback[style*="--icon-transition"] svg[data-icon-state]:not(:first-of-type) {
