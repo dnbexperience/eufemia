@@ -111,7 +111,10 @@ const PaginationBar = (localProps: PaginationBarAllProps) => {
     transformNavigationItem,
   } = props
 
-  const skeleton = skeletonProp ?? sharedContext?.skeleton
+  const skeleton =
+    skeletonProp ??
+    sharedContext?.Pagination?.skeleton ??
+    sharedContext?.skeleton
 
   // because of accessibility
   const focusPage = () => {

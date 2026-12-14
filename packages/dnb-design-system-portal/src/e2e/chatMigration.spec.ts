@@ -4,9 +4,7 @@ import waitForApp from './shared/waitForApp'
 test('supports human chat messages without an AI label', async ({
   page,
 }) => {
-  await page.goto(
-    '/web/patterns-and-extensions/chat/demos/#human-support-chat'
-  )
+  await page.goto('/web/patterns-and-extensions/chat/demos/#human-support')
   await waitForApp(page)
   const demo = page.locator('[data-visual-test="chat-human-support"]')
   await expect(

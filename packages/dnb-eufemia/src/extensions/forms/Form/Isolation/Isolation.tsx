@@ -86,7 +86,7 @@ export type IsolationProps<Data extends JsonObject> = Omit<
   /**
    * Provide a ref to a function that can be called from any location to commit the data to the form.
    */
-  commitHandleRef?: RefObject<() => void>
+  commitHandleRef?: RefObject<(() => void) | null | undefined>
 }
 
 function IsolationProvider<Data extends JsonObject>(
@@ -347,15 +347,14 @@ function IsolationDataContextBridge({
   children,
 }: {
   dataContextRef: RefObject<ContextState | null>
-  commitHandleRef?: RefObject<() => void>
+  commitHandleRef?: IsolationProps<JsonObject>['commitHandleRef']
   children: ReactNode
 }) {
   const dataContext = useContext(DataContext)
   dataContextRef.current = dataContext
 
   if (commitHandleRef) {
-    const mutableCommitHandleRef = commitHandleRef as RefObject<() => void>
-    mutableCommitHandleRef.current = dataContext?.handleSubmit
+    commitHandleRef.current = dataContext?.handleSubmit
   }
 
   return <IsolatedContainer>{children} </IsolatedContainer>

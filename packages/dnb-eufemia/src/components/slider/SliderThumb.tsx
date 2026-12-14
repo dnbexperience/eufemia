@@ -54,6 +54,7 @@ function Thumb({ value, currentIndex }: ThumbProps) {
     thumbTitle,
   } = allProps
 
+  const rangeStep = step > 0 ? step : 1
   const index = thumbIndex.current
   let percent = clamp(((value - min) * 100) / (max - min))
 
@@ -128,12 +129,8 @@ function Thumb({ value, currentIndex }: ThumbProps) {
         className="dnb-slider__button-helper"
         min={min}
         max={max}
-        // A range would round an off-step endpoint back to its last full step.
-        step={
-          value === max && step > 0 && snapToStep(max, min, step) !== max
-            ? 'any'
-            : step
-        }
+        // Keep marker values and endpoints that fall between steps.
+        step={snapToStep(value, min, rangeStep) === value ? step : 'any'}
         value={value}
         disabled={disabled || skeleton}
         onChange={onHelperChangeHandler}

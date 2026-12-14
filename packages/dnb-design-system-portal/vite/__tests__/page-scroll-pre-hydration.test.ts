@@ -58,18 +58,38 @@ it.each(['navigate', 'back_forward'])(
   }
 )
 
-it.each(['#details', '?focusmode=example'])(
-  'preserves %s position handling',
-  async (suffix) => {
+it.each(['details', 'søknad'])(
+  'positions the #%s target on refresh',
+  async (id) => {
     sessionStorage.setItem('scroll-window', '1200')
-    history.replaceState(
-      null,
-      '',
-      '/web/components/button/demos/' + suffix
-    )
+    history.replaceState(null, '', '#' + encodeURIComponent(id))
+    const target = document.createElement('h2')
+    target.id = id
+    target.scrollIntoView = vi.fn()
+    document.querySelector('main').appendChild(target)
 
     await restoreEarly()
 
+    expect(target.scrollIntoView).toHaveBeenCalledWith({
+      behavior: 'instant',
+    })
+    expect(window.scrollTo).not.toHaveBeenCalled()
+  }
+)
+
+it.each(['#missing', '#invalid%', '?focusmode=example#details'])(
+  'leaves position handling to the app for %s',
+  async (suffix) => {
+    sessionStorage.setItem('scroll-window', '1200')
+    history.replaceState(null, '', '/web/components/button/' + suffix)
+    const target = document.createElement('h2')
+    target.id = 'details'
+    target.scrollIntoView = vi.fn()
+    document.querySelector('main').appendChild(target)
+
+    await restoreEarly()
+
+    expect(target.scrollIntoView).not.toHaveBeenCalled()
     expect(window.scrollTo).not.toHaveBeenCalled()
   }
 )

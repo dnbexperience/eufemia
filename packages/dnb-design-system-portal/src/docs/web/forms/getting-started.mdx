@@ -1,21 +1,19 @@
 ---
 title: Build your first form
 description: >-
-  Forms is reusable components for data input, data display and surrounding
-  layout for simplified user interface creation in React, built on top of base
-  Eufemia components.
+  Build your first form with Eufemia Forms: import the components, collect data
+  with Form.Handler, add TypeScript types, and lay out fields.
 order: 2
 breadcrumb:
   - text: Forms
     href: /web/forms/
-  - text: Getting started
+  - text: Build your first form
     href: /web/forms/getting-started/
 navigation:
   title: Build your first form
   order: 1
   parent: web/forms
 legacyFragments:
-  quick-start: /web/forms/getting-started/#build-your-first-form
   state-management: /web/forms/data-and-state/#state-management
   what-is-a-json-pointer: /web/forms/data-and-state/#what-is-a-json-pointer
   data-handling: /web/forms/data-and-state/#data-handling
@@ -27,8 +25,8 @@ legacyFragments:
   the-filterdata-method: /web/forms/data-and-state/#the-filterdata-method
   transforming-data: /web/forms/data-and-state/#transforming-data
   complex-objects-in-the-data-context: /web/forms/data-and-state/#complex-objects-in-the-data-context
-  async-form-handling: /web/forms/async-forms/#async-form-handling
-  field-components: /web/forms/conditional-content/#field-components
+  async-form-handling: /web/forms/async-forms/
+  field-components: /web/forms/conditional-content/
   value-components: /web/forms/conditional-content/#value-components
   inherit-visibility-from-fields: /web/forms/conditional-content/#inherit-visibility-from-fields
   conditionally-display-content: /web/forms/conditional-content/#conditionally-display-content
@@ -52,7 +50,7 @@ legacyFragments:
   error: /web/forms/validation/#error
   conditionally-display-messages: /web/forms/validation/#conditionally-display-messages
   country-specific-validation: /web/forms/validation/#country-specific-validation
-  localization-and-translation: /web/forms/localization/#localization-and-translation
+  localization-and-translation: /web/forms/localization/
   translations-provided-by-eufemia: /web/forms/localization/#translations-provided-by-eufemia
   add-additional-translations: /web/forms/localization/#add-additional-translations
   customize-translations: /web/forms/localization/#customize-translations
@@ -60,10 +58,10 @@ legacyFragments:
   using-formhandler: /web/forms/localization/#using-formhandler
   using-the-shared-provider: /web/forms/localization/#using-the-shared-provider
   combining-with-static-translations: /web/forms/localization/#combining-with-static-translations
-  how-to-customize-translations-in-a-form: /web/forms/localization/#how-to-customize-translations-in-a-form
+  how-to-customize-translations-in-a-form: /web/forms/localization/#customize-translations
   consume-the-translations: /web/forms/localization/#consume-the-translations
   icu-message-format: /web/forms/localization/#icu-message-format
-  debugging: /web/forms/debugging/#debugging
+  debugging: /web/forms/debugging/
   logging: /web/forms/debugging/#logging
   finding-errors: /web/forms/debugging/#finding-errors
   getting-started: /web/forms/getting-started/#build-your-first-form
@@ -119,7 +117,7 @@ To also get autocomplete and compile-time checking on the `path` props of every 
 
 ## Layout
 
-When building your application forms, preferably use the following layout components. They seamlessly places all the fields and components of Eufemia Forms correctly into place.
+When building your application forms, preferably use the following layout components. They seamlessly place all the fields and components of Eufemia Forms correctly into place.
 
 - [Flex.Stack](/web/layout-and-typography/layout/flex/stack/) layout component for easy and consistent application forms.
 - [Form.Card](/web/forms/Form/Card/) with the stack property `<Form.Card>...</Form.Card>` for the default card outline of forms.
@@ -129,11 +127,11 @@ When building your application forms, preferably use the following layout compon
 
 When building forms, there are some best practices to keep in mind to ensure that your forms are accessible, usable, and performant. Read more about these best practices in the dedicated documentation on
 
-- [Best practices on Forms](/web/forms/best-practices-on-forms/).
+- [Best practices on forms](/web/forms/best-practices-on-forms/).
 
 ## Create your own component
 
-Eufemia Forms consists of helper components and tools so you can declaratively create interactive form components that flawlessly integrates between existing data and your custom form components. This ensures a common look and feel, even when ready-made components are combined with your local custom components.
+Eufemia Forms consists of helper components and tools so you can declaratively create interactive form components that integrate seamlessly between existing data and your custom form components. This ensures a common look and feel, even when ready-made components are combined with your local custom components.
 
 Read more about [creating your own component](/web/forms/create-component/)
 

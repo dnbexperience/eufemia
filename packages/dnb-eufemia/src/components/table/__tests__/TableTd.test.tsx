@@ -1,4 +1,4 @@
-import { render, fireEvent } from '@testing-library/react'
+import { act, render, fireEvent } from '@testing-library/react'
 import { axeComponent } from '../../../core/test-utils/testSetup'
 import type { TableTdProps } from '../TableTd'
 import TableTd from '../TableTd'
@@ -728,7 +728,9 @@ describe('TableTd selected state', () => {
     expect(Array.from(td.classList)).toContain('dnb-table__td--selected')
 
     // Deselect by calling setSelected(false) outside of click
-    setSelectedRef(false)
+    act(() => {
+      setSelectedRef(false)
+    })
 
     rerender(
       <table>

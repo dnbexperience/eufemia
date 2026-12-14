@@ -1319,6 +1319,9 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
 
   const selectItemAndClose = useCallback(
     (itemToSelect, args: any = {}) => {
+      // A selection ends the search, also when the list stays open
+      typeaheadRef.current.query = ''
+
       args.closeOnSelection = true
       return selectItem(itemToSelect, args)
     },
@@ -1452,9 +1455,6 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
             break
           }
 
-          // A selection ends the search, so the next character starts a new one
-          typeaheadRef.current.query = ''
-
           activeItem = Number(
             getCurrentActiveItem() ?? getCurrentSelectedItem()
           )
@@ -1567,6 +1567,19 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
       }
     }
   }, [props.open, setVisible, setHidden])
+
+  // Inline lists and lists opened by the open prop stay visible as skeletons
+  const skeleton = skeletonRef.current
+  useEffect(() => {
+    if (
+      skeleton &&
+      stateRef.current.open &&
+      !propsRef.current.open &&
+      !propsRef.current.inline
+    ) {
+      setHidden()
+    }
+  }, [skeleton, setHidden])
 
   // Focus and recalculate scroll observer when data changes
   const prevDataRef = useRef(props.data)

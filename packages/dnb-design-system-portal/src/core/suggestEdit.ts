@@ -6,6 +6,16 @@ export type SuggestEditDeployment = 'regular' | 'portal-only'
 const PORTAL_ORIGIN = 'https://eufemia.dnb.no'
 const DOCS_SOURCE_PATH =
   /^packages\/dnb-design-system-portal\/src\/docs\/[\w/.-]+\.(mdx|tsx)$/
+const PORTAL_PATH = /^\/[\w/.-]*$/
+const HEADING_ID = /^[\p{L}\p{M}\p{N}_-]{1,100}$/u
+
+function getHeadingAnchor(hash: string) {
+  try {
+    return HEADING_ID.test(decodeURIComponent(hash.slice(1))) ? hash : ''
+  } catch {
+    return ''
+  }
+}
 
 /** Ignores a page outside the portal and a source that is not a portal docs file. */
 export function parseSuggestEditQuery(search: string) {
@@ -14,11 +24,12 @@ export function parseSuggestEditQuery(search: string) {
   let page = '/'
   try {
     const url = new URL(params.get('page') || '/', PORTAL_ORIGIN)
-    const path = url.pathname + url.hash
+    const path = url.pathname + getHeadingAnchor(url.hash)
 
     // A path such as "/..//example.org" becomes "//example.org", which a link opens as another site
     if (
       url.origin === PORTAL_ORIGIN &&
+      PORTAL_PATH.test(url.pathname) &&
       new URL(path, PORTAL_ORIGIN).origin === PORTAL_ORIGIN
     ) {
       page = path

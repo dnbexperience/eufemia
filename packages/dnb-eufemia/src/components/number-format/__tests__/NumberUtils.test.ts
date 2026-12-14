@@ -120,6 +120,32 @@ describe('Decimals format', () => {
     })
   })
 
+  it('should only remove thousands separators from cleanedValue when the separator is a dot', () => {
+    expect(
+      formatNumber(0.12345, { locale: 'da-DK', returnAria: true })
+    ).toMatchObject({
+      number: '0,12345',
+      cleanedValue: '0,12345',
+    })
+    expect(
+      formatNumber(1234.5678, { locale: 'da-DK', returnAria: true })
+    ).toMatchObject({
+      number: '1.234,5678',
+      cleanedValue: '1234,5678',
+    })
+    expect(
+      formatNumber(-1234567.891, { locale: 'da-DK', returnAria: true })
+    ).toMatchObject({
+      number: '−1.234.567,891',
+      cleanedValue: '-1234567,891',
+    })
+    expect(
+      formatNumber(1234567.891, { locale: 'nb-NO', returnAria: true })
+    ).toMatchObject({
+      cleanedValue: '1234567,891',
+    })
+  })
+
   it('should handle unusual cases', () => {
     global.console.log = vi.fn()
 
@@ -140,11 +166,10 @@ describe('Decimals format', () => {
       '−12 345,6789 kr'
     )
     expect(
-      // more than 20 numbers
       formatNumber('-1.123456789123456789', {
         decimals: undefined,
       })
-    ).toBe('−1,1234567891234568')
+    ).toBe('−1,123456789123456789')
     expect(formatCurrency(null, { currency: 'non-valid value' })).toBe('–')
     expect(
       formatCurrency(undefined, { currency: 'non-valid value' })
@@ -183,6 +208,182 @@ describe('Decimals format', () => {
       number: 'invalid',
       type: 'number',
       value: 'invalid',
+    })
+  })
+
+  describe('exact decimal amounts', () => {
+    it.each([
+      [1.15, 'omit', '1.15'],
+      ['-1.15', 'omit', '−1.15'],
+      [1.015, 'half-even', '1.02'],
+      ['-1.015', 'half-even', '−1.02'],
+      ['9007199254740993', 'half-up', '9,007,199,254,740,993.00'],
+      ['9007199254740993.995', 'half-even', '9,007,199,254,740,994.00'],
+      ['9007199254740993.019', 'omit', '9,007,199,254,740,993.01'],
+    ] as const)('formats %s with %s', (value, rounding, expected) => {
+      const options = {
+        locale: 'en-GB',
+        decimals: 2,
+        rounding,
+        returnAria: true,
+        cleanCopyValue: true,
+      } as const
+      const cleanedValue = expected.replace(/,/g, '').replace('−', '-')
+      expect.soft(formatNumber(value, options)).toMatchObject({
+        number: expected,
+        aria: expected,
+        cleanedValue,
+      })
+      expect
+        .soft(
+          formatCurrency(value, {
+            ...options,
+            currency: 'GBP',
+            currencyDisplay: 'symbol',
+          })
+        )
+        .toMatchObject({
+          number: expected.replace(/^(−?)/, '$1£'),
+          aria: `${expected} British pounds`,
+          cleanedValue,
+        })
+    })
+
+    it('preserves the sign of an amount rounded to zero when requested', () => {
+      expect(
+        formatNumber(-0.005, {
+          locale: 'en-GB',
+          decimals: 2,
+          rounding: 'half-even',
+          returnAria: true,
+          cleanCopyValue: true,
+          signDisplay: 'always',
+        })
+      ).toMatchObject({
+        number: '−0.00',
+        aria: '−0.00',
+        cleanedValue: '-0.00',
+      })
+      expect(
+        formatNumber('-0', { locale: 'en-GB', signDisplay: 'always' })
+      ).toBe('−0')
+    })
+
+    it('formats a large decimal on engines that coerce strings to numbers', () => {
+      const prototype = Intl.NumberFormat.prototype
+      const original = prototype.formatToParts
+      const resolvedOptions = prototype.resolvedOptions
+      using _parts = vi
+        .spyOn(prototype, 'formatToParts')
+        .mockImplementation(function (this: Intl.NumberFormat, value) {
+          return original.call(
+            this,
+            typeof value === 'string' ? Number(value) : value
+          )
+        })
+      using _options = vi
+        .spyOn(prototype, 'resolvedOptions')
+        .mockImplementation(function (this: Intl.NumberFormat) {
+          const options = resolvedOptions.call(this)
+          Reflect.deleteProperty(options, 'roundingMode')
+          return options
+        })
+      expect(
+        formatCurrency('-9007199254740993.015', {
+          locale: 'en-GB',
+          currency: 'GBP',
+          currencyDisplay: 'symbol',
+          decimals: 2,
+          rounding: 'half-even',
+          cleanCopyValue: true,
+          returnAria: true,
+        })
+      ).toMatchObject({
+        number: '−£9,007,199,254,740,993.02',
+        aria: '−9,007,199,254,740,993.02 British pounds',
+        cleanedValue: '-9007199254740993.02',
+      })
+    })
+
+    it('keeps literal digits beyond the finite range of a double', () => {
+      const whole = '9'.repeat(310)
+      expect(
+        formatNumber(whole + '.15', {
+          locale: 'en-GB',
+          options: { useGrouping: false },
+        })
+      ).toBe(whole + '.15')
+    })
+
+    it('keeps the last digit of a large percentage string', () => {
+      expect(
+        formatPercent('9007199254740993', {
+          locale: 'en-GB',
+          returnAria: true,
+          cleanCopyValue: true,
+        })
+      ).toMatchObject({
+        number: '9,007,199,254,740,993%',
+        aria: '9,007,199,254,740,993 per cent',
+        cleanedValue: '9007199254740993',
+      })
+      expect(
+        formatPercent('-9007199254740993.5', {
+          locale: 'en-GB',
+          decimals: 1,
+          cleanCopyValue: true,
+          returnAria: true,
+        })
+      ).toMatchObject({
+        number: '−9,007,199,254,740,993.5%',
+        cleanedValue: '-9007199254740993.5',
+      })
+    })
+
+    it('keeps every digit of a rounded large percentage string', () => {
+      expect(
+        formatPercent('7709033927869596.0', {
+          locale: 'en-GB',
+          decimals: 0,
+          rounding: 'omit',
+          cleanCopyValue: true,
+          returnAria: true,
+        })
+      ).toMatchObject({
+        number: '7,709,033,927,869,596%',
+        cleanedValue: '7709033927869596',
+      })
+      expect(
+        formatPercent('99900757128305.10', {
+          locale: 'en-GB',
+          decimals: 4,
+          rounding: 'half-even',
+          cleanCopyValue: true,
+          returnAria: true,
+        })
+      ).toMatchObject({
+        number: '99,900,757,128,305.1000%',
+        cleanedValue: '99900757128305.1000',
+      })
+    })
+
+    it('rounds decimal ties in the shared helper and percent formatter', () => {
+      expect.soft(roundHalfEven(-1.015)).toBe(-1.02)
+      expect
+        .soft(
+          formatPercent(1.015, {
+            locale: 'en-US',
+            decimals: 2,
+            rounding: 'half-even',
+            cleanCopyValue: true,
+            returnAria: true,
+          })
+        )
+        .toMatchObject({
+          number: '1.02%',
+          aria: '1.02 percent',
+          cleanedValue: '1.02',
+        })
     })
   })
 
@@ -660,8 +861,8 @@ describe('NumberFormat percentage', () => {
     ['en-US', 1.8422381750579178, '+1.84 percent'],
     ['nb-NO', 0, '0,00 prosent'],
     ['nb-NO', -0.001, '0,00 prosent'],
-    ['nb-NO', 1.005, '+1,00 prosent'],
-    ['nb-NO', -1.025, '−1,02 prosent'],
+    ['nb-NO', 1.005, '+1,01 prosent'],
+    ['nb-NO', -1.025, '−1,03 prosent'],
   ])('localizes percent speech for %s and %s', (locale, value, aria) => {
     expect(
       formatPercent(value, {
@@ -699,6 +900,30 @@ describe('NumberFormat percentage', () => {
     expect(formatPercent('-4.165', { decimals: 2 })).toBe('−4,17 %')
     expect(formatPercent(-4.165, { decimals: 2, rounding: 'omit' })).toBe(
       '−4,16 %'
+    )
+  })
+
+  it('should round number input like string input', () => {
+    expect(formatPercent(0.175, { decimals: 2 })).toBe('0,18 %')
+    expect(formatPercent('0.175', { decimals: 2 })).toBe('0,18 %')
+    expect(formatPercent(1.005, { decimals: 2 })).toBe('1,01 %')
+    expect(formatPercent(0.205, { decimals: 2 })).toBe('0,21 %')
+    expect(formatPercent(-1.025, { decimals: 2 })).toBe('−1,03 %')
+    expect(
+      formatPercent(0.175, { decimals: 2, returnAria: true })
+    ).toMatchObject({
+      number: '0,18 %',
+      aria: '0,18 prosent',
+    })
+  })
+
+  it('should format exponent notation numbers', () => {
+    expect(formatPercent(1e-7)).toBe('0 %')
+    expect(formatPercent(1e-7, { decimals: 2 })).toBe('0,00 %')
+    expect(formatPercent(1e-7, { decimals: 7 })).toBe('0,0000001 %')
+    expect(formatPercent(1e21)).toBe('1 000 000 000 000 000 000 000 %')
+    expect(formatPercent(-1e21, { decimals: 1 })).toBe(
+      '−1 000 000 000 000 000 000 000,0 %'
     )
   })
 

@@ -7,6 +7,9 @@ redirect_from:
   - /uilib/extensions/forms/Value/Upload/events
   - /web/extensions/forms/Value/Upload/events
   - /uilib/forms/Value/Upload/events
+legacyFragments:
+  general-properties: /web/forms/Value/Upload/properties/#general
+  value-specific-properties: /web/forms/Value/Upload/properties/#value-specific
 ---
 
 import {
@@ -18,15 +21,15 @@ import { ValueProperties } from '@dnb/eufemia/src/extensions/forms/Value/ValueDo
 
 ## Properties
 
-### Value-specific properties
+### Value-specific
 
 <PropertiesTable props={UploadValueProperties} />
 
-### General properties
+### General
 
 <PropertiesTable
   props={ValueProperties}
-  valueType="Array<string | number>"
+  valueType={['Array<{ file, id }>']}
 />
 
 ## Events

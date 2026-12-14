@@ -7,7 +7,10 @@ export const CompositionProperties: PropertiesTableProps = {
   labelDescriptionInline: FieldBlockProperties.labelDescriptionInline,
   labelSrOnly: FieldBlockProperties.labelSrOnly,
   labelSize: FieldBlockProperties.labelSize,
-  width: FieldBlockProperties.width,
+  width: {
+    ...FieldBlockProperties.width,
+    doc: 'Will set the width of the contents (the fields). Use `small`, `medium`, `large` for predefined standard widths. You can also set a custom width `{number}rem` or use `stretch`. When given, the block itself stretches and the value is used as `contentWidth`, replacing a given `contentWidth`.',
+  },
   contentWidth: FieldBlockProperties.contentWidth,
   disabled: FieldBlockProperties.disabled,
   error: {

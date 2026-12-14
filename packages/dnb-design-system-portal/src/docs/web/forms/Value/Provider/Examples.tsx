@@ -7,6 +7,7 @@ export function InheritVisibility() {
       <Form.Handler>
         <Form.Card>
           <Field.Boolean
+            label="Show name fields"
             variant="button"
             path="/isVisible"
             defaultValue={true}
@@ -20,7 +21,7 @@ export function InheritVisibility() {
           <Value.Provider inheritVisibility>
             <Value.SummaryList>
               <Value.Name.First path="/foo" />
-              <Value.Name.First path="/bar" />
+              <Value.Name.Last path="/bar" />
             </Value.SummaryList>
           </Value.Provider>
         </Form.Card>

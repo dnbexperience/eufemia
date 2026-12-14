@@ -27,7 +27,7 @@ test.beforeEach(async ({ page }) => {
       body: readFileSync(file),
     })
   })
-  await page.goto('/uilib/components/icon/#dynamic-cdn-icons')
+  await page.goto('/uilib/components/icon/#dynamic-cdn-loading')
   await page.waitForFunction(() => {
     return document.documentElement.hasAttribute('data-portal-ready')
   })

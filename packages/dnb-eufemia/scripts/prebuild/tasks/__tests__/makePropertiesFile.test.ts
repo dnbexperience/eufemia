@@ -10,6 +10,7 @@ import makePropertiesFile, {
   getTypographyFontProperties,
   makeTypographyPropertiesSCSS,
   generateColorMixFallback,
+  readLockedTokens,
 } from '../makePropertiesFile'
 import { log } from '../../../lib'
 
@@ -253,6 +254,114 @@ describe('makePropertiesFile', () => {
           ratio: ratio >= 4.5,
         }).toEqual({ mode: name, background, ratio: true })
       }
+    }
+  })
+
+  it('rejects a lock entry without a declaration', async () => {
+    const { mkdtempSync, writeFileSync } = await import('fs')
+    const { tmpdir } = await import('os')
+    const path = await import('path')
+    const lockPath = path.join(
+      mkdtempSync(path.join(tmpdir(), 'lock-')),
+      'makeProperties.lock.json'
+    )
+
+    expect(readLockedTokens(lockPath)).toEqual([])
+
+    writeFileSync(
+      lockPath,
+      JSON.stringify([
+        { theme: 'DNB light', token: '--token-color-icon-info' },
+      ])
+    )
+    expect(() => readLockedTokens(lockPath)).toThrow(
+      'The lock entry for --token-color-icon-info in DNB light has no declaration'
+    )
+  })
+
+  it('restores the written files when a run fails', async () => {
+    const fs = await import('fs')
+    const path = await import('path')
+    const outputPath = path.resolve(
+      'src/style/themes/ui/tokens-tailwind.css'
+    )
+    const original = fs.readFileSync(outputPath, 'utf-8')
+    // Fails after the token files are written, in the last step
+    const start = vi.spyOn(log, 'start').mockImplementation((message) => {
+      if (message.includes('transforming style modules')) {
+        throw new Error('Failing run')
+      }
+
+      return log
+    })
+
+    try {
+      fs.writeFileSync(outputPath, '/* before the run */\n')
+
+      await expect(makePropertiesFile()).rejects.toThrow('Failing run')
+      expect(fs.readFileSync(outputPath, 'utf-8')).toBe(
+        '/* before the run */\n'
+      )
+    } finally {
+      start.mockRestore()
+      fs.writeFileSync(outputPath, original)
+    }
+  })
+
+  it('restores foundation files when a parallel writer fails', async () => {
+    const fs = await import('fs')
+    const path = await import('path')
+    const { default: stylelint } = await import('stylelint')
+    const { setImmediate } = await import('node:timers/promises')
+    const outputPath = path.resolve(
+      'src/style/themes/sbanken/foundation.scss'
+    )
+    const original = fs.readFileSync(outputPath, 'utf-8')
+    const beforeRun = '/* before the run */\n'
+    const error = new Error('Failing foundation writer')
+    const lint = stylelint.lint.bind(stylelint)
+
+    let startPendingLint: () => void
+    const pendingLintStarted = new Promise<void>((resolve) => {
+      startPendingLint = resolve
+    })
+    let failLint: () => void
+    const lintFailed = new Promise<void>((resolve) => {
+      failLint = resolve
+    })
+    let pendingLint: ReturnType<typeof lint>
+
+    const lintSpy = vi
+      .spyOn(stylelint, 'lint')
+      .mockImplementation(async (options) => {
+        if (options.code?.includes('--dnb-coldgreen-100:')) {
+          await pendingLintStarted
+          failLint()
+          throw error
+        }
+
+        if (options.code?.includes('--sbanken-purple-50:')) {
+          startPendingLint()
+          // Let the failure propagate before this writer resumes.
+          pendingLint = lintFailed
+            .then(() => setImmediate())
+            .then(() => lint(options))
+          return pendingLint
+        }
+
+        return lint(options)
+      })
+
+    try {
+      fs.writeFileSync(outputPath, beforeRun)
+
+      await expect(makePropertiesFile()).rejects.toBe(error)
+      await pendingLint
+      await setImmediate()
+      expect(fs.readFileSync(outputPath, 'utf-8')).toBe(beforeRun)
+    } finally {
+      lintSpy.mockRestore()
+      fs.writeFileSync(outputPath, original)
     }
   })
 

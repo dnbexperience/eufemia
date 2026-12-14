@@ -1393,7 +1393,9 @@ export const StickyColumn = () => {
           <caption className="dnb-sr-only">Funds (sample data)</caption>
           <thead>
             <Tr>
-              <Th scope="col">Fund</Th>
+              <Th scope="col" style={{ width: '1%' }}>
+                Fund
+              </Th>
               <Th scope="col" align="right">
                 Units
               </Th>
@@ -1550,6 +1552,77 @@ export const StickyColumnOutline = () => {
               </Tr>
             ))}
           </tbody>
+        </Table>
+      </Table.ScrollView>
+    </ComponentBox>
+  )
+}
+
+export const StickyColumnGroups = () => {
+  return (
+    <ComponentBox hideCode data-visual-test="table-sticky-column-groups">
+      <Table.ScrollView>
+        <Table
+          stickyColumn="first"
+          border="horizontal"
+          striped={false}
+          style={{ minWidth: '50rem' }}
+        >
+          <thead>
+            <Tr>
+              <Th>Fund</Th>
+              <Th align="right">Units</Th>
+              <Th align="right">Price</Th>
+              <Th align="right">This year</Th>
+              <Th align="right">Value</Th>
+            </Tr>
+          </thead>
+          {[
+            ['Global Index', 'Nordic Equity'],
+            ['Technology', 'Health Care'],
+          ].map((funds) => (
+            <tbody key={funds[0]}>
+              {funds.map((fund) => (
+                <Tr key={fund}>
+                  <Td>{fund}</Td>
+                  <Td align="right">100</Td>
+                  <Td align="right">NOK 1,234.56</Td>
+                  <Td align="right">+4.56%</Td>
+                  <Td align="right">NOK 123,456</Td>
+                </Tr>
+              ))}
+            </tbody>
+          ))}
+        </Table>
+      </Table.ScrollView>
+
+      <Table.ScrollView top>
+        <Table stickyColumn="last" style={{ minWidth: '50rem' }}>
+          <thead>
+            <Tr>
+              <Th>Fund</Th>
+              <Th align="right">Units</Th>
+              <Th align="right">Price</Th>
+              <Th align="right">This year</Th>
+              <Th align="right">Value</Th>
+            </Tr>
+          </thead>
+          {[
+            ['Global Index', 'Nordic Equity'],
+            ['Technology', 'Health Care'],
+          ].map((funds) => (
+            <tbody key={funds[0]}>
+              {funds.map((fund) => (
+                <Tr key={fund}>
+                  <Td>{fund}</Td>
+                  <Td align="right">100</Td>
+                  <Td align="right">NOK 1,234.56</Td>
+                  <Td align="right">+4.56%</Td>
+                  <Td align="right">NOK 123,456</Td>
+                </Tr>
+              ))}
+            </tbody>
+          ))}
         </Table>
       </Table.ScrollView>
     </ComponentBox>

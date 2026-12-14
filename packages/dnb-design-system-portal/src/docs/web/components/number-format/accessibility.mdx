@@ -1,5 +1,8 @@
 ---
 showTabs: true
+legacyFragments:
+  more-details: /web/components/number-format/accessibility/#how-numbers-are-announced
+  screen-reader-support: /web/components/number-format/accessibility/#screen-readers
 ---
 
 ## Accessibility
@@ -33,7 +36,7 @@ NumberFormat ensures consistent output independently of the locale data provided
 
 Pass negative values as numbers or with the keyboard-compatible `U+002D`, for example `-123`. NumberFormat will use the correct character for each output. If you render a negative value manually without NumberFormat, use `U+2212`.
 
-### Screen reader support
+### Screen readers
 
 **NVDA** also has [issues](https://github.com/nvaccess/nvda/issues/8874) reconciling the `lang` attribute, which makes it hard to have a solid and good solution for reading numbers. VoiceOver on desktop does a perfect job with this.
 
@@ -55,7 +58,7 @@ render(
 )
 ```
 
-### More details
+### How numbers are announced
 
 > Screen readers require numbers to be formatted properly in order to be read as numbers. The **NumberFormat** component helps achieve this requirement.
 
@@ -65,12 +68,12 @@ Amounts are announced as whole numbers, such as "ten thousand kroner", because t
 
 ### Sources
 
-Eufemia bases its number formats on both the [Norwegian authority](https://lovdata.no/forskrift/2004-02-16-426/§16) and [Språkradet](https://www.sprakradet.no/sprakhjelp/Skriveregler/Dato), and currency is based on [guidelines](https://www.sprakradet.no/svardatabase/sporsmal-og-svar/kronebelop-rekkjefolgje-komma-og-strek/) from Språkrådet. Wikipedia has more info on worldwide [decimal separator](https://en.wikipedia.org/wiki/Decimal_separator) usage.
+Eufemia bases its number formats on both the [Norwegian authority](https://lovdata.no/forskrift/2004-02-16-426/§16) and [Språkradet](https://sprakradet.no/godt-og-korrekt-sprak/rettskriving-og-grammatikk/tall-tid-dato/), and currency is based on [guidelines](https://sprakradet.no/spraksporsmal-og-svar/kronebelop-rekkjefolgje-komma-og-strek/) from Språkrådet. Wikipedia has more info on worldwide [decimal separator](https://en.wikipedia.org/wiki/Decimal_separator) usage.
 
 For international number formatting we use these sources:
 
 - [ONS – Writing numbers](https://service-manual.ons.gov.uk/content/numbers/writing-numbers)
-- [GOV.UK Style Guide](https://www.gov.uk/guidance/style-guide/a-to-z-of-gov-uk-style#numbers)
+- [GOV.UK Style Guide](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/style-guides/a-to-z-style-guide/#numbers)
 - [NHS Service Manual](https://service-manual.nhs.uk/content/numbers-measurements-dates-time) all recommend using **commas** as the thousands separator for `en-GB`.
 - [EU Data Visualisation Guide](https://data.europa.eu/apps/data-visualisation-guide/number-formatting) states the same for digital content.
 - [EU’s Handbook for authors and translators](https://commission.europa.eu/system/files/2023-11/styleguide_english_dgt_en.pdf) specifies non-breaking spaces as the main rule, **but explicitly allows commas when writing for the web** – which is exactly our context.

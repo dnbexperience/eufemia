@@ -14,9 +14,15 @@ import {
   PaginationExampleCentered,
 } from './Examples'
 
+import Preview from './Preview'
+
 ## Overview
 
 The Pagination component is used to split up larger data sets into pages / sections so users can interact sequentially through the content. It supports both classical **page pagination** and **infinite scrolling**.
+
+### Preview
+
+<Preview />
 
 ### Import
 
@@ -119,7 +125,7 @@ render(<Pagination pageCount={2} />)
 
 ## Demos
 
-### Default pagination
+### Default
 
 <PaginationExampleDefault />
 
@@ -127,22 +133,22 @@ If you need to access methods provided by the render property arguments.
 
 <PaginationExampleWithCallback />
 
-### Pagination with custom navigation element
+### Custom navigation buttons
 
 Use `transformNavigationItem` to replace the default navigation buttons with custom elements.
 
 <PaginationExampleWithTransformNavigationItem />
 
-### Horizontal pagination
+### Horizontal layout
 
 <PaginationExampleWithHorizontalLayout />
 
-### Centered Pagination with random delay
+### Centered with random delay
 
 Note that we keep the height of the previous page. All pages can for sure have their own height.
 
 <PaginationExampleCentered />
 
-### Infinity scroller demos
+### Infinity scroller
 
 Check out [demos for the Infinity Scroller](/web/components/pagination/infinity-scroller).

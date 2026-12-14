@@ -190,6 +190,24 @@ describe.each(['ui', 'sbanken', 'coconut'])(
       })
     })
 
+    // The sticky cells draw the line under each tbody, which they would cover otherwise
+    it('have to match sticky columns in a table with several tbody elements', async () => {
+      await makeScreenshot({
+        ...defaults,
+        style: {
+          width: '30rem',
+        },
+        selector: '[data-visual-test="table-sticky-column-groups"]',
+        executeBeforeSimulate: () => {
+          document
+            .querySelector(
+              '[data-visual-test="table-sticky-column-groups"] .dnb-table__scroll-view'
+            )
+            .scrollTo({ left: 150, behavior: 'instant' })
+        },
+      })
+    })
+
     it('have to match header with wrapped text', async () => {
       const selector = '[data-visual-test="table-header"] .dnb-table'
       await makeScreenshot({

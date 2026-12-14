@@ -21,15 +21,15 @@ import {
   StepIndicatorSkeleton,
 } from 'Docs/web/components/step-indicator/Examples'
 
+import Preview from './Preview'
+
 ## Overview
 
 The step indicator (progress indicator) is a visual representation of a user's progress through a set of steps or series of actions. Their purpose is to both guide the user through the process and to help them create a mental model of the amount of time and effort that is required to fulfill the process.
 
-If the user should be able to navigate back and forth, use the `mode="loose"` property. More about the modes further down.
+### Preview
 
-The current active step is set with the `currentStep` property or within the data with the `isCurrent` object property.
-
-**NB:** Whenever possible, ensure you bind the `currentStep` to the browsers path location. See the [example below](/web/components/step-indicator/#stepindicator-with-a-router).
+<Preview />
 
 ### Import
 
@@ -65,6 +65,12 @@ Use `loose` if the user should be able to navigate freely between all steps. Als
 
 Use `static` for non-interactive steps.
 
+### Active step
+
+The current active step is set with the `currentStep` property or within the data with the `isCurrent` object property.
+
+**NB:** Whenever possible, ensure you bind `currentStep` to the browser's path. See the [example below](/web/components/step-indicator/#with-router).
+
 ### Modify a step
 
 You can easily modify a step – e.g. should one step not be interactive, you can use the `inactive` property on that step:
@@ -82,41 +88,41 @@ More details about modifying steps in the [properties panel](/web/components/ste
 
 ## Demos
 
-### StepIndicator in loose mode
+### Loose mode \{#loose-mode-demo\}
 
 Every step can be clicked.
 
 <StepIndicatorLoose />
 
-### StepIndicator in strict mode
+### Strict mode \{#strict-mode-demo\}
 
 Every visited step can be clicked, including the current step.
 
 <StepIndicatorStrict />
 
-### StepIndicator in static mode
+### Static mode \{#static-mode-demo\}
 
 None of the steps are clickable.
 
 <StepIndicatorStatic />
 
-### StepIndicator with a router
+### With router
 
 <StepIndicatorRouter />
 
-### StepIndicator customized
+### Custom content
 
 Completely customized step indicator.
 
 <StepIndicatorCustomized />
 
-### StepIndicator with text only
+### Text only
 
 This example also demonstrates the `expandedInitially` property.
 
 <StepIndicatorTextOnly />
 
-### With skeleton
+### Skeleton
 
 <StepIndicatorSkeleton />
 

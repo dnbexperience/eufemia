@@ -951,6 +951,7 @@ describe('SidebarMenu', () => {
           text="Personal"
           icon={person}
           triggerBadge={2}
+          triggerBadgeProps={{ label: 'Notifications:' }}
         >
           <SidebarMenu.Item id="overview" text="Overview" />
         </SidebarMenu.Section>
@@ -959,6 +960,7 @@ describe('SidebarMenu', () => {
           text="Business"
           icon={office_buildings}
           badge={9}
+          badgeProps={{ label: 'Notifications:' }}
         >
           <SidebarMenu.Item id="invoices" text="Invoices" />
         </SidebarMenu.Section>
@@ -1255,6 +1257,7 @@ describe('SidebarMenu', () => {
             icon: person,
             defaultActive: true,
             triggerBadge: 2,
+            triggerBadgeProps: { label: 'Notifications:' },
             items: [{ id: 'home', text: 'Home' }],
           },
           {
@@ -1262,6 +1265,7 @@ describe('SidebarMenu', () => {
             text: 'Business',
             icon: office_buildings,
             badge: 9,
+            badgeProps: { label: 'Notifications:' },
             items: [{ id: 'payments', text: 'Payments' }],
           },
         ]}
@@ -1616,13 +1620,17 @@ describe('SidebarMenu', () => {
           id="products"
           text="Products"
           badge={3}
+          badgeProps={{ label: 'Product groups:' }}
           collapsible={false}
         >
           <SidebarMenu.Item
             id="cards"
             text="Cards"
             badge={1}
-            badgeProps={{ variant: 'notification' }}
+            badgeProps={{
+              variant: 'notification',
+              label: 'Notifications:',
+            }}
           />
         </SidebarMenu.Accordion>
       </SidebarMenu.Root>

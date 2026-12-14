@@ -10,7 +10,7 @@ import { Anchor, Flex, Slider } from '@dnb/eufemia/src'
 export const Default = () => {
   return (
     <ComponentBox>
-      <FieldBlock label="Label text">Input features goes here</FieldBlock>
+      <FieldBlock label="Label text">Input features go here</FieldBlock>
     </ComponentBox>
   )
 }
@@ -19,7 +19,7 @@ export const WithInfo = () => {
   return (
     <ComponentBox>
       <FieldBlock label="Label text" info="For your information">
-        Input features goes here
+        Input features go here
       </FieldBlock>
     </ComponentBox>
   )
@@ -29,7 +29,7 @@ export const Horizontal = () => {
   return (
     <ComponentBox>
       <FieldBlock label="Label text" layout="horizontal">
-        Input features goes here
+        Input features go here
       </FieldBlock>
     </ComponentBox>
   )
@@ -54,7 +54,7 @@ export const HorizontalWithInfo = () => {
         layout="horizontal"
         info="For your information"
       >
-        Input features goes here
+        Input features go here
       </FieldBlock>
     </ComponentBox>
   )
@@ -156,7 +156,7 @@ export const WithDescription = () => {
   return (
     <ComponentBox data-visual-test="forms-field-block-label-description">
       <FieldBlock label="Label text" labelDescription="Description text">
-        Input features goes here
+        Input features go here
       </FieldBlock>
     </ComponentBox>
   )
@@ -166,7 +166,7 @@ export const WithDescriptionNoLabel = () => {
   return (
     <ComponentBox data-visual-test="forms-field-block-label-description-no-label">
       <FieldBlock labelDescription="Description text">
-        Input features goes here
+        Input features go here
       </FieldBlock>
     </ComponentBox>
   )
@@ -362,7 +362,7 @@ export const InlineHelpButtonHTML = () => {
           label={<strong>Ønsket lånebeløp</strong>}
           labelDescription={
             <span>
-              Label description with a <Anchor href="/">Anchor</Anchor>
+              Label description with an <Anchor href="/">Anchor</Anchor>
             </span>
           }
           help={{
@@ -370,7 +370,7 @@ export const InlineHelpButtonHTML = () => {
             title: <strong>Help title</strong>,
             content: (
               <>
-                Help content with a <Anchor href="/">Anchor</Anchor>.
+                Help content with an <Anchor href="/">Anchor</Anchor>.
               </>
             ),
           }}

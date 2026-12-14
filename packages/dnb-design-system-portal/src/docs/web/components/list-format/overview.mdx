@@ -12,9 +12,28 @@ legacyDemosFragments:
 
 import * as Examples from './Examples'
 
+import Preview from './Preview'
+
 ## Overview
 
 A ready-to-use list formatter. Use it wherever you have to display a list of strings, numbers, or React components (JSX).
+
+### Preview
+
+<Preview />
+
+### Import
+
+```tsx
+import { ListFormat } from '@dnb/eufemia'
+```
+
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/list-format)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/list-format)
+
+### Usage
 
 Good reasons for why we have this is to:
 
@@ -29,17 +48,6 @@ When the `variant` property is set to `text` (default), the browser API [Intl.Li
 
 When the `variant` is set to a non-`text` variant, it uses [Lists](/web/layout-and-typography/elements/lists/) to render the given list.
 
-### Import
-
-```tsx
-import { ListFormat } from '@dnb/eufemia'
-```
-
-### Relevant links
-
-- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/list-format)
-- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/list-format)
-
 ### Formatting only
 
 You can use the `listFormat` function without using the React Component `ListFormat`, to format strings, numbers, or React components (JSX) as a string. It does not return lists(ol, ul, etc).
@@ -53,7 +61,7 @@ return listFormat(myList, {
 })
 ```
 
-See the following [demo](/web/components/list-format/#using-listformat-function) for a more detailed example.
+See the following [demo](/web/components/list-format/#listformat-function) for a more detailed example.
 
 The `listFormat` function supports an object with `{ format, locale }` as the second parameter. `format` and `locale` will accept the same values as documented in [format property](/web/components/list-format/properties/) of the `ListFormat` component.
 
@@ -61,11 +69,11 @@ The `listFormat` function supports an object with `{ format, locale }` as the se
 
 ## Demos
 
-### Basic usage with `value`
+### With value
 
 <Examples.WithValue />
 
-### Basic usage with `children`
+### With children
 
 <Examples.WithChildren />
 
@@ -85,6 +93,6 @@ The `listFormat` function supports an object with `{ format, locale }` as the se
 
 <Examples.ListTypes />
 
-### Using listFormat function
+### listFormat function
 
 <Examples.UsingListFormatFunction />

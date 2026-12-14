@@ -53,6 +53,10 @@ button.copyButtonStyle {
 .exampleBoxStyle {
   --example-box-padding: 2rem;
 
+  @include utilities.allBelow(small) {
+    --example-box-padding: 1rem;
+  }
+
   position: relative;
   flex: 1;
   height: 100%;
@@ -109,6 +113,47 @@ button.copyButtonStyle {
   }
 }
 
+.previewContainerStyle {
+  container-type: inline-size;
+}
+
+.previewLayoutStyle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  @container (min-width: 33rem) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.previewCanvasStyle {
+  display: flex;
+  min-block-size: 10rem;
+
+  > .exampleBoxStyle {
+    height: auto;
+    overflow: auto;
+  }
+
+  @container (min-width: 33rem) {
+    > .exampleBoxStyle,
+    > .exampleBoxStyle::after {
+      border-start-end-radius: 0;
+    }
+  }
+}
+
+.previewCodeStyle:global(.dnb-pre) {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  border-end-start-radius: var(--border-radius);
+  border-end-end-radius: var(--border-radius);
+
+  &:focus-visible {
+    @include utilities.focusRing();
+  }
+}
+
 .showFocusModePaddingStyle {
   :global(.focusmode) & {
     padding: var(--example-box-padding);
@@ -124,6 +169,16 @@ button.copyButtonStyle {
 
   margin: 0 0.0625rem; // So the border of the example box is not covered by the toolbar
   padding: 0.5rem 1rem;
+
+  // Fit the code toggle and the controls on one row on phones
+  @include utilities.allBelow(small) {
+    gap: 0.5rem;
+    padding-inline: 0.5rem;
+
+    > :global(.dnb-flex-container) > :global(.dnb-space__right--small) {
+      margin-right: 0.5rem;
+    }
+  }
 
   :global(.focusmode) & {
     justify-content: space-between;
@@ -204,6 +259,10 @@ button.copyButtonStyle {
       position: relative;
       cursor: text;
 
+      .prism-code {
+        padding: 0 !important; // Use important because of inline styles
+      }
+
       // Touch browsers keep :hover on the last tapped element.
       @media (any-hover: hover) {
         &:hover:not(
@@ -242,7 +301,6 @@ button.copyButtonStyle {
     }
 
     .prism-code {
-      padding: 0 !important; // Use important because of inline styles
       white-space: pre-wrap !important; // Use important because of inline styles
     }
   }

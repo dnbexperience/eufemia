@@ -86,6 +86,7 @@ jobs:
         uses: ./.github/actions/setup
         with:
           cache-version: ${{ secrets.CACHE_VERSION }}
+          cache: false
 
       - name: Check the GHE credentials
         id: gate

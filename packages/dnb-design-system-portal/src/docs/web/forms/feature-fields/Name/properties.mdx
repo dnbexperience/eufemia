@@ -7,6 +7,11 @@ redirect_from:
   - /uilib/extensions/forms/feature-fields/Name/events
   - /web/extensions/forms/feature-fields/Name/events
   - /uilib/forms/feature-fields/Name/events
+legacyFragments:
+  field-specific-events: /web/forms/feature-fields/Name/properties/#events
+  field-specific-properties: /web/forms/feature-fields/Name/properties/#field-specific
+  general-events: /web/forms/feature-fields/Name/properties/#events
+  general-properties: /web/forms/feature-fields/Name/properties/#general
 ---
 
 import TranslationsTable from 'dnb-design-system-portal/src/shared/parts/TranslationsTable'
@@ -15,18 +20,15 @@ import {
   FieldProperties,
   FieldEvents,
 } from '@dnb/eufemia/src/extensions/forms/Field/FieldDocs'
-import {
-  NameProperties,
-  NameEvents,
-} from '@dnb/eufemia/src/extensions/forms/Field/Name/NameDocs'
+import { NameProperties } from '@dnb/eufemia/src/extensions/forms/Field/Name/NameDocs'
 
 ## Properties
 
-### Field-specific properties
+### Field-specific
 
 <PropertiesTable props={NameProperties} />
 
-### General properties
+### General
 
 <PropertiesTable
   props={FieldProperties}
@@ -34,12 +36,6 @@ import {
 />
 
 ## Events
-
-### Field-specific events
-
-<PropertiesTable props={NameEvents} />
-
-### General events
 
 <PropertiesTable props={FieldEvents} />
 

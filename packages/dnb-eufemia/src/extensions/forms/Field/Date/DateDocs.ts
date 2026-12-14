@@ -42,14 +42,14 @@ export const DateProperties: PropertiesTableProps = {
     ...DatePickerProperties.showResetButton,
     doc: 'If set to `true`, a reset button will be shown. You can change the default text by using `resetButtonText="Tilbakestill"`. When clicked, the field resets to the initial `value` or `defaultValue`. If no initial value was provided, the field is cleared. Defaults to `true`.',
   },
+  ...datePickerProperties,
   size: {
     ...DatePickerProperties.size,
     doc: `${DatePickerProperties.size.doc} Consider rather setting field sizes with [Form.Appearance](/web/forms/Form/Appearance/).`,
   },
-  ...datePickerProperties,
-  onType: {
-    doc: 'Event handler that is called when the user types in the input field. The first parameter is a string, the second parameter is an object containing { date, startDate, endDate, isValid, event }.',
-    type: 'function',
+  pattern: {
+    doc: 'Validation based on regex pattern. It is tested against the date value, such as `2024-09-01` (or `2024-09-01|2024-09-30` when `range` is `true`). Ignored when `schema` is given.',
+    type: 'string',
     status: 'optional',
   },
   onBlurValidator: {
@@ -61,4 +61,11 @@ export const DateProperties: PropertiesTableProps = {
 // Filter out the events that are handled by `useFieldProps`
 const { onChange, onBlur, onFocus, ...datePickerEvents } = DatePickerEvents
 
-export const DateEvents = datePickerEvents
+export const DateEvents: PropertiesTableProps = {
+  ...datePickerEvents,
+  onType: {
+    doc: 'Will be called when the user types in the input field. Receives an object containing e.g. `date`, `startDate`, `endDate`, `isValid` and `event`.',
+    type: 'function',
+    status: 'optional',
+  },
+}

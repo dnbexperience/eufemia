@@ -35,6 +35,10 @@
     row-gap: var(--row-gap); // for when wrapped
   }
 
+  &--options-layout--horizontal &__remove-unavailable {
+    flex-basis: 100%;
+  }
+
   @include utilities.allAbove(small) {
     .dnb-forms-field-block--layout-horizontal .dnb-form-label {
       margin-bottom: 0;

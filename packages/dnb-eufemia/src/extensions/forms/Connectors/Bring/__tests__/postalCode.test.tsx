@@ -531,6 +531,7 @@ describe('postalCode', () => {
       )
 
       fireEvent.submit(document.querySelector('form'))
+      await waitForRejectedSubmit(postalCodeInput)
       await expect(() => {
         expect(onSubmit).toHaveBeenCalledTimes(1)
       }).toNeverResolve()
@@ -544,6 +545,7 @@ describe('postalCode', () => {
       })
 
       fireEvent.submit(document.querySelector('form'))
+      await waitForRejectedSubmit(postalCodeInput)
       await expect(() => {
         expect(onSubmit).toHaveBeenCalledTimes(1)
       }).toNeverResolve()
@@ -753,6 +755,7 @@ describe('postalCode', () => {
       )
 
       fireEvent.submit(document.querySelector('form'))
+      await waitForRejectedSubmit(postalCodeInput)
       await expect(() => {
         expect(onSubmit).toHaveBeenCalledTimes(1)
       }).toNeverResolve()
@@ -766,6 +769,7 @@ describe('postalCode', () => {
       })
 
       fireEvent.submit(document.querySelector('form'))
+      await waitForRejectedSubmit(postalCodeInput)
       await expect(() => {
         expect(onSubmit).toHaveBeenCalledTimes(1)
       }).toNeverResolve()
@@ -942,6 +946,14 @@ describe('postalCode', () => {
       expect(url).toHaveBeenCalledTimes(1)
       expect(url).toHaveBeenCalledWith('1391', {
         countryCode: 'dk',
+      })
+
+      await waitFor(() => {
+        expect(
+          document.querySelector(
+            '.dnb-forms-submit-indicator--state-complete'
+          )
+        ).toBeInTheDocument()
       })
     })
   })
@@ -1230,6 +1242,14 @@ function mockPendingFetch() {
   })
 
   return signals
+}
+
+// The fields are disabled until the async validation of the submit is done
+async function waitForRejectedSubmit(input: Element) {
+  await waitFor(() => {
+    expect(document.querySelector('.dnb-form-status')).toBeInTheDocument()
+    expect(input).not.toBeDisabled()
+  })
 }
 
 function createFetchMock(overwrite = null, delay = null) {

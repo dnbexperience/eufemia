@@ -10,6 +10,7 @@ vi.mock('prettier', () => ({
 }))
 
 import {
+  buildLlmsText,
   convertMdxToMd,
   extractDescriptionFromMdx,
   extractTitleFromMdx,
@@ -595,7 +596,7 @@ describe('convertMdxToMd', () => {
       '## [Block.ChildrenWithAge](/web/forms/blocks/ChildrenWithAge/)'
     )
     expect(output).toContain(
-      '`ChildrenWithAge` is a block for displaying children with age.'
+      '`ChildrenWithAge` is a block for entering or displaying children with age.'
     )
   })
 
@@ -842,7 +843,7 @@ describe('convertMdxToMd', () => {
       '| Sample | Type | Brand name | Hex | RGB | Figma Library name | CSS Custom Properties name |'
     )
     expect(output).toContain('`--color-black`')
-    expect(output).toContain('## DNB Colors')
+    expect(output).toContain('## DNB colors')
   })
 
   it('replaces TokenExample with inline markdown code', async () => {
@@ -1591,5 +1592,34 @@ describe('findEntryMdxFiles', () => {
     } finally {
       fs.rmSync(docsRoot, { recursive: true, force: true })
     }
+  })
+})
+
+describe('buildLlmsText', () => {
+  it('links the front page to its home.md copy', () => {
+    const text = buildLlmsText(
+      [
+        {
+          slug: '/',
+          meta: { slug: '/', name: 'DNB Design System' },
+        },
+        {
+          slug: '/web/components/button/',
+          meta: {
+            slug: '/web/components/button/',
+            name: 'Button',
+            group: 'components',
+          },
+        },
+      ] as Parameters<typeof buildLlmsText>[0],
+      { version: '1.0.0', publicUrlBase: 'https://eufemia.dnb.no' }
+    )
+
+    expect(text).toContain(
+      '[DNB Design System](https://eufemia.dnb.no/home.md)'
+    )
+    expect(text).toContain(
+      '[Button](https://eufemia.dnb.no/web/components/button.md)'
+    )
   })
 })

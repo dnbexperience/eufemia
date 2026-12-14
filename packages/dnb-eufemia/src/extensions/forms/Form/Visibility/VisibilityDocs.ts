@@ -68,7 +68,7 @@ export const VisibilityProperties: PropertiesTableProps = {
     status: 'optional',
   },
   filterData: {
-    doc: 'Filter data based on provided criteria. More info about `filterData` can be found in the [Getting Started](/web/forms/data-and-state/#filter-data) documentation.',
+    doc: 'Filter data based on provided criteria. More info about `filterData` can be found in the [Form data and state](/web/forms/data-and-state/#filter-data) documentation.',
     type: ['object', 'function'],
     status: 'optional',
   },
@@ -79,7 +79,12 @@ export const VisibilityProperties: PropertiesTableProps = {
   },
   element: {
     doc: 'Define the type of element. Defaults to `div`. Only for when `animate` is `true`.',
-    type: ['string', 'React.Element'],
+    type: ['string', 'React.ElementType'],
+    status: 'optional',
+  },
+  id: {
+    doc: 'A unique identifier for the wrapper element. When set, the children are wrapped in an element with this `id`.',
+    type: 'string',
     status: 'optional',
   },
   children: {
@@ -91,7 +96,7 @@ export const VisibilityProperties: PropertiesTableProps = {
 
 export const VisibilityEvents: PropertiesTableProps = {
   onVisible: {
-    doc: 'Callback for when the content gets visible. Returns a boolean as the first parameter.',
+    doc: 'Callback for when the content gets visible or hidden. Receives a boolean as the first parameter: `true` when visible and `false` when hidden.',
     type: HeightAnimationEvents.onOpen.type,
     status: 'optional',
   },

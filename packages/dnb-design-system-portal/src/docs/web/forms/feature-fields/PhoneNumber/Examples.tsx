@@ -75,7 +75,7 @@ export const WithHelp = () => {
         help={{
           title: 'Help is available',
           content:
-            'Helping others, encouraging others, are often acts of being kind that have more meaning that you may realize.',
+            'Helping others, encouraging others, are often acts of being kind that have more meaning than you may realize.',
         }}
       />
     </ComponentBox>

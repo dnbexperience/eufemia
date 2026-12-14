@@ -5,6 +5,7 @@ import { renderToString } from 'react-dom/server'
 import Heading from '../Heading'
 import H3 from '../../../elements/H3'
 import type { HeadingLevel, HeadingProps } from '../Heading'
+import { spyOnEufemiaWarn } from '../../../core/test-utils/testSetup'
 
 function levels() {
   return Array.from(
@@ -14,6 +15,17 @@ function levels() {
 }
 
 describe('Heading leveling regressions', () => {
+  // Fixtures render invalid orders on purpose; Heading.test.tsx asserts the warnings
+  let log: ReturnType<typeof spyOnEufemiaWarn>
+
+  beforeEach(() => {
+    log = spyOnEufemiaWarn()
+  })
+
+  afterEach(() => {
+    log.mockRestore()
+  })
+
   it.each([undefined, 1, 2, 3])(
     'seeds skipCorrection with reset=%s',
     (reset) => {

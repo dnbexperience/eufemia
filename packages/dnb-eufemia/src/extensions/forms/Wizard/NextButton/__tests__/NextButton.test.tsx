@@ -1,5 +1,5 @@
 import { createRef } from 'react'
-import { fireEvent, render, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import '../../../../../core/vitest/mockMatchMediaSetup'
 import NextButton from '../NextButton'
 import { Provider } from '../../../../../shared'
@@ -213,6 +213,10 @@ describe('NextButton', () => {
     })
     expect(indicator()).toBeNull()
     resolveStepChange()
+
+    await waitFor(() => {
+      expect(document.querySelector('output')).toHaveTextContent('Step 1')
+    })
   })
 
   describe('submit indicator', () => {
@@ -400,7 +404,9 @@ describe('NextButton', () => {
       fireEvent.change(document.querySelector('input'), {
         target: { value: 'Name' },
       })
-      submit()
+      act(() => {
+        submit()
+      })
 
       await waitFor(() => {
         expect(isPending('.dnb-forms-next-button')).toBe(true)

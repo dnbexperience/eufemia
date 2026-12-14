@@ -140,9 +140,17 @@ exports[`PaymentCard scss > has to match style dependencies css 1`] = `
 .dnb-payment-card__card__wrapper {
   position: relative;
   width: 343px;
+  max-width: 100%;
   height: 216px;
+  container-type: inline-size;
   border-radius: inherit;
   border: 1px solid rgba(0, 0, 0, 0.08);
+}
+@supports (aspect-ratio: 1) {
+  .dnb-payment-card__card__wrapper {
+    height: auto;
+    aspect-ratio: 343/216;
+  }
 }
 .dnb-payment-card__card__wrapper::after {
   content: "";
@@ -335,6 +343,21 @@ exports[`PaymentCard scss > has to match style dependencies css 1`] = `
 .dnb-payment-card__overlay__content .dnb-p {
   color: inherit;
 }
+@container (max-width: 19rem) {
+  .dnb-payment-card:not(.dnb-payment-card--compact) .dnb-payment-card__card__numbers.dnb-p {
+    font-size: 1.125rem;
+  }
+  .dnb-payment-card:not(.dnb-payment-card--compact) .dnb-payment-card__card__providers {
+    column-gap: 0.5rem;
+  }
+  .dnb-payment-card:not(.dnb-payment-card--compact) .dnb-payment-card__card__providers svg {
+    width: auto;
+    height: 1.25rem;
+  }
+  .dnb-payment-card:not(.dnb-payment-card--compact) .dnb-payment-card__card__providers .dnb-payment-card__provider-separator {
+    height: 1.25rem;
+  }
+}
 .dnb-payment-card {
   /* Compact mode styling for PaymentCard component
    * This defines the styles and visual appearance of the card in its compact variant.
@@ -347,6 +370,7 @@ exports[`PaymentCard scss > has to match style dependencies css 1`] = `
 }
 .dnb-payment-card--compact .dnb-payment-card__card__wrapper {
   height: auto;
+  aspect-ratio: auto;
 }
 .dnb-payment-card--compact .dnb-payment-card__card__providers {
   margin-top: 5px;
@@ -371,5 +395,33 @@ exports[`PaymentCard scss > has to match style dependencies css 1`] = `
 }
 .dnb-payment-card--compact .dnb-payment-card__overlay__content {
   display: none;
+}
+@container (max-width: 340px) {
+  .dnb-payment-card__card {
+    padding-inline: 4.7cqi;
+  }
+  .dnb-payment-card__card__bank-logo[height="27"], .dnb-payment-card__card__product-type[height="27"] {
+    width: auto;
+    height: 7.917888563cqi;
+  }
+  .dnb-payment-card__card__bank-logo[height="29"], .dnb-payment-card__card__product-type[height="29"] {
+    width: auto;
+    height: 8.504398827cqi;
+  }
+  .dnb-payment-card__card__bank-logo[height="30"], .dnb-payment-card__card__product-type[height="30"] {
+    width: auto;
+    height: 8.7976539589cqi;
+  }
+  .dnb-payment-card__card__bank-logo[height="36"], .dnb-payment-card__card__product-type[height="36"] {
+    width: auto;
+    height: 10.5571847507cqi;
+  }
+  .dnb-payment-card--compact .dnb-payment-card__card__providers {
+    height: 6.46cqi;
+  }
+  .dnb-payment-card--compact .dnb-payment-card__card__providers--multiple {
+    height: 4.7cqi;
+    column-gap: 2.35cqi;
+  }
 }"
 `;

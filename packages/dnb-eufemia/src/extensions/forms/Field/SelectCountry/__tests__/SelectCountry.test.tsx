@@ -1,6 +1,6 @@
 import React from 'react'
 import { axeComponent } from '../../../../../core/test-utils/testSetup'
-import { fireEvent, render, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { FieldSelectCountryProps } from '../SelectCountry'
 import { Provider } from '../../../../../shared'
@@ -420,7 +420,9 @@ describe('Field.SelectCountry', () => {
     const changeLocale = async () => {
       fireEvent.click(document.querySelector('button#change-locale'))
       // Let animation frames and timers run
-      await new Promise((resolve) => setTimeout(resolve, 50))
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50))
+      })
     }
 
     it('should translate the shown value when the list was never opened', async () => {
@@ -444,6 +446,14 @@ describe('Field.SelectCountry', () => {
 
       fireEvent.mouseDown(inputElement())
       fireEvent.keyDown(inputElement(), { key: 'Escape' })
+
+      // Wait for the list to finish closing
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-drawer-list--hidden')
+        ).toBeInTheDocument()
+      })
+
       expect(inputElement().value).toBe('Sverige')
 
       await changeLocale()

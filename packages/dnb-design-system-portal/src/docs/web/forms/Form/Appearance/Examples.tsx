@@ -33,7 +33,7 @@ export const Size = () => {
                   />
                   <Field.Number label="Number" value={1234} />
                   <Field.Number
-                    label="Number"
+                    label="Currency"
                     currency
                     currencyDisplay="name"
                     value={1234}

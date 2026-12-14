@@ -1,6 +1,7 @@
 // @vitest-environment node
 
 import { renderToString } from 'react-dom/server'
+import { spyOnEufemiaWarn } from '../../../core/test-utils/testSetup'
 import {
   createReferenceKey,
   createSharedState,
@@ -153,6 +154,8 @@ describe('useSharedState during server rendering', () => {
     const content = ({ key }: { key: string }) => `Panel ${key}`
 
     it('should not show the selected tab of an earlier render', () => {
+      const log = spyOnEufemiaWarn()
+
       renderToString(
         <Tabs id="ssr-tabs" data={tabs} selectedKey="second" />
       )
@@ -161,6 +164,14 @@ describe('useSharedState during server rendering', () => {
       )
 
       expect(html).not.toContain('Panel second')
+      expect(log).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.stringContaining(
+          "Tabs.Content('ssr-tabs') does not get the selected tab during server rendering"
+        )
+      )
+
+      log.mockRestore()
     })
 
     it('should show the selected tab in Tabs.Content inside the same Provider', () => {

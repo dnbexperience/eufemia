@@ -66,7 +66,7 @@ for (const [from, to] of [
   ],
   [
     '/web/get-started/design-for-web/#why-not-sketch',
-    '/web/get-started/design-for-web/#why-not-sketch',
+    '/web/get-started/design-for-web/#figma-files',
   ],
   [
     '/web/styling-and-themes/legacy-colors/#color-table-for-web',

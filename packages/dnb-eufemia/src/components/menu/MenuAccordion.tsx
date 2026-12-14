@@ -10,6 +10,7 @@ import { MenuContext, useMenuContext } from './MenuContext'
 import MenuItemContent from './MenuItemContent'
 import useMenuItemRegistration from './useMenuItemRegistration'
 import { handleMenuAccordionNavigation } from '../../shared/helpers/menuKeyboardNavigation'
+import { focusMenuItem, getNavigableMenuItems } from './menuFocus'
 import type { MenuAccordionProps, MenuContextValue } from './types'
 
 const accordionIcon = Icon.transition({
@@ -71,7 +72,9 @@ export default function MenuAccordion(props: MenuAccordionProps) {
   // Close only this accordion and restore focus to trigger
   const closeSelf = useCallback(() => {
     setIsOpen(false)
-    triggerRef.current?.focus({ preventScroll: true })
+    if (triggerRef.current) {
+      focusMenuItem(triggerRef.current)
+    }
   }, [setIsOpen])
 
   // Inherit parent navigation (registerItem, itemRefs, activeIndex, etc.)
@@ -97,11 +100,13 @@ export default function MenuAccordion(props: MenuAccordionProps) {
   }, [disabled, setIsOpen])
 
   const focusFirstChild = useCallback(() => {
-    const firstChild = contentRef.current?.querySelector<HTMLElement>(
-      '[role="menuitem"]:not([aria-disabled="true"])'
-    )
-    if (firstChild && parentContext) {
-      firstChild.focus({ preventScroll: true })
+    if (!contentRef.current || !parentContext) {
+      return
+    }
+
+    const [firstChild] = getNavigableMenuItems(contentRef.current)
+    if (firstChild) {
+      focusMenuItem(firstChild)
       const refIndex = parentContext.itemRefs.current.findIndex(
         (r) => r?.current === firstChild
       )

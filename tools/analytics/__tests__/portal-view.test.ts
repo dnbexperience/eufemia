@@ -305,4 +305,21 @@ describe('normalizeTrackedPath', () => {
   it('drops a fragment that is not anchor-shaped', () => {
     expect(normalizeTrackedPath('/a#not a slug')).toBe('/a')
   })
+
+  it('keeps a route-shaped pathname', () => {
+    expect(
+      normalizeTrackedPath('/uilib/extensions/forms/Field/Upload/demos/')
+    ).toBe('/uilib/extensions/forms/Field/Upload/demos/')
+  })
+
+  it.each([
+    '/Call +47 000 for support, visit evil.example',
+    '/a%20b',
+    '/blåbær',
+    '/a:b',
+  ])('stores the pathname %s as an unsupported path', (path) => {
+    expect(normalizeTrackedPath(path + '?fullscreen#events')).toBe(
+      '(unsupported path)?fullscreen#events'
+    )
+  })
 })

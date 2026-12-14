@@ -52,7 +52,7 @@ export type FieldSelectCurrencyProps = FieldPropsWithExtraValue<
   noAnimation?: boolean
 
   /**
-   * The width of the component.
+   * `false` for no width (use browser default), `small`, `medium` or `large` for predefined standard widths, `stretch` to fill available width. You can also set a custom width `{number}rem`. Defaults to `large`, or `stretch` inside a Field.Composition.
    */
   width?: FieldBlockWidth
 

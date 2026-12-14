@@ -1,5 +1,6 @@
 import * as z from 'zod'
 import { FormError } from './FormError'
+import pointer from './json-pointer'
 
 export type ZodSchema = z.ZodTypeAny
 
@@ -323,7 +324,10 @@ export const zodErrorsToFormErrors = (
 ): Record<string, FormError> => {
   return (issues ?? []).reduce(
     (acc, issue) => {
-      const path = issue.path.length > 0 ? `/${issue.path.join('/')}` : '/'
+      const path =
+        issue.path.length > 0
+          ? pointer.compile(issue.path.map(String))
+          : '/'
       const normalizedMessage = normalizeZodIssueMessage(issue)
       const isCustom = isLikelyCustomZodMessage(issue)
       const messageValues = getMessageValuesFromZodIssue(issue)

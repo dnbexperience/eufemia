@@ -39,7 +39,7 @@ export default class HeightAnimation {
   timeouts: NodeJS.Timeout[] = []
   firstTime?: number = 0
   startTime?: number = 0
-  duration?: number = 0
+  private _duration?: number
   isAnimating: boolean
   __currentHeight: number
 
@@ -127,11 +127,31 @@ export default class HeightAnimation {
       this.elem = this.elem.parentElement
     }
 
-    this.duration =
-      globalThis.animationDuration ??
-      (parseFloat(window.getComputedStyle(this.elem).transitionDuration) *
-        1000 ||
-        400) // The default duration
+    this._duration = undefined
+  }
+
+  /**
+   * Read the transition duration on first use, so mounting many
+   * instances does not force a style recalculation for each of them.
+   */
+  get duration(): number {
+    if (this._duration === undefined) {
+      if (!this.elem) {
+        return 0
+      }
+
+      this._duration =
+        globalThis.animationDuration ??
+        (parseFloat(
+          window.getComputedStyle(this.elem).transitionDuration
+        ) * 1000 ||
+          400) // The default duration
+    }
+
+    return this._duration
+  }
+  set duration(duration: number) {
+    this._duration = duration
   }
   setState(state: HeightAnimationStates) {
     this.state = Object.freeze(state)

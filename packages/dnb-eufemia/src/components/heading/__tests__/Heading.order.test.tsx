@@ -336,8 +336,8 @@ describe('Heading order', () => {
     const Local = () => {
       const [reversed, setReversed] = useState(false)
       const headings = [
-        <Heading key="plain" element="span" ref={objectRef}>
-          Plain
+        <Heading key="down" element="span" down ref={objectRef}>
+          Decreased
         </Heading>,
         <Heading key="up" up ref={callbackRef}>
           Increased
@@ -351,17 +351,17 @@ describe('Heading order', () => {
       )
     }
     const { unmount } = render(
-      <Heading.Level reset={1}>
+      <Heading.Level reset={3}>
         <Local />
       </Heading.Level>
     )
     const element = objectRef.current
-    expect(element).toHaveAttribute('aria-level', '1')
+    expect(element).toHaveAttribute('aria-level', '2')
     await act(async () => {
       fireEvent.click(document.querySelector('button'))
     })
     expect(objectRef.current).toBe(element)
-    expect(element).toHaveAttribute('aria-level', '2')
+    expect(element).toHaveAttribute('aria-level', '3')
     expect(
       callbackRef.mock.calls.every(([node]) => node instanceof HTMLElement)
     ).toBe(true)

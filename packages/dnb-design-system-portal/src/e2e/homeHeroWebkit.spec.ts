@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './shared/homeTest'
 import waitForApp from './shared/waitForApp'
 
 test.use({ browserName: 'webkit' })
@@ -73,6 +73,40 @@ test('WebKit releases Home animation effects behind the reveal menu and resumes 
       )
       .toBe(true)
   }
+})
+
+test('preserves the saved color scheme when Christmas loads automatically', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date('2026-12-10T12:00:00Z'))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'eufemia-theme',
+      JSON.stringify({ brand: 'ui', colorScheme: 'light' })
+    )
+  })
+  await page.goto('/')
+  await waitForApp(page)
+
+  const snow = page.locator('.dnb-home-snow')
+  await expect(snow).toBeAttached()
+  await expect(page.locator('body')).toHaveClass(/color-scheme--light/)
+  const snowfall = () =>
+    snow.evaluate((layer) =>
+      layer.getAnimations({ subtree: true }).map((animation) => {
+        const keyframes = (
+          animation.effect as KeyframeEffect
+        ).getKeyframes()
+        return keyframes.some(({ transform }) => transform !== undefined)
+      })
+    )
+  await expect.poll(snowfall).toEqual([true, true])
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(snow).toHaveCount(0)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(snow).toBeAttached()
 })
 
 test('WebKit drags the hanging card without selecting page text', async ({

@@ -83,15 +83,15 @@ Resources:
 
 <ChangeLocale label="Locale used in the demos:" />
 
-### Basic example
+### Default
 
 Basic card using productCode.
 
 <PaymentCardBasicExample />
 
-### Custom card using rawData
+### Custom data
 
-You may have to import the extra named exports:
+Use `rawData` to provide your own card data. You may have to import the extra named exports:
 
 ```
 import PaymentCard, {
@@ -105,29 +105,29 @@ import PaymentCard, {
 
 <PaymentCardCustomExample />
 
-### Basic card using a status
+### With status
 
 <PaymentCardStatusExample />
 
 Basic card using product code and status.
 
-### Basic card in compact variant
+### Compact variant
 
 <PaymentCardCompactExample />
 
-### Card brand logos in a list
+### Brand logos in a List
 
 Use the [card brand logos](/web/patterns-and-extensions/payment-card/helpers/#card-brand-logos) in an [Avatar](/web/components/avatar/) to show cards in a [List](/web/components/list/). Use `href` instead of `onClick` when the row navigates to another page.
 
 <PaymentCardBrandLogosListExample />
 
-### Demo cards
+### All products and designs
 
 All the different card products and PaymentCard designs.
 
 <PaymentCardAllCardsExample />
 
-#### Decommissioned Cards
+#### Decommissioned
 
 Decommissioned product codes that are still in circulation:
 

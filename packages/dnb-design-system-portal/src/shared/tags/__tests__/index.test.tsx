@@ -1,23 +1,29 @@
-import { describe, it, expect, afterEach } from 'vitest'
-import { cleanup, render } from '@testing-library/react'
+import { describe, it, expect, afterEach, vi } from 'vitest'
+import { cleanup, render, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { evaluate } from '@mdx-js/mdx'
 import * as runtime from 'react/jsx-runtime'
 import remarkGfm from 'remark-gfm'
 import ReactMarkdown from 'react-markdown'
 import { MemoryRouter } from 'react-router'
+import { Provider } from '@dnb/eufemia/src/shared'
 
 import tags from '../index'
 import markdownComponents from '../markdownComponents'
 
 afterEach(cleanup)
 
-async function renderMdx(source: string) {
+async function renderMdx(source: string, locale = undefined) {
   const { default: Content } = await evaluate(source, {
     ...runtime,
     remarkPlugins: [remarkGfm],
   })
 
-  return render(<Content components={tags} />)
+  return render(
+    <Provider locale={locale}>
+      <Content components={tags} />
+    </Provider>
+  )
 }
 
 describe('Markdown task lists', () => {
@@ -49,6 +55,25 @@ describe('Markdown task lists', () => {
       'First',
       'Second',
     ])
+  })
+})
+
+describe('Markdown inline code', () => {
+  it('announces the copy in English, also with the Norwegian component locale', async () => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: vi.fn().mockResolvedValue(undefined) },
+      configurable: true,
+    })
+    await renderMdx('Use `skeleton`.', 'nb-NO')
+
+    window.getSelection()?.removeAllRanges()
+    await userEvent.click(document.querySelector('.dnb-copy-on-click'))
+
+    await waitFor(() => {
+      expect(document.querySelector('.dnb-aria-live').textContent).toBe(
+        'Copied'
+      )
+    })
   })
 })
 

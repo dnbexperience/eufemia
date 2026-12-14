@@ -120,6 +120,43 @@ describe('Conversation virtualization', () => {
     expect(controls.scrollToMessage('missing')).toBe(false)
   })
 
+  it('keeps the read message mounted when scrolling ends after a prepend', async () => {
+    Element.prototype.scrollTo = function (
+      this: Element,
+      options?: ScrollToOptions
+    ) {
+      this.scrollTop = options?.top ?? 0
+    } as Element['scrollTo']
+    const history = (first: number) =>
+      Array.from({ length: 1000 - first }, (_, index) => ({
+        id: 'message-' + (first + index),
+        render: () => <Message>Message {first + index}</Message>,
+      }))
+    const { rerender } = render(
+      <Conversation items={history(0)} renderDriver={driver} />
+    )
+    const scroll = document.querySelector('[role="log"]')
+    await waitFor(() =>
+      expect(document.querySelector('#message-999')).toBeInTheDocument()
+    )
+
+    act(() => {
+      scroll.scrollTop = 5000
+      scroll.dispatchEvent(new Event('scroll'))
+    })
+    await waitFor(() =>
+      expect(document.querySelector('#message-50')).toBeInTheDocument()
+    )
+
+    // The anchored scroll position after a prepend is applied before the
+    // browser reports a scroll event for it.
+    rerender(<Conversation items={history(-20)} renderDriver={driver} />)
+    expect(scroll.scrollTop).toBe(7000)
+
+    await act(() => new Promise((resolve) => setTimeout(resolve, 300)))
+    expect(document.querySelector('#message-50')).toBeInTheDocument()
+  })
+
   it('renders a bounded server window and hydrates without recovery errors', async () => {
     const view = <Conversation items={items} renderDriver={driver} />
     const html = renderToString(view)

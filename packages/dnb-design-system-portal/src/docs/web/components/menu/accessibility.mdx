@@ -13,6 +13,7 @@ The menu uses ARIA `role="menu"` and `role="menuitem"` semantics and follows the
 - Use `Menu.Button` as the trigger, so it gets `aria-haspopup="menu"` and `aria-expanded`.
 - Set `disabled` on unavailable items, so they get `aria-disabled` and are skipped during keyboard navigation.
 - Use `Menu.Divider` to separate items, so the divider gets `role="separator"`.
+- For a set of mutually exclusive choices, set `role="menuitemradio"` and `aria-checked` on each `Menu.Action`. For independent toggle actions, use `role="menuitemcheckbox"` and `aria-checked`.
 
 **Don't**
 
@@ -31,7 +32,7 @@ The menu uses ARIA `role="menu"` and `role="menuitem"` semantics and follows the
 
 ### Focus management
 
-Focus is moved to the menu container when it opens. Arrow keys then move focus to individual items. Focus returns to the trigger when the menu closes.
+Opening the main menu with an arrow key focuses the first available item. Opening it by clicking or activating the trigger with Enter or Space focuses the menu container. Arrow keys then move focus between items. Focus returns to the trigger when the menu closes.
 
 ### Find in page
 

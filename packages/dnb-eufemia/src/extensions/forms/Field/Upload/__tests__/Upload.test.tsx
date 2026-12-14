@@ -1217,19 +1217,18 @@ describe('Field.Upload', () => {
         expect(fileHandler).toHaveBeenCalledTimes(2)
       })
 
-      act(() => {
+      await act(async () => {
         resolvers[0]([{ file: fileA, id: 'server-id-a', exists: false }])
       })
-      await wait(50)
 
       // The upload of the mounted field is still pending
       await userEvent.click(
         document.querySelector('button[type="submit"]')
       )
-      await wait(50)
+      await act(() => wait(50))
       expect(onSubmit).not.toHaveBeenCalled()
 
-      act(() => {
+      await act(async () => {
         resolvers[1]([{ file: fileB, id: 'server-id-b', exists: false }])
       })
       await waitFor(() => {
@@ -1358,7 +1357,7 @@ describe('Field.Upload', () => {
       await userEvent.click(
         document.querySelector('button[type="submit"]')
       )
-      await wait(150)
+      await act(() => wait(150))
 
       expect(onSubmit).not.toHaveBeenCalled()
     })
@@ -1479,7 +1478,7 @@ describe('Field.Upload', () => {
       await userEvent.click(
         document.querySelector('button[type="submit"]')
       )
-      await wait(50)
+      await act(() => wait(50))
 
       expect(onSubmit).not.toHaveBeenCalled()
     })
@@ -1846,6 +1845,14 @@ describe('Field.Upload', () => {
       expect(
         document.querySelectorAll('.dnb-upload__file-cell').length
       ).toBe(1)
+
+      await waitFor(() => {
+        expect(
+          document.querySelector(
+            '.dnb-upload__file-cell__text-container--loading'
+          )
+        ).not.toBeInTheDocument()
+      })
     })
 
     it('should handle file without file extension in filename from fileHandler', async () => {
@@ -1869,6 +1876,14 @@ describe('Field.Upload', () => {
       expect(
         document.querySelectorAll('.dnb-upload__file-cell').length
       ).toBe(1)
+
+      await waitFor(() => {
+        expect(
+          document.querySelector(
+            '.dnb-upload__file-cell__text-container--loading'
+          )
+        ).not.toBeInTheDocument()
+      })
     })
 
     it('should handle file without file name and file extension in fileHandler', async () => {
@@ -3486,23 +3501,25 @@ describe('Field.Upload', () => {
         },
       })
 
-      resolveFileHandler1([
-        {
-          file: file1,
-          id: 'server-id-1',
-          exists: false,
-        },
-      ])
+      await act(async () => {
+        resolveFileHandler1([
+          {
+            file: file1,
+            id: 'server-id-1',
+            exists: false,
+          },
+        ])
+      })
 
-      await new Promise((resolve) => setTimeout(resolve, 50))
-
-      resolveFileHandler2([
-        {
-          file: file2,
-          id: 'server-id-2',
-          exists: false,
-        },
-      ])
+      await act(async () => {
+        resolveFileHandler2([
+          {
+            file: file2,
+            id: 'server-id-2',
+            exists: false,
+          },
+        ])
+      })
 
       await waitFor(() => {
         expect(screen.queryByText('new-file-1.png')).toBeInTheDocument()

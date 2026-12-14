@@ -98,7 +98,7 @@ export type ChatMessageProps = {
   /** Time shown in the header after the name, e.g. `15:23`. */
   timestamp?: ReactNode
   /**
-   * Decorative avatar shown beside the bubble, e.g. an [Avatar](/uilib/components/avatar/) with `hasLabel`. Provide the sender name in the message or its accessible label; the avatar is hidden from screen readers.
+   * Decorative avatar shown beside the bubble, e.g. an [Avatar](/web/components/avatar/) with `hasLabel`. Provide the sender name in the message or its accessible label; the avatar is hidden from screen readers.
    */
   avatar?: ReactNode
   /** Continues the previous sender group. Retains avatar alignment while hiding the repeated avatar. */
@@ -214,7 +214,7 @@ export type ChatPromptInputProps = {
   characterCounter?: number
   /** Disable the input and built-in Send or Stop button. Disable custom actions separately. */
   disabled?: boolean
-  /** Properties forwarded to the [Textarea](/uilib/components/textarea/properties), e.g. `status` for an error message. */
+  /** Properties forwarded to the [Textarea](/web/components/textarea/properties), e.g. `status` for an error message. */
   textareaProps?: Partial<TextareaProps>
   /**
    * Called when the text changes. Receives `{ value }`.

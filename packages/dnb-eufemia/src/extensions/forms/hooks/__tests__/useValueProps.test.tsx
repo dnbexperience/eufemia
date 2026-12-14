@@ -9,6 +9,7 @@ import userEvent from '@testing-library/user-event'
 import useValueProps from '../useValueProps'
 import Provider from '../../DataContext/Provider'
 import { Field, Form, Value, Wizard } from '../..'
+import { spyOnEufemiaWarn } from '../../../../core/test-utils/testSetup'
 
 import nbNO from '../../constants/locales/nb-NO'
 
@@ -449,6 +450,17 @@ describe('useValueProps', () => {
       ).toHaveTextContent('Default label')
     })
 
+    // The fixtures compare Value components side by side, outside a Value.SummaryList
+    const expectSiblingsWarning = (
+      log: ReturnType<typeof spyOnEufemiaWarn>
+    ) => {
+      expect(log).toHaveBeenCalledWith(
+        expect.anything(),
+        'Value components as siblings should be wrapped inside a Value.SummaryList:',
+        expect.anything()
+      )
+    }
+
     const valuesWithDefaultLabel = Object.entries({
       'Value.Email': Value.Email,
       'Value.Date': Value.Date,
@@ -471,6 +483,8 @@ describe('useValueProps', () => {
     it.each(valuesWithDefaultLabel)(
       'should resolve the label of %s from label, an inherited label or defaultLabel',
       (_, Component) => {
+        const log = spyOnEufemiaWarn()
+
         render(
           <Form.Handler>
             <Field.String path="/myPath" label="The label" />
@@ -487,12 +501,17 @@ describe('useValueProps', () => {
           document.querySelectorAll('.dnb-forms-value-block__label')
         ).map((label) => label.textContent)
         expect(labels).toEqual(['The label', 'The label', 'Default label'])
+        expectSiblingsWarning(log)
+
+        log.mockRestore()
       }
     )
 
     it.each(valuesWithDefaultLabel)(
       'should fall back to the default label of %s when the inherited label is empty',
       (_, Component) => {
+        const log = spyOnEufemiaWarn()
+
         render(
           <Form.Handler>
             <Field.String path="/hidden" label={false} />
@@ -511,6 +530,9 @@ describe('useValueProps', () => {
         ).map((label) => label.textContent)
         expect(builtInLabel).toBeTruthy()
         expect(labels).toEqual([builtInLabel, builtInLabel, builtInLabel])
+        expectSiblingsWarning(log)
+
+        log.mockRestore()
       }
     )
   })

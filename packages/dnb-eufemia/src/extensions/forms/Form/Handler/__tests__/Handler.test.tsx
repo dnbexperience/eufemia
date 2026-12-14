@@ -993,7 +993,7 @@ describe('Form.Handler', () => {
       await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
     })
 
-    it('should disable form elements during submit indicator when formStatus is pending', () => {
+    it('should disable form elements during submit indicator when formStatus is pending', async () => {
       const onSubmit = async () => null
 
       render(
@@ -1010,6 +1010,11 @@ describe('Form.Handler', () => {
 
       expect(buttonElement).toBeDisabled()
       expect(inputElement).toBeDisabled()
+
+      await waitFor(() => {
+        expect(buttonElement).not.toBeDisabled()
+        expect(inputElement).not.toBeDisabled()
+      })
     })
 
     it('should not disable form elements during an async validator handling', async () => {
@@ -1067,7 +1072,9 @@ describe('Form.Handler', () => {
 
       // Ensure we loose focus
       inputElement.removeAttribute('disabled')
-      inputElement.blur()
+      act(() => {
+        inputElement.blur()
+      })
 
       await waitFor(() => {
         expect(activeElement).toBe(inputElement)
@@ -1400,7 +1407,7 @@ describe('Form.Handler', () => {
 
       expect(buttonElement).toBeDisabled()
 
-      await wait(4)
+      await act(() => wait(4))
 
       expect(buttonElement).toBeDisabled()
 

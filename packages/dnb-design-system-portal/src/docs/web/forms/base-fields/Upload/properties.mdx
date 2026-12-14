@@ -7,6 +7,10 @@ redirect_from:
   - /uilib/extensions/forms/base-fields/Upload/events
   - /web/extensions/forms/base-fields/Upload/events
   - /uilib/forms/base-fields/Upload/events
+legacyFragments:
+  field-specific-properties: /web/forms/base-fields/Upload/properties/#field-specific
+  fileitem-properties: /web/forms/base-fields/Upload/properties/#fileitem
+  general-properties: /web/forms/base-fields/Upload/properties/#general
 ---
 
 import TranslationsTable from 'dnb-design-system-portal/src/shared/parts/TranslationsTable'
@@ -20,11 +24,11 @@ import { FileItemProperties } from '@dnb/eufemia/src/components/upload/UploadDoc
 
 ## Properties
 
-### Field-specific properties
+### Field-specific
 
 <PropertiesTable props={UploadFieldProperties} />
 
-### General properties
+### General
 
 <PropertiesTable
   props={FieldProperties}
@@ -42,7 +46,7 @@ import { FileItemProperties } from '@dnb/eufemia/src/components/upload/UploadDoc
   ]}
 />
 
-### FileItem properties
+### FileItem
 
 The value is a list of file item objects, the same as in the [Upload](/web/components/upload/properties/#fileitem) component.
 

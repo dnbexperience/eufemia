@@ -9,6 +9,7 @@ import { renderToString } from 'react-dom/server'
 import {
   axeComponent,
   loadScss,
+  spyOnEufemiaWarn,
   wait,
 } from '../../../core/test-utils/testSetup'
 import * as helpers from '../../../shared/helpers'
@@ -27,6 +28,7 @@ import userEvent from '@testing-library/user-event'
 import {
   mockImplementationForDirectionObserver,
   testDirectionObserver,
+  waitForAnimationFrame,
 } from '../../../fragments/drawer-list/__tests__/DrawerListTestMocks'
 import {
   fireEvent,
@@ -175,7 +177,7 @@ describe('Autocomplete component', () => {
         ]}
         open
         inputValue="Ca"
-        disableFilter
+        search={{ filter: false }}
         {...mockProps}
       />
     )
@@ -200,7 +202,7 @@ describe('Autocomplete component', () => {
     expect(input).toHaveAttribute('spellcheck', 'false')
     expect(input).toHaveAttribute('autocorrect', 'off')
     expect(input).toHaveAttribute('role', 'combobox')
-    expect(input).toHaveAttribute('aria-autocomplete', 'both')
+    expect(input).toHaveAttribute('aria-autocomplete', 'list')
     expect(input).toHaveAttribute('aria-haspopup', 'listbox')
     expect(input).toHaveAttribute('aria-controls', 'autocomplete-id-ul')
     expect(input).toHaveAttribute('aria-expanded', 'true')
@@ -244,7 +246,7 @@ describe('Autocomplete component', () => {
     )
 
     const input = document.querySelector('input') as HTMLInputElement
-    input.focus()
+    act(() => input.focus())
 
     await userEvent.keyboard('{Escape}')
 
@@ -279,7 +281,7 @@ describe('Autocomplete component', () => {
     })
 
     const input = document.querySelector('input') as HTMLInputElement
-    input.focus()
+    act(() => input.focus())
     fireEvent.focus(input)
     fireEvent.change(input, { target: { value: 'cc' } })
     expect(input).toHaveAttribute('aria-expanded', 'true')
@@ -521,7 +523,7 @@ describe('Autocomplete component', () => {
       expect(input.value).toBe('Nor')
 
       rerender(<Autocomplete value="se" data={english} />)
-      await wait(50)
+      await act(() => wait(50))
       expect(input.value).toBe('Nor')
     })
   })
@@ -877,6 +879,8 @@ describe('Autocomplete component', () => {
   })
   // @deprecated - Test for deprecated `searchInWordIndex` prop.
   it('has correct options when searchInWordIndex is set to 1', () => {
+    const log = spyOnEufemiaWarn()
+
     render(
       <Autocomplete
         data={mockData}
@@ -911,11 +915,17 @@ describe('Autocomplete component', () => {
       document.querySelectorAll('li.dnb-drawer-list__option')[0]
         .textContent
     ).toBe('Ingen alternativer')
+
+    expectDeprecationWarning(log, 'searchInWordIndex')
+
+    log.mockRestore()
   })
 
   // @deprecated - Tests for deprecated `searchMatch` prop.
   describe('searchMatch', () => {
     it('filters by starts-with when searchMatch is set', () => {
+      const log = spyOnEufemiaWarn()
+
       const data = ['Back to the Future', 'The Godfather', 'The Matrix']
 
       render(
@@ -943,9 +953,15 @@ describe('Autocomplete component', () => {
       expect(optionTexts).not.toEqual(
         expect.arrayContaining(['Back to the Future'])
       )
+
+      expectDeprecationWarning(log, 'searchMatch')
+
+      log.mockRestore()
     })
 
     it('filters numbers by starts-with when searchMatch is set', () => {
+      const log = spyOnEufemiaWarn()
+
       const data = ['123 124', '124 123']
 
       render(
@@ -1012,6 +1028,11 @@ describe('Autocomplete component', () => {
       expect(optionTextsWithLetters).toEqual(
         expect.arrayContaining(['Ingen alternativer'])
       )
+
+      expectDeprecationWarning(log, 'searchNumbers')
+      expectDeprecationWarning(log, 'searchMatch')
+
+      log.mockRestore()
     })
   })
 
@@ -1545,6 +1566,8 @@ describe('Autocomplete component', () => {
 
   // @deprecated - Test for deprecated `searchNumbers` prop.
   it('has correct options when using searchNumbers', () => {
+    const log = spyOnEufemiaWarn()
+
     const mockData = [
       formatBankAccountNumber(20001234567),
       formatBankAccountNumber(22233344425),
@@ -1607,10 +1630,16 @@ describe('Autocomplete component', () => {
       document.querySelectorAll('li.dnb-drawer-list__option')[1]
         .textContent
     ).toBe(mockData[3])
+
+    expectDeprecationWarning(log, 'searchNumbers')
+
+    log.mockRestore()
   })
 
   // @deprecated - Test for deprecated `searchNumbers` prop.
   it('matches last digits when using searchNumbers', () => {
+    const log = spyOnEufemiaWarn()
+
     const mockData = [
       '2111 11 34567',
       '2222 22 42567',
@@ -1646,10 +1675,16 @@ describe('Autocomplete component', () => {
       document.querySelectorAll('li.dnb-drawer-list__option')[2]
         .textContent
     ).toContain('Vis alt')
+
+    expectDeprecationWarning(log, 'searchNumbers')
+
+    log.mockRestore()
   })
 
   // @deprecated - Test for deprecated `searchNumbers` prop.
   it('should narrow down when numbers with whitespace are given and searchNumbers is used', () => {
+    const log = spyOnEufemiaWarn()
+
     const mockData = [
       '2111 11 34567',
       '2222 22 42567',
@@ -1681,6 +1716,10 @@ describe('Autocomplete component', () => {
       document.querySelectorAll('li.dnb-drawer-list__option')[1]
         .textContent
     ).toContain('Vis alt')
+
+    expectDeprecationWarning(log, 'searchNumbers')
+
+    log.mockRestore()
   })
 
   it('does not crash when showing all after searching a full number with whitespace', () => {
@@ -1694,7 +1733,7 @@ describe('Autocomplete component', () => {
     render(
       <Autocomplete
         data={mockData}
-        searchNumbers
+        search={{ numbers: true }}
         showSubmitButton
         {...mockProps}
       />
@@ -1740,7 +1779,7 @@ describe('Autocomplete component', () => {
     ).toBeNull()
   })
 
-  it('does not crash with disableFilter when searching a full number with whitespace', () => {
+  it('does not crash with filter disabled when searching a full number with whitespace', () => {
     const mockData = [
       formatBankAccountNumber(20001234567),
       formatBankAccountNumber(22233344425),
@@ -1751,8 +1790,7 @@ describe('Autocomplete component', () => {
     render(
       <Autocomplete
         data={mockData}
-        searchNumbers
-        disableFilter
+        search={{ numbers: true, filter: false }}
         showSubmitButton
         {...mockProps}
       />
@@ -1786,7 +1824,7 @@ describe('Autocomplete component', () => {
     render(
       <Autocomplete
         data={mockData}
-        searchNumbers
+        search={{ numbers: true }}
         showSubmitButton
         {...mockProps}
       />
@@ -1815,6 +1853,8 @@ describe('Autocomplete component', () => {
 
   // @deprecated - Test for deprecated `searchNumbers` prop.
   it('has correct options when using searchNumbers, and searching with æøå', () => {
+    const log = spyOnEufemiaWarn()
+
     const mockData = [
       ['Åge Ørn Ærlig', formatNumber('12345678901')],
       ["Andrè Ørjåsæter O'Neill", formatNumber('12345678901')],
@@ -1846,6 +1886,10 @@ describe('Autocomplete component', () => {
       document.querySelectorAll('li.dnb-drawer-list__option')[0]
         .textContent
     ).toBe("Andrè Ørjåsæter O'Neill12 345 678 901")
+
+    expectDeprecationWarning(log, 'searchNumbers')
+
+    log.mockRestore()
   })
 
   it('has correct options after filter and key interaction', () => {
@@ -1935,6 +1979,8 @@ describe('Autocomplete component', () => {
   // These should be removed when the deprecated prop is removed.
   describe('disableFilter', () => {
     it('has correct options after filter if filter is disabled', () => {
+      const log = spyOnEufemiaWarn()
+
       render(
         <Autocomplete
           disableFilter
@@ -1954,9 +2000,15 @@ describe('Autocomplete component', () => {
           'li.dnb-drawer-list__option:not(.dnb-autocomplete__show-all)'
         ).length
       ).toBe(3)
+
+      expectDeprecationWarning(log, 'disableFilter')
+
+      log.mockRestore()
     })
 
     it('should still highlight when disabled', () => {
+      const log = spyOnEufemiaWarn()
+
       render(
         <Autocomplete
           disableFilter
@@ -1998,6 +2050,10 @@ describe('Autocomplete component', () => {
       ).toBe(
         '<span class="dnb-drawer-list__option__inner"><span class="dnb-drawer-list__option__item item-nr-1"><span><span class="dnb-drawer-list__option__item--highlight">CC</span></span></span><span class="dnb-drawer-list__option__item item-nr-2"><span><span class="dnb-drawer-list__option__item--highlight">cc</span></span></span></span>'
       )
+
+      expectDeprecationWarning(log, 'disableFilter')
+
+      log.mockRestore()
     })
   })
 
@@ -2276,6 +2332,8 @@ describe('Autocomplete component', () => {
     })
 
     it('search config takes precedence over deprecated props', () => {
+      const log = spyOnEufemiaWarn()
+
       render(
         <Autocomplete
           disableFilter
@@ -2297,6 +2355,10 @@ describe('Autocomplete component', () => {
           'li.dnb-drawer-list__option:not(.dnb-autocomplete__show-all)'
         ).length
       ).toBe(1)
+
+      expectDeprecationWarning(log, 'disableFilter')
+
+      log.mockRestore()
     })
 
     it('can combine multiple search options', () => {
@@ -2472,13 +2534,13 @@ describe('Autocomplete component', () => {
 
     const inputElement = document.querySelector('input')
 
-    inputElement.focus()
+    act(() => inputElement.focus())
     expect(onFocus).toHaveBeenCalledTimes(1)
     expect(onFocus.mock.calls[0][0].attributes).toMatchObject(params)
     expect(document.activeElement.tagName).toBe('INPUT')
 
     // ensure we focus only once
-    inputElement.focus()
+    act(() => inputElement.focus())
     expect(onFocus).toHaveBeenCalledTimes(1)
 
     fireEvent.blur(inputElement)
@@ -3229,11 +3291,11 @@ describe('Autocomplete component', () => {
       await userEvent.type(inputElement, 'cc')
 
       keyDownOnInput('ArrowDown')
-      dispatchKeyDown('Enter')
+      await userEvent.keyboard('{Enter}')
+
+      expect(inputElement.value).toBe('CC cc')
 
       fireEvent.blur(inputElement)
-
-      expect(inputElement.value).toBe('cc')
 
       await waitFor(() => {
         expect(inputElement.value).toBe('CC cc')
@@ -3337,7 +3399,7 @@ describe('Autocomplete component', () => {
 
       fireEvent.blur(inputElement)
 
-      await wait(1) // because the implementation has a delay here of 1ms
+      await act(() => wait(1)) // because the implementation has a delay here of 1ms
 
       expect(inputElement.value).toBe('CC cc')
       expect(onChange).toHaveBeenCalledTimes(1)
@@ -3437,7 +3499,7 @@ describe('Autocomplete component', () => {
 
       fireEvent.blur(inputElement)
 
-      await wait(1) // because the implementation has a delay here of 1ms
+      await act(() => wait(1)) // because the implementation has a delay here of 1ms
 
       expect(inputElement.value).toBe('CC cc')
 
@@ -3530,7 +3592,7 @@ describe('Autocomplete component', () => {
 
       fireEvent.blur(inputElement)
 
-      await wait(1) // because the implementation has a delay here of 1ms
+      await act(() => wait(1)) // because the implementation has a delay here of 1ms
 
       expect(inputElement.value).toBe('CC cc')
 
@@ -3596,7 +3658,7 @@ describe('Autocomplete component', () => {
       key: 'Enter',
     })
 
-    inputElement.focus()
+    act(() => inputElement.focus())
     fireEvent.change(inputElement, {
       target: { value: 'cc' },
     })
@@ -3610,7 +3672,7 @@ describe('Autocomplete component', () => {
       ).length
     ).toBe(mockData.length - 1)
 
-    inputElement.focus()
+    act(() => inputElement.focus())
 
     expect(Array.from(document.activeElement.classList)).toContain(
       'dnb-input__input'
@@ -3771,6 +3833,8 @@ describe('Autocomplete component', () => {
   // @deprecated - Test for deprecated `disableHighlighting` prop.
   // This should be removed when the deprecated prop is removed.
   it('has no highlighted value by using "disableHighlighting"', () => {
+    const log = spyOnEufemiaWarn()
+
     render(
       <Autocomplete
         mode="async"
@@ -3796,6 +3860,10 @@ describe('Autocomplete component', () => {
         .querySelectorAll('li.dnb-drawer-list__option')[0]
         .querySelector('.dnb-drawer-list__option__inner').outerHTML
     ).toBe(result)
+
+    expectDeprecationWarning(log, 'disableHighlighting')
+
+    log.mockRestore()
   })
 
   it('and new data has to replace all data properly in sync mode', () => {
@@ -3866,7 +3934,7 @@ describe('Autocomplete component', () => {
     render(
       <Autocomplete
         mode="async"
-        disableFilter
+        search={{ filter: false }}
         onType={onType}
         data={mockData}
         {...mockProps}
@@ -4405,7 +4473,7 @@ describe('Autocomplete component', () => {
     )
 
     const input = document.querySelector('input')
-    input.focus()
+    act(() => input.focus())
     keyDownOnInput('ArrowDown')
     keyDownOnInput('ArrowDown')
     keyDownOnInput('ArrowDown')
@@ -4431,7 +4499,7 @@ describe('Autocomplete component', () => {
 
     render(<Autocomplete data={mockData} {...mockProps} />)
 
-    document.querySelector('input').focus()
+    act(() => document.querySelector('input').focus())
 
     // open
     keyDownOnInput('ArrowDown')
@@ -4641,7 +4709,7 @@ describe('Autocomplete component', () => {
           onFocus={({ updateData }) => {
             updateData(data)
           }}
-          searchNumbers
+          search={{ numbers: true }}
           noAnimation
         />
       )
@@ -4930,17 +4998,22 @@ describe('Autocomplete component', () => {
         document.querySelector(
           'button.dnb-input__submit-button__button:not(.dnb-input__clear-button)'
         )
+      const { submitButtonTitle } = locales['nb-NO'].Autocomplete
+
+      expect(submitElement()).toHaveAccessibleName(submitButtonTitle)
 
       fireEvent.focus(inputElement())
       keyDownOnInput('Enter')
 
       expect(mainElement().classList).toContain('dnb-autocomplete--open')
+      expect(submitElement()).toHaveAccessibleName(submitButtonTitle)
 
       fireEvent.click(submitElement())
 
       expect(mainElement().classList).not.toContain(
         'dnb-autocomplete--open'
       )
+      expect(submitElement()).toHaveAccessibleName(submitButtonTitle)
       expect(inputComponent()).toHaveAttribute('data-input-state', 'focus')
 
       fireEvent.click(submitElement())
@@ -4997,7 +5070,7 @@ describe('Autocomplete component', () => {
       expect(onBlur).toHaveBeenCalledTimes(0)
       expect(onBlur).toHaveBeenCalledTimes(0)
 
-      await wait(1) // wait for reserveActivityHandler to stop blocking blur events
+      await act(() => wait(1)) // wait for reserveActivityHandler to stop blocking blur events
       fireEvent.blur(inputElement())
 
       expect(onBlur).toHaveBeenCalledTimes(1)
@@ -5055,7 +5128,7 @@ describe('Autocomplete component', () => {
       )
       expect(inputComponent()).toHaveAttribute('data-input-state', 'focus')
 
-      await wait(1)
+      await act(() => wait(1))
 
       expect(onBlur).toHaveBeenCalledTimes(0)
       expect(onBlur).toHaveBeenCalledTimes(0)
@@ -5116,7 +5189,7 @@ describe('Autocomplete component', () => {
 
       keyDownOnInput('Enter')
 
-      await wait(1)
+      await act(() => wait(1))
 
       expect(mainElement().classList).not.toContain(
         'dnb-autocomplete--open'
@@ -6166,7 +6239,7 @@ describe('Autocomplete inline', () => {
     const input = document.querySelector(
       '.dnb-input__input'
     ) as HTMLInputElement
-    input.focus()
+    act(() => input.focus())
 
     keyDownOnInput('ArrowDown')
 
@@ -6193,6 +6266,8 @@ describe('Autocomplete inline', () => {
         data={mockData}
       />
     )
+
+    await waitForAnimationFrame()
 
     expect(await axeComponent(result)).toHaveNoViolations()
   })
@@ -6227,6 +6302,8 @@ describe('Autocomplete inline', () => {
     const activeDescendant = input.getAttribute('aria-activedescendant')
     expect(activeDescendant).toBe(`option-${inlineProps.id}-noOptions`)
     expect(document.getElementById(activeDescendant)).toBeTruthy()
+
+    await waitForAriaLiveAnnouncement('Ingen alternativer')
 
     expect(await axeComponent(result)).toHaveNoViolations()
   })
@@ -6309,6 +6386,8 @@ describe('Autocomplete markup', () => {
     const result = render(
       <Autocomplete {...snapshotProps} data={mockData} />
     )
+
+    await waitForAriaLiveAnnouncement('3 alternativer')
 
     expect(await axeComponent(result)).toHaveNoViolations()
   })
@@ -6503,6 +6582,8 @@ describe('Autocomplete with List item content', () => {
       />
     )
 
+    await waitForAriaLiveAnnouncement('2 alternativer')
+
     expect(await axeComponent(Comp)).toHaveNoViolations()
   })
 })
@@ -6652,18 +6733,48 @@ describe('Autocomplete scss', () => {
   })
 })
 
+const expectDeprecationWarning = (
+  log: ReturnType<typeof spyOnEufemiaWarn>,
+  prop: string
+) => {
+  expect(log).toHaveBeenCalledWith(
+    expect.anything(),
+    expect.stringContaining(`Autocomplete: \`${prop}\` is deprecated.`)
+  )
+}
+
 const keyDownOnInput = (key) => {
   fireEvent.keyDown(document.querySelector('.dnb-input__input'), {
     key,
   })
 }
 
+/**
+ * AriaLive announces the text after a timeout and clears it after another
+ * one. Wait for both, so they do not update the component outside of act.
+ */
+const waitForAriaLiveAnnouncement = async (text: string) => {
+  const getAriaLive = () =>
+    document.querySelector(
+      '.dnb-aria-live[aria-live="assertive"]:not([hidden])'
+    )
+
+  await waitFor(() => {
+    expect(getAriaLive()).toHaveTextContent(text)
+  })
+  await waitFor(() => {
+    expect(getAriaLive()).toBeEmptyDOMElement()
+  })
+}
+
 const dispatchKeyDown = (key) => {
-  document.dispatchEvent(
-    new KeyboardEvent('keydown', {
-      key,
-    })
-  )
+  act(() => {
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key,
+      })
+    )
+  })
 }
 
 const toggle = () => {
@@ -6727,6 +6838,38 @@ describe('Autocomplete skeleton', () => {
 
     expect(
       document.querySelector('.dnb-input__submit-button__button')
+    ).toHaveClass('dnb-skeleton')
+  })
+
+  it('closes the open list when skeleton is enabled', () => {
+    const { rerender } = render(
+      <Autocomplete {...props} data={mockData} />
+    )
+
+    toggle()
+    expect(document.querySelector('.dnb-autocomplete')).toHaveClass(
+      'dnb-autocomplete--open'
+    )
+
+    rerender(<Autocomplete {...props} data={mockData} skeleton />)
+
+    expect(document.querySelector('.dnb-autocomplete')).not.toHaveClass(
+      'dnb-autocomplete--open'
+    )
+  })
+
+  it('keeps the inline list open when skeleton is enabled', () => {
+    const { rerender } = render(
+      <Autocomplete inline noAnimation data={mockData} />
+    )
+
+    rerender(<Autocomplete inline noAnimation data={mockData} skeleton />)
+
+    expect(document.querySelector('.dnb-autocomplete')).toHaveClass(
+      'dnb-autocomplete--open'
+    )
+    expect(
+      document.querySelector('ul.dnb-drawer-list__options')
     ).toHaveClass('dnb-skeleton')
   })
 })

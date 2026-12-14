@@ -52,7 +52,9 @@ function PushButton(props: IteratePushButtonProps) {
     path || absolutePath
   )
 
-  const { hasReachedLimit, setShowStatus } = useArrayLimit(path)
+  const { hasReachedLimit, setShowStatus } = useArrayLimit(
+    absolutePath || relativePath
+  )
 
   if (arrayValue !== undefined && !Array.isArray(arrayValue)) {
     throw new Error('PushButton received a non-array value')

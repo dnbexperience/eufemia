@@ -363,6 +363,27 @@ describe('UploadFileListCell', () => {
       expect(element).toHaveAttribute('download', 'file.png')
     })
 
+    it.each(['text/html', 'image/svg+xml', ''])(
+      'downloads a file of type "%s" instead of opening it',
+      (type) => {
+        const createObjectURL = vi.mocked(global.URL.createObjectURL)
+        createObjectURL.mockClear()
+
+        render(
+          <UploadFileListCell
+            {...defaultProps}
+            uploadFile={{ file: createMockFile('file.html', 100, type) }}
+          />
+        )
+
+        const blob = createObjectURL.mock.calls[0][0] as Blob
+        expect(blob.type).toBe('application/octet-stream')
+        expect(
+          document.querySelector('.dnb-upload__file-cell a')
+        ).toHaveAttribute('download', 'file.html')
+      }
+    )
+
     it('renders without the error style', () => {
       const fileName = 'file.png'
 

@@ -835,6 +835,17 @@ describe('Field.Number', () => {
         render(<Field.Number value={123.456} decimalLimit={0} />)
         expect(screen.getByDisplayValue('123')).toBeInTheDocument()
       })
+
+      it('formats values that would be stringified with an exponent', () => {
+        const { rerender } = render(<Field.Number value={0.0000005} />)
+        expect(document.querySelector('input')).toHaveValue('0,0000005')
+
+        // Limited to MAX_SAFE_INTEGER instead of showing the exponent digits
+        rerender(<Field.Number value={1e21} />)
+        expect(document.querySelector('input')).toHaveValue(
+          '9 007 199 254 740 991'
+        )
+      })
     })
 
     it('should align input correctly', () => {
@@ -1635,7 +1646,9 @@ describe('Field.Number', () => {
 
         const input = document.querySelector('input')
         await userEvent.type(input, '1.2')
-        input.blur()
+        act(() => {
+          input.blur()
+        })
 
         await waitFor(() => {
           const status = document.querySelector('.dnb-form-status')
@@ -1651,7 +1664,9 @@ describe('Field.Number', () => {
 
         const input = document.querySelector('input')
         await userEvent.type(input, '1.2')
-        input.blur()
+        act(() => {
+          input.blur()
+        })
 
         await waitFor(() => {
           const status = document.querySelector('.dnb-form-status')
@@ -1793,7 +1808,9 @@ describe('Field.Number', () => {
 
           const input = document.querySelector('input')
           await userEvent.type(input, '1.2')
-          input.blur()
+          act(() => {
+            input.blur()
+          })
 
           await waitFor(() => {
             const status = document.querySelector('.dnb-form-status')
@@ -1813,7 +1830,9 @@ describe('Field.Number', () => {
 
           const input = document.querySelector('input')
           await userEvent.type(input, '1.2')
-          input.blur()
+          act(() => {
+            input.blur()
+          })
 
           await waitFor(() => {
             const status = document.querySelector('.dnb-form-status')
@@ -2120,7 +2139,9 @@ describe('Field.Number', () => {
         render(<Field.Number value={1} required />)
         const input = document.querySelector('input')
         await userEvent.type(input, '{backspace}')
-        input.blur()
+        act(() => {
+          input.blur()
+        })
 
         await waitFor(() => {
           expect(
@@ -2133,7 +2154,9 @@ describe('Field.Number', () => {
         render(<Field.Number value={1} required />)
         const input = document.querySelector('input')
         await userEvent.type(input, '2')
-        input.blur()
+        act(() => {
+          input.blur()
+        })
 
         expect(
           document.querySelector('.dnb-form-status')
@@ -2168,7 +2191,9 @@ describe('Field.Number', () => {
         render(<Field.Number value={50} minimum={2000} />)
         const input = document.querySelector('input')
         await userEvent.type(input, '1')
-        input.blur()
+        act(() => {
+          input.blur()
+        })
 
         await waitFor(() => {
           expect(
@@ -2181,7 +2206,9 @@ describe('Field.Number', () => {
         render(<Field.Number value={65} minimum={40} />)
         const input = document.querySelector('input')
         await userEvent.type(input, '5')
-        input.blur()
+        act(() => {
+          input.blur()
+        })
 
         expect(
           document.querySelector('.dnb-form-status')
@@ -2194,7 +2221,9 @@ describe('Field.Number', () => {
         render(<Field.Number value={50} maximum={100} />)
         const input = document.querySelector('input')
         await userEvent.type(input, '0')
-        input.blur()
+        act(() => {
+          input.blur()
+        })
 
         await waitFor(() => {
           expect(
@@ -2207,7 +2236,9 @@ describe('Field.Number', () => {
         render(<Field.Number value={20} maximum={500} />)
         const input = document.querySelector('input')
         await userEvent.type(input, '1')
-        input.blur()
+        act(() => {
+          input.blur()
+        })
 
         await waitFor(() => {
           expect(
@@ -2295,6 +2326,57 @@ describe('Field.Number', () => {
 
       await userEvent.keyboard('{ArrowDown}')
 
+      expect(input).toHaveValue('0')
+    })
+
+    it('should not add float rounding errors when using control buttons with a decimal step', () => {
+      const onChange = vi.fn()
+      render(
+        <Field.Number
+          showStepControls
+          value={1.1}
+          step={0.1}
+          onChange={onChange}
+        />
+      )
+      const input = document.querySelector('input')
+      const [decreaseButton, increaseButton] = Array.from(
+        document.querySelectorAll('.dnb-button')
+      )
+
+      fireEvent.click(increaseButton)
+      expect(onChange).toHaveBeenLastCalledWith(1.2, expect.anything())
+      expect(input).toHaveValue('1,2')
+
+      fireEvent.click(decreaseButton)
+      fireEvent.click(decreaseButton)
+      fireEvent.click(decreaseButton)
+      expect(onChange).toHaveBeenLastCalledWith(0.9, expect.anything())
+      expect(input).toHaveValue('0,9')
+    })
+
+    it('should not add float rounding errors when using arrow keys with a decimal step', async () => {
+      const onChange = vi.fn()
+      render(
+        <Field.Number
+          showStepControls
+          value={0.2}
+          step={0.1}
+          onChange={onChange}
+        />
+      )
+      const input = document.querySelector('input')
+
+      act(() => {
+        input.focus()
+      })
+
+      await userEvent.keyboard('{ArrowUp}')
+      expect(onChange).toHaveBeenLastCalledWith(0.3, expect.anything())
+      expect(input).toHaveValue('0,3')
+
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}')
+      expect(onChange).toHaveBeenLastCalledWith(0, expect.anything())
       expect(input).toHaveValue('0')
     })
 
@@ -2648,6 +2730,22 @@ describe('Field.Number', () => {
       expect(statusElement.textContent).toContain(expectedText)
     })
 
+    it('should show error when typing beyond MAX_SAFE_INTEGER with dot as thousands separator', async () => {
+      render(
+        <SharedProvider locale="da-DK">
+          <Field.Number />
+        </SharedProvider>
+      )
+      const input = document.querySelector('input')
+
+      await userEvent.type(input, '99999999999999999')
+
+      expect(input).toHaveValue('999.999.999.999.999')
+      expect(
+        document.querySelector('.dnb-form-status')
+      ).toBeInTheDocument()
+    })
+
     it('should clear error when user types a valid value', async () => {
       render(<Field.Number />)
       const input = document.querySelector('input')
@@ -2693,7 +2791,9 @@ describe('Field.Number', () => {
       const input = document.querySelector('input')
 
       // Paste a safe value: 900719925474099 (below MAX_SAFE_INTEGER)
-      input.focus()
+      act(() => {
+        input.focus()
+      })
       const getData = vi.fn(() => '900719925474099')
       const clipboardData = { getData }
       fireEvent.paste(input, { clipboardData })
@@ -2882,7 +2982,9 @@ describe('Field.Number', () => {
       ).not.toBeInTheDocument()
 
       // Error should appear on blur
-      input.blur()
+      act(() => {
+        input.blur()
+      })
 
       await waitFor(() => {
         expect(
@@ -2941,7 +3043,9 @@ describe('Field.Number', () => {
       ).not.toBeInTheDocument()
 
       // Error should appear on blur
-      input.blur()
+      act(() => {
+        input.blur()
+      })
 
       await waitFor(() => {
         expect(
@@ -2972,7 +3076,9 @@ describe('Field.Number', () => {
       ).not.toBeInTheDocument()
 
       // Error should appear on blur
-      input.blur()
+      act(() => {
+        input.blur()
+      })
 
       await waitFor(() => {
         expect(
@@ -2999,7 +3105,9 @@ describe('Field.Number', () => {
       const input = document.querySelector('input')
 
       await userEvent.type(input, '3')
-      input.blur()
+      act(() => {
+        input.blur()
+      })
 
       await waitFor(() => {
         expect(
@@ -3027,7 +3135,9 @@ describe('Field.Number', () => {
 
       const input = document.querySelector('input')
       await userEvent.type(input, '15')
-      input.blur()
+      act(() => {
+        input.blur()
+      })
 
       await waitFor(() => {
         expect(
@@ -3052,7 +3162,9 @@ describe('Field.Number', () => {
 
       // Type a value that's too small
       await userEvent.type(input, '3')
-      input.blur()
+      act(() => {
+        input.blur()
+      })
 
       await waitFor(() => {
         expect(
@@ -3084,7 +3196,9 @@ describe('Field.Number', () => {
 
       // Type a value that's too small
       await userEvent.type(input, '5')
-      input.blur()
+      act(() => {
+        input.blur()
+      })
 
       await waitFor(() => {
         expect(
@@ -3109,7 +3223,9 @@ describe('Field.Number', () => {
 
       // Type a value that's not a multiple of 3
       await userEvent.type(input, '5')
-      input.blur()
+      act(() => {
+        input.blur()
+      })
 
       await waitFor(() => {
         expect(
@@ -3132,7 +3248,9 @@ describe('Field.Number', () => {
 
       // Type a value that's too small
       await userEvent.type(input, '3')
-      input.blur()
+      act(() => {
+        input.blur()
+      })
 
       await waitFor(() => {
         expect(
@@ -3155,7 +3273,9 @@ describe('Field.Number', () => {
 
       // Type a value that's too large
       await userEvent.type(input, '15')
-      input.blur()
+      act(() => {
+        input.blur()
+      })
 
       await waitFor(() => {
         expect(
@@ -3178,7 +3298,9 @@ describe('Field.Number', () => {
 
       // Type a value that's not greater than exclusiveMinimum
       await userEvent.type(input, '5')
-      input.blur()
+      act(() => {
+        input.blur()
+      })
 
       await waitFor(() => {
         expect(
@@ -3201,7 +3323,9 @@ describe('Field.Number', () => {
 
       // Type a value that's not less than exclusiveMaximum
       await userEvent.type(input, '10')
-      input.blur()
+      act(() => {
+        input.blur()
+      })
 
       await waitFor(() => {
         expect(
@@ -3224,7 +3348,9 @@ describe('Field.Number', () => {
 
       // Type a value that's not a multiple of 3
       await userEvent.type(input, '5')
-      input.blur()
+      act(() => {
+        input.blur()
+      })
 
       await waitFor(() => {
         expect(
@@ -3248,7 +3374,9 @@ describe('Field.Number', () => {
       const input = document.querySelector('input')
 
       await userEvent.type(input, '7')
-      input.blur()
+      act(() => {
+        input.blur()
+      })
 
       await waitFor(() => {
         expect(
@@ -3268,7 +3396,9 @@ describe('Field.Number', () => {
 
       const input = document.querySelector('input')
       await userEvent.type(input, '5')
-      input.blur()
+      act(() => {
+        input.blur()
+      })
 
       await waitFor(() => {
         expect(
@@ -3284,8 +3414,12 @@ describe('Field.Number', () => {
       const input = document.querySelector('input')
 
       await userEvent.type(input, '3')
-      input.focus()
-      input.blur()
+      act(() => {
+        input.focus()
+      })
+      act(() => {
+        input.blur()
+      })
 
       await waitFor(() => {
         expect(

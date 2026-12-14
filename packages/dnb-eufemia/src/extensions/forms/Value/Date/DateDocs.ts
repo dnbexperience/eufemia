@@ -12,7 +12,7 @@ export const DateProperties: PropertiesTableProps = {
     status: 'optional',
   },
   locale: {
-    doc: 'Defines the locale of the date. Defaults to `nb-NO`.',
+    doc: 'Defines the locale of the date. Defaults to the locale from context, which is `nb-NO` unless set.',
     type: 'string',
     status: 'optional',
   },

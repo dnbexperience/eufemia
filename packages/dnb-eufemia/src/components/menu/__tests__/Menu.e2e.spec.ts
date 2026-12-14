@@ -17,7 +17,11 @@ const setIntent = (page: Page, whatinput: string, whatintent: string) =>
     { whatinput, whatintent }
   )
 
-test.beforeEach(async ({ page }) => {
+// Touch browsers keep :hover on the last tapped action, for example an
+// accordion trigger that stays visible after it closes.
+test('keeps hover styles off and the focus outline on after a tap', async ({
+  page,
+}) => {
   await page.setContent(`
     <style>
       :root {
@@ -33,13 +37,7 @@ test.beforeEach(async ({ page }) => {
       </button>
     </div>
   `)
-})
 
-// Touch browsers keep :hover on the last tapped action, for example an
-// accordion trigger that stays visible after it closes.
-test('keeps hover styles off and the focus outline on after a tap', async ({
-  page,
-}) => {
   const action = page.locator('.dnb-menu__action')
   await action.hover()
 
@@ -59,4 +57,30 @@ test('keeps hover styles off and the focus outline on after a tap', async ({
     await expect(action).toHaveCSS('outline-style', 'solid')
     await expect(action).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
   })
+})
+
+test('scrolls the long menu to keep the keyboard focus visible', async ({
+  page,
+}) => {
+  await page.goto('/web/components/menu/#max-visible-list-items')
+
+  const trigger = page.getByRole('button', { name: 'Long list' })
+  await trigger.click()
+
+  const menu = page.locator('.dnb-menu__list[role="menu"]:visible')
+  const firstItem = menu.getByRole('menuitem', { name: 'Item 1' })
+  const lastItem = menu.getByRole('menuitem', { name: 'Item 8' })
+  await expect(menu).toBeFocused()
+  const pageScroll = await page.evaluate(() => window.scrollY)
+
+  await page.keyboard.press('End')
+  await expect(lastItem).toBeFocused()
+  await expect
+    .poll(() => menu.evaluate((list) => list.scrollTop))
+    .toBeGreaterThan(0)
+
+  await page.keyboard.press('Home')
+  await expect(firstItem).toBeFocused()
+  await expect(menu).toHaveJSProperty('scrollTop', 0)
+  expect(await page.evaluate(() => window.scrollY)).toBe(pageScroll)
 })

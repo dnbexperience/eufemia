@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import waitForApp from './shared/waitForApp'
 
-const route = '/web/components/button/#primary-button'
+const route = '/web/components/button/#text-only-primary'
 
 test('renders a scoped Eufemia preview without JavaScript', async ({
   browser,

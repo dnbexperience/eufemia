@@ -45,7 +45,7 @@ function MyForm() {
 }
 ```
 
-**Note:** The hook must be used either inside a [Form.Handler](/web/forms/Form/Handler/) or called with an `id` that matches a Form.Handler on the page. It throws if no handler with that `id` is found.
+**Note:** The hook must be used either inside a [Form.Handler](/web/forms/Form/Handler/) or called with an `id` that matches a Form.Handler on the page. It throws when used outside a Form.Handler without an `id`. When the `id` does not match a Form.Handler, the Promise returned by `submit()` is rejected.
 
 ### Import
 
@@ -53,6 +53,11 @@ function MyForm() {
 import { Form } from '@dnb/eufemia/extensions/forms'
 // Use Form.useSubmit
 ```
+
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Form/DataContext/useSubmit.ts)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Form/useSubmit)
 
 ### API
 

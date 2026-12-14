@@ -111,12 +111,12 @@ export default function GlobalError(localProps: GlobalErrorAllProps) {
   const allProps = extendPropsWithContext(
     localProps,
     globalErrorDefaultProps,
+    { skeleton: context?.skeleton },
     context?.GlobalError,
     generalTranslation,
     translation[
       localProps.statusCode || globalErrorDefaultProps.statusCode
-    ],
-    { skeleton: context?.skeleton }
+    ]
   )
 
   const {

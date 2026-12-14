@@ -12,7 +12,7 @@ import { Flex, Slider } from '@dnb/eufemia/src'
 
 export const CustomComponentWithAjvSchemaExample = () => {
   return (
-    <ComponentBox scope={{ useFieldProps }}>
+    <ComponentBox scope={{ useFieldProps, makeAjvInstance }}>
       {() => {
         const MySliderComponent = (props) => {
           const fromInput = useCallback(
@@ -28,7 +28,7 @@ export const CustomComponentWithAjvSchemaExample = () => {
             }
           }, [props.errorMessages])
 
-          // No schema - uses built-in validation from field props
+          // JSON Schema – requires an ajvInstance on Form.Handler
           const schema = props.schema ?? {
             type: 'number',
             minimum: props.minimum,
@@ -38,7 +38,7 @@ export const CustomComponentWithAjvSchemaExample = () => {
           const preparedProps = {
             fromInput,
             schema,
-            ...errorMessages,
+            errorMessages,
             label: 'Label',
             ...props,
           }
@@ -85,8 +85,9 @@ export const CustomComponentWithAjvSchemaExample = () => {
           )
         }
 
+        const ajv = makeAjvInstance()
         return (
-          <Form.Handler data={{ sliderValue: 50 }}>
+          <Form.Handler data={{ sliderValue: 50 }} ajvInstance={ajv}>
             <MySliderComponent
               label="Slider value"
               path="/sliderValue"
@@ -132,7 +133,7 @@ export const CustomComponentWithZodSchemaExample = () => {
           const preparedProps = {
             fromInput,
             schema,
-            ...errorMessages,
+            errorMessages,
             label: 'Label',
             ...props,
           }
@@ -193,100 +194,6 @@ export const CustomComponentWithZodSchemaExample = () => {
               info="Info"
               // You can override with a custom Zod schema if needed
               // Example: schema={z.number().min(40).max(90).refine(val => val > 60, 'Value must be greater than 60')}
-            />
-          </Form.Handler>
-        )
-      }}
-    </ComponentBox>
-  )
-}
-
-export const CustomComponentWithJsonSchema = () => {
-  return (
-    <ComponentBox scope={{ useFieldProps, makeAjvInstance }}>
-      {() => {
-        const MySliderComponent = (props) => {
-          const fromInput = useCallback(
-            (event) =>
-              typeof event === 'number' ? event : event?.value || 0,
-            []
-          )
-
-          const errorMessages = useMemo(() => {
-            return {
-              'Field.errorRequired': 'This field is required',
-              ...props.errorMessages,
-            }
-          }, [props.errorMessages])
-
-          // This approach requires explicitly providing ajvInstance to Form.Handler
-          const schema = props.schema ?? {
-            type: 'number',
-            minimum: props.minimum,
-            maximum: props.maximum,
-          }
-
-          const preparedProps = {
-            fromInput,
-            schema,
-            ...errorMessages,
-            label: 'Label',
-            ...props,
-          }
-
-          const {
-            id,
-            label,
-            fieldBlockProps,
-            value,
-            width = 'medium',
-            minimum = 0,
-            maximum = 100,
-            step = 1,
-            handleChange,
-            handleFocus,
-            handleBlur,
-          } = useFieldProps(preparedProps)
-
-          const steps = { minimum, maximum, step }
-
-          return (
-            <FieldBlock {...fieldBlockProps} forId={id} width={width}>
-              <Flex.Stack>
-                <Field.Number
-                  id={id}
-                  value={value}
-                  showStepControls
-                  onChange={handleChange}
-                  onFocus={handleFocus}
-                  onBlur={handleBlur}
-                  {...steps}
-                />
-                <Slider
-                  label={label}
-                  labelSrOnly
-                  value={value}
-                  onChange={handleChange}
-                  onDragStart={handleFocus}
-                  onDragEnd={handleBlur}
-                  {...steps}
-                />
-              </Flex.Stack>
-            </FieldBlock>
-          )
-        }
-
-        // Note: When using JSON Schema, you must provide ajvInstance to Form.Handler
-        const ajv = makeAjvInstance()
-        return (
-          <Form.Handler data={{ sliderValue: 50 }} ajvInstance={ajv}>
-            <MySliderComponent
-              label="Slider value"
-              path="/sliderValue"
-              minimum={50}
-              maximum={80}
-              required
-              info="Info"
             />
           </Form.Handler>
         )

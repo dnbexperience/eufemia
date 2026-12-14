@@ -195,12 +195,13 @@ export type SliderContextValue = {
   setThumbState: (thumbState: SliderThumbState) => void
   setThumbIndex: (thumbIndex: number) => void
   /**
-   * Rounds `value` to the nearest `step`, updates the slider value and calls `onChange` when the value has changed. `emitEvent` is the event that caused the change, and is given to `onChange`. `value` is the new value before it is rounded, and is given to `onChange` as `rawValue`. `upperLimit` is the highest value the rounded value can get, so a value at or above it becomes `upperLimit`. It defaults to `max`. Use a lower `upperLimit`, such as the last full step below an off-step `max`, to keep the result on the step grid instead of snapping to `max`.
+   * Rounds `value` to the nearest `step`, updates the slider value and calls `onChange` when the value has changed. `emitEvent` is the event that caused the change, and is given to `onChange`. `value` is the new value before it is rounded, and is given to `onChange` as `rawValue`. `upperLimit` is the highest value the rounded value can get, so a value at or above it becomes `upperLimit`. It defaults to `max`. Use a lower `upperLimit`, such as the last full step below an off-step `max`, to keep the result on the step grid instead of snapping to `max`. Use `mode: "exact"` to select a marker value without rounding.
    */
   emitChange: (
     emitEvent: MouseEvent | TouchEvent,
     value: number,
-    upperLimit?: number
+    upperLimit?: number,
+    mode?: 'exact'
   ) => void
   trackRef: RefObject<HTMLElement>
   setShouldAnimate: (state: boolean) => void

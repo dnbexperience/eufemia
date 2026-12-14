@@ -640,3 +640,15 @@ describe('Badge scss', () => {
     expect(css).toMatchSnapshot()
   })
 })
+
+describe('Badge with a scoped Provider skeleton', () => {
+  it('lets a scoped Provider skeleton={false} override the Provider skeleton', () => {
+    render(
+      <Provider skeleton Badge={{ skeleton: false }}>
+        <Badge content="3" />
+      </Provider>
+    )
+
+    expect(document.querySelectorAll('.dnb-skeleton')).toHaveLength(0)
+  })
+})

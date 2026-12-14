@@ -225,6 +225,78 @@ describe('SkipContent', () => {
     )
   })
 
+  describe('when the button can not take focus right away', () => {
+    // In a browser, the button can still be hidden when it mounts and in the
+    // first frame (for example with reduced motion), so these focus calls fail
+    const mockEarlyFocusCalls = () => {
+      vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 0)
+
+      const focus = HTMLElement.prototype.focus
+      let calls = 0
+      vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(
+        function (this: HTMLElement, ...args) {
+          if (
+            this.matches('.dnb-skip-content .dnb-button') &&
+            calls++ < 1
+          ) {
+            return
+          }
+          focus.apply(this, args)
+        }
+      )
+    }
+
+    afterEach(() => {
+      vi.restoreAllMocks()
+    })
+
+    it('should move focus from the helper to the button once it has opened', () => {
+      mockEarlyFocusCalls()
+
+      render(
+        <>
+          <SkipContent selector="#unique-id">Aria</SkipContent>
+          <Section id="unique-id">content</Section>
+        </>
+      )
+
+      const element = document.querySelector('.dnb-skip-content')
+      const helper = element.querySelector<HTMLElement>(
+        'button.dnb-sr-only'
+      )
+      helper.focus()
+
+      fireEvent.keyUp(helper, { key: 'Tab' })
+
+      expect(document.activeElement).toBe(
+        element.querySelector('.dnb-button')
+      )
+    })
+
+    it('should not move focus once it has opened when focus is no longer on the helper', () => {
+      mockEarlyFocusCalls()
+
+      render(
+        <>
+          <SkipContent selector="#unique-id">Aria</SkipContent>
+          <Section id="unique-id">content</Section>
+          <input id="other" />
+        </>
+      )
+
+      const element = document.querySelector('.dnb-skip-content')
+      const other = document.getElementById('other')
+      other.focus()
+
+      fireEvent.keyUp(element.querySelector('button.dnb-sr-only'), {
+        key: 'Tab',
+      })
+
+      expect(element.querySelector('.dnb-button')).toBeInTheDocument()
+      expect(document.activeElement).toBe(other)
+    })
+  })
+
   it('should hide button when pressing tab key two times (blur second button)', async () => {
     render(
       <>

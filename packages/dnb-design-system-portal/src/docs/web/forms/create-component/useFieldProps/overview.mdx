@@ -91,7 +91,7 @@ const MyFieldComponent = (props) => {
 }
 ```
 
-#### Internal Properties
+#### Internal properties
 
 All properties are optional and can be used as needed. These properties can be provided as part of your component properties.
 
@@ -125,7 +125,7 @@ If no array is returned, the internal validator will be called in addition.
 
 ```tsx
 const MyField = (props) => {
-  const myInternalValidator = useCallback(() => {
+  const myInternalValidator = useCallback((value) => {
     if (value === 'fail now') {
       return new Error('Internal validation error')
     }
@@ -151,16 +151,16 @@ render(<MyField onBlurValidator={myValidator} />)
 - `error`—like `new Error()` or `new FormError()` that includes a message to display. More info below.
 - `errorMessages`—object with your custom messages or translation keys, such as `'Field.errorRequired'`. More info below.
 
-#### Return Parameters
+#### Return parameters
 
 It returns all of the given component properties, in addition to these:
 
 - `value` the output value.
-- `id` creates a memorized id.
+- `id` creates a memoized id.
 - `dataContext` the internal shared data context. It is intended for low-level integrations; read render-dependent values through `value`, [Form.useDataValue](/web/forms/Form/useDataValue/) or validator connection helpers instead of reading `dataContext.data` during render. Use `Form.useDataWithoutSubscription().getValue('/path')` only for non-subscribing imperative reads in callbacks, effects or internal handlers.
 - `error` the error object, in case an error is invoked. Will skip returning the error object, if the hook is used in a nested [FieldBlock](/web/forms/create-component/FieldBlock/).
 - `hasError` will return true in case of an error, even if the hook is nested in a `FieldBlock`.
-- `htmlAttributes` object that include needed HTML (e.g. aria-_ or data-_) attributes, ready to be spread on form elements. It includes in addition internal aria attributes such as `aria-invalid`, `aria-required` and `aria-describedby`.
+- `htmlAttributes` object that include needed HTML (e.g. `aria-*` or `data-*`) attributes, ready to be spread on form elements. It includes in addition internal aria attributes such as `aria-invalid`, `aria-required` and `aria-describedby`.
 - `isChanged` returns `true` if the value has changed with e.g. `handleChange`.
 - `setHasFocus` accepts a boolean as value. When called, it will update the internal logic - for event handling and validation. Will re-render the React Hook and its outer component.
 - `onFocus` event handler to assign to a form element.
@@ -282,7 +282,7 @@ They should return a transformed value: `(value) => value`
 
 - `fromInput` transforms the value given by `handleChange` before it is used in the further process flow. Use it to destruct the value from the original event object.
 
-- `toEvent` transforms the internal value before it gets returned by even callbacks such as `onChange`, `onFocus` and `onBlur`. The second parameter returns the event type: `onChange`, `onFocus`, `onBlur` or `onBlurValidator`.
+- `toEvent` transforms the internal value before it gets returned by event callbacks such as `onChange`, `onFocus` and `onBlur`. The second parameter returns the event type: `onChange`, `onFocus`, `onBlur` or `onBlurValidator`.
 
 - `fromExternal` transforms the provided `value` property before any other operations are performed.
 
@@ -312,12 +312,12 @@ On the consumer side, we can use this custom component like so:
 </Form.Handler>
 ```
 
-### Using a Zod schema
+### With Zod schema
 
 It is recommended to use Zod schemas instead of JSON Schemas, as they provide better TypeScript integration.
 
 <Examples.CustomComponentWithZodSchemaExample />
 
-### Using an Ajv schema
+### With Ajv schema
 
 <Examples.CustomComponentWithAjvSchemaExample />

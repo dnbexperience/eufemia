@@ -1,4 +1,4 @@
-import { render, fireEvent } from '@testing-library/react'
+import { render, fireEvent, waitFor } from '@testing-library/react'
 import { axeComponent } from '../../../core/test-utils/testSetup'
 import '../../../core/vitest/mockMatchMediaSetup'
 import { setMedia } from 'mock-match-media'
@@ -219,6 +219,12 @@ describe('Filter.Date accessibility', () => {
     )
 
     fireEvent.click(document.querySelector('.dnb-button'))
+
+    await waitFor(() => {
+      expect(
+        document.querySelector('.dnb-height-animation--animating')
+      ).toBeNull()
+    })
 
     expect(await axeComponent(container)).toHaveNoViolations()
   })

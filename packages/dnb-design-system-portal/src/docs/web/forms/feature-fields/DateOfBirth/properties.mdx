@@ -7,6 +7,9 @@ redirect_from:
   - /uilib/extensions/forms/feature-fields/DateOfBirth/events
   - /web/extensions/forms/feature-fields/DateOfBirth/events
   - /uilib/forms/feature-fields/DateOfBirth/events
+legacyFragments:
+  field-specific-properties: /web/forms/feature-fields/DateOfBirth/properties/#field-specific
+  general-properties: /web/forms/feature-fields/DateOfBirth/properties/#general
 ---
 
 import TranslationsTable from 'dnb-design-system-portal/src/shared/parts/TranslationsTable'
@@ -20,11 +23,11 @@ import {
 
 ## Properties
 
-### Field-specific properties
+### Field-specific
 
 <PropertiesTable props={DateOfBirthProperties} />
 
-### General properties
+### General
 
 <PropertiesTable
   props={FieldProperties}
@@ -43,7 +46,7 @@ import {
 
 #### Details about general events arguments
 
-The first argument value returned by the event handlers is a string where the day, month, and year is separated by a `/`, e.g. `24/01/2024`.
+The first argument value returned by the event handlers is a string formatted according to the `dateFormat` property (defaults to `yyyy-MM-dd`), e.g. `2024-01-24`.
 
 The DateOfBirth field also has an extra second parameter that includes additional information about the day, month, and year. This is an object with the following properties:
 
@@ -51,7 +54,7 @@ The DateOfBirth field also has an extra second parameter that includes additiona
 render(
   <Field.DateOfBirth
     onChange={(
-      value: string | undefined, // e.g. "24/01/2024"
+      value: string | undefined, // e.g. "2024-01-24"
       additionalArgs?: {
         day: string | undefined // e.g. "24"
         month: string // e.g. "01"

@@ -47,7 +47,7 @@ render(<Field.BankAccountNumber />)
 
 #### Internal validators exposed
 
-`Field.BankAccountNumber` exposes the `bankAccountNumberValidator` validator through its `onChangeValidator` and `onBlurValidator` properties. Take a look at [this demo](/web/forms/feature-fields/BankAccountNumber/#extend-validation-with-custom-validation-function).
+`Field.BankAccountNumber` exposes the `bankAccountNumberValidator` validator through its `onChangeValidator` and `onBlurValidator` properties. Take a look at [this demo](/web/forms/feature-fields/BankAccountNumber/#custom-validation).
 The `bankAccountNumberValidator` validator validates whether the bank account number provided is a [Norwegian bank account number](https://no.wikipedia.org/wiki/Kontonummer) or not.
 
 #### Extending validators
@@ -110,17 +110,17 @@ render(<Field.BankAccountNumber onBlurValidator={myValidator} />)
 
 <Examples.WithError />
 
-### Validation - Required
+### Required
 
 <Examples.ValidationRequired />
 
-### Extend validation with custom validation function
+### Custom validation
 
 You can [extend the existing validation](/web/forms/create-component/useFieldProps/#validators) (`bankAccountNumberValidator`) with your own validation function.
 
 <Examples.ValidationExtendValidator />
 
-### Bank account types
+### Account types
 
 Use the `bankAccountType` prop to switch between formats.
 

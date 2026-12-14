@@ -2,7 +2,7 @@ import type { PropertiesTableProps } from '../../shared/types'
 
 export const BreadcrumbProperties: PropertiesTableProps = {
   data: {
-    doc: 'List of pages to render as breadcrumb items. Each object in data can include all properties from [BreadcrumbItem properties](/web/components/breadcrumb/properties#breadcrumbitem-properties).',
+    doc: 'List of pages to render as breadcrumb items. Each object in data can include all properties from [BreadcrumbItem properties](/web/components/breadcrumb/properties#breadcrumbitem).',
     type: 'Array<BreadcrumbItemProps>',
     status: 'optional',
   },

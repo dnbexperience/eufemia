@@ -33,7 +33,7 @@ describe('useValidation', () => {
 
   describe('hasErrors', () => {
     describe('with id', () => {
-      it('should return false when no errors where present', () => {
+      it('should return false when no errors where present', async () => {
         render(
           <Form.Handler id={identifier}>
             <Field.String path="/foo" />
@@ -42,10 +42,12 @@ describe('useValidation', () => {
 
         const { result } = renderHook(() => useValidation(identifier))
 
-        expect(result.current.hasErrors()).toBe(false)
+        await waitFor(() => {
+          expect(result.current.hasErrors()).toBe(false)
+        })
       })
 
-      it('should return true when errors where present', () => {
+      it('should return true when errors where present', async () => {
         render(
           <Form.Handler id={identifier}>
             <Field.String path="/foo" required />
@@ -54,7 +56,9 @@ describe('useValidation', () => {
 
         const { result } = renderHook(() => useValidation(identifier))
 
-        expect(result.current.hasErrors()).toBe(true)
+        await waitFor(() => {
+          expect(result.current.hasErrors()).toBe(true)
+        })
       })
 
       it('should react on changes', async () => {
@@ -514,7 +518,7 @@ describe('useValidation', () => {
   })
 
   describe('hasFieldError', () => {
-    it('should return correct state with an identifier', () => {
+    it('should return correct state with an identifier', async () => {
       render(
         <Form.Handler id={identifier}>
           <Field.String path="/foo" required />
@@ -524,12 +528,14 @@ describe('useValidation', () => {
 
       const { result } = renderHook(() => useValidation(identifier))
 
-      expect(result.current.hasFieldError('/foo')).toBe(true)
-      expect(result.current.hasFieldError('/bar')).toBe(false)
+      await waitFor(() => {
+        expect(result.current.hasFieldError('/foo')).toBe(true)
+        expect(result.current.hasFieldError('/bar')).toBe(false)
+      })
     })
 
     describe('withDescendants', () => {
-      it('should include an error on the section itself', () => {
+      it('should include an error on the section itself', async () => {
         render(
           <Form.Handler
             id={identifier}
@@ -546,18 +552,22 @@ describe('useValidation', () => {
 
         const { result } = renderHook(() => useValidation(identifier))
 
-        expect(
-          result.current.hasFieldError('/section', {
-            withDescendants: true,
-          })
-        ).toBe(true)
-        expect(result.current.hasFieldError('/section')).toBe(false)
-        expect(
-          result.current.hasFieldError('/sect', { withDescendants: true })
-        ).toBe(false)
+        await waitFor(() => {
+          expect(
+            result.current.hasFieldError('/section', {
+              withDescendants: true,
+            })
+          ).toBe(true)
+          expect(result.current.hasFieldError('/section')).toBe(false)
+          expect(
+            result.current.hasFieldError('/sect', {
+              withDescendants: true,
+            })
+          ).toBe(false)
+        })
       })
 
-      it('should return true when a descendant field has an error', () => {
+      it('should return true when a descendant field has an error', async () => {
         render(
           <Form.Handler id={identifier}>
             <Form.Section path="/section">
@@ -568,15 +578,17 @@ describe('useValidation', () => {
 
         const { result } = renderHook(() => useValidation(identifier))
 
-        expect(result.current.hasFieldError('/section')).toBe(false)
-        expect(
-          result.current.hasFieldError('/section', {
-            withDescendants: true,
-          })
-        ).toBe(true)
+        await waitFor(() => {
+          expect(result.current.hasFieldError('/section')).toBe(false)
+          expect(
+            result.current.hasFieldError('/section', {
+              withDescendants: true,
+            })
+          ).toBe(true)
+        })
       })
 
-      it('should return false when no descendant field has an error', () => {
+      it('should return false when no descendant field has an error', async () => {
         render(
           <Form.Handler id={identifier}>
             <Form.Section path="/section">
@@ -588,14 +600,16 @@ describe('useValidation', () => {
 
         const { result } = renderHook(() => useValidation(identifier))
 
-        expect(
-          result.current.hasFieldError('/section', {
-            withDescendants: true,
-          })
-        ).toBe(false)
+        await waitFor(() => {
+          expect(
+            result.current.hasFieldError('/section', {
+              withDescendants: true,
+            })
+          ).toBe(false)
+        })
       })
 
-      it('should not match paths with a shared prefix', () => {
+      it('should not match paths with a shared prefix', async () => {
         render(
           <Form.Handler id={identifier}>
             <Field.String path="/sectionX" required />
@@ -604,14 +618,16 @@ describe('useValidation', () => {
 
         const { result } = renderHook(() => useValidation(identifier))
 
-        expect(
-          result.current.hasFieldError('/section', {
-            withDescendants: true,
-          })
-        ).toBe(false)
+        await waitFor(() => {
+          expect(
+            result.current.hasFieldError('/section', {
+              withDescendants: true,
+            })
+          ).toBe(false)
+        })
       })
 
-      it('should match nested descendants and iterate items', () => {
+      it('should match nested descendants and iterate items', async () => {
         render(
           <Form.Handler
             id={identifier}
@@ -625,14 +641,16 @@ describe('useValidation', () => {
 
         const { result } = renderHook(() => useValidation(identifier))
 
-        expect(
-          result.current.hasFieldError('/section', {
-            withDescendants: true,
-          })
-        ).toBe(true)
+        await waitFor(() => {
+          expect(
+            result.current.hasFieldError('/section', {
+              withDescendants: true,
+            })
+          ).toBe(true)
+        })
       })
 
-      it('should match every field when given the root path', () => {
+      it('should match every field when given the root path', async () => {
         render(
           <Form.Handler id={identifier}>
             <Form.Section path="/section">
@@ -643,9 +661,11 @@ describe('useValidation', () => {
 
         const { result } = renderHook(() => useValidation(identifier))
 
-        expect(
-          result.current.hasFieldError('/', { withDescendants: true })
-        ).toBe(true)
+        await waitFor(() => {
+          expect(
+            result.current.hasFieldError('/', { withDescendants: true })
+          ).toBe(true)
+        })
       })
 
       it('should react on changes', async () => {

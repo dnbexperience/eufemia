@@ -617,6 +617,8 @@ const ruleFunction = (primary, secondaryOptions = {}) => {
 ruleFunction.ruleName = RULE_NAME
 ruleFunction.messages = messages
 
-module.exports = stylelint.createPlugin(RULE_NAME, ruleFunction)
-module.exports.ruleName = RULE_NAME
-module.exports.messages = messages
+const plugin = stylelint.createPlugin(RULE_NAME, ruleFunction)
+plugin.ruleName = RULE_NAME
+plugin.messages = messages
+
+module.exports = plugin

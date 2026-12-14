@@ -397,10 +397,11 @@ export function TextareaComponent({ ref, ...ownProps }: TextareaProps) {
   const characterCounterId =
     (typeof characterCounter === 'object' && characterCounter?.id) ||
     id + '-counter'
-  // A given status, including `false`, takes precedence over the counter
+  // An exceeded counter is an error. Only a shown error status replaces it,
+  // so `false` or a status with another statusState do not hide it.
+  const hasErrorStatus = Boolean(status) && statusState === 'error'
   const characterCounterExceeded =
-    !status &&
-    status !== false &&
+    !hasErrorStatus &&
     characterCounterMax > 0 &&
     (value || '').length > characterCounterMax
 
@@ -439,7 +440,7 @@ export function TextareaComponent({ ref, ...ownProps }: TextareaProps) {
       characterCounterExceeded ? characterCounterId + '-message' : null
     )
   }
-  if ((status && statusState === 'error') || characterCounterExceeded) {
+  if (hasErrorStatus || characterCounterExceeded) {
     textareaParams['aria-invalid'] ??= true
   }
   if (readOnly) {
@@ -454,8 +455,9 @@ export function TextareaComponent({ ref, ...ownProps }: TextareaProps) {
       currentHasValue && 'dnb-textarea--has-content',
       align && `dnb-textarea__align--${align}`,
       typeof size === 'string' && `dnb-textarea__size--${size}`,
-      status && `dnb-textarea__status--${statusState}`,
-      characterCounterExceeded && 'dnb-textarea__status--error',
+      characterCounterExceeded
+        ? 'dnb-textarea__status--error'
+        : status && `dnb-textarea__status--${statusState}`,
       autoResize && 'dnb-textarea__autoresize',
       hideResizeHandle && 'dnb-textarea__no-resize',
       labelDirection && `dnb-textarea--${labelDirection}`,

@@ -13,6 +13,7 @@ export type SearchRecord = {
   url: string
   slug: string
   hash: string
+  isPage: boolean
   pageTitle: string
   title: string
   headings: string[]
@@ -29,6 +30,7 @@ export const searchIndexSettings = {
     'headings',
     'content',
   ],
+  customRanking: ['desc(isPage)'],
   attributeForDistinct: 'url',
   attributesForFaceting: ['filterOnly(platform)'],
   distinct: true,
@@ -136,12 +138,14 @@ export function buildSearchRecords({
   markdown,
   slug,
   title: pageTitle,
+  description,
   keywords = '',
   renderedHeadings,
 }: {
   markdown: string
   slug: string
   title: string
+  description?: string
   keywords?: string
   renderedHeadings?: PortalTocHeading[]
 }): SearchRecord[] {
@@ -160,7 +164,7 @@ export function buildSearchRecords({
       hash: '',
       title: pageTitle,
       headings: [] as string[],
-      text: [] as string[],
+      text: description ? [clean(description)] : [],
     },
   ]
   const hierarchy: { depth: number; title: string }[] = []
@@ -223,6 +227,7 @@ export function buildSearchRecords({
       url,
       slug,
       hash,
+      isPage: !hash,
       pageTitle,
       title,
       headings,
@@ -231,85 +236,4 @@ export function buildSearchRecords({
       platform: platform ? [platform] : platforms,
     }))
   })
-}
-
-/** Local preview only. Algolia handles production ranking and typo tolerance. */
-export function searchRecords(
-  records: SearchRecord[],
-  query: string,
-  platform: PortalPlatform = 'web'
-) {
-  const terms = query
-    .toLocaleLowerCase()
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-  if (!terms.length) {
-    return { hits: [] }
-  }
-  const scored = records
-    .flatMap((record) => {
-      if (!record.platform.includes(platform)) {
-        return []
-      }
-      const fields = [
-        record.title,
-        record.pageTitle,
-        record.keywords,
-        record.headings.join(' '),
-        record.content,
-      ].map((value) => value.toLocaleLowerCase())
-      if (
-        !terms.every((term) =>
-          fields.some((field) => field.includes(term))
-        )
-      ) {
-        return []
-      }
-      const score = terms.reduce(
-        (score, term) =>
-          score +
-          fields.reduce(
-            (score, field, index) =>
-              score + (field.includes(term) ? [16, 8, 4, 2, 1][index] : 0),
-            0
-          ),
-        0
-      )
-      return [{ record, score }]
-    })
-    .sort((a, b) => b.score - a.score)
-  const seen = new Set<string>()
-  const hits = scored
-    .filter(({ record }) => {
-      if (seen.has(record.url)) {
-        return false
-      }
-      seen.add(record.url)
-      return true
-    })
-    .slice(0, 20)
-    .map(({ record }) => {
-      const firstMatch = Math.min(
-        ...terms
-          .map((term) => record.content.toLocaleLowerCase().indexOf(term))
-          .filter((index) => index >= 0)
-      )
-      let start = Number.isFinite(firstMatch)
-        ? Math.max(0, firstMatch - 60)
-        : 0
-      if (start > 0) {
-        start = record.content.lastIndexOf(' ', start) + 1
-      }
-      let end = Math.min(record.content.length, start + 180)
-      if (end < record.content.length && record.content[end] !== ' ') {
-        const boundary = record.content.lastIndexOf(' ', end)
-        if (boundary > start) {
-          end = boundary
-        }
-      }
-      const value = `${start ? '…' : ''}${record.content.slice(start, end).trim()}${record.content.length > end ? '…' : ''}`
-      return { ...record, _snippetResult: { content: { value } } }
-    })
-  return { hits }
 }

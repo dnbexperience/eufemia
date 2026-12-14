@@ -3,6 +3,9 @@ import waitForApp from './shared/waitForApp'
 
 test.use({ trace: 'retain-on-failure', screenshot: 'only-on-failure' })
 
+const algoliaSearchUrl =
+  /algolia(net)?\.(net|com)\/1\/indexes\/[^/]+\/query/
+
 test.beforeEach(async ({ page }) => {
   const hits = [
     { title: 'Date picker', hash: 'date-picker' },
@@ -19,7 +22,7 @@ test.beforeEach(async ({ page }) => {
       },
     },
   }))
-  await page.route(/(?:algolia(net)?\.(net|com)\/|\/_search\?)/, (route) =>
+  await page.route(algoliaSearchUrl, (route) =>
     route.fulfill({ json: { hits } })
   )
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -161,23 +164,21 @@ test('keeps header and hero results aligned across screen sizes', async ({
   }
 
   await test.step('shows a complete hero result in a short mobile viewport', async () => {
-    await page.route(
-      /(?:algolia(net)?\.(net|com)\/|\/_search\?)/,
-      (route) =>
-        route.fulfill({
-          json: {
-            hits: [1, 2, 3].map((index) => ({
-              objectID: String(index),
-              title: 'Button',
-              hash: `button-${index}`,
-              slug: 'web/components/button',
-              pageTitle: 'Button',
-              _snippetResult: {
-                content: { value: 'Use Button to confirm an action.' },
-              },
-            })),
-          },
-        })
+    await page.route(algoliaSearchUrl, (route) =>
+      route.fulfill({
+        json: {
+          hits: [1, 2, 3].map((index) => ({
+            objectID: String(index),
+            title: 'Button',
+            hash: `button-${index}`,
+            slug: 'web/components/button',
+            pageTitle: 'Button',
+            _snippetResult: {
+              content: { value: 'Use Button to confirm an action.' },
+            },
+          })),
+        },
+      })
     )
     const input = page.locator('#portal-home-search')
     for (const width of [390, 320]) {
@@ -317,31 +318,26 @@ test('switches platforms with the keyboard and keeps chips available with no res
   page,
 }) => {
   const requests: string[] = []
-  await page.route(
-    /(?:algolia(net)?\.(net|com)\/|\/_search\?)/,
-    (route) => {
-      const request = route.request()
-      const params = new URL(request.url()).searchParams
-      const platform =
-        params.get('platform') ??
-        JSON.parse(request.postData()).filters.split(':')[1]
-      requests.push(platform)
-      return route.fulfill({
-        json: {
-          hits:
-            platform === 'ios'
-              ? []
-              : [
-                  {
-                    objectID: platform,
-                    slug: `${platform}/components/button`,
-                    title: `${platform} button`,
-                  },
-                ],
-        },
-      })
-    }
-  )
+  await page.route(algoliaSearchUrl, (route) => {
+    const request = route.request()
+    // Algolia sends a JSON body with a form content type.
+    const platform = JSON.parse(request.postData()).filters.split(':')[1]
+    requests.push(platform)
+    return route.fulfill({
+      json: {
+        hits:
+          platform === 'ios'
+            ? []
+            : [
+                {
+                  objectID: platform,
+                  slug: `${platform}/components/button`,
+                  title: `${platform} button`,
+                },
+              ],
+      },
+    })
+  })
   const input = page.locator('#portal-search')
   await input.fill('button')
   await expect(page.getByRole('option')).toHaveText('web button')

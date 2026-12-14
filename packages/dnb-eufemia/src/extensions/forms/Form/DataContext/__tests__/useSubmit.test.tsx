@@ -74,14 +74,19 @@ describe('Form.useSubmit', () => {
     )
   })
 
-  it('should return a Promise from submit', () => {
+  it('should return a Promise from submit', async () => {
     const { result } = renderHook(() => useSubmit(), {
       wrapper: ({ children }) => <Form.Handler>{children}</Form.Handler>,
     })
 
-    const returnValue = result.current.submit()
+    let returnValue: ReturnType<typeof result.current.submit>
+    act(() => {
+      returnValue = result.current.submit()
+    })
 
     expect(returnValue).toBeInstanceOf(Promise)
+
+    await act(() => returnValue)
   })
 
   it('should resolve submit Promise with result when onSubmit returns data', async () => {

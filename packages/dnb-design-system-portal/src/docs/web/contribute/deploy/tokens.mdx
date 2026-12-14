@@ -69,11 +69,6 @@ We currently export the Figma variable collections for:
 These modes generate the opt-in Birdhouse preview. The legacy Eiendom theme
 continues to use the DNB tokens.
 
-Birdhouse dark uses Eufemia accessibility overrides for error text, focus rings
-and control boundaries until the corresponding Figma colors meet contrast
-requirements. Keep an icon or another non-color cue alongside errors, since
-the accessible error text is close to the neutral text color.
-
 Place `color.tokens.json` directly in `packages/dnb-eufemia/src/style/themes/figma`, and place the brand-mode exports in its `brand` subfolder.
 
 Detailed steps:
@@ -91,6 +86,8 @@ Each brand-mode export is a complete snapshot of the collection, so light and da
 ### 3. Generate CSS files
 
 The CSS files are automatically generated during the "Prebuild" step by the `makePropertiesFile.ts` script (`packages/dnb-eufemia/scripts/prebuild/tasks/makePropertiesFile.ts`).
+
+When a new Figma value would lower the contrast of a token pair below its target, the previous value is kept and recorded in `makeProperties.lock.json` (`packages/dnb-eufemia/src/style/themes/figma`). The lock file is updated when the "Design Tokens" workflow fetches new exports, and an entry is removed once its Figma value meets the target. Entries can also be added by hand to override a token, and are removed the same way. See `packages/dnb-eufemia/scripts/figma/TOKEN_REVIEW.md` for details.
 
 #### Generate locally (manual)
 

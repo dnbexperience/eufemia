@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "paths": {
+      "@dnb/eufemia/src": ["../dnb-eufemia/build"],
+      "@dnb/eufemia/src/style/vite-plugin.ts": [
+        "../dnb-eufemia/build/style/vite-plugin.d.ts"
+      ],
+      "@dnb/eufemia/src/*": ["../dnb-eufemia/build/*"]
+    }
+  },
+  "include": ["src", "vite.config.ts"]
+}

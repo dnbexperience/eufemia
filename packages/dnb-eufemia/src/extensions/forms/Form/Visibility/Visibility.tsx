@@ -41,7 +41,9 @@ export type VisibleWhen =
     }
 
 export type FormVisibilityProps = {
-  /** A unique identifier for the component's wrapper element. */
+  /**
+   * A unique identifier for the wrapper element. When set, the children are wrapped in an element with this `id`.
+   */
   id?: string
   visible?: boolean
   /**
@@ -79,11 +81,11 @@ export type FormVisibilityProps = {
    */
   inferData?: (data: unknown) => boolean
   /**
-   * Filter data based on provided criteria. More info about `filterData` can be found in the [Getting Started](/web/forms/data-and-state/#filter-data) documentation.
+   * Filter data based on provided criteria. More info about `filterData` can be found in the [Form data and state](/web/forms/data-and-state/#filter-data) documentation.
    */
   filterData?: FilterData
   /**
-   * Callback for when the content gets visible. Returns a boolean as the first parameter.
+   * Callback for when the content gets visible or hidden. Receives a boolean as the first parameter: `true` when visible and `false` when hidden.
    */
   onVisible?: HeightAnimationAllProps['onOpen']
 
@@ -150,11 +152,15 @@ function Visibility(props: FormVisibilityProps) {
     filterData,
   })
   const open = check()
+  const parentVisibility = useContext(VisibilityContext)
   const content = (
     <VisibilityContext
       value={{
-        isVisible: open,
-        keepInDOM,
+        isVisible: open && parentVisibility?.isVisible !== false,
+        keepInDOM:
+          keepInDOM ||
+          (parentVisibility?.isVisible === false &&
+            parentVisibility.keepInDOM),
         props, // Used by ValueBlock and for when nested in a Visibility
       }}
     >

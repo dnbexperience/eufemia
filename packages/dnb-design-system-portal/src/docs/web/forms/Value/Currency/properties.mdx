@@ -3,6 +3,9 @@ showTabs: true
 redirect_from:
   - /uilib/extensions/forms/Value/Currency/properties
   - /web/extensions/forms/Value/Currency/properties
+legacyFragments:
+  general-properties: /web/forms/Value/Currency/properties/#general
+  value-specific-properties: /web/forms/Value/Currency/properties/#value-specific
 ---
 
 import PropertiesTable from 'dnb-design-system-portal/src/shared/parts/PropertiesTable'
@@ -11,11 +14,11 @@ import { ValueProperties } from '@dnb/eufemia/src/extensions/forms/Value/ValueDo
 
 ## Properties
 
-### Value-specific properties
+### Value-specific
 
 <PropertiesTable props={CurrencyValueProperties} />
 
-### General properties
+### General
 
 <PropertiesTable
   props={ValueProperties}

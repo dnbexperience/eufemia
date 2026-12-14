@@ -143,7 +143,7 @@ When a new item is added via the [Iterate.PushButton](/web/forms/Iterate/PushBut
 
 ### Filter data
 
-You can filter data by paths specific or all paths.
+You can filter data by specific paths or all paths.
 
 - `/myList/0` will filter out the first item of the list, including `foo` and `bar`.
 - `/myList/1/foo` will filter out `foo` inside the second item of the list.
@@ -195,23 +195,23 @@ Instead of `false` you can provide a function that returns `false` based on your
 
 <Examples.ObjectItems />
 
-### Render properties with primitive items
+### Render function with primitives
 
 You can provide the child as a function that receives the value of the item as the first argument, and the index of which item you are on as the second.
 
 <Examples.RenderPropsPrimitiveItems />
 
-### Render properties with object items
+### Render function with objects
 
 <Examples.RenderPropsObjectItems />
 
-### Conditions using Visibility
+### With Form.Visibility
 
 The second field will be visible when the first has a value.
 
 <Examples.WithVisibility />
 
-### Dynamic path value
+### Item count from a field
 
 <Examples.DynamicPathValue />
 
@@ -221,18 +221,18 @@ With an optional `title` and [Iterate.Toolbar](/web/forms/Iterate/Toolbar/).
 
 <Examples.AnimatedContainer />
 
-### Toggle between a view and edit container
+### View and edit containers
 
 <Examples.ViewAndEditContainer />
 
-### Customize the view and edit containers
+### Custom containers
 
 - Using `variant="filled"` will render the [Iterate.ViewContainer](/web/forms/Iterate/ViewContainer) and [Iterate.EditContainer](/web/forms/Iterate/EditContainer) with a background color.
 - Using `toolbarVariant="custom"` will render the [Iterate.Toolbar](/web/forms/Iterate/Toolbar/) without any spacing so you can customize it to your needs.
 
 <Examples.FilledViewAndEditContainer />
 
-### Using a line divider
+### With line divider
 
 <Examples.ViewAndEditContainerWithLineDivider />
 
@@ -242,13 +242,13 @@ With an optional `title` and [Iterate.Toolbar](/web/forms/Iterate/Toolbar/).
 
 ### Required
 
-With a [Iterate.PushContainer](/web/forms/Iterate/PushContainer/) to add a new item.
+With an [Iterate.PushContainer](/web/forms/Iterate/PushContainer/) to add a new item.
 
-The new item gets inserted at the beginning of the array by using the `reverse` property.
+The new item is displayed at the top of the list by using the `reverse` property.
 
 <Examples.RequiredWithPushContainer />
 
-With a [Iterate.PushButton](/web/forms/Iterate/PushButton/) to add a new item.
+With an [Iterate.PushButton](/web/forms/Iterate/PushButton/) to add a new item.
 
 <Examples.RequiredWithPushButton />
 
@@ -256,7 +256,7 @@ With a [Iterate.PushButton](/web/forms/Iterate/PushButton/) to add a new item.
 
 There are several ways to achieve this:
 
-#### By using a schema
+#### With schema
 
 This example uses the `minItems` in a schema with a custom error message.
 
@@ -276,7 +276,7 @@ It will show the error message when the array is empty.
 
 <Examples.MinItems />
 
-#### By using the `toolbarVariant` property
+#### With toolbar variant
 
 This example uses the container's `toolbarVariant` property with the value `minimumOneItem`.
 
@@ -284,37 +284,37 @@ It hides the toolbar in the `EditContainer` when there is only one item in the a
 
 <Examples.InitialOpenWithToolbarVariant />
 
-### With DataContext and add/remove buttons
+### With add and remove buttons
 
 <Examples.ArrayFromFormHandler />
 
-### Static generated in a Table
+### In a table
 
 <Examples.WithTable />
 
-### Value composition
+### In a Value.Composition
 
 <Examples.ValueComposition />
 
 ### Array validator
 
-You can also add a validator to ensure that the array contains at least one item:
+You can also add a validator to ensure that the array contains a minimum number of items, such as at least two:
 
 ```tsx
 const validator = (arrayValue) => {
-  if (!(arrayValue?.length > 0)) {
-    return new Error('You need at least one item')
+  if (!(arrayValue?.length > 1)) {
+    return new Error('You need at least two items')
   }
 }
 ```
 
 <Examples.WithArrayValidator />
 
-### Nested Iterate
+### Nested
 
 <Examples.NestedIterate />
 
-### Nested Iterate with PushContainer
+### Nested with PushContainer
 
 This demo uses the [Iterate.PushContainer](/web/forms/Iterate/PushContainer/) component to add new items to a nested array by using the `itemPath` property.
 

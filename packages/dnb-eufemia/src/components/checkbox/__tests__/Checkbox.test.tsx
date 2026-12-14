@@ -31,12 +31,12 @@ describe('Checkbox component', () => {
       (screen.getByRole('checkbox') as HTMLInputElement).checked
     ).toBe(false)
 
-    screen.getByRole('checkbox').click()
+    fireEvent.click(screen.getByRole('checkbox'))
     expect(
       (screen.getByRole('checkbox') as HTMLInputElement).checked
     ).toBe(true)
 
-    screen.getByRole('checkbox').click()
+    fireEvent.click(screen.getByRole('checkbox'))
     expect(
       (screen.getByRole('checkbox') as HTMLInputElement).checked
     ).toBe(false)

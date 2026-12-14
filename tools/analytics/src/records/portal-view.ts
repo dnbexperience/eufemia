@@ -142,9 +142,15 @@ const TRACKED_VALUE_PARAMS = new Set(['eufemia-theme'])
 const SAFE_PARAM_VALUE = /^[a-z][a-z0-9-]{0,31}$/
 // An anchor fragment is a slug, e.g. `#events`; anything else is dropped.
 const SAFE_FRAGMENT = /^#[\w-]+$/
+// Portal routes only use these characters. Any other pathname is stored as one
+// bucket, so arbitrary text sent to the public route can't end up in the
+// dashboard's path lists.
+const SAFE_PATHNAME = /^\/[\w/.-]*$/
+const UNSUPPORTED_PATHNAME = '(unsupported path)'
 
 /**
- * Reduce a raw in-app path to a safe shape for storage: the pathname, an
+ * Reduce a raw in-app path to a safe shape for storage: the pathname when it
+ * is route-shaped, an
  * allow-list of render params (flags key-only, theme only for a safe token, in
  * canonical order) and an anchor-shaped fragment. Everything else — notably a
  * docs search term — is dropped, so no free text can be persisted even if a
@@ -174,8 +180,11 @@ export function normalizeTrackedPath(path: string): string {
 
   const query = kept.length > 0 ? '?' + kept.join('&') : ''
   const safeFragment = SAFE_FRAGMENT.test(fragment) ? fragment : ''
+  const safePathname = SAFE_PATHNAME.test(pathname)
+    ? pathname
+    : UNSUPPORTED_PATHNAME
 
-  return pathname + query + safeFragment
+  return safePathname + query + safeFragment
 }
 
 /**

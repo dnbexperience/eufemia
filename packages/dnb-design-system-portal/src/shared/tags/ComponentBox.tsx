@@ -28,6 +28,10 @@ type ComponentBoxProps = CodeSectionProps & {
 }
 
 function ComponentBox(props: ComponentBoxProps) {
+  if (props.preview) {
+    return <CodeBlock {...props} />
+  }
+
   const { children, scope = {}, __buildScope, ...rest } = props
 
   const hash = JSON.stringify([

@@ -1,4 +1,4 @@
-import { act, render, fireEvent } from '@testing-library/react'
+import { act, render, fireEvent, waitFor } from '@testing-library/react'
 import Menu from '../Menu'
 import { MenuContext } from '../MenuContext'
 import { createMockContext } from './testHelpers'
@@ -216,14 +216,14 @@ describe('MenuAccordion', () => {
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
   })
 
-  it('opens on ArrowRight and closes on ArrowLeft', () => {
+  it('focuses an accordion radio item on ArrowRight and closes on ArrowLeft', async () => {
     const ctx = createMockContext()
 
     render(
       <MenuContext value={ctx}>
         <ul role="menu">
           <Menu.Accordion text="Export as">
-            <Menu.Action text="PDF" />
+            <Menu.Action text="PDF" role="menuitemradio" aria-checked />
           </Menu.Accordion>
         </ul>
       </MenuContext>
@@ -234,6 +234,11 @@ describe('MenuAccordion', () => {
     // ArrowRight opens
     fireEvent.keyDown(trigger, { key: 'ArrowRight' })
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
+    await waitFor(() => {
+      expect(
+        document.querySelector('[role="menuitemradio"]')
+      ).toHaveFocus()
+    })
 
     // ArrowLeft on trigger closes
     fireEvent.keyDown(trigger, { key: 'ArrowLeft' })

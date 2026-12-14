@@ -19,12 +19,18 @@ export const ArraySelectionProperties: PropertiesTableProps = {
     status: 'optional',
   },
   size: {
-    doc: 'The sizes you can choose are `small` (1.5rem), `default` (2rem), `medium` (2.5rem) and `large` (3rem). Defaults to `default` / `null`. Also, if you define a number like `size="2"` then it will be forwarded as the input element attribute. Consider rather setting field sizes with [Form.Appearance](/web/forms/Form/Appearance/).',
-    type: 'string',
+    doc: 'The size of the options. Can be `default`, `medium` or `large`. The button variants also support `small`. Consider rather setting field sizes with [Form.Appearance](/web/forms/Form/Appearance/).',
+    type: ['"default"', '"small"', '"medium"', '"large"'],
+    defaultValue: '"default"',
+    status: 'optional',
+  },
+  width: {
+    doc: 'Will set the width of the options. Use `small`, `medium` or `large` for predefined standard widths, `stretch` to fill available width. You can also set a custom width `{number}rem`.',
+    type: ['string', 'false'],
     status: 'optional',
   },
   data: {
-    doc: 'Data to be used for the component. The object needs to have a `value` and a `title` property. Provide the Dropdown or Autocomplete data in the format documented here: [Dropdown](/web/components/dropdown) and [Autocomplete](/web/components/autocomplete) documentation.',
+    doc: 'Data to be used for the component. The object needs to have a `value` and a `title` property.',
     type: 'array',
     status: 'optional',
   },

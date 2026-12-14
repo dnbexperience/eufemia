@@ -42,7 +42,7 @@ render(<Iterate.PushContainer />)
 You may place it below the [Iterate.Array](/web/forms/Iterate/Array/) component like this:
 
 ```tsx
-import { Iterate, Field } from '@dnb/eufemia/extensions/forms'
+import { Iterate, Field, Form } from '@dnb/eufemia/extensions/forms'
 
 render(
   <Form.Handler>
@@ -82,7 +82,7 @@ These properties allow you to render a button (`openButton`) and determine when 
 The button will be shown instead of the content provided by the children when the `showOpenButtonWhen` function returns `true`.
 
 ```tsx
-import { Iterate, Field } from '@dnb/eufemia/extensions/forms'
+import { Iterate, Field, Form } from '@dnb/eufemia/extensions/forms'
 
 render(
   <Form.Handler>
@@ -109,7 +109,7 @@ The `Iterate.PushContainer.OpenButton` accepts the same properties as the [Butto
 You can use the `{nextItemNo}` variable in the `text` or `children` property to display the next item number.
 
 ```tsx
-import { Iterate, Field, Value } from '@dnb/eufemia/extensions/forms'
+import { Iterate, Field, Value, Form } from '@dnb/eufemia/extensions/forms'
 
 render(
   <Form.Handler>

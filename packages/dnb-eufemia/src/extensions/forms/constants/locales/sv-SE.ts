@@ -5,6 +5,7 @@ export default {
      * General
      */
     Field: {
+      removeUnavailableChoices: 'Ta bort otillgängliga val',
       errorSummaryTitle: 'Fel som måste åtgärdas',
       stateSummary: 'Sammanfattning:',
       errorSummary: 'Fel som måste åtgärdas:',
@@ -113,6 +114,7 @@ export default {
     },
     MultiSelectionField: {
       placeholder: 'Välj en eller flera',
+      removeUnavailableChoicesHint: 'Öppna fältet och välj ”{action}”.',
       selectAll: 'Välj alla',
       searchPlaceholder: 'Sök...',
       searchLabel: 'Sök',
@@ -186,13 +188,13 @@ export default {
       label: 'Förnamn',
       errorRequired: 'Du måste fylla i förnamn.',
       errorPattern:
-        'Du måste ange ett giltigt förnamn. Endast bokstäver, bindestreck och mellanslag är tillåtna. Bindestreck och mellanslag måste stå mellan två bokstäver.',
+        'Skriv förnamnet med bokstäver. Mellan två bokstäver kan du använda en apostrof, ett bindestreck eller ett mellanslag.',
     },
     LastName: {
       label: 'Efternamn',
       errorRequired: 'Du måste fylla i efternamn.',
       errorPattern:
-        'Du måste ange ett giltigt efternamn. Endast bokstäver, bindestreck och mellanslag är tillåtna. Bindestreck och mellanslag måste stå mellan två bokstäver.',
+        'Skriv efternamnet med bokstäver. Mellan två bokstäver kan du använda en apostrof, ett bindestreck eller ett mellanslag.',
     },
     CompanyName: {
       label: 'Företagsnamn',

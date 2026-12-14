@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server'
 import SharedProvider from '../../../../../shared/Provider'
 import { createSharedState } from '../../../../../shared/helpers/useSharedState'
 import { Form, Field, Value, Iterate } from '../../../'
+import { spyOnEufemiaWarn } from '../../../../../core/test-utils/testSetup'
 
 describe('DataContext.Provider SSR', () => {
   it('should not leak data to a later server render with the same id', () => {
@@ -99,6 +100,8 @@ describe('DataContext.Provider SSR', () => {
   })
 
   it('should not share Form.setData with later server renders', () => {
+    const log = spyOnEufemiaWarn()
+
     Form.setData('ssr-set-data', { name: 'Alice' })
 
     const html = renderToString(
@@ -109,6 +112,20 @@ describe('DataContext.Provider SSR', () => {
 
     expect(html).not.toContain('Alice')
     expect(Form.getData('ssr-set-data').data).toBeUndefined()
+    expect(log).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.stringContaining(
+        "Form.setData('ssr-set-data') has no effect during server rendering."
+      )
+    )
+    expect(log).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.stringContaining(
+        "Form.getData('ssr-set-data') does not get form data during server rendering."
+      )
+    )
+
+    log.mockRestore()
   })
 
   it('should share data by id within the same server render', () => {

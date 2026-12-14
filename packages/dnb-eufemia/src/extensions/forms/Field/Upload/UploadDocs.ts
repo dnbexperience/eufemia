@@ -45,7 +45,7 @@ export const UploadFieldProperties: PropertiesTableProps = {
     status: 'optional',
   },
   width: {
-    doc: '`large` for predefined standard width, `stretch` to fill available width.',
+    doc: '`large` for predefined standard width, `stretch` to fill available width. Defaults to `stretch`.',
     type: ['"large"', '"stretch"'],
     status: 'optional',
   },
@@ -55,4 +55,9 @@ export const UploadFieldProperties: PropertiesTableProps = {
 
 export const UploadFieldEvents: PropertiesTableProps = {
   ...UploadEvents,
+  onChange: {
+    doc: 'Will be called on `files` changes made by the user, with the list of file items as the value argument, or `undefined` when there are no files.',
+    type: '(value?: UploadValue) => void',
+    status: 'optional',
+  },
 }

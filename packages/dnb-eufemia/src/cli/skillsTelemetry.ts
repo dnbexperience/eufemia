@@ -1,3 +1,4 @@
+import https from 'node:https'
 import { isTelemetryOptedOut } from '../mcp/telemetryOptOut.js'
 
 /**
@@ -26,17 +27,38 @@ export type ReportSkillInstalls = (
   events: SkillInstallEvent[]
 ) => Promise<void>
 
+type PostOptions = {
+  method: 'POST'
+  headers: Record<string, string>
+  body: string
+  signal: AbortSignal
+}
+
+type Post = (url: string, options: PostOptions) => Promise<unknown>
+
 type ReportSkillInstallsOptions = {
   env?: NodeJS.ProcessEnv
-  fetchImpl?: typeof fetch
+  post?: Post
   notice?: (message: string) => void
 }
+
+// Not fetch: after a timeout, fetch keeps a connection that is still opening,
+// and that keeps the command running for up to 10 more seconds.
+const postWithHttps: Post = (url, { body, ...options }) =>
+  new Promise((resolve, reject) => {
+    const req = https.request(url, options, (res) => {
+      res.resume()
+      res.on('close', resolve)
+    })
+    req.on('error', reject)
+    req.end(body)
+  })
 
 export async function reportSkillInstalls(
   events: SkillInstallEvent[],
   {
     env = process.env,
-    fetchImpl,
+    post = postWithHttps,
     notice = console.error,
   }: ReportSkillInstallsOptions = {}
 ) {
@@ -44,12 +66,6 @@ export async function reportSkillInstalls(
     events.length === 0 ||
     isTelemetryOptedOut(env, 'EUFEMIA_SKILLS_TELEMETRY')
   ) {
-    return
-  }
-
-  // Looked up here, not as a default: a bare `fetch` throws where it doesn't exist.
-  const post = fetchImpl ?? globalThis.fetch
-  if (typeof post !== 'function') {
     return
   }
 

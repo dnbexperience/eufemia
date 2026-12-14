@@ -138,7 +138,7 @@ export const ValidationDnr = () => {
 
 export const ValidationFunction = () => {
   return (
-    <ComponentBox>
+    <ComponentBox scope={{ FormError }}>
       {() => {
         const fnr = (value: string) =>
           value.length >= 11 ? { status: 'valid' } : { status: 'invalid' }

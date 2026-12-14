@@ -419,6 +419,32 @@ describe('babel build', () => {
     }
   )
 
+  it.each(buildStages)(
+    'does not include an Object.hasOwn polyfill, since Eufemia uses hasOwnProperty instead, on stage "%s"',
+    async (stage) => {
+      stage = makeStagePathException(stage)
+
+      const buildDir = path.resolve(PKG_ROOT, `build${stage}`)
+      const files = await globby('**/*.js', {
+        cwd: buildDir,
+        ignore: ['cjs/**', 'es/**', 'esm/**', 'umd/**'],
+      })
+
+      expect(files).toContain('shared/useTranslation.js')
+
+      const contents = await Promise.all(
+        files.map((file) =>
+          fs.readFile(path.join(buildDir, file), 'utf-8')
+        )
+      )
+      const filesWithPolyfill = files.filter((file, index) =>
+        contents[index].includes('core-js-pure/stable/object/has-own')
+      )
+
+      expect(filesWithPolyfill).toEqual([])
+    }
+  )
+
   it.each(buildStages)('has correctly compiled on stage "%s"', (stage) => {
     switch (stage) {
       case '/cjs':
@@ -530,8 +556,7 @@ describe('babel build', () => {
             expect(content).toContain(
               'import defaultLocales from "./locales/index.js";'
             )
-            expect(content).toContain('_Object$hasOwn')
-            expect(content).not.toContain('Object.hasOwn')
+            expect(content).toContain('Object.prototype.hasOwnProperty')
           }
         }
         break
@@ -580,8 +605,7 @@ describe('babel build', () => {
               ),
               'utf-8'
             )
-            expect(content).toContain('Object.hasOwn')
-            expect(content).not.toContain('_Object$hasOwn')
+            expect(content).toContain('Object.prototype.hasOwnProperty')
             expect(content).toContain(
               'import Context from "./Context.js";'
             )
@@ -690,13 +714,13 @@ describeDocsBuild('docs build', () => {
     expect(markdown).toContain('## Demos')
     expect(markdown).toContain('## Properties')
     expect(markdown).toContain('## Translations')
-    expect(markdown).toContain('## `Breadcrumb` properties')
-    expect(markdown).toContain('## `Breadcrumb` events')
-    expect(markdown).toContain('## `Breadcrumb.Item` properties')
-    expect(markdown).toContain('## `Breadcrumb.Item` events')
+    expect(markdown).toContain('## Breadcrumb properties')
+    expect(markdown).toContain('## Breadcrumb events')
+    expect(markdown).toMatch(/^#{2,} Breadcrumb\.Item$/m)
+    expect(markdown).toContain('## Breadcrumb.Item events')
     expect(markdown).toMatch(/```json[\s\S]*```/)
     expect(markdown).toMatch(/```tsx[\s\S]*render\(/)
-    expect(nonUilibMarkdown).toContain('# Set up Eufemia Web in Figma')
+    expect(nonUilibMarkdown).toContain('# Set up Eufemia in Figma')
   })
 
   it('does not write markdown copies for docs excluded by robots', () => {
@@ -738,7 +762,7 @@ describeDocsBuild('docs build', () => {
       expect(markdown).toContain('| Sample')
       expect(markdown).toContain('CSS Custom Properties name |')
       expect(markdown).toContain('`--color-black`')
-      expect(markdown).toContain('## DNB Colors')
+      expect(markdown).toContain('## DNB colors')
     }
   })
 

@@ -21,7 +21,7 @@ it('converts imported prose, preserves canonical tab routes and applies search e
   await write('static/robots.txt', 'User-agent: *\nDisallow: /blocked')
   await write(
     'src/docs/renamed.mdx',
-    "---\nslug: /web/button/\ntitle: Button\nshowTabs: true\n---\nimport Content from './_content.mdx'\nimport Demos from './demos.mdx'\n\n<Content />\n<Demos />"
+    "---\nslug: /web/button/\ntitle: Button\ndescription: Use Button to start an action.\nshowTabs: true\n---\nimport Content from './_content.mdx'\nimport Demos from './demos.mdx'\n\n<Content />\n<Demos />"
   )
   await write(
     'src/docs/_content.mdx',
@@ -81,6 +81,13 @@ it('converts imported prose, preserves canonical tab routes and applies search e
   expect(
     records.find(({ hash }) => hash === 'use-inline-code')?.content
   ).toContain('Imported body-only search phrase.')
+  // The page description is shown under the page result
+  expect(records.find(({ url }) => url === '/web/button/')?.content).toBe(
+    'Use Button to start an action.'
+  )
+  expect(
+    records.find(({ hash }) => hash === 'use-inline-code')?.content
+  ).not.toContain('Use Button to start an action.')
   expect(
     records
       .filter(({ title }) => title === 'Primary button')

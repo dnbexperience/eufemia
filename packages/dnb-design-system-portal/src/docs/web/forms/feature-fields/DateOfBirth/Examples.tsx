@@ -12,14 +12,12 @@ export const Empty = () => {
     <ComponentBox data-visual-test="date-of-birth-default">
       <Field.DateOfBirth
         onChange={(value, additionalArgs) => {
-          {
-            const { day, month, year } = additionalArgs || {}
-            console.log('onChange', value, {
-              day,
-              month,
-              year,
-            })
-          }
+          const { day, month, year } = additionalArgs || {}
+          console.log('onChange', value, {
+            day,
+            month,
+            year,
+          })
         }}
         onDayChange={(day) => console.log('onDayChange', day)}
         onMonthChange={(month) => console.log('onMonthChange', month)}
@@ -111,7 +109,7 @@ export const ValidationExtendValidator = () => {
   return (
     <ComponentBox>
       {() => {
-        const firstDigitIs1Validator = (value: string) => {
+        const bornIn1990Validator = (value: string) => {
           if (value.substring(0, 4) !== '1990') {
             return new Error('Has to be born in the year 1990!')
           }
@@ -124,7 +122,7 @@ export const ValidationExtendValidator = () => {
         ) => {
           const { dateOfBirthValidator } = validators
 
-          return [dateOfBirthValidator, firstDigitIs1Validator]
+          return [dateOfBirthValidator, bornIn1990Validator]
         }
 
         return (

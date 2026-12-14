@@ -7,6 +7,9 @@ redirect_from:
   - /uilib/extensions/forms/feature-fields/PhoneNumber/events
   - /web/extensions/forms/feature-fields/PhoneNumber/events
   - /uilib/forms/feature-fields/PhoneNumber/events
+legacyFragments:
+  field-specific-properties: /web/forms/feature-fields/PhoneNumber/properties/#field-specific
+  general-properties: /web/forms/feature-fields/PhoneNumber/properties/#general
 ---
 
 import TranslationsTable from 'dnb-design-system-portal/src/shared/parts/TranslationsTable'
@@ -21,11 +24,11 @@ import { AvailableCountriesTable } from 'dnb-design-system-portal/src/docs/web/f
 
 ## Properties
 
-### Field-specific properties
+### Field-specific
 
 <PropertiesTable props={PhoneNumberProperties} />
 
-### General properties
+### General
 
 <PropertiesTable
   props={FieldProperties}
@@ -37,6 +40,7 @@ import { AvailableCountriesTable } from 'dnb-design-system-portal/src/docs/web/f
     'labelSize',
     'labelSrOnly',
     'width',
+    'onBlurValidator',
     '[Space](/web/layout-and-typography/layout/space/properties)',
   ]}
 />

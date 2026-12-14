@@ -6,7 +6,7 @@ import type {
 /**
  * Formatter for percent numbers.
  *
- * Mirrors the original `format(..., { percent: true })` behaviour:
+ * Mirrors the original `format(..., { percent: true })` behavior:
  * - Lets `Intl.NumberFormat` control the minus sign (we do NOT apply
  *   `prepareMinus`/`enhanceSR` here).
  * - Reports `type: 'number'` in the return object (kept for backwards
@@ -24,6 +24,7 @@ import {
   resolveLocale,
 } from './formatCore'
 import { countDecimals } from './decimals'
+import { percentToFraction } from './decimalValue'
 import { escapeRegexChars } from '../../../shared/component-helper'
 
 export function formatPercent(
@@ -72,8 +73,15 @@ export function formatPercent(
     opts.style = 'percent'
   }
 
+  // Use the string form so dividing by 100 does not go through a double and
+  // numbers round the same way as their string equivalents.
+  const percentValue =
+    typeof value === 'number' && !Object.is(value, -0)
+      ? String(value)
+      : value
+
   const { number: display, parts } = formatNumberCoreParts(
-    Number(value) / 100,
+    percentToFraction(percentValue),
     locale,
     opts
   )
@@ -112,6 +120,7 @@ export function formatPercent(
 
   return buildReturn({
     value,
+    percentValue,
     locale,
     display,
     aria,

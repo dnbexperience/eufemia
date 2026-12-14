@@ -226,16 +226,31 @@ describe('Menu integration', () => {
   })
 
   describe('keyboard navigation', () => {
-    it('navigates with ArrowDown after mouse-open (focus on menu, not item)', () => {
+    it('navigates actions, radio items, and checkbox items after mouse-open', () => {
       render(
         <Menu.Root open={true}>
           <Menu.Button>
             {({ active, ...props }) => <button {...props}>Menu</button>}
           </Menu.Button>
           <Menu.List aria-label="Actions">
-            <Menu.Action text="Item 1" />
-            <Menu.Action text="Item 2" />
-            <Menu.Action text="Item 3" />
+            <Menu.Action text="Copy" />
+            <Menu.Action text="Norsk" role="menuitemradio" aria-checked />
+            <Menu.Action
+              text="English"
+              role="menuitemradio"
+              aria-checked={false}
+              disabled
+            />
+            <Menu.Action
+              text="Svenska"
+              role="menuitemradio"
+              aria-checked={false}
+            />
+            <Menu.Action
+              text="Show details"
+              role="menuitemcheckbox"
+              aria-checked={false}
+            />
           </Menu.List>
         </Menu.Root>
       )
@@ -245,14 +260,57 @@ describe('Menu integration', () => {
       menu.focus()
       expect(document.activeElement).toBe(menu)
 
-      // First ArrowDown should focus the first item
-      fireEvent.keyDown(menu, { key: 'ArrowDown' })
-      const items = document.querySelectorAll('[role="menuitem"]')
-      expect(document.activeElement).toBe(items[0])
+      const action = document.querySelector('[role="menuitem"]')
+      const [norsk, english, svenska] = document.querySelectorAll(
+        '[role="menuitemradio"]'
+      )
+      expect(norsk).toHaveAttribute('aria-checked', 'true')
+      expect(english).toHaveAttribute('aria-disabled', 'true')
+      expect(svenska).toHaveAttribute('aria-checked', 'false')
 
-      // Second ArrowDown should move to the second item
       fireEvent.keyDown(menu, { key: 'ArrowDown' })
-      expect(document.activeElement).toBe(items[1])
+      expect(action).toHaveFocus()
+
+      fireEvent.keyDown(action, { key: 'ArrowDown' })
+      expect(norsk).toHaveFocus()
+
+      fireEvent.keyDown(norsk, { key: 'ArrowDown' })
+      expect(svenska).toHaveFocus()
+
+      const checkbox = document.querySelector('[role="menuitemcheckbox"]')
+      fireEvent.keyDown(svenska, { key: 'ArrowDown' })
+      expect(checkbox).toHaveFocus()
+
+      fireEvent.keyDown(checkbox, { key: 'n' })
+      expect(norsk).toHaveFocus()
+    })
+
+    it('skips collapsed findable items and navigates to them after expansion', () => {
+      render(
+        <Menu.Root open>
+          <Menu.List>
+            <Menu.Accordion text="Export as" openOnFind>
+              <Menu.Action text="PDF" />
+            </Menu.Accordion>
+            <Menu.Action text="Save" />
+          </Menu.List>
+        </Menu.Root>
+      )
+
+      const [accordion, pdf, save] =
+        document.querySelectorAll<HTMLElement>('[role="menuitem"]')
+      expect(pdf.closest('[aria-hidden="true"]')).toBeInTheDocument()
+      accordion.focus()
+
+      fireEvent.keyDown(accordion, { key: 'ArrowDown' })
+      expect(save).toHaveFocus()
+
+      fireEvent.keyDown(save, { key: 'ArrowUp' })
+      expect(accordion).toHaveFocus()
+
+      fireEvent.click(accordion)
+      fireEvent.keyDown(accordion, { key: 'ArrowDown' })
+      expect(pdf).toHaveFocus()
     })
 
     it('navigates with ArrowUp after mouse-open (focuses last item)', () => {

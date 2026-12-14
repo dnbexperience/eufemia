@@ -48,7 +48,7 @@ render(<Form.Section />)
 1. Create the section component and export it:
 
 ```tsx
-import { Form, Field } from '@dnb/eufemia/extensions/forms'
+import { Form, Field, Value } from '@dnb/eufemia/extensions/forms'
 
 export function MySection(props) {
   return (
@@ -56,8 +56,8 @@ export function MySection(props) {
       {/* Fields*/}
       <Field.PhoneNumber path="/phoneNumber" required />
 
-      {/* Views*/}
-      <View.PhoneNumber path="/phoneNumber" />
+      {/* Values*/}
+      <Value.PhoneNumber path="/phoneNumber" />
     </Form.Section>
   )
 }
@@ -98,7 +98,7 @@ render(
   <Form.Handler>
     <MySection
       overwriteProps={{
-        firstName: { label: '/Custom label' },
+        firstName: { label: 'Custom label' },
         lastName: { required: false, minLength: 0 },
       }}
     />
@@ -465,12 +465,12 @@ export function MyForm() {
 }
 ```
 
-### Edit and View container
+### Edit and view container
 
 The `Form.Section` supports a [Form.Section.EditContainer](/web/forms/Form/Section/EditContainer/) and a [Form.Section.ViewContainer](/web/forms/Form/Section/ViewContainer/) container. The edit container should be used for data input with fields, while the view container is used to display the data in a read-only manner.
 
 ```tsx
-import { Form, Field } from '@dnb/eufemia/extensions/forms'
+import { Form, Field, Value } from '@dnb/eufemia/extensions/forms'
 
 function MyEditContainer() {
   return (
@@ -483,10 +483,10 @@ function MyEditContainer() {
 
 function MyViewContainer() {
   return (
-    <Form.Section.EditContainer>
+    <Form.Section.ViewContainer>
       <Value.Name.First path="/firstName" />
       <Value.Name.Last path="/lastName" />
-    </Form.Section.EditContainer>
+    </Form.Section.ViewContainer>
   )
 }
 
@@ -540,25 +540,25 @@ it('MySection should match snapshot', () => {
 
 <Examples.WithoutDataContext />
 
-### With a nested path
+### With nested path
 
 This lets you reuse the same section of fields in multiple places in your forms.
 
 <Examples.NestedPathSection />
 
-### With a Edit and View container
+### View and edit containers
 
 This example uses the [Form.Section.EditContainer](/web/forms/Form/Section/EditContainer/) and [Form.Section.ViewContainer](/web/forms/Form/Section/ViewContainer/) containers with the default `variant="outline"`.
 
 <Examples.ViewAndEditContainer />
 
-### Show errors on the whole section
+### Show errors on whole section
 
 When a field in the section has an error and the section has `containerMode` set to `auto` (default), the whole section will switch to edit mode. The errors will be shown when `validateInitially` is set to `true`.
 
 <Examples.ViewAndEditContainerValidation />
 
-### Using `variant="basic"`
+### Basic variant
 
 Using `variant="basic"` will render the view and edit container without the additional Card `outline`.
 
@@ -570,19 +570,19 @@ Overwriting properties makes it very flexible to reuse the same section of field
 
 <Examples.OverwriteProps />
 
-### Schema support \{#schema-support-demo\}
+### JSON Schema \{#schema-support-demo\}
 
 This feature lets you extend the requirements of the fields in the section with a [JSON Schema](/web/forms/all-features/#schema-validation).
 
 <Examples.SchemaSupport />
 
-### Section level Zod schema
+### Zod schema
 
 You can also use a Zod schema to validate the data in the section.
 
 <Examples.SectionLevelZodSchema />
 
-### Required support
+### Required
 
 You can easily make a section of fields required by setting the `required` property on the section itself.
 
@@ -594,7 +594,7 @@ You can nest sections inside each other.
 
 <Examples.NestedSections />
 
-### With Visibility logic
+### With Form.Visibility
 
 The [Form.Visibility](/web/forms/Form/Visibility/) component lets you show or hide parts of your form based on the data given in the section itself.
 

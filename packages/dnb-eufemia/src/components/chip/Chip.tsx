@@ -62,6 +62,11 @@ function Chip(localProps: ChipProps) {
     context.Chip
   )
 
+  // The group's skeleton, also false, wins over the Provider skeleton
+  const skeleton =
+    localProps.skeleton ?? groupContext?.skeleton ?? props.skeleton
+  const iconSkeleton = skeleton === false ? false : undefined
+
   const singleSelection =
     groupContext && groupContext.selectionMode === 'single'
   const isRadio = groupContext ? singleSelection : variant === 'radio'
@@ -97,7 +102,7 @@ function Chip(localProps: ChipProps) {
       name={groupContext?.name ?? props.name}
       disabled={props.disabled ?? groupContext?.disabled}
       readOnly={props.readOnly ?? groupContext?.readOnly}
-      skeleton={props.skeleton ?? groupContext?.skeleton}
+      skeleton={skeleton}
       aria-invalid={
         props['aria-invalid'] ??
         (groupContext?.invalid ||
@@ -131,7 +136,12 @@ function Chip(localProps: ChipProps) {
             </span>
           )}
           {icon && (
-            <Icon className="dnb-chip__icon" icon={icon} aria-hidden />
+            <Icon
+              className="dnb-chip__icon"
+              icon={icon}
+              skeleton={iconSkeleton}
+              aria-hidden
+            />
           )}
           <span
             className={clsx(
@@ -143,8 +153,16 @@ function Chip(localProps: ChipProps) {
           </span>
           {variant === 'addable' && (
             <span className="dnb-chip__action" aria-hidden>
-              <Icon className="dnb-chip__add" icon={add} />
-              <Icon className="dnb-chip__remove" icon={close} />
+              <Icon
+                className="dnb-chip__add"
+                icon={add}
+                skeleton={iconSkeleton}
+              />
+              <Icon
+                className="dnb-chip__remove"
+                icon={close}
+                skeleton={iconSkeleton}
+              />
             </span>
           )}
         </>
@@ -195,7 +213,7 @@ function Chip(localProps: ChipProps) {
             className="dnb-chip__suffix"
             id={`${id}-suffix`}
             context={props}
-            skeleton={props.skeleton ?? groupContext?.skeleton}
+            skeleton={skeleton}
           >
             {suffix}
           </Suffix>

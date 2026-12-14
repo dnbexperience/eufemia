@@ -23,6 +23,11 @@ export const PhoneNumberProperties: PropertiesTableProps = {
     type: 'string',
     status: 'optional',
   },
+  onBlurValidator: {
+    doc: 'Custom validator function that runs when the user leaves the field. Defaults to a validator that shows an error when a Norwegian (+47) number has more than 8 digits (skipped when `numberMask` is set). Use `false` to disable it. Ignored when `pattern` or `schema` is given. See the general `onBlurValidator` property for the supported return values.',
+    type: ['function', 'false'],
+    status: 'optional',
+  },
   omitCountryCodeField: {
     doc: 'If `true` is given, then everything related to country code is removed.',
     type: 'boolean',
@@ -44,13 +49,13 @@ export const PhoneNumberProperties: PropertiesTableProps = {
     status: 'optional',
   },
   countryCodeLabel: {
-    doc: 'Label to show above / before the country code field.',
-    type: 'React.ReactNode',
+    doc: 'Label to show above / before the country code field. Use `false` to only show the default label to screen readers.',
+    type: ['React.ReactNode', 'false'],
     status: 'optional',
   },
   numberLabel: {
-    doc: 'Label to show above / before the number field. Defaults to the translated label from `PhoneNumber.label`.',
-    type: 'React.ReactNode',
+    doc: 'Label to show above / before the number field. Defaults to the translated label from `PhoneNumber.label`. Use `false` to only show the default label to screen readers.',
+    type: ['React.ReactNode', 'false'],
     status: 'optional',
   },
   numberMask: {
@@ -73,6 +78,11 @@ export const PhoneNumberProperties: PropertiesTableProps = {
   },
   labelSrOnly: FieldProperties.labelSrOnly,
   size: StringProperties.size,
+  inputRef: {
+    doc: 'By providing a `React.Ref` we can get the internally used phone number input element (DOM).',
+    type: 'React.RefObject',
+    status: 'optional',
+  },
   '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],

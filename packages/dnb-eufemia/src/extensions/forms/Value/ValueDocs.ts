@@ -14,7 +14,7 @@ export const ValueProperties: PropertiesTableProps = {
   },
   label: {
     doc: 'Field label to show above the displayed value.',
-    type: 'string',
+    type: 'React.ReactNode',
     status: 'optional',
   },
   labelSrOnly: {
@@ -50,7 +50,7 @@ export const ValueProperties: PropertiesTableProps = {
   },
   placeholder: {
     doc: 'Text showing in place of the value if no value is given.',
-    type: 'string',
+    type: 'React.ReactNode',
     status: 'optional',
   },
   path: {

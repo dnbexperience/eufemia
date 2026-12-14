@@ -34,10 +34,9 @@ for (const width of [480, 1440]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 800 })
-    await page.goto(
-      '/web/components/tabs/#tabs-optimized-for-narrow-screens',
-      { waitUntil: 'domcontentloaded' }
-    )
+    await page.goto('/web/components/tabs/#narrow-screens', {
+      waitUntil: 'domcontentloaded',
+    })
     await expect(page.locator('html')).toHaveAttribute(
       'data-portal-ready',
       'true'

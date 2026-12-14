@@ -129,7 +129,7 @@ type RECORD = Record<string, CONTENT>
 type DATA = ARRAY | RECORD
 
 // The final type of the `data` property:
-let data: DATA | () => DATA
+let data: DATA | (() => DATA)
 ```
 
 #### JSON string

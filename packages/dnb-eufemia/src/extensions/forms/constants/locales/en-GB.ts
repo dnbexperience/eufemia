@@ -5,6 +5,7 @@ export default {
      * General
      */
     Field: {
+      removeUnavailableChoices: 'Remove unavailable choices',
       errorSummaryTitle: 'Please correct the following errors',
       stateSummary: 'Summary:',
       errorSummary: 'Please correct the following errors:',
@@ -111,6 +112,8 @@ export default {
     },
     MultiSelectionField: {
       placeholder: 'Select one or more',
+      removeUnavailableChoicesHint:
+        'Open this field and choose “{action}”.',
       selectAll: 'Select all',
       searchPlaceholder: 'Search...',
       searchLabel: 'Search',
@@ -184,13 +187,13 @@ export default {
       label: 'Given name',
       errorRequired: 'You must enter a given name (first name).',
       errorPattern:
-        'You must enter a valid first name. Only letters, hyphens and spaces are allowed. Hyphens and spaces must be placed between two letters.',
+        'Enter your first name using letters. You can put one apostrophe, hyphen or space between two letters.',
     },
     LastName: {
       label: 'Surname',
       errorRequired: 'You must enter a surname (last name).',
       errorPattern:
-        'You must enter a valid surname. Only letters, hyphens and spaces are allowed. Hyphens and spaces must be placed between two letters.',
+        'Enter your surname using letters. You can put one apostrophe, hyphen or space between two letters.',
     },
     CompanyName: {
       label: 'Company name',

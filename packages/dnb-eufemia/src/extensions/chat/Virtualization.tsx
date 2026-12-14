@@ -1,9 +1,10 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import {
   defaultRangeExtractor,
+  observeElementOffset,
   useVirtualizer,
 } from '@tanstack/react-virtual'
-import type { Range } from '@tanstack/react-virtual'
+import type { Range, Virtualizer } from '@tanstack/react-virtual'
 import { clsx } from 'clsx'
 import ScrollView from '../../components/ScrollView'
 import Button from '../../components/Button'
@@ -136,6 +137,7 @@ function VirtualizedConversation(
     getItemKey: (index) => items[index].id,
     estimateSize: () => estimateSize,
     initialRect: { width: 0, height: 480 },
+    observeElementOffset: observeCurrentOffset,
     overscan,
     rangeExtractor,
     useAnimationFrameWithResizeObserver: true,
@@ -691,6 +693,20 @@ function VirtualizedConversation(
 
 export const virtualizedConversation = createConversationVirtualization()
 export default createConversationVirtualization
+
+// When scrolling ends, the virtualizer reports the offset of the last scroll
+// event. A prepend can move the position after that event, so read it again.
+function observeCurrentOffset(
+  instance: Virtualizer<HTMLDivElement, Element>,
+  callback: (offset: number, isScrolling: boolean) => void
+) {
+  return observeElementOffset(instance, (offset, isScrolling) => {
+    callback(
+      isScrolling ? offset : (instance.scrollElement?.scrollTop ?? offset),
+      isScrolling
+    )
+  })
+}
 
 function prefersReducedMotion() {
   return (
