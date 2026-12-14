@@ -72,6 +72,7 @@ export function weeklyPeriod(at: string) {
 const descriptions: Record<Service, string> = {
   CDN: 'public assets',
   MCP: 'HTTP server',
+  Search: 'Portal search',
   Analytics: 'API and dashboard',
   Tokens: 'scheduled workflows',
 }

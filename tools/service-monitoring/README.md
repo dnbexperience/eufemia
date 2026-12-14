@@ -1,6 +1,6 @@
 # Eufemia service monitoring
 
-Hourly AWS checks of the public CDN, the HTTP MCP server and the analytics service, independent of GitHub's scheduled-workflow delivery. Reuses the existing checkCdn, checkHttpMcp and checkAnalytics implementations, including their retries, response limits and rollout grace periods. The GitHub workflows check monitors all scheduled GitHub Actions workflows, including social image publishing and GHE token expiry. It reports failed runs and schedules that stop completing. GitHub emails a failed scheduled run only to the last editor of its schedule.
+Hourly AWS checks of the public CDN, the HTTP MCP server, Portal search and the analytics service, independent of GitHub's scheduled-workflow delivery. Reuses the existing checkCdn, checkHttpMcp and checkAnalytics implementations, including their retries, response limits and rollout grace periods. The GitHub workflows check monitors all scheduled GitHub Actions workflows, including social image publishing and GHE token expiry. It reports failed runs and schedules that stop completing. GitHub emails a failed scheduled run only to the last editor of its schedule.
 
 ## Deployment
 
@@ -8,7 +8,7 @@ The public Service Monitoring Lambda workflow tests and bundles the checks, then
 
 Each service has a separate Node.js 22 Lambda using the same bundle, with 256 MB memory and one reserved concurrent execution. The HTTP budget is 330 seconds; Lambda allows 480 seconds for checks, persistence and notifications. There is no public inbound endpoint, runtime checkout, docs build or package installation. The production checks always use the public edge, including npm and GitHub for freshness verification.
 
-EventBridge Scheduler runs CDN at :07, MCP at :11, Analytics at :17 and GitHub workflows at :23 hourly in UTC, with flexible windows disabled. Scheduler has minute-level precision, not a hard execution-time guarantee. Scheduler delivery and asynchronous Lambda execution have separate bounded retry policies and failure destinations. Retried invocations perform fresh checks, so old event payloads cannot overwrite a newer observation. The GitHub workflows check retains the deployed Tokens resource and state keys, so this extension needs no new Lambda, log group or IAM grants.
+EventBridge Scheduler runs CDN at :07, MCP at :11, Analytics at :17, GitHub workflows at :23 and Portal search at :29 hourly in UTC, with flexible windows disabled. Scheduler has minute-level precision, not a hard execution-time guarantee. Scheduler delivery and asynchronous Lambda execution have separate bounded retry policies and failure destinations. Retried invocations perform fresh checks, so old event payloads cannot overwrite a newer observation. The GitHub workflows check uses the Tokens resource and state keys.
 
 ## When an alert fires
 
@@ -29,6 +29,10 @@ A failure ending in "(blocked by Akamai, reference …)", in any service, means 
 
 - **HTTP health, negotiation, tools, documentation or metadata:** the MCP server is down or answers incorrectly. Open the service link and the MCP Lambda logs, then the latest MCP deployment ([continuous deployment](../eufemia-server/README.md#continuous-deployment)).
 - **deployment source or deployed source:** the latest deployment failed, has run for more than 60 minutes, or the server does not run the commit it published. Check that deployment run.
+
+### Portal search
+
+- **Portal search:** a query against the latest index failed, was missing the expected keyboard-shortcut result, or did not allow the Portal preview origin. Check the search Lambda logs and the latest index publication ([Portal search](../eufemia-server/README.md#portal-search)).
 
 ### Analytics
 
@@ -134,7 +138,7 @@ All notifications, including monitor-health alarms, require the monitoring Dynam
 ### Weekly report
 
 One new channel post each Monday at 09:00 Europe/Oslo summarizes CDN (public
-assets), MCP (HTTP server), Analytics (API and dashboard) and GitHub workflows
+assets), MCP (HTTP server), Search (Portal search), Analytics (API and dashboard) and GitHub workflows
 (scheduled workflows). It shows accepted observations by result, new incidents,
 observed and missing hourly windows, latest status and observation time, and active monitor
 alarms. The first report covers a partial week starting with the first accepted
@@ -187,7 +191,7 @@ production team channel. If a live check is necessary, use a separate test chann
 with an explicitly approved destination. Do not manufacture service failures in
 the production incident state.
 
-Production CDN, MCP and analytics checks and alert ownership stay in AWS. Use the
+Production CDN, MCP, Portal search and analytics checks and alert ownership stay in AWS. Use the
 local diagnostic commands for on-demand checks. The notifier does not write GitHub
 issues. Portal scans remain separate GitHub workflows; their scheduled run
 results are covered by the GitHub workflows check. A regional AWS outage

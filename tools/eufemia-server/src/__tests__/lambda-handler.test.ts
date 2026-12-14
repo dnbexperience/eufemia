@@ -311,6 +311,7 @@ describe('lambda-handler error handling', () => {
       rawPath: '//[invalid',
       requestContext: {
         domainName: '',
+        requestId: 'test-request-id',
         http: { method: 'POST' },
       },
       headers: { 'x-edge-auth': secret },
@@ -330,7 +331,10 @@ describe('lambda-handler error handling', () => {
 
       expect(response.statusCode).toBe(500)
       expect(JSON.parse(response.body).error.code).toBe(-32603)
-      expect(errorSpy).toHaveBeenCalled()
+      expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
+        'MCP handler error',
+        { requestId: 'test-request-id' }
+      )
     } finally {
       errorSpy.mockRestore()
     }

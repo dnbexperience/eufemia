@@ -85,6 +85,7 @@ it('ranks and filters hits on the server and caches a verified index by digest',
   expect(web.headers).toMatchObject({
     'access-control-allow-origin': portal,
     'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff',
     vary: 'Origin',
   })
   expect(JSON.parse(web.body!)).toEqual({
@@ -153,17 +154,90 @@ it('checks edge authorization and validates requests before reading S3', async (
   expect(send).not.toHaveBeenCalled()
 })
 
-it('returns unavailable for missing or corrupt indexes and retries the next request', async () => {
-  vi.spyOn(console, 'error').mockImplementation(() => undefined)
+it('returns not found for an unpublished digest and retries the next request', async () => {
   send
     .mockRejectedValueOnce(
       Object.assign(new Error(), { name: 'NoSuchKey' })
     )
+    .mockResolvedValueOnce(object(json))
+
+  const request = event('q=button&platform=web&index=' + digest)
+  const missing = await handler(request)
+  expect(missing.statusCode).toBe(404)
+  expect(JSON.parse(missing.body!)).toEqual({
+    error: 'Search index not found',
+  })
+  expect((await handler(request)).statusCode).toBe(200)
+  expect(send).toHaveBeenCalledTimes(2)
+})
+
+it.each([false, true])(
+  'returns unavailable when latest is incomplete (pointer present: %s)',
+  async (hasPointer) => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    if (hasPointer) {
+      send.mockResolvedValueOnce(object(digest))
+    }
+    send.mockRejectedValueOnce(
+      Object.assign(new Error(), { name: 'NoSuchKey' })
+    )
+
+    const request = event('q=button&platform=web')
+    expect((await handler(request)).statusCode).toBe(503)
+    send
+      .mockResolvedValueOnce(object(digest))
+      .mockResolvedValueOnce(object(json))
+    expect((await handler(request)).statusCode).toBe(200)
+  }
+)
+
+it('confirms absence after AccessDenied by listing only the requested key', async () => {
+  send
+    .mockRejectedValueOnce(
+      Object.assign(new Error(), { name: 'AccessDenied' })
+    )
+    .mockResolvedValueOnce({ Contents: [] })
+    .mockResolvedValueOnce(object(json))
+
+  const request = event('q=button&platform=web&index=' + digest)
+  expect((await handler(request)).statusCode).toBe(404)
+  expect(send.mock.calls[1]?.[0].input).toEqual({
+    Bucket: 'test-search',
+    Prefix: indexKey,
+    MaxKeys: 1,
+  })
+  expect((await handler(request)).statusCode).toBe(200)
+})
+
+it('returns unavailable for storage errors or corrupt indexes and retries the next request', async () => {
+  const log = vi
+    .spyOn(console, 'error')
+    .mockImplementation(() => undefined)
+  send
+    .mockRejectedValueOnce(
+      Object.assign(new Error('private storage diagnostic'), {
+        name: 'AccessDenied',
+      })
+    )
+    .mockResolvedValueOnce({ Contents: [{ Key: indexKey }] })
     .mockResolvedValueOnce(object(json + ' '))
     .mockResolvedValueOnce(object(json))
   const request = event('q=button&platform=web&index=' + digest)
   expect((await handler(request)).statusCode).toBe(503)
   expect((await handler(request)).statusCode).toBe(503)
   expect((await handler(request)).statusCode).toBe(200)
-  expect(send).toHaveBeenCalledTimes(3)
+  expect(send).toHaveBeenCalledTimes(4)
+  expect(JSON.stringify(log.mock.calls)).not.toContain(
+    'private storage diagnostic'
+  )
+})
+
+it('does not report absence if confirming it fails', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => undefined)
+  send.mockRejectedValue(
+    Object.assign(new Error(), { name: 'AccessDenied' })
+  )
+  const request = event('q=button&platform=web&index=' + digest)
+  expect((await handler(request)).statusCode).toBe(503)
+  expect(send).toHaveBeenCalledTimes(2)
 })

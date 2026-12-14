@@ -1,8 +1,13 @@
 import { createHash } from 'node:crypto'
-import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3'
+import {
+  GetObjectCommand,
+  ListObjectsV2Command,
+  S3Client,
+} from '@aws-sdk/client-s3'
 import type {
   APIGatewayProxyEventV2,
   APIGatewayProxyStructuredResultV2,
+  Context,
 } from 'aws-lambda'
 import { querySearch, SearchRequestError } from 'eufemia-portal-search/api'
 import {
@@ -15,6 +20,8 @@ import { isEdgeAuthorized } from './transports/edge-auth.js'
 const s3 = new S3Client({ maxAttempts: 2 })
 const indexes = new Map<string, ReturnType<typeof loadSearchIndex>>()
 let latest: { digest: string; expiresAt: number } | undefined
+
+class SearchIndexNotFound extends Error {}
 
 async function readObject(key: string, maxBytes: number) {
   const { Body, ContentLength } = await s3.send(
@@ -30,26 +37,53 @@ async function readObject(key: string, maxBytes: number) {
   return Body.transformToString()
 }
 
+async function readIndex(key: string, pinned: boolean) {
+  try {
+    return await readObject(key, maxSearchIndexBytes)
+  } catch (error) {
+    if (pinned && error instanceof Error) {
+      if (error.name === 'NoSuchKey') {
+        throw new SearchIndexNotFound()
+      }
+      if (error.name === 'AccessDenied') {
+        // S3 can report a missing object as AccessDenied without unscoped ListBucket.
+        const { Contents } = await s3.send(
+          new ListObjectsV2Command({
+            Bucket: process.env.SEARCH_BUCKET,
+            Prefix: key,
+            MaxKeys: 1,
+          }),
+          { abortSignal: AbortSignal.timeout(2500) }
+        )
+        if (!Contents?.some((object) => object.Key === key)) {
+          throw new SearchIndexNotFound()
+        }
+      }
+    }
+    throw error
+  }
+}
+
 async function getIndex(id: string) {
-  if (id === 'latest') {
-    if (!latest || latest.expiresAt <= Date.now()) {
+  const pinned = id !== 'latest'
+  let pointer: typeof latest
+  if (!pinned) {
+    pointer = latest
+    if (!pointer || pointer.expiresAt <= Date.now()) {
       const digest = (await readObject('v1/latest', 64)).trim()
       if (!searchIndexDigest.test(digest)) {
         throw new Error('Invalid search index pointer')
       }
-      latest = { digest, expiresAt: Date.now() + 60_000 }
+      pointer = { digest, expiresAt: Date.now() + 60_000 }
     }
-    id = latest.digest
+    id = pointer.digest
   }
 
   let index = indexes.get(id)
   if (index) {
     indexes.delete(id)
   } else {
-    const json = await readObject(
-      'v1/indexes/' + id + '.json',
-      maxSearchIndexBytes
-    )
+    const json = await readIndex('v1/indexes/' + id + '.json', pinned)
     if (createHash('sha256').update(json).digest('hex') !== id) {
       throw new Error('Invalid search index digest')
     }
@@ -61,17 +95,22 @@ async function getIndex(id: string) {
       }
     }
   }
+  if (pointer) {
+    latest = pointer
+  }
   indexes.set(id, index)
   return { id, index }
 }
 
 export async function handler(
-  event: Pick<APIGatewayProxyEventV2, 'headers' | 'rawQueryString'>
+  event: Pick<APIGatewayProxyEventV2, 'headers' | 'rawQueryString'>,
+  context?: Pick<Context, 'awsRequestId'>
 ): Promise<APIGatewayProxyStructuredResultV2> {
   const origin = event.headers.origin
   const headers: Record<string, string> = {
     'content-type': 'application/json; charset=utf-8',
     'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff',
     vary: 'Origin',
   }
   if (
@@ -104,18 +143,28 @@ export async function handler(
         body: JSON.stringify({ error: 'Invalid search request' }),
       }
     }
-    if (
-      error instanceof Error &&
-      (error.name === 'NoSuchKey' || error.name === 'AccessDenied')
-    ) {
-      // S3 can report a missing key as AccessDenied when the role cannot list the bucket.
+    if (error instanceof SearchIndexNotFound) {
       return {
-        statusCode: 503,
+        statusCode: 404,
         headers,
-        body: JSON.stringify({ error: 'Search unavailable' }),
+        body: JSON.stringify({ error: 'Search index not found' }),
       }
     }
-    console.error('[portal search] Failed to load or search index:', error)
+    const knownErrors = [
+      'AccessDenied',
+      'NoSuchKey',
+      'NoSuchBucket',
+      'TimeoutError',
+      'AbortError',
+      'SyntaxError',
+    ]
+    console.error('[portal search] Failed to load or search index', {
+      requestId: context?.awsRequestId,
+      error:
+        error instanceof Error && knownErrors.includes(error.name)
+          ? error.name
+          : 'Error',
+    })
     return {
       statusCode: 503,
       headers,

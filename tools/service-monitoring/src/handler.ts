@@ -8,6 +8,7 @@ import { readSecret } from './secrets.ts'
 import { checkCdn } from '../../assets/check-cdn.ts'
 import { checkHttpMcp } from '../../eufemia-server/src/check-http.ts'
 import { checkAnalytics } from '../../analytics/src/monitor/check-analytics.ts'
+import { checkPortalSearch } from './check-portal-search.ts'
 import { checkScheduledWorkflows } from './check-scheduled-workflows.ts'
 import { runMonitor, services } from './monitor.ts'
 import type { Service, State } from './monitor.ts'
@@ -127,6 +128,8 @@ export async function handler() {
         let report: Report
         if (service === 'CDN') {
           report = await checkCdn(options)
+        } else if (service === 'Search') {
+          report = await checkPortalSearch(options)
         } else {
           const githubToken = await credential(
             'GitHub verification credential',

@@ -118,11 +118,11 @@ export async function handler(
     await captureUsage(toolCalls, usageCaptureOptions)
 
     return result
-  } catch (error) {
-    // Lambda surfaces logs to CloudWatch through the console; this is the
-    // intended sink for unexpected handler failures.
+  } catch {
     // eslint-disable-next-line no-console -- server-side logging to CloudWatch
-    console.error('MCP handler error:', error)
+    console.error('MCP handler error', {
+      requestId: event.requestContext.requestId,
+    })
 
     return {
       statusCode: 500,

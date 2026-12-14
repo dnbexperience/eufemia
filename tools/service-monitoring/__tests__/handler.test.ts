@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 const mocks = vi.hoisted(() => ({
   save: vi.fn(),
   check: vi.fn(),
+  search: vi.fn(),
   secret: vi.fn(),
   publish: vi.fn(),
 }))
@@ -15,6 +16,9 @@ vi.mock('@aws-sdk/client-dynamodb', () => ({
   PutItemCommand: class {
     constructor(public input: unknown) {}
   },
+}))
+vi.mock('../src/check-portal-search.ts', () => ({
+  checkPortalSearch: mocks.search,
 }))
 vi.mock('../../assets/check-cdn.ts', () => ({ checkCdn: mocks.check }))
 vi.mock('../../eufemia-server/src/check-http.ts', () => ({
@@ -70,6 +74,21 @@ it('publishes observations and never reads a Slack credential in the check funct
     expect.objectContaining({ kind: 'service', service: 'CDN' })
   )
   expect(mocks.secret).not.toHaveBeenCalled()
+})
+it('publishes Portal search incidents under their own service without using credentials', async () => {
+  vi.stubEnv('SERVICE', 'Search')
+  vi.stubEnv('GITHUB_TOKEN_SECRET_ARN', 'test-secret')
+  mocks.search.mockResolvedValue({ ...healthy(), status: 'unhealthy' })
+  expect(await handler()).toEqual({
+    service: 'Search',
+    status: 'unhealthy',
+  })
+  expect(mocks.publish).toHaveBeenCalledWith(
+    'test-topic',
+    expect.objectContaining({ kind: 'service', service: 'Search' })
+  )
+  expect(mocks.secret).not.toHaveBeenCalled()
+  expect(mocks.check).not.toHaveBeenCalled()
 })
 it('does not publish while notifications are disabled', async () => {
   vi.stubEnv('NOTIFICATIONS_ENABLED', 'false')
