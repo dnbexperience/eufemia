@@ -7,14 +7,12 @@ import {
 } from '../tasks/tokensExtractor'
 import { createFigmaClient } from '../helpers/figmaClient'
 import { existsSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import path from 'path'
 import fs from 'fs-extra'
 import { log } from '../../lib'
 
 vi.mock('../helpers/figmaClient', () => ({ createFigmaClient: vi.fn() }))
-vi.mock('fs-extra', () => ({
-  default: { outputFile: vi.fn() },
-}))
 
 const white = { r: 1, g: 1, b: 1, a: 1 }
 const green = { r: 0, g: 0.4470588266849518, b: 0.4470588266849518, a: 1 }
@@ -130,6 +128,8 @@ const meta: FigmaLocalVariables = {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  vi.spyOn(fs, 'outputFile').mockResolvedValue(undefined)
+  vi.stubEnv('FIGMA_RAW_RESPONSE_FILE', undefined)
   vi.spyOn(log, 'info').mockImplementation(vi.fn())
   vi.spyOn(log, 'warn').mockImplementation(vi.fn())
   // On CI, a warning would otherwise add a real annotation to the run
@@ -659,6 +659,9 @@ describe('extractTokens', () => {
   })
 
   it('writes one file per configured collection mode', async () => {
+    const writeFile = vi
+      .spyOn(fs, 'writeFile')
+      .mockResolvedValue(undefined)
     const get = vi.fn().mockResolvedValue({ data: { meta } })
     vi.mocked(createFigmaClient).mockReturnValue({
       client: { get },
@@ -683,10 +686,7 @@ describe('extractTokens', () => {
       '/tokens/brand/coconut-dark.tokens.json',
     ])
     expect(fs.outputFile).toHaveBeenCalledTimes(10)
-    expect(fs.outputFile).not.toHaveBeenCalledWith(
-      '/tmp/figma-variables-local.json',
-      expect.anything()
-    )
+    expect(writeFile).not.toHaveBeenCalled()
   })
 
   it('names the failing collection and mode', async () => {
@@ -720,25 +720,36 @@ describe('extractTokens', () => {
     expect(fs.outputFile).not.toHaveBeenCalled()
   })
 
-  it('writes the raw response to the requested file before validating it', async () => {
+  it('writes a private raw response before validating it and refuses to overwrite it', async () => {
+    vi.mocked(fs.outputFile).mockRestore()
     const data = { meta: {} }
     const get = vi.fn().mockResolvedValue({ data })
     vi.mocked(createFigmaClient).mockReturnValue({
       client: { get },
     } as unknown as ReturnType<typeof createFigmaClient>)
 
-    await expect(
-      extractTokens({
-        figmaFile: 'filekey123',
-        tokensDir: '/tokens',
-        rawResponseFile: '/tmp/figma-variables-local.json',
-      })
-    ).rejects.toThrow('The Figma variables response was empty')
+    const tempDir = await fs.mkdtemp(path.join(tmpdir(), 'eufemia-figma-'))
+    const rawResponseFile = path.join(tempDir, 'variables-local.json')
+    const options = { figmaFile: 'filekey123', rawResponseFile }
 
-    expect(fs.outputFile).toHaveBeenCalledExactlyOnceWith(
-      '/tmp/figma-variables-local.json',
-      JSON.stringify(data, null, 2)
-    )
+    try {
+      await expect(extractTokens(options)).rejects.toThrow(
+        'The Figma variables response was empty'
+      )
+      expect(await fs.readJson(rawResponseFile)).toEqual(data)
+
+      get.mockResolvedValue({ data: { meta: null } })
+      await expect(extractTokens(options)).rejects.toMatchObject({
+        code: 'EEXIST',
+      })
+      expect(await fs.readJson(rawResponseFile)).toEqual(data)
+
+      if (process.platform !== 'win32') {
+        expect((await fs.stat(rawResponseFile)).mode & 0o777).toBe(0o600)
+      }
+    } finally {
+      await fs.remove(tempDir)
+    }
   })
 })
 

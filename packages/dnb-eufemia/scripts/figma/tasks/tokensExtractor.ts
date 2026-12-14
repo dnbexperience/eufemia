@@ -613,7 +613,10 @@ const fetchLocalVariables = async (
 
   // Written before validation, so a failing response can still be inspected
   if (rawResponseFile) {
-    await fs.outputFile(rawResponseFile, JSON.stringify(data, null, 2))
+    await fs.writeFile(rawResponseFile, JSON.stringify(data, null, 2), {
+      flag: 'wx',
+      mode: 0o600,
+    })
 
     log.info(
       `> Figma: Wrote the raw variables response to ${rawResponseFile}`
