@@ -21,6 +21,7 @@
     "eslint": "10.14.0",
     "stylelint": "16.26.1",
     "typescript": "5.9.3",
+    "typescript-5.4": "npm:typescript@5.4.5",
     "typescript-6": "npm:typescript@6.0.3",
     "typescript-7": "npm:typescript@7.0.2"
   }

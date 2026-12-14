@@ -224,7 +224,8 @@ jobs:
       # All fixtures in one step: run-smoke.mjs runs them in parallel. On pull
       # requests Vite and Next.js took 48-66 s, against 39 + 51 s in turn; most
       # of each run is `npm install` of the 28,000-file tarball. The types
-      # fixture type-checks every published module with TypeScript 5.9, 6 and 7.
+      # fixture type-checks every published module with TypeScript 5.4, 5.9, 6
+      # and 7.
       - name: Vite, Next.js and types consumer smoke tests
         env:
           TARBALL: ${{ steps.smoke-pack.outputs.tarball }}

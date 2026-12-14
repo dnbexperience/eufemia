@@ -31,6 +31,10 @@ Aside from the peer dependencies, there are no specific technical requirements, 
 
 Eufemia (`@dnb/eufemia`) can be used within a UMD, ESM, CJS, or TypeScript environment. The purpose is to use it on top of (or inside) modern JavaScript frontend frameworks and setups. However, we strongly recommend using Eufemia with a **React stack**, as this makes including the Eufemia tools and components most productive. All the component internal states are handled with React to keep only the most necessary elements in the DOM (HTML elements and event bindings).
 
+## TypeScript
+
+The type definitions in `@dnb/eufemia` support TypeScript 5.4 and newer, including TypeScript 7. Every release type-checks all published modules in strict mode, without `skipLibCheck`, with TypeScript 5.4, 5.9, 6 and 7. TypeScript versions older than 5.4 are not supported, because some of the dependencies' type definitions need newer TypeScript features.
+
 ## The hard part of a living design system
 
 The hard part of a [living design system](/about/how-eufemia-evolves), like Eufemia, is avoiding the creation of black holes and choosing ways that make **maintainability of user experience** hard and complex. To address this challenge and gain more insight, read on about [**maintainability**](/web/development-guidelines/maintainable-integrations).
