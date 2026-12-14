@@ -170,14 +170,6 @@
   // Result rows in both Search.Autocomplete and Search.Panel.
   &__results,
   &__panel {
-    --search-option-focus-color: var(--token-color-stroke-action-focus);
-
-    .eufemia-theme__color-scheme--dark & {
-      --search-option-focus-color: var(
-        --token-color-stroke-action-focus-ondark
-      );
-    }
-
     .dnb-drawer-list__options {
       // Keep units, as DrawerList uses these in calc().
       --drawer-list-padding: 0rem;
@@ -226,7 +218,6 @@
       html[data-whatinput='keyboard']
         &.dnb-drawer-list__option--focus:not([disabled]):not(:active) {
         @include utilities.focusOutline(
-          $color: var(--search-option-focus-color),
           $offset: calc(var(--focus-outline-width) * -1)
         );
         box-shadow: none;
