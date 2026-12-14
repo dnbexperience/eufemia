@@ -1666,6 +1666,7 @@ html[data-visual-test] .dnb-progress-indicator {
 }
 .dnb-pagination__bar__inner:has(.dnb-anchor) .dnb-anchor:not(.dnb-skeleton):is(.dnb-pagination__button--prev,
 .dnb-pagination__button--next)::before {
+  content: "⁠"/"";
   font-size: inherit;
   white-space: nowrap;
 }

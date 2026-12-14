@@ -88,6 +88,7 @@
       @include utilities.alignmentHelper();
 
       &::before {
+        content: '\2060' / ''; // empty alternative text keeps the accessible name
         font-size: inherit;
         white-space: nowrap; // keep the character on one line in case of ISO-8859-1 encoding
       }

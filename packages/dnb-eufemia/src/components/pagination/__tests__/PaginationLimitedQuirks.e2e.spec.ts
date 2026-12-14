@@ -90,7 +90,7 @@ test('leaves skeleton step links without the alignment character', async ({
       links.map((element) => getComputedStyle(element, '::before').content)
     )
 
-  expect(contents).toEqual(['"\u2060"', 'none'])
+  expect(contents).toEqual(['"\u2060" / ""', 'none'])
 })
 
 test('keeps step links intact when an app reset makes SVGs blocks', async ({
@@ -177,4 +177,27 @@ test('keeps the size of step links when the page uses ISO-8859-1', async ({
 
   // The alignment character is decoded as several characters
   expect(await linkHeight('ISO-8859-1')).toBe(await linkHeight('UTF-8'))
+})
+
+test('keeps the accessible name of step links with text', async ({
+  page,
+}) => {
+  const css = compileString(
+    `@use 'style/dnb-ui-core.scss';
+     @use 'components/icon/style/dnb-icon.scss';
+     @use 'components/anchor/style/dnb-anchor.scss';
+     @use 'components/pagination/style/dnb-pagination.scss';`,
+    { loadPaths: [path.resolve(__dirname, '../../..')], quietDeps: true }
+  ).css
+
+  await page.setContent(`<!DOCTYPE html>
+    <style>${css}</style>
+    <div class="dnb-pagination__bar__inner">
+      <a href="#prev" class="dnb-a dnb-anchor dnb-pagination__button dnb-pagination__button--prev">Previous</a>
+      <a href="#1" class="dnb-a dnb-anchor dnb-pagination__button">1</a>
+    </div>`)
+
+  await expect(
+    page.getByRole('link', { name: 'Previous', exact: true })
+  ).toHaveCount(1)
 })
