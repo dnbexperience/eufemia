@@ -45,12 +45,12 @@ export default defineConfig({
     },
     {
       name: 'chromium-animated-digits',
-      testMatch: 'AnimatedDigits.e2e.spec.ts',
+      testMatch: '*AnimatedDigits.e2e.spec.ts',
       use: { browserName: 'chromium' },
     },
     {
       name: 'webkit-animated-digits',
-      testMatch: 'AnimatedDigits.e2e.spec.ts',
+      testMatch: '*AnimatedDigits.e2e.spec.ts',
       use: { browserName: 'webkit' },
     },
     {
