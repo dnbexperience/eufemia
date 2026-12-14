@@ -765,7 +765,7 @@ describe('promptForAgentSkillsTargets', () => {
         input.end()
       }
     })
-    return { result, getOutput: () => written }
+    return { input, result, getOutput: () => written }
   }
 
   it('lists the choices and returns the entered targets', async () => {
@@ -777,6 +777,13 @@ describe('promptForAgentSkillsTargets', () => {
     ])
     expect(getOutput()).toContain('1. [x] Claude (.claude/skills)')
     expect(getOutput()).toContain('2. [ ] GitHub (.github/skills)')
+  })
+
+  it('releases the input after the answer, so the CLI can exit', async () => {
+    const { input, result } = prompt(['1'])
+
+    await result
+    expect(input.isPaused()).toBe(true)
   })
 
   it('keeps the checked targets when the answer is empty', async () => {

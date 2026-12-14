@@ -737,16 +737,20 @@ export const promptForAgentSkillsTargets = async (
   readline.setPrompt(`Enter numbers separated by commas${hint}: `)
   readline.prompt()
 
-  for await (const answer of readline) {
-    const targets = parseTargetSelection(answer.trim(), choices)
-    if (targets.length > 0) {
-      return targets
-    }
+  try {
+    for await (const answer of readline) {
+      const targets = parseTargetSelection(answer.trim(), choices)
+      if (targets.length > 0) {
+        return targets
+      }
 
-    output.write(
-      `Select at least one target by entering numbers from 1 to ${choices.length}\n`
-    )
-    readline.prompt()
+      output.write(
+        `Select at least one target by entering numbers from 1 to ${choices.length}\n`
+      )
+      readline.prompt()
+    }
+  } finally {
+    readline.close()
   }
 
   throw new Error('Agent Skills target selection was canceled')
