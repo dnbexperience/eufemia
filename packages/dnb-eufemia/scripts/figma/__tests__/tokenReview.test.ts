@@ -87,11 +87,22 @@ it('flags the actual darker-background regression while retaining names', () => 
     mode('#007272', '#f2f2f5'),
     mode('#007272', '#ccc')
   )
-  expect(
-    result.regressions.filter((item) =>
-      item.includes('--token-color-text-')
+  const textPairs = result.regressions
+    .filter((item) => item.includes('--token-color-text-'))
+    .map((item) =>
+      item
+        .replace('DNB light: --token-color-text-', '')
+        .split(' (')[0]
+        .replace('--token-color-background-', '')
     )
-  ).toHaveLength(17)
+
+  expect(textPairs).toHaveLength(17)
+  expect(textPairs).toContain('neutral on neutral-alternative')
+  expect(textPairs).not.toContain(
+    'neutral-alternative on neutral-alternative'
+  )
+  expect(textPairs).not.toContain('error on neutral-base')
+  expect(textPairs).not.toContain('error on neutral-alternative')
   expect(result.markdown).toContain('5.15:1 → 3.58:1; target 4.5:1')
 })
 

@@ -302,7 +302,7 @@ type ContrastPair = {
   transparencyBackground?: string
 }
 
-// Normal text requires 4.5:1. These pairs cover application surfaces and filled form containers.
+// Normal text requires 4.5:1 for the foreground and background pairs listed here.
 export const textContrastPairs = (
   [
     ['neutral', 'neutral'],

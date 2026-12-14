@@ -11,9 +11,11 @@ The report lists resolved values for every changed semantic token in DNB, Sbanke
 
 The checked pairs are listed in tokenReview.ts:
 
-- Main, secondary, action and error text on neutral and information surfaces: 4.5:1.
+- Selected main, secondary, action and error text pairs on neutral and information surfaces: 4.5:1.
 - Information icons, strokes and focus outlines: 3:1.
 - Neutral UI fills on their parent surfaces: 1.01:1, to detect a fill becoming identical to its background. This is a visibility check, not a WCAG requirement.
+
+The text checks exclude `text-neutral-alternative` on `background-neutral-alternative` and `text-error` on `background-neutral-base` and `background-neutral-alternative`. SidebarMenu uses `text-neutral` on `background-neutral-alternative` in its pressed state. That pair still has to meet 4.5:1.
 
 A transparent background is composited over the pair's transparency background, which defaults to the page background. The transparency background is then also part of the pair.
 
