@@ -3,6 +3,7 @@
  *
  */
 
+import { StrictMode } from 'react'
 import { axeComponent, loadScss } from '../../../core/test-utils/testSetup'
 import { render, screen } from '@testing-library/react'
 import ProgressIndicator from '../ProgressIndicator'
@@ -52,6 +53,29 @@ describe('Circular ProgressIndicator component', () => {
     expect(
       document.querySelector(mainLineSelector).getAttribute('style')
     ).toBe(`stroke-dashoffset: ${Math.PI * 60}%;`)
+  })
+
+  it('keeps animating when rendered in StrictMode', () => {
+    vi.useFakeTimers()
+    onTestFinished(() => {
+      vi.useRealTimers()
+    })
+
+    render(
+      <StrictMode>
+        <ProgressIndicator type="circular" onComplete={vi.fn()} />
+      </StrictMode>
+    )
+
+    const getOffset = () =>
+      document.querySelector(mainLineSelector).getAttribute('style')
+
+    vi.advanceTimersByTime(1000)
+    const firstOffset = getOffset()
+
+    vi.advanceTimersByTime(250)
+
+    expect(getOffset()).not.toBe(firstOffset)
   })
 
   it('should have a aria-label with a 50% value', () => {

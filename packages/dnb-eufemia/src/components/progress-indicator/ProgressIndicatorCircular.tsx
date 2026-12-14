@@ -36,6 +36,8 @@ function ProgressIndicatorCircular(
   const _startupTimeout = useRef<NodeJS.Timeout>(undefined)
 
   useEffect(() => {
+    keepAnimatingRef.current = true
+
     if (useAnimationFrame) {
       _startupTimeout.current = setTimeout(() => {
         if (_refDark.current) {
