@@ -391,4 +391,25 @@ describe('ajvErrorsToFormErrors', () => {
       }),
     })
   })
+
+  it('should not log the value of a type error in production', () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    const ajvErrors: ErrorObject[] = [
+      {
+        schemaPath: '#',
+        instancePath: '/secret',
+        keyword: 'type',
+        params: { type: 'string' },
+        message: 'must be string',
+      },
+    ]
+    ajvErrorsToFormErrors(ajvErrors, { secret: 12345678901 })
+
+    expect(log).not.toHaveBeenCalled()
+
+    log.mockRestore()
+    vi.unstubAllEnvs()
+  })
 })
