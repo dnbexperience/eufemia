@@ -3,7 +3,7 @@
  *
  */
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { regularMdxNodes } from 'virtual:portal-data'
 import { GlobalError } from '@dnb/eufemia/src/components'
@@ -16,6 +16,8 @@ import {
 } from '../core/notFoundSuggestions'
 import type { NotFoundSuggestion } from '../core/notFoundSuggestions'
 
+const subscribe = () => () => null
+
 const quickLinks = [
   { text: 'Home', url: '/' },
   { text: 'Components', url: '/web/components/overview/' },
@@ -26,11 +28,15 @@ export default function PageNotFound() {
   const location = useLocation()
   const navigate = useNavigate()
   const { pathname, search, hash } = location
-
-  // One prerendered page serves every missing path, so path-dependent content
-  // is added after hydration.
-  const [requestedPath, setRequestedPath] = useState<string>()
   const [suggestions, setSuggestions] = useState<NotFoundSuggestion[]>([])
+
+  // The prerendered page is served for every unknown address, so only the
+  // client knows which address was visited
+  const isClient = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false
+  )
 
   usePortalHead({ title: 'Page not found', description: null })
 
@@ -55,7 +61,6 @@ export default function PageNotFound() {
           return // stop here
         }
 
-        setRequestedPath(pathname)
         setSuggestions(findNotFoundSuggestions(pathname, regularMdxNodes))
       })
 
@@ -67,24 +72,28 @@ export default function PageNotFound() {
   return (
     <Layout
       key="layout"
-      location={
-        {
-          ...location,
-          // Matches the prerendered page until the requested path is known
-          pathname: requestedPath ?? '/404/',
-        } as unknown as Location
-      }
+      location={location as unknown as Location}
       hideSidebar
     >
-      <Provider locale="en-GB">
+      <Provider
+        locale="en-GB"
+        translations={
+          isClient
+            ? {
+                'en-GB': {
+                  GlobalError: {
+                    404: {
+                      text: `There's no page at the address: ${pathname}`,
+                    },
+                  },
+                },
+              }
+            : undefined
+        }
+      >
         <GlobalError
           center
           statusCode="404"
-          text={
-            requestedPath
-              ? `There's no page at the address: ${requestedPath}`
-              : undefined
-          }
           help={
             suggestions.length > 0
               ? 'Did you mean one of these pages?'

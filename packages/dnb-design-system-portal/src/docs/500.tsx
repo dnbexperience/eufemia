@@ -1,5 +1,5 @@
 /**
- * Server error
+ * Page not found
  *
  */
 
@@ -11,10 +11,10 @@ export default function Error500() {
   usePortalHead({ title: 'Server error', description: null })
 
   return (
-    <main>
-      <Provider locale="en-GB">
+    <Provider locale="en-GB">
+      <main>
         <GlobalError center statusCode="500" />
-      </Provider>
-    </main>
+      </main>
+    </Provider>
   )
 }

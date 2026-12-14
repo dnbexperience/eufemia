@@ -269,7 +269,12 @@ export function getFileIcon(
       fileExtensionImages[mimeParts[1]]
   }
 
-  if (!Object.hasOwn(fileExtensionImages, iconFileType)) {
+  if (
+    !Object.prototype.hasOwnProperty.call(
+      fileExtensionImages,
+      iconFileType
+    )
+  ) {
     iconFileType = 'file'
   }
 

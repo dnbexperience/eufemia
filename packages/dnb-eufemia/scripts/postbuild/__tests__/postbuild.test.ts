@@ -419,6 +419,32 @@ describe('babel build', () => {
     }
   )
 
+  it.each(buildStages)(
+    'does not include an Object.hasOwn polyfill, since Eufemia uses hasOwnProperty instead, on stage "%s"',
+    async (stage) => {
+      stage = makeStagePathException(stage)
+
+      const buildDir = path.resolve(PKG_ROOT, `build${stage}`)
+      const files = await globby('**/*.js', {
+        cwd: buildDir,
+        ignore: ['cjs/**', 'es/**', 'esm/**', 'umd/**'],
+      })
+
+      expect(files).toContain('shared/useTranslation.js')
+
+      const contents = await Promise.all(
+        files.map((file) =>
+          fs.readFile(path.join(buildDir, file), 'utf-8')
+        )
+      )
+      const filesWithPolyfill = files.filter((file, index) =>
+        contents[index].includes('core-js-pure/stable/object/has-own')
+      )
+
+      expect(filesWithPolyfill).toEqual([])
+    }
+  )
+
   it.each(buildStages)('has correctly compiled on stage "%s"', (stage) => {
     switch (stage) {
       case '/cjs':
@@ -530,8 +556,7 @@ describe('babel build', () => {
             expect(content).toContain(
               'import defaultLocales from "./locales/index.js";'
             )
-            expect(content).toContain('_Object$hasOwn')
-            expect(content).not.toContain('Object.hasOwn')
+            expect(content).toContain('Object.prototype.hasOwnProperty')
           }
         }
         break
@@ -580,8 +605,7 @@ describe('babel build', () => {
               ),
               'utf-8'
             )
-            expect(content).toContain('Object.hasOwn')
-            expect(content).not.toContain('_Object$hasOwn')
+            expect(content).toContain('Object.prototype.hasOwnProperty')
             expect(content).toContain(
               'import Context from "./Context.js";'
             )

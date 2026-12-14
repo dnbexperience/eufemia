@@ -94,6 +94,7 @@ export default {
     Search: {
       label: 'Sök',
       placeholder: 'Sök ...',
+      noOptions: 'Inga resultat',
     },
     Autocomplete: {
       title: 'Skriv och välj',

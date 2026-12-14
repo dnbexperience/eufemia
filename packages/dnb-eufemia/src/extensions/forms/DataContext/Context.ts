@@ -228,7 +228,7 @@ export type ContextState = {
   >
   fieldInternalsRef?: RefObject<FieldInternalsRef>
   /**
-   * Paths of password-like fields. Their values are kept out of session storage.
+   * Paths of password-like and card fields. Their values are kept out of session storage.
    * A "*" token matches every index of an array.
    */
   credentialPathsRef?: RefObject<Set<Path>>

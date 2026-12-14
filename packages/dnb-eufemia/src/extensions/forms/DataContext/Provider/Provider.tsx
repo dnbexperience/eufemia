@@ -132,7 +132,7 @@ export type DataContextProviderProps<Data extends JsonObject> =
      */
     errorMessages?: GlobalErrorMessagesWithPaths
     /**
-     * Mutate the data context (internally as well) based on your criteria: `({ path, value, data, properties, internal }) => 'new value'`. It will iterate on each data entry (/path).
+     * Mutate the data context (internally as well) based on your criteria: `({ path, value, data, properties, internal }) => 'new value'`. It will iterate on each data entry (/path). It runs on the initial `data` or `defaultData`, when the `data` property changes, and on every change in the form. Data set with `Form.setData`, or with `Form.useData` and an `id`, is transformed with the next change in the form. On the initial data, `props`, `label` and `displayValue` are not available yet.
      */
     transformIn?: TransformData
     /**
@@ -487,7 +487,7 @@ export default function Provider<Data extends JsonObject>(
     waitForHydration: Boolean(sessionStorageId),
   })
   const hasReadSessionDataRef = useRef(canUseDOM)
-  const initialData = useMemo<Data>(() => {
+  const untransformedInitialData = useMemo<Data>(() => {
     if (sessionStorageId && canUseDOM) {
       const sessionData = readWebStorageJSON<Data>(
         'session',
@@ -501,7 +501,7 @@ export default function Provider<Data extends JsonObject>(
     return data ?? defaultData
     // eslint-disable-next-line react-hooks/exhaustive-deps -- Avoid triggering code that should only run initially
   }, [])
-  const internalDataRef = useRef<Data>(initialData)
+  const internalDataRef = useRef<Data>(untransformedInitialData)
   const isEmptyDataRef = useRef(false)
   const contextValueRef = useRef<ContextState>(undefined)
   const dataValueSubscribersRef = useRef<Map<Path, Set<() => void>>>(
@@ -786,7 +786,8 @@ export default function Provider<Data extends JsonObject>(
   const getDataPathHandlerParameters = useCallback(
     (
       path: Path,
-      data: Data = internalDataRef.current
+      data: Data = internalDataRef.current,
+      fullData: Data = internalDataRef.current
     ): DataPathHandlerParameters => {
       const value = pointer.has(data, path)
         ? pointer.get(data, path)
@@ -803,7 +804,7 @@ export default function Provider<Data extends JsonObject>(
         displayValue,
         label,
         props,
-        data: internalDataRef.current, // always use the internal data
+        data: fullData,
         error,
       }
     },
@@ -817,7 +818,19 @@ export default function Provider<Data extends JsonObject>(
     (
       data: Data,
       handler: TransformData | FilterData,
-      { remove = false, mutate = true, fireHandlerWhen = null } = {}
+      {
+        remove = false,
+        mutate = true,
+        fireHandlerWhen = null,
+        fullData = undefined,
+        includeContainers = false,
+      }: {
+        remove?: boolean
+        mutate?: boolean
+        fireHandlerWhen?: (params: { type: unknown }) => boolean
+        fullData?: Data
+        includeContainers?: boolean
+      } = {}
     ) => {
       const freshData = {} as Data
       const mutateEntry = (path: Path, result: boolean | unknown) => {
@@ -839,30 +852,39 @@ export default function Provider<Data extends JsonObject>(
       }
 
       if (typeof handler === 'function') {
+        const sourceData = data
         const run = (path) => {
           const { type } = fieldDisplayValueRef.current[path] || {}
           if (fireHandlerWhen?.({ type }) !== false) {
             const result = handler(
-              getDataPathHandlerParameters(path, data)
+              getDataPathHandlerParameters(path, data, fullData)
             )
             mutateEntry(path, result)
           }
         }
 
-        // First, iterate over fields which are already mounted
-        for (const path in fieldInternalsRef.current) {
-          const exists = pointer.has(data, path)
-          if (exists) {
-            run(path)
+        if (!includeContainers) {
+          // Keep the existing field-first order for edits and output.
+          for (const path in fieldInternalsRef.current) {
+            if (pointer.has(data, path)) {
+              run(path)
+            }
           }
         }
 
-        // Then iterate over the rest of the internal data set
-        pointer.walk(internalDataRef.current, (value, path) => {
-          if (fieldInternalsRef.current[path] === undefined) {
-            run(path)
-          }
-        })
+        pointer.walk(
+          sourceData,
+          (_, path) => {
+            if (
+              includeContainers ||
+              fieldInternalsRef.current[path] === undefined
+            ) {
+              run(path)
+            }
+          },
+          undefined,
+          { includeContainers }
+        )
 
         if (!mutate) {
           return freshData
@@ -993,7 +1015,7 @@ export default function Provider<Data extends JsonObject>(
 
   const fieldInternalsRef = useRef<FieldInternalsRef>({})
 
-  // Paths of password-like fields, kept out of session storage.
+  // Paths of password-like and card fields, kept out of session storage.
   // A path stays in here, so a revealed password (type="text") is still covered.
   const credentialPathsRef = useRef<Set<Path>>(new Set())
 
@@ -1036,6 +1058,25 @@ export default function Provider<Data extends JsonObject>(
 
     return false
   }, [])
+
+  const transformInputData = useCallback(
+    (data: Data) =>
+      transformIn && data !== undefined
+        ? mutateDataHandler(data, transformIn, {
+            fullData: data,
+            includeContainers: true,
+          })
+        : data,
+    [mutateDataHandler, transformIn]
+  )
+
+  const initialData = useMemo<Data>(() => {
+    return transformInputData(untransformedInitialData)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Avoid triggering code that should only run initially
+  }, [])
+  if (internalDataRef.current === untransformedInitialData) {
+    internalDataRef.current = initialData
+  }
 
   // - Shared state
   // Pre-seed the shared store synchronously so that child components (e.g.
@@ -1176,12 +1217,14 @@ export default function Provider<Data extends JsonObject>(
       const hasChanged = !shallowEqual(data, cacheRef.current.data)
       cacheRef.current.data = data
 
-      if (hasChanged) {
-        return data
+      // Controlled forms can pass the same data back from onChange.
+      if (hasChanged && data !== internalDataRef.current) {
+        return transformInputData(data)
       }
     }
 
     return internalDataRef.current
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Only react to data changes, not to a new "transformIn" function
   }, [id, initialData, sharedData, data])
 
   internalDataRef.current =
@@ -2369,7 +2412,7 @@ function useFormStatusBuffer(props: FormStatusBufferProps) {
 export const clearedData = Object.freeze({})
 
 const credentialAutoComplete =
-  /(^|\s)(current-password|new-password|one-time-code)(\s|$)/
+  /(^|\s)(current-password|new-password|one-time-code|cc-number|cc-csc)(\s|$)/i
 
 // Resolves a "*" token to every index of the array it points into,
 // e.g. "/users/*/password" to "/users/0/password" and "/users/1/password".

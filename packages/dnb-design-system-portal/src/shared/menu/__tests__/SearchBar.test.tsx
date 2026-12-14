@@ -12,18 +12,19 @@ import { Autocomplete } from '@dnb/eufemia/src/components'
 import { Provider } from '@dnb/eufemia/src/shared'
 import { formatSearchResultMarkdown } from '../SearchBarMarkdown'
 import { SearchBarInput } from '../SearchBar'
+import type { SearchHit } from 'eufemia-portal-search/config'
 
 const { search } = vi.hoisted(() => ({
-  search: vi.fn().mockResolvedValue({ hits: [] }),
+  search: vi.fn<() => Promise<SearchHit[]>>().mockResolvedValue([]),
 }))
 
-vi.mock('algoliasearch/lite', () => ({
-  default: () => ({
-    initIndex: () => ({
-      search,
-    }),
-  }),
+vi.mock('../../../../vite/client/search-docs', () => ({
+  searchDocs: search,
 }))
+
+function result(url: string, title: string): SearchHit {
+  return { url, title, pageTitle: title, headings: [], snippet: '' }
+}
 
 type CustomResizeTo = (opts: { width?: number; height?: number }) => void
 
@@ -56,7 +57,7 @@ beforeAll(() => {
 
 afterEach(() => {
   cleanup()
-  search.mockReset().mockResolvedValue({ hits: [] })
+  search.mockReset().mockResolvedValue([])
 })
 
 describe('SearchBar', () => {
@@ -136,16 +137,12 @@ describe('SearchBarInput', () => {
     fireEvent.focus(input)
     fireEvent.change(input, { target: { value: 'button' } })
     await waitFor(() =>
-      expect(search).toHaveBeenLastCalledWith('button', {
-        filters: 'platform:web',
-      })
+      expect(search).toHaveBeenLastCalledWith('button', 'web')
     )
     await waitFor(() =>
-      expect(document.body.textContent).toContain('No options')
+      expect(document.body.textContent).toContain('No results found')
     )
-    expect(search).toHaveBeenLastCalledWith('button', {
-      filters: 'platform:web',
-    })
+    expect(search).toHaveBeenLastCalledWith('button', 'web')
     expect(
       document.querySelector<HTMLInputElement>('input[value="web"]')
         ?.checked
@@ -153,12 +150,10 @@ describe('SearchBarInput', () => {
     for (const platform of ['ios', 'android', 'web']) {
       fireEvent.click(document.querySelector(`input[value="${platform}"]`))
       await waitFor(() =>
-        expect(search).toHaveBeenLastCalledWith('button', {
-          filters: `platform:${platform}`,
-        })
+        expect(search).toHaveBeenLastCalledWith('button', platform)
       )
       await waitFor(() =>
-        expect(document.body.textContent).toContain('No options')
+        expect(document.body.textContent).toContain('No results found')
       )
       expect(
         document.querySelector<HTMLInputElement>(
@@ -170,10 +165,8 @@ describe('SearchBarInput', () => {
   })
 
   it('ignores a pending response from the previous platform', async () => {
-    let resolveIos: (value: { hits: unknown[] }) => void
-    search.mockResolvedValueOnce({
-      hits: [{ slug: 'web/button', title: 'Web Button' }],
-    })
+    let resolveIos: (value: SearchHit[]) => void
+    search.mockResolvedValueOnce([result('/web/button/', 'Web Button')])
     render(<SearchBarInput />)
     const input = document.querySelector('#portal-search')
     fireEvent.focus(input)
@@ -190,14 +183,12 @@ describe('SearchBarInput', () => {
     )
     fireEvent.click(document.querySelector('input[value="ios"]'))
     await waitFor(() =>
-      expect(search).toHaveBeenLastCalledWith('button', {
-        filters: 'platform:ios',
-      })
+      expect(search).toHaveBeenLastCalledWith('button', 'ios')
     )
     expect(document.body.textContent).not.toContain('Web Button')
-    search.mockResolvedValueOnce({
-      hits: [{ slug: 'android/button', title: 'Android Button' }],
-    })
+    search.mockResolvedValueOnce([
+      result('/android/button/', 'Android Button'),
+    ])
     fireEvent.click(document.querySelector('input[value="android"]'))
     await waitFor(() =>
       expect(document.querySelector('[role="option"]')?.textContent).toBe(
@@ -205,28 +196,23 @@ describe('SearchBarInput', () => {
       )
     )
     await act(async () =>
-      resolveIos({ hits: [{ slug: 'ios/button', title: 'iOS Button' }] })
+      resolveIos([result('/ios/button/', 'iOS Button')])
     )
     expect(document.querySelector('[role="option"]')?.textContent).toBe(
       'Android Button'
     )
   })
 
-  it('offers each section once without nested links and opens the selected heading with Enter', async () => {
+  it('opens the selected heading with Enter and renders the excerpt without nested links', async () => {
     const hit = {
-      slug: 'web/components/search',
+      url: '/web/components/search/#keyboard-shortcut',
       pageTitle: 'Search → Overview',
       title: 'Keyboard shortcut',
-      hash: 'keyboard-shortcut',
       headings: ['Overview', 'Behavior'],
-      _snippetResult: {
-        content: {
-          value:
-            'Use <em>Cmd+K</em> to focus the `&lt;<em>button</em>&gt;` search. Keep &amp; and &amp;lt;Td&amp;gt;.',
-        },
-      },
+      snippet:
+        'Use Cmd+K to focus the `<button>` search. Keep & and &lt;Td&gt;.',
     }
-    search.mockResolvedValueOnce({ hits: [hit, hit] })
+    search.mockResolvedValueOnce([hit])
     function Location() {
       useNavigateSetup()
       const location = useLocation()
@@ -278,39 +264,12 @@ describe('SearchBarInput', () => {
     )
   })
 
-  it('keeps legacy headings independently selectable while the index migrates', async () => {
-    search.mockResolvedValueOnce({
-      hits: [
-        {
-          slug: 'web/components/button',
-          title: 'Button',
-          headings: [null, { value: 'Keyboard', slug: 'keyboard' }],
-        },
-      ],
-    })
-    render(
-      <MemoryRouter>
-        <SearchBarInput />
-      </MemoryRouter>
-    )
-    const input = document.querySelector('#portal-search')
-    fireEvent.focus(input)
-    fireEvent.change(input, { target: { value: 'button' } })
-    await waitFor(() =>
-      expect(document.querySelectorAll('[role="option"]')).toHaveLength(2)
-    )
-    expect(
-      document.querySelectorAll('[role="option"]')[1].textContent
-    ).toContain('Keyboard')
-    expect(document.querySelector('[role="option"] a')).toBeNull()
-  })
-
   it.each(['compact', 'hero'] as const)(
     'renders %s search results in a portaled panel',
     async (variant) => {
-      search.mockResolvedValueOnce({
-        hits: [{ slug: 'web/components/button', title: 'Button' }],
-      })
+      search.mockResolvedValueOnce([
+        result('/web/components/button/', 'Button'),
+      ])
       render(
         <MemoryRouter>
           <SearchBarInput variant={variant} />
@@ -334,11 +293,9 @@ describe('SearchBarInput', () => {
   )
 
   it('keeps searching when the query callback returns a value', async () => {
-    search.mockResolvedValueOnce({
-      hits: [
-        { slug: 'web/layout-and-typography/layout/space', title: 'Space' },
-      ],
-    })
+    search.mockResolvedValueOnce([
+      result('/web/layout-and-typography/layout/space/', 'Space'),
+    ])
     const onQuery = vi.fn(() => true)
     render(
       <MemoryRouter>
@@ -359,9 +316,7 @@ describe('SearchBarInput', () => {
   })
 
   it('updates results after successive queries instead of retaining the first revision', async () => {
-    search.mockResolvedValue({
-      hits: [{ slug: 'web/components/button', title: 'Button' }],
-    })
+    search.mockResolvedValue([result('/web/components/button/', 'Button')])
     render(
       <MemoryRouter>
         <SearchBarInput />
@@ -375,9 +330,7 @@ describe('SearchBarInput', () => {
         'Button'
       )
     )
-    search.mockResolvedValue({
-      hits: [{ slug: 'web/components/card', title: 'Card' }],
-    })
+    search.mockResolvedValue([result('/web/components/card/', 'Card')])
     fireEvent.change(input, { target: { value: 'card' } })
     await waitFor(() =>
       expect(document.querySelector('[role="option"]')?.textContent).toBe(
@@ -387,13 +340,13 @@ describe('SearchBarInput', () => {
     expect(
       document.querySelector('.dnb-autocomplete--show-indicator')
     ).toBeNull()
-    search.mockResolvedValue({ hits: [] })
+    search.mockResolvedValue([])
   })
 
   it('shows results after the search query changes', async () => {
-    search.mockResolvedValueOnce({
-      hits: [{ slug: 'web/components/button', title: 'Button' }],
-    })
+    search.mockResolvedValueOnce([
+      result('/web/components/button/', 'Button'),
+    ])
     render(
       <MemoryRouter>
         <SearchBarInput onQuery={(value) => value === 'dance'} />
@@ -419,7 +372,7 @@ describe('SearchBarInput', () => {
 
   it('stops loading when cleared and ignores the pending response', async () => {
     const calls = search.mock.calls.length
-    let resolveSearch: (value: { hits: unknown[] }) => void
+    let resolveSearch: (value: SearchHit[]) => void
     search.mockReturnValueOnce(
       new Promise((resolve) => {
         resolveSearch = resolve
@@ -436,53 +389,12 @@ describe('SearchBarInput', () => {
         document.querySelector('.dnb-autocomplete--show-indicator')
       ).toBeNull()
     )
-    resolveSearch({ hits: [] })
+    resolveSearch([])
     await waitFor(() => expect((input as HTMLInputElement).value).toBe(''))
-    expect(document.body.textContent).not.toContain('No options')
+    expect(document.body.textContent).not.toContain('No results found')
   })
 
-  it('shows List results without pages marked search: false', async () => {
-    search.mockResolvedValueOnce({
-      hits: [
-        { slug: 'uilib/components/list', title: 'List' },
-        {
-          slug: 'uilib/components/list/visual-tests/custom-cells',
-          title: 'List visual test',
-          search: false,
-        },
-      ],
-    })
-    render(
-      <MemoryRouter>
-        <SearchBarInput />
-      </MemoryRouter>
-    )
-
-    const input = document.querySelector('#portal-search')
-    fireEvent.focus(input)
-    fireEvent.change(input, { target: { value: 'list' } })
-
-    await waitFor(() => {
-      expect(document.querySelector('[role="option"]')?.textContent).toBe(
-        'List'
-      )
-    })
-    expect(document.body.textContent).not.toContain('List visual test')
-    expect(document.body.textContent).not.toContain(
-      'includes is not a function'
-    )
-  })
-
-  it('shows no options in English when every result is marked search: false, also with the Norwegian component locale', async () => {
-    search.mockResolvedValueOnce({
-      hits: [
-        {
-          slug: 'uilib/components/list/visual-tests/custom-cells',
-          title: 'List visual test',
-          search: false,
-        },
-      ],
-    })
+  it('shows the no-results message in English with the Norwegian component locale', async () => {
     render(
       <Provider locale="nb-NO">
         <SearchBarInput />
@@ -494,9 +406,8 @@ describe('SearchBarInput', () => {
     fireEvent.change(input, { target: { value: 'list' } })
 
     await waitFor(() => {
-      expect(document.body.textContent).toContain('No options')
+      expect(document.body.textContent).toContain('No results found')
     })
-    expect(document.body.textContent).not.toContain('List visual test')
   })
 
   it('renders the search input', () => {

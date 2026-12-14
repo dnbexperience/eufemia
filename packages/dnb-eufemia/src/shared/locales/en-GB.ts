@@ -94,6 +94,7 @@ export default {
     Search: {
       label: 'Search',
       placeholder: 'Search ...',
+      noOptions: 'No results found',
     },
     Autocomplete: {
       title: 'Type and select',

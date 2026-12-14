@@ -1,6 +1,8 @@
 import { render, waitFor } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { Provider } from '@dnb/eufemia/src/shared'
 import PageNotFound from '../../docs/404'
 
 vi.mock('../../shared/parts/Layout', () => ({
@@ -24,21 +26,43 @@ describe('PageNotFound', () => {
     )
   })
 
-  it('shows the requested path in English', async () => {
+  it('shows the current path when rendered without a location prop', () => {
     const { container } = render(
-      <MemoryRouter initialEntries={['/does-not-exist/']}>
+      <MemoryRouter initialEntries={['/404/']}>
         <PageNotFound />
       </MemoryRouter>
     )
 
-    await waitFor(() => {
-      expect(
-        container.querySelector('.dnb-global-error').textContent
-      ).toContain("There's no page at the address: /does-not-exist/")
-    })
-    expect(container.querySelector('h1').textContent).toBe(
-      "We can't find the page you're looking for …"
+    expect(
+      container.querySelector('.dnb-global-error').textContent
+    ).toContain('/404/')
+  })
+
+  it('is in English when the demos use another locale', () => {
+    const { container } = render(
+      <Provider locale="nb-NO">
+        <MemoryRouter initialEntries={['/does-not-exist/']}>
+          <PageNotFound />
+        </MemoryRouter>
+      </Provider>
     )
+
+    expect(
+      container.querySelector('.dnb-global-error').textContent
+    ).toContain("There's no page at the address: /does-not-exist/")
+  })
+
+  it('leaves the address out of the prerendered markup', () => {
+    // The prerendered 404 page is served for every unknown address, so it
+    // must not show the address it was prerendered at
+    const html = renderToString(
+      <MemoryRouter initialEntries={['/404/']}>
+        <PageNotFound />
+      </MemoryRouter>
+    )
+
+    expect(html).toContain('dnb-global-error')
+    expect(html).not.toContain('/404/')
   })
 
   it('suggests pages for a mistyped path', async () => {

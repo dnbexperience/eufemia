@@ -6,7 +6,6 @@ import {
   getPortalPages,
 } from '../client/plugins/portal-pages.ts'
 import { isFirstTabPage } from '../client/plugins/portal-pages.shared.ts'
-import { shouldIncludeInAlgolia } from '../prod/algolia-helpers.mjs'
 import { readRenderedToc } from '../prod/portal-toc.ts'
 import { buildSearchRecords } from './search-records.ts'
 import type { SearchRecord } from './search-records.ts'
@@ -14,7 +13,15 @@ import type { SearchRecord } from './search-records.ts'
 export async function generateSearchRecords({
   docsDir = getDefaultDocsDir(),
   renderedDir,
-}: { docsDir?: string; renderedDir?: string } = {}) {
+  renderedUrls,
+}: {
+  docsDir?: string
+  renderedDir?: string
+  renderedUrls?: string[]
+} = {}) {
+  const renderedSlugs =
+    renderedUrls &&
+    new Set(renderedUrls.map((url) => url.replace(/^\/+|\/+$/g, '')))
   const { files, allMdxNodes } = getPortalPages(docsDir)
   const excludeMdxPaths = new Set(
     files
@@ -38,7 +45,8 @@ export async function generateSearchRecords({
       file.type !== 'mdx' ||
       isFirstTabPage(file) ||
       frontmatter.search === false ||
-      !shouldIncludeInAlgolia({ ...frontmatter, slug })
+      !shouldIncludeInSearch({ ...frontmatter, slug }) ||
+      (renderedSlugs && !renderedSlugs.has(slug))
     ) {
       continue
     }
@@ -106,4 +114,27 @@ export async function generateSearchRecords({
   }
 
   return records
+}
+
+const excludedSlugPartials = [
+  'web/releases-and-upgrades/versions/',
+  'EUFEMIA_CHANGELOG',
+]
+
+export function shouldIncludeInSearch({
+  slug,
+  draft,
+  route,
+}: {
+  slug: string
+  draft?: boolean
+  route?: boolean
+}) {
+  return (
+    !slug.includes('not_in_use') &&
+    !slug.split('/').includes('visual-tests') &&
+    !excludedSlugPartials.some((partial) => slug.includes(partial)) &&
+    draft !== true &&
+    route !== false
+  )
 }

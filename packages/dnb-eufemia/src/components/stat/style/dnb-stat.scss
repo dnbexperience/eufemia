@@ -4,6 +4,7 @@
  */
 
 @use '../../../style/core/utilities.scss' as utilities;
+@use '../../../fragments/animated-digits/style/dnb-animated-digits.scss';
 
 .dnb-stat {
   &--tone-positive {
@@ -22,6 +23,10 @@
 
     // Ensure numbers are not broken in the middle, but allow breaking between currency and amount, or between prefix/suffix and the amount.
     word-break: keep-all;
+
+    &--inherit-line-height {
+      line-height: inherit;
+    }
   }
   &__content-item {
     @include utilities.spaceReset();
@@ -110,6 +115,7 @@
   &__sign {
     margin-inline-end: 0.2em;
   }
+
   &__currency:has(~ .dnb-stat__amount) {
     margin-inline-end: 0.2em;
   }
