@@ -270,6 +270,53 @@ describe('makePropertiesFile', () => {
     )
   })
 
+  it('holds back a contrast regression when Figma changes an accepted token', async () => {
+    const fs = await import('fs')
+    const themePath = 'src/style/themes/figma'
+    const figmaPath = themePath + '/brand/birdhouse-dark.tokens.json'
+    const lockPath = themePath + '/makeProperties.lock.json'
+    const originalFigma = fs.readFileSync(figmaPath, 'utf-8')
+    const originalLock = fs.readFileSync(lockPath, 'utf-8')
+    const figma = JSON.parse(originalFigma)
+    const focus = figma.color.stroke['action-focus']
+    const background = figma.color.background['neutral-base']
+    const theme = 'Birdhouse dark'
+    const token = '--token-color-stroke-action-focus'
+
+    delete focus.$extensions['com.figma.aliasData']
+    delete background.$extensions['com.figma.aliasData']
+    focus.$value = { hex: '#444', alpha: 1 }
+    background.$value = { hex: '#000', alpha: 1 }
+
+    const originalArgs = process.argv
+    try {
+      fs.writeFileSync(figmaPath, JSON.stringify(figma))
+      fs.writeFileSync(
+        lockPath,
+        JSON.stringify([
+          { theme, token, declaration: '#444', type: 'accept' },
+        ])
+      )
+      await makePropertiesFile()
+
+      focus.$value = background.$value
+      fs.writeFileSync(figmaPath, JSON.stringify(figma))
+      process.argv = [...originalArgs, '--update-lock']
+      await makePropertiesFile()
+
+      const entry = readLockedTokens(lockPath).find(
+        (entry) => entry.theme === theme && entry.token === token
+      )
+      expect(entry).toMatchObject({ declaration: '#444' })
+      expect(entry).not.toHaveProperty('type')
+    } finally {
+      process.argv = originalArgs
+      fs.writeFileSync(figmaPath, originalFigma)
+      fs.writeFileSync(lockPath, originalLock)
+      await makePropertiesFile()
+    }
+  })
+
   it('restores the written files when a run fails', async () => {
     const fs = await import('fs')
     const path = await import('path')

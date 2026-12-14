@@ -1533,7 +1533,11 @@ const runDesignTokenFactory = async () => {
       )
 
       for (const heldBackToken of heldBack.filter(
-        ({ token }) => !manual.some((entry) => entry.token === token)
+        ({ token }) =>
+          !lockedTokens.some(
+            (entry) =>
+              entry.type && entry.theme === name && entry.token === token
+          )
       )) {
         const source = sources.find(({ main }) =>
           main.has(heldBackToken.token)
