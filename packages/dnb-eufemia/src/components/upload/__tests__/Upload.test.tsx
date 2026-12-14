@@ -1150,6 +1150,32 @@ describe('Upload', () => {
     ])
   })
 
+  it('will accept duplicate files when allowDuplicates is enabled after mount', async () => {
+    const id = 'allow-duplicates-after-mount'
+
+    const { result } = renderHook(useUpload, { initialProps: id })
+
+    const { rerender } = render(<Upload {...defaultProps} id={id} />)
+
+    const element = document.querySelector('.dnb-upload')
+    const file1 = createMockFile('fileName-1.png', 100, 'image/png')
+
+    fireEvent.drop(element, {
+      dataTransfer: { files: [file1] },
+    })
+
+    rerender(<Upload {...defaultProps} id={id} allowDuplicates />)
+
+    fireEvent.drop(element, {
+      dataTransfer: { files: [file1] },
+    })
+
+    expect(result.current.files).toEqual([
+      { file: file1, id: expect.any(String), exists: false },
+      { file: file1, id: expect.any(String), exists: true },
+    ])
+  })
+
   it('will not highlight same file when allowDuplicates', async () => {
     const id = 'not-highlight-duplicates'
 
