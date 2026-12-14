@@ -22,8 +22,9 @@ p > .dnb-icon {
 
   white-space: nowrap; // keep the alignment helper on the line of the SVG
 
-  // App resets that make SVGs blocks would move them below the helper
-  > svg {
+  // App resets that make SVGs or images blocks would move them below the helper
+  > svg,
+  > img {
     display: inline-block;
   }
 }
@@ -41,6 +42,11 @@ p > .dnb-icon--custom-size::before {
     .dnb-pagination__button--next
   ) {
   @include lineBox();
+
+  // App resets that make SVGs blocks would move them below the helper
+  .dnb-icon > svg {
+    display: inline-block;
+  }
 }
 
 // The skeleton font would paint the alignment character as a block

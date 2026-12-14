@@ -52,6 +52,7 @@ const fixtures = `
     .join('')}
 
   <p class="dnb-p" data-case="icon-custom-size"><span role="presentation" aria-hidden="true" class="dnb-icon dnb-icon--custom-size"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 16 16"><path d="M2 2h12v12H2z"/></svg></span><span>Text</span></p>
+  <p class="dnb-p" data-case="icon-image"><span role="presentation" aria-hidden="true" class="dnb-icon dnb-icon--default"><img src="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}" alt="" /></span><span>Text</span></p>
   <p class="dnb-p" data-case="icon-text-indent" style="text-indent: 2rem">${icon('default')}<span>Text</span></p>
 
   <div data-case="text-counter">${textCounter()}</div>
@@ -218,25 +219,17 @@ test('leaves skeleton text without the alignment character', async ({
   expect(contents).toEqual(['"\u2060"', 'none', 'none'])
 })
 
-test('keeps the SVG inside icons in paragraphs when an app reset makes SVGs blocks', async ({
+test('keeps icons the same when an app reset makes SVGs and images blocks', async ({
   page,
 }) => {
   // Like Tailwind preflight and other popular CSS resets
-  const appReset = 'svg { display: block; vertical-align: middle; }'
+  const appReset = 'svg, img { display: block; vertical-align: middle; }'
 
   for (const doctype of [doctypes.standards, doctypes.limitedQuirks]) {
+    await render(page, doctype, baseCss + quirksCss)
+    const withoutReset = await geometry(page)
+
     await render(page, doctype, appReset + baseCss + quirksCss)
-
-    const offsets = await page
-      .locator('p > .dnb-icon')
-      .evaluateAll((icons) =>
-        icons.map(
-          (element) =>
-            element.querySelector('svg').getBoundingClientRect().top -
-            element.getBoundingClientRect().top
-        )
-      )
-
-    expect(offsets.every((offset) => offset === 0)).toBe(true)
+    expect(await geometry(page)).toEqual(withoutReset)
   }
 })
