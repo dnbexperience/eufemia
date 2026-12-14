@@ -1,0 +1,25 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+The upload button gets its accessible name from `title` and the button text, and screen readers read `text` as its description.
+
+### Do and don't
+
+**Do**
+
+- Keep `title` and `text`, or replace them with your own, so the upload button tells users what to upload.
+- Set `isLoading` on a file while it is being processed, so the file shows the `loadingText` and its delete button is disabled.
+- Set `errorMessage` on a file to show what went wrong right below that file.
+
+**Don't**
+
+- Present drag and drop as the only way to add files, since keyboard and screen reader users add files with the upload button.
+- Set `title` and `text` to `false` unless nearby content explains what to upload.
+- Set `removeDeleteButton` unless users have another way to remove the file.
+
+### Screen readers and focus
+
+Uploaded files are listed in a list labeled by `listAriaLabel`. Deleting a file moves focus to the upload button, unless the button was hidden because `filesAmountLimit` was reached.

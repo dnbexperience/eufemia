@@ -1,0 +1,24 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+Without visible text, the HelpButton gets its accessible name from `title`, or "Help text" by default.
+
+### Do and don't
+
+**Do**
+
+- Set `title` to describe what the help is about, for example "Help with account number".
+- Place the HelpButton right next to the label or control it explains.
+- Pass the props you receive in `render` to your trigger, for example as `triggerProps`, so it keeps its accessible name.
+
+**Don't**
+
+- Leave the default `title` when several help buttons are on the same page, since they will all be announced as "Help text".
+- Use a HelpButton for actions other than showing help. Use a [Button](/web/components/button/) instead.
+
+### Screen readers
+
+With the `question` and `information` icons, the HelpButton also gets a role description such as "Help button". When it has `children`, it opens them in a [Dialog](/web/components/dialog/), and `title` is used as both the button label and the dialog title.

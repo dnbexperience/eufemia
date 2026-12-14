@@ -1,0 +1,25 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+The Autocomplete input uses `role="combobox"` and controls a listbox of options.
+
+### Do and don't
+
+**Do**
+
+- Provide a `label`, and use `labelSrOnly` when it should only be read by screen readers.
+- Keep `%s` in a custom `ariaLiveOptions` text, since it is replaced with the number of options found.
+- Use `aria-hidden="true"` or an `aria-label` on custom option content, since VoiceOver reads the active option from it.
+
+**Don't**
+
+- Use `title` or `placeholder` instead of a `label`, since the placeholder disappears once an option is selected.
+- Put links, buttons, or other interactive elements inside options.
+- Set `status` to `true` without showing the message yourself, since a color change alone is not enough.
+
+### Keyboard and screen readers
+
+The arrow keys open the list and move between options, and screen readers announce how many options match while the user types.

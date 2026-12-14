@@ -1,0 +1,24 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+The calendar uses `role="grid"`, and screen readers announce the month when it changes and the dates picked in the calendar.
+
+### Do and don't
+
+**Do**
+
+- Provide a `label`, and use `labelSrOnly` when it should only be read by screen readers.
+- Validate typed dates yourself, or use [Field.Date](/web/forms/feature-fields/Date/), since `minDate` and `maxDate` only limit the calendar.
+
+**Don't**
+
+- Set `disableAutofocus` unless you move focus into the calendar yourself.
+- Set `preventClose` unless you need it, since it also stops Escape from closing the calendar.
+- Set `status` to `true` without showing the message yourself, since a color change alone is not enough.
+
+### Focus management
+
+When the calendar opens, focus moves to the selected date, or to the calendar when no date is selected. Escape closes the calendar and returns focus.
