@@ -15,6 +15,7 @@ import {
   cpSync,
   existsSync,
   mkdtempSync,
+  readFileSync,
   readdirSync,
   rmSync,
   statSync,
@@ -23,6 +24,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
+import { gzipSync } from 'node:zlib'
 import { getNpmCli } from '../packages/dnb-eufemia/scripts/postbuild/validatePackageContents.mjs'
 
 const smokeRoot = path.dirname(fileURLToPath(import.meta.url))
@@ -95,7 +97,8 @@ const TREE_SHAKING_BUDGET_RATIO = 0.5
 // consumer's emitted JS against the installed package's full ESM barrels (main +
 // extensions). Vite emits a single readable bundle, so the budget is checked
 // there; Next.js splits its output across server and client chunks, which are
-// not comparable to a single barrel.
+// not comparable to a single barrel. The Vite fixture also builds apps that
+// import only Button.
 function assertTreeShaking(fixture, workDir, built) {
   if (fixture !== 'vite') {
     return
@@ -131,6 +134,26 @@ function assertTreeShaking(fixture, workDir, built) {
   console.log(
     `Tree-shaking OK: consumer JS ${toKB(consumerJsBytes)} is ${share}% of the ${toKB(fullLibraryBytes)} full library ESM (budget ${Math.round(TREE_SHAKING_BUDGET_RATIO * 100)}%, ${toKB(budgetBytes)}).`
   )
+
+  // The fixture's vite.config.ts fails these builds when they bundle code that
+  // Button doesn't use. Log their size to follow what Button costs.
+  const buttonOnlyDir = path.join(workDir, 'dist-button')
+  if (!existsSync(buttonOnlyDir)) {
+    throw new Error('Button-only builds emitted nothing in dist-button')
+  }
+  for (const importPath of readdirSync(buttonOnlyDir)) {
+    const js = listFilesRecursively(path.join(buttonOnlyDir, importPath))
+      .filter((file) => file.endsWith('.js'))
+      .map((file) => readFileSync(file))
+    const bytes = js.reduce((sum, code) => sum + code.length, 0)
+    const gzipBytes = js.reduce(
+      (sum, code) => sum + gzipSync(code).length,
+      0
+    )
+    console.log(
+      `Button-only JS (${importPath}): ${toKB(bytes)}, ${toKB(gzipBytes)} gzipped, without React.`
+    )
+  }
 }
 
 const USAGE =

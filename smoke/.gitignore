@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-button/
 .next/
 out/
 next-env.d.ts
