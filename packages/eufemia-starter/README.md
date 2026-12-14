@@ -13,6 +13,9 @@ package, build Eufemia first and run:
 yarn workspace eufemia-starter test:types:published
 ```
 
+In the StackBlitz template, the imports already point to the installed
+package, so run `yarn test:types:published` there.
+
 ## Removing unused Eufemia CSS
 
 The normal production build removes unused Eufemia component CSS:

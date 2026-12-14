@@ -206,6 +206,11 @@ jobs:
           # after a failure on a Friday. After that, "Re-run all jobs".
           retention-days: 7
 
+      # Like in consumer-smoke.yml: check the starter code against the built
+      # type definitions, the way a consumer uses the published package.
+      - name: Starter type check against the built package
+        run: yarn workspace eufemia-starter test:types:published
+
       # Pack once and run both consumer builds last. A regression fails this job,
       # and the OIDC-enabled release job (`needs: build`) never starts — so the
       # artifact uploaded above is only ever published if these pass. It packs
