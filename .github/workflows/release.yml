@@ -1,94 +1,690 @@
-name: Eufemia Release
+name: Release
+
+# The release workflow of a maintenance branch (`<major>.x`). It mirrors the
+# release workflow on main, without the portal jobs: the portal is deployed
+# from the `release` branch only. Keep the two in sync when the release
+# hardening on main changes.
 
 on:
   push:
     branches:
-      - 'release'
-      - 'portal'
-      - 'beta'
-      - 'alpha'
-      - 'next'
       - '*.x'
+  # Verifies the release configuration, the npm Trusted Publishing (OIDC)
+  # authentication and the GitHub token without publishing anything, so a
+  # maintenance line can be proven releasable before a fix has to ship.
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Verify the release without publishing (semantic-release --dry-run)
+        type: boolean
+        default: true
 
+# Releases queue; they are never cancelled mid-flight. semantic-release pushes
+# the version tag and the changelog commit BEFORE the publish plugins run (see
+# semantic-release's index.js: `tag()` and `push()` precede `plugins.publish()`),
+# so a run interrupted in that window leaves the tag in git with nothing on npm.
+# The next run then treats that tag as the last release and computes the version
+# after it, so the interrupted version is skipped on npm for good and needs
+# manual recovery. `cancel-in-progress: true` made an ordinary second push to a
+# release branch enough to trigger that, which is why releases wait instead.
+#
+# Queueing keeps at most one run pending per group (GitHub's default `single`
+# behaviour): a newer push supersedes the earlier run while it is still pending,
+# which is safe — semantic-release analyses every commit since the last tag, so
+# the superseded commits are still released by the run that does start.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
-  contents: write # Required for semantic-release to push tags and changelog
-  issues: write # Required for semantic-release to comment on issues
-  pull-requests: write # Required for semantic-release to comment on PRs
-  id-token: write # Required for npm provenance
+  contents: read
 
-env:
-  GH_EMAIL: ${{ secrets.GH_EMAIL }}
-  GH_NAME: ${{ secrets.GH_NAME }}
-  GH_TOKEN: ${{ secrets.GH_TOKEN }}
-  NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-  FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
-  FIGMA_ICONS_FILE: ${{ secrets.FIGMA_ICONS_FILE }}
-  ALGOLIA_APP_ID: ${{ secrets.ALGOLIA_APP_ID }}
-  ALGOLIA_INDEX_NAME: ${{ secrets.ALGOLIA_INDEX_NAME }}
-  ALGOLIA_SEARCH_KEY: ${{ secrets.ALGOLIA_SEARCH_KEY }}
-  ALGOLIA_API_KEY: ${{ secrets.ALGOLIA_API_KEY }}
+# No workflow-wide `env:` on purpose: secrets are scoped to the individual steps
+# that need them. The build job has no publish authority; npm OIDC and GitHub
+# write permissions exist only in the release job. FIGMA_* is not used by the
+# release flow, so it is intentionally not injected anywhere.
 
 jobs:
-  action:
-    name: Run release and deploy
+  build:
+    name: Build and validate release
 
     runs-on: ubuntu-latest
 
+    # Bound how long a release can occupy the concurrency group. Because releases
+    # now queue instead of cancelling (see the note above), a stuck run would
+    # hold back every later release, and GitHub's default job limit is 6 hours.
+    # The whole release job on the previous single-job workflow measured 7-20
+    # minutes; this job adds the two consumer smoke builds on top, so 45 minutes
+    # is several times the observed cost and only fires on a genuine hang.
+    timeout-minutes: 45
+
+    # The publish job downloads the prepared package by this ID, not by name.
+    # Any job in the run can replace an artifact of the same name, and the
+    # replacement gets a new ID, so a replaced package fails the download
+    # instead of being published.
+    outputs:
+      prepared-package-artifact-id: ${{ steps.upload-prepared-package.outputs.artifact-id }}
+
     steps:
       - name: Git checkout
-        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-          fetch-depth: 2
+          # Release versions are resolved from the commit history and tags,
+          # which need no old file contents.
+          fetch-depth: 0
+          filter: blob:none
 
       - name: Use Node.js
-        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version-file: 'package.json'
-          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+          # No `registry-url`: it makes actions/setup-node write an .npmrc that
+          # conflicts with semantic-release's OIDC auth (EINVALIDNPMTOKEN).
+          # semantic-release publishes to the default public registry and
+          # handles Trusted Publishing itself.
 
-      - name: Use node_modules cache
-        uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
-        id: modules-cache
-        with:
-          path: node_modules
-          key: ${{ secrets.CACHE_VERSION }}-${{ runner.os }}-modules-${{ hashFiles('**/yarn.lock') }}
-          restore-keys: ${{ secrets.CACHE_VERSION }}-${{ runner.os }}-modules-
-
+      # Install from the lockfile on every release instead of restoring the
+      # node_modules cache the other workflows share. On an exact hit that
+      # cache skips the install, so nothing checks it against yarn.lock, and
+      # any run on main can save entries that this branch restores. The
+      # package is built from these dependencies.
       - name: Install dependencies
-        if: steps.modules-cache.outputs.cache-hit != 'true'
         run: yarn install --immutable
 
       - name: Audit dependencies
         run: yarn workspace @dnb/eufemia audit:ci
+        env:
+          YARN_HTTP_TIMEOUT: '360000'
 
       - name: Prebuild Library
         run: yarn workspace @dnb/eufemia prebuild:ci
 
-      - name: Build portal
-        if: (github.ref == 'refs/heads/release' ||
-          github.ref == 'refs/heads/portal')
-        run: yarn workspace dnb-design-system-portal build:ci
-
-      - name: Deploy portal
-        if: (github.ref == 'refs/heads/release' ||
-          github.ref == 'refs/heads/portal')
-        uses: peaceiris/actions-gh-pages@e9c66a37f080288a11235e32cbe2dc5fb3a679cc # v4
-        with:
-          personal_token: ${{ secrets.GH_TOKEN }}
-          publish_dir: ./packages/dnb-design-system-portal/public
-
       - name: Postbuild Library
         run: yarn workspace @dnb/eufemia postbuild:ci
 
+      - name: Prepare publishable package
+        run: yarn workspace @dnb/eufemia publish:prepare
+
+      # The build info, the `--eufemia-version` custom property and the isolated
+      # style scope class all carry the version the prebuild resolved. Every
+      # branch this workflow runs on releases, so a build that stamped a branch
+      # name instead must not reach the publish job.
+      - name: Verify the release version stamp
+        run: |
+          node packages/dnb-eufemia/scripts/postbuild/verifyReleaseVersion.mjs \
+            packages/dnb-eufemia/build
+
+      # Capture the artifact immediately after validation, before the consumer
+      # smoke tests below: they build their fixtures with third-party bundlers
+      # that have write access to build/. Archiving first keeps the package
+      # the release job publishes identical to the one `validate:package`
+      # checked. tar preserves hidden files and executable modes on the way to
+      # the minimal release job.
+      - name: Archive prepared release package
+        run: |
+          tar -czf "$RUNNER_TEMP/prepared-release-package.tar.gz" \
+            -C packages/dnb-eufemia build
+
+      - name: Upload prepared release package
+        id: upload-prepared-package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: prepared-release-package
+          path: ${{ runner.temp }}/prepared-release-package.tar.gz
+          if-no-files-found: error
+          # A week, so "Re-run failed jobs" can still restore it, for example
+          # after a failure on a Friday. After that, "Re-run all jobs".
+          retention-days: 7
+
+      # Pack once and run both consumer builds last. A regression fails this job,
+      # and the OIDC-enabled release job (`needs: build`) never starts — so the
+      # artifact uploaded above is only ever published if these pass. It packs
+      # with the npm from yarn.lock, which semantic-release publishes with.
+      - name: Pack @dnb/eufemia for consumer smoke tests
+        id: smoke-pack
+        run: |
+          tarball="$(cd packages/dnb-eufemia/build && "$GITHUB_WORKSPACE/node_modules/.bin/npm" pack --ignore-scripts --pack-destination "$RUNNER_TEMP" | tail -1)"
+          echo "tarball=$RUNNER_TEMP/$tarball" >> "$GITHUB_OUTPUT"
+
+      # Both consumers in one step: run-smoke.mjs builds them in parallel. On
+      # pull requests that took 48-66 s, against 39 + 51 s in turn; most of
+      # each run is `npm install` of the 28,000-file tarball.
+      - name: Vite and Next.js consumer smoke tests
+        env:
+          TARBALL: ${{ steps.smoke-pack.outputs.tarball }}
+        run: node smoke/run-smoke.mjs vite nextjs --tarball "$TARBALL"
+
+  action:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-latest
+
+    # Same reasoning as the build job: keep a stuck publish from holding the
+    # release queue for GitHub's default 6 hours. This job only installs the
+    # release tooling, restores the validated artifact, runs the guards and
+    # publishes, so 30 minutes is generous.
+    timeout-minutes: 30
+
+    # Only the release branches can deploy to this environment, and the npm
+    # trusted publisher for @dnb/eufemia is bound to it.
+    environment: npm-release
+
+    # semantic-release pushes, tags and comments with GH_TOKEN, so the job token
+    # only reads.
+    permissions:
+      contents: read
+      id-token: write # Required for npm Trusted Publishing (OIDC) and provenance
+
+    outputs:
+      released: ${{ steps.release-info.outputs.released }}
+      notifications: ${{ steps.release.outputs.notifications }}
+      notification-artifact-id: ${{ steps.upload-release-notification.outputs.artifact-id }}
+
+    steps:
+      # A shallow checkout is enough: semantic-release fetches the history and
+      # tags it needs.
+      - name: Git checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Use Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: 'package.json'
+          package-manager-cache: false
+
+      # Only the pinned release tooling runs in this job. Disabling lifecycle
+      # scripts prevents dependency install hooks from using its OIDC authority.
+      - name: Install release tooling
+        run: yarn install --immutable --mode=skip-build
+
+      # By the ID the build job recorded (see its `outputs`). An empty ID would
+      # make download-artifact fetch every artifact of the run, so `missing`
+      # makes the download fail instead.
+      - name: Download prepared release package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.prepared-package-artifact-id || 'missing' }}
+          path: ${{ runner.temp }}/prepared-release-package
+
+      - name: Restore prepared release package
+        run: |
+          rm -rf packages/dnb-eufemia/build
+          tar -xzf "$RUNNER_TEMP/prepared-release-package/prepared-release-package.tar.gz" \
+            -C packages/dnb-eufemia
+
+      # Assert the restored artifact before anything is pointed at it. This is
+      # the step that rejects an artifact carrying a `scripts` field, an
+      # `.npmrc`, a `node_modules`, a `.git` or a `.env`, and it rewrites the
+      # semantic-release config from the trusted checkout so a tampered artifact
+      # cannot change how this credentialed job publishes. semantic-release takes
+      # the first config it finds, and both a `release` field in package.json and
+      # a `.releaserc` outrank the `.releaserc.json` written here, so the step
+      # also fails the release if the artifact carries either.
+      #
+      # It runs before the content validation below on purpose: `npm pack`
+      # executes a package's own `prepack` script even under `--dry-run`, so if
+      # validation went first, the `--ignore-scripts` flag inside
+      # validatePackageContents.mjs would be the only thing standing between a
+      # re-added `scripts` entry and code execution in this job. Rejecting the
+      # manifest first means that flag is defence in depth rather than the sole
+      # control. The reorder is otherwise inert: this step overwrites the
+      # `.releaserc.json` prepareForRelease already put on the artifact, so
+      # validation still sees the same packed file set.
+      - name: Write trusted release config
+        run: |
+          node packages/dnb-eufemia/scripts/postbuild/writeReleaseConfig.mjs \
+            packages/dnb-eufemia/package.json \
+            packages/dnb-eufemia/build
+
+      # Re-run the package-content validation here, in the credentialed job,
+      # against the restored artifact using the validator from this trusted
+      # checkout. The build job already validated the package, but that job is
+      # low-privilege and its output is treated as untrusted — re-validating with
+      # the trusted deny-list / entry-point / size checks before publishing means
+      # a corrupted or tampered artifact is caught in the job that holds the npm
+      # and GitHub credentials. Side-effect free (npm pack --dry-run
+      # --ignore-scripts); a violation fails the release before anything ships.
+      - name: Re-validate restored package contents
+        run: yarn workspace @dnb/eufemia validate:package
+
       - name: Release
-        if: (github.ref == 'refs/heads/release' ||
-          github.ref == 'refs/heads/beta' ||
-          github.ref == 'refs/heads/alpha' ||
-          github.ref == 'refs/heads/next' ||
-          endsWith(github.ref, '.x'))
-        run: yarn workspace @dnb/eufemia publish:ci
+        id: release
+        if: github.repository == 'dnbexperience/eufemia' &&
+          github.event_name == 'push' && endsWith(github.ref, '.x')
+        run: yarn workspace @dnb/eufemia publish:release
+        env:
+          # semantic-release publishes to npm via Trusted Publishing (OIDC): it
+          # exchanges this workflow's id-token for a short-lived npm token, so no
+          # stored publish secret is needed. Requires a Trusted Publisher for
+          # @dnb/eufemia configured on npmjs.com pointing at this workflow and
+          # the npm-release environment, with `npm publish` allowed (not only
+          # `npm stage publish`).
+          # GH_* are for the GitHub release and the changelog/tag commit push.
+          RELEASE_NOTIFICATION_FILE: ${{ runner.temp }}/release-notification.json
+          GH_EMAIL: ${{ secrets.GH_EMAIL }}
+          GH_NAME: ${{ secrets.GH_NAME }}
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          # The prepared build/package.json carries no scripts (prepareForRelease
+          # strips them), so this is a no-op in normal operation — but it stops a
+          # tampered artifact from running an npm lifecycle hook in this
+          # credentialed job.
+          NPM_CONFIG_IGNORE_SCRIPTS: 'true'
+
+      # semantic-release runs every verifyConditions step in a dry run, so this
+      # exchanges the OIDC token with npm and checks the GitHub token's push
+      # access, but publishes, tags and pushes nothing.
+      - name: Release (dry run)
+        if: github.repository == 'dnbexperience/eufemia' &&
+          github.event_name == 'workflow_dispatch' && inputs.dry-run &&
+          endsWith(github.ref, '.x')
+        run: yarn workspace @dnb/eufemia publish:release --dry-run
+        env:
+          GH_EMAIL: ${{ secrets.GH_EMAIL }}
+          GH_NAME: ${{ secrets.GH_NAME }}
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          NPM_CONFIG_IGNORE_SCRIPTS: 'true'
+
+      - name: Upload release notification details
+        id: upload-release-notification
+        continue-on-error: true
+        if: steps.release.outputs.notifications == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-notification
+          path: ${{ runner.temp }}/release-notification.json
+          if-no-files-found: error
+          retention-days: 7
+
+      # Capture the published version so the least-privilege SBOM job below can
+      # target the matching GitHub Release and stamp the SBOM. Empty or the
+      # placeholder version means nothing was published.
+      #
+      # The Release step records `published` once `npm publish` has succeeded
+      # (see releasePublished.ts), also when a later semantic-release step
+      # fails: in v11.16.1, the success step failed after the publish, which
+      # skipped the portal deploy, the SBOM and the attestation. npm is not
+      # asked then, because it lists a version only after processing it, which
+      # took 5 to 55 minutes for every release from v11.14.0 to v11.17.0.
+      #
+      # Otherwise it is set only once npm has the version. A re-run publishes
+      # nothing, because semantic-release stops when its release commit has
+      # moved the branch past this run's commit. The version then comes from
+      # the tag semantic-release put on that release commit, whose parent is
+      # this run's commit.
+      - name: Capture released version
+        id: release-info
+        continue-on-error: true
+        if: ${{ !cancelled() && steps.release.outcome != 'skipped' }}
+        working-directory: packages/dnb-eufemia
+        env:
+          PUBLISHED: ${{ steps.release.outputs.published }}
+          RUN_COMMIT: ${{ github.sha }}
+        run: |
+          if [ -n "$PUBLISHED" ]; then
+            echo "released=$PUBLISHED" >> "$GITHUB_OUTPUT"
+            echo "Released version: $PUBLISHED"
+            exit 0
+          fi
+          version="$(node -p "require('./build/package.json').version")"
+          if [ "$version" = "0.0.0-development" ]; then
+            version=""
+            # The same fetch semantic-release runs: the checkout is shallow.
+            git fetch --quiet --unshallow --tags origin ||
+              git fetch --quiet --tags origin
+            tag="$(git describe --contains --match 'v[0-9]*' "$RUN_COMMIT" \
+              2>/dev/null | sed 's/[~^].*//')" || true
+            if [ -n "$tag" ] && {
+              [ "$(git rev-parse "$tag^{commit}^" 2>/dev/null)" = "$RUN_COMMIT" ] ||
+                [ "$(git rev-parse "$tag^{commit}" 2>/dev/null)" = "$RUN_COMMIT" ]
+            }; then
+              version="${tag#v}"
+            fi
+          fi
+          if [ -z "$version" ]; then
+            echo "Nothing was released from this commit."
+            exit 0
+          fi
+          for attempt in 1 2 3 4 5 6 7 8; do
+            [ "$attempt" = 1 ] || sleep 20
+            if [ "$(npm view "@dnb/eufemia@$version" version 2>/dev/null)" = "$version" ]; then
+              echo "released=$version" >> "$GITHUB_OUTPUT"
+              echo "Released version: $version"
+              exit 0
+            fi
+          done
+          echo "::error::npm does not list @dnb/eufemia@$version yet. npm can take up to an hour to list a published version; once it does, re-run the publish job. If it never does and the v$version tag is on the branch, read 'Releases queue' in deploy.mdx before the next release."
+          exit 1
+
+  # Notifications can be retried without publishing or deploying again.
+  notify-release:
+    name: Notify released PRs and issues
+    needs: action
+    if: needs.action.outputs.notifications == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    # The notifications use GH_TOKEN, so the job token only needs to read.
+    permissions:
+      contents: read
+
+    steps:
+      - name: Git checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Use Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: 'package.json'
+          package-manager-cache: false
+
+      - name: Install notification dependencies
+        run: yarn install --immutable --mode=skip-build
+
+      # By the ID the publish job recorded, like the prepared package.
+      - name: Download release notification details
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.action.outputs.notification-artifact-id || 'missing' }}
+          path: ${{ runner.temp }}/release-notification
+
+      - name: Notify released PRs and issues
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        env:
+          RELEASE_NOTIFICATION_FILE: ${{ runner.temp }}/release-notification/release-notification.json
+        with:
+          github-token: ${{ secrets.GH_TOKEN }}
+          retries: 3
+          script: |
+            const { readFileSync } = require('node:fs')
+            const describeError = (error) => [error.message, error.cause && describeError(error.cause), ...(error.errors || []).map(describeError)].filter(Boolean).join('; ')
+            const { pathToFileURL } = require('node:url')
+            const { resolve } = require('node:path')
+            const { notifyRelease } = await import(pathToFileURL(resolve(
+              'packages/dnb-eufemia/scripts/postbuild/notifyRelease.ts'
+            )).href)
+            const notifications = JSON.parse(readFileSync(process.env.RELEASE_NOTIFICATION_FILE, 'utf8'))
+            const errors = []
+            for (const release of notifications) {
+              try {
+                await notifyRelease({ github, ...context.repo, release })
+              } catch (error) {
+                core.error(describeError(error))
+                errors.push(error)
+              }
+            }
+            if (errors.length > 0) {
+              throw new AggregateError(errors, 'Some release notifications failed')
+            }
+
+  # Generate the CycloneDX SBOM and vulnerability report. This runs untrusted
+  # third-party code (the CycloneDX generator via `yarn dlx`), so it lives in
+  # its own job with only `contents: read` — none of the release job's OIDC or
+  # attestation-writing credentials exist here. Blanking secrets alone would not
+  # remove those job credentials, which is why generation is isolated rather than
+  # kept inline. Non-blocking (every step is continue-on-error), so a failure
+  # here never affects the release. See docs/sbom.md for what these files are,
+  # where they are stored, and why. `!cancelled()` keeps the SBOM when the
+  # publish job failed after npm had the version.
+  sbom:
+    name: Generate release SBOM
+    needs: action
+    if: ${{ !cancelled() && needs.action.outputs.released != '' }}
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 20
+
+    permissions:
+      contents: read
+
+    outputs:
+      sbom-artifact-id: ${{ steps.upload-sbom.outputs.artifact-id }}
+
+    # This job runs untrusted third-party code (the CycloneDX generator).
+    # release.yml has no workflow-level `env:` (secrets are scoped per step — see
+    # the note at the top of this file), so no secrets reach this job today;
+    # these blanks are defense-in-depth in case a workflow-level `env:` is ever
+    # added, so the untrusted code still cannot read them.
+    env:
+      GH_EMAIL: ''
+      GH_NAME: ''
+      GH_TOKEN: ''
+      FIGMA_TOKEN: ''
+      FIGMA_ICONS_FILE: ''
+
+    steps:
+      - name: Git checkout
+        continue-on-error: true
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # Node.js only. The generator reads each package manifest through Yarn's
+      # fetcher, with its integrity check off, and `yarn npm audit` reads the
+      # lockfile: both gave the same result without an install. The shared
+      # setup action would restore the node_modules cache, which neither
+      # reads, and on a miss the shared Yarn download cache, which the
+      # generator would read into the SBOM that the next job signs.
+      - name: Use Node.js
+        continue-on-error: true
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: 'package.json'
+          package-manager-cache: false
+
+      - name: Generate SBOM and vulnerability report
+        continue-on-error: true
+        working-directory: packages/dnb-eufemia
+        env:
+          RELEASED_VERSION: ${{ needs.action.outputs.released }}
+          YARN_HTTP_TIMEOUT: '360000'
+        run: |
+          # Generated from the source workspace: the CycloneDX plugin needs a
+          # Yarn project, and direct runtime deps are identical to the published
+          # package. Generator version pinned for reproducibility — bump
+          # deliberately and keep it in sync with dependency-audit.yml, as yarn
+          # dlx is not covered by Dependabot.
+          yarn dlx -q @cyclonedx/yarn-plugin-cyclonedx@3.3.3 \
+            --output-format JSON --spec-version 1.6 \
+            --production --mc-type library --output-file sbom.cdx.json
+
+          # CycloneDX stamps the main component with the manifest's
+          # 0.0.0-development placeholder; overwrite it with the version
+          # semantic-release actually published.
+          node -e '
+            const fs = require("fs")
+            const released = process.env.RELEASED_VERSION
+            const file = "sbom.cdx.json"
+            const sbom = JSON.parse(fs.readFileSync(file, "utf8"))
+            const component = sbom.metadata && sbom.metadata.component
+            if (!component) throw new Error("SBOM is missing metadata.component")
+            const placeholder = component.version
+            component.version = released
+            if (typeof component.purl === "string") {
+              component.purl = component.purl.split(placeholder).join(released)
+            }
+            fs.writeFileSync(file, JSON.stringify(sbom, null, 2) + "\n")
+            console.log("SBOM main component version: " + released)
+          '
+
+          # Vulnerability report over the same production scope. yarn npm audit
+          # emits NDJSON (one advisory per line); normalise it into a single
+          # JSON document, capturing the exit status so an audit that could not
+          # run is never recorded as a clean result.
+          audit_exit=0
+          audit_stream="$(yarn npm audit --environment production --recursive --json)" || audit_exit=$?
+          printf '%s' "$audit_stream" | node -e '
+            const fs = require("fs")
+            const exitCode = Number(process.argv[1])
+            const raw = fs.readFileSync(0, "utf8")
+            const advisories = []
+            for (const line of raw.split("\n")) {
+              const trimmed = line.trim()
+              if (!trimmed) continue
+              try {
+                advisories.push(JSON.parse(trimmed))
+              } catch {
+                // Ignore any non-JSON noise Yarn may interleave.
+              }
+            }
+            // Identify the report the way the SBOM identifies itself, so the
+            // file stays traceable once downloaded away from its release.
+            const meta = {
+              component: require("./package.json").name,
+              version: process.env.RELEASED_VERSION,
+              generatedAt: new Date().toISOString(),
+              scope: "production dependencies, including transitive",
+              tool: "yarn npm audit",
+            }
+            let report
+            if (exitCode !== 0 && advisories.length === 0) {
+              // Non-zero exit and nothing parseable -> the audit could not run
+              // (e.g. a registry or network failure). Record the failure
+              // instead of a misleading clean result.
+              report = {
+                ...meta,
+                error: "audit could not be completed",
+                exitCode,
+              }
+            } else {
+              report = {
+                ...meta,
+                summary: advisories.length
+                  ? advisories.length + " advisory record(s) reported by yarn"
+                    + " npm audit. These include deprecation notices as well as"
+                    + " security vulnerabilities; check the severity and details"
+                    + " of each record."
+                  : "No known vulnerabilities in production dependencies.",
+                advisories,
+              }
+            }
+            fs.writeFileSync(
+              "vulnerability-report.json",
+              JSON.stringify(report, null, 2) + "\n"
+            )
+            console.log(report.error ? report.error : report.summary)
+          ' "$audit_exit"
+
+      - name: Upload SBOM and vulnerability report
+        id: upload-sbom
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: sbom-and-vulnerability-report
+          path: |
+            packages/dnb-eufemia/sbom.cdx.json
+            packages/dnb-eufemia/vulnerability-report.json
+          retention-days: 90
+
+  # Attest and publish the release SBOM. This job holds the OIDC and
+  # attestation-writing credentials but runs only trusted, first-party actions
+  # against the artifacts produced above — the untrusted generator never runs
+  # here. Non-blocking (every step is continue-on-error).
+  attest:
+    name: Attest and publish release SBOM
+    needs: [action, sbom]
+    # Explicit, because the default `success()` would skip this job when the
+    # publish job failed after npm had the version, which the SBOM job still
+    # runs for (actions/runner#2205).
+    if: ${{ !cancelled() && needs.action.outputs.released != '' &&
+      needs.sbom.result == 'success' }}
+
+    runs-on: ubuntu-latest
+
+    # The first step waits up to an hour for npm.
+    timeout-minutes: 75
+
+    permissions:
+      contents: write # Attach assets to the GitHub Release
+      id-token: write # Sign the SBOM attestation
+      attestations: write # Record the SBOM attestation
+
+    steps:
+      # The attestation subject is the tarball npm serves for this version.
+      # `npm pack` of a registry version downloads it, checks it against the
+      # registry's integrity hash and runs no package code; for v11.15.2 and
+      # v11.16.1 it had the same SHA-1 as npm's `dist.shasum`. No artifact
+      # carries it, so no job in this run can replace it, and a re-run can
+      # still attest after the run's artifacts have expired.
+      #
+      # npm lists a version only after processing it, which took up to 55
+      # minutes after publishing (v11.15.0 and v11.16.1), so this waits up to
+      # an hour. Without `--prefer-online`, `npm pack` reuses the registry data
+      # it cached for 5 minutes.
+      - name: Get the released tarball from npm
+        id: subject
+        continue-on-error: true
+        env:
+          RELEASED_VERSION: ${{ needs.action.outputs.released }}
+        run: |
+          # An empty version would make npm pack the latest release instead.
+          if [ -z "$RELEASED_VERSION" ]; then
+            echo "::error::No released version to attest."
+            exit 1
+          fi
+          for attempt in $(seq 120); do
+            [ "$attempt" = 1 ] || sleep 30
+            if [ "$(npm view "@dnb/eufemia@$RELEASED_VERSION" version 2>/dev/null)" != "$RELEASED_VERSION" ]; then
+              continue
+            fi
+            if out="$(npm pack "@dnb/eufemia@$RELEASED_VERSION" \
+              --ignore-scripts --prefer-online --pack-destination "$RUNNER_TEMP")"; then
+              tarball="$RUNNER_TEMP/$(printf '%s\n' "$out" | tail -1)"
+              if [ -f "$tarball" ]; then
+                echo "tarball=$tarball" >> "$GITHUB_OUTPUT"
+                echo "Attestation subject: $tarball"
+                exit 0
+              fi
+            fi
+          done
+          echo "::error::Could not get @dnb/eufemia@$RELEASED_VERSION from npm."
+          exit 1
+
+      # By ID: any job in the run can replace an artifact of the same name, so
+      # an SBOM found by name could be a replacement, and this job would sign
+      # it.
+      - name: Download SBOM and vulnerability report
+        id: download-sbom
+        continue-on-error: true
+        if: needs.sbom.outputs.sbom-artifact-id != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.sbom.outputs.sbom-artifact-id }}
+          path: packages/dnb-eufemia
+
+      # Sign a CycloneDX SBOM attestation (Sigstore-backed) binding the SBOM to
+      # the npm tarball. Complements npm provenance; docs/sbom.md shows how to
+      # verify it.
+      - name: Attest the SBOM
+        continue-on-error: true
+        if: steps.subject.outcome == 'success' &&
+          steps.download-sbom.outcome == 'success'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ steps.subject.outputs.tarball }}
+          sbom-path: packages/dnb-eufemia/sbom.cdx.json
+
+      # Attach all three files to the GitHub Release (tag "v<version>") so they
+      # persist beyond the 90-day artifact. --clobber keeps re-runs idempotent;
+      # the tarball replaces semantic-release's copy, which has the same bytes.
+      - name: Attach SBOM and vulnerability report to the GitHub Release
+        continue-on-error: true
+        if: steps.download-sbom.outcome == 'success'
+        working-directory: packages/dnb-eufemia
+        env:
+          # gh authenticates with the job's scoped contents:write GITHUB_TOKEN;
+          # release.yml has no job-wide env to inherit a token from.
+          GH_TOKEN: ${{ github.token }}
+          RELEASED_VERSION: ${{ needs.action.outputs.released }}
+          PACKED_TARBALL: ${{ steps.subject.outputs.tarball }}
+        run: |
+          gh release upload "v$RELEASED_VERSION" \
+            sbom.cdx.json vulnerability-report.json \
+            ${PACKED_TARBALL:+"$PACKED_TARBALL"} \
+            --clobber --repo "$GITHUB_REPOSITORY"

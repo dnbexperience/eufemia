@@ -6,6 +6,6 @@ echo 'Publish release started ...'
 
 cd ./build
 
-dotenv semantic-release
+dotenv -- semantic-release "$@"
 
 echo 'Publish release done!'

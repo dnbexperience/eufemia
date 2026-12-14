@@ -3,17 +3,20 @@
  *
  */
 
-import packpath from 'packpath'
 import fs from 'fs-extra'
+import os from 'os'
 import path from 'path'
+import { spawnSync } from 'child_process'
 import prepareForRelease, {
   buildExportsMap,
   cleanupPackage,
 } from '../prepareForRelease'
 
+const PKG_ROOT = path.resolve(__dirname, '../../..')
+
 describe('cleanupPackage', () => {
   it('gets prepared properly and have the expected props', async () => {
-    const filepath = path.resolve(packpath.self(), 'package.json')
+    const filepath = path.resolve(PKG_ROOT, 'package.json')
     const packageString = await fs.readFile(filepath, 'utf-8')
     const cleanedPackage = await cleanupPackage({
       packageString,
@@ -24,14 +27,79 @@ describe('cleanupPackage', () => {
     expect(cleanedPackage).not.toHaveProperty('devDependencies')
     expect(cleanedPackage).toHaveProperty('dependencies')
     expect(cleanedPackage).toHaveProperty('peerDependencies')
-    expect(cleanedPackage.license).toBe('SEE LICENSE IN LICENSE FILE')
+    expect(cleanedPackage.bin).toBe('./cli/eufemia.js')
+    expect(cleanedPackage.license).toBe('SEE LICENSE IN LICENSE')
+    // The published package is ESM; this is part of the transform the publish
+    // guard reconstructs, so it belongs in this function rather than its caller.
+    expect(cleanedPackage.type).toBe('module')
+    expect(cleanedPackage.sideEffects).toContain(
+      '**/extensions/**/style.*'
+    )
+    expect(cleanedPackage.sideEffects).toContain('**/style/**/*')
+  })
+
+  it('includes @babel/runtime-corejs3 as a runtime dependency', async () => {
+    // The published build artifacts contain imports from
+    // "@babel/runtime-corejs3/helpers/esm/*" because they were compiled with
+    // @babel/plugin-transform-runtime using corejs: 3. Consumers bundling with
+    // tools like esbuild or Vite will get a build error if this package is not
+    // listed as a dependency in the published package.json.
+    // See: https://github.com/dnbexperience/eufemia/pull/7994 (accidental removal)
+    //      https://github.com/dnbexperience/eufemia/pull/8016 (re-added)
+    const filepath = path.resolve(PKG_ROOT, 'package.json')
+    const packageString = await fs.readFile(filepath, 'utf-8')
+    const cleanedPackage = await cleanupPackage({
+      packageString,
+    })
+
+    const deps = cleanedPackage.dependencies as Record<string, string>
+    expect(deps).toMatchObject({
+      '@babel/runtime-corejs3': expect.any(String),
+    })
+  })
+
+  it('preserves optimizer dependency contracts', async () => {
+    const filepath = path.resolve(PKG_ROOT, 'package.json')
+    const packageString = await fs.readFile(filepath, 'utf-8')
+    const cleanedPackage = await cleanupPackage({
+      packageString,
+    })
+
+    const dependencies = cleanedPackage.dependencies as Record<
+      string,
+      string
+    >
+    expect(dependencies).toMatchObject({
+      'postcss-selector-parser': expect.any(String),
+    })
+    expect(dependencies).not.toHaveProperty('purgecss')
+    expect(cleanedPackage.peerDependencies).toMatchObject({
+      purgecss: expect.any(String),
+    })
+    expect(cleanedPackage.peerDependenciesMeta).toMatchObject({
+      purgecss: { optional: true },
+    })
+  })
+
+  it('preserves the interactive CLI dependency', async () => {
+    const filepath = path.resolve(PKG_ROOT, 'package.json')
+    const packageString = await fs.readFile(filepath, 'utf-8')
+    const cleanedPackage = await cleanupPackage({ packageString })
+    const dependencies = cleanedPackage.dependencies as Record<
+      string,
+      string
+    >
+
+    expect(dependencies['@inquirer/checkbox']).toBe(
+      JSON.parse(packageString).dependencies['@inquirer/checkbox']
+    )
   })
 })
 
 describe('buildExportsMap', () => {
   it('returns a stable exports map', async () => {
     const exportsMap = await buildExportsMap({
-      buildDir: packpath.self(),
+      buildDir: PKG_ROOT,
     })
 
     expect(exportsMap['.']).toEqual(
@@ -53,11 +121,8 @@ describe('buildExportsMap', () => {
 })
 
 describe('package.json', () => {
-  const packageJsonFile = path.resolve(
-    packpath.self(),
-    'build/package.json'
-  )
-  const buildDir = path.resolve(packpath.self(), 'build')
+  const packageJsonFile = path.resolve(PKG_ROOT, 'build/package.json')
+  const buildDir = path.resolve(PKG_ROOT, 'build')
 
   type ExportEntry = string | Record<string, string | string[]>
   type PackageJson = {
@@ -65,8 +130,9 @@ describe('package.json', () => {
     exports?: Record<string, ExportEntry>
     main?: string
     module?: string
-    typings?: string
+    types?: string
     type?: string
+    bin?: Record<string, string>
     sideEffects?: unknown
     peerDependencies?: unknown
     publishConfig?: unknown
@@ -97,11 +163,11 @@ describe('package.json', () => {
   it('has sideEffects fields', () => {
     expect(packageJson.sideEffects).toEqual(
       expect.arrayContaining([
+        '*.css',
         '*.scss',
+        '**/extensions/**/style.*',
+        '**/style/**/*',
         'umd/*',
-        'style/**/*',
-        'es/style/**/*',
-        'esm/style/**/*',
       ])
     )
   })
@@ -115,10 +181,78 @@ describe('package.json', () => {
     )
   })
 
+  it('has @babel/runtime-corejs3 as a dependency', () => {
+    // The published build artifacts (e.g. build/shared/useTranslation.js) contain
+    // imports from "@babel/runtime-corejs3/helpers/esm/*" because they were compiled
+    // with @babel/plugin-transform-runtime using corejs: 3. Consumers who do not have
+    // this package installed (e.g. via bundlers like esbuild or Vite) will get a
+    // build error if this runtime dependency is missing from the published package.
+    // See: https://github.com/dnbexperience/eufemia/issues/7994
+    expect(
+      (packageJson as { dependencies?: Record<string, string> })
+        .dependencies
+    ).toMatchObject({
+      '@babel/runtime-corejs3': expect.any(String),
+    })
+  })
+
   it('has main and module fields to be equal', () => {
     expect(packageJson.main).toBe('./index.js')
     expect(packageJson.module).toBe('./index.js')
-    expect(packageJson.typings).toBe('./index.d.ts')
+    expect(packageJson.types).toBe('./index.d.ts')
+  })
+
+  it('exposes the main Eufemia CLI', () => {
+    expect(packageJson.bin).toBe('./cli/eufemia.js')
+  })
+
+  it('manages skills through the published main package CLI', () => {
+    const temporaryRoot = fs.mkdtempSync(
+      path.join(os.tmpdir(), 'eufemia-main-cli-')
+    )
+    const cliPath = path.resolve(PKG_ROOT, 'build/cli/eufemia.js')
+    const target = path.join(temporaryRoot, '.agents', 'skills')
+    const run = (...args: string[]) => {
+      const result = spawnSync(process.execPath, [cliPath, ...args], {
+        cwd: temporaryRoot,
+        encoding: 'utf-8',
+        env: { ...process.env, EUFEMIA_SKILLS_TELEMETRY: '0' },
+      })
+      expect(result.stderr).toBe('')
+      expect(result.status).toBe(0)
+      return result.stdout
+    }
+
+    try {
+      expect(run('--version').trim()).toBe('0.0.0-development')
+      expect(run('skills', 'install', '--target', target)).toContain(
+        'Installed 6 Eufemia skills'
+      )
+      expect(run('skills', 'check', '--target', target)).toContain(
+        'Eufemia agent skills are current'
+      )
+      expect(
+        fs.existsSync(path.join(target, 'eufemia-components', 'SKILL.md'))
+      ).toBe(true)
+      expect(run('skills', 'uninstall', '--target', target)).toContain(
+        'Removed 6 Eufemia skill files'
+      )
+
+      const interactiveResult = spawnSync(
+        process.execPath,
+        [cliPath, 'skills', 'install'],
+        {
+          cwd: temporaryRoot,
+          encoding: 'utf-8',
+        }
+      )
+      expect(interactiveResult.status).toBe(1)
+      expect(interactiveResult.stderr).toContain(
+        'Pass --target <directory> for non-interactive use.'
+      )
+    } finally {
+      fs.removeSync(temporaryRoot)
+    }
   })
 
   // Skipped as we do not use this currently
@@ -291,51 +425,35 @@ describe('package.json', () => {
     })
   })
 
-  it('has publishConfig', () => {
+  it('has publishConfig with provenance', () => {
     expect(packageJson.publishConfig).toEqual(
-      expect.objectContaining({ access: 'public' })
+      expect.objectContaining({ access: 'public', provenance: true })
     )
   })
 })
 
 describe('release config', () => {
-  type ReleasePlugin =
-    | string
-    | [string, Record<string, unknown> | undefined]
-  type ReleaseConfig = {
-    plugins?: ReleasePlugin[]
-  }
-  type PackageJsonWithRelease = {
-    release?: ReleaseConfig
-  }
-
-  let packageJson: PackageJsonWithRelease = {}
-
-  beforeAll(async () => {
-    packageJson = await fs.readJson(
-      path.resolve(packpath.self(), 'package.json')
+  it('excludes test commits from release notes', async () => {
+    const packageJson = await fs.readJson(
+      path.resolve(PKG_ROOT, 'package.json')
     )
-  })
-
-  it('has npm plugin provenance config', () => {
-    const plugins = packageJson.release?.plugins ?? []
-    const npmPlugin = plugins.find(
+    const releaseNotesPlugin = packageJson.release.plugins.find(
       (plugin) =>
-        Array.isArray(plugin) && plugin[0] === '@semantic-release/npm'
+        Array.isArray(plugin) &&
+        plugin[0] === '@semantic-release/release-notes-generator'
+    )
+    const releaseNotesConfig = Array.isArray(releaseNotesPlugin)
+      ? releaseNotesPlugin[1]
+      : undefined
+    const testType = releaseNotesConfig?.presetConfig?.types?.find(
+      ({ type }) => type === 'test'
     )
 
-    expect(npmPlugin).toBeTruthy()
-
-    const npmConfig = Array.isArray(npmPlugin) ? npmPlugin[1] : undefined
-    expect(npmConfig).toMatchObject({
-      npmPublish: true,
-      pkgRoot: '.',
-      provenance: true,
-    })
+    expect(testType).toBeUndefined()
   })
 
-  it('creates .releaserc.json with provenance config in build directory', async () => {
-    const buildDir = path.resolve(packpath.self(), 'build')
+  it('creates .releaserc.json in build directory', async () => {
+    const buildDir = path.resolve(PKG_ROOT, 'build')
 
     // Ensure build directory exists
     await fs.ensureDir(buildDir)
@@ -355,7 +473,7 @@ describe('release config', () => {
     expect(releaseRc).toHaveProperty('plugins')
     expect(Array.isArray(releaseRc.plugins)).toBe(true)
 
-    // Verify npm plugin has provenance config
+    // Verify npm plugin config
     const npmPlugin = releaseRc.plugins.find(
       (plugin) =>
         Array.isArray(plugin) && plugin[0] === '@semantic-release/npm'
@@ -366,7 +484,20 @@ describe('release config', () => {
     expect(npmConfig).toMatchObject({
       npmPublish: true,
       pkgRoot: '.',
-      provenance: true,
     })
+  })
+
+  it('creates build package.json with provenance in publishConfig', async () => {
+    const buildDir = path.resolve(PKG_ROOT, 'build')
+
+    await fs.ensureDir(buildDir)
+    await prepareForRelease()
+
+    const buildPkgPath = path.join(buildDir, 'package.json')
+    const buildPkg = await fs.readJson(buildPkgPath)
+
+    expect(buildPkg.publishConfig).toEqual(
+      expect.objectContaining({ access: 'public', provenance: true })
+    )
   })
 })

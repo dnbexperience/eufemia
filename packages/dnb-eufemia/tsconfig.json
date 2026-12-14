@@ -14,5 +14,20 @@
     "rootDir": ".",
     "baseUrl": "."
   },
-  "exclude": ["node_modules", "build"]
+  // The release tooling is kept identical to main, where it is type-checked
+  // with main's compiler options and Vitest types. Here its tests cover it.
+  "exclude": [
+    "node_modules",
+    "build",
+    "vitest.config.release.mts",
+    "scripts/postbuild/notifyRelease.ts",
+    "scripts/postbuild/releaseNotification.ts",
+    "scripts/postbuild/releasePublished.ts",
+    "scripts/postbuild/__tests__/getNextReleaseVersion.test.ts",
+    "scripts/postbuild/__tests__/releaseNotifications.test.ts",
+    "scripts/postbuild/__tests__/releasePublishedVersion.test.ts",
+    "scripts/postbuild/__tests__/validatePackageContents.test.ts",
+    "scripts/postbuild/__tests__/verifyReleaseVersion.test.ts",
+    "scripts/postbuild/__tests__/writeReleaseConfig.test.ts"
+  ]
 }
