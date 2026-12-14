@@ -101,7 +101,9 @@ export default function useTranslation<T = FormsTranslation>(
 
     const result = extendDeep(
       {},
-      formsLocales[localeKey] || formsLocales[LOCALE],
+      (Object.prototype.hasOwnProperty.call(formsLocales, localeKey) &&
+        formsLocales[localeKey]) ||
+        formsLocales[LOCALE],
       globalTranslation
     )
     baseCache = { globalTranslation, locale: localeKey, result }

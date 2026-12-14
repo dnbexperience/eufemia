@@ -45,6 +45,19 @@ describe('Form.useTranslation', () => {
     expect(result.current).toEqual(nb)
   })
 
+  it.each(['__proto__', 'constructor', 'toString'])(
+    'should default to nb-NO if the locale "%s" matches a built-in object key',
+    (locale) => {
+      const { result } = renderHook(useTranslation, {
+        wrapper: ({ children }) => (
+          <Provider locale={locale as never}>{children}</Provider>
+        ),
+      })
+
+      expect(result.current.Field).toEqual(forms_nbNO['nb-NO'].Field)
+    }
+  )
+
   it('should inherit locale from shared context', () => {
     const { result: resultGB } = renderHook(useTranslation, {
       wrapper: ({ children }) => (
