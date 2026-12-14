@@ -50,7 +50,7 @@ export const ResponsiveSize = () => {
 export const GapOverrides = () => {
   return (
     <ComponentBox scope={{ TestElement }}>
-      <Flex.Horizontal layoutEngine="css" gap="small" wrap={false}>
+      <Flex.Vertical layoutEngine="css" gap="small">
         <Flex.Item>
           <TestElement>Default gap</TestElement>
         </Flex.Item>
@@ -63,10 +63,10 @@ export const GapOverrides = () => {
         <Flex.Item gapBefore="x-small">
           <TestElement>Small gap before wins</TestElement>
         </Flex.Item>
-        <Flex.Item gapBefore={false} left="medium">
+        <Flex.Item gapBefore={false} top="medium">
           <TestElement>No gap plus medium margin</TestElement>
         </Flex.Item>
-      </Flex.Horizontal>
+      </Flex.Vertical>
     </ComponentBox>
   )
 }

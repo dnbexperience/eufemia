@@ -84,10 +84,6 @@ export default [
     files: ['**/src/**/*.{js,jsx,ts,tsx}'],
     settings: {
       ...compatRecommended.settings,
-      polyfills: [
-        ...(compatRecommended.settings?.polyfills || []),
-        'Object.hasOwn',
-      ],
       lintAllEsApis: true,
       ignoreConditionalChecks: true,
     },

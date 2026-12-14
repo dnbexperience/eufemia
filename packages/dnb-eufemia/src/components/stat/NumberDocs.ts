@@ -1,10 +1,10 @@
 import type { PropertiesTableProps } from '../../shared/types'
 import {
+  amountFontSizeProperty,
   animateProperty,
   auxiliarySizeProperty,
   auxiliaryWeightProperty,
   colorizeBySignProperty,
-  fontSizeProperty,
   mainSizeProperty,
   mainWeightProperty,
   pickNumberFormatProps,
@@ -34,7 +34,7 @@ export const NumberProperties: PropertiesTableProps = {
     type: 'boolean',
     status: 'optional',
   },
-  fontSize: fontSizeProperty,
+  fontSize: amountFontSizeProperty,
   mainSize: mainSizeProperty,
   mainWeight: mainWeightProperty,
   auxiliaryWeight: auxiliaryWeightProperty,

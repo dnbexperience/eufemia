@@ -1387,8 +1387,7 @@ Tip: Check out other solutions like <Tabs.Content id="unique">Your content, outs
     const params: Record<string, unknown> = {}
     if (label) {
       params['aria-label'] = label
-    }
-    if (currentSelectedKey) {
+    } else if (currentSelectedKey) {
       params['aria-labelledby'] = combineLabelledBy(
         params,
         `${_id}-tab-${currentSelectedKey}`

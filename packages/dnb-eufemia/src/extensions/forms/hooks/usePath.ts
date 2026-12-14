@@ -65,7 +65,12 @@ export default function usePath(props: UsePathProps = {}) {
     ) => {
       let root = ''
 
-      if (sectionPath && !omitSectionPath) {
+      if (
+        iteratePath &&
+        (iteratePath.startsWith('//') || isParentRelativePath(iteratePath))
+      ) {
+        iteratePath = makeSectionPath(iteratePath)
+      } else if (sectionPath && !omitSectionPath) {
         root = makeSectionPath('')
       }
 

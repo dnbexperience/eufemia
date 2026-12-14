@@ -310,9 +310,15 @@ export const AccordionHeader = ({
     }
   }
 
+  const isContentInDOM =
+    context.expanded ||
+    context.keepInDOM ||
+    context.openOnFind ||
+    context.preventRerender
+
   const headerParams = useSpacing(rest, {
     id: `${id}-header`,
-    'aria-controls': `${id}-content`,
+    'aria-controls': isContentInDOM ? `${id}-content` : undefined,
     'aria-expanded': context.expanded,
     role: 'button',
     tabIndex: 0,

@@ -11,7 +11,7 @@
     "build": "yarn workspace @dnb/eufemia build:style-manifest && vite build --configLoader runner",
     "preview": "yarn workspace @dnb/eufemia build:style-manifest && vite preview --configLoader runner",
     "test": "vitest run",
-    "test:types": "tsc -p tsconfig.app.json && tsc -p tsconfig.node.json",
+    "test:types": "node ../../../node_modules/typescript-native/bin/tsc -p tsconfig.app.json && node ../../../node_modules/typescript-native/bin/tsc -p tsconfig.node.json",
     "lint": "eslint . && prettier --check 'src/**/*.{ts,tsx}' 'index.html' '*.{json,md}'"
   },
   "dependencies": {

@@ -481,6 +481,34 @@ describe('PushButton', () => {
       }).toNeverResolve()
       expect(containerModeOfFirstItem).toEqual('edit')
     })
+
+    it('should inherit "limit" prop from the nested Array', async () => {
+      render(
+        <Form.Handler defaultData={{ outer: [{ inner: [] }] }}>
+          <Iterate.Array path="/outer">
+            <Iterate.Array itemPath="/inner" limit={1}>
+              <i />
+            </Iterate.Array>
+
+            <Iterate.PushButton itemPath="/inner" pushValue="foo" />
+          </Iterate.Array>
+        </Form.Handler>
+      )
+
+      const pushButton = document.querySelector(
+        '.dnb-forms-iterate-push-button'
+      )
+
+      await userEvent.click(pushButton)
+      await userEvent.click(pushButton)
+
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toHaveTextContent('Du har nådd grensen på: 1')
+        expect(document.querySelectorAll('i')).toHaveLength(1)
+      })
+    })
   })
 
   describe('when in Form.Section', () => {
@@ -511,6 +539,34 @@ describe('PushButton', () => {
         },
         expect.anything()
       )
+    })
+
+    it('should inherit "limit" prop from Array', async () => {
+      render(
+        <Form.Handler>
+          <Form.Section path="/s">
+            <Iterate.Array path="/items" limit={1}>
+              <i />
+            </Iterate.Array>
+
+            <Iterate.PushButton path="/items" pushValue="foo" />
+          </Form.Section>
+        </Form.Handler>
+      )
+
+      const pushButton = document.querySelector(
+        '.dnb-forms-iterate-push-button'
+      )
+
+      await userEvent.click(pushButton)
+      await userEvent.click(pushButton)
+
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toHaveTextContent('Du har nådd grensen på: 1')
+        expect(document.querySelectorAll('i')).toHaveLength(1)
+      })
     })
   })
 })

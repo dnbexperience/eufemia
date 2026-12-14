@@ -71,26 +71,28 @@ describe.each(['ui', 'sbanken', 'carnegie'])(
       })
     })
 
-    it.each(['hero', 'autocomplete-hero'])(
-      'matches the %s clear button',
-      async (variant) => {
-        await makeScreenshot({
-          selector: `[data-visual-test="search-${variant}"]`,
-          style: { width: '40rem', 'max-width': '100%' },
-          wrapperStyle: { width: '42rem' },
-          simulate: [
-            {
-              action: 'focus',
-              selector: `[data-visual-test="search-${variant}"] input`,
-            },
-            { keypress: 'b' },
-            ...(variant === 'autocomplete-hero'
-              ? [{ keypress: 'Escape' }]
-              : []),
-          ],
-        })
-      }
-    )
+    it.each([
+      'hero',
+      'autocomplete-hero',
+      'hero-without-shortcut',
+      'hero-with-submit-button',
+    ])('matches the %s clear button', async (variant) => {
+      await makeScreenshot({
+        selector: `[data-visual-test="search-${variant}"]`,
+        style: { width: '40rem', 'max-width': '100%' },
+        wrapperStyle: { width: '42rem' },
+        simulate: [
+          {
+            action: 'focus',
+            selector: `[data-visual-test="search-${variant}"] input`,
+          },
+          { keypress: 'b' },
+          ...(variant === 'autocomplete-hero'
+            ? [{ keypress: 'Escape' }]
+            : []),
+        ],
+      })
+    })
 
     it('matches the compact autocomplete', async () => {
       await makeScreenshot({
@@ -111,7 +113,19 @@ describe.each(['ui', 'sbanken', 'carnegie'])(
       })
     })
 
-    it.each(['default', 'dark', 'small', 'sorting', 'keyboard'])(
+    const panelModes = [
+      'default',
+      'dark',
+      'small',
+      'sorting',
+      'keyboard',
+      'dark keyboard',
+    ].filter(
+      // Carnegie has no dark mode, so its dark screenshots match the light ones
+      (mode) => themeName !== 'carnegie' || !mode.startsWith('dark')
+    )
+
+    it.each(panelModes)(
       'matches the panel with controls in %s mode',
       async (mode) => {
         await makeScreenshot({
@@ -135,7 +149,9 @@ describe.each(['ui', 'sbanken', 'carnegie'])(
                   },
                 ]
               : []),
-            ...(mode === 'keyboard' ? [{ keypress: 'ArrowDown' }] : []),
+            ...(mode.endsWith('keyboard')
+              ? [{ keypress: 'ArrowDown' }]
+              : []),
           ],
           style: {
             'padding-bottom': '36rem',
@@ -146,7 +162,7 @@ describe.each(['ui', 'sbanken', 'carnegie'])(
           ...(mode === 'small'
             ? { wrapperStyle: { width: '20rem' } }
             : {}),
-          ...(mode === 'dark' ? { colorScheme: 'dark' } : {}),
+          ...(mode.startsWith('dark') ? { colorScheme: 'dark' } : {}),
           pageViewport: {
             height: 640,
             ...(mode === 'small' ? { width: 320 } : {}),

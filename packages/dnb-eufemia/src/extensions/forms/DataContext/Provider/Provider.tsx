@@ -1897,12 +1897,18 @@ export default function Provider<Data extends JsonObject>(
           result = onSubmit?.(data, options)
         }
 
-        const completeResult = await onSubmitComplete?.(data, result)
-        if (completeResult) {
-          result =
-            result && Object.keys(result).length > 0
-              ? { ...result, ...completeResult }
-              : completeResult
+        const hasError =
+          result instanceof Error ||
+          Boolean((result as EventStateObject | undefined)?.error)
+
+        if (!hasError) {
+          const completeResult = await onSubmitComplete?.(data, result)
+          if (completeResult) {
+            result =
+              result && Object.keys(result).length > 0
+                ? { ...result, ...completeResult }
+                : completeResult
+          }
         }
 
         if (

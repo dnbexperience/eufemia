@@ -141,7 +141,8 @@ for (const fixture of [
       return field.x + field.width - badge.x - badge.width
     }
     await expect(shortcut).toBeVisible()
-    expect(await getShortcutInset()).toBeCloseTo(24)
+    expect(await getShortcutInset()).toBeCloseTo(16)
+    expect((await shortcut.boundingBox()).height).toBeCloseTo(24, 0)
 
     await page
       .locator('.dnb-search--shortcut')
@@ -164,8 +165,7 @@ for (const fixture of [
       .poll(async () => (await search.boundingBox()).width)
       .toBeGreaterThan(collapsed)
 
-    expect(await getShortcutInset()).toBeCloseTo(24)
-    expect((await shortcut.boundingBox()).height).toBe(26)
+    await expect(shortcut).toBeHidden()
 
     await input.fill('Button')
     await page.keyboard.press('Escape')
@@ -219,7 +219,7 @@ for (const fixture of [
     const inputBox = await input.boundingBox()
     const clearBox = await clear.boundingBox()
     expect(inputBox.x + inputBox.width - clearBox.x - clearBox.width).toBe(
-      16
+      12
     )
     expect(inputBox.width).toBe(width)
 
@@ -242,10 +242,13 @@ for (const fixture of [
     await clear.click()
     await expect(input).toHaveValue('')
     await expect(input).toBeFocused()
-    await expect(shortcut).toBeVisible()
+    await expect(shortcut).toBeHidden()
     await expect(clear).toBeDisabled()
     await expect(clear).toHaveAttribute('aria-hidden', 'true')
     expect((await input.boundingBox()).width).toBe(width)
+
+    await input.blur()
+    await expect(shortcut).toBeVisible()
   })
 }
 
@@ -433,7 +436,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
           const box = list.getBoundingClientRect()
           const item = option.getBoundingClientRect()
           const visible =
-            item.top >= box.top + 4 && item.bottom <= box.bottom - 4
+            item.top >= box.top - 0.5 && item.bottom <= box.bottom + 0.5
           list.scrollPositions = []
           return { scrollTop: list.scrollTop, visible }
         })
@@ -450,8 +453,8 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
                   .getBoundingClientRect()
                 const item = option.getBoundingClientRect()
                 return (
-                  item.top >= box.top + 3.5 &&
-                  item.bottom <= box.bottom - 3.5
+                  item.top >= box.top - 0.5 &&
+                  item.bottom <= box.bottom + 0.5
                 )
               }),
             {
@@ -879,10 +882,10 @@ test('panel reveals keyboard results when controls fill a short viewport', async
         const list = await results.boundingBox()
         const option = await options.nth(index).boundingBox()
         return (
-          option.y >= surface.y + 4 &&
-          option.y + option.height <= surface.y + surface.height - 4 &&
-          option.y >= list.y + 4 &&
-          option.y + option.height <= list.y + list.height - 4
+          option.y >= surface.y - 0.5 &&
+          option.y + option.height <= surface.y + surface.height + 0.5 &&
+          option.y >= list.y - 0.5 &&
+          option.y + option.height <= list.y + list.height + 0.5
         )
       })
       .toBe(true)
@@ -1027,7 +1030,7 @@ test('panel height changes stay anchored above without resize observer errors', 
   expect(await page.evaluate(() => window['resizeErrors'])).toEqual([])
 })
 
-test('panel keeps the keyboard focus outline inside the results viewport', async ({
+test('panel draws the keyboard focus ring inside the result', async ({
   page,
 }) => {
   const fixture = page.locator('[data-testid="search-panel"]')
@@ -1046,27 +1049,29 @@ test('panel keeps the keyboard focus outline inside the results viewport', async
     .evaluate((option) => {
       const bounds = option.getBoundingClientRect()
       const clip = option.parentElement.getBoundingClientRect()
-      const shadow = getComputedStyle(option).boxShadow
-      const spread = Number.parseFloat(shadow.match(/[\d.]+px/g)[3])
+      const style = getComputedStyle(option)
       return {
-        spread,
+        shadow: style.boxShadow,
+        outline: style.outlineStyle,
         left: bounds.left - clip.left,
         right: clip.right - bounds.right,
       }
     })
-  expect(focusRing.spread).toBeGreaterThan(0)
-  expect(focusRing.left).toBeGreaterThanOrEqual(focusRing.spread)
-  expect(focusRing.right).toBeGreaterThanOrEqual(focusRing.spread)
+  expect(focusRing.shadow).toMatch(/0px 0px 0px 4px inset/)
+  expect(focusRing.outline).toBe('none')
+  expect(focusRing.left).toBeGreaterThanOrEqual(0)
+  expect(focusRing.right).toBeGreaterThanOrEqual(0)
 
   await waitForPanelAnimation(results)
   const second = results.getByRole('option').nth(1)
   await second.hover()
+  await expect(second).toHaveCSS('box-shadow', /0px 0px 0px 2px inset/)
   await input.press('ArrowDown')
   await expect(second).toHaveClass(/dnb-drawer-list__option--focus/)
   expect(await second.evaluate((option) => option.matches(':hover'))).toBe(
     true
   )
-  await expect(second).toHaveCSS('outline-style', 'solid')
+  await expect(second).toHaveCSS('box-shadow', /0px 0px 0px 4px inset/)
 })
 
 for (const variant of ['default', 'hero']) {
@@ -1097,7 +1102,7 @@ for (const variant of ['default', 'hero']) {
         }
       })
       expect(geometry.overflow).toBe(0)
-      expect(geometry.top).toBeGreaterThanOrEqual(3)
+      expect(geometry.top).toBeGreaterThanOrEqual(0)
     }
   )
 }
@@ -1542,7 +1547,7 @@ test('keeps the panel within the viewport near either edge', async ({
   }
 })
 
-test('aligns the portaled surface with the input within the panel width limits', async ({
+test('aligns the portaled surface with the input and matches its width', async ({
   page,
 }) => {
   const fixture = page.locator('[data-testid="search-panel"]')
@@ -1561,8 +1566,8 @@ test('aligns the portaled surface with the input within the panel width limits',
   await expect(popover).toBeVisible()
   for (const [width, panelWidth] of [
     [400, 400],
-    [280, 340],
-    [650, 560],
+    [280, 280],
+    [650, 650],
   ]) {
     await test.step(
       'sets the panel to ' + panelWidth + 'px for a ' + width + 'px input',

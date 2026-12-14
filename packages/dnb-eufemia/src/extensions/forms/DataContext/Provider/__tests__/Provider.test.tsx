@@ -1021,6 +1021,48 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
       })
     })
 
+    it('should not emit onSubmitComplete when onSubmit returns an error', async () => {
+      const onSubmitComplete = vi.fn()
+
+      const { rerender } = render(
+        <Form.Handler
+          onSubmit={() => ({ error: new Error('Error message') })}
+          onSubmitComplete={onSubmitComplete}
+        >
+          <Form.SubmitButton />
+        </Form.Handler>
+      )
+
+      const submitButton = document.querySelector('button')
+
+      fireEvent.click(submitButton)
+
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toHaveTextContent('Error message')
+      })
+      expect(onSubmitComplete).toHaveBeenCalledTimes(0)
+
+      rerender(
+        <Form.Handler
+          onSubmit={async () => new Error('Async error message')}
+          onSubmitComplete={onSubmitComplete}
+        >
+          <Form.SubmitButton />
+        </Form.Handler>
+      )
+
+      fireEvent.click(submitButton)
+
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toHaveTextContent('Async error message')
+      })
+      expect(onSubmitComplete).toHaveBeenCalledTimes(0)
+    })
+
     it('should abort async submit onSubmit using asyncSubmitTimeout', async () => {
       const onSubmit: OnSubmit = vi.fn().mockImplementation(async () => {
         await wait(30) // ensure we never finish onSubmit before the timeout

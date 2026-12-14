@@ -226,6 +226,38 @@ describe('verifyFiles', () => {
     ])
   })
 
+  it('matches the jpg alias regardless of letter case', () => {
+    const files = verifyFiles(
+      [
+        { file: createMockFile('a.jpeg', 100, 'image/jpeg') },
+        { file: createMockFile('photo', 100, 'image/jpeg') },
+      ],
+      {
+        acceptedFileTypes: ['JPG'],
+        errorUnsupportedFile: 'error unsupported file',
+        errorLargeFile: 'error 2',
+      }
+    )
+
+    expect(files.map(({ errorMessage }) => errorMessage)).toEqual([
+      undefined,
+      undefined,
+    ])
+  })
+
+  it('treats a file name ending with a dot as having no extension', () => {
+    const files = verifyFiles(
+      [{ file: createMockFile('report.', 100, 'application/pdf') }],
+      {
+        acceptedFileTypes: ['pdf'],
+        errorUnsupportedFile: 'error unsupported file',
+        errorLargeFile: 'error 2',
+      }
+    )
+
+    expect(files[0].errorMessage).toBeUndefined()
+  })
+
   describe('when providing max size to file type', () => {
     it('returns file size error', () => {
       const file1 = createMockFile('fileName1.png', 100000000, 'image/png')
@@ -253,6 +285,118 @@ describe('verifyFiles', () => {
         file: file1,
         errorMessage: `error message ${fileMaxSizeForPng}`,
       })
+    })
+
+    it('applies the file type size limit to files matched by an alias or mime subtype', () => {
+      const twoMegabytes = 2 * 1048576
+      const context = {
+        fileMaxSize: 5,
+        errorLargeFile: 'error message %size',
+        errorUnsupportedFile: 'error unsupported file',
+      }
+
+      const jpgFiles = verifyFiles(
+        [
+          { file: createMockFile('a.jpg', twoMegabytes, 'image/jpeg') },
+          { file: createMockFile('a.jpeg', twoMegabytes, 'image/jpeg') },
+          { file: createMockFile('photo', twoMegabytes, 'image/jpeg') },
+        ],
+        {
+          ...context,
+          acceptedFileTypes: [{ fileType: 'JPG', fileMaxSize: 1 }],
+        }
+      )
+
+      expect(jpgFiles.map(({ errorMessage }) => errorMessage)).toEqual([
+        'error message 1',
+        'error message 1',
+        'error message 1',
+      ])
+
+      const pdfFiles = verifyFiles(
+        [
+          {
+            file: createMockFile(
+              'report.pdf',
+              twoMegabytes,
+              'application/pdf'
+            ),
+          },
+          {
+            file: createMockFile(
+              'report',
+              twoMegabytes,
+              'application/pdf'
+            ),
+          },
+          {
+            file: createMockFile(
+              'report.',
+              twoMegabytes,
+              'application/pdf'
+            ),
+          },
+        ],
+        {
+          ...context,
+          acceptedFileTypes: [{ fileType: 'pdf', fileMaxSize: 1 }],
+        }
+      )
+
+      expect(pdfFiles.map(({ errorMessage }) => errorMessage)).toEqual([
+        'error message 1',
+        'error message 1',
+        'error message 1',
+      ])
+    })
+
+    it('prefers an exact file type match over the jpg alias', () => {
+      const files = verifyFiles(
+        [{ file: createMockFile('a.jpeg', 2 * 1048576, 'image/jpeg') }],
+        {
+          fileMaxSize: 5,
+          acceptedFileTypes: [
+            { fileType: 'jpg', fileMaxSize: 1 },
+            { fileType: 'jpeg', fileMaxSize: 3 },
+          ],
+          errorLargeFile: 'error message %size',
+          errorUnsupportedFile: 'error unsupported file',
+        }
+      )
+
+      expect(files[0].errorMessage).toBeUndefined()
+    })
+
+    it('prefers an exact mime type match over a matching short file type', () => {
+      const fiveMegabytes = 5 * 1048576
+      const context = {
+        fileMaxSize: 99,
+        errorLargeFile: 'error message %size',
+        errorUnsupportedFile: 'error unsupported file',
+      }
+      const file = createMockFile(
+        'report.pdf',
+        fiveMegabytes,
+        'application/pdf'
+      )
+
+      const shortFirst = verifyFiles([{ file }], {
+        ...context,
+        acceptedFileTypes: [
+          { fileType: 'pdf', fileMaxSize: 1 },
+          { fileType: 'application/pdf', fileMaxSize: 10 },
+        ],
+      })
+      const mimeFirst = verifyFiles([{ file }], {
+        ...context,
+        acceptedFileTypes: [
+          { fileType: 'application/pdf', fileMaxSize: 10 },
+          { fileType: 'pdf', fileMaxSize: 1 },
+        ],
+      })
+
+      expect(shortFirst[0].errorMessage).toBeUndefined()
+      expect(mimeFirst[0].errorMessage).toBeUndefined()
     })
 
     it('returns file size error based on fileMaxSize of Upload as a fallback', () => {
@@ -402,6 +546,11 @@ describe('getFileTypeFromExtension', () => {
 
   it('returns null when file extension is not given', () => {
     const file1 = createMockFile('fileName1', 100, 'text/plain')
+    expect(getFileTypeFromExtension(file1)).toBe(null)
+  })
+
+  it('returns null when the file name ends with a dot', () => {
+    const file1 = createMockFile('report.', 100, 'application/pdf')
     expect(getFileTypeFromExtension(file1)).toBe(null)
   })
 

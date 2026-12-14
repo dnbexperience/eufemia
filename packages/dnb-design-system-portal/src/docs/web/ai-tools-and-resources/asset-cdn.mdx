@@ -106,15 +106,9 @@ versions are independent of `@dnb/eufemia` versions. Applications can load these
 files without authentication.
 
 Start with the [discovery manifest](https://assets.eufemia.dnb.no/illustrations/manifest.json),
-which points to the latest release manifest. Pin the versioned URLs in
-applications, for example:
-
-```text
-https://assets.eufemia.dnb.no/illustrations/v1.1.1/manifest.json
-https://assets.eufemia.dnb.no/illustrations/v1.1.1/assets/sbanken/bank-account.svg
-https://assets.eufemia.dnb.no/illustrations/v1.1.1/assets/sbanken/confetti.svg
-https://assets.eufemia.dnb.no/illustrations/v1.1.1/animations/sbanken/confetti.json
-```
+which points to a versioned release manifest such as
+`https://assets.eufemia.dnb.no/illustrations/v1.1.1/manifest.json`.
+Pin the versioned asset URLs in applications.
 
 Asset and poster paths in the versioned manifest are relative to that manifest's
 location. Versioned files are immutable and cached for one year; previous

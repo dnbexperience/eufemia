@@ -116,6 +116,33 @@ transition.activate = (element: HTMLElement, state: string) => {
 }
 
 /**
+ * Returns true when the element already shows the given state,
+ * e.g. because the server rendered it, so no update is needed.
+ */
+transition.isActive = (element: HTMLElement, state: string) => {
+  const svgs = element.querySelectorAll<SVGElement>('svg[data-icon-state]')
+
+  for (const svg of Array.from(svgs)) {
+    if (
+      svg.classList.contains('dnb-icon__state--active') !==
+      (svg.dataset.iconState === state)
+    ) {
+      return false
+    }
+  }
+
+  if (
+    element.style.getPropertyValue('--icon-transition-default') &&
+    element.style.getPropertyValue('--icon-transition').trim() !==
+      `var(--icon-transition-${state})`
+  ) {
+    return false
+  }
+
+  return true
+}
+
+/**
  * Runs a callback with all CSS transitions disabled on the element
  * and its SVG children, then restores them after a forced reflow.
  */

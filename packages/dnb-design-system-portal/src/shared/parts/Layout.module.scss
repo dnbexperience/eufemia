@@ -192,6 +192,12 @@
     display: flex;
   }
 
+  @include utilities.allBelow(small) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
   :global(.eufemia-theme__color-scheme--dark) & :global(.dnb-logo) svg {
     fill: var(--token-color-text-neutral);
   }

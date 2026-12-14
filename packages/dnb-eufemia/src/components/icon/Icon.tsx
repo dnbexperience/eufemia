@@ -79,9 +79,14 @@ export default function Icon(localProps: IconAllProps) {
 
     if (isInitialMount.current) {
       isInitialMount.current = false
-      suppressTransitions(ref.current, () => {
-        transition.activate(ref.current, transitionState)
-      })
+
+      // A forced reflow per icon is costly on pages with many icons,
+      // so only correct the state when it differs from the markup
+      if (!transition.isActive(ref.current, transitionState)) {
+        suppressTransitions(ref.current, () => {
+          transition.activate(ref.current, transitionState)
+        })
+      }
     } else {
       transition.activate(ref.current, transitionState)
     }
@@ -516,7 +521,10 @@ export function prerenderIcon(
       typeof listOfIcons?.dnbIcons === 'object'
         ? listOfIcons.dnbIcons
         : listOfIcons
-    const mod = icons && Object.hasOwn(icons, icon) ? icons[icon] : null
+    const mod =
+      icons && Object.prototype.hasOwnProperty.call(icons, icon)
+        ? icons[icon]
+        : null
     return mod && mod.default ? mod.default : mod
   } catch {
     return null

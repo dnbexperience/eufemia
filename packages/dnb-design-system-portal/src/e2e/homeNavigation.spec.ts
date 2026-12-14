@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './shared/homeTest'
 import waitForApp from './shared/waitForApp'
 
 if (process.env.PLAYWRIGHT_BASE_URL) {
