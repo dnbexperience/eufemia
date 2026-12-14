@@ -61,21 +61,40 @@ Make sure you only make _Pull Request_ from `origin/main` into `origin/release` 
 The release branch (`origin/release`) is more like a _secondary branch_. It contains the state of the latest version as well as all the git tags – each containing a new version number.
 
 Older major versions are released from maintenance branches named `<major>.x`, for example `10.x`.
-Both the release workflow and `semantic-release` are configured to publish maintenance releases from branches matching `*.x`, not from branches named `v10`, `v11`, and so on.
+The supported maintenance branches are listed in `.github/maintenance-branches.json`, and the [security policy](https://github.com/dnbexperience/eufemia/blob/main/SECURITY.md#supported-versions) describes which fixes they get.
+The release workflow and `semantic-release` publish from branches matching `*.x`, not from branches named `v10`, `v11`, and so on. A maintenance branch runs the same build, validation and publish jobs as `release`, without the Portal deploy. npm gets its versions on the `release-<major>.x` dist-tag, for example `release-10.x`, so `latest` is not changed.
 
-#### How to release an older major version?
+#### How to release a fix for an older major version?
 
-Prepare the fix on the maintenance line locally, then push it to the matching maintenance branch on origin.
+Never push directly to a maintenance branch. Fixes reach it through a reviewed _Pull Request_, like every other change:
 
-Example for a v10 patch release:
+1. Make the fix in a _Pull Request_ to `origin/main`, as usual.
+1. Add the `backport <branch>` label to it, for example `backport 10.x`. You can add the label before or after the merge.
+1. When the _Pull Request_ is merged, the Backport workflow (`.github/workflows/backport.yml`) cherry-picks it into a _Pull Request_ to the maintenance branch, with the same title. If the cherry-pick conflicts, the workflow comments on the original _Pull Request_ with the steps to do it by hand.
+1. Review and merge the backport _Pull Request_. The release workflow then publishes the next version for that major line when the commit requires one, such as a `fix`.
 
-1. `git fetch origin 10.x`
-2. `git switch 10.x`
-3. `git push origin 10.x`
+If a fix only applies to the older version, make a _Pull Request_ from a branch based on the maintenance branch, such as `fix/10x-...`, directly into it.
 
-This push triggers the release workflow on `origin/10.x`, and `semantic-release` will publish the next version for that major line.
+The release gate blocks a release when a dependency the package ships has a high-severity advisory. Fix those on the maintenance branch the same way first, otherwise a critical fix cannot be released.
 
-If you want to run a dry release locally for an older major version, do it from a local `<major>.x` branch that tracks the matching remote branch.
+#### How to check that a maintenance branch can release?
+
+Nothing exercises a maintenance branch between fixes, so the Maintenance branch health workflow (`.github/workflows/maintenance-health.yml`) checks every branch in `.github/maintenance-branches.json` weekly. It audits the dependencies the branch ships, and runs the release workflow of the branch as a dry run.
+
+Run the dry run yourself before a critical backport: in the GitHub Actions **Release** workflow, choose **Run workflow** on the maintenance branch with **dry run** checked. It builds and validates the package, runs the consumer smoke tests and verifies the npm Trusted Publishing and GitHub authentication, but publishes, tags and pushes nothing. A local `yarn publish:dry` cannot verify the authentication.
+
+#### How to start a new maintenance branch?
+
+Once a new major version is released from `release`, for example `12.0.0`, start the maintenance branch of the previous major from its last release tag:
+
+1. `git fetch origin --tags`
+2. `git push origin "v11.19.2^{commit}:refs/heads/11.x"` (use the last `v11` tag)
+3. In a _Pull Request_ to `origin/main`, add `11.x` to `.github/maintenance-branches.json` and update the supported versions in `SECURITY.md`.
+4. Create the `backport 11.x` label.
+
+The branch already has the release workflow of the release it was started from. The `*.x` branch protection rule, the `npm-release` environment and the npm trusted publisher cover it without changes. Do not start it before the new major is released: until then, `release` publishes the versions of that major line.
+
+When a major version reaches its end of life, remove its branch from `.github/maintenance-branches.json`, delete its `backport` label and update `SECURITY.md`. Keep the branch, so its history stays available.
 
 _NB:_ All example steps are for `beta` versions, but will apply for `next` or `alpha` versions as well.
 

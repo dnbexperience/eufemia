@@ -74,6 +74,9 @@ vulnerabilities only; less-severe issues will not be patched there, so please
 plan to upgrade. Majors below `10.x` are end-of-life — there is no maintained
 release line to publish a fix from, so upgrade to a supported major.
 
+A `10.x` fix is published as a new `10.x` version, so a `^10` range picks it up.
+npm also tags the newest one `release-10.x`: `npm install @dnb/eufemia@release-10.x`.
+
 ## Software Bill of Materials (SBOM)
 
 Every release of `@dnb/eufemia` ships a CycloneDX **SBOM** and a **vulnerability

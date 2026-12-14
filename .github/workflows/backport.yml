@@ -1,0 +1,135 @@
+name: Backport
+
+# Opens a pull request that cherry-picks a merged pull request into a
+# maintenance branch, when the pull request has a `backport <branch>` label,
+# such as `backport 10.x`. The label can be added before or after the merge.
+# Only the branches in .github/maintenance-branches.json are accepted. When the
+# cherry-pick conflicts, it comments on the pull request with the steps to do
+# the backport by hand. See "How to release a fix for an older major version"
+# in deploy.mdx.
+#
+# pull_request_target, so it also runs for pull requests from forks. It never
+# checks out or runs code from the pull request: it checks out main and
+# cherry-picks the merge commit, which is already on main. Untrusted values,
+# such as the title, reach the script only through environment variables.
+
+on:
+  pull_request_target:
+    types: [closed, labeled]
+    branches:
+      - main
+
+# The pull requests and comments are created with GH_TOKEN, so the checks run
+# on the backport pull requests. The job token only reads.
+permissions:
+  contents: read
+
+concurrency:
+  group: backport-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  backport:
+    name: Open backport pull requests
+    if: github.repository == 'dnbexperience/eufemia' &&
+      github.event.pull_request.merged &&
+      (github.event.action == 'closed' ||
+      startsWith(github.event.label.name, 'backport '))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Git checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Open backport pull requests
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GH_NAME: ${{ secrets.GH_NAME }}
+          GH_EMAIL: ${{ secrets.GH_EMAIL }}
+          ACTION: ${{ github.event.action }}
+          ADDED_LABEL: ${{ github.event.label.name }}
+          ALL_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: |
+          set -euo pipefail
+
+          # A label added after the merge backports to that branch only; on the
+          # merge, every backport label the pull request has counts.
+          if [ "$ACTION" = 'labeled' ]; then
+            labels="$ADDED_LABEL"
+          else
+            labels="$(jq -r '.[]' <<< "$ALL_LABELS")"
+          fi
+
+          supported="$(jq -r '.branches[]' .github/maintenance-branches.json)"
+
+          gh auth setup-git
+          git config user.name "$GH_NAME"
+          git config user.email "$GH_EMAIL"
+
+          # A merge commit has to be picked against its first parent.
+          pick_args=(-x)
+          if [ "$(git rev-list --parents -n 1 "$MERGE_SHA" | wc -w)" -gt 2 ]; then
+            pick_args+=(-m 1)
+          fi
+
+          failed=0
+          while IFS= read -r label; do
+            target="${label#backport }"
+            if [ -z "$label" ] || [ "$target" = "$label" ]; then
+              continue
+            fi
+
+            if ! grep -Fxq -- "$target" <<< "$supported"; then
+              echo "::error::$target is not a maintenance branch."
+              gh pr comment "$PR_NUMBER" --body "Could not backport to \`$target\`: it is not listed in \`.github/maintenance-branches.json\`."
+              failed=1
+              continue
+            fi
+
+            branch="backport/$target/pr-$PR_NUMBER"
+            existing="$(gh pr list --head "$branch" --state all --json url --jq '.[0].url // empty')"
+            if [ -n "$existing" ]; then
+              echo "A backport to $target already exists: $existing"
+              continue
+            fi
+
+            git fetch --no-tags origin "$target"
+            git switch --quiet --create "$branch" "origin/$target"
+
+            if git cherry-pick "${pick_args[@]}" "$MERGE_SHA"; then
+              git push --quiet origin "$branch"
+              gh pr create --base "$target" --head "$branch" \
+                --title "$PR_TITLE" \
+                --body "Backport of #$PR_NUMBER to \`$target\`."
+            else
+              git cherry-pick --abort
+              echo "::error::The cherry-pick to $target conflicts."
+              gh pr comment "$PR_NUMBER" --body-file - <<EOF
+          The backport to \`$target\` conflicts, so it has to be done by hand:
+
+          \`\`\`bash
+          git fetch origin $target
+          git switch --create $branch origin/$target
+          git cherry-pick ${pick_args[*]} $MERGE_SHA
+          # Resolve the conflicts, then continue with: git cherry-pick --continue
+          git push origin $branch
+          \`\`\`
+
+          Then open a pull request from \`$branch\` into \`$target\`, with the title of this pull request.
+          EOF
+              failed=1
+            fi
+
+            git switch --quiet --detach "$MERGE_SHA"
+          done <<< "$labels"
+
+          exit "$failed"

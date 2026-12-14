@@ -22,9 +22,6 @@ const DAY = 24 * 60 * 60 * 1000
 // Long enough to cover a re-run of the release run that published it.
 const WINDOW_DAYS = 3
 
-// The release workflow of the 10.x branch generates no SBOM.
-const FIRST_MAJOR_WITH_SBOM = 11
-
 const SBOM_FILES = ['sbom.cdx.json', 'vulnerability-report.json']
 
 /**
@@ -44,9 +41,7 @@ export async function checkReleases({
   // `versions`, not the keys of `time`, which also lists unpublished versions.
   const recent = versions.filter(
     (version) =>
-      Number.parseInt(version, 10) >= FIRST_MAJOR_WITH_SBOM &&
-      time[version] &&
-      now - Date.parse(time[version]) <= WINDOW_DAYS * DAY
+      time[version] && now - Date.parse(time[version]) <= WINDOW_DAYS * DAY
   )
 
   const results = []

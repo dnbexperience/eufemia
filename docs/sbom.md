@@ -122,6 +122,7 @@ package itself.
   daily, because npm can list a version after that run has finished. It
   fails when a version that npm published in the last three days has no
   GitHub release, lacks either file on it, or has no attestation for its
-  npm tarball that `gh attestation verify` accepts. It skips 10.x
-  versions, because the release workflow of the 10.x branch generates no
-  SBOM.
+  npm tarball that `gh attestation verify` accepts. This includes the
+  versions released from a maintenance branch, such as `10.x`, which runs
+  the same release jobs. Versions released before a maintenance branch
+  got those jobs, such as `10.104.2` and older, have no SBOM.
