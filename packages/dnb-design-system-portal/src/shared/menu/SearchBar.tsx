@@ -12,7 +12,7 @@ import {
 } from 'react'
 import type { KeyboardEvent, MouseEvent } from 'react'
 import Search from '@dnb/eufemia/src/components/search/Search'
-import { Provider } from '@dnb/eufemia/src/shared'
+import { Provider, Translation } from '@dnb/eufemia/src/shared'
 import Chip from '@dnb/eufemia/src/components/chip/Chip'
 import type { SearchProps } from '@dnb/eufemia/src/components/search/Search'
 import type {
@@ -42,9 +42,11 @@ const SearchUnavailableContext = createContext(false)
 // Autocomplete stores the empty row content. Context keeps its message current.
 function SearchEmptyMessage() {
   const unavailable = useContext(SearchUnavailableContext)
-  return unavailable
-    ? 'Search is temporarily unavailable. Try again.'
-    : 'No options'
+  return unavailable ? (
+    'Search is temporarily unavailable. Try again.'
+  ) : (
+    <Translation id="Search.noOptions" />
+  )
 }
 
 export const SearchBarInput = ({
