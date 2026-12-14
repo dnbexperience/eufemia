@@ -4,7 +4,7 @@ showTabs: true
 
 ## Accessibility
 
-Dialog is built on [Modal](/web/components/modal/accessibility/), which moves focus into the Dialog, closes it on Escape, and makes the rest of the page inaccessible while it is open. The `information` variant uses `role="dialog"`, and the `confirmation` variant uses `role="alertdialog"`.
+Dialog is built on [Modal](/web/components/modal/accessibility/), which moves focus into the Dialog, closes it on Escape, and makes the rest of the page inaccessible while it is open.
 
 ### Do and don't
 
@@ -18,3 +18,7 @@ Dialog is built on [Modal](/web/components/modal/accessibility/), which moves fo
 **Don't**
 
 - Rely on `icon` or `confirmType="warning"` to convey a warning, since the icon is hidden from screen readers.
+
+### Roles
+
+The `information` variant uses `role="dialog"`, and the `confirmation` variant uses `role="alertdialog"`.

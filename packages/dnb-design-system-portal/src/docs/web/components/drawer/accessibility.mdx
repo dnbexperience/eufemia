@@ -4,7 +4,7 @@ showTabs: true
 
 ## Accessibility
 
-Drawer is built on [Modal](/web/components/modal/accessibility/) and uses `role="dialog"`. It moves focus into the Drawer, closes on Escape, makes the rest of the page inaccessible while it is open, and returns focus when it closes.
+Drawer is built on [Modal](/web/components/modal/accessibility/) and uses `role="dialog"`.
 
 ### Do and don't
 
@@ -18,3 +18,7 @@ Drawer is built on [Modal](/web/components/modal/accessibility/) and uses `role=
 
 - Set `hideCloseButton` unless the content has another visible way to close the Drawer.
 - Set `preventClose` without an `onClosePrevent` handler that lets the user close the Drawer.
+
+### Focus management
+
+The Drawer moves focus into itself, closes on Escape, makes the rest of the page inaccessible while it is open, and returns focus when it closes.

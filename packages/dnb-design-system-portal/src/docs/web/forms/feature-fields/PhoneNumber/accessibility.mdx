@@ -4,7 +4,7 @@ showTabs: true
 
 ## Accessibility
 
-The country code and the number are grouped in a `fieldset`, and each input has its own label ("Country code" and "Mobile number" by default). The number input uses `type="tel"` and `inputMode="tel"`, so mobile devices show a phone keypad, and the fields set `autocomplete` to `tel-country-code` and `tel-national` for browser autofill.
+The country code and the number are grouped in a `fieldset`, and each input has its own label ("Country code" and "Mobile number" by default).
 
 ### Do and don't
 
@@ -18,3 +18,7 @@ The country code and the number are grouped in a `fieldset`, and each input has 
 
 - Set `countryCodeLabel` or `numberLabel` to an empty string, since it removes the accessible name of the input.
 - Use `placeholder` as a replacement for a label.
+
+### Soft keyboards and autofill
+
+The number input uses `type="tel"` and `inputMode="tel"`, so mobile devices show a phone keypad. The fields set `autocomplete` to `tel-country-code` and `tel-national` for browser autofill.

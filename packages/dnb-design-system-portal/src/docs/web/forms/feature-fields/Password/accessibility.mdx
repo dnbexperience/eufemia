@@ -4,7 +4,7 @@ showTabs: true
 
 ## Accessibility
 
-The visibility toggle button is labeled "Show password" or "Hide password", is linked to the input with `aria-controls`, and moves focus back to the input after toggling. The input sets `autocomplete="current-password"` and turns off spellcheck, autocorrect, and autocapitalization.
+The visibility toggle button is labeled "Show password" or "Hide password", is linked to the input with `aria-controls`, and moves focus back to the input after toggling.
 
 ### Do and don't
 
@@ -12,9 +12,13 @@ The visibility toggle button is labeled "Show password" or "Hide password", is l
 
 - Set `autoComplete="new-password"` when the user creates a new password, so password managers can suggest one.
 - Set a specific `label`, such as "New password", when the default "Password" is not precise enough.
-- Explain password requirements with `help`, since it is linked to the input with `aria-describedby`.
+- Show password requirements as visible text, for example with `labelDescription`, since screen readers only announce the title of `help` until the user opens it.
 
 **Don't**
 
 - Override `spellCheck`, `autoCorrect`, or `autoCapitalize`, since a revealed password could then be sent to a spellchecking service.
 - Use `placeholder` as a replacement for a label.
+
+### Autofill and spellcheck
+
+The input sets `autocomplete="current-password"` and turns off spellcheck, autocorrect, and autocapitalization.
