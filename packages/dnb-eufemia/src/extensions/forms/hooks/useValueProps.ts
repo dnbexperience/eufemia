@@ -64,10 +64,17 @@ export default function useValueProps<Value = unknown, Props = unknown>(
 
   useEffect(() => {
     if (inheritLabel || inheritVisibility) {
-      setFieldEventListener?.(path, 'onMount', () => {
+      const onMount = () => {
         // This is needed to make values, rendered before the field, to get the correct visibility state
         requestAnimationFrame(forceUpdate)
-      })
+      }
+      setFieldEventListener?.(path, 'onMount', onMount)
+
+      return () => {
+        setFieldEventListener?.(path, 'onMount', onMount, {
+          remove: true,
+        })
+      }
     }
   }, [setFieldEventListener, path, inheritVisibility, inheritLabel])
 
