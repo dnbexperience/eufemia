@@ -12,7 +12,7 @@ EventBridge Scheduler runs CDN at :07, MCP at :11, Analytics at :17, GitHub work
 
 ## When an alert fires
 
-Each outage post lists the failing checks with their reasons and links to the service and the monitor's logs. Start there, then use the entry for the service below. The recovery reply comes from the next healthy check, so nothing needs closing by hand. While an incident is open, new failures in the same service only update the overview, except newly failing GitHub workflows, which also get a reply in the incident thread. To rerun a check without posting, use the local diagnostic commands in [Local validation](#local-validation); GitHub workflows has none, and check:analytics needs the GHE settings in the [analytics README](../analytics/README.md#production-health-monitor) for its GHE deploy run check. To roll back a monitor change, revert it on main; the next handoff deploys the previous package.
+Each outage post lists the failing checks with their reasons and links to the service and the monitor's logs. Start there, then use the entry for the service below. The recovery reply comes from the next healthy check, so nothing needs closing by hand. To rerun a check without posting, use the local diagnostic commands in [Local validation](#local-validation); GitHub workflows has none, and check:analytics needs the GHE settings in the [analytics README](../analytics/README.md#production-health-monitor) for its GHE deploy run check. To roll back a monitor change, revert it on main; the next handoff deploys the previous package.
 
 Without the optional read-only GitHub token, a 403 or 429 from the GitHub API in a deployment source or scheduled workflow check is the unauthenticated GitHub API limit. It clears by itself; provision the token if it repeats.
 
@@ -32,7 +32,9 @@ A failure ending in "(blocked by Akamai, reference …)", in any service, means 
 
 ### Portal search
 
-- **Portal search:** a query against the latest index failed, was missing the expected keyboard-shortcut result, or did not allow the Portal preview origin. Check the search Lambda logs and the latest index publication ([Portal search](../eufemia-server/README.md#portal-search)).
+- **Portal search (preview)** queries the latest index from a Portal preview origin. Check the search Lambda logs if the request, CORS, or ranked results fail.
+- **Portal search (production)** reads the digest from the live Portal home page and queries that index from the production origin. Both search queries expect the keyboard-shortcut result first, with a title and snippet. For an HTTP 403, follow the Akamai guidance above if the alert includes a reference. Otherwise check the search Lambda logs and edge routing. A missing digest is pending before the first AWS-backed Portal release and for up to 15 minutes after Pages deploys.
+- **Portal search publication** checks the index publisher and Pages deployment jobs in the latest stable release. Slack links to failed jobs even while the previous index serves results. An unfinished publication alerts if the run has had no updates for four hours. The release publisher verifies the new digest through both selectors before Pages deploys. [Portal search releases](../eufemia-server/README.md#portal-search)
 
 ### Analytics
 
@@ -108,10 +110,10 @@ observed incident time. Statistics start with this notifier's first observation;
 they do not reconstruct earlier outages. Stale events are ignored for state and counters, so these are accepted observations rather than an exact Lambda invocation count. The latest 50 recovered intervals are
 retained in DynamoDB alongside cumulative counters.
 
-A new outage creates one channel post. Repeated failures and changes to the set
-of failed checks update the summary only, except newly failing GitHub workflows,
-which also get a reply in the incident thread. A pending rollout does not recover
-an open outage. Recovery posts once as a reply to the recorded outage thread, with
+A new outage creates one channel post. Repeated failures update the summary.
+Newly failing GitHub workflows and Portal search checks also get a reply in the
+incident thread. A pending retry keeps that incident open. Recovery posts once
+all checks are healthy as a reply to the recorded outage thread, with
 reply_broadcast disabled. Multiple active monitor-health alarms form one grouped
 Monitoring incident; it recovers after every known alarm has cleared. An alarm
 that was already active before deployment is learned on its next transition;
@@ -200,3 +202,9 @@ still needs an external uptime service for independent paging.
 ## Local validation
 
 Run the service-monitoring workspace scripts: test, test:types, lint and build. The build imports both shipped ESM bundles before packaging the ZIP, catching loader failures. Initialize Terraform with backend disabled and the committed lockfile before validation. Live check commands remain in the assets, eufemia-server and analytics workspaces (check:cdn, check:http, check:analytics); they send no messages.
+
+Run the Portal search probes from the repository root without sending Slack messages.
+
+```sh
+node --input-type=module -e "import { checkPortalSearch } from './tools/service-monitoring/src/check-portal-search.ts'; console.log(await checkPortalSearch())"
+```

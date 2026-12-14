@@ -23,6 +23,37 @@ let latest: { digest: string; expiresAt: number } | undefined
 
 class SearchIndexNotFound extends Error {}
 
+class SearchIndexError extends Error {
+  constructor(
+    readonly code:
+      | 'InvalidObjectSize'
+      | 'InvalidIndexPointer'
+      | 'InvalidIndexDigest'
+  ) {
+    super(code)
+  }
+}
+
+const knownErrors = [
+  'AccessDenied',
+  'NoSuchKey',
+  'NoSuchBucket',
+  'SlowDown',
+  'TimeoutError',
+  'AbortError',
+  'SyntaxError',
+]
+
+function errorCode(error: unknown) {
+  if (error instanceof SearchIndexError) {
+    return error.code
+  }
+  if (error instanceof Error && knownErrors.includes(error.name)) {
+    return error.name
+  }
+  return 'Error'
+}
+
 async function readObject(key: string, maxBytes: number) {
   const { Body, ContentLength } = await s3.send(
     new GetObjectCommand({ Bucket: process.env.SEARCH_BUCKET, Key: key }),
@@ -32,7 +63,7 @@ async function readObject(key: string, maxBytes: number) {
     if (Body && 'destroy' in Body) {
       Body.destroy()
     }
-    throw new Error('Invalid search object size')
+    throw new SearchIndexError('InvalidObjectSize')
   }
   return Body.transformToString()
 }
@@ -72,7 +103,7 @@ async function getIndex(id: string) {
     if (!pointer || pointer.expiresAt <= Date.now()) {
       const digest = (await readObject('v1/latest', 64)).trim()
       if (!searchIndexDigest.test(digest)) {
-        throw new Error('Invalid search index pointer')
+        throw new SearchIndexError('InvalidIndexPointer')
       }
       pointer = { digest, expiresAt: Date.now() + 60_000 }
     }
@@ -85,7 +116,7 @@ async function getIndex(id: string) {
   } else {
     const json = await readIndex('v1/indexes/' + id + '.json', pinned)
     if (createHash('sha256').update(json).digest('hex') !== id) {
-      throw new Error('Invalid search index digest')
+      throw new SearchIndexError('InvalidIndexDigest')
     }
     index = loadSearchIndex(json)
     if (indexes.size >= 2) {
@@ -150,20 +181,9 @@ export async function handler(
         body: JSON.stringify({ error: 'Search index not found' }),
       }
     }
-    const knownErrors = [
-      'AccessDenied',
-      'NoSuchKey',
-      'NoSuchBucket',
-      'TimeoutError',
-      'AbortError',
-      'SyntaxError',
-    ]
     console.error('[portal search] Failed to load or search index', {
       requestId: context?.awsRequestId,
-      error:
-        error instanceof Error && knownErrors.includes(error.name)
-          ? error.name
-          : 'Error',
+      error: errorCode(error),
     })
     return {
       statusCode: 503,

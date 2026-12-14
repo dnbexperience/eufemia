@@ -333,7 +333,7 @@ describe('lambda-handler error handling', () => {
       expect(JSON.parse(response.body).error.code).toBe(-32603)
       expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
         'MCP handler error',
-        { requestId: 'test-request-id' }
+        { requestId: 'test-request-id', error: 'TypeError' }
       )
     } finally {
       errorSpy.mockRestore()

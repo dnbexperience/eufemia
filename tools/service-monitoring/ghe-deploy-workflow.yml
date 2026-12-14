@@ -69,6 +69,15 @@ jobs:
               echo "::error::$SERVICE monitoring invocation failed. Inspect its CloudWatch logs."
               exit 1
             fi
-            # Existing workflow incidents are valid monitor results.
-            jq -e --arg service "$SERVICE" '.service == $service and (.status == "healthy" or .status == "pending" or ($service == "Tokens" and .status == "unhealthy"))' /tmp/monitor-result.json
+            # Workflow incidents can predate the monitor deployment.
+            jq -e --arg service "$SERVICE" '
+              .service == $service and (
+                .status == "healthy" or .status == "pending" or
+                (.status == "unhealthy" and (
+                  $service == "Tokens" or
+                  ($service == "Search" and (.checks | type == "array") and
+                    ([.checks[] | select(.ok == false and .pending != true) | .name] == ["Portal search publication"]))
+                ))
+              )
+            ' /tmp/monitor-result.json
           done

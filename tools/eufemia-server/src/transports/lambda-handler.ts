@@ -118,10 +118,14 @@ export async function handler(
     await captureUsage(toolCalls, usageCaptureOptions)
 
     return result
-  } catch {
+  } catch (error) {
+    const name = error instanceof Error ? error.name : ''
     // eslint-disable-next-line no-console -- server-side logging to CloudWatch
     console.error('MCP handler error', {
       requestId: event.requestContext.requestId,
+      error: ['TypeError', 'SyntaxError', 'RangeError'].includes(name)
+        ? name
+        : 'Error',
     })
 
     return {

@@ -227,6 +227,10 @@ it('returns unavailable for storage errors or corrupt indexes and retries the ne
   expect((await handler(request)).statusCode).toBe(503)
   expect((await handler(request)).statusCode).toBe(200)
   expect(send).toHaveBeenCalledTimes(4)
+  expect(log.mock.calls.map(([, detail]) => detail.error)).toEqual([
+    'AccessDenied',
+    'InvalidIndexDigest',
+  ])
   expect(JSON.stringify(log.mock.calls)).not.toContain(
     'private storage diagnostic'
   )
@@ -240,4 +244,35 @@ it('does not report absence if confirming it fails', async () => {
   const request = event('q=button&platform=web&index=' + digest)
   expect((await handler(request)).statusCode).toBe(503)
   expect(send).toHaveBeenCalledTimes(2)
+})
+
+it.each([
+  ['InvalidObjectSize', () => send.mockResolvedValueOnce(object(''))],
+  [
+    'InvalidIndexPointer',
+    () => send.mockResolvedValueOnce(object('invalid')),
+  ],
+  [
+    'SlowDown',
+    () =>
+      send.mockRejectedValueOnce(
+        Object.assign(new Error('private storage diagnostic'), {
+          name: 'SlowDown',
+        })
+      ),
+  ],
+])('reports %s without logging response data', async (code, mock) => {
+  const log = vi
+    .spyOn(console, 'error')
+    .mockImplementation(() => undefined)
+  mock()
+  const result = await handler(event('q=button&platform=web'), {
+    awsRequestId: 'test-request-id',
+  })
+  expect(result.statusCode).toBe(503)
+  expect(JSON.parse(result.body!)).toEqual({ error: 'Search unavailable' })
+  expect(log).toHaveBeenCalledExactlyOnceWith(
+    '[portal search] Failed to load or search index',
+    { requestId: 'test-request-id', error: code }
+  )
 })

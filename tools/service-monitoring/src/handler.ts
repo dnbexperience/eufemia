@@ -128,8 +128,6 @@ export async function handler() {
         let report: Report
         if (service === 'CDN') {
           report = await checkCdn(options)
-        } else if (service === 'Search') {
-          report = await checkPortalSearch(options)
         } else {
           const githubToken = await credential(
             'GitHub verification credential',
@@ -140,6 +138,8 @@ export async function handler() {
               ...options,
               githubToken,
             })
+          } else if (service === 'Search') {
+            report = await checkPortalSearch({ ...options, githubToken })
           } else if (service === 'MCP') {
             report = await checkHttpMcp({ ...options, githubToken })
           } else {
@@ -178,7 +178,11 @@ export async function handler() {
         metric(service, 'Unhealthy', report.status === 'unhealthy' ? 1 : 0)
       },
     })
-    return { service, status: report.status }
+    return {
+      service,
+      status: report.status,
+      ...(service === 'Search' ? { checks: report.checks } : {}),
+    }
   } catch (error) {
     logFailure(service, stage, error)
     metric(service, 'MonitorError', 1)

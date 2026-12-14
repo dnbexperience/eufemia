@@ -54,6 +54,7 @@ type Dependencies = {
 // CDN check details already name the failing asset URLs.
 const serviceUrls: Partial<Record<Service, string>> = {
   MCP: 'https://server.eufemia.dnb.no/healthz',
+  Search: 'https://eufemia.dnb.no/',
   Analytics: 'https://dashboard.eufemia.dnb.no/',
   Tokens: 'https://github.com/dnbexperience/eufemia/actions',
 }
@@ -241,6 +242,7 @@ export async function processNotification(
     status = event.report.status
   }
   if (accept) {
+    const trackFailedChecks = name === 'Tokens' || name === 'Search'
     const incident = status === 'unhealthy' && !previous?.outage
     const source: Source = previous ?? {
       at,
@@ -295,8 +297,7 @@ export async function processNotification(
         ].join('\n'),
       }
     } else if (
-      event.kind === 'service' &&
-      event.service === 'Tokens' &&
+      trackFailedChecks &&
       status === 'unhealthy' &&
       source.outage?.thread &&
       newFailures.length
@@ -307,7 +308,9 @@ export async function processNotification(
         thread: source.outage.thread,
         id: messageId(name + ':' + source.at + ':failure'),
         text: [
-          'Additional GitHub workflow failures detected.',
+          name === 'Tokens'
+            ? 'Additional GitHub workflow failures detected.'
+            : 'Additional Portal search checks failed.',
           ...newFailures.map(
             (check) => '• ' + escapeSlack(check.name + ': ' + check.detail)
           ),
@@ -336,7 +339,7 @@ export async function processNotification(
       }
     }
     if (event.kind === 'service') {
-      if (event.service === 'Tokens') {
+      if (trackFailedChecks) {
         source.failedChecks = event.report.checks
           .filter(
             (check) =>
