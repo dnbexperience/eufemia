@@ -36,11 +36,22 @@
       content: '';
       position: absolute;
       inset: calc(-1 * var(--snow-tile-height)) 0 0;
-      background-image: radial-gradient(
-        circle,
-        var(--snow-color) 0.0625rem,
-        transparent 0.125rem
-      );
+      background-image:
+        radial-gradient(
+          circle at 15% 20%,
+          var(--snow-color) 0.09375rem,
+          transparent 0.15625rem
+        ),
+        radial-gradient(
+          circle at 65% 45%,
+          var(--snow-color) 0.0625rem,
+          transparent 0.125rem
+        ),
+        radial-gradient(
+          circle at 35% 85%,
+          var(--snow-color) 0.09375rem,
+          transparent 0.15625rem
+        );
       background-size: var(--snow-tile-width) var(--snow-tile-height);
       animation: dnb-home-snowfall 12s linear infinite;
     }
