@@ -188,8 +188,8 @@ describe.each(['ui', 'sbanken', 'coconut', 'eiendom', 'carnegie'])(
         })
       })
 
-      describe('primary', () => {
-        onMainUnlessUi(themeName, () => {
+      onMainUnlessUi(themeName, () => {
+        describe('primary', () => {
           it('have to match focus state', async () => {
             await makeScreenshot({
               selector: '[data-visual-test="button-error-primary"]',
@@ -213,8 +213,8 @@ describe.each(['ui', 'sbanken', 'coconut', 'eiendom', 'carnegie'])(
         })
       })
 
-      describe('secondary', () => {
-        onMainUnlessUi(themeName, () => {
+      onMainUnlessUi(themeName, () => {
+        describe('secondary', () => {
           it('have to match focus state', async () => {
             await makeScreenshot({
               selector: '[data-visual-test="button-error-secondary"]',
@@ -238,8 +238,8 @@ describe.each(['ui', 'sbanken', 'coconut', 'eiendom', 'carnegie'])(
         })
       })
 
-      describe('tertiary', () => {
-        onMainUnlessUi(themeName, () => {
+      onMainUnlessUi(themeName, () => {
+        describe('tertiary', () => {
           it('have to match focus state', async () => {
             await makeScreenshot({
               selector: '[data-visual-test="button-error-tertiary"]',

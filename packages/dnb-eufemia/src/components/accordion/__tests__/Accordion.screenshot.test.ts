@@ -135,12 +135,12 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
         })
       })
 
-      describe('expanded', () => {
-        const simulateSelector =
-          selector +
-          ' .dnb-accordion:nth-of-type(1) .dnb-accordion__header'
+      onMainUnlessUi(themeName, () => {
+        describe('expanded', () => {
+          const simulateSelector =
+            selector +
+            ' .dnb-accordion:nth-of-type(1) .dnb-accordion__header'
 
-        onMainUnlessUi(themeName, () => {
           it('hover', async () => {
             await makeScreenshot({
               style,
@@ -170,12 +170,12 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
         })
       })
 
-      describe('closed', () => {
-        const simulateSelector =
-          selector +
-          ' .dnb-accordion:nth-of-type(2) .dnb-accordion__header'
+      onMainUnlessUi(themeName, () => {
+        describe('closed', () => {
+          const simulateSelector =
+            selector +
+            ' .dnb-accordion:nth-of-type(2) .dnb-accordion__header'
 
-        onMainUnlessUi(themeName, () => {
           it('hover', async () => {
             await makeScreenshot({
               style,
