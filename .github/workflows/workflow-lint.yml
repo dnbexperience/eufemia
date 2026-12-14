@@ -54,9 +54,13 @@ jobs:
             --require-hashes -r "$RUNNER_TEMP/zizmor-requirements.txt"
 
       # Also checks `run:` scripts with the shellcheck that ships on the runner.
-      # Configured in .github/actionlint.yaml.
+      # actionlint skips those checks without shellcheck, so its absence fails
+      # the job. Configured in .github/actionlint.yaml.
       - name: Run actionlint
-        run: '"$RUNNER_TEMP/actionlint" -color'
+        run: |
+          set -euo pipefail
+          command -v shellcheck
+          "$RUNNER_TEMP/actionlint" -color
 
       # Offline, so it needs no token. Informational findings are advisory, so
       # only low severity and above fail the check. Configured in

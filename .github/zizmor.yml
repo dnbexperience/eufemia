@@ -7,22 +7,19 @@ rules:
     ignore:
       - release-sbom-check.yml
 
-  # Only the boolean result of a secret-presence check is expanded.
-  template-injection:
-    ignore:
-      - visual-regression.yml:209
-
   # Runs the end-to-end tests and publishes nothing built in the run.
   cache-poisoning:
     ignore:
       - e2e.yml
 
-  # Scheduled version updates are disabled, and the cooldown never delays
-  # security updates. The cooldown that applies once they are enabled is
-  # documented in dependabot.yml.
+  # The two npm entries: their scheduled version updates are disabled, and the
+  # cooldown never delays security updates. The cooldown that applies once they
+  # are enabled is documented in dependabot.yml. The github-actions entry is
+  # still checked.
   dependabot-cooldown:
     ignore:
-      - dependabot.yml
+      - dependabot.yml:33
+      - dependabot.yml:75
 
   # Cosmetic.
   ref-version-mismatch:
