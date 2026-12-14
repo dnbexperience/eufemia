@@ -12,7 +12,6 @@
     "types": ["node", "react", "react-dom"],
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
-    "noUncheckedSideEffectImports": false,
     "forceConsistentCasingInFileNames": true
   },
   "include": [".definitions-check/**/*.d.ts"]
