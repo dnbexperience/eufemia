@@ -223,7 +223,7 @@ Here is what each part does:
 
 Every Toaster setup needs `Toaster.Host` and a notification UI, either `Toaster.NotificationCenter` or `Toaster.NotificationCenterList`.
 
-If the notification UI is missing, an error is thrown at runtime.
+If the notification UI is not mounted with the host, Eufemia logs a warning in development.
 
 Minimal setup with a notification center:
 

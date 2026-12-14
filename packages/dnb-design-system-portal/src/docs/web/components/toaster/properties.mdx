@@ -10,7 +10,6 @@ import {
   ToasterNotificationCenterProperties,
   ToasterNotificationCenterButtonProperties,
   ToasterNotificationCenterListProperties,
-  ToasterFocusProxyProperties,
   ToasterMessageProperties,
   ToasterHookMethods,
 } from '@dnb/eufemia/src/components/toaster/ToasterDocs'
@@ -25,13 +24,13 @@ The core engine. Manages all message state, renders the toast stack, and provide
 
 ### Toaster.NotificationCenter
 
-The popup panel that displays all messages. Opens when the trigger button is clicked. **You must include either this or `NotificationCenterList`.** An error is thrown at runtime if neither is present.
+The popup panel that displays all messages. Opens when the trigger button is clicked. **You must include either this or `NotificationCenterList`.** If neither is mounted with the host, Eufemia logs a warning in development.
 
 <PropertiesTable props={ToasterNotificationCenterProperties} />
 
 ### Toaster.NotificationCenter.Button
 
-The button that opens and closes the notification center. Includes a hidden focus proxy that receives focus when the notification center closes and routes it back to the button.
+The button that opens and closes the notification center.
 
 <PropertiesTable props={ToasterNotificationCenterButtonProperties} />
 
@@ -41,15 +40,9 @@ Renders messages inline in the document flow. Use this instead of `NotificationC
 
 <PropertiesTable props={ToasterNotificationCenterListProperties} />
 
-### Toaster.FocusProxy
+## Toaster Properties
 
-A hidden element that receives focus when the notification center closes and routes it back to the notification button. Only needed in compound setups where `NotificationCenter.Button` is not used.
-
-<PropertiesTable props={ToasterFocusProxyProperties} />
-
-## Legacy Toaster Properties
-
-Properties for the monolithic `<Toaster>` component (deprecated in favor of compound components above).
+Properties for the standalone `<Toaster>` component.
 
 <PropertiesTable props={ToasterProperties} />
 

@@ -1,8 +1,44 @@
 import { act, fireEvent, render } from '@testing-library/react'
-import { useToaster, toasterManager } from '../Toaster'
+import Toaster, { useToaster, toasterManager } from '../Toaster'
+import { Form } from '../../../extensions/forms'
 import { uniqueId, TestConsumer } from './testHelpers'
 
 describe('useToaster', () => {
+  it.each(['', 'toaster-ui-'])(
+    'keeps form data and Toaster state separate with ID prefix %j',
+    (prefix) => {
+      const tid = uniqueId()
+      const onSubmit = vi.fn()
+
+      render(
+        <>
+          <Form.Handler
+            id={prefix + tid}
+            defaultData={{ name: 'Ola' }}
+            onSubmit={onSubmit}
+          />
+          <Toaster.Host id={tid} />
+          <Toaster.NotificationCenterList hostId={tid} />
+          <TestConsumer toasterId={tid} />
+        </>
+      )
+
+      fireEvent.click(document.querySelector('[data-testid="add-info"]'))
+      act(() => {
+        toasterManager(tid).addMessage({ title: 'Saved' })
+      })
+      fireEvent.submit(document.querySelector('form'))
+
+      expect(onSubmit).toHaveBeenLastCalledWith(
+        { name: 'Ola' },
+        expect.anything()
+      )
+      expect(
+        document.querySelector('[data-testid="message-count"]').textContent
+      ).toBe('2')
+    }
+  )
+
   it('adds a message', () => {
     const tid = uniqueId()
     render(<TestConsumer toasterId={tid} />)

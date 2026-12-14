@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import type { JSX, ReactNode } from 'react'
 import { clsx } from 'clsx'
+import { warn } from '../../shared/helpers'
 import { useSpacing } from '../space/SpacingUtils'
 import AriaLive from '../aria-live/AriaLive'
 import ToastStack from './ToastStack'
@@ -38,7 +39,7 @@ function ToasterHost({
   useEffect(() => {
     const timer = setTimeout(() => {
       if (!refs.hasNotificationUI.current) {
-        throw new Error(
+        warn(
           `Toaster.Host: No notification UI was found for id="${id}". ` +
             'Add a <Toaster.NotificationCenter /> or <Toaster.NotificationCenterList /> ' +
             'so users can access their messages.'

@@ -323,22 +323,33 @@ describe('Toaster compound components', () => {
   })
 
   describe('validation', () => {
-    it('throws when notification UI is missing', () => {
+    it('warns without crashing when the notification UI mounts later', () => {
       vi.useFakeTimers()
-
+      const log = vi.spyOn(console, 'log').mockImplementation(() => null)
       const tid = uniqueId()
 
-      expect(() => {
-        render(
+      try {
+        const { rerender } = render(<Toaster.Host id={tid} />)
+
+        expect(() => vi.runOnlyPendingTimers()).not.toThrow()
+        expect(log).toHaveBeenCalledWith(
+          expect.any(String),
+          expect.stringContaining('No notification UI was found')
+        )
+
+        rerender(
           <>
             <Toaster.Host id={tid} />
-            <Toaster.NotificationCenter.Button hostId={tid} />
+            <Toaster.NotificationCenterList hostId={tid} />
           </>
         )
-        vi.runAllTimers()
-      }).toThrow('No notification UI was found')
-
-      vi.useRealTimers()
+        expect(
+          document.querySelector('.dnb-toaster__list')
+        ).toBeInTheDocument()
+      } finally {
+        log.mockRestore()
+        vi.useRealTimers()
+      }
     })
 
     it('does not throw when NotificationCenter is present', () => {

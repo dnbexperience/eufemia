@@ -51,19 +51,6 @@ export const ToasterHostProperties: PropertiesTableProps = {
   },
 }
 
-export const ToasterFocusProxyProperties: PropertiesTableProps = {
-  hostId: {
-    doc: 'The `id` of the `Toaster.Host` this component belongs to.',
-    type: 'string',
-    status: 'required',
-  },
-  floating: {
-    doc: 'Whether the associated notification button uses floating (fixed-position) placement. Must match the `floating` prop on `NotificationCenter.Button`. Defaults to `false`.',
-    type: 'boolean',
-    status: 'optional',
-  },
-}
-
 export const ToasterNotificationCenterProperties: PropertiesTableProps = {
   hostId: {
     doc: 'The `id` of the `Toaster.Host` this component belongs to.',

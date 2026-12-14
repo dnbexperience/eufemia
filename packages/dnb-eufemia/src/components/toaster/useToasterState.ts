@@ -2,8 +2,10 @@ import { useCallback, useEffect, useMemo } from 'react'
 import {
   useSharedState,
   createSharedState,
+  createReferenceKey,
+  useSharedStateStore,
 } from '../../shared/helpers/useSharedState'
-import { useToaster } from './ToasterContext'
+import { getFreshMessages, useToaster } from './ToasterContext'
 import { getToasterRefs } from './toasterRefs'
 import type { ToasterMessage } from './types'
 
@@ -31,18 +33,24 @@ const initialUIData: ToasterUIData = {
   pulseKey: 0,
 }
 
-function uiKey(id: string): string {
-  return `toaster-ui-${id}`
-}
+const uiNamespace = Symbol('toaster-ui')
 
 function getUI(id: string): ToasterUIData {
-  return createSharedState<ToasterUIData>(uiKey(id)).get() ?? initialUIData
+  return (
+    createSharedState<ToasterUIData>(
+      createReferenceKey(uiNamespace, id)
+    ).get() ?? initialUIData
+  )
 }
 
-function getFreshMessages(id: string): ToasterMessage[] {
-  return (
-    createSharedState<{ messages: ToasterMessage[] }>(id).get()
-      ?.messages ?? []
+function useSharedToasterUI(id: string) {
+  const store = useSharedStateStore()
+
+  return useSharedState<ToasterUIData>(
+    createReferenceKey(uiNamespace, id, store),
+    initialUIData,
+    undefined,
+    { store }
   )
 }
 
@@ -90,10 +98,7 @@ export type ToasterStateResult = {
  * to share toaster UI state.
  */
 export function useToasterUI(id: string): ToasterStateResult {
-  const { data, extend } = useSharedState<ToasterUIData>(
-    uiKey(id),
-    initialUIData
-  )
+  const { data, extend } = useSharedToasterUI(id)
   const { messages, dismissMessage, markMessageAsRead } = useToaster(id)
   const refs = getToasterRefs(id)
 
@@ -278,10 +283,7 @@ export function useToasterEffects(
   id: string,
   ui: ToasterStateResult
 ): void {
-  const { extend } = useSharedState<ToasterUIData>(
-    uiKey(id),
-    initialUIData
-  )
+  const { extend } = useSharedToasterUI(id)
   const { removeMessage } = useToaster(id)
 
   // Close on Escape

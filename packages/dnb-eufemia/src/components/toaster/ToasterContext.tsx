@@ -2,6 +2,8 @@ import { useCallback, useMemo } from 'react'
 import {
   useSharedState,
   createSharedState,
+  createReferenceKey,
+  useSharedStateStore,
 } from '../../shared/helpers/useSharedState'
 import type {
   AddMessageInput,
@@ -10,12 +12,21 @@ import type {
 } from './types'
 
 const DEFAULT_TOASTER_ID = 'default'
+const messagesNamespace = Symbol('toaster-messages')
 
 type ToasterStoreData = {
   messages: ToasterMessage[]
 }
 
 const emptyStore: ToasterStoreData = { messages: [] }
+
+export function getFreshMessages(id: string): ToasterMessage[] {
+  return (
+    createSharedState<ToasterStoreData>(
+      createReferenceKey(messagesNamespace, id)
+    ).get()?.messages ?? emptyStore.messages
+  )
+}
 
 let autoIdCounter = 0
 
@@ -82,77 +93,79 @@ function dismissAllMessages(messages: ToasterMessage[]): ToasterMessage[] {
 export function useToaster(
   id: string = DEFAULT_TOASTER_ID
 ): ToasterContextValue {
-  const { data, set } = useSharedState<ToasterStoreData>(id, emptyStore)
+  const store = useSharedStateStore()
+  const { data, get, set } = useSharedState<ToasterStoreData>(
+    createReferenceKey(messagesNamespace, id, store),
+    emptyStore,
+    undefined,
+    { store }
+  )
 
-  const messages = data?.messages ?? []
+  const messages = data?.messages ?? emptyStore.messages
 
   const handleAddMessage = useCallback(
     (input: AddMessageInput) => {
       set({
         messages: addMessage(
-          createSharedState<ToasterStoreData>(id).get()?.messages ?? [],
+          get()?.messages ?? emptyStore.messages,
           input
         ),
       })
     },
-    [id, set]
+    [get, set]
   )
 
   const handleRemoveMessage = useCallback(
     (messageId: string) => {
       set({
-        messages: (
-          createSharedState<ToasterStoreData>(id).get()?.messages ?? []
-        ).filter((m) => m.id !== messageId),
+        messages: (get()?.messages ?? emptyStore.messages).filter(
+          (m) => m.id !== messageId
+        ),
       })
     },
-    [id, set]
+    [get, set]
   )
 
   const handleUpdateMessage = useCallback(
     (messageId: string, updates: Partial<ToasterMessage>) => {
       set({
-        messages: (
-          createSharedState<ToasterStoreData>(id).get()?.messages ?? []
-        ).map((m) => (m.id === messageId ? { ...m, ...updates } : m)),
+        messages: (get()?.messages ?? emptyStore.messages).map((m) =>
+          m.id === messageId ? { ...m, ...updates } : m
+        ),
       })
     },
-    [id, set]
+    [get, set]
   )
 
   const handleDismissMessage = useCallback(
     (messageId: string) => {
       set({
         messages: dismissMessage(
-          createSharedState<ToasterStoreData>(id).get()?.messages ?? [],
+          get()?.messages ?? emptyStore.messages,
           messageId
         ),
       })
     },
-    [id, set]
+    [get, set]
   )
 
   const handleDismissAllMessages = useCallback(() => {
     set({
-      messages: dismissAllMessages(
-        createSharedState<ToasterStoreData>(id).get()?.messages ?? []
-      ),
+      messages: dismissAllMessages(get()?.messages ?? emptyStore.messages),
     })
-  }, [id, set])
+  }, [get, set])
 
   const handleMarkMessageAsRead = useCallback(
     (messageId: string) => {
       set({
-        messages: (
-          createSharedState<ToasterStoreData>(id).get()?.messages ?? []
-        ).map((m) =>
+        messages: (get()?.messages ?? emptyStore.messages).map((m) =>
           m.id === messageId && m.status === 'unread'
             ? { ...m, status: 'read' as const }
             : m
         ),
       })
     },
-    [id, set]
+    [get, set]
   )
 
   return useMemo(
@@ -194,7 +207,10 @@ export type ToasterManagerHandle = Omit<ToasterContextValue, 'messages'>
 export function toasterManager(
   id: string = DEFAULT_TOASTER_ID
 ): ToasterManagerHandle {
-  const store = createSharedState<ToasterStoreData>(id, emptyStore)
+  const store = createSharedState<ToasterStoreData>(
+    createReferenceKey(messagesNamespace, id),
+    emptyStore
+  )
 
   return {
     addMessage(input: AddMessageInput) {
