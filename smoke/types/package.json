@@ -1,0 +1,22 @@
+{
+  "name": "eufemia-types-smoke",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node check-types.mjs"
+  },
+  "smoke": {
+    "bundle": false
+  },
+  "dependencies": {
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "typescript": "5.9.3",
+    "typescript-6": "npm:typescript@6.0.3",
+    "typescript-7": "npm:typescript@7.0.2"
+  }
+}

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc --noEmit && tsc -p tsconfig.published-types.json && vite build"
+    "build": "tsc --noEmit && vite build"
   },
   "dependencies": {
     "react": "19.2.8",
