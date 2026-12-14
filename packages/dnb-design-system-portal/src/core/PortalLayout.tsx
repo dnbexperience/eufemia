@@ -147,6 +147,9 @@ export default function PortalLayout(props: PortalLayoutProps) {
     )
     if (currentTab?.title) {
       headData.title = `${parentFm.title} → ${currentTab.title}`
+      if (!pageFm.description && parentFm.description) {
+        headData.description = `${currentTab.title} for ${parentFm.title}. ${parentFm.description}`
+      }
     }
   }
 

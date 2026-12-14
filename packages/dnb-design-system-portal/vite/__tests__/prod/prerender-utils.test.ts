@@ -163,7 +163,9 @@ describe('prerender-utils', () => {
     it('constructs tab title for tab sub-pages with showTabs', () => {
       const meta = getPageMeta('/uilib/components/button/overview/', nodes)
       expect(meta.title).toBe('Button → Overview')
-      expect(meta.description).toBe('A button component')
+      expect(meta.description).toBe(
+        'Overview for Button. A button component'
+      )
     })
 
     it('constructs tab title for properties tab', () => {
@@ -172,6 +174,9 @@ describe('prerender-utils', () => {
         nodes
       )
       expect(meta.title).toBe('Button → Properties')
+      expect(meta.description).toBe(
+        'Properties for Button. A button component'
+      )
     })
 
     it('constructs tab title when the tab keys are full paths', () => {
