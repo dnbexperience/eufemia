@@ -52,6 +52,21 @@ describe('injectContentSecurityPolicy', () => {
     )
   })
 
+  it('does not end a script at text that only starts like an end tag', () => {
+    const content = 'const tag = "</script-x>" + "</script.x>"'
+    const scriptSrc = getPolicy(
+      injectContentSecurityPolicy(
+        `<html><head><script>${content}</script></head></html>`
+      )
+    )
+      .split('; ')
+      .find((directive) => directive.startsWith('script-src '))
+
+    expect(scriptSrc).toBe(
+      ["script-src 'self' 'unsafe-eval'", sha256(content)].join(' ')
+    )
+  })
+
   it('places the policy after <meta charset> and before any script', () => {
     const html = injectContentSecurityPolicy(page)
 

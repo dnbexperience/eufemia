@@ -85,7 +85,7 @@ export function getInlineScriptHashes(html: string): string[] {
   const hashes = new Set<string>()
 
   for (const [, attributes, content] of html.matchAll(
-    /<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi
+    /<script\b([^>]*)>([\s\S]*?)<\/script(?=[\s/>])[^>]*>/gi
   )) {
     const type = attributes.match(/(?:^|\s)type\s*=\s*["']?([^"'\s>]*)/i)
     if (
