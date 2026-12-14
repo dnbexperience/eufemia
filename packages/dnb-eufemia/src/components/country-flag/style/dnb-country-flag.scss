@@ -8,6 +8,12 @@
   justify-content: center;
 }
 
+// The alignment helper of icons in paragraphs would become a flex item
+// and move the flag
+p > .dnb-icon:has(.dnb-country-flag)::before {
+  content: none;
+}
+
 .dnb-country-flag {
   display: inline-flex;
   align-items: center;

@@ -7,7 +7,8 @@ const css = compileString(
    @use 'style/themes/ui/ui-theme-basis.scss';
    @use 'components/icon/style/dnb-icon.scss';
    @use 'components/anchor/style/dnb-anchor.scss';
-   @use 'fragments/text-counter/style/dnb-text-counter.scss';`,
+   @use 'fragments/text-counter/style/dnb-text-counter.scss';
+   @use 'components/country-flag/style/dnb-country-flag.scss';`,
   { loadPaths: [path.resolve(__dirname, '../../..')], quietDeps: true }
 ).css
 
@@ -205,4 +206,35 @@ test('keeps the icon separator of skeleton links hidden', async ({
     )
 
   expect(contents).toEqual(['none', '"\u2060"'])
+})
+
+test('keeps country flag icons in paragraphs as they are', async ({
+  page,
+}) => {
+  const flag = (size: string) =>
+    `<span role="presentation" aria-hidden="true" class="dnb-icon dnb-icon--inherit-color dnb-icon--${size}"><span class="dnb-space dnb-country-flag dnb-country-flag__size--auto"><span class="dnb-sr-only">Norge</span><span class="dnb-country-flag__flag fis fi-no"></span></span></span>`
+
+  const flagOffsets = async (extraCss = '') => {
+    await page.setContent(`${standardsDoctype}
+      <style>${css}${extraCss}</style>
+      <p class="dnb-p">${flag('default')} Norway</p>
+      <p class="dnb-p dnb-t__size--large dnb-t__line-height--large">${flag('medium')} Norway</p>`)
+
+    return page.locator('p').evaluateAll((paragraphs) =>
+      paragraphs.map((paragraph) => {
+        const box = paragraph.getBoundingClientRect()
+        return [
+          paragraph
+            .querySelector('.dnb-country-flag')
+            .getBoundingClientRect().top - box.top,
+          box.height,
+        ]
+      })
+    )
+  }
+
+  // The flag icon is a flex container, where the alignment helper would become a flex item
+  expect(await flagOffsets()).toEqual(
+    await flagOffsets('p > .dnb-icon::before { content: none !important }')
+  )
 })
