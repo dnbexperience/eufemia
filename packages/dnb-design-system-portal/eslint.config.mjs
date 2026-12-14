@@ -44,6 +44,13 @@ export default [
       'compat/compat': 'off',
     },
   },
+  {
+    // Demos log events to show what components emit
+    files: ['src/docs/**'],
+    rules: {
+      'no-console': 'off',
+    },
+  },
 
   // MDX linting — parse and lint .mdx files
   {
