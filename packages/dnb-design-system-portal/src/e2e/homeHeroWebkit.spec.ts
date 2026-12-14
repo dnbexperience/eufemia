@@ -89,24 +89,15 @@ test('preserves the saved color scheme when Christmas loads automatically', asyn
   await page.goto('/')
   await waitForApp(page)
 
-  const snow = page.locator('.dnb-home-snow')
-  await expect(snow).toBeAttached()
+  const christmas = page.locator('[data-motion-ready].dnb-home-christmas')
+  await expect(christmas).toBeAttached()
   await expect(page.locator('body')).toHaveClass(/color-scheme--light/)
-  const snowfall = () =>
-    snow.evaluate((layer) =>
-      layer.getAnimations({ subtree: true }).map((animation) => {
-        const keyframes = (
-          animation.effect as KeyframeEffect
-        ).getKeyframes()
-        return keyframes.some(({ transform }) => transform !== undefined)
-      })
-    )
-  await expect.poll(snowfall).toEqual([true, true])
+  await expect(page.locator('.dnb-home-snow')).toHaveCount(0)
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await expect(snow).toHaveCount(0)
+  await expect(christmas).toHaveCount(0)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await expect(snow).toBeAttached()
+  await expect(christmas).toBeAttached()
 })
 
 test('WebKit drags the hanging card without selecting page text', async ({
