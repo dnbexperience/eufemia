@@ -32,27 +32,39 @@ const pages = [
 ]
 
 describe('findCaseInsensitiveMatch', () => {
+  const routePaths = [
+    '/web/components/button',
+    '/web/components/button/properties',
+    '/web/forms/Form/Section',
+    '/uilib/extensions/forms/Form/Handler',
+    '/uilib/extensions/forms/Form/Handler/',
+    '*',
+  ]
+
   it('finds the page that only differs by letter case', () => {
     expect(
-      findCaseInsensitiveMatch('/web/forms/form/section/', pages)
+      findCaseInsensitiveMatch('/web/forms/form/section/', routePaths)
     ).toBe('/web/forms/Form/Section/')
-  })
-
-  it('matches untitled tab pages', () => {
     expect(
-      findCaseInsensitiveMatch('/web/components/Button/Properties', pages)
+      findCaseInsensitiveMatch(
+        '/web/components/Button/Properties',
+        routePaths
+      )
     ).toBe('/web/components/button/properties/')
   })
 
-  it('ignores drafts and test fixtures', () => {
-    expect(
-      findCaseInsensitiveMatch('/web/components/hidden/', pages)
-    ).toBeUndefined()
+  it('finds legacy redirects that only differ by letter case', () => {
     expect(
       findCaseInsensitiveMatch(
-        '/web/components/button/visual-tests/',
-        pages
+        '/uilib/extensions/forms/form/handler/',
+        routePaths
       )
+    ).toBe('/uilib/extensions/forms/Form/Handler/')
+  })
+
+  it('ignores the not-found route and unknown paths', () => {
+    expect(
+      findCaseInsensitiveMatch('/web/components/buton/', routePaths)
     ).toBeUndefined()
   })
 })

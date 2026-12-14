@@ -56,19 +56,19 @@ function getDistance(a: string, b: string) {
 }
 
 /**
- * Returns the page that only differs from the requested path by letter case.
+ * Returns the route path, such as a page or a legacy redirect, that only
+ * differs from the requested path by letter case.
  */
 export function findCaseInsensitiveMatch(
   pathname: string,
-  pages: PageNode[]
+  routePaths: string[]
 ): string | undefined {
   const requested = normalize(pathname)
-  const match = pages.find(
-    (page) =>
-      isPublicPage(page) && page.fields.slug.toLowerCase() === requested
+  const match = routePaths.find(
+    (path) => path !== '*' && normalize(path) === requested
   )
 
-  return match ? `/${match.fields.slug}/` : undefined
+  return match ? `${match.replace(/\/+$/, '')}/` : undefined
 }
 
 /**

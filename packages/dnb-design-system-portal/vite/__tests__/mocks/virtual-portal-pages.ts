@@ -25,6 +25,10 @@ export const allMdxNodes = [
   },
 ]
 
+export const regularMdxNodes = allMdxNodes.filter(
+  ({ frontmatter }) => frontmatter.title && !frontmatter.draft
+)
+
 export const routes = [
   { path: '/uilib/components/button', lazy: () => Promise.resolve({}) },
   { path: '/uilib/components/button/', lazy: () => Promise.resolve({}) },

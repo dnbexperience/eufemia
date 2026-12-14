@@ -210,10 +210,17 @@ export async function discoverPortalRoutes(pathname: string) {
     await loadHints()
   }
   const hint = hints?.links[path]
-  if (hint) {
+  // Hints are looked up without letter case, but routes match it exactly. A
+  // path with different casing needs the full routes with the not-found page.
+  if (hint && isExactHint(hint, pathname)) {
     return [await loadHint(hint)]
   }
   return loadPortalRoutes()
+}
+
+function isExactHint(hint: RouteHint, pathname: string) {
+  const exactPath = decodeURI(pathname).replace(/\/+$/, '') || '/'
+  return hint.index ? exactPath === '/' : hint.path === exactPath
 }
 
 export async function prefetchPortalRoute(pathname: string) {

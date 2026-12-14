@@ -1,5 +1,5 @@
-import { render } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { render, waitFor } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import PageNotFound from '../../docs/404'
 
@@ -24,15 +24,55 @@ describe('PageNotFound', () => {
     )
   })
 
-  it('shows the current path when rendered without a location prop', () => {
+  it('shows the requested path in English', async () => {
     const { container } = render(
-      <MemoryRouter initialEntries={['/404/']}>
+      <MemoryRouter initialEntries={['/does-not-exist/']}>
         <PageNotFound />
       </MemoryRouter>
     )
 
-    expect(
-      container.querySelector('.dnb-global-error').textContent
-    ).toContain('/404/')
+    await waitFor(() => {
+      expect(
+        container.querySelector('.dnb-global-error').textContent
+      ).toContain("There's no page at the address: /does-not-exist/")
+    })
+    expect(container.querySelector('h1').textContent).toBe(
+      "We can't find the page you're looking for …"
+    )
+  })
+
+  it('suggests pages for a mistyped path', async () => {
+    const { container } = render(
+      <MemoryRouter initialEntries={['/uilib/components/buton/']}>
+        <PageNotFound />
+      </MemoryRouter>
+    )
+
+    await waitFor(() => {
+      expect(
+        container.querySelector(
+          '.dnb-global-error a[href="/uilib/components/button/"]'
+        )?.textContent
+      ).toBe('Button')
+    })
+  })
+
+  it('opens the page when only the letter case differs', async () => {
+    render(
+      <MemoryRouter initialEntries={['/uilib/components/Button/#demos']}>
+        <Routes>
+          <Route
+            path="/uilib/components/button"
+            caseSensitive
+            element={<p>Button page</p>}
+          />
+          <Route path="*" element={<PageNotFound />} />
+        </Routes>
+      </MemoryRouter>
+    )
+
+    await waitFor(() => {
+      expect(document.querySelector('p')?.textContent).toBe('Button page')
+    })
   })
 })

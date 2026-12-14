@@ -5,7 +5,7 @@
 
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { allMdxNodes, regularMdxNodes } from 'virtual:portal-data'
+import { regularMdxNodes } from 'virtual:portal-data'
 import { GlobalError } from '@dnb/eufemia/src/components'
 import { Provider } from '@dnb/eufemia/src/shared'
 import Layout from '../shared/parts/Layout'
@@ -35,20 +35,45 @@ export default function PageNotFound() {
   usePortalHead({ title: 'Page not found', description: null })
 
   useEffect(() => {
-    const match = findCaseInsensitiveMatch(pathname, allMdxNodes)
-    if (match) {
-      navigate(match + search + hash, { replace: true })
-      return // stop here
-    }
+    let canceled = false
 
-    setRequestedPath(pathname)
-    setSuggestions(findNotFoundSuggestions(pathname, regularMdxNodes))
+    void import('virtual:portal-pages')
+      .then(({ routes }) =>
+        findCaseInsensitiveMatch(
+          pathname,
+          routes.map(({ path }) => path).filter(Boolean)
+        )
+      )
+      .catch(() => undefined)
+      .then((match) => {
+        if (canceled) {
+          return // stop here
+        }
+
+        if (match && match !== `${pathname.replace(/\/+$/, '')}/`) {
+          navigate(match + search + hash, { replace: true })
+          return // stop here
+        }
+
+        setRequestedPath(pathname)
+        setSuggestions(findNotFoundSuggestions(pathname, regularMdxNodes))
+      })
+
+    return () => {
+      canceled = true
+    }
   }, [pathname, search, hash, navigate])
 
   return (
     <Layout
       key="layout"
-      location={location as unknown as Location}
+      location={
+        {
+          ...location,
+          // Matches the prerendered page until the requested path is known
+          pathname: requestedPath ?? '/404/',
+        } as unknown as Location
+      }
       hideSidebar
     >
       <Provider locale="en-GB">
