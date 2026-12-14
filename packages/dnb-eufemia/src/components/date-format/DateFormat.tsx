@@ -52,7 +52,7 @@ type DateFormatProps = SpacingProps & {
    */
   hideYear?: boolean
   /**
-   * Shows only the time for absolute dates. Defaults to `false`. Uses a `short` time style unless specified. The full date and time are still available in the tooltip.
+   * Shows only the time for absolute dates. Defaults to `false`. Uses `timeStyle="short"` unless specified. Ignores `dateStyle`, `hideYear`, and `hideCurrentYear`. The tooltip still shows the full date and time. UTC strings keep UTC time. Pass a `Date` object for local time.
    */
   hideDate?: boolean
   relativeTimeStyle?: Intl.DateTimeFormatOptions['dateStyle']
