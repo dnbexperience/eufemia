@@ -234,6 +234,9 @@ export default function useFieldValidation<Value>({
     runOnChangeValidator()
     runOnBlurValidator()
   })
+  const connectWithPathListener = useCallback(() => {
+    connectWithPathListenerRef.current()
+  }, [])
   const connectedPathsRef = useRef<Set<Identifier>>(new Set())
 
   const handleConnectWithPath = useCallback(
@@ -242,29 +245,39 @@ export default function useFieldValidation<Value>({
       setFieldEventListener?.(
         path,
         'onPathChange',
-        connectWithPathListenerRef.current
+        connectWithPathListener
       )
 
       return {
         getValue: () => getValueByPath(path),
       }
     },
-    [getValueByPath, setFieldEventListener]
+    [connectWithPathListener, getValueByPath, setFieldEventListener]
   )
 
   useEffect(() => {
     const connectedPaths = connectedPathsRef.current
-    const listener = connectWithPathListenerRef.current
+
+    // Restore the listeners when the field is shown again, e.g. by Activity
+    connectedPaths.forEach((path) => {
+      setFieldEventListener?.(
+        path,
+        'onPathChange',
+        connectWithPathListener
+      )
+    })
 
     return () => {
       connectedPaths.forEach((path) => {
-        setFieldEventListener?.(path, 'onPathChange', listener, {
-          remove: true,
-        })
+        setFieldEventListener?.(
+          path,
+          'onPathChange',
+          connectWithPathListener,
+          { remove: true }
+        )
       })
-      connectedPaths.clear()
     }
-  }, [setFieldEventListener])
+  }, [connectWithPathListener, setFieldEventListener])
 
   // -- additionalArgs --
 
