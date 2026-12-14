@@ -34,11 +34,42 @@ export function removeStyleImports(fileName: string, text: string) {
     : `${result.trimEnd()}\nexport {};\n`
 }
 
-export function transformTypeDeclaration(fileName: string, text: string) {
-  return removeStyleImports(fileName, text)
+const EXPORT_ASSIGNMENT = /^export = ([\w$]+);/gm
+const IMPORT_REQUIRE =
+  /^import ([\w$]+) = require\((['"][^'"\n]+['"])\);/gm
+
+/**
+ * The published JavaScript of CommonJS sources, such as the plugins, is
+ * converted to ES modules (`export default`). This makes their declarations
+ * match, because `export =` isn't valid in an ES module declaration.
+ */
+export function toEsmExports(fileName: string, text: string) {
+  if (!fileName.endsWith('.d.ts')) {
+    return text
+  }
+
+  return text
+    .replace(EXPORT_ASSIGNMENT, 'export default $1;')
+    .replace(IMPORT_REQUIRE, 'import $1 from $2;')
 }
 
-export async function transformTypeDeclarations(dir: string) {
+export function transformTypeDeclaration(
+  fileName: string,
+  text: string,
+  { esm }: { esm: boolean }
+) {
+  const result = removeStyleImports(fileName, text)
+
+  return esm ? toEsmExports(fileName, result) : result
+}
+
+/**
+ * Pass `esm: false` for the CommonJS output (`cjs/`).
+ */
+export async function transformTypeDeclarations(
+  dir: string,
+  { esm }: { esm: boolean }
+) {
   const files = await globby(['**/*.d.ts', '**/*.d.cts', '**/*.d.mts'], {
     cwd: dir,
     absolute: true,
@@ -46,7 +77,9 @@ export async function transformTypeDeclarations(dir: string) {
 
   for (const file of files) {
     const text = readFileSync(file, 'utf8')
-    const result = transformTypeDeclaration(path.basename(file), text)
+    const result = transformTypeDeclaration(path.basename(file), text, {
+      esm,
+    })
     if (result !== text) {
       writeFileSync(file, result)
     }
