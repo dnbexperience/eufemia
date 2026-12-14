@@ -400,9 +400,10 @@ export { globPath } from '${path
               `  { id: 'page:', index: true, lazy: () => import('${importPath}').then(m => ({ Component: m.default })) },`
             )
           } else {
-            // React Router also matches URLs with a trailing slash.
+            // React Router also matches URLs with a trailing slash. Static
+            // hosting is case-sensitive, so the client must match exactly too.
             routeDefs.push(
-              `  { id: 'page:${file.slug}', path: '/${file.slug}', lazy: () => import('${importPath}').then(m => ({ Component: m.default })) },`
+              `  { id: 'page:${file.slug}', path: '/${file.slug}', caseSensitive: true, lazy: () => import('${importPath}').then(m => ({ Component: m.default })) },`
             )
           }
         })
@@ -442,6 +443,7 @@ const redirectRoutes = ${redirectData}.flatMap(({ from, to, fragments }) =>
   [from, from + '/'].map(path => ({
     id: 'redirect:' + path,
     path,
+    caseSensitive: true,
     Component: () => React.createElement(PageRedirect, { target: to, fragments }),
     handle: { redirectTo: to, fragments },
     loader: typeof window === 'undefined' ? ({ request }) => redirect(resolvePageRedirect(to, request.url)) : undefined,

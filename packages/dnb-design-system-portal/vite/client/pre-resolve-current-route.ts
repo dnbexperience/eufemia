@@ -1,3 +1,6 @@
+import { matchRoutes } from 'react-router'
+import type { RouteObject } from 'react-router'
+
 type RouteLike = {
   path?: string
   index?: boolean
@@ -10,7 +13,7 @@ export async function preResolveCurrentRoute(
 ) {
   const currentPath = pathname.replace(/\/+$/, '') || '/'
 
-  const matchingRoutes = routes.filter((route) => {
+  let matchingRoutes = routes.filter((route) => {
     if (!route.lazy) {
       return false
     }
@@ -21,6 +24,14 @@ export async function preResolveCurrentRoute(
       : route.path &&
           (route.path.replace(/\/+$/, '') || '/') === currentPath
   })
+
+  // Paths without an exact page fall through to the route the router renders,
+  // such as the catch-all not-found page.
+  if (matchingRoutes.length === 0) {
+    matchingRoutes = (matchRoutes(routes as RouteObject[], pathname) ?? [])
+      .map(({ route }) => route as RouteLike)
+      .filter((route) => route.lazy)
+  }
 
   await Promise.all(
     matchingRoutes.map(async (route) => {

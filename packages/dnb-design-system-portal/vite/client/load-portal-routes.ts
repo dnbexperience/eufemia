@@ -148,7 +148,11 @@ function loadHint(hint: RouteHint, recover = false): Promise<PortalRoute> {
           imports: _imports,
           ...route
         } = hint
-        return { ...route, Component: page.default } as PortalRoute
+        return {
+          ...route,
+          ...(route.path ? { caseSensitive: true } : null),
+          Component: page.default,
+        } as PortalRoute
       })
       .catch((error) => {
         pageLoads.delete(hint.id)

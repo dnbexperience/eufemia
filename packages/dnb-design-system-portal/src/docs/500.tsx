@@ -1,9 +1,10 @@
 /**
- * Page not found
+ * Server error
  *
  */
 
 import { GlobalError } from '@dnb/eufemia/src/components'
+import { Provider } from '@dnb/eufemia/src/shared'
 import { usePortalHead } from '../core/PortalHead'
 
 export default function Error500() {
@@ -11,7 +12,9 @@ export default function Error500() {
 
   return (
     <main>
-      <GlobalError center statusCode="500" />
+      <Provider locale="en-GB">
+        <GlobalError center statusCode="500" />
+      </Provider>
     </main>
   )
 }
