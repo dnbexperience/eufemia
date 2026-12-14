@@ -7,7 +7,6 @@
 
 import { spawn } from 'node:child_process'
 import {
-  existsSync,
   mkdirSync,
   readFileSync,
   realpathSync,
@@ -102,14 +101,15 @@ async function main() {
 
   // `yarn workspace` runs in the package folder, so a relative path would
   // resolve from there. Symlinks such as node_modules/.bin/tsc are followed.
-  const candidateBin =
-    candidatePath && existsSync(candidatePath)
-      ? realpathSync(candidatePath)
-      : undefined
-  if (candidatePath && !candidateBin) {
-    console.error(`No compiler found at ${candidatePath}.\n${usage}`)
-    process.exitCode = 1
-    return // stop here
+  let candidateBin: string | undefined
+  if (candidatePath) {
+    try {
+      candidateBin = realpathSync(candidatePath)
+    } catch {
+      console.error(`No compiler found at ${candidatePath}.\n${usage}`)
+      process.exitCode = 1
+      return // stop here
+    }
   }
 
   const baseline = readCompiler(
