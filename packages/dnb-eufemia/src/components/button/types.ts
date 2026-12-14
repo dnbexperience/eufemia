@@ -133,7 +133,7 @@ export type ButtonProps = {
    */
   target?: string
   /**
-   * When button behaves as a link. Used to specify the relationship between a linked resource and the current document. Examples (non-exhaustive list) of values are `nofollow`, `search`, and `tag`.
+   * When button behaves as a link. Used to specify the relationship between a linked resource and the current document. Examples (non-exhaustive list) of values are `nofollow`, `search`, and `tag`. Defaults to `noopener noreferrer` when `target` is `_blank`.
    */
   rel?: string
   /**

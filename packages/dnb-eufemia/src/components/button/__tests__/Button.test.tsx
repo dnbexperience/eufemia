@@ -301,6 +301,35 @@ describe('Button component', () => {
       expect(document.querySelector('a').getAttribute('rel')).toBe('me')
     })
 
+    it('sets rel="noopener noreferrer" on a custom element link that opens in a new tab', () => {
+      const Link = ({ children, ...props }) => <a {...props}>{children}</a>
+
+      const { rerender } = render(
+        <Button element={Link} href="https://url" target="_blank" />
+      )
+      expect(document.querySelector('a').getAttribute('rel')).toBe(
+        'noopener noreferrer'
+      )
+
+      rerender(<Button element={Link} to="/url" target="_blank" />)
+      expect(document.querySelector('a').getAttribute('rel')).toBe(
+        'noopener noreferrer'
+      )
+
+      rerender(
+        <Button
+          element={Link}
+          href="https://url"
+          target="_blank"
+          rel="me"
+        />
+      )
+      expect(document.querySelector('a').getAttribute('rel')).toBe('me')
+
+      rerender(<Button element={Link} href="https://url" />)
+      expect(document.querySelector('a').hasAttribute('rel')).toBe(false)
+    })
+
     it('removes a javascript: href to prevent script execution', () => {
       render(
         <Button {...props} href="javascript:alert('XSS')" icon={null} />
