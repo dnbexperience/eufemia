@@ -1,7 +1,8 @@
 /**
  * Optional styles for pages with a legacy doctype (Limited Quirks mode) or
  * without a doctype (Quirks mode). Import after the other Eufemia styles.
- * The rules have no visual effect in standards mode.
+ * In standards mode, the rules only keep icon SVGs and images inline
+ * when app styles make them blocks.
  */
 
 @use './core/utilities.scss';
