@@ -26,16 +26,21 @@ p > .dnb-icon {
 
   white-space: nowrap; // keep the alignment helper on the line of the SVG
 
-  // App resets that make SVGs or images blocks would move them below the helper
-  > svg,
+  &::before {
+    height: auto; // in Quirks mode, a full height would resolve against the viewport
+  }
+
+  // App resets that make SVGs or images blocks would move them below the helper.
+  // Important, so it also applies when Eufemia is in a cascade layer.
+  > svg:first-of-type,
   > img {
-    display: inline-block;
+    display: inline-block !important;
   }
 }
 
-// The full height would resolve against the viewport in Quirks mode
-p > .dnb-icon--custom-size::before {
-  height: auto;
+// Icons in links are inline and keep their alignment without the helper
+.dnb-anchor p > .dnb-icon::before {
+  content: none;
 }
 
 // Icon-only previous and next links in Pagination.
@@ -47,9 +52,10 @@ p > .dnb-icon--custom-size::before {
   ) {
   @include lineBox();
 
-  // App resets that make SVGs blocks would move them below the helper
-  .dnb-icon > svg {
-    display: inline-block;
+  // App resets that make SVGs blocks would move them below the helper.
+  // Important, so it also applies when Eufemia is in a cascade layer.
+  .dnb-icon > svg:first-of-type {
+    display: inline-block !important;
   }
 }
 

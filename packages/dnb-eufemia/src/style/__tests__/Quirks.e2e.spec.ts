@@ -235,6 +235,70 @@ test('keeps icons the same when an app reset makes SVGs and images blocks', asyn
   }
 })
 
+test('keeps icons on the text line when Eufemia is in a cascade layer and an app reset makes SVGs blocks', async ({
+  page,
+}) => {
+  const layered = `@layer eufemia { ${baseCss + quirksCss} }`
+
+  await render(page, doctypes.limitedQuirks, layered)
+  const { pagination } = await geometry(page)
+
+  // Unlayered app styles win over layered ones
+  await render(
+    page,
+    doctypes.limitedQuirks,
+    `${layered} svg, img { display: block; vertical-align: middle; }`
+  )
+
+  const paragraphs = await page.evaluate(() => {
+    const center = (element: Element) => {
+      const box = element.getBoundingClientRect()
+      return box.top + box.height / 2
+    }
+
+    return Array.from(
+      document.querySelectorAll('p:has(> .dnb-icon > :is(svg, img))')
+    ).map(
+      (paragraph) =>
+        center(paragraph.querySelector('.dnb-icon > *')) -
+        center(paragraph.querySelector(':scope > span:not(.dnb-icon)'))
+    )
+  })
+
+  // The vertical-align of the reset applies, but the SVGs don't drop below the line
+  for (const offset of paragraphs) {
+    expect(Math.abs(offset)).toBeLessThan(10)
+  }
+  expect((await geometry(page)).pagination).toEqual(pagination)
+})
+
+test('keeps icons in links in paragraphs as they are', async ({
+  page,
+}) => {
+  const linkIconOffsets = async (doctype: string, css: string) => {
+    await page.setContent(`${doctype}
+      <html><head><style>${css}</style></head>
+      <body><div class="dnb-core-style"><a class="dnb-a dnb-anchor" href="#"><p class="dnb-p">${icon('default')}Read more</p></a></div></body></html>`)
+
+    return page.locator('p').evaluate((paragraph) => {
+      const box = paragraph.getBoundingClientRect()
+      return [
+        paragraph.querySelector('svg').getBoundingClientRect().top -
+          box.top,
+        box.height,
+      ]
+    })
+  }
+
+  // Icons in links are inline, where the full height of the alignment
+  // helper would resolve against the viewport in Quirks mode
+  for (const doctype of [doctypes.standards, '']) {
+    expect(await linkIconOffsets(doctype, baseCss + quirksCss)).toEqual(
+      await linkIconOffsets(doctype, baseCss)
+    )
+  }
+})
+
 test('keeps the accessible name of links with an icon in a paragraph', async ({
   page,
 }) => {
