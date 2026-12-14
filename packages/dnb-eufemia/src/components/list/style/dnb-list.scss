@@ -358,6 +358,14 @@
     $chevron: '#{&}__chevron';
     $row-grid: ':is(#{&}, #{&}__accordion__header, #{&}__action__button, #{&}__action--href > a)';
 
+    // A compact row's usual cell box is shorter than a medium avatar.
+    @at-root #{$row-grid}:where(
+          .dnb-list--variant-basic.dnb-list--size-small,
+          .dnb-list--variant-basic.dnb-list--size-small > *
+        ):has(> .dnb-list__item__start .dnb-avatar--size-medium) {
+      --list-item-cell-height: 2rem;
+    }
+
     // Large start avatars define the title's alignment box. Scope this to
     // the same row so nested lists and standalone options keep their sizing.
     @each $size, $height in (large: 4rem, x-large: 5rem) {

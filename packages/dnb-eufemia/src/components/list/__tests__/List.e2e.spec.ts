@@ -748,13 +748,11 @@ test.describe('List text layout compatibility', () => {
 
   for (const width of [400, 1024]) {
     test(
-      'centers the first title line on large start avatars at ' +
-        width +
-        'px',
+      'centers the first title line on start avatars at ' + width + 'px',
       async ({ page }) => {
         await page.setViewportSize({ width, height: 900 })
         await page.evaluate(() => document.fonts.ready)
-        for (const size of ['large', 'x-large']) {
+        for (const size of ['medium', 'large', 'x-large']) {
           const rows = page
             .getByTestId('avatar-alignment-' + size)
             .locator('.dnb-list__item')
