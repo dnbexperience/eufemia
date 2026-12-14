@@ -407,6 +407,38 @@ describe('token-name-policy stylelint rule', () => {
     }
   })
 
+  it('does not flag missing tokens in frozen sbanken tokens', async () => {
+    const temp = makeTempTokenFiles()
+
+    try {
+      const content = ':root { --token-color-text-neutral: #111; }\n'
+
+      fs.writeFileSync(
+        path.join(temp.rootDir, temp.files.ui),
+        ':root { --token-color-text-neutral: #111; --token-color-text-action: #222; }\n'
+      )
+      fs.writeFileSync(
+        path.join(temp.rootDir, temp.files.sbanken),
+        content
+      )
+
+      const errors = await lintWithRule({
+        code: content,
+        codeFilename: path.join(temp.rootDir, temp.files.sbanken),
+        ruleOptions: {
+          projectRoot: temp.rootDir,
+          tokenFiles: Object.values(temp.files),
+        },
+      })
+
+      expect(
+        errors.some((e) => e.text.includes('All brand tokens.scss files'))
+      ).toBe(false)
+    } finally {
+      temp.cleanup()
+    }
+  })
+
   it('passes when all brand token files contain the same token declarations', async () => {
     const temp = makeTempTokenFiles()
 
