@@ -12,7 +12,7 @@ test('unit tests in library and tools are tests only', () => {
       'packages/dnb-eufemia/src/mcp/__tests__/docs-source.test.ts',
       'packages/dnb-eufemia/src/components/button/__tests__/Button.test.tsx',
       'packages/dnb-eufemia/src/components/button/__tests__/__snapshots__/Button.test.tsx.snap',
-      'tools/mcp-lambda/src/__tests__/lambda-handler.test.ts',
+      'tools/eufemia-server/src/__tests__/lambda-handler.test.ts',
     ]),
     {
       standaloneToolsOnly: false,
@@ -72,6 +72,8 @@ test('standalone tool source is not tests only', () => {
     classifyChanges([
       'tools/analytics/src/store.ts',
       '.github/workflows/analytics-lambda.yml',
+      'tools/eufemia-server/src/transports/lambda-handler.ts',
+      '.github/workflows/mcp-lambda.yml',
     ]),
     {
       standaloneToolsOnly: true,

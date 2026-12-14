@@ -17,7 +17,7 @@ vi.mock('@aws-sdk/client-dynamodb', () => ({
   },
 }))
 vi.mock('../../assets/check-cdn.ts', () => ({ checkCdn: mocks.check }))
-vi.mock('../../mcp-lambda/src/check-http.ts', () => ({
+vi.mock('../../eufemia-server/src/check-http.ts', () => ({
   checkHttpMcp: mocks.check,
 }))
 vi.mock('../../analytics/src/monitor/check-analytics.ts', () => ({

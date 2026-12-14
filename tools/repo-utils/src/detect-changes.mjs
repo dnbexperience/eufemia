@@ -7,7 +7,7 @@ const STANDALONE_TOOL_PATTERNS = [
   /^tools\/analytics\//,
   /^tools\/assets\//,
   /^tools\/eufemia-raiwork-plugin\//,
-  /^tools\/mcp-lambda\//,
+  /^tools\/eufemia-server\//,
   /^tools\/monitoring\//,
   /^tools\/service-monitoring\//,
   /^tools\/usage-ingest\//,

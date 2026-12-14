@@ -347,19 +347,19 @@ test.describe('Portal SidebarMenu', () => {
       about.getByRole('link', { name: 'How Eufemia evolves', exact: true })
     ).toHaveCount(1)
     const license = about.getByRole('link', {
-      name: 'License, credits and privacy',
+      name: 'License and privacy',
       exact: true,
     })
     await expect(license).toHaveAttribute('href', '/about/license/')
     await expect(
       about.getByRole('button', {
-        name: 'License, credits and privacy',
+        name: 'License and privacy',
         exact: true,
       })
     ).toHaveCount(0)
     await license.click()
     await expect(page).toHaveURL('/about/license/')
-    for (const id of ['license', 'credits', 'privacy']) {
+    for (const id of ['license', 'privacy']) {
       await expect(page.locator('#' + id)).toBeAttached()
     }
     await page.goto('/about/contact?from=old#developers')

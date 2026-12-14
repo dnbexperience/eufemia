@@ -11,8 +11,8 @@ name: MCP Lambda
 # - `workflow_dispatch` — manual deploy from the Actions tab, from the branches
 #   and tags that the `ghe-deploy` environment allows.
 #
-# See tools/mcp-lambda/README.md for deploy details.
-# See tools/mcp-lambda/README.md for manual deploy instructions.
+# See tools/eufemia-server/README.md for deploy details.
+# See tools/eufemia-server/README.md for manual deploy instructions.
 
 on:
   push:
@@ -52,13 +52,13 @@ jobs:
           YARN_HTTP_TIMEOUT: '360000'
 
       - name: Typecheck
-        run: cd tools/mcp-lambda && yarn typecheck
+        run: cd tools/eufemia-server && yarn typecheck
 
       - name: Lint
-        run: cd tools/mcp-lambda && yarn lint
+        run: cd tools/eufemia-server && yarn lint
 
       - name: Run tests
-        run: cd tools/mcp-lambda && yarn test
+        run: cd tools/eufemia-server && yarn test
 
   build-and-push:
     name: Build & Push to GHE
@@ -103,7 +103,7 @@ jobs:
 
       - name: Build Lambda zip
         if: steps.gate.outputs.skip != 'true'
-        run: cd tools/mcp-lambda && yarn build
+        run: cd tools/eufemia-server && yarn build
 
       - name: Push to GHE deploy repo
         if: steps.gate.outputs.skip != 'true'
@@ -137,15 +137,16 @@ jobs:
           # Copy the built zips and Terraform config, preserving the
           # dist/ + infra/ layout that main.tf expects.
           mkdir -p dist
-          cp "$GITHUB_WORKSPACE/tools/mcp-lambda/dist/"*.zip dist/
-          cp -R "$GITHUB_WORKSPACE/tools/mcp-lambda/infra" .
+          cp "$GITHUB_WORKSPACE/tools/eufemia-server/dist/"*.zip dist/
+          cp -R "$GITHUB_WORKSPACE/tools/eufemia-server/infra" .
 
           # Include the README so the deploy repo documents the pipeline it runs
-          cp "$GITHUB_WORKSPACE/tools/mcp-lambda/README.md" README.md
+          cp "$GITHUB_WORKSPACE/tools/eufemia-server/README.md" README.md
 
           # Include the deploy workflow so it lives on (and triggers from) the deploy branch
           mkdir -p .github/workflows
-          cp "$GITHUB_WORKSPACE/tools/mcp-lambda/ghe-deploy-workflow.yml" .github/workflows/deploy.yml
+          cp "$GITHUB_WORKSPACE/tools/eufemia-server/ghe-deploy-workflow.yml" .github/workflows/deploy.yml
+          cp "$GITHUB_WORKSPACE/tools/eufemia-server/ghe-search-workflow.yml" .github/workflows/portal-search.yml
 
           git add -A
           git commit -m "Deploy from ${SOURCE_REF} (${SOURCE_SHA:0:7})"
