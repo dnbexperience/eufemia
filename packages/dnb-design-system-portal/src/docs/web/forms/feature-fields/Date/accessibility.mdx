@@ -1,0 +1,21 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+The date is entered in separate day, month, and year segments. Each segment has a label and works as a spin button: users type digits, change the value with the Up and Down arrow keys, and move between segments with the Left and Right arrow keys. The calendar button is labeled "Open date picker", and the calendar grid supports the arrow keys, Page Up, Page Down, Home, and End.
+
+### Do and don't
+
+**Do**
+
+- Set a specific `label`, such as "Date of birth", since the default label is "Date".
+- Keep `showInput` enabled (default), so users can type a date instead of navigating the calendar.
+- Set `minDate` and `maxDate`, so dates outside the allowed period get a clear error message.
+- Use `range` for a start and end date, so the segments are labeled with "from" and "to".
+
+**Don't**
+
+- Set `showInput={false}` when users may need a date far from today, such as a birth date.
+- Use two separate `Field.Date` fields for a period when `range` covers the need.

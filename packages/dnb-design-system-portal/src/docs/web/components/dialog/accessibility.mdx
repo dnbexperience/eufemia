@@ -1,0 +1,20 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+Dialog is built on [Modal](/web/components/modal/accessibility/), which moves focus into the Dialog, closes it on Escape, and makes the rest of the page inaccessible while it is open. The `information` variant uses `role="dialog"`, and the `confirmation` variant uses `role="alertdialog"`.
+
+### Do and don't
+
+**Do**
+
+- Give the Dialog a `title`, which is rendered as an `h1` and names the dialog.
+- Use `variant="confirmation"` only when the user must respond before continuing.
+- Handle `onClose` as well as `onDecline`, since Escape closes a `confirmation` Dialog without calling `onDecline`.
+- Use `status` to explain why an action failed, since it is linked to the action buttons.
+
+**Don't**
+
+- Rely on `icon` or `confirmType="warning"` to convey a warning, since the icon is hidden from screen readers.

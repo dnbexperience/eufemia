@@ -1,0 +1,20 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+Tags with `onClick` or an interactive `variant` render as buttons, while other tags render as a `span`. `Tag.Group` adds its `label` as visually hidden text before the tags. The add and remove icons are hidden from screen readers, so only the tag text is announced.
+
+### Do and don't
+
+**Do**
+
+- Wrap tags in `Tag.Group` with a `label` that explains what the tags are, and for `addable` or `removable` tags, what activating them does, for example "Remove filters".
+- Move focus to a sensible element, such as the next tag, when a removable tag is removed.
+- Use `hasLabel` only when the tag already has a visible label, for example in a table or definition list.
+
+**Don't**
+
+- Use `icon` with clickable tags.
+- Set `omitOnKeyUpDeleteEvent` without a good reason, since keyboard users can remove a `removable` tag with Delete or Backspace.

@@ -1,0 +1,20 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+In the `radio`, `button`, and `radio-button` variants, several options are grouped in a `fieldset` with `role="radiogroup"`, and the field `label` becomes its legend. The `dropdown` and `autocomplete` variants use the [Dropdown](/web/components/dropdown/accessibility/) and [Autocomplete](/web/components/autocomplete/) components.
+
+### Do and don't
+
+**Do**
+
+- Set a `label`, since it names the group or the list for screen readers.
+- Use `help` on [Field.Option](/web/forms/base-fields/Option/) to explain a single option, which adds a help button next to it.
+- Use `variant="autocomplete"` for long lists, so users can search instead of scrolling.
+
+**Don't**
+
+- Use `placeholder` as a replacement for a label.
+- Put links, buttons, or other interactive elements inside an option's `title` or `text` in the `dropdown` and `autocomplete` variants.

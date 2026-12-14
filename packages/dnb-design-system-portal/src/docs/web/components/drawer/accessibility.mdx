@@ -1,0 +1,20 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+Drawer is built on [Modal](/web/components/modal/accessibility/) and uses `role="dialog"`. It moves focus into the Drawer, closes on Escape, makes the rest of the page inaccessible while it is open, and returns focus when it closes.
+
+### Do and don't
+
+**Do**
+
+- Give the Drawer a `title`, which is rendered as an `h1` and names the dialog.
+- Keep a button that opens the Drawer when you use `renderDriver`, as an alternative to dragging.
+- Use `restoreFocusTo` when focus should not return to the element that opened the Drawer.
+
+**Don't**
+
+- Set `hideCloseButton` unless the content has another visible way to close the Drawer.
+- Set `preventClose` without an `onClosePrevent` handler that lets the user close the Drawer.
