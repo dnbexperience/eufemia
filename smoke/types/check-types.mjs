@@ -62,6 +62,11 @@ const setups = [
     compiler: 'typescript-7',
     config: 'tsconfig.json',
   },
+  {
+    name: 'TypeScript 5.9 with @types/react 19.0',
+    compiler: 'typescript',
+    config: 'tsconfig.react-19-0.json',
+  },
 ]
 
 let failed = false

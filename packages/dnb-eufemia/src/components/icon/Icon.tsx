@@ -310,6 +310,23 @@ function prepareIconParams({
   return { params, sizeAsString }
 }
 
+// An explicit type keeps the published declaration from listing every HTML
+// attribute of the @types/react version it was built with.
+type PreparedIcon = Omit<IconAllProps, 'icon' | 'alt'> & {
+  icon: ReturnType<typeof getIcon>
+  alt: string
+  iconParams:
+    | Record<string, unknown>
+    | {
+        height?: IconProps['height']
+        width?: IconProps['width']
+        color?: IconProps['color']
+      }
+  wrapperParams: ReturnType<typeof validateDOMAttributes>
+  animationMode: 'once' | 'loop'
+  animationTrigger: 'hover'
+}
+
 export function prepareIcon(
   props: IconAllProps,
   context: ContextProps,
@@ -318,7 +335,7 @@ export function prepareIcon(
     iconParams?: Record<string, unknown>
     label?: string
   }
-) {
+): PreparedIcon {
   const {
     icon,
     size,
