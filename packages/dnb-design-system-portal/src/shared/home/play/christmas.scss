@@ -23,40 +23,6 @@
       stroke-dasharray: 0 20;
     }
   }
-
-  .dnb-home-snow {
-    position: absolute;
-    inset: -20rem 0 0;
-    overflow: hidden;
-    pointer-events: none;
-    opacity: 0.65;
-
-    &::before,
-    &::after {
-      content: '';
-      position: absolute;
-      inset: calc(-1 * var(--snow-tile-height)) 0 0;
-      background-image: radial-gradient(
-        circle,
-        var(--snow-color) 0.0625rem,
-        transparent 0.125rem
-      );
-      background-size: var(--snow-tile-width) var(--snow-tile-height);
-      animation: dnb-home-snowfall 12s linear infinite;
-    }
-
-    &::before {
-      --snow-color: #d7e8ee;
-      --snow-tile-width: 4.5rem;
-      --snow-tile-height: 5.5rem;
-    }
-
-    &::after {
-      --snow-color: #e9c471;
-      --snow-tile-width: 7rem;
-      --snow-tile-height: 9rem;
-    }
-  }
 }
 
 .dnb-home-christmas__burst {
@@ -175,11 +141,5 @@
     opacity: 0;
     translate: calc(var(--spark-x) * 0.85) calc(var(--spark-y) * 0.85);
     scale: 2.25;
-  }
-}
-
-@keyframes dnb-home-snowfall {
-  to {
-    transform: translateY(var(--snow-tile-height));
   }
 }
