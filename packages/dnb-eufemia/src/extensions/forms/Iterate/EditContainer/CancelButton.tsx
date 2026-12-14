@@ -34,21 +34,21 @@ export default function CancelButton(props: Props) {
   const translation = useTranslation()
   const { cancelButton, removeButton } = translation.IterateEditContainer
   const { confirmCancelText } = translation.SectionEditContainer
-  const valueBackupRef = useRef<unknown>(undefined)
+  const valueBackupRef = useRef<{ value: unknown }>(undefined)
 
   useEffect(() => {
     if (containerMode === 'edit' && !valueBackupRef.current) {
-      valueBackupRef.current = arrayValue?.[index]
+      valueBackupRef.current = { value: arrayValue?.[index] }
     }
     if (containerMode === 'view') {
-      valueBackupRef.current = null
+      valueBackupRef.current = undefined
     }
   }, [arrayValue, containerMode, index])
 
   const cancelHandler = useCallback(
     ({ close, event }) => {
       close?.()
-      restoreOriginalValue?.(valueBackupRef.current)
+      restoreOriginalValue?.(valueBackupRef.current?.value)
 
       requestAnimationFrame(() => {
         const isInsidePushContainer = Boolean(pushContext)

@@ -984,9 +984,11 @@ export function buildLlmsText(
       prefix && !hasPrefix ? `${prefix}.${meta.name}` : meta.name
     const publicUrl =
       meta?.sources?.entry?.public || toPublicUrl(slug, publicUrlBase)
-    const mdCopy = publicUrl.endsWith('/')
-      ? publicUrl.replace(/\/$/, '.md')
-      : `${publicUrl}.md`
+    const pageUrl = publicUrl.replace(/\/$/, '')
+    // The front page has no path of its own, so its copy is home.md.
+    const isFrontPage =
+      pageUrl === '' || /^https?:\/\/[^/]+$/.test(pageUrl)
+    const mdCopy = isFrontPage ? `${pageUrl}/home.md` : `${pageUrl}.md`
     const desc = meta.description
       ? String(meta.description).replace(/\s+/g, ' ').trim()
       : 'Look into the documentation for more details.'

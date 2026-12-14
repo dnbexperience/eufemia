@@ -94,10 +94,13 @@ const Upload = (localProps: UploadAllProps) => {
     (newFiles: Array<UploadFile>) => {
       const mergedFiles = [
         ...files,
-        ...newFiles.map((fileItem) => {
+        ...newFiles.map((fileItem, index) => {
           const { file } = fileItem
 
-          const existingFile = getExistingFile(file, files)
+          const existingFile = getExistingFile(file, [
+            ...files,
+            ...newFiles.slice(0, index),
+          ])
 
           fileItem.exists = Boolean(existingFile)
           fileItem.id =

@@ -52,6 +52,38 @@ describe('InputMasked component', () => {
     expect(document.querySelector('input').value).toBe('NOK 1 234,- kr')
   })
 
+  it('should reject typing beyond MAX_SAFE_INTEGER when "numberMask" has prefix and suffix', async () => {
+    render(
+      <InputMasked
+        numberMask={{
+          prefix: 'NOK ',
+          suffix: ',- kr',
+        }}
+      />
+    )
+
+    const input = document.querySelector('input')
+    await userEvent.type(input, '9007199254740992')
+
+    expect(input.value).toBe('NOK 900 719 925 474 099,- kr')
+  })
+
+  it('should reject typing beyond MAX_SAFE_INTEGER when "numberMask" has a suffix and dot as thousands separator', async () => {
+    render(
+      <InputMasked
+        numberMask={{
+          thousandsSeparatorSymbol: '.',
+          suffix: ',- kr',
+        }}
+      />
+    )
+
+    const input = document.querySelector('input')
+    await userEvent.type(input, '9007199254740992')
+
+    expect(input.value).toBe('900.719.925.474.099,- kr')
+  })
+
   it('should support inline styling', () => {
     render(<InputMasked value="1234.56" style={{ color: 'red' }} />)
 

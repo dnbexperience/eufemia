@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, testWithClock as test } from './shared/homeTest'
 import waitForApp from './shared/waitForApp'
 
 for (const reducedMotion of ['reduce', 'no-preference'] as const) {
@@ -6,7 +6,6 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
     'drops controls only on client navigation with motion ' +
       reducedMotion,
     async ({ page }) => {
-      await page.clock.install()
       await page.emulateMedia({ reducedMotion })
       await page.setViewportSize({ width: 1440, height: 1000 })
       await page.goto('/')
@@ -30,7 +29,8 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
         .click()
       await expect(page).toHaveURL('/web/get-started/quick-start/')
       await expect(items).toHaveCount(0)
-      await page.clock.pauseAt(new Date(Date.now() + 1000))
+      const now = await page.evaluate(() => Date.now())
+      await page.clock.pauseAt(now + 1000)
       await page
         .locator('#portal-sidebar-menu')
         .getByRole('link', { name: 'Go to Eufemia home', exact: true })

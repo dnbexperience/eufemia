@@ -861,8 +861,8 @@ describe('NumberFormat percentage', () => {
     ['en-US', 1.8422381750579178, '+1.84 percent'],
     ['nb-NO', 0, '0,00 prosent'],
     ['nb-NO', -0.001, '0,00 prosent'],
-    ['nb-NO', 1.005, '+1,00 prosent'],
-    ['nb-NO', -1.025, '−1,02 prosent'],
+    ['nb-NO', 1.005, '+1,01 prosent'],
+    ['nb-NO', -1.025, '−1,03 prosent'],
   ])('localizes percent speech for %s and %s', (locale, value, aria) => {
     expect(
       formatPercent(value, {
@@ -900,6 +900,30 @@ describe('NumberFormat percentage', () => {
     expect(formatPercent('-4.165', { decimals: 2 })).toBe('−4,17 %')
     expect(formatPercent(-4.165, { decimals: 2, rounding: 'omit' })).toBe(
       '−4,16 %'
+    )
+  })
+
+  it('should round number input like string input', () => {
+    expect(formatPercent(0.175, { decimals: 2 })).toBe('0,18 %')
+    expect(formatPercent('0.175', { decimals: 2 })).toBe('0,18 %')
+    expect(formatPercent(1.005, { decimals: 2 })).toBe('1,01 %')
+    expect(formatPercent(0.205, { decimals: 2 })).toBe('0,21 %')
+    expect(formatPercent(-1.025, { decimals: 2 })).toBe('−1,03 %')
+    expect(
+      formatPercent(0.175, { decimals: 2, returnAria: true })
+    ).toMatchObject({
+      number: '0,18 %',
+      aria: '0,18 prosent',
+    })
+  })
+
+  it('should format exponent notation numbers', () => {
+    expect(formatPercent(1e-7)).toBe('0 %')
+    expect(formatPercent(1e-7, { decimals: 2 })).toBe('0,00 %')
+    expect(formatPercent(1e-7, { decimals: 7 })).toBe('0,0000001 %')
+    expect(formatPercent(1e21)).toBe('1 000 000 000 000 000 000 000 %')
+    expect(formatPercent(-1e21, { decimals: 1 })).toBe(
+      '−1 000 000 000 000 000 000 000,0 %'
     )
   })
 

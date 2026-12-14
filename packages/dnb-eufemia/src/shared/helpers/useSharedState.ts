@@ -544,7 +544,10 @@ export function shallowEqual(a: unknown, b: unknown): boolean {
     }
 
     for (const key of keysA) {
-      if (!Object.hasOwn(b, key) || !Object.is(a[key], b[key])) {
+      if (
+        !Object.prototype.hasOwnProperty.call(b, key) ||
+        !Object.is(a[key], b[key])
+      ) {
         return false
       }
     }

@@ -405,6 +405,17 @@
     <rect x="191" y="31" width="3" height="81" rx="2" fill="var(--illustration-muted)" stroke="none"/>
     <rect x="191" y="45" width="3" height="28" rx="2" fill="var(--illustration-accent)" stroke="none"/>
   </symbol>
+  <symbol id="search" viewBox="0 0 240 144">
+    <rect x="34" y="19" width="172" height="106" rx="8" fill="var(--illustration-surface)" stroke="none" style="rx: calc(var(--token-radius-xl) * 8 / 24)"/>
+    <rect x="48" y="31" width="144" height="30" rx="15" fill="var(--illustration-surface)" stroke="var(--illustration-line)"/>
+    <circle cx="63" cy="45" r="5" fill="none" stroke="var(--illustration-accent)" stroke-width="2"/>
+    <path d="M67 49l4 4" fill="none" stroke="var(--illustration-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="80" y="43" width="62" height="6" rx="3" fill="var(--illustration-line)" stroke="none"/>
+    <rect x="48" y="69" width="144" height="44" rx="5" fill="var(--illustration-surface)" stroke="var(--illustration-line)" style="rx: calc(var(--token-radius-sm) * 5 / 4)"/>
+    <rect x="53" y="74" width="134" height="15" rx="3" fill="var(--illustration-soft)" stroke="none" style="rx: calc(var(--token-radius-md) * 3 / 8)"/>
+    <rect x="61" y="78" width="70" height="6" rx="3" fill="var(--illustration-line)" stroke="none"/>
+    <rect x="61" y="98" width="52" height="6" rx="3" fill="var(--illustration-line)" stroke="none"/>
+  </symbol>
   <symbol id="section" viewBox="0 0 240 144">
     <rect x="27" y="21" width="186" height="102" rx="8" fill="var(--illustration-surface)" stroke="none" style="rx: calc(var(--token-radius-xl) * 8 / 24)"/>
     <rect x="42" y="35" width="84" height="7" rx="3.5" fill="var(--illustration-line)" stroke="none"/>

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, testWithClock } from './shared/homeTest'
 import waitForApp from './shared/waitForApp'
 
 test('keeps idle motion off the JavaScript frame loop', async ({
@@ -580,38 +580,48 @@ test('loads optional motion when enabled and keeps controls usable if it fails',
   ).toBeVisible()
 })
 
-test('skips the physics download for reduced motion', async ({ page }) => {
-  await page.clock.install()
-  const requests: string[] = []
-  page.on('request', (request) => {
-    if (/\/hangingMotion[.-]/.test(request.url())) {
-      requests.push(request.url())
+testWithClock(
+  'skips the physics download for reduced motion',
+  async ({ page }) => {
+    const requests: string[] = []
+    page.on('request', (request) => {
+      if (/\/hangingMotion[.-]/.test(request.url())) {
+        requests.push(request.url())
+      }
+    })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await waitForApp(page)
+    await page
+      .getByRole('button', {
+        name: 'Switch brand to Sbanken',
+        exact: true,
+      })
+      .click()
+    await expect(page.locator('body')).toHaveClass(
+      /eufemia-theme__sbanken/
+    )
+    await page
+      .getByRole('button', {
+        name: 'Switch brand to Sbanken',
+        exact: true,
+      })
+      .hover()
+    const cards = page
+      .getByRole('navigation', { name: 'Get started' })
+      .getByRole('link')
+    for (const card of await cards.all()) {
+      await card.hover()
+      const artwork = card.locator('svg[aria-hidden]')
+      await expect(artwork).toBeVisible()
+      for (const part of await artwork.locator('g, path, rect').all()) {
+        await expect(part).toHaveCSS('transition-property', 'none')
+      }
     }
-  })
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
-  await waitForApp(page)
-  await page
-    .getByRole('button', { name: 'Switch brand to Sbanken', exact: true })
-    .click()
-  await expect(page.locator('body')).toHaveClass(/eufemia-theme__sbanken/)
-  await page
-    .getByRole('button', { name: 'Switch brand to Sbanken', exact: true })
-    .hover()
-  const cards = page
-    .getByRole('navigation', { name: 'Get started' })
-    .getByRole('link')
-  for (const card of await cards.all()) {
-    await card.hover()
-    const artwork = card.locator('svg[aria-hidden]')
-    await expect(artwork).toBeVisible()
-    for (const part of await artwork.locator('g, path, rect').all()) {
-      await expect(part).toHaveCSS('transition-property', 'none')
-    }
+    await page.clock.fastForward(30_000)
+    expect(requests).toHaveLength(0)
   }
-  await page.clock.fastForward(30_000)
-  expect(requests).toHaveLength(0)
-})
+)
 
 test('stops automatic motion when reduced motion is enabled', async ({
   page,

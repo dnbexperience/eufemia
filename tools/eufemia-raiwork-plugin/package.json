@@ -13,7 +13,7 @@
     "verify:remote": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types src/cli.ts verify-remote",
     "release:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types src/cli.ts release-check",
     "test": "vitest run",
-    "test:types": "tsc --noEmit",
+    "test:types": "node ../../node_modules/typescript-native/bin/tsc --noEmit",
     "lint": "node ../../node_modules/.bin/eslint --quiet 'src/**/*.ts' '__tests__/**/*.ts'"
   },
   "devDependencies": {

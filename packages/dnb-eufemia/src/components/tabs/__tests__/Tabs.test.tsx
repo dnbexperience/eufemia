@@ -171,6 +171,27 @@ describe('Tabs component', () => {
     ).toBe(tablistData.find(({ key }) => key === startupSelectedKey).title)
   })
 
+  it('names the tablist by "label" instead of the selected tab', () => {
+    const { rerender } = render(
+      <Tabs
+        {...props}
+        data={tablistData}
+        selectedKey="second"
+        label="Account sections"
+      />
+    )
+
+    const tablist = document.querySelector('[role="tablist"]')
+
+    expect(tablist).toHaveAttribute('aria-label', 'Account sections')
+    expect(tablist).not.toHaveAttribute('aria-labelledby')
+
+    rerender(<Tabs {...props} data={tablistData} selectedKey="second" />)
+
+    expect(tablist).not.toHaveAttribute('aria-label')
+    expect(tablist).toHaveAttribute('aria-labelledby', 'id-tab-second')
+  })
+
   it('moves the selection underline to the active tab', () => {
     vi.spyOn(
       HTMLElement.prototype,

@@ -136,8 +136,8 @@ function FormsAndInputsIntro() {
   return (
     <P>
       <strong>NB:</strong> When creating application forms, use{' '}
-      <Anchor href="/web/extensions/forms/">Eufemia Forms</Anchor> instead
-      of composing forms from the base components below.
+      <Anchor href="/web/forms/">Eufemia Forms</Anchor> instead of
+      composing forms from the base components below.
     </P>
   )
 }

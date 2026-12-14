@@ -36,6 +36,11 @@ export const TabsProperties: PropertiesTableProps = {
     type: ['string', 'React.ElementType'],
     status: 'optional',
   },
+  label: {
+    doc: 'Accessible name of the tab list. Without it, the tab list is named by the selected tab.',
+    type: 'string',
+    status: 'optional',
+  },
   '[data](/web/components/tabs/properties/#data-object)': {
     doc: 'Defines the data structure to load as an object.',
     type: 'object',

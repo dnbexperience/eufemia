@@ -262,7 +262,7 @@ button .dnb-form-status__text {
   --switch-width--large: 3.25rem;
   --switch-height--large: 2rem;
   --switch-border-width--large: 0.125rem;
-  --switch-border-radius: var(--token-radius-xl);
+  --switch-border-radius: var(--token-radius-full);
   --switch-background: var(--token-color-background-neutral);
   --switch-border: var(--token-color-stroke-action-alternative);
   --switch-button-background: var(
@@ -336,7 +336,7 @@ button .dnb-form-status__text {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--token-radius-xl);
+  border-radius: var(--token-radius-full);
   width: var(--switch-button-size-off--medium);
   height: var(--switch-button-size-off--medium);
   color: var(--switch-checked-icon);
@@ -622,9 +622,6 @@ html[data-whatinput=keyboard] .dnb-switch--surface-dark .dnb-switch__input:not([
   --switch-disabled-checked-icon: var(
     --token-color-icon-action-disabled-ondark
   );
-}
-.eufemia-theme__carnegie .dnb-switch {
-  --switch-border-radius: 0.5rem;
 }
 .dnb-switch {
   /*

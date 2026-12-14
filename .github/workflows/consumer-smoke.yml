@@ -59,6 +59,13 @@ jobs:
         if: steps.changes.outputs.packages-unaffected != 'true'
         run: yarn workspace @dnb/eufemia build:ci
 
+      # The starter imports the library source in this repository. Check its
+      # code against the built type definitions instead, the way a consumer
+      # uses the published package (strict mode, TypeScript 6).
+      - name: Starter type check against the built package
+        if: steps.changes.outputs.packages-unaffected != 'true'
+        run: yarn workspace eufemia-starter test:types:published
+
       # Pack the built library ONCE so both consumers install and test the exact
       # same tarball (build once, pack once, test that artifact). It uses the npm
       # from yarn.lock, which semantic-release publishes with, not the runner's.

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildSearchRecords,
-  searchRecords,
   searchIndexSettings,
 } from '../../search/search-records.ts'
 
@@ -12,7 +11,7 @@ describe('section search records', () => {
     keywords: 'action',
   }
 
-  it('includes collections and other routes outside platform directories in every platform', () => {
+  it('assigns platform facets to platform pages and includes shared pages on every platform', () => {
     const slugs = [
       'web/icons',
       'ios/icons',
@@ -27,55 +26,15 @@ describe('section search records', () => {
         markdown: 'Icon guidance.',
       })
     )
-    for (const platform of ['web', 'ios', 'android'] as const) {
-      expect(
-        searchRecords(records, 'icons', platform).hits.map(
-          ({ slug }) => slug
-        )
-      ).toEqual([
-        `${platform}/icons`,
-        'collections/icons',
-        'design-system/icons',
-      ])
-    }
-  })
-
-  it('filters platforms before limiting results and includes shared guidance in every platform', () => {
-    const records = ['web', 'ios', 'android', 'design-system'].flatMap(
-      (platform) =>
-        buildSearchRecords({
-          slug: `${platform}/button`,
-          title: 'Button',
-          markdown: Array.from(
-            { length: 25 },
-            (_, index) => `## Button ${index}\nPlatform guidance.`
-          ).join('\n\n'),
-        })
-    )
-    expect(records[0].platform).toEqual(['web'])
+    expect(records.map(({ platform }) => platform)).toEqual([
+      ['web'],
+      ['ios'],
+      ['android'],
+      ['web', 'ios', 'android'],
+      ['web', 'ios', 'android'],
+    ])
     expect(searchIndexSettings.attributesForFaceting).toContain(
       'filterOnly(platform)'
-    )
-    for (const platform of ['web', 'ios', 'android'] as const) {
-      const { hits } = searchRecords(records, 'button', platform)
-      expect(hits).toHaveLength(20)
-      expect(
-        hits.every(({ platform: platforms }) =>
-          platforms.includes(platform)
-        )
-      ).toBe(true)
-      expect(
-        hits.some(({ slug }) => slug.startsWith(platform + '/'))
-      ).toBe(true)
-      const shared = searchRecords(
-        records.filter(({ slug }) => slug.startsWith('design-system/')),
-        'button',
-        platform
-      )
-      expect(shared.hits).toHaveLength(20)
-    }
-    expect(searchRecords(records, 'button')).toEqual(
-      searchRecords(records, 'button', 'web')
     )
   })
 
@@ -107,9 +66,7 @@ describe('section search records', () => {
     expect(JSON.stringify(records)).not.toMatch(
       /exampleOnly|secretTranslation/
     )
-    expect(searchRecords(records, 'restore focus').hits[0].hash).toBe(
-      'focus'
-    )
+    expect(records[2].content).toBe('Restore focus after closing.')
   })
 
   it('retains property names and descriptions from the shared converter', () => {
@@ -175,7 +132,7 @@ describe('section search records', () => {
     expect(records[1].content).toContain('Useful prose.')
   })
 
-  it('chunks long sections within record limits and deduplicates by anchor, not page', () => {
+  it('chunks long sections within record limits and configures deduplication by URL', () => {
     const records = buildSearchRecords({
       ...page,
       markdown: `# Button\n## First\n${'Long content. '.repeat(1000)}needle\n## Second\nneedle`,
@@ -191,9 +148,8 @@ describe('section search records', () => {
     expect(new Set(records.map(({ objectID }) => objectID)).size).toBe(
       records.length
     )
-    expect(
-      searchRecords(records, 'needle').hits.map(({ hash }) => hash)
-    ).toEqual(['first', 'second'])
+    expect(searchIndexSettings.attributeForDistinct).toBe('url')
+    expect(searchIndexSettings.distinct).toBe(true)
   })
 
   it('shows the page description under the page result', () => {
@@ -206,59 +162,15 @@ describe('section search records', () => {
       ['', 'Use Button to start an action.'],
       ['demos', 'A button demo.'],
     ])
-    expect(
-      searchRecords(records, 'button').hits.map(
-        ({ hash, _snippetResult }) => [hash, _snippetResult.content.value]
-      )
-    ).toEqual([
-      ['', 'Use Button to start an action.'],
-      ['demos', 'A button demo.'],
-    ])
   })
 
-  it('ranks an exact page title above matching section titles', () => {
-    const records = [
-      ...['Toggle', 'Boolean'].flatMap((field) =>
-        buildSearchRecords({
-          slug: `web/forms/base-fields/${field}`,
-          title: `Field.${field}`,
-          markdown: '## Button\nButton variant.',
-        })
-      ),
-      ...buildSearchRecords({
-        ...page,
-        markdown:
-          '## Button variants\n### Primary button\nButton example.',
-      }),
-    ]
-
-    const { hits } = searchRecords(records, ' BUTTON ')
-    expect(hits[0].url).toBe('/web/components/button/')
-    expect(hits.map(({ url }) => url)).toEqual(
-      expect.arrayContaining([
-        '/web/forms/base-fields/Toggle/#button',
-        '/web/forms/base-fields/Boolean/#button',
-      ])
-    )
-    expect(searchRecords(records, 'primary button').hits[0].url).toBe(
-      '/web/components/button/#primary-button'
-    )
-    expect(searchIndexSettings.customRanking).toEqual(['desc(isPage)'])
-    expect(hits[0].isPage).toBe(true)
-    expect(
-      hits.filter(({ hash }) => hash).every(({ isPage }) => !isPage)
-    ).toBe(true)
-  })
-
-  it('keeps complete words around a local snippet match', () => {
+  it('marks page records for ranking above sections', () => {
     const records = buildSearchRecords({
       ...page,
-      markdown: `## Snippets\n${'contextword '.repeat(20)}needle ${'followingword '.repeat(20)}`,
+      markdown: '## Button variants\nA button example.',
     })
-    const snippet = searchRecords(records, 'needle').hits[0]._snippetResult
-      .content.value
-    expect(snippet).toMatch(/^…contextword /)
-    expect(snippet).toMatch(/ followingword…$/)
-    expect(snippet).toContain('needle')
+
+    expect(records.map(({ isPage }) => isPage)).toEqual([true, false])
+    expect(searchIndexSettings.customRanking).toEqual(['desc(isPage)'])
   })
 })

@@ -22,6 +22,10 @@
 
     // Ensure numbers are not broken in the middle, but allow breaking between currency and amount, or between prefix/suffix and the amount.
     word-break: keep-all;
+
+    &--inherit-line-height {
+      line-height: inherit;
+    }
   }
   &__content-item {
     @include utilities.spaceReset();

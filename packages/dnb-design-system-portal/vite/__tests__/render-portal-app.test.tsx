@@ -70,6 +70,32 @@ describe('renderPortalApp', () => {
     expect(render).not.toHaveBeenCalled()
   })
 
+  it('uses createRoot when hydration is disabled', () => {
+    const container = document.createElement('div')
+    container.innerHTML = '<div>Pre-rendered</div>'
+
+    const render = vi.fn()
+    const unmount = vi.fn()
+    const createRootFn = vi.fn(() => ({ render, unmount }))
+    const hydrateRootFn = vi.fn(() => ({ render, unmount }))
+
+    function App() {
+      return <div>App</div>
+    }
+
+    renderPortalApp(App, {
+      container,
+      rootStore: {},
+      createRootFn,
+      hydrateRootFn,
+      hydrate: false,
+    })
+
+    expect(createRootFn).toHaveBeenCalledWith(container)
+    expect(hydrateRootFn).not.toHaveBeenCalled()
+    expect(render).toHaveBeenCalledTimes(1)
+  })
+
   it('uses createRoot when container is empty', () => {
     const container = document.createElement('div')
 

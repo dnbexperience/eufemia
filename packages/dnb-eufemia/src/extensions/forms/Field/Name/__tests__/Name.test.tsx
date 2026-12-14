@@ -87,6 +87,29 @@ describe('Field.Name', () => {
     )
   })
 
+  it.each(["O'Connor", 'O’Connor', 'José', 'Jose\u0301', 'Anne-Marie'])(
+    'submits the entered surname unchanged: %s',
+    async (surname) => {
+      const onSubmit = vi.fn()
+      render(
+        <Form.Handler onSubmit={onSubmit}>
+          <Field.Name.Last path="/surname" required />
+        </Form.Handler>
+      )
+
+      const input = document.querySelector('input')
+      await userEvent.type(input, surname)
+      fireEvent.blur(input)
+      fireEvent.submit(document.querySelector('form'))
+
+      expect(onSubmit).toHaveBeenCalledWith({ surname }, expect.anything())
+      expect(input).toHaveValue(surname)
+      expect(
+        document.querySelector('[role="alert"]')
+      ).not.toBeInTheDocument()
+    }
+  )
+
   it('should trim whitespaces', async () => {
     const onSubmit = vi.fn()
 
@@ -200,12 +223,12 @@ describe('Field.Name', () => {
     ['First', Field.Name.First],
     ['Last', Field.Name.Last],
   ])(
-    '%s name should explain where hyphens and spaces are allowed',
+    '%s name should explain where apostrophes, hyphens and spaces are allowed',
     (_, Component) => {
       render(<Component validateInitially value="Hanne- Mari" />)
 
       expect(document.querySelector('[role="alert"]')).toHaveTextContent(
-        'Bindestrek og mellomrom må stå mellom to bokstaver.'
+        'Mellom to bokstaver kan du bruke én apostrof, én bindestrek eller ett mellomrom.'
       )
     }
   )
@@ -262,6 +285,57 @@ describe('Field.Name', () => {
     await userEvent.type(input, '{Backspace>3}FOO')
     fireEvent.blur(input)
 
+    expect(
+      document.querySelector('[role="alert"]')
+    ).not.toBeInTheDocument()
+  })
+
+  it('runs the built-in personal-name pattern before a custom onBlurValidator', () => {
+    const onBlurValidator = vi.fn()
+    render(
+      <Field.Name.Last
+        onBlurValidator={onBlurValidator}
+        value="St. John"
+        validateInitially
+      />
+    )
+
+    expect(document.querySelector('[role="alert"]')).toHaveTextContent(
+      nb.LastName.errorPattern
+    )
+    expect(onBlurValidator).not.toHaveBeenCalled()
+  })
+
+  it('applies an explicit product pattern when blur validation is disabled', () => {
+    // The documented product policy: the default rules without apostrophes
+    const policy = {
+      pattern: '^\\p{L}\\p{M}*(?:[\\p{Zs}-]?\\p{L}\\p{M}*)*$',
+      onBlurValidator: false as const,
+      errorMessages: {
+        'Field.errorPattern': 'Use the registered spelling.',
+      },
+    }
+    const { rerender } = render(
+      <Field.Name.Last {...policy} validateInitially value="O’Connor" />
+    )
+    expect(document.querySelector('[role="alert"]')).toHaveTextContent(
+      'Use the registered spelling.'
+    )
+
+    rerender(
+      <Field.Name.Last {...policy} validateInitially value="Anne-Marie" />
+    )
+    expect(
+      document.querySelector('[role="alert"]')
+    ).not.toBeInTheDocument()
+
+    rerender(
+      <Field.Name.Last
+        {...policy}
+        validateInitially
+        value={'Jose\u0301'}
+      />
+    )
     expect(
       document.querySelector('[role="alert"]')
     ).not.toBeInTheDocument()
@@ -343,6 +417,7 @@ describe('Field.Name', () => {
       'Tech  Solutions', // Consecutive spaces not allowed
       'XYZ--Corp', // Consecutive hyphens not allowed
       'Acme..Inc', // Consecutive dots not allowed
+      'Jose\u0301', // The personal-name combining mark rule is not used here
     ]
 
     it.each(validNames)('Valid name: %s', (name) => {
@@ -400,9 +475,13 @@ describe('Field.Name', () => {
         ).not.toBeInTheDocument()
       })
 
-      // Test that default validator would reject invalid pattern
+      // The built-in pattern still rejects invalid input before the custom rule.
       rerender(
-        <Field.Name.Company validateInitially value="!Special Corp" />
+        <Field.Name.Company
+          onBlurValidator={customValidator}
+          validateInitially
+          value="!Special Corp"
+        />
       )
 
       await waitFor(() => {
@@ -608,11 +687,14 @@ describe('Name field patterns', () => {
         'Anne-Marie Christian',
         'García-López y Pérez',
 
-        // Names with combining marks (diacritics)
-        'Müller', // ü with combining mark
-        'García', // í with combining mark
-        'José', // é with combining mark
-        'François', // ç with combining mark
+        // Combining marks belong to the preceding letter
+        'Jose\u0301',
+        'A\u030a\u0301',
+        'शर्मा',
+
+        // Apostrophes between letters
+        "Ole'Anders",
+        'O’Connor',
 
         // Long names
         'Very Long Name With Multiple Parts',
@@ -708,7 +790,13 @@ describe('Name field patterns', () => {
         'Name!Test',
         'Ole:Anders',
         'Name;Test',
-        "Ole'Anders",
+        "'Connor",
+        'Connor’',
+        "O''Connor",
+        'O’-Connor',
+        'O’ Connor',
+        '\u0301Anne',
+        'A-\u0301B',
         'Name"Test',
         'Ole<Anders>',
         'Name,Test',
