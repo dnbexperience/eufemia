@@ -11,11 +11,11 @@ const workflow = load(
     ),
     'utf8'
   )
-) as { jobs: Record<string, { if?: string }> }
+) as { jobs: Record<string, { if?: string; needs?: string }> }
 
 // GitHub's startsWith/endsWith ignore case; any other identifier throws.
 function deploysFor(headRef: string) {
-  const condition = workflow.jobs['deploy-preview'].if
+  const condition = workflow.jobs.build.if
   if (!condition) {
     return true
   }
@@ -45,4 +45,8 @@ describe('portal preview workflow', () => {
       expect(deploysFor(headRef)).toBe(true)
     }
   )
+
+  it('deploys only after the build job', () => {
+    expect(workflow.jobs.deploy.needs).toBe('build')
+  })
 })
