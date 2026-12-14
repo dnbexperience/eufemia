@@ -993,7 +993,7 @@ export default function Provider<Data extends JsonObject>(
 
   const fieldInternalsRef = useRef<FieldInternalsRef>({})
 
-  // Paths of password-like fields, kept out of session storage.
+  // Paths of password-like and card fields, kept out of session storage.
   // A path stays in here, so a revealed password (type="text") is still covered.
   const credentialPathsRef = useRef<Set<Path>>(new Set())
 
@@ -2369,7 +2369,7 @@ function useFormStatusBuffer(props: FormStatusBufferProps) {
 export const clearedData = Object.freeze({})
 
 const credentialAutoComplete =
-  /(^|\s)(current-password|new-password|one-time-code)(\s|$)/
+  /(^|\s)(current-password|new-password|one-time-code|cc-number|cc-csc)(\s|$)/i
 
 // Resolves a "*" token to every index of the array it points into,
 // e.g. "/users/*/password" to "/users/0/password" and "/users/1/password".

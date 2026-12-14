@@ -535,6 +535,33 @@ describe('Form.Handler', () => {
     window.sessionStorage.removeItem('test-data')
   })
 
+  it('should not store card numbers or security codes in session storage', async () => {
+    render(
+      <Form.Handler sessionStorageId="test-data">
+        <Field.String path="/name" autoComplete="cc-name" />
+        <Field.String path="/cardNumber" autoComplete="cc-number" />
+        <Field.String path="/securityCode" autoComplete="billing cc-csc" />
+        <Field.String path="/cardNumberUpper" autoComplete="CC-NUMBER" />
+      </Form.Handler>
+    )
+
+    const [name, cardNumber, securityCode, cardNumberUpper] = Array.from(
+      document.querySelectorAll('input')
+    )
+    await userEvent.type(name, 'Ola')
+    await userEvent.type(cardNumber, '4111111111111111')
+    await userEvent.type(securityCode, '123')
+    await userEvent.type(cardNumberUpper, '5555')
+
+    await waitFor(() => {
+      expect(
+        JSON.parse(window.sessionStorage.getItem('test-data'))
+      ).toEqual({ name: 'Ola' })
+    })
+
+    window.sessionStorage.removeItem('test-data')
+  })
+
   it('should not store password values inside Iterate.Array or Form.Section', async () => {
     render(
       <Form.Handler
