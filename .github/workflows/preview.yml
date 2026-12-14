@@ -127,15 +127,19 @@ jobs:
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 
+      # Checks out the base commit, so the setup action and wrangler come from
+      # the target branch. The only input from the pull request is the Portal
+      # artifact downloaded by ID below. The full tree is checked out because
+      # the Yarn install needs every workspace.
       - name: Git checkout
         if: steps.gate.outputs.skip != 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
 
-      # Provides the wrangler version pinned in yarn.lock. Installs from the
-      # lockfile without the shared cache; nothing is built in this job, and
-      # the deploy uses the build job's artifact.
+      # Installs the wrangler version pinned in the base yarn.lock, without the
+      # shared cache. Nothing is built in this job.
       - name: Setup dependencies
         if: steps.gate.outputs.skip != 'true'
         uses: ./.github/actions/setup
