@@ -161,29 +161,32 @@ test('leaves icons in skeleton text without the alignment character', async ({
   expect(contents).toEqual(['"\u2060"', 'none', 'none'])
 })
 
-test('keeps the SVG inside icons in paragraphs when an app reset makes SVGs blocks', async ({
+test('keeps the SVG or image inside icons in paragraphs when an app reset makes them blocks', async ({
   page,
 }) => {
   // Like Tailwind preflight and other popular CSS resets
-  const appReset = 'svg { display: block; vertical-align: middle; }'
+  const appReset = 'svg, img { display: block; vertical-align: middle; }'
+  const image =
+    'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64')
 
   await page.setContent(`<!DOCTYPE html>
     <style>${appReset}</style>
     <style>${css}</style>
     <p class="dnb-p">${icon('default')}Text</p>
-    <p class="dnb-p">${icon('medium')}Text</p>`)
+    <p class="dnb-p">${icon('medium')}Text</p>
+    <p class="dnb-p"><span role="presentation" aria-hidden="true" class="dnb-icon dnb-icon--default"><img src="${image}" alt="" /></span>Text</p>`)
 
   const offsets = await page
     .locator('p > .dnb-icon')
     .evaluateAll((icons) =>
       icons.map(
         (element) =>
-          element.querySelector('svg').getBoundingClientRect().top -
+          element.firstElementChild.getBoundingClientRect().top -
           element.getBoundingClientRect().top
       )
     )
 
-  expect(offsets).toEqual([0, 0])
+  expect(offsets).toEqual([0, 0, 0])
 })
 
 test('keeps the icon separator of skeleton links hidden', async ({

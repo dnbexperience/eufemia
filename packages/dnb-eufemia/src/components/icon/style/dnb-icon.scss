@@ -180,8 +180,9 @@
       font-size: inherit; // keep the line box of the icon size
     }
 
-    // App resets that make SVGs blocks would move them below the helper
-    > svg {
+    // App resets that make SVGs or images blocks would move them below the helper
+    > svg,
+    > img {
       display: inline-block;
     }
   }

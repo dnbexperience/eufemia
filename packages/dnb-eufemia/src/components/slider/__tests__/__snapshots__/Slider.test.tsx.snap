@@ -153,7 +153,8 @@ p > .dnb-icon::before {
 p > .dnb-icon::before {
   font-size: inherit;
 }
-p > .dnb-icon > svg {
+p > .dnb-icon > svg,
+p > .dnb-icon > img {
   display: inline-block;
 }
 p > .dnb-icon--custom-size::before {
