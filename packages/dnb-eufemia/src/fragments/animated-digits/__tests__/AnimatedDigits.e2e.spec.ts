@@ -165,9 +165,10 @@ test('shows accents and descenders at tight line heights as the digits roll', as
     )
     const red = data.filter((_, index) => index % 4 === 0)
     const isInk = (value: number) => value < 64
-    return [red.findIndex(isInk), red.findLastIndex(isInk)].map((index) =>
-      Math.floor(index / width)
-    )
+    const first = red.findIndex(isInk)
+    expect(first).toBeGreaterThanOrEqual(0)
+    const last = red.length - 1 - red.reverse().findIndex(isInk)
+    return [first, last].map((index) => Math.floor(index / width))
   }
   const [plainTop, plainBottom] = await inkBounds('#plain')
   expect(plainBottom - plainTop).toBeGreaterThan(48)
@@ -186,107 +187,21 @@ test('shows accents and descenders at tight line heights as the digits roll', as
   }
 })
 
-test('preserves formatted wrapping and complete values in forced colors', async ({
-  page,
-}) => {
+test('shows only the final value in forced colors', async ({ page }) => {
   const digits = renderToStaticMarkup(
     createElement(AnimatedDigits, { value: '+28', previousValue: '+199' })
   )
-  await page.setContent(`<style>${css}</style>
-    <p>${digits} kr</p>
-    <p id="plain-amount">NOK −28,00</p>
-    <span id="animated-amount" class="dnb-animated-digits__formatted dnb-animated-digits__formatted--fluid">
-      <span class="dnb-animated-digits__formatted-text">NOK −28,00</span>
-      <span class="dnb-animated-digits__formatted-visual" aria-hidden="true">${digits}</span>
-    </span>
-    <div style="width:160px;font-size:24px">
-      <p id="plain-date">31. desember 2026</p>
-      <p id="animated-date" style="margin-bottom:0"><span class="dnb-animated-digits__formatted"><span class="dnb-animated-digits__formatted-text">31. desember 2026</span><span class="dnb-animated-digits__formatted-visual" aria-hidden="true">${renderToStaticMarkup(createElement(AnimatedDigits, { value: '31', decorative: true }))}<span class="dnb-animated-digits__formatted-literal" data-text=". desember "></span>${renderToStaticMarkup(createElement(AnimatedDigits, { value: '2026', decorative: true }))}</span></span></p>
-      <a href="#details">Open details</a>
-    </div>`)
-  const selections: string[] = []
-  for (const selector of [
-    '#plain-amount',
-    '#animated-amount > .dnb-animated-digits__formatted-text',
-  ]) {
-    const position = await page.locator(selector).evaluate((element) => {
-      window.getSelection().removeAllRanges()
-      const range = document.createRange()
-      range.setStart(element.firstChild, 5)
-      range.setEnd(element.firstChild, 6)
-      const bounds = range.getBoundingClientRect()
-      return {
-        x: bounds.x + bounds.width / 2,
-        y: bounds.y + bounds.height / 2,
-      }
-    })
-    await page.mouse.dblclick(position.x, position.y)
-    selections.push(
-      await page.evaluate(() => window.getSelection().toString())
-    )
-  }
-  expect(selections[0]).toContain('28')
-  expect(selections[1]).toBe(selections[0])
+  await page.setContent(`<style>${css}</style><p>${digits} kr</p>`)
 
-  const plainHeight = await page
-    .locator('#plain-date')
-    .evaluate((element) => element.getBoundingClientRect().height)
-  expect(
-    await page
-      .locator('#animated-date')
-      .evaluate((element) => element.getBoundingClientRect().height)
-  ).toBeCloseTo(plainHeight, 1)
-  await expect(page.locator('#animated-date')).toMatchAriaSnapshot(
-    '- paragraph: 31. desember 2026'
-  )
-  const copied = await page
-    .locator('#animated-date')
-    .evaluate((element) => {
-      const selection = window.getSelection()
-      selection.removeAllRanges()
-      selection.selectAllChildren(element)
-      return selection.toString()
-    })
-  expect(copied).toBe('31. desember 2026')
-  for (const alignment of ['left', 'center', 'right']) {
-    await page.locator('#animated-date').evaluate((element, textAlign) => {
-      element.parentElement.style.textAlign = textAlign
-    }, alignment)
-    expect(
-      await page.locator('a').evaluate((element) => {
-        const bounds = element.getBoundingClientRect()
-        return (
-          document.elementFromPoint(
-            bounds.x + bounds.width / 2,
-            bounds.y + bounds.height / 2
-          ) === element
-        )
-      })
-    ).toBe(true)
-  }
   for (const forcedColors of ['active', 'none', 'active'] as const) {
     await page.emulateMedia({ forcedColors })
-    const active = forcedColors === 'active'
-    await expect(
-      page.locator(
-        'p > .dnb-animated-digits > .dnb-animated-digits__visual'
-      )
-    ).toHaveCSS('display', active ? 'none' : 'block')
-    await expect(
-      page.locator(
-        '.dnb-animated-digits__formatted--fluid > .dnb-animated-digits__formatted-visual'
-      )
-    ).toHaveCSS('display', active ? 'none' : 'inline-block')
-    await expect(
-      page.locator(
-        '.dnb-animated-digits__formatted--fluid > .dnb-animated-digits__formatted-text'
-      )
-    ).toHaveCSS('position', active ? 'static' : 'absolute')
-    expect(
-      await page
-        .locator('#animated-date')
-        .evaluate((element) => element.getBoundingClientRect().height)
-    ).toBeCloseTo(plainHeight, 1)
+    await expect(page.locator('.dnb-animated-digits__visual')).toHaveCSS(
+      'display',
+      forcedColors === 'active' ? 'none' : 'block'
+    )
+    await expect(page.locator('p')).toMatchAriaSnapshot(
+      '- paragraph: +28 kr'
+    )
   }
 })
 

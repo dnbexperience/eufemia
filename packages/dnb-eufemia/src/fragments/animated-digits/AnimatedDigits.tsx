@@ -23,6 +23,7 @@ export default function AnimatedDigits({
   reserveWidth,
   decorative = false,
 }: AnimatedDigitsProps) {
+  const isRtl = hasRtlText(value)
   const ref = useRef<HTMLSpanElement>(null)
   const previous = useRef<{
     value: string
@@ -86,7 +87,26 @@ export default function AnimatedDigits({
 
   useLayoutEffect(() => () => animation.current?.cancel(), [])
 
-  if (hasRtlText(value)) {
+  useLayoutEffect(() => {
+    const element = ref.current
+    if (
+      !element ||
+      !element.animate ||
+      typeof ResizeObserver === 'undefined'
+    ) {
+      return undefined
+    }
+
+    const observer = new ResizeObserver(() => {
+      if (previous.current && !animation.current) {
+        previous.current.width = element.getBoundingClientRect().width
+      }
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [isRtl])
+
+  if (isRtl) {
     return <>{value}</>
   }
 

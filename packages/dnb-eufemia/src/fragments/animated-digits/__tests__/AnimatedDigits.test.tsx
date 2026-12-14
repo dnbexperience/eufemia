@@ -267,6 +267,37 @@ describe('AnimatedDigits', () => {
       )
     })
 
+    it('uses the resized width for the next update and disconnects on unmount', () => {
+      let onResize: () => void
+      const observe = vi.fn()
+      const disconnect = vi.fn()
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(callback: () => void) {
+            onResize = callback
+          }
+
+          observe = observe
+          disconnect = disconnect
+        }
+      )
+      const { rerender, unmount } = render(<AnimatedDigits value="99" />)
+      expect(observe).toHaveBeenCalledWith(
+        document.querySelector('.dnb-animated-digits')
+      )
+      vi.mocked(Element.prototype.getBoundingClientRect).mockReturnValue({
+        width: 40,
+      } as DOMRect)
+      onResize()
+
+      rerender(<AnimatedDigits value="88" previousValue="99" />)
+      expect(animate).not.toHaveBeenCalled()
+
+      unmount()
+      expect(disconnect).toHaveBeenCalledOnce()
+    })
+
     it('preserves the total width when an unchanged prefix moves outside the viewport', () => {
       const { rerender } = render(<AnimatedDigits value="+99" />)
 
