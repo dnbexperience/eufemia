@@ -44,7 +44,7 @@ function SearchEmptyMessage() {
   const unavailable = useContext(SearchUnavailableContext)
   return unavailable
     ? 'Search is temporarily unavailable. Try again.'
-    : 'No options'
+    : 'No results found'
 }
 
 export const SearchBarInput = ({

@@ -414,7 +414,7 @@ test('shows an outage in the search panel and recovers on the next query', async
     'Search is temporarily unavailable. Try again.'
   )
   await expect(message).toBeVisible()
-  await expect(panel.getByText('No options')).toHaveCount(0)
+  await expect(panel.getByText('No results found')).toHaveCount(0)
   await expect(panel.getByRole('radio', { name: 'Web' })).toBeVisible()
   await input.press('ArrowDown')
   await input.press('Enter')

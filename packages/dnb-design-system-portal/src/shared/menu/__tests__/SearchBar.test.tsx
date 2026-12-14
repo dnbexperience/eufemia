@@ -140,7 +140,7 @@ describe('SearchBarInput', () => {
       expect(search).toHaveBeenLastCalledWith('button', 'web')
     )
     await waitFor(() =>
-      expect(document.body.textContent).toContain('No options')
+      expect(document.body.textContent).toContain('No results found')
     )
     expect(search).toHaveBeenLastCalledWith('button', 'web')
     expect(
@@ -153,7 +153,7 @@ describe('SearchBarInput', () => {
         expect(search).toHaveBeenLastCalledWith('button', platform)
       )
       await waitFor(() =>
-        expect(document.body.textContent).toContain('No options')
+        expect(document.body.textContent).toContain('No results found')
       )
       expect(
         document.querySelector<HTMLInputElement>(
@@ -391,10 +391,10 @@ describe('SearchBarInput', () => {
     )
     resolveSearch([])
     await waitFor(() => expect((input as HTMLInputElement).value).toBe(''))
-    expect(document.body.textContent).not.toContain('No options')
+    expect(document.body.textContent).not.toContain('No results found')
   })
 
-  it('shows no options in English with the Norwegian component locale', async () => {
+  it('shows the no-results message in English with the Norwegian component locale', async () => {
     render(
       <Provider locale="nb-NO">
         <SearchBarInput />
@@ -406,7 +406,7 @@ describe('SearchBarInput', () => {
     fireEvent.change(input, { target: { value: 'list' } })
 
     await waitFor(() => {
-      expect(document.body.textContent).toContain('No options')
+      expect(document.body.textContent).toContain('No results found')
     })
   })
 
