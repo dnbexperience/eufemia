@@ -17,6 +17,7 @@ import {
   findChangedFiles,
   isSameDeclaration,
   listFilesToCheck,
+  parseCliArguments,
   parseCompilerOutput,
 } from '../typeDefinitionsCompatibility/compatibility'
 
@@ -36,6 +37,33 @@ function writeTree(root: string, files: Record<string, string>) {
     writeFileSync(path.join(root, file), content)
   }
 }
+
+describe('parseCliArguments', () => {
+  it('runs without a candidate', () => {
+    expect(parseCliArguments([])).toEqual({ keep: false, valid: true })
+    expect(parseCliArguments(['--keep'])).toEqual({
+      keep: true,
+      valid: true,
+    })
+  })
+
+  it('reads the candidate path in both forms', () => {
+    expect(
+      parseCliArguments(['--candidate', '/a b/bin/tsc', '--keep'])
+    ).toEqual({ keep: true, valid: true, candidatePath: '/a b/bin/tsc' })
+    expect(parseCliArguments(['--candidate=../bin/tsc'])).toEqual({
+      keep: false,
+      valid: true,
+      candidatePath: '../bin/tsc',
+    })
+  })
+
+  it('rejects a candidate without a path', () => {
+    expect(parseCliArguments(['--candidate']).valid).toBe(false)
+    expect(parseCliArguments(['--candidate', '--keep']).valid).toBe(false)
+    expect(parseCliArguments(['--candidate=']).valid).toBe(false)
+  })
+})
 
 describe('isSameDeclaration', () => {
   it('ignores quote style and whitespace', () => {

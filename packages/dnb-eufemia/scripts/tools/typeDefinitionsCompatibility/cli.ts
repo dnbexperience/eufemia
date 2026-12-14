@@ -24,6 +24,7 @@ import {
   findChangedFiles,
   listDeclarationFiles,
   listFilesToCheck,
+  parseCliArguments,
   parseCompilerOutput,
 } from './compatibility'
 
@@ -81,19 +82,9 @@ async function main() {
   const args = process.argv.slice(2)
   const usage =
     'Usage: yarn workspace @dnb/eufemia test:types:compatibility [--candidate <absolute path to bin/tsc>] [--keep]'
-  const keep = args.includes('--keep')
-  const candidateIndex = args.findIndex(
-    (arg) => arg === '--candidate' || arg.startsWith('--candidate=')
-  )
-  const candidateArg = args[candidateIndex] ?? ''
-  const candidatePath = candidateArg.startsWith('--candidate=')
-    ? candidateArg.slice('--candidate='.length)
-    : args[candidateIndex + 1]
+  const { keep, valid, candidatePath } = parseCliArguments(args)
 
-  if (
-    candidateIndex >= 0 &&
-    (!candidatePath || candidatePath.startsWith('--'))
-  ) {
+  if (!valid) {
     console.error(usage)
     process.exitCode = 1
     return // stop here
@@ -266,8 +257,9 @@ async function main() {
     0
   )
   if (count > 0) {
+    const dir = `${path.relative(packageRoot, workDir)}/`
     console.log(
-      `\nFound ${count} changes that could break consumers. Run with --keep to inspect ${path.relative(packageRoot, workDir)}/.`
+      `\nFound ${count} changes that could break consumers. ${keep ? `Inspect ${dir}` : `Run with --keep to inspect ${dir}`}.`
     )
     process.exitCode = 1
   } else {

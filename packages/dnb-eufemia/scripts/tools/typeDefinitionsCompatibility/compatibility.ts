@@ -606,6 +606,34 @@ export function analyzeModules({
 }
 
 /**
+ * Reads `--keep` and `--candidate <path>` (or `--candidate=<path>`).
+ */
+export function parseCliArguments(args: Array<string>): {
+  keep: boolean
+  valid: boolean
+  candidatePath?: string
+} {
+  const keep = args.includes('--keep')
+  const index = args.findIndex(
+    (arg) => arg === '--candidate' || arg.startsWith('--candidate=')
+  )
+
+  if (index < 0) {
+    return { keep, valid: true }
+  }
+
+  const candidatePath = args[index].startsWith('--candidate=')
+    ? args[index].slice('--candidate='.length)
+    : args[index + 1]
+
+  if (!candidatePath || candidatePath.startsWith('--')) {
+    return { keep, valid: false }
+  }
+
+  return { keep, valid: true, candidatePath }
+}
+
+/**
  * Parses `tsc --pretty false` output into errors.
  */
 export function parseCompilerOutput(output: string): Array<CompilerError> {
