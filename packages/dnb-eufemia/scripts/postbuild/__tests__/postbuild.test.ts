@@ -1524,7 +1524,7 @@ describe('CommonJS plugins build', () => {
   })
 
   it('loads the documented PostCSS plugin with require', () => {
-    const require = createRequire(import.meta.url)
+    const require = createRequire(__filename)
     const styleScopePlugin = require(
       path.resolve(buildDir, 'plugins/postcss-isolated-style-scope')
     )
