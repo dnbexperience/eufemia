@@ -37,15 +37,15 @@ type AmountOwnProps = Omit<
    */
   mainSize?: TypographySize
   /**
-   * Typography weight for the main content. Defaults to `medium`.
+   * Typography weight for the amount and its sign. Use `inherit` to match the parent element's weight. Defaults to `medium` (`regular` inside `Stat.Info`).
    */
-  mainWeight?: TypographyWeight
+  mainWeight?: TypographyWeight | 'inherit'
   /**
    * Typography size for secondary content like currency sign and affixes (`prefix` and `suffix`). When omitted, it falls back to `fontSize` if provided.
    */
   auxiliarySize?: TypographySize
   /**
-   * Typography weight for secondary content like currency sign and affixes. If omitted, and `mainSize` equals `auxiliarySize` while `mainWeight` is omitted, `medium` is used.
+   * Typography weight for secondary content like the currency symbol and affixes. If omitted, it inherits the parent element's weight, except when `mainWeight` is omitted and both parts resolve to the same size, in which case `medium` is used.
    */
   auxiliaryWeight?: TypographyWeight
   /**
@@ -181,6 +181,9 @@ function AmountBase(props: AmountProps) {
   const mainSizeClasses = getSizeClasses(resolvedMainSize)
   const auxiliarySizeClasses = getSizeClasses(resolvedAuxiliarySize)
   const resolvedMainWeight = mainWeight ?? defaultMainWeight ?? 'medium'
+  const mainWeightClass =
+    resolvedMainWeight !== 'inherit' &&
+    `dnb-t__weight--${resolvedMainWeight}`
   const resolvedAuxWeight =
     auxiliaryWeight ??
     (typeof mainWeight === 'undefined' &&
@@ -197,7 +200,7 @@ function AmountBase(props: AmountProps) {
   const amountClass = clsx(
     'dnb-stat__amount',
     mainSizeClasses,
-    `dnb-t__weight--${resolvedMainWeight}`
+    mainWeightClass
   )
   const percentClass = clsx(
     'dnb-stat__percent',
@@ -213,7 +216,7 @@ function AmountBase(props: AmountProps) {
             className={clsx(
               'dnb-stat__sign',
               mainSizeClasses,
-              `dnb-t__weight--${resolvedMainWeight}`
+              mainWeightClass
             )}
           >
             {renderSign}

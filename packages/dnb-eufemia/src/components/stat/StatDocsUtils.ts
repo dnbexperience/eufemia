@@ -40,20 +40,20 @@ export const fontSizeProperty = {
 
 export const amountFontSizeProperty: PropertiesTableProps[string] = {
   ...fontSizeProperty,
-  doc: 'Typography size fallback used for both main and auxiliary content. Use `inherit` to match the font size and line height of the parent element. `mainSize` and `auxiliarySize` override this value. If omitted, default is `large` (`basis` when nested inside `Stat.Trend` or `Stat.Info`, unless any size prop is set).',
+  doc: 'Typography size fallback used for both main and auxiliary content. Use `inherit` to match the font size and line height of the parent element. To match its font weight as well, set `mainWeight="inherit"`. `mainSize` and `auxiliarySize` override the size. If omitted, the default is `large` (`basis` when nested inside `Stat.Trend` or `Stat.Info`, unless any size prop is set).',
   type: [...fontSizeProperty.type, '"inherit"'],
 }
 
 export const mainWeightProperty: PropertiesTableProps[string] = {
-  doc: 'Typography weight for the main content.',
-  type: ['"regular"', '"medium"'],
-  defaultValue: 'medium',
+  doc: 'Typography weight for the amount and its sign. Use `inherit` to match the font weight of the parent element.',
+  type: ['"light"', '"regular"', '"medium"', '"bold"', '"inherit"'],
+  defaultValue: 'medium (`regular` inside `Stat.Info`)',
   status: 'optional',
 }
 
 export const auxiliaryWeightProperty: PropertiesTableProps[string] = {
-  doc: 'Typography weight for secondary content like currency sign and affixes. If omitted, and `mainSize` equals `auxiliarySize` while `mainWeight` is omitted, `medium` is used.',
-  type: ['"regular"', '"medium"'],
+  doc: 'Typography weight for secondary content like the currency symbol and affixes. If omitted, it inherits the font weight of the parent element. If both parts resolve to the same size and `mainWeight` is also omitted, it defaults to `medium`.',
+  type: ['"light"', '"regular"', '"medium"', '"bold"'],
   status: 'optional',
 }
 

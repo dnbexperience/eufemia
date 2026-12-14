@@ -240,6 +240,26 @@ describe('Stat.Number', () => {
     expect(prefix.classList).toContain('dnb-t__weight--bold')
   })
 
+  it('lets the amount, sign, and affixes inherit their weight', () => {
+    render(
+      <Stat.Number
+        value={12345.67}
+        currency="NOK"
+        prefix="From"
+        suffix="per month"
+        signDisplay="always"
+        mainWeight="inherit"
+      />
+    )
+
+    const content = document.querySelector('.dnb-stat__content')
+
+    expect(content.children).toHaveLength(5)
+    expect(
+      content.querySelector('[class*="dnb-t__weight--"]')
+    ).not.toBeInTheDocument()
+  })
+
   it('uses medium auxiliaryWeight when main and auxiliary sizes are equal and mainWeight is omitted', () => {
     render(
       <Stat.Number
