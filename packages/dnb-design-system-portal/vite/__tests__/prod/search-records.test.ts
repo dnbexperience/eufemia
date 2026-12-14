@@ -137,6 +137,19 @@ describe('section search records', () => {
     expect(new Set(records.map(({ id }) => id)).size).toBe(records.length)
   })
 
+  it('adds the page keywords only to the page result', () => {
+    const records = buildSearchRecords({
+      ...page,
+      markdown: `## Demos\nA button demo.\n## Long\n${'Long content. '.repeat(500)}`,
+    })
+    expect(records.map(({ hash, keywords }) => [hash, keywords])).toEqual([
+      ['', 'action'],
+      ['demos', ''],
+      ...records.slice(2).map(() => ['long', '']),
+    ])
+    expect(records.length).toBeGreaterThan(3)
+  })
+
   it('shows the page description under the page result', () => {
     const records = buildSearchRecords({
       ...page,
