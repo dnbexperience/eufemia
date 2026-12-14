@@ -1403,12 +1403,16 @@ export default function Provider<Data extends JsonObject>(
             (path.match(isArrayJsonPointer) ? [] : {}))
       ) as Data
 
-      let newData: Data
-      try {
-        // Update the data even if it contains errors. Submit/SubmitRequest will be called accordingly
-        newData = structuredClone(givenData)
-      } catch (e) {
-        newData = givenData
+      // Only copy what changes, so unchanged values keep their references
+      let newData =
+        path !== '/' ? copyContainersAlongPath(givenData, path) : undefined
+      if (newData === undefined) {
+        try {
+          // Update the data even if it contains errors. Submit/SubmitRequest will be called accordingly
+          newData = structuredClone(givenData)
+        } catch (e) {
+          newData = givenData
+        }
       }
 
       if (path !== '/') {
@@ -2447,6 +2451,56 @@ function isCredentialField(props: unknown) {
     type === 'password' ||
     credentialAutoComplete.test(String(autoComplete ?? ''))
   )
+}
+
+/**
+ * Shallow copies the root and every existing container along the given path,
+ * so the path can be set without mutating the given data.
+ * Returns undefined when the path contains objects that are not plain objects or arrays.
+ */
+function copyContainersAlongPath<T>(data: T, path: Path): T | undefined {
+  if (!isPlainContainer(data)) {
+    return undefined
+  }
+
+  const root = shallowCopy(data)
+  const tokens = pointer.parse(path)
+
+  let current = root
+  for (let i = 0; i < tokens.length - 1; i++) {
+    const token = tokens[i]
+    if (!Object.prototype.hasOwnProperty.call(current, token)) {
+      break
+    }
+
+    const child = current[token]
+    if (!child || typeof child !== 'object') {
+      break
+    }
+    if (!isPlainContainer(child)) {
+      return undefined
+    }
+
+    current = current[token] = shallowCopy(child)
+  }
+
+  return root
+}
+
+function shallowCopy<T>(value: T): T {
+  return (Array.isArray(value) ? [...value] : { ...value }) as T
+}
+
+function isPlainContainer(value: unknown) {
+  if (Array.isArray(value)) {
+    return true
+  }
+  if (!value || typeof value !== 'object') {
+    return false
+  }
+
+  const prototype = Object.getPrototypeOf(value)
+  return prototype === Object.prototype || prototype === null
 }
 
 function getErrorsSignature(errors?: Record<Path, FormError>) {

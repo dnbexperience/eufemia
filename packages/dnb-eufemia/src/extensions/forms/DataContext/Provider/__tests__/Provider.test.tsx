@@ -412,6 +412,77 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
 
         log.mockRestore()
       })
+
+      it('should only replace the changed path and keep references of unchanged values', () => {
+        const onChange = vi.fn()
+        const defaultData = {
+          foo: 'foo',
+          nested: { bar: 'bar', other: { baz: 'baz' } },
+          list: [{ item: 'item' }],
+        }
+
+        render(
+          <DataContext.Provider
+            defaultData={defaultData}
+            onChange={onChange}
+          >
+            <Field.String path="/nested/bar" />
+          </DataContext.Provider>
+        )
+
+        const input = document.querySelector('input')
+        fireEvent.change(input, { target: { value: 'changed' } })
+
+        const [first] = onChange.mock.calls[0]
+        expect(first).toEqual({
+          foo: 'foo',
+          nested: { bar: 'changed', other: { baz: 'baz' } },
+          list: [{ item: 'item' }],
+        })
+        expect(first).not.toBe(defaultData)
+        expect(first.nested).not.toBe(defaultData.nested)
+        expect(first.nested.other).toBe(defaultData.nested.other)
+        expect(first.list).toBe(defaultData.list)
+        expect(defaultData).toEqual({
+          foo: 'foo',
+          nested: { bar: 'bar', other: { baz: 'baz' } },
+          list: [{ item: 'item' }],
+        })
+
+        fireEvent.change(input, { target: { value: 'changed again' } })
+
+        const [second] = onChange.mock.calls[1]
+        expect(second.nested.bar).toBe('changed again')
+        expect(second.nested).not.toBe(first.nested)
+        expect(second.nested.other).toBe(first.nested.other)
+        expect(second.list).toBe(first.list)
+        expect(first.nested.bar).toBe('changed')
+      })
+
+      it('should not mutate the given data when it contains values that cannot be cloned', () => {
+        const onChange = vi.fn()
+        const fn = () => null
+        const defaultData = { nested: { foo: 'foo', fn } }
+
+        render(
+          <DataContext.Provider
+            defaultData={defaultData}
+            onChange={onChange}
+          >
+            <Field.String path="/nested/foo" />
+          </DataContext.Provider>
+        )
+
+        fireEvent.change(document.querySelector('input'), {
+          target: { value: 'changed' },
+        })
+
+        expect(onChange).toHaveBeenLastCalledWith(
+          { nested: { foo: 'changed', fn } },
+          expect.anything()
+        )
+        expect(defaultData).toEqual({ nested: { foo: 'foo', fn } })
+      })
     })
 
     describe('filterData', () => {
