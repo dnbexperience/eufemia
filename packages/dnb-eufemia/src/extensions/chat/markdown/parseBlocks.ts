@@ -30,7 +30,7 @@ export type BlockWithSource = Block & { source: string }
 // Deeper nesting is rendered as text
 const MAX_DEPTH = 32
 
-const FENCE_RE = /^ {0,3}(`{3,}|~{3,})[ \t]*([^\s`]*)[^`]*$/
+const FENCE_RE = /^ {0,3}(`{3,}|~{3,})[ \t]*([^\s`]*)/
 const HEADING_RE = /^ {0,3}(#{1,6})(?=[ \t]|$)/
 const BLOCKQUOTE_RE = /^ {0,3}> ?/
 const LIST_RE = /^( {0,3})([-*+]|\d{1,9}[.)])(?=[ \t]|$)/
@@ -74,7 +74,7 @@ function parseLines(
       continue
     }
 
-    const fence = FENCE_RE.exec(line)
+    const fence = matchFence(line)
     if (fence) {
       const [, marker, lang] = fence
       const indent = line.search(/\S/)
@@ -294,7 +294,7 @@ function parseList(
 function interruptsParagraph(line: string) {
   const list = matchList(line)
   return (
-    FENCE_RE.test(line) ||
+    matchFence(line) ||
     matchHeading(line) ||
     isThematicBreak(line) ||
     BLOCKQUOTE_RE.test(line) ||
@@ -356,6 +356,12 @@ function isTableDelimiter(line: string) {
     row = row.slice(0, -1)
   }
   return row.split('|').every((cell) => /^[ \t]*:?-+:?[ \t]*$/.test(cell))
+}
+
+// The rest of the line is checked separately, so long lines stay fast
+function matchFence(line: string) {
+  const match = FENCE_RE.exec(line)
+  return match && !line.includes('`', match[0].length) ? match : null
 }
 
 function isClosingFence(line: string, marker: string) {

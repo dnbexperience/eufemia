@@ -115,7 +115,7 @@ export function createCurrencyParser(
         /[.,/+:−–—$€£'’-]/.test(before.slice(-1)) ||
         /[/+:−–—%'’-]/.test(after[0] ?? '') ||
         (/[.,]/.test(after[0] ?? '') && /[0-9]/.test(after[1] ?? '')) ||
-        (start < markerStart && /[0-9][\s.,]*$/.test(before)) ||
+        (start < markerStart && endsWithDigit(before)) ||
         (end > markerEnd && /^[\s.,]+[0-9]/.test(after)) ||
         (incomplete && /^[\s.,]*$/.test(after))
       ) {
@@ -221,6 +221,16 @@ const NEXT_MARKER = new RegExp(
 const GROUPING_SPACE = new RegExp('\\p{Zs}', 'gu')
 const FOLLOWING_WORD = new RegExp('^\\s+[\\p{L}\\p{M}\\p{N}_]', 'u')
 const WORD = new RegExp('[\\p{L}\\p{N}_]', 'u')
+
+// Same as /[0-9][\s.,]*$/.test(text), but only reads the end of the text
+function endsWithDigit(text: string) {
+  let index = text.length - 1
+  while (index >= 0 && /[\s.,]/.test(text[index])) {
+    index--
+  }
+  return /[0-9]/.test(text[index] ?? '')
+}
+
 function isWord(char?: string) {
   return char ? WORD.test(char) : false
 }

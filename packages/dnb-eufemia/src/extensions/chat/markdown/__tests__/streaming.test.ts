@@ -68,6 +68,11 @@ describe('streaming', () => {
       '# Heading' + ' '.repeat(40000) + '!',
       '- ' + ' '.repeat(40000) + '\u2028',
       '| ---' + ' '.repeat(40000) + '!',
+      '```' + 'a'.repeat(40000) + '`',
+      'a' + ' '.repeat(40000) + 'b\nc',
+      '` ' + 'a'.repeat(40000) + '`',
+      'https://' + '.'.repeat(40000) + 'a',
+      'https://a' + ')'.repeat(40000),
     ]
     const start = Date.now()
     for (const input of inputs) {

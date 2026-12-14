@@ -441,13 +441,19 @@ export function parseInline(
     }
 
     if (char === '\n') {
-      if (tail.value.type === 'text' && / {2,}$/.test(tail.value.value)) {
-        tail.value.value = tail.value.value.replace(/ +$/, '')
+      let spaces = 0
+      if (tail.value.type === 'text') {
+        const value = tail.value.value
+        let end = value.length
+        while (value[end - 1] === ' ') {
+          end--
+        }
+        spaces = value.length - end
+        tail.value.value = value.slice(0, end)
+      }
+      if (spaces >= 2) {
         append({ type: 'br' })
       } else {
-        if (tail.value.type === 'text') {
-          tail.value.value = tail.value.value.replace(/ +$/, '')
-        }
         appendText('\n')
       }
       pos++
@@ -603,21 +609,26 @@ function findClosingBackticks(text: string, from: number, length: number) {
 
 function normalizeCode(value: string) {
   const code = value.replace(/\n/g, ' ')
-  if (/^ .*[^ ].* $/.test(code)) {
+  // Same as /^ .*[^ ].* $/, but without slow backtracking on long code
+  if (/^ (?: *[^ \n\r\u2028\u2029]|.*[\n\r\u2028\u2029]).* $/.test(code)) {
     return code.slice(1, -1)
   }
   return code
 }
 
 function trimUrl(url: string) {
-  let result = url.replace(/[?!.,:*_~'"]+$/, '')
-  while (
-    result.endsWith(')') &&
-    (result.match(/\(/g) || []).length < (result.match(/\)/g) || []).length
-  ) {
-    result = result.slice(0, -1)
+  let end = url.length
+  while (end > 0 && `?!.,:*_~'"`.includes(url[end - 1])) {
+    end--
   }
-  return result
+  const result = url.slice(0, end)
+  let unmatched =
+    (result.match(/\)/g) || []).length - (result.match(/\(/g) || []).length
+  while (url[end - 1] === ')' && unmatched > 0) {
+    end--
+    unmatched--
+  }
+  return url.slice(0, end)
 }
 
 function unwrapLinks(nodes: Array<Inline>): Array<Inline> {

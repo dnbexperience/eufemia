@@ -230,4 +230,10 @@ describe('currency amounts', () => {
       { value: 100, currency: 'NOK', decimals: 0 },
     ])
   })
+
+  it('handles many amounts quickly', () => {
+    const start = Date.now()
+    expect(amounts('a 1 NOK '.repeat(20000))).toHaveLength(20000)
+    expect(Date.now() - start).toBeLessThan(500)
+  })
 })
