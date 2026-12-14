@@ -170,24 +170,66 @@ test('keeps the SVG or image inside icons in paragraphs when an app reset makes 
   const image =
     'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64')
 
-  await page.setContent(`<!DOCTYPE html>
-    <style>${appReset}</style>
-    <style>${css}</style>
+  const paragraphs = `
     <p class="dnb-p">${icon('default')}Text</p>
     <p class="dnb-p">${icon('medium')}Text</p>
-    <p class="dnb-p"><span role="presentation" aria-hidden="true" class="dnb-icon dnb-icon--default"><img src="${image}" alt="" /></span>Text</p>`)
+    <p class="dnb-p"><span role="presentation" aria-hidden="true" class="dnb-icon dnb-icon--default"><img src="${image}" alt="" /></span>Text</p>`
 
-  const offsets = await page
-    .locator('p > .dnb-icon')
-    .evaluateAll((icons) =>
-      icons.map(
-        (element) =>
-          element.firstElementChild.getBoundingClientRect().top -
-          element.getBoundingClientRect().top
+  const offsets = async (styles: string) => {
+    await page.setContent(`<!DOCTYPE html>${styles}${paragraphs}`)
+
+    return page
+      .locator('p > .dnb-icon')
+      .evaluateAll((icons) =>
+        icons.map(
+          (element) =>
+            element.firstElementChild.getBoundingClientRect().top -
+            element.getBoundingClientRect().top
+        )
+      )
+  }
+
+  expect(
+    await offsets(`<style>${appReset}</style><style>${css}</style>`)
+  ).toEqual([0, 0, 0])
+
+  // When Eufemia is in a cascade layer, the vertical-align of the
+  // unlayered reset applies, but the SVG stays within the icon
+  for (const offset of await offsets(
+    `<style>@layer eufemia { ${css} }</style><style>${appReset}</style>`
+  )) {
+    expect(Math.abs(offset)).toBeLessThan(2)
+  }
+})
+
+test('keeps icons in links in paragraphs as they are', async ({
+  page,
+}) => {
+  const linkIconOffsets = async (doctype: string, extraCss = '') => {
+    await page.setContent(`${doctype}
+      <html><head><style>${css}${extraCss}</style></head>
+      <body><a class="dnb-a dnb-anchor" href="#"><p class="dnb-p">${icon('default')}Read more</p></a></body></html>`)
+
+    return page.locator('p').evaluate((paragraph) => {
+      const box = paragraph.getBoundingClientRect()
+      return [
+        paragraph.querySelector('svg').getBoundingClientRect().top -
+          box.top,
+        box.height,
+      ]
+    })
+  }
+
+  // Icons in links are inline, where the full height of the alignment
+  // helper would resolve against the viewport in Quirks mode
+  for (const doctype of [standardsDoctype, '']) {
+    expect(await linkIconOffsets(doctype)).toEqual(
+      await linkIconOffsets(
+        doctype,
+        'p > .dnb-icon::before { content: none !important }'
       )
     )
-
-  expect(offsets).toEqual([0, 0, 0])
+  }
 })
 
 test('keeps the icon separator of skeleton links hidden', async ({

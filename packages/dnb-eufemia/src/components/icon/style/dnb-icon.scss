@@ -180,18 +180,20 @@
       content: '\2060' / ''; // empty alternative text keeps the accessible name
       order: 1; // keep icons that are flex or grid containers, like CountryFlag, as they are
       font-size: inherit; // keep the line box of the icon size
+      height: auto; // in quirks mode, a full height would resolve against the viewport
     }
 
-    // App resets that make SVGs or images blocks would move them below the helper
-    > svg,
+    // App resets that make SVGs or images blocks would move them below the helper.
+    // Important, so it also applies when Eufemia is in a cascade layer.
+    > svg:first-of-type,
     > img {
-      display: inline-block;
+      display: inline-block !important;
     }
   }
 
-  // In quirks mode, the full height would resolve against the viewport
-  p > &--custom-size::before {
-    height: auto;
+  // Icons in links are inline and keep their alignment without the helper
+  .dnb-anchor p > &::before {
+    content: none;
   }
 
   // The skeleton font would paint the alignment character as a block

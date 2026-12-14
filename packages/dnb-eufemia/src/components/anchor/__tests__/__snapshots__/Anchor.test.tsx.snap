@@ -150,13 +150,14 @@ p > .dnb-icon::before {
   content: "⁠"/"";
   order: 1;
   font-size: inherit;
-}
-p > .dnb-icon > svg,
-p > .dnb-icon > img {
-  display: inline-block;
-}
-p > .dnb-icon--custom-size::before {
   height: auto;
+}
+p > .dnb-icon > svg:first-of-type,
+p > .dnb-icon > img {
+  display: inline-block !important;
+}
+.dnb-anchor p > .dnb-icon::before {
+  content: none;
 }
 .dnb-skeleton--font p > .dnb-icon::before, p.dnb-skeleton--font > .dnb-icon::before {
   content: none;
