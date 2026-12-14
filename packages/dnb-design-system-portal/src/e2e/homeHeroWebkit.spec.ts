@@ -103,6 +103,16 @@ test('preserves the saved color scheme when Christmas loads automatically', asyn
     )
   await expect.poll(snowfall).toEqual([true, true])
 
+  const flakesRepeat = await snow.evaluate((layer) =>
+    ['::before', '::after'].map(
+      (pseudo) =>
+        !getComputedStyle(layer, pseudo).backgroundRepeat.includes(
+          'no-repeat'
+        )
+    )
+  )
+  expect(flakesRepeat).toEqual([true, true])
+
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(snow).toHaveCount(0)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
