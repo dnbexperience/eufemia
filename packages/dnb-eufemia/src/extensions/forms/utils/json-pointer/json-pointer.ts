@@ -121,9 +121,14 @@ export function dict<T = JsonObject>(obj: T, descend = null) {
 }
 
 /**
- * Iterates over an object
+ * Iterates over an object. When included, containers are visited after their children.
  */
-export function walk<T = JsonObject>(obj: T, iterator, descend = null) {
+export function walk<T = JsonObject>(
+  obj: T,
+  iterator,
+  descend = null,
+  { includeContainers = false } = {}
+) {
   const refTokens = []
 
   descend =
@@ -133,10 +138,16 @@ export function walk<T = JsonObject>(obj: T, iterator, descend = null) {
       return type === '[object Object]' || type === '[object Array]'
     })
 
-  next(obj, refTokens, iterator, descend)
+  next(obj, refTokens, iterator, descend, includeContainers)
 }
 
-function next(cur, refTokens, iterator, descend) {
+function next(
+  cur,
+  refTokens,
+  iterator,
+  descend,
+  includeContainers: boolean
+) {
   if (Array.isArray(cur)) {
     cur = cur.reduce((acc, cur, i) => {
       acc[i] = cur
@@ -144,15 +155,21 @@ function next(cur, refTokens, iterator, descend) {
     }, {})
   }
 
-  let res
   for (const key in cur) {
     refTokens.push(String(key))
-    if (descend(cur[key])) {
-      res = next(cur[key], refTokens, iterator, descend)
-    } else {
-      res = iterator(cur[key], compile(refTokens))
+    const value = cur[key]
+    const shouldDescend = descend(value)
+    if (
+      shouldDescend &&
+      next(value, refTokens, iterator, descend, includeContainers) ===
+        false
+    ) {
+      return false
     }
-    if (res === false) {
+    if (
+      (!shouldDescend || includeContainers) &&
+      iterator(value, compile(refTokens)) === false
+    ) {
       return false
     }
     refTokens.pop()

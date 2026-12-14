@@ -823,11 +823,13 @@ export default function Provider<Data extends JsonObject>(
         mutate = true,
         fireHandlerWhen = null,
         fullData = undefined,
+        includeContainers = false,
       }: {
         remove?: boolean
         mutate?: boolean
         fireHandlerWhen?: (params: { type: unknown }) => boolean
         fullData?: Data
+        includeContainers?: boolean
       } = {}
     ) => {
       const freshData = {} as Data
@@ -861,20 +863,28 @@ export default function Provider<Data extends JsonObject>(
           }
         }
 
-        // First, iterate over fields which are already mounted
-        for (const path in fieldInternalsRef.current) {
-          const exists = pointer.has(data, path)
-          if (exists) {
-            run(path)
+        if (!includeContainers) {
+          // Keep the existing field-first order for edits and output.
+          for (const path in fieldInternalsRef.current) {
+            if (pointer.has(data, path)) {
+              run(path)
+            }
           }
         }
 
-        // Then iterate over the rest of the given data set
-        pointer.walk(sourceData, (value, path) => {
-          if (fieldInternalsRef.current[path] === undefined) {
-            run(path)
-          }
-        })
+        pointer.walk(
+          sourceData,
+          (_, path) => {
+            if (
+              includeContainers ||
+              fieldInternalsRef.current[path] === undefined
+            ) {
+              run(path)
+            }
+          },
+          undefined,
+          { includeContainers }
+        )
 
         if (!mutate) {
           return freshData
@@ -1049,12 +1059,19 @@ export default function Provider<Data extends JsonObject>(
     return false
   }, [])
 
-  const initialData = useMemo<Data>(() => {
-    if (transformIn && untransformedInitialData !== undefined) {
-      return mutateDataHandler(untransformedInitialData, transformIn)
-    }
+  const transformInputData = useCallback(
+    (data: Data) =>
+      transformIn && data !== undefined
+        ? mutateDataHandler(data, transformIn, {
+            fullData: data,
+            includeContainers: true,
+          })
+        : data,
+    [mutateDataHandler, transformIn]
+  )
 
-    return untransformedInitialData
+  const initialData = useMemo<Data>(() => {
+    return transformInputData(untransformedInitialData)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- Avoid triggering code that should only run initially
   }, [])
   if (internalDataRef.current === untransformedInitialData) {
@@ -1200,10 +1217,9 @@ export default function Provider<Data extends JsonObject>(
       const hasChanged = !shallowEqual(data, cacheRef.current.data)
       cacheRef.current.data = data
 
-      if (hasChanged) {
-        return transformIn
-          ? mutateDataHandler(data, transformIn, { fullData: data })
-          : data
+      // Controlled forms can pass the same data back from onChange.
+      if (hasChanged && data !== internalDataRef.current) {
+        return transformInputData(data)
       }
     }
 
