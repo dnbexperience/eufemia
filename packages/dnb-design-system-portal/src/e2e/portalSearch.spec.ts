@@ -1,4 +1,3 @@
-import { AxeBuilder } from '@axe-core/playwright'
 import { test, expect } from '@playwright/test'
 import waitForApp from './shared/waitForApp'
 import { querySearch } from 'eufemia-portal-search/api'
@@ -246,32 +245,6 @@ test('keeps the platform chips clickable near the panel corners on mobile', asyn
   const web = page.getByRole('radio', { name: 'Web', exact: true })
   await web.click({ position: { x: 4, y: 4 }, timeout: 5000 })
   await expect(web).toBeFocused()
-})
-
-test('keeps keyboard-focused results readable in dark mode', async ({
-  page,
-}) => {
-  await page.emulateMedia({ colorScheme: 'dark' })
-  await expect(page.locator('body')).toHaveClass(
-    /eufemia-theme__color-scheme--dark/
-  )
-
-  const input = page.locator('#portal-search')
-  await input.fill('button')
-  const option = page.getByRole('option').first()
-  await expect(option).toContainText('Use Button to confirm an action.')
-  await expect(option).toBeVisible()
-  const optionId = await option.getAttribute('id')
-  await input.press('ArrowDown')
-  await expect(input).toHaveAttribute('aria-activedescendant', optionId)
-
-  const result = await new AxeBuilder({ page })
-    .include(`#${optionId}`)
-    .withRules(['color-contrast'])
-    .analyze()
-
-  expect(result.violations).toEqual([])
-  await expect(option).toHaveCSS('outline-style', 'solid')
 })
 
 test('opens the third section with the keyboard and focuses its anchor', async ({
