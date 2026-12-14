@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import fs from 'node:fs/promises'
 import path from 'node:path'
+import { createInterface } from 'node:readline'
 // Type-only: babel-node (copyAgentSkills) can't resolve './skillsTelemetry.js'.
 import type {
   ReportSkillInstalls,
@@ -689,6 +690,68 @@ const toInstallTarget = (cwd: string, targetRoot: string) => {
     : 'custom'
 }
 
+const parseTargetSelection = (
+  answer: string,
+  choices: AgentSkillsTargetChoice[]
+) => {
+  if (!answer) {
+    return choices
+      .filter(({ checked }) => checked)
+      .map(({ target }) => target)
+  }
+
+  const numbers = answer
+    .split(/[\s,]+/)
+    .filter(Boolean)
+    .map(Number)
+  if (
+    !numbers.every(
+      (number) =>
+        Number.isInteger(number) && number >= 1 && number <= choices.length
+    )
+  ) {
+    return []
+  }
+
+  return [...new Set(numbers)].map((number) => choices[number - 1].target)
+}
+
+export const promptForAgentSkillsTargets = async (
+  choices: AgentSkillsTargetChoice[],
+  input: NodeJS.ReadableStream,
+  output: NodeJS.WritableStream
+) => {
+  const readline = createInterface({ input, output })
+  const hint = choices.some(({ checked }) => checked)
+    ? ' (Enter keeps the [x] locations)'
+    : ''
+
+  output.write(
+    `Select one or more Agent Skills locations:\n${choices
+      .map(
+        ({ label, target, checked }, index) =>
+          `  ${index + 1}. [${checked ? 'x' : ' '}] ${label} (${target})`
+      )
+      .join('\n')}\n`
+  )
+  readline.setPrompt(`Enter numbers separated by commas${hint}: `)
+  readline.prompt()
+
+  for await (const answer of readline) {
+    const targets = parseTargetSelection(answer.trim(), choices)
+    if (targets.length > 0) {
+      return targets
+    }
+
+    output.write(
+      `Select at least one target by entering numbers from 1 to ${choices.length}\n`
+    )
+    readline.prompt()
+  }
+
+  throw new Error('Agent Skills target selection was canceled')
+}
+
 const selectAgentSkillsTargets: SelectAgentSkillsTargets = async (
   choices
 ) => {
@@ -698,17 +761,11 @@ const selectAgentSkillsTargets: SelectAgentSkillsTargets = async (
     )
   }
 
-  const { default: checkbox } = await import('@inquirer/checkbox')
-  return checkbox({
-    message: 'Select one or more Agent Skills locations',
-    choices: choices.map(({ label, target, checked }) => ({
-      name: `${label} (${target})`,
-      value: target,
-      checked,
-    })),
-    validate: (targets) =>
-      targets.length > 0 || 'Select at least one target',
-  })
+  return promptForAgentSkillsTargets(
+    choices,
+    process.stdin,
+    process.stdout
+  )
 }
 
 const parseCliOptions = (args: string[], cwd: string) => {

@@ -5,10 +5,12 @@ import fs from 'node:fs/promises'
 import https from 'node:https'
 import os from 'node:os'
 import path from 'node:path'
+import { PassThrough } from 'node:stream'
 import {
   AGENT_SKILLS_LOCK_FILE,
   checkAgentSkills,
   installAgentSkills,
+  promptForAgentSkillsTargets,
   runAgentSkillsCli,
   uninstallAgentSkills,
   validateAgentSkills,
@@ -735,5 +737,71 @@ describe('Eufemia agent skills', () => {
       })
     ).resolves.toBe(0)
     expect(output).toEqual(['0.0.0-development'])
+  })
+})
+
+describe('promptForAgentSkillsTargets', () => {
+  const choices = [
+    { label: 'Claude', target: '.claude/skills', checked: true },
+    { label: 'GitHub', target: '.github/skills', checked: false },
+    { label: 'Codex', target: '.agents/skills', checked: true },
+  ]
+
+  const prompt = (answers: string[], promptChoices = choices) => {
+    const input = new PassThrough()
+    const output = new PassThrough()
+    let written = ''
+    output.on('data', (chunk) => {
+      written += String(chunk)
+    })
+    const result = promptForAgentSkillsTargets(
+      promptChoices,
+      input,
+      output
+    )
+    setImmediate(() => {
+      answers.forEach((answer) => input.write(`${answer}\n`))
+      if (answers.length === 0) {
+        input.end()
+      }
+    })
+    return { result, getOutput: () => written }
+  }
+
+  it('lists the choices and returns the entered targets', async () => {
+    const { result, getOutput } = prompt(['2, 3 2'])
+
+    await expect(result).resolves.toEqual([
+      '.github/skills',
+      '.agents/skills',
+    ])
+    expect(getOutput()).toContain('1. [x] Claude (.claude/skills)')
+    expect(getOutput()).toContain('2. [ ] GitHub (.github/skills)')
+  })
+
+  it('keeps the checked targets when the answer is empty', async () => {
+    await expect(prompt(['']).result).resolves.toEqual([
+      '.claude/skills',
+      '.agents/skills',
+    ])
+  })
+
+  it('asks again until the answer selects at least one target', async () => {
+    const unchecked = choices.map((choice) => ({
+      ...choice,
+      checked: false,
+    }))
+    const { result, getOutput } = prompt(['', '4', 'a', '1'], unchecked)
+
+    await expect(result).resolves.toEqual(['.claude/skills'])
+    expect(getOutput().match(/Select at least one target/g)).toHaveLength(
+      3
+    )
+  })
+
+  it('rejects when the input closes without an answer', async () => {
+    await expect(prompt([]).result).rejects.toThrow(
+      'Agent Skills target selection was canceled'
+    )
   })
 })
