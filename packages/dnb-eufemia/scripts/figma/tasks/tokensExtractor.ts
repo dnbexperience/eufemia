@@ -634,11 +634,11 @@ const fetchLocalVariables = async (
 export const extractTokens = async ({
   figmaFile,
   tokensDir = path.resolve(__dirname, '../../../src/style/themes/figma'),
-  saveRawResponse = process.env.FIGMA_SAVE_RAW_RESPONSE === 'true',
+  rawResponseFile = process.env.FIGMA_RAW_RESPONSE_FILE,
 }: {
   figmaFile?: string
   tokensDir?: string
-  saveRawResponse?: boolean
+  rawResponseFile?: string
 } = {}) => {
   if (!figmaFile) {
     throw new Error(
@@ -653,12 +653,7 @@ export const extractTokens = async ({
     )
   }
 
-  const meta = await fetchLocalVariables(
-    figmaFile,
-    saveRawResponse
-      ? path.resolve(tokensDir, 'rawFetchData/variables-local.json')
-      : undefined
-  )
+  const meta = await fetchLocalVariables(figmaFile, rawResponseFile)
 
   warnAboutSkippedModes(meta)
 

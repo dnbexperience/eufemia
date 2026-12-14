@@ -684,7 +684,7 @@ describe('extractTokens', () => {
     ])
     expect(fs.outputFile).toHaveBeenCalledTimes(10)
     expect(fs.outputFile).not.toHaveBeenCalledWith(
-      '/tokens/rawFetchData/variables-local.json',
+      '/tmp/figma-variables-local.json',
       expect.anything()
     )
   })
@@ -720,8 +720,8 @@ describe('extractTokens', () => {
     expect(fs.outputFile).not.toHaveBeenCalled()
   })
 
-  it('writes the raw response before converting it when asked to', async () => {
-    const data = { meta: { ...meta, variableCollections: {} } }
+  it('writes the raw response to the requested file before validating it', async () => {
+    const data = { meta: {} }
     const get = vi.fn().mockResolvedValue({ data })
     vi.mocked(createFigmaClient).mockReturnValue({
       client: { get },
@@ -731,12 +731,12 @@ describe('extractTokens', () => {
       extractTokens({
         figmaFile: 'filekey123',
         tokensDir: '/tokens',
-        saveRawResponse: true,
+        rawResponseFile: '/tmp/figma-variables-local.json',
       })
-    ).rejects.toThrow()
+    ).rejects.toThrow('The Figma variables response was empty')
 
     expect(fs.outputFile).toHaveBeenCalledExactlyOnceWith(
-      '/tokens/rawFetchData/variables-local.json',
+      '/tmp/figma-variables-local.json',
       JSON.stringify(data, null, 2)
     )
   })
