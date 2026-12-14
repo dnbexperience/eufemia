@@ -142,3 +142,25 @@ describe('onMain', () => {
     expect(runOnMain('eiendom')).toBe('eiendom')
   })
 })
+
+describe('onMainUnlessUi', () => {
+  it('runs the callback for ui on every branch, and for other themes on main only', async () => {
+    setEnv({ CI: 'true', GITHUB_REF_NAME: 'feature/button' })
+    const featureBranch = await importClient()
+    const ui = vi.fn()
+    const sbanken = vi.fn()
+
+    featureBranch.onMainUnlessUi('ui', ui)
+    featureBranch.onMainUnlessUi('sbanken', sbanken)
+
+    expect(ui).toHaveBeenCalledTimes(1)
+    expect(sbanken).toHaveBeenCalledTimes(0)
+
+    setEnv({ CI: 'true', GITHUB_REF_NAME: 'main' })
+    const main = await importClient()
+
+    main.onMainUnlessUi('sbanken', sbanken)
+
+    expect(sbanken).toHaveBeenCalledTimes(1)
+  })
+})

@@ -1,6 +1,7 @@
 import { it, describe } from 'vitest'
 import {
   makeScreenshot,
+  onMainUnlessUi,
   setupPageScreenshot,
 } from '../../../core/vitest-screenshots/setupVitestScreenshots'
 
@@ -113,27 +114,32 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie', 'eiendom'])(
       })
     })
 
-    it('have to match the "focus" state', async () => {
-      await makeScreenshot({
-        selector: '[data-visual-test="anchor-basic"]',
-        simulateSelector: '[data-visual-test="anchor-basic"] .dnb-anchor',
-        simulate: 'focus',
+    onMainUnlessUi(themeName, () => {
+      it('have to match the "focus" state', async () => {
+        await makeScreenshot({
+          selector: '[data-visual-test="anchor-basic"]',
+          simulateSelector:
+            '[data-visual-test="anchor-basic"] .dnb-anchor',
+          simulate: 'focus',
+        })
       })
-    })
 
-    it('have to match the "hover" state', async () => {
-      await makeScreenshot({
-        selector: '[data-visual-test="anchor-basic"]',
-        simulateSelector: '[data-visual-test="anchor-basic"] .dnb-anchor',
-        simulate: 'hover',
+      it('have to match the "hover" state', async () => {
+        await makeScreenshot({
+          selector: '[data-visual-test="anchor-basic"]',
+          simulateSelector:
+            '[data-visual-test="anchor-basic"] .dnb-anchor',
+          simulate: 'hover',
+        })
       })
-    })
 
-    it('have to match the "active" state', async () => {
-      await makeScreenshot({
-        selector: '[data-visual-test="anchor-basic"]',
-        simulateSelector: '[data-visual-test="anchor-basic"] .dnb-anchor',
-        simulate: 'active',
+      it('have to match the "active" state', async () => {
+        await makeScreenshot({
+          selector: '[data-visual-test="anchor-basic"]',
+          simulateSelector:
+            '[data-visual-test="anchor-basic"] .dnb-anchor',
+          simulate: 'active',
+        })
       })
     })
 
@@ -151,13 +157,15 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie', 'eiendom'])(
         })
       })
 
-      it('have to match the anchor-contrast no-underline no-hover "hover" state', async () => {
-        await makeScreenshot({
-          selector:
-            '[data-visual-test="anchor-contrast-no-underline-no-hover"]',
-          simulateSelector:
-            '[data-visual-test="anchor-contrast-no-underline-no-hover"] .dnb-anchor',
-          simulate: 'hover',
+      onMainUnlessUi(themeName, () => {
+        it('have to match the anchor-contrast no-underline no-hover "hover" state', async () => {
+          await makeScreenshot({
+            selector:
+              '[data-visual-test="anchor-contrast-no-underline-no-hover"]',
+            simulateSelector:
+              '[data-visual-test="anchor-contrast-no-underline-no-hover"] .dnb-anchor',
+            simulate: 'hover',
+          })
         })
       })
 
@@ -168,31 +176,33 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie', 'eiendom'])(
         })
       })
 
-      it('have to match the anchor-contrast no-underline no-radius "hover" state', async () => {
-        await makeScreenshot({
-          selector:
-            '[data-visual-test="anchor-contrast-no-underline-no-radius"]',
-          simulateSelector:
-            '[data-visual-test="anchor-contrast-no-underline-no-radius"] .dnb-anchor',
-          simulate: 'hover',
+      onMainUnlessUi(themeName, () => {
+        it('have to match the anchor-contrast no-underline no-radius "hover" state', async () => {
+          await makeScreenshot({
+            selector:
+              '[data-visual-test="anchor-contrast-no-underline-no-radius"]',
+            simulateSelector:
+              '[data-visual-test="anchor-contrast-no-underline-no-radius"] .dnb-anchor',
+            simulate: 'hover',
+          })
         })
-      })
 
-      it('have to match the anchor-contrast no-hover "hover" state', async () => {
-        await makeScreenshot({
-          selector: '[data-visual-test="anchor-contrast-no-hover"]',
-          simulateSelector:
-            '[data-visual-test="anchor-contrast-no-hover"] .dnb-anchor',
-          simulate: 'hover',
+        it('have to match the anchor-contrast no-hover "hover" state', async () => {
+          await makeScreenshot({
+            selector: '[data-visual-test="anchor-contrast-no-hover"]',
+            simulateSelector:
+              '[data-visual-test="anchor-contrast-no-hover"] .dnb-anchor',
+            simulate: 'hover',
+          })
         })
-      })
 
-      it('have to match the anchor-contrast no-radius "hover" state', async () => {
-        await makeScreenshot({
-          selector: '[data-visual-test="anchor-contrast-no-radius"]',
-          simulateSelector:
-            '[data-visual-test="anchor-contrast-no-radius"] .dnb-anchor',
-          simulate: 'hover',
+        it('have to match the anchor-contrast no-radius "hover" state', async () => {
+          await makeScreenshot({
+            selector: '[data-visual-test="anchor-contrast-no-radius"]',
+            simulateSelector:
+              '[data-visual-test="anchor-contrast-no-radius"] .dnb-anchor',
+            simulate: 'hover',
+          })
         })
       })
 
@@ -202,30 +212,32 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie', 'eiendom'])(
         })
       })
 
-      it('have to match the anchor-contrast "focus" state', async () => {
-        await makeScreenshot({
-          selector: '[data-visual-test="anchor-surface-dark"]',
-          simulateSelector:
-            '[data-visual-test="anchor-surface-dark"] .dnb-anchor',
-          simulate: 'focus',
+      onMainUnlessUi(themeName, () => {
+        it('have to match the anchor-contrast "focus" state', async () => {
+          await makeScreenshot({
+            selector: '[data-visual-test="anchor-surface-dark"]',
+            simulateSelector:
+              '[data-visual-test="anchor-surface-dark"] .dnb-anchor',
+            simulate: 'focus',
+          })
         })
-      })
 
-      it('have to match the anchor-contrast "hover" state', async () => {
-        await makeScreenshot({
-          selector: '[data-visual-test="anchor-surface-dark"]',
-          simulateSelector:
-            '[data-visual-test="anchor-surface-dark"] .dnb-anchor',
-          simulate: 'hover',
+        it('have to match the anchor-contrast "hover" state', async () => {
+          await makeScreenshot({
+            selector: '[data-visual-test="anchor-surface-dark"]',
+            simulateSelector:
+              '[data-visual-test="anchor-surface-dark"] .dnb-anchor',
+            simulate: 'hover',
+          })
         })
-      })
 
-      it('have to match the anchor-contrast "active" state', async () => {
-        await makeScreenshot({
-          selector: '[data-visual-test="anchor-surface-dark"]',
-          simulateSelector:
-            '[data-visual-test="anchor-surface-dark"] .dnb-anchor',
-          simulate: 'active',
+        it('have to match the anchor-contrast "active" state', async () => {
+          await makeScreenshot({
+            selector: '[data-visual-test="anchor-surface-dark"]',
+            simulateSelector:
+              '[data-visual-test="anchor-surface-dark"] .dnb-anchor',
+            simulate: 'active',
+          })
         })
       })
     })
@@ -244,21 +256,23 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie', 'eiendom'])(
       })
     })
 
-    it('have to match the "hover" state for modifier no-style', async () => {
-      await makeScreenshot({
-        selector: '[data-visual-test="anchor-no-style"]',
-        simulateSelector:
-          '[data-visual-test="anchor-no-style"] .dnb-anchor',
-        simulate: 'hover',
+    onMainUnlessUi(themeName, () => {
+      it('have to match the "hover" state for modifier no-style', async () => {
+        await makeScreenshot({
+          selector: '[data-visual-test="anchor-no-style"]',
+          simulateSelector:
+            '[data-visual-test="anchor-no-style"] .dnb-anchor',
+          simulate: 'hover',
+        })
       })
-    })
 
-    it('have to match the "hover" state for modifier no-hover', async () => {
-      await makeScreenshot({
-        selector: '[data-visual-test="anchor-no-hover"]',
-        simulateSelector:
-          '[data-visual-test="anchor-no-hover"] .dnb-anchor',
-        simulate: 'hover',
+      it('have to match the "hover" state for modifier no-hover', async () => {
+        await makeScreenshot({
+          selector: '[data-visual-test="anchor-no-hover"]',
+          simulateSelector:
+            '[data-visual-test="anchor-no-hover"] .dnb-anchor',
+          simulate: 'hover',
+        })
       })
     })
 

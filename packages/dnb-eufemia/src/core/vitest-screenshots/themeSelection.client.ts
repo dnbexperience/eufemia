@@ -75,3 +75,20 @@ export function selectThemes({
   }
   return always
 }
+
+/**
+ * Registers tests for the ui theme on every branch, and for the other
+ * themes only where `onMain` runs. Use it for interactive states (focus,
+ * hover, active) that the ui theme already covers on pull requests.
+ */
+export function onMainUnlessUi(
+  themeName: ThemeName,
+  callback: MainOnlyCallback
+): void {
+  if (themeName === 'ui') {
+    callback()
+    return
+  }
+
+  onMain(callback)
+}

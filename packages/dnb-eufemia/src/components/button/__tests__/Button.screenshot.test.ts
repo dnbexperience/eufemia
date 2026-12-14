@@ -1,6 +1,7 @@
 import { it, describe } from 'vitest'
 import {
   makeScreenshot,
+  onMainUnlessUi,
   setupPageScreenshot,
 } from '../../../core/vitest-screenshots/setupVitestScreenshots'
 
@@ -57,24 +58,26 @@ describe.each(['ui', 'sbanken', 'coconut', 'eiendom', 'carnegie'])(
         })
       })
 
-      it('have to match focus state', async () => {
-        await makeScreenshot({
-          selector: '[data-visual-test="button-primary"]',
-          simulate: 'focus',
+      onMainUnlessUi(themeName, () => {
+        it('have to match focus state', async () => {
+          await makeScreenshot({
+            selector: '[data-visual-test="button-primary"]',
+            simulate: 'focus',
+          })
         })
-      })
 
-      it('have to match hover state', async () => {
-        await makeScreenshot({
-          selector: '[data-visual-test="button-primary"]',
-          simulate: 'hover',
+        it('have to match hover state', async () => {
+          await makeScreenshot({
+            selector: '[data-visual-test="button-primary"]',
+            simulate: 'hover',
+          })
         })
-      })
 
-      it('have to match active state', async () => {
-        await makeScreenshot({
-          selector: '[data-visual-test="button-primary"]',
-          simulate: 'active',
+        it('have to match active state', async () => {
+          await makeScreenshot({
+            selector: '[data-visual-test="button-primary"]',
+            simulate: 'active',
+          })
         })
       })
     })
@@ -86,27 +89,29 @@ describe.each(['ui', 'sbanken', 'coconut', 'eiendom', 'carnegie'])(
         })
       })
 
-      it('have to match focus state', async () => {
-        await makeScreenshot({
-          style: {
-            'padding-right': '2rem',
-          },
-          selector: '[data-visual-test="button-secondary"]',
-          simulate: 'focus',
+      onMainUnlessUi(themeName, () => {
+        it('have to match focus state', async () => {
+          await makeScreenshot({
+            style: {
+              'padding-right': '2rem',
+            },
+            selector: '[data-visual-test="button-secondary"]',
+            simulate: 'focus',
+          })
         })
-      })
 
-      it('have to match hover state', async () => {
-        await makeScreenshot({
-          selector: '[data-visual-test="button-secondary"]',
-          simulate: 'hover',
+        it('have to match hover state', async () => {
+          await makeScreenshot({
+            selector: '[data-visual-test="button-secondary"]',
+            simulate: 'hover',
+          })
         })
-      })
 
-      it('have to match active state', async () => {
-        await makeScreenshot({
-          selector: '[data-visual-test="button-secondary"]',
-          simulate: 'active',
+        it('have to match active state', async () => {
+          await makeScreenshot({
+            selector: '[data-visual-test="button-secondary"]',
+            simulate: 'active',
+          })
         })
       })
     })
@@ -124,24 +129,26 @@ describe.each(['ui', 'sbanken', 'coconut', 'eiendom', 'carnegie'])(
         })
       })
 
-      it('have to match focus state', async () => {
-        await makeScreenshot({
-          selector: '[data-visual-test="button-tertiary"]',
-          simulate: 'focus',
+      onMainUnlessUi(themeName, () => {
+        it('have to match focus state', async () => {
+          await makeScreenshot({
+            selector: '[data-visual-test="button-tertiary"]',
+            simulate: 'focus',
+          })
         })
-      })
 
-      it('have to match hover state', async () => {
-        await makeScreenshot({
-          selector: '[data-visual-test="button-tertiary"]',
-          simulate: 'hover',
+        it('have to match hover state', async () => {
+          await makeScreenshot({
+            selector: '[data-visual-test="button-tertiary"]',
+            simulate: 'hover',
+          })
         })
-      })
 
-      it('have to match active state', async () => {
-        await makeScreenshot({
-          selector: '[data-visual-test="button-tertiary"]',
-          simulate: 'active',
+        it('have to match active state', async () => {
+          await makeScreenshot({
+            selector: '[data-visual-test="button-tertiary"]',
+            simulate: 'active',
+          })
         })
       })
 
@@ -182,70 +189,76 @@ describe.each(['ui', 'sbanken', 'coconut', 'eiendom', 'carnegie'])(
       })
 
       describe('primary', () => {
-        it('have to match focus state', async () => {
-          await makeScreenshot({
-            selector: '[data-visual-test="button-error-primary"]',
-            simulate: 'focus',
+        onMainUnlessUi(themeName, () => {
+          it('have to match focus state', async () => {
+            await makeScreenshot({
+              selector: '[data-visual-test="button-error-primary"]',
+              simulate: 'focus',
+            })
           })
-        })
 
-        it('have to match hover state', async () => {
-          await makeScreenshot({
-            selector: '[data-visual-test="button-error-primary"]',
-            simulate: 'hover',
+          it('have to match hover state', async () => {
+            await makeScreenshot({
+              selector: '[data-visual-test="button-error-primary"]',
+              simulate: 'hover',
+            })
           })
-        })
 
-        it('have to match active state', async () => {
-          await makeScreenshot({
-            selector: '[data-visual-test="button-error-primary"]',
-            simulate: 'active',
+          it('have to match active state', async () => {
+            await makeScreenshot({
+              selector: '[data-visual-test="button-error-primary"]',
+              simulate: 'active',
+            })
           })
         })
       })
 
       describe('secondary', () => {
-        it('have to match focus state', async () => {
-          await makeScreenshot({
-            selector: '[data-visual-test="button-error-secondary"]',
-            simulate: 'focus',
+        onMainUnlessUi(themeName, () => {
+          it('have to match focus state', async () => {
+            await makeScreenshot({
+              selector: '[data-visual-test="button-error-secondary"]',
+              simulate: 'focus',
+            })
           })
-        })
 
-        it('have to match hover state', async () => {
-          await makeScreenshot({
-            selector: '[data-visual-test="button-error-secondary"]',
-            simulate: 'hover',
+          it('have to match hover state', async () => {
+            await makeScreenshot({
+              selector: '[data-visual-test="button-error-secondary"]',
+              simulate: 'hover',
+            })
           })
-        })
 
-        it('have to match active state', async () => {
-          await makeScreenshot({
-            selector: '[data-visual-test="button-error-secondary"]',
-            simulate: 'active',
+          it('have to match active state', async () => {
+            await makeScreenshot({
+              selector: '[data-visual-test="button-error-secondary"]',
+              simulate: 'active',
+            })
           })
         })
       })
 
       describe('tertiary', () => {
-        it('have to match focus state', async () => {
-          await makeScreenshot({
-            selector: '[data-visual-test="button-error-tertiary"]',
-            simulate: 'focus',
+        onMainUnlessUi(themeName, () => {
+          it('have to match focus state', async () => {
+            await makeScreenshot({
+              selector: '[data-visual-test="button-error-tertiary"]',
+              simulate: 'focus',
+            })
           })
-        })
 
-        it('have to match hover state', async () => {
-          await makeScreenshot({
-            selector: '[data-visual-test="button-error-tertiary"]',
-            simulate: 'hover',
+          it('have to match hover state', async () => {
+            await makeScreenshot({
+              selector: '[data-visual-test="button-error-tertiary"]',
+              simulate: 'hover',
+            })
           })
-        })
 
-        it('have to match active state', async () => {
-          await makeScreenshot({
-            selector: '[data-visual-test="button-error-tertiary"]',
-            simulate: 'active',
+          it('have to match active state', async () => {
+            await makeScreenshot({
+              selector: '[data-visual-test="button-error-tertiary"]',
+              simulate: 'active',
+            })
           })
         })
       })
@@ -264,24 +277,26 @@ describe.each(['ui', 'sbanken', 'coconut', 'eiendom', 'carnegie'])(
         })
       })
 
-      it('have to match icon button with focus state', async () => {
-        await makeScreenshot({
-          selector: '[data-visual-test="button-icon"]',
-          simulate: 'focus',
+      onMainUnlessUi(themeName, () => {
+        it('have to match icon button with focus state', async () => {
+          await makeScreenshot({
+            selector: '[data-visual-test="button-icon"]',
+            simulate: 'focus',
+          })
         })
-      })
 
-      it('have to match icon button with hover state', async () => {
-        await makeScreenshot({
-          selector: '[data-visual-test="button-icon"]',
-          simulate: 'hover',
+        it('have to match icon button with hover state', async () => {
+          await makeScreenshot({
+            selector: '[data-visual-test="button-icon"]',
+            simulate: 'hover',
+          })
         })
-      })
 
-      it('have to match icon button with active state', async () => {
-        await makeScreenshot({
-          selector: '[data-visual-test="button-icon"]',
-          simulate: 'active',
+        it('have to match icon button with active state', async () => {
+          await makeScreenshot({
+            selector: '[data-visual-test="button-icon"]',
+            simulate: 'active',
+          })
         })
       })
 
@@ -291,17 +306,19 @@ describe.each(['ui', 'sbanken', 'coconut', 'eiendom', 'carnegie'])(
         })
       })
 
-      it('tertiary have to match icon button hover', async () => {
-        await makeScreenshot({
-          selector: '[data-visual-test="button-icon-tertiary"]',
-          simulate: 'hover',
+      onMainUnlessUi(themeName, () => {
+        it('tertiary have to match icon button hover', async () => {
+          await makeScreenshot({
+            selector: '[data-visual-test="button-icon-tertiary"]',
+            simulate: 'hover',
+          })
         })
-      })
 
-      it('tertiary have to match icon button focus', async () => {
-        await makeScreenshot({
-          selector: '[data-visual-test="button-icon-tertiary"]',
-          simulate: 'focus',
+        it('tertiary have to match icon button focus', async () => {
+          await makeScreenshot({
+            selector: '[data-visual-test="button-icon-tertiary"]',
+            simulate: 'focus',
+          })
         })
       })
     })
@@ -313,15 +330,17 @@ describe.each(['ui', 'sbanken', 'coconut', 'eiendom', 'carnegie'])(
         })
       })
 
-      it('have to match hover state', async () => {
-        await makeScreenshot({
-          style: {
-            'padding-top': '2rem',
-          },
-          selector: '[data-visual-test="button-anchor"]',
-          simulateSelector:
-            '[data-visual-test="button-anchor"] a[target="_blank"]',
-          simulate: 'hover',
+      onMainUnlessUi(themeName, () => {
+        it('have to match hover state', async () => {
+          await makeScreenshot({
+            style: {
+              'padding-top': '2rem',
+            },
+            selector: '[data-visual-test="button-anchor"]',
+            simulateSelector:
+              '[data-visual-test="button-anchor"] a[target="_blank"]',
+            simulate: 'hover',
+          })
         })
       })
     })

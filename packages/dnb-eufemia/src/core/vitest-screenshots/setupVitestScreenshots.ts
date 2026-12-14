@@ -15,7 +15,12 @@ import {
 } from 'vitest'
 import { commands } from 'vitest/browser'
 
-import { onMain, runOnMain, selectThemes } from './themeSelection.client'
+import {
+  onMain,
+  onMainUnlessUi,
+  runOnMain,
+  selectThemes,
+} from './themeSelection.client'
 
 import type {
   MakeScreenshotPayload,
@@ -25,7 +30,7 @@ import type {
 import type { LoadImagePayload } from './commands/loadImage'
 
 export { expect, beforeAll, beforeEach, afterAll }
-export { onMain, runOnMain, selectThemes }
+export { onMain, onMainUnlessUi, runOnMain, selectThemes }
 
 declare module 'vitest/internal/browser' {
   /* eslint-disable @typescript-eslint/consistent-type-definitions */

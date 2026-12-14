@@ -1,6 +1,7 @@
 import { it, describe } from 'vitest'
 import {
   makeScreenshot,
+  onMainUnlessUi,
   setupPageScreenshot,
 } from '../../../core/vitest-screenshots/setupVitestScreenshots'
 
@@ -47,11 +48,13 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
       })
     })
 
-    it('have to match search type with hover state', async () => {
-      await makeScreenshot({
-        ...extend('input-search'),
-        selector: '[data-visual-test="input-search"]',
-        simulate: 'hover',
+    onMainUnlessUi(themeName, () => {
+      it('have to match search type with hover state', async () => {
+        await makeScreenshot({
+          ...extend('input-search'),
+          selector: '[data-visual-test="input-search"]',
+          simulate: 'hover',
+        })
       })
     })
 
@@ -63,11 +66,13 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
       })
     })
 
-    it('have to match search type with focus state', async () => {
-      await makeScreenshot({
-        ...extend('input-search'),
-        selector: '[data-visual-test="input-search"]',
-        simulate: 'focus', // should be tested first
+    onMainUnlessUi(themeName, () => {
+      it('have to match search type with focus state', async () => {
+        await makeScreenshot({
+          ...extend('input-search'),
+          selector: '[data-visual-test="input-search"]',
+          simulate: 'focus', // should be tested first
+        })
       })
     })
 
@@ -92,11 +97,13 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
       })
     })
 
-    it('have to match error hover state', async () => {
-      await makeScreenshot({
-        ...extend('input-error'),
-        selector: '[data-visual-test="input-error"]',
-        simulate: 'hover',
+    onMainUnlessUi(themeName, () => {
+      it('have to match error hover state', async () => {
+        await makeScreenshot({
+          ...extend('input-error'),
+          selector: '[data-visual-test="input-error"]',
+          simulate: 'hover',
+        })
       })
     })
 
@@ -108,11 +115,13 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
       })
     })
 
-    it('have to match error focus state', async () => {
-      await makeScreenshot({
-        ...extend('input-error'),
-        selector: '[data-visual-test="input-error"]',
-        simulate: 'focus',
+    onMainUnlessUi(themeName, () => {
+      it('have to match error focus state', async () => {
+        await makeScreenshot({
+          ...extend('input-error'),
+          selector: '[data-visual-test="input-error"]',
+          simulate: 'focus',
+        })
       })
     })
 
@@ -123,30 +132,32 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
       })
     })
 
-    it('have to match error with button hover', async () => {
-      await makeScreenshot({
-        ...extend('input-error-button'),
-        selector: '[data-visual-test="input-error-button"]',
-        simulateSelector: `[data-visual-test="input-error-button"] .dnb-button`,
-        simulate: 'hover',
+    onMainUnlessUi(themeName, () => {
+      it('have to match error with button hover', async () => {
+        await makeScreenshot({
+          ...extend('input-error-button'),
+          selector: '[data-visual-test="input-error-button"]',
+          simulateSelector: `[data-visual-test="input-error-button"] .dnb-button`,
+          simulate: 'hover',
+        })
       })
-    })
 
-    it('have to match error with button active', async () => {
-      await makeScreenshot({
-        ...extend('input-error-button'),
-        selector: '[data-visual-test="input-error-button"]',
-        simulateSelector: `[data-visual-test="input-error-button"] .dnb-button`,
-        simulate: 'active',
+      it('have to match error with button active', async () => {
+        await makeScreenshot({
+          ...extend('input-error-button'),
+          selector: '[data-visual-test="input-error-button"]',
+          simulateSelector: `[data-visual-test="input-error-button"] .dnb-button`,
+          simulate: 'active',
+        })
       })
-    })
 
-    it('have to match error with button focus', async () => {
-      await makeScreenshot({
-        ...extend('input-error-button'),
-        selector: '[data-visual-test="input-error-button"]',
-        simulateSelector: `[data-visual-test="input-error-button"] .dnb-button`,
-        simulate: 'focus',
+      it('have to match error with button focus', async () => {
+        await makeScreenshot({
+          ...extend('input-error-button'),
+          selector: '[data-visual-test="input-error-button"]',
+          simulateSelector: `[data-visual-test="input-error-button"] .dnb-button`,
+          simulate: 'focus',
+        })
       })
     })
 
@@ -156,12 +167,14 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
       })
     })
 
-    it('have to match input with clear button in hover state', async () => {
-      await makeScreenshot({
-        selector: '[data-visual-test="input-clear"]',
-        simulateSelector:
-          '[data-visual-test="input-clear"] .dnb-input:nth-of-type(3) .dnb-input__clear-button',
-        simulate: 'hover',
+    onMainUnlessUi(themeName, () => {
+      it('have to match input with clear button in hover state', async () => {
+        await makeScreenshot({
+          selector: '[data-visual-test="input-clear"]',
+          simulateSelector:
+            '[data-visual-test="input-clear"] .dnb-input:nth-of-type(3) .dnb-input__clear-button',
+          simulate: 'hover',
+        })
       })
     })
 
