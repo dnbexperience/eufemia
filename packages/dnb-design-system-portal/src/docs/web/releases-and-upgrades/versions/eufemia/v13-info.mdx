@@ -93,6 +93,16 @@ and wrapper layout remain unchanged. If you relied on `dnb-print` to retain
 brand colors when printing, use your own print styles outside this scope.
 See [print styles](/web/styling-and-themes/css/document-styles/#print-styles).
 
+## Pages with a legacy doctype
+
+Components no longer include fixes for pages that render in [Limited Quirks mode](/web/get-started/requirements/#doctype-and-rendering-mode), which browsers use for legacy doctypes such as XHTML 1.0 Transitional. These fixes are now in an optional stylesheet. Pages with `<!DOCTYPE html>` don't need to change anything.
+
+If a page can't use `<!DOCTYPE html>`, import the stylesheet after the other Eufemia styles, so Button and other form components stay aligned:
+
+```css
+@import url('@dnb/eufemia/style/dnb-ui-quirks.min.css');
+```
+
 ## Component changes
 
 ### Server rendering of state shared by `id`

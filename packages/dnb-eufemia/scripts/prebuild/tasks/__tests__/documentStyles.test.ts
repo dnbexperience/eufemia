@@ -11,7 +11,7 @@ describe('Document style distribution', () => {
       vi.stubEnv('NODE_ENV', mode)
       const logging = vi.spyOn(console, 'log').mockImplementation(() => {})
       try {
-        for (const name of ['document', 'print']) {
+        for (const name of ['document', 'print', 'quirks']) {
           const source = `./src/style/dnb-ui-${name}.scss`
           const files = await runFactory(source, { returnFiles: true })
           const css = await runFactory(source, { returnResult: true })

@@ -1,0 +1,57 @@
+/**
+ * Optional styles for pages with a legacy doctype (Limited Quirks mode) or
+ * without a doctype (Quirks mode). Import after the other Eufemia styles.
+ * The rules have no visual effect in standards mode.
+ */
+
+@use './core/utilities.scss';
+
+// Make an element that contains no text, like an icon, keep the
+// height of a text line, so it aligns with the text next to it
+@mixin lineBox() {
+  @include utilities.alignmentHelper();
+
+  &::before {
+    height: 100%;
+    font-size: inherit;
+  }
+}
+
+// Alignment helper in Button, Input and other form components
+.dnb-alignment-helper::before,
+.dnb-alignment-helper--pseudo-element-only::before {
+  height: 100%;
+}
+
+// The full-height alignment helper would make sortable Table headers taller
+.dnb-table
+  > thead
+  > tr
+  > th.dnb-table--sortable
+  .dnb-table__sort-button.dnb-button
+  .dnb-button__alignment,
+.dnb-table
+  .dnb-table__th.dnb-table--sortable
+  .dnb-table__sort-button.dnb-button
+  .dnb-button__alignment {
+  vertical-align: top;
+}
+
+// Icons in paragraphs, like in TextCounter
+p > .dnb-icon {
+  @include lineBox();
+}
+
+// Icon-only previous and next links in Pagination
+.dnb-pagination__bar__inner:has(.dnb-anchor)
+  .dnb-anchor:is(
+    .dnb-pagination__button--prev,
+    .dnb-pagination__button--next
+  ) {
+  @include lineBox();
+}
+
+// Browsers add a bottom margin to forms in Quirks mode
+form {
+  margin-block-end: 0;
+}
