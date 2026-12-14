@@ -38,6 +38,20 @@ describe('injectContentSecurityPolicy', () => {
     expect(scriptSrc).not.toContain(sha256('{"a":1}'))
   })
 
+  it('ends a script at an end tag with whitespace or attributes', () => {
+    const scriptSrc = getPolicy(
+      injectContentSecurityPolicy(
+        '<html><head><script>run()</script\t\n foo></head></html>'
+      )
+    )
+      .split('; ')
+      .find((directive) => directive.startsWith('script-src '))
+
+    expect(scriptSrc).toBe(
+      ["script-src 'self' 'unsafe-eval'", sha256('run()')].join(' ')
+    )
+  })
+
   it('places the policy after <meta charset> and before any script', () => {
     const html = injectContentSecurityPolicy(page)
 
