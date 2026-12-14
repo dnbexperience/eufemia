@@ -176,6 +176,19 @@ describe('DateFormat', () => {
       ])
     })
 
+    it('animates time-only values and keeps the full timestamp', () => {
+      const { rerender } = render(
+        <DateFormat value="2026-12-31T23:59:00Z" hideDate animate />
+      )
+      const timestamp = '2027-01-01T00:00:00.000Z'
+      rerender(<DateFormat value={timestamp} hideDate animate />)
+
+      const time = document.querySelector('time')
+      expect(time.textContent).toBe('00:00')
+      expect(time).toHaveAttribute('datetime', timestamp)
+      expect(previousDigits()).toEqual(['2', '3', '5', '9'])
+    })
+
     it('supports hidden years and children values', () => {
       const { rerender } = render(
         <DateFormat hideYear animate>
