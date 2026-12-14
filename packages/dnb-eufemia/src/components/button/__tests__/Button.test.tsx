@@ -3,7 +3,7 @@
  *
  */
 
-import type { RefObject } from 'react'
+import type { AnchorHTMLAttributes, RefObject } from 'react'
 import { axeComponent, loadScss } from '../../../core/test-utils/testSetup'
 import type { ButtonOnClick, ButtonProps } from '../Button'
 import Button from '../Button'
@@ -302,7 +302,12 @@ describe('Button component', () => {
     })
 
     it('sets rel="noopener noreferrer" on a custom element link that opens in a new tab', () => {
-      const Link = ({ children, ...props }) => <a {...props}>{children}</a>
+      const Link = ({
+        children,
+        ...props
+      }: AnchorHTMLAttributes<HTMLAnchorElement>) => (
+        <a {...props}>{children}</a>
+      )
 
       const { rerender } = render(
         <Button element={Link} href="https://url" target="_blank" />
