@@ -27,5 +27,7 @@ async function copyTypeScriptFiles(dist) {
     })
   }
 
-  await transformTypeDeclarations(dist)
+  await transformTypeDeclarations(dist, {
+    esm: path.basename(path.resolve(dist)) !== 'cjs',
+  })
 }
