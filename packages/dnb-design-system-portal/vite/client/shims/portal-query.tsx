@@ -29,7 +29,9 @@ type SiteData = {
   }
 }
 
-type StaticQueryResultFull<T extends StaticQueryConnections = {}> = {
+type StaticQueryResultFull<
+  T extends StaticQueryConnections = Record<never, never>,
+> = {
   site: SiteData
   allMdx?: StaticQueryConnection
 } & T
@@ -78,6 +80,7 @@ export function useStaticQuery<
   // Detect all allMdx queries in the GraphQL string, including aliases
   // e.g. "categories: allMdx(filter: {...})" or plain "allMdx { edges ... }"
   const allMdxPattern =
+    // eslint-disable-next-line security/detect-unsafe-regex -- Only matches the portal's own static query strings
     /(?:(\w+)\s*:\s*)?allMdx\s*(?:\(([^)]*(?:\([^)]*\))*[^)]*)\))?\s*\{/g
   const allMdxQueries: Array<{ alias: string; filterStr: string }> = []
   let match: RegExpExecArray | null

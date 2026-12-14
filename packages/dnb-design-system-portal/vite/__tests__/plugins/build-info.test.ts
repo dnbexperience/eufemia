@@ -2,8 +2,9 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import path from 'node:path'
 import fs from 'node:fs'
 import os from 'node:os'
-import { getBuildInfo } from '../../client/plugins/build-info'
-import buildInfoPlugin from '../../client/plugins/build-info'
+import buildInfoPlugin, {
+  getBuildInfo,
+} from '../../client/plugins/build-info'
 
 describe('build-info plugin', () => {
   let tmpDir: string

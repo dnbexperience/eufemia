@@ -2,12 +2,11 @@ import { describe, expect, it } from 'vitest'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import {
+import portalPagesPlugin, {
   scanPageFiles,
   toMdxNodes,
   toRegularMdxNodes,
 } from '../../client/plugins/portal-pages'
-import portalPagesPlugin from '../../client/plugins/portal-pages'
 import {
   getPageRedirects,
   resolvePageRedirect,

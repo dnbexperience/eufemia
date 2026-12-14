@@ -19,8 +19,9 @@ const STANDALONE_TOOL_PATTERNS = [
   /^\.github\/workflows\/service-monitoring\.yml$/,
 ]
 
-const UNIT_TEST_PATTERN =
-  /(^|\/)__tests__\/(.+\/)?([^/]+\.test\.[cm]?[jt]sx?|__snapshots__\/[^/]+\.snap)$/
+const UNIT_TEST_DIR_PATTERN = /(^|\/)__tests__\//
+const UNIT_TEST_FILE_PATTERN =
+  /(^|\/)([^/]+\.test\.[cm]?[jt]sx?|__snapshots__\/[^/]+\.snap)$/
 
 // Visual tests, and tests that only the build or E2E jobs run
 const TESTS_RUN_ELSEWHERE_PATTERNS = [
@@ -35,7 +36,8 @@ function isStandaloneToolPath(path) {
 
 export function isRunTestsOnlyPath(path) {
   return (
-    UNIT_TEST_PATTERN.test(path) &&
+    UNIT_TEST_DIR_PATTERN.test(path) &&
+    UNIT_TEST_FILE_PATTERN.test(path) &&
     !TESTS_RUN_ELSEWHERE_PATTERNS.some((pattern) => pattern.test(path))
   )
 }

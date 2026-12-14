@@ -75,7 +75,6 @@ describe('portal-query', () => {
     it('navigates to the served page URL', () => {
       const routerNavigate = vi.fn()
       vi.mocked(useNavigate).mockReturnValueOnce(routerNavigate)
-      // eslint-disable-next-line react-hooks/rules-of-hooks -- captures the mocked navigate
       useNavigateSetup()
 
       navigate('/web/components/button/properties?from=tab')

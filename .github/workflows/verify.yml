@@ -107,6 +107,9 @@ jobs:
           yarn workspace markdown-tables-utils lint
           yarn workspace react-live-ssr-adapter lint
           yarn workspace eufemia-starter lint
+          yarn workspace eufemia-portal-search lint
+          yarn workspace repo-utils lint
+          yarn workspace eufemia-service-monitoring lint
 
   lint-portal:
     name: Run portal lint
