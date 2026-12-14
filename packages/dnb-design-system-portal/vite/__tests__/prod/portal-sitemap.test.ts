@@ -2,9 +2,28 @@ import { describe, expect, it } from 'vitest'
 import {
   createCanonicalUrls,
   createPortalSitemap,
+  isVisualTestPage,
 } from '../../prod/portal-sitemap.mts'
 
 describe('Portal sitemap', () => {
+  it('recognizes visual and screenshot test fixture pages', () => {
+    expect(isVisualTestPage('/web/components/button/visual-tests/')).toBe(
+      true
+    )
+    expect(
+      isVisualTestPage('/web/components/list/visual-tests/text-layout/')
+    ).toBe(true)
+    expect(
+      isVisualTestPage('/web/components/copy-on-click/screenshot-test/')
+    ).toBe(true)
+    expect(isVisualTestPage('/web/components/button/')).toBe(false)
+    expect(
+      isVisualTestPage(
+        '/web/contribute/getting-started/visual-tests-guide/'
+      )
+    ).toBe(false)
+  })
+
   it('lists successfully rendered documentation pages in stable order', () => {
     expect(
       createPortalSitemap(
