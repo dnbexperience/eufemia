@@ -1,7 +1,8 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`Table scss > should match style dependencies css 1`] = `
-"/*
+"@charset "UTF-8";
+/*
 * Used for snapshot testing
 *
 */
@@ -1286,13 +1287,15 @@ caption:first-child + tbody) > tr:first-of-type {
   user-select: none;
 }
 
-.dnb-table .dnb-table__td__button-icon {
-  vertical-align: middle;
-}
-
 .dnb-table__tr--clickable .dnb-table__button {
   display: flex;
+  align-items: center;
   justify-content: center;
+}
+
+.dnb-table__tr--clickable .dnb-table__button::before {
+  content: "⁠";
+  width: 0;
 }
 
 .dnb-table__tr--clickable .dnb-table__button .dnb-icon {
@@ -1307,6 +1310,10 @@ caption:first-child + tbody) > tr:first-of-type {
 }
 .dnb-table__tr--clickable.dnb-table__tr--no-animation .dnb-table__button .dnb-icon {
   transition: none !important;
+}
+
+.dnb-table.dnb-skeleton--font .dnb-table__tr--clickable .dnb-table__button::before {
+  content: none;
 }
 
 .dnb-table__tr--clickable, .dnb-table__tr__accordion-content {

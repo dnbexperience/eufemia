@@ -70,15 +70,17 @@
     user-select: none; // prevent selection on double-click
   }
 
-  // The cell has no text to align on its baseline, so we center the icon
-  // in the row instead. Lower specificity than verticalAlign on Tr and Td.
-  & &__td__button-icon {
-    vertical-align: middle;
-  }
-
   &__tr--clickable &__button {
     display: flex; // to ensure we inherit the correct size from its content
+    align-items: center;
     justify-content: center;
+
+    // The chevron cell has no text to align on the row baseline,
+    // so this character gives it one, also in limited-quirks mode (HTML v4)
+    &::before {
+      content: '\2060'; // zero-width word joiner
+      width: 0;
+    }
 
     .dnb-icon {
       color: var(--table-accordion-icon-color);
@@ -91,6 +93,11 @@
   }
   &__tr--clickable#{&}__tr--no-animation &__button .dnb-icon {
     transition: none !important;
+  }
+
+  // The skeleton font would paint the alignment character as a block
+  &.dnb-skeleton--font &__tr--clickable &__button::before {
+    content: none;
   }
 
   &__tr--clickable,

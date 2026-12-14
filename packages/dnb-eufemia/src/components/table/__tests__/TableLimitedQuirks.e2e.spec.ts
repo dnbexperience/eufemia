@@ -2,6 +2,8 @@ import { test, expect, type Page } from '@playwright/test'
 import { compileString } from 'sass'
 import path from 'node:path'
 
+const standardsDoctype = '<!DOCTYPE html>'
+
 // Legacy doctypes like this one make browsers render in Limited Quirks mode
 const limitedQuirksDoctype =
   '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">'
@@ -64,39 +66,85 @@ test('centers the accordion and navigation chevrons in Limited Quirks mode', asy
   expect(limitedQuirks).toEqual(standards)
 })
 
-test('lets verticalAlign on the row or cell position the chevron', async ({
-  page,
-}) => {
-  const css = compileString(
+const compiledCss = () =>
+  compileString(
     `@use 'style/dnb-ui-core.scss';
+     @use 'components/icon/style/dnb-icon.scss';
      @use 'components/table/style/dnb-table.scss';`,
     { loadPaths: [path.resolve(__dirname, '../../..')], quietDeps: true }
   ).css
 
-  const row = (rowClass: string, cellClass = '') => `
-    <tr class="dnb-table__tr dnb-table__tr--clickable ${rowClass}">
-      <td class="dnb-table__td">Row</td>
-      <td class="dnb-table__td dnb-table__td__button-icon ${cellClass}">
-        <span class="dnb-table__button"></span>
-      </td>
-    </tr>`
+const clickableRow = (rowClass: string, content: string) => `
+  <tr class="dnb-table__tr dnb-table__tr--clickable ${rowClass}">
+    <td class="dnb-table__td">${content}</td>
+    <td class="dnb-table__td dnb-table__td__button-icon">
+      <span class="dnb-table__button">
+        <span class="dnb-icon dnb-icon--medium"><svg width="24" height="24"></svg></span>
+      </span>
+    </td>
+  </tr>`
 
-  await page.setContent(`<!DOCTYPE html>
-    <style>${css}</style>
-    <table class="dnb-table">
-      <tbody>
-        ${row('')}
-        ${row('dnb-table__tr--vertical-align-top')}
-        ${row('dnb-table__tr--vertical-align-bottom')}
-        ${row('dnb-table__tr--vertical-align-top', 'dnb-table__td--vertical-align-bottom')}
-      </tbody>
-    </table>`)
+test('keeps the chevron on the first line of a multi-line row', async ({
+  page,
+}) => {
+  const lines = 'Line 1<br />Line 2<br />Line 3'
 
-  const alignments = await page
-    .locator('.dnb-table__td__button-icon')
-    .evaluateAll((cells) =>
-      cells.map((cell) => getComputedStyle(cell).verticalAlign)
+  for (const doctype of [standardsDoctype, limitedQuirksDoctype]) {
+    await page.setContent(`${doctype}
+      <style>${compiledCss()}</style>
+      <table class="dnb-table">
+        <tbody>
+          ${clickableRow('', lines)}
+          ${clickableRow('dnb-table__tr--vertical-align-top', lines)}
+          ${clickableRow('dnb-table__tr--vertical-align-bottom', lines)}
+        </tbody>
+      </table>`)
+
+    const [firstLine, top, bottom] = await page
+      .locator('tbody tr')
+      .evaluateAll((rows) =>
+        rows.map((row) => {
+          const rowBox = row.getBoundingClientRect()
+          const icon = row
+            .querySelector('.dnb-icon')
+            .getBoundingClientRect()
+          const range = document.createRange()
+          range.selectNodeContents(row.querySelector('td').firstChild)
+          const line = range.getClientRects()[0]
+
+          return {
+            fromFirstLine:
+              icon.top + icon.height / 2 - (line.top + line.height / 2),
+            fromTop: icon.top - rowBox.top,
+            fromBottom: rowBox.bottom - icon.bottom,
+          }
+        })
+      )
+
+    expect(Math.abs(firstLine.fromFirstLine)).toBeLessThanOrEqual(0.5)
+
+    // verticalAlign on the row still positions the chevron
+    expect(top.fromTop).toBe(0)
+    expect(bottom.fromBottom).toBe(0)
+  }
+})
+
+test('leaves skeleton chevrons without the alignment character', async ({
+  page,
+}) => {
+  await page.setContent(`${standardsDoctype}
+    <style>${compiledCss()}</style>
+    <table class="dnb-table"><tbody>${clickableRow('', 'Row')}</tbody></table>
+    <table class="dnb-table dnb-skeleton dnb-skeleton--font"><tbody>${clickableRow('', 'Row')}</tbody></table>`)
+
+  // Chromium paints the character as a block with the skeleton font
+  const contents = await page
+    .locator('.dnb-table__button')
+    .evaluateAll((buttons) =>
+      buttons.map(
+        (element) => getComputedStyle(element, '::before').content
+      )
     )
 
-  expect(alignments).toEqual(['middle', 'top', 'bottom', 'bottom'])
+  expect(contents).toEqual(['"\u2060"', 'none'])
 })
