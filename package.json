@@ -58,7 +58,7 @@
     "css-what@npm:^6.1.0": "8.1.0",
     "eslint-plugin-import-x@npm:4.17.1": "patch:eslint-plugin-import-x@npm%3A4.17.1#~/.yarn/patches/eslint-plugin-import-x-npm-4.17.1-9415b177ca.patch",
     "npm@npm:^11.6.2": "12.2.3",
-    "node-gyp@npm:latest": "12.4.0"
+    "node-gyp@npm:latest": "13.2.0"
   },
   "engines": {
     "node": ">=24.x",
