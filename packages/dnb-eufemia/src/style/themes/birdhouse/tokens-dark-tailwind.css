@@ -64,7 +64,7 @@
     --birdhouse-emeraldgreen-800
   );
   --color-background-info: var(--dnb-blue-300);
-  --color-background-info-subtle: var(--dnb-blue-950);
+  --color-background-info-subtle: var(--dnb-blue-900);
   --color-background-positive: var(--dnb-green-500);
   --color-background-positive-subtle: var(--dnb-green-950);
   --color-background-warning: var(--dnb-yellow-500);
@@ -122,7 +122,7 @@
   --color-icon-neutral-ondark: var(--birdhouse-beige-50);
   --color-icon-neutral-alternative: var(--birdhouse-beige-300);
   --color-icon-info: var(--dnb-blue-300);
-  --color-icon-info-subtle: var(--dnb-blue-950);
+  --color-icon-info-subtle: var(--dnb-blue-900);
   --color-icon-positive: var(--dnb-green-500);
   --color-icon-positive-subtle: var(--dnb-green-950);
   --color-icon-warning: var(--dnb-yellow-500);
@@ -283,9 +283,11 @@
     var(--birdhouse-beige-200) 40%,
     transparent
   );
+  --color-component-switch-selected: var(--birdhouse-beige-200);
   --color-component-switch-action-disabled-ondark: var(
     --birdhouse-greyscale-800
   );
+  --color-component-switch-error-subtle: var(--dnb-greyscale-950);
   --color-component-tooltip-background-neutral: var(--birdhouse-beige-50);
   --color-component-dimmer-background: color-mix(
     in srgb,

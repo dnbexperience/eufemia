@@ -32,6 +32,7 @@ export default function mountHangingMotion(
           elapsed: number
           duration: number
           fall?: { x: number; y: number; vx: number }
+          onReturn?: () => void
         }
       | undefined,
     length: (element.firstElementChild as HTMLElement).offsetHeight,
@@ -127,7 +128,10 @@ export default function mountHangingMotion(
       if (!item.element.hasAttribute('data-active')) {
         continue
       }
-      if (play && (drag?.item !== item || (drag.touch && !drag.moved))) {
+      if (
+        play?.pose &&
+        (drag?.item !== item || (drag.touch && !drag.moved))
+      ) {
         const pose = play.pose(
           playTime,
           index,
@@ -174,14 +178,15 @@ export default function mountHangingMotion(
         moving = true
         continue
       }
-      if (item.drop && item.drop.elapsed < 0) {
-        item.drop.elapsed += dt
+      const drop = item.drop
+      if (drop && drop.elapsed < 0) {
+        drop.elapsed += dt
         moving = true
         continue
       }
       const held = drag?.item === item && (drag.moved || !drag.touch)
       if (!held) {
-        if (!item.drop?.fall) {
+        if (!drop?.fall) {
           item.velocity +=
             (-(gravity / item.length) * Math.sin(item.angle) -
               item.velocity * 1.2) *
@@ -196,11 +201,10 @@ export default function mountHangingMotion(
         item.pitchVelocity +=
           (-item.pitch * 90 - item.pitchVelocity * 16) * dt
         item.pitch += item.pitchVelocity * dt
-        if (!item.drop) {
+        if (!drop) {
           item.lift *= Math.exp(-dt * 4)
         }
-        if (item.drop) {
-          const drop = item.drop
+        if (drop) {
           drop.elapsed += dt
           if (drop.fall) {
             const time = drop.elapsed
@@ -252,6 +256,15 @@ export default function mountHangingMotion(
         }
       }
       paint(item)
+      if (
+        drop?.onReturn &&
+        (Math.abs(item.lift) <= Math.abs(drop.height) * 0.1 ||
+          (!drop.fall && drop.elapsed >= drop.duration))
+      ) {
+        const { onReturn } = drop
+        drop.onReturn = undefined
+        onReturn()
+      }
       const active =
         held ||
         Math.abs(item.angle) +
@@ -554,24 +567,40 @@ export default function mountHangingMotion(
       return
     }
     suppressClick = drag.moved
-    const element = drag.item.element
+    const { item } = drag
+    const { element, rope } = item
     delete element.dataset.dragging
     const stopped =
       event.type === 'pointercancel' ||
       event.timeStamp - drag.lastTime > 80
-    dropItem(
-      drag.item,
-      stopped ? 0 : drag.speed,
-      stopped ? 0 : drag.speedX
-    )
+    dropItem(item, stopped ? 0 : drag.speed, stopped ? 0 : drag.speedX)
     if (
-      !play &&
+      !play?.pose &&
       stopped &&
       (drag.moved || event.type === 'pointercancel')
     ) {
-      drag.item.velocity = 0
+      item.velocity = 0
     }
-    drag.item.releasedAt = play ? playTime : undefined
+    item.releasedAt = play?.pose ? playTime : undefined
+    const releasedPlay = play
+    if (
+      releasedPlay?.onPullReturn &&
+      rope &&
+      event.type === 'pointerup' &&
+      drag.moved &&
+      event.clientY - drag.y >= 24
+    ) {
+      const onReturn = () => {
+        if (play === releasedPlay) {
+          releasedPlay.onPullReturn(rope)
+        }
+      }
+      if (item.drop) {
+        item.drop.onReturn = onReturn
+      } else {
+        onReturn()
+      }
+    }
     if (drag.capture.hasPointerCapture(event.pointerId)) {
       drag.capture.releasePointerCapture(event.pointerId)
     }
@@ -612,9 +641,11 @@ export default function mountHangingMotion(
     }
   }
   const onMotionChange = () => {
-    play?.dispose?.()
-    play = undefined
-    reset()
+    if (reduced.matches) {
+      play?.dispose?.()
+      play = undefined
+      reset()
+    }
   }
   root.addEventListener('pointerdown', down)
   window.addEventListener('pointermove', move)
@@ -646,8 +677,13 @@ export default function mountHangingMotion(
     })
     wake()
   }
-  const setPlay = (next?: (root: HTMLElement) => HomePlay) => {
-    if (!play && !next) {
+  const setPlay = (
+    next?: (root: HTMLElement) => HomePlay,
+    keepPhysics = false
+  ) => {
+    if (!play?.pose && (keepPhysics || !next)) {
+      play?.dispose?.()
+      play = reduced.matches ? undefined : next?.(root)
       return
     }
     const parts = !reduced.matches
@@ -695,7 +731,7 @@ export default function mountHangingMotion(
     items.forEach((item) => {
       item.length = measureLength(item)
     })
-    if (play) {
+    if (play?.pose) {
       items.forEach(({ element }) => {
         element.dataset.active = ''
       })

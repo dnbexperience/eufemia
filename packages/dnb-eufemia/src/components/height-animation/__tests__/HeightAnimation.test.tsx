@@ -5,7 +5,7 @@ import type {
   HTMLAttributes,
   RefObject,
 } from 'react'
-import { render, waitFor } from '@testing-library/react'
+import { act, render, waitFor } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import HeightAnimation from '../HeightAnimation'
 import HeightAnimationInstance from '../HeightAnimationInstance'
@@ -489,7 +489,9 @@ describe('HeightAnimation', () => {
         </HeightAnimation>
       )
 
-      getElement().dispatchEvent(new Event('beforematch'))
+      act(() => {
+        getElement().dispatchEvent(new Event('beforematch'))
+      })
 
       expect(getElement()).not.toHaveAttribute('hidden')
       expect(getElement()).not.toHaveClass('dnb-height-animation--hidden')
@@ -508,7 +510,9 @@ describe('HeightAnimation', () => {
         </HeightAnimation>
       )
 
-      getElement().dispatchEvent(new Event('beforematch'))
+      act(() => {
+        getElement().dispatchEvent(new Event('beforematch'))
+      })
 
       expect(onBeforeMatch).toHaveBeenCalledTimes(1)
       expect(getElement()).not.toHaveAttribute('hidden')

@@ -312,6 +312,12 @@ describe('Value.SummaryList', () => {
       expect(thirdChild.tagName).toBe('DT')
       expect(fourthChild.tagName).toBe('DD')
 
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-height-animation--animating')
+        ).toBeNull()
+      })
+
       expect(await axeComponent(element)).toHaveNoViolations()
 
       await userEvent.click(checkbox)

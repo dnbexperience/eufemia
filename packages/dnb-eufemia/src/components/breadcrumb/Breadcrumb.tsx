@@ -65,7 +65,7 @@ export type BreadcrumbProps = {
   skeleton?: SkeletonShow
 
   /**
-   * List of pages to render as breadcrumb items. Each object in data can include all properties from [BreadcrumbItem properties](/web/components/breadcrumb/properties#breadcrumbitem-properties).
+   * List of pages to render as breadcrumb items. Each object in data can include all properties from [BreadcrumbItem properties](/web/components/breadcrumb/properties#breadcrumbitem).
    */
   data?: Array<BreadcrumbItemProps>
 
@@ -160,8 +160,8 @@ const Breadcrumb = (localProps: BreadcrumbAllProps) => {
     localProps,
     breadcrumbDefaultProps,
     context?.translation?.Breadcrumb,
-    context?.Breadcrumb,
-    { skeleton: context?.skeleton }
+    { skeleton: context?.skeleton },
+    context?.Breadcrumb
   )
 
   const {

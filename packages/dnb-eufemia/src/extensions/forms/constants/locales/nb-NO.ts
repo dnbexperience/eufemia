@@ -4,6 +4,7 @@ export default {
      * General
      */
     Field: {
+      removeUnavailableChoices: 'Fjern utilgjengelige valg',
       errorSummaryTitle: 'Feil som må rettes',
       stateSummary: 'Oppsummering:',
       errorSummary: 'Feil som må rettes:',
@@ -112,6 +113,7 @@ export default {
     },
     MultiSelectionField: {
       placeholder: 'Velg en eller flere',
+      removeUnavailableChoicesHint: 'Åpne feltet og velg «{action}».',
       selectAll: 'Velg alle',
       searchPlaceholder: 'Søk...',
       searchLabel: 'Søk',

@@ -90,6 +90,10 @@ export async function generateSearchRecords({
         markdown,
         slug,
         title,
+        description:
+          typeof frontmatter.description === 'string'
+            ? frontmatter.description
+            : undefined,
         renderedHeadings,
         keywords: [frontmatter.search, ancestor?.frontmatter.search]
           .filter((value) => typeof value === 'string')

@@ -8,11 +8,17 @@ redirect_from:
 
 import * as Examples from './Examples'
 
+import Preview from './Preview'
+
 ## Overview
 
 `Filter` is a composable filter UI for building search and filter experiences. It does **not** own your data — instead, it provides shared state that you read with the `Filter.useFilter(id)` hook and apply to your own data source.
 
 The component uses a namespace pattern where `Filter` is the import and `Filter.Root` is the renderable root.
+
+### Preview
+
+<Preview />
 
 ### Import
 
@@ -279,7 +285,7 @@ const { data } = Filter.useFilterAsync('my-filter', fetcher, {
 
 ## Demos
 
-### Basic usage \{#basic-usage-demo\}
+### Date and selection
 
 Combines `Filter.Date` and `Filter.Selection` inside `Filter.Panel`, with search, toolbar tools, and `resultCount` for the number of matching transactions. Uses the list layout pattern.
 
@@ -343,7 +349,7 @@ A simple search field with a secondary search button.
 
 <Examples.SearchOnly />
 
-### Multi-selection filter with grid layout
+### Multi-selection with Grid
 
 Use `Filter.MultiSelection` inside `Filter.Panel` to let users select one or more clients. This example uses a `Grid` layout to place the filter and results side by side.
 

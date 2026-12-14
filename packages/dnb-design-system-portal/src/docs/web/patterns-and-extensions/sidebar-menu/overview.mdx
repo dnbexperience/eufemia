@@ -330,6 +330,8 @@ The value must be set on the provider, not only in your CSS. It decides whether 
 
 Set `compactAt` when the inline menu should reduce to an icon rail before it becomes a Drawer. `compactAt` controls when the sidebar enters compact mode. `compactWidth` controls how wide the sidebar is in that mode. `compactOffset` adds an additional viewport width to the threshold, so `compactAt="large" compactOffset="10em"` becomes compact at `82em`. Set `expandedWidth` and `compactWidth` on `ResponsiveAside`; it reserves only the compact width and expands the full menu over adjacent content on hover, keyboard focus, or when its toggle button is activated. In compact mode, every interactive menu row must have an icon whenever a suitable icon exists. Text-only rows remain supported when an icon would not add meaningful value. Use `ResponsiveInline` directly only when the application needs to build a different sidebar surface.
 
+The compact rail uses `z-index: calc(var(--z-index-dropdown) - 1)` while expanded and during its closing transition. To keep a sticky application header above the open rail, use `z-index: var(--z-index-dropdown)` or higher on the header. The full-width sidebar and collapsed compact rail keep their default `z-index: 3`.
+
 Use `inlineCollapsed` with `onInlineCollapsedChange` when application state controls inline dismissal, or `defaultInlineCollapsed` for an uncontrolled initial state. `useResponsive()` exposes `inlineCollapsed`, `collapseInline()`, and `restoreInline()` to compound children.
 
 Set `inlineCollapsedStorageKey` on `ResponsiveProvider` to remember inline dismissal across navigation and reloads. Session storage is the default, matching `openItemsStorageKey`; use `inlineCollapsedStorage="local"` to retain the choice across browser restarts. A saved boolean takes precedence over `defaultInlineCollapsed`. Controlled `inlineCollapsed` does not read or write storage. Compact hover expansion and the Drawer's open state remain temporary.
@@ -364,11 +366,13 @@ function App() {
 
 Create the driver once outside rendering, or memoize it. `target` accepts a CSS selector for one or more page surfaces, including a separate sticky header. Keep the Drawer and its portal outside the target surfaces. Keep a menu button available as an alternative to dragging.
 
-The reveal driver provides touch dragging, page opacity, and the menu-facing edge shadow. Drawer keeps focus inside the menu, blocks page interaction, supports Escape, and restores focus on close. Reduced motion is respected. Ordinary Drawer and SidebarMenu imports exclude the reveal JavaScript; only the additional CSS is included by default. See [the demo](/web/patterns-and-extensions/sidebar-menu/#reveal-navigation-on-narrow-screens) and [Drawer setup](/web/components/drawer/#reveal-the-page).
+The reveal driver provides touch dragging, page opacity, and the menu-facing edge shadow. Drawer keeps focus inside the menu, blocks page interaction, supports Escape, and restores focus on close. Reduced motion is respected. Ordinary Drawer and SidebarMenu imports exclude the reveal JavaScript; only the additional CSS is included by default. See [the demo](/web/patterns-and-extensions/sidebar-menu/#reveal-navigation-demo) and [Drawer setup](/web/components/drawer/#reveal-the-page).
 
 #### Dismissible inline navigation
 
-`ResponsiveAside` provides the complete inline sidebar surface, scrolling, spacing, optional resizing, drag-to-dismiss behavior, and hamburger restoration:
+`ResponsiveAside` provides the complete inline sidebar surface, scrolling, spacing, optional resizing, drag-to-dismiss behavior, and hamburger restoration.
+
+Scroll gestures stay inside an overflowing sidebar when reaching either end. When its content fits, gestures can scroll the page. Override this behavior with `scrollViewProps.style.overscrollBehaviorY` or by applying `overscroll-behavior-y` to a class passed through `scrollViewProps.className`.
 
 ```tsx
 function AppNavigation() {
@@ -444,7 +448,7 @@ The icon-only hamburger uses the same text for its `aria-label` and `tooltip`, g
 
 <Examples.SidebarMenuResponsiveNavigation />
 
-### Reveal navigation on narrow screens
+### Reveal navigation \{#reveal-navigation-demo\}
 
 Use the optional Drawer reveal driver to keep the menu stationary while the page moves right. The page becomes translucent and cannot be interacted with while the menu is open. The close button sits on the right, with a subtle border below the menu header.
 
@@ -476,7 +480,7 @@ Turn on “Payments needs more space” to make the sidebar compact and select P
 
 <Examples.SidebarMenuPropsController />
 
-### Toggle outside the provider
+### Toggle outside provider
 
 Give `SidebarMenu.Toggle` and `ResponsiveProvider` the same unique `scopeId` to place the toggle elsewhere in your application, such as a header outside the navigation provider. The toggle controls inline dismissal and the Drawer.
 

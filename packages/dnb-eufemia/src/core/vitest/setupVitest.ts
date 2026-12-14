@@ -5,9 +5,10 @@
  * - @testing-library/jest-dom matchers
  * - Custom matchers (toNeverResolve)
  * - jest-axe setup
- * - bypassActWarning
+ * - Fails tests that log act() warnings or unexpected Eufemia warnings
  */
 
+import { format } from 'node:util'
 import { expect, beforeEach, beforeAll, afterAll } from 'vitest'
 import '@testing-library/jest-dom/vitest'
 import { waitFor } from '@testing-library/react'
@@ -78,48 +79,69 @@ if (typeof window !== 'undefined') {
   window.scrollBy = () => undefined
 }
 
-// Silence known noisy console output globally
+// Collect act() and Eufemia warnings, so the test that caused them fails
 const originalError = console.error
 const originalLog = console.log
-const originalWarn = console.warn
 
 // ANSI escape prefix used by Eufemia's warn() helper
 const eufemiaAnsiPrefix =
   '\u001b[0m\u001b[1m\u001b[38;5;23m\u001b[48;5;152m'
 
+const actWarningPattern =
+  /not wrapped in act|not configured to support act|suspended inside an `act` scope/
+
+const actWarnings: Array<string> = []
+const unexpectedEufemiaWarnings: Array<string> = []
+
 beforeAll(() => {
   console.error = (...args) => {
     const msg = String(args[0] ?? '')
-    if (
-      /not wrapped in act/.test(msg) ||
-      /not configured to support act/.test(msg) ||
-      /component suspended inside an `act` scope/.test(msg) ||
-      /Not implemented: navigation/.test(msg)
-    ) {
-      return
+    if (actWarningPattern.test(msg) && expect.getState().currentTestName) {
+      actWarnings.push(format(...args))
+      return // stop here
     }
     originalError.call(console, ...args)
   }
 
   console.log = (...args) => {
     const first = String(args[0] ?? '')
-    if (first.startsWith(eufemiaAnsiPrefix)) {
+    if (
+      first.startsWith(eufemiaAnsiPrefix) &&
+      expect.getState().currentTestName
+    ) {
+      unexpectedEufemiaWarnings.push(format(...args.slice(1)))
       return // stop here
     }
     originalLog.call(console, ...args)
   }
+})
 
-  console.warn = (...args) => {
-    const msg = String(args[0] ?? '')
-    if (msg.startsWith(eufemiaAnsiPrefix)) {
-      return // stop here
+// Runs after all afterEach hooks, so a failure does not skip cleanup
+beforeEach(({ onTestFinished }) => {
+  onTestFinished(() => {
+    const messages: Array<string> = []
+
+    if (actWarnings.length > 0) {
+      messages.push(
+        'React act() warning. Wrap the code that updates state in act(), or wait for the update with waitFor or findBy queries:\n\n' +
+          actWarnings.splice(0).join('\n\n')
+      )
     }
-    originalWarn.call(console, ...args)
-  }
+
+    if (unexpectedEufemiaWarnings.length > 0) {
+      messages.push(
+        'Unexpected Eufemia warning. Fix the cause, or use spyOnEufemiaWarn() and assert the warning when the test expects it:\n\n' +
+          unexpectedEufemiaWarnings.splice(0).join('\n')
+      )
+    }
+
+    if (messages.length > 0) {
+      throw new Error(messages.join('\n\n'))
+    }
+  })
 })
 
 afterAll(() => {
   console.error = originalError
   console.log = originalLog
-  console.warn = originalWarn
 })

@@ -14,7 +14,10 @@ export default function useSkeletonContext(skeleton: SkeletonShow) {
   const context = useContext(Context)
 
   return useMemo(
-    () => (skeleton ? { ...context, skeleton } : context),
+    () =>
+      skeleton || (skeleton === false && context.skeleton)
+        ? { ...context, skeleton }
+        : context,
     [context, skeleton]
   )
 }

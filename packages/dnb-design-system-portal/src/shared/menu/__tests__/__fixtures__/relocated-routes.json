@@ -517,7 +517,7 @@
   "web/extensions/forms/create-component": "web/forms/create-component",
   "web/extensions/forms/demo-cases/casedemo1": "web/forms/demo-cases/casedemo1",
   "web/extensions/forms/demo-cases/casedemo2": "web/forms/demo-cases/casedemo2",
-  "web/extensions/forms/demos": "web/forms/demos",
+  "web/extensions/forms/demos": "web/forms",
   "web/extensions/forms/feature-fields/Address/demos": "web/forms/feature-fields/Address",
   "web/extensions/forms/feature-fields/Address/events": "web/forms/feature-fields/Address/properties",
   "web/extensions/forms/feature-fields/Address/info": "web/forms/feature-fields/Address",

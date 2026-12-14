@@ -62,7 +62,7 @@ export const Default = () => {
             >
               <Form.MainHeading>Summary</Form.MainHeading>
               <Form.Card>
-                <Form.SubHeading>Deliver address</Form.SubHeading>
+                <Form.SubHeading>Delivery address</Form.SubHeading>
 
                 <Value.SummaryList layout="grid">
                   <Value.Name.First path="/firstName" />

@@ -21,6 +21,12 @@
     }
   }
 
+  // Plain th elements in the body rows contain their lines and focus ring as well.
+  // Without specificity, so any other position wins.
+  :where(& tbody th) {
+    position: relative;
+  }
+
   // The classes in :is() raise the specificity above the body cell defaults.
   // The cell rules have the same specificity and come later, so they override the row.
   @each $align in top, middle, bottom {

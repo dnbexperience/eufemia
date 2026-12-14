@@ -74,6 +74,10 @@ export default function TermDefinition(
   const skeletonClasses = createSkeletonClass('font', skeleton, context)
 
   const [active, setActive] = useState(false)
+  if (skeletonClasses && active) {
+    setActive(false)
+  }
+
   const triggerRef = useRef<HTMLSpanElement | null>(null)
   const id = useId()
   const { TermDefinition: tr = {} } = useTranslation()
@@ -120,6 +124,7 @@ export default function TermDefinition(
     className: clsx(
       'dnb-term-definition__trigger',
       'dnb-anchor',
+      'dnb-anchor--inherit-font',
       active && 'dnb-anchor--hover',
       skeletonClasses,
       className

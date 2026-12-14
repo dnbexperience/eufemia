@@ -40,7 +40,7 @@ import { Iterate } from '@dnb/eufemia/extensions/forms'
 ### Usage
 
 1. Define a `value` property with an array of items you want to iterate over. This can be a list of strings, objects, or any other type of data.
-2. Put [Field.\*](/web/forms/all-fields/) or [Values.\*](/web/forms/Value/) with an `itemPath` inside.
+2. Put [Field.\*](/web/forms/all-fields/) or [Value.\*](/web/forms/Value/) with an `itemPath` inside.
 
 ```tsx
 import { Iterate, Field } from '@dnb/eufemia/extensions/forms'
@@ -81,15 +81,15 @@ render(
 
 **NB:** There are many more demos in the [Iterate.Array](/web/forms/Iterate/Array/) component documentation and in each of the [iterate components](/web/forms/Iterate/components/).
 
-### Static generated fields
+### Primitive items as fields
 
 <PrimitiveItemsFields />
 
-### Static generated values
+### Primitive items as values
 
 <PrimitiveItemsValues />
 
-### Static generated in a Table
+### In a table
 
 <WithTable />
 
@@ -99,12 +99,12 @@ Using the [Iterate.AnimatedContainer](/web/forms/Iterate/AnimatedContainer/) wit
 
 <AnimatedContainer />
 
-### Toggle between a view and edit container
+### View and edit containers
 
 Using the [Iterate.ViewContainer](/web/forms/Iterate/ViewContainer/) and [Iterate.EditContainer](/web/forms/Iterate/EditContainer/).
 
 <ViewAndEditContainer />
 
-### Nested Iterate with PushContainer
+### Nested with PushContainer
 
 <NestedIterateWithPushContainer />

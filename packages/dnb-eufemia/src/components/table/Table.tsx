@@ -95,7 +95,7 @@ export type TableProps = {
    * Ref handle to collapse all expanded accordion rows. Send in a ref and use `.current()` to collapse all rows.
    * Default: `undefined`
    */
-  collapseAllHandleRef?: RefObject<() => void>
+  collapseAllHandleRef?: RefObject<(() => void) | null | undefined>
 } & TableStickyHeaderProps &
   TableStickyColumnProps
 
@@ -117,10 +117,10 @@ const Table = (componentProps: TableAllProps) => {
   const allProps = extendPropsWithContext(
     componentProps,
     tableDefaultProps,
-    context?.Table,
     {
       skeleton: context?.skeleton,
-    }
+    },
+    context?.Table
   )
 
   const {
@@ -147,16 +147,16 @@ const Table = (componentProps: TableAllProps) => {
   useStickyColumn(elementRef, allProps)
   const mergedRef = useCombinedRef(elementRef, ref)
 
-  const { trCountRef, rerenderAlias, totalCount } = useHandleOddEven({
-    children,
-  })
+  const { trCountRef, rerenderAlias, lastRows, onHiddenChange } =
+    useHandleOddEven({
+      children,
+      tableRef: elementRef,
+    })
   const collapseTrCallbacks = useRef<(() => void)[]>([])
 
   useEffect(() => {
     if (collapseAllHandleRef) {
-      const mutableCollapseAllHandleRef =
-        collapseAllHandleRef as RefObject<() => void>
-      mutableCollapseAllHandleRef.current = () => {
+      collapseAllHandleRef.current = () => {
         collapseTrCallbacks.current.forEach((callback) => callback())
       }
     }
@@ -194,7 +194,8 @@ const Table = (componentProps: TableAllProps) => {
         value={{
           trCountRef,
           rerenderAlias,
-          totalCount,
+          lastRows,
+          onHiddenChange,
           collapseTrCallbacks,
           allProps: {
             ...allProps,

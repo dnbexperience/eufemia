@@ -10,6 +10,7 @@ import {
   getThousandsSeparator,
 } from '../number-format/NumberUtils'
 import type { NumberFormatValue } from '../number-format/NumberUtils'
+import { parseDecimal } from '../number-format/utils/decimalValue'
 import { warn } from '../../shared/component-helper'
 import { IS_IOS } from '../../shared/helpers'
 import { safeSetSelection } from './text-mask/safeSetSelection'
@@ -97,6 +98,23 @@ export type InputMaskedMaskHandlerOptions = MaskParams & {
   currencyDisplay?: string | false
 }
 
+// Avoid exponent notation, such as "5e-7", which the mask cannot interpret
+const numberToPlainString = (value: unknown): string => {
+  const str = String(value)
+  const decimal =
+    typeof value === 'number' && str.includes('e') && parseDecimal(str)
+
+  if (!decimal) {
+    return str
+  }
+
+  return (
+    decimal.sign +
+    decimal.integer +
+    (decimal.fraction ? '.' + decimal.fraction : '')
+  )
+}
+
 export const correctNumberValue = ({
   localValue = null,
   props,
@@ -113,7 +131,7 @@ export const correctNumberValue = ({
       ? null
       : props.value === undefined
         ? undefined
-        : String(props.value)
+        : numberToPlainString(props.value)
 
   if (isNaN(parseFloat(value))) {
     return value

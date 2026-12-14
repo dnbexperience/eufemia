@@ -1,4 +1,4 @@
-const wait = (t: number) => new Promise((r) => setTimeout(r, t))
+import { act, waitFor } from '@testing-library/react'
 
 type CustomResizeTo = (opts: { width?: number; height?: number }) => void
 type CustomScrollTo = (opts: { top?: number }) => void
@@ -64,30 +64,53 @@ export async function testDirectionObserver() {
       .querySelector('.dnb-drawer-list__options')
       ?.getAttribute('style')
   ).toContain('max-height: 33.5rem;') // jsdom default is 768 innerHeight
-  ;(window.resizeTo as unknown as CustomResizeTo)({
-    height: 640, // change innerHeight
-  })
-  await wait(100)
 
-  expect(
-    document.querySelector('.dnb-drawer-list--bottom')
-  ).toBeInTheDocument()
-  expect(
-    document
-      .querySelector('.dnb-drawer-list__options')
-      ?.getAttribute('style')
-  ).toContain('max-height: 28rem;')
-  ;(window.scrollTo as unknown as CustomScrollTo)({
-    top: -640,
+  act(() => {
+    ;(window.resizeTo as unknown as CustomResizeTo)({
+      height: 640, // change innerHeight
+    })
   })
-  await wait(100)
 
-  expect(
-    document.querySelector('.dnb-drawer-list--top')
-  ).toBeInTheDocument()
-  expect(
-    document
-      .querySelector('.dnb-drawer-list__options')
-      ?.getAttribute('style')
-  ).toContain('max-height: 28rem;') // is now minHeight
+  await waitFor(() => {
+    expect(
+      document.querySelector('.dnb-drawer-list--bottom')
+    ).toBeInTheDocument()
+    expect(
+      document
+        .querySelector('.dnb-drawer-list__options')
+        ?.getAttribute('style')
+    ).toContain('max-height: 28rem;')
+  })
+
+  act(() => {
+    ;(window.scrollTo as unknown as CustomScrollTo)({
+      top: -640,
+    })
+  })
+
+  await waitFor(() => {
+    expect(
+      document.querySelector('.dnb-drawer-list--top')
+    ).toBeInTheDocument()
+    expect(
+      document
+        .querySelector('.dnb-drawer-list__options')
+        ?.getAttribute('style')
+    ).toContain('max-height: 28rem;') // is now minHeight
+  })
+}
+
+/**
+ * DrawerListPortal enables its position transition one animation frame
+ * after the list opens. Let that frame run inside act, so the state update
+ * does not land during a later await. With skipPortal, the update has no
+ * visible result to wait for.
+ */
+export async function waitForAnimationFrame() {
+  await act(
+    () =>
+      new Promise<void>((resolve) =>
+        window.requestAnimationFrame(() => resolve())
+      )
+  )
 }

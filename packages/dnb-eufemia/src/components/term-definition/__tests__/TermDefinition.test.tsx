@@ -2,6 +2,7 @@
  * Component Test: TermDefinition
  */
 
+import { useState } from 'react'
 import { fireEvent, render, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import TermDefinition from '../TermDefinition'
@@ -72,6 +73,40 @@ describe('TermDefinition', () => {
 
     fireEvent.keyDown(trigger, { key: 'Enter' })
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('closes the popover when the user enables skeleton', async () => {
+    const MockComponent = () => {
+      const [skeleton, setSkeleton] = useState(false)
+      return (
+        <TermDefinition
+          skeleton={skeleton}
+          content={
+            <button id="enable-skeleton" onClick={() => setSkeleton(true)}>
+              Enable skeleton
+            </button>
+          }
+        >
+          {term}
+        </TermDefinition>
+      )
+    }
+
+    render(<MockComponent />)
+    const trigger = document.querySelector('.dnb-term-definition__trigger')
+
+    await userEvent.click(trigger)
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    await waitFor(() => {
+      expect(document.querySelector('.dnb-term-definition')).toBeTruthy()
+    })
+
+    await userEvent.click(document.querySelector('#enable-skeleton'))
+
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    await waitFor(() => {
+      expect(document.querySelector('.dnb-term-definition')).toBeNull()
+    })
   })
 
   it('links aria attributes and description elements', async () => {

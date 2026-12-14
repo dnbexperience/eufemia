@@ -163,6 +163,7 @@ describe('useStickyHeader', () => {
 
     setSizes()
 
+    // A rem value stays in rem, so it follows a later root font size change
     expect(trElem.style.getPropertyValue('--table-top')).toEqual('4rem')
 
     // stickyOffset should support pixels as well
@@ -174,8 +175,64 @@ describe('useStickyHeader', () => {
 
     setSizes()
 
-    expect(trElem.style.getPropertyValue('--table-top')).toEqual('4rem')
+    expect(trElem.style.getPropertyValue('--table-top')).toEqual('64px')
   })
+
+  it.each([
+    ['3.5rem', '90px'],
+    ['-1rem', '180px'],
+  ])(
+    'should use the root font size for stickyOffset=%s',
+    (stickyOffset, scrollStart) => {
+      // Like larger text in the browser settings or on iOS
+      document.documentElement.style.fontSize = '20px'
+
+      try {
+        mockScrollTimelineSupport()
+        const { rerender } = render(
+          <Table sticky stickyOffset={stickyOffset}>
+            <BasicTable />
+          </Table>
+        )
+
+        const trElem = document.querySelector('tr')
+
+        setSizes()
+
+        // Table top (160px) minus the offset at a 20px root font size
+        expect(
+          trElem.style.getPropertyValue('--table-scroll-start')
+        ).toEqual(scrollStart)
+
+        rerender(
+          <Table sticky="css-position" stickyOffset={stickyOffset}>
+            <BasicTable />
+          </Table>
+        )
+
+        setSizes()
+
+        expect(trElem.style.getPropertyValue('--table-top')).toEqual(
+          stickyOffset
+        )
+
+        // Pixels do not depend on the root font size
+        rerender(
+          <Table sticky="css-position" stickyOffset={56}>
+            <BasicTable />
+          </Table>
+        )
+
+        setSizes()
+
+        expect(trElem.style.getPropertyValue('--table-top')).toEqual(
+          '56px'
+        )
+      } finally {
+        document.documentElement.style.removeProperty('font-size')
+      }
+    }
+  )
 
   it('should set --table-offset on scroll', () => {
     const { rerender } = render(
@@ -571,6 +628,30 @@ describe('useStickyHeader', () => {
     simulateScroll(320, scrollElem)
     expect(trElem.style.getPropertyValue('--table-offset')).toEqual(
       '200px'
+    )
+  })
+
+  it('should stick to the top of a scroll view with a scrollbar, since stickyOffset is meant for a page header', () => {
+    render(
+      <Table.ScrollView style={{ maxHeight: '20rem' }}>
+        <Table sticky stickyOffset="3.5rem">
+          <BasicTable />
+        </Table>
+      </Table.ScrollView>
+    )
+
+    const trElem: HTMLElement = document.querySelector('tr')
+    const scrollElem: HTMLElement =
+      document.querySelector('.dnb-scroll-view')
+
+    vi.spyOn(scrollElem, 'scrollHeight', 'get').mockReturnValue(1000)
+    vi.spyOn(scrollElem, 'offsetHeight', 'get').mockReturnValue(320)
+
+    setSizes()
+
+    simulateScroll(320, scrollElem)
+    expect(trElem.style.getPropertyValue('--table-offset')).toEqual(
+      '320px'
     )
   })
 

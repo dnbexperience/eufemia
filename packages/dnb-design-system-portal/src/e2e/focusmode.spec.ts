@@ -116,7 +116,7 @@ test.describe('Focus mode', () => {
       .toBe('32px')
   })
 
-  for (const hash of ['', '#radio-group']) {
+  for (const hash of ['', '#default']) {
     test(
       'should restore scroll position immediately' +
         (hash ? ' with a hash' : ''),
@@ -241,7 +241,7 @@ test.describe('Focus mode', () => {
       }
     })
 
-    await page.goto('/web/components/radio/?q=term#with-different-sizes')
+    await page.goto('/web/components/radio/?q=term#sizes')
     await waitForApp(page)
 
     const focusModeButton = page

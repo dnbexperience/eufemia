@@ -425,6 +425,11 @@ describe('SidebarMenuResizeHandle', () => {
   it('has no automated accessibility violations', async () => {
     const { container } = renderHandle()
 
+    // Let the initial measure frame run before axe
+    await act(
+      () => new Promise((resolve) => requestAnimationFrame(resolve))
+    )
+
     expect(await axeComponent(container)).toHaveNoViolations()
   })
 })

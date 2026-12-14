@@ -125,7 +125,7 @@ test('keeps a labeled close button within reach beside a sized child', async ({
 test.describe('Popover focus restoration', () => {
   test.beforeEach(async ({ page }) => {
     // A stalled subresource can hold back the load event after the portal is ready
-    await page.goto('/web/components/popover/#controlled-state', {
+    await page.goto('/web/components/popover/#controlled', {
       waitUntil: 'domcontentloaded',
     })
     await expect(page.locator('html')).toHaveAttribute(

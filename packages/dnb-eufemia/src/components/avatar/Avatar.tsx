@@ -123,8 +123,8 @@ const Avatar = (localProps: AvatarAllProps) => {
   const allProps = extendPropsWithContext(
     localProps,
     avatarDefaultProps,
-    context?.Avatar,
     { skeleton: context?.skeleton },
+    context?.Avatar,
     avatarGroupContext
   )
 

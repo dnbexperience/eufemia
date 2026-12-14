@@ -194,7 +194,7 @@ export const AccordionProviderGroupProperties: PropertiesTableProps = {
   },
   collapseAllHandleRef: {
     doc: 'Ref handle to collapse all expanded accordions. Send in a ref and use `.current()` to collapse all accordions. Defaults to `undefined`.',
-    type: 'React.RefObject<() => void>',
+    type: 'React.RefObject<(() => void) | null | undefined>',
     status: 'optional',
   },
   space: {

@@ -83,7 +83,7 @@ describe('NumberFormat component', () => {
       render(<NumberFormat.Currency value={1234.5} animate dir="rtl" />)
 
       expect(
-        document.querySelector('.dnb-animated-digits__formatted')
+        document.querySelector('.dnb-number-format__animated')
       ).toHaveAttribute('dir', 'ltr')
       expect(document.querySelector(displaySelector)).not.toHaveAttribute(
         'dir'
@@ -110,7 +110,7 @@ describe('NumberFormat component', () => {
         visible.querySelector('.dnb-number-format__suffix')
       ).toHaveTextContent('متاح')
       expect(
-        visible.querySelector('.dnb-animated-digits__formatted')
+        visible.querySelector('.dnb-number-format__animated')
       ).toHaveAttribute('dir', 'ltr')
     })
 

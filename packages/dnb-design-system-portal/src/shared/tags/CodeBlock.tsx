@@ -49,6 +49,10 @@ import {
   copyButtonStyle,
   showFocusModePaddingStyle,
   toolbarStyle,
+  previewCanvasStyle,
+  previewContainerStyle,
+  previewLayoutStyle,
+  previewCodeStyle,
 } from './CodeBlock.module.scss'
 import {
   LiveEditor,
@@ -72,6 +76,12 @@ export type CodeSectionProps = {
   hideCode?: boolean
   /** Show the preview without code actions or an editor. */
   previewOnly?: boolean
+  /** Render React content with an optional property panel and read-only code. */
+  preview?: {
+    content: ReactNode
+    properties?: ReactNode
+    toolbarAction?: ReactNode
+  }
   hidePreview?: boolean
   /**
    * Use this demo as the social preview; stack its flex group only during capture.
@@ -116,63 +126,81 @@ const CodeBlock = ({
     ) || [])[1] || 'jsx') as string
   }
 
-  if (((props && props.scope) || isReactLive) && language === 'jsx') {
+  const className = clsx(
+    codeBlockStyle,
+    createSkeletonClass('code', context.skeleton)
+  )
+  const code = exampleCode as string
+
+  if (
+    (props.preview || props.scope || isReactLive) &&
+    language === 'jsx'
+  ) {
     return (
-      <div
-        className={clsx(
-          codeBlockStyle,
-          createSkeletonClass('code', context.skeleton)
-        )}
-      >
-        <LiveCode code={exampleCode as string} {...props} />
+      <div className={className}>
+        <LiveCode code={code} {...props} />
       </div>
     )
-  } else {
-    return (
-      <Highlight
-        code={exampleCode as string}
-        language={language}
-        theme={prismTheme}
-        prism={Prism}
-      >
-        {({ className, tokens, getLineProps, getTokenProps }) => (
-          <div
-            className={clsx(
-              codeBlockStyle,
-              createSkeletonClass('code', context.skeleton)
-            )}
-          >
-            <CopyCodeButton
-              copyContent={String(exampleCode)}
-              variant="secondary"
-              className={copyButtonStyle}
-            />
-
-            {/* Focusable, so keyboard users can scroll wide code */}
-            <Tag as="pre" className={className} tabIndex={0}>
-              {cleanTokens(tokens).map((line, i) => {
-                const { key, ...lineProps } = getLineProps({
-                  line,
-                  key: i,
-                })
-                return (
-                  <div key={String(key)} {...lineProps}>
-                    {line.map((token, tokenKey) => {
-                      const { key: tokenKeyProp, ...tokenProps } =
-                        getTokenProps({ token, key: tokenKey })
-                      return (
-                        <span key={String(tokenKeyProp)} {...tokenProps} />
-                      )
-                    })}
-                  </div>
-                )
-              })}
-            </Tag>
-          </div>
-        )}
-      </Highlight>
-    )
   }
+
+  return (
+    <div className={className}>
+      <CopyCodeButton
+        copyContent={String(exampleCode)}
+        variant="secondary"
+        className={copyButtonStyle}
+      />
+      <HighlightedCode code={code} language={language} />
+    </div>
+  )
+}
+
+function HighlightedCode({
+  code,
+  language,
+  className,
+}: {
+  code: string
+  language: string
+  className?: string
+}) {
+  return (
+    <Highlight
+      code={code}
+      language={language}
+      theme={prismTheme}
+      prism={Prism}
+    >
+      {({
+        className: highlightClass,
+        tokens,
+        getLineProps,
+        getTokenProps,
+      }) => (
+        // Focusable, so keyboard users can scroll wide code
+        <Tag
+          as="pre"
+          className={clsx(highlightClass, className)}
+          tabIndex={0}
+        >
+          {cleanTokens(tokens).map((line, i) => {
+            const { key, ...lineProps } = getLineProps({ line, key: i })
+            return (
+              <div key={String(key)} {...lineProps}>
+                {line.map((token, tokenKey) => {
+                  const { key: tokenKeyProp, ...tokenProps } =
+                    getTokenProps({ token, key: tokenKey })
+                  return (
+                    <span key={String(tokenKeyProp)} {...tokenProps} />
+                  )
+                })}
+              </div>
+            )
+          })}
+        </Tag>
+      )}
+    </Highlight>
+  )
 }
 
 export default CodeBlock
@@ -246,6 +274,7 @@ function LiveCode(props: LiveCodeProps) {
     code: codeProp,
     hideCode: hideCodeProp,
     previewOnly,
+    preview,
     socialPreview,
     hidePreview: hidePreviewProp,
     surface: surfaceProp,
@@ -317,16 +346,20 @@ function LiveCode(props: LiveCodeProps) {
     }
   }, [isInFocusMode, savedScrollY])
 
+  const hasReactPreview = Boolean(preview)
   const codeToUse = useMemo(() => {
-    const code =
-      typeof props.code === 'string' ? prepareCode(props.code) : ''
+    if (hasReactPreview) {
+      return codeProp
+    }
+
+    const code = typeof codeProp === 'string' ? prepareCode(codeProp) : ''
 
     if (code.trim().length === 0) {
       return 'No Code provided'
     }
 
     return code
-  }, [props.code])
+  }, [codeProp, hasReactPreview])
 
   const transformCode = useCallback(
     (code: string) => (!noInline && noFragments ? `<>${code}</>` : code),
@@ -403,7 +436,13 @@ function LiveCode(props: LiveCodeProps) {
     />
   )
 
-  const codeEditor = (
+  const codeEditor = preview ? (
+    <HighlightedCode
+      code={codeToUse}
+      language={language}
+      className={clsx(previewCodeStyle, 'dnb-space__bottom--zero')}
+    />
+  ) : (
     <Space
       title="Make changes to see them live!"
       element="section"
@@ -419,20 +458,36 @@ function LiveCode(props: LiveCodeProps) {
   const socialPreviewMarker =
     socialPreview === undefined ? undefined : Boolean(socialPreview)
 
-  const previewContent = (
+  const previewProps = {
+    lang,
+    'data-visual-test': visualTest,
+    'data-social-preview': socialPreviewMarker,
+    'data-social-preview-layout':
+      socialPreview === 'stack' ? 'stack' : undefined,
+    'data-link-check': omitWrapper ? 'ignore' : undefined,
+  }
+  const example = preview ? (
+    <div
+      {...previewProps}
+      className="dnb-component-preview__content"
+      role="group"
+      aria-label="Live preview"
+    >
+      {preview.content}
+    </div>
+  ) : (
+    <LivePreview {...previewProps} className="dnb-live-preview" />
+  )
+
+  const canvas = (
     <PortalRoot.Provider lang={lang}>
-      <Theme colorScheme={colorScheme} surface={surface}>
+      <Theme
+        colorScheme={colorScheme}
+        surface={surface}
+        className={preview?.properties ? previewCanvasStyle : undefined}
+      >
         {omitWrapper ? (
-          <LivePreview
-            lang={lang}
-            className={clsx('dnb-live-preview')}
-            data-visual-test={visualTest}
-            data-social-preview={socialPreviewMarker}
-            data-social-preview-layout={
-              socialPreview === 'stack' ? 'stack' : undefined
-            }
-            data-link-check="ignore"
-          />
+          example
         ) : (
           <div
             data-link-check="ignore"
@@ -442,24 +497,22 @@ function LiveCode(props: LiveCodeProps) {
               showFocusModePadding && showFocusModePaddingStyle
             )}
           >
-            <LivePreview
-              lang={lang}
-              className={clsx('dnb-live-preview')}
-              data-visual-test={visualTest}
-              data-social-preview={socialPreviewMarker}
-              data-social-preview-layout={
-                socialPreview === 'stack' ? 'stack' : undefined
-              }
-            />
+            {example}
           </div>
         )}
       </Theme>
     </PortalRoot.Provider>
   )
+  const previewContent = preview?.properties ? (
+    <div className={previewLayoutStyle}>
+      {canvas}
+      {preview.properties}
+    </div>
+  ) : (
+    canvas
+  )
 
-  // The code editor is collapsible via an Accordion whenever a toggle is
-  // rendered in the toolbar (always for omitWrapper, or when hideCode is set).
-  // Without a toolbar there is no toggle, so the editor renders directly.
+  // Match the toolbar toggle with an accordion for the code panel.
   const showCodeToggle =
     !previewOnly && !hideToolbar && (omitWrapper || hideCodeProp)
 
@@ -473,6 +526,15 @@ function LiveCode(props: LiveCodeProps) {
     />
   )
 
+  const codeActions = preview ? (
+    <Flex.Horizontal layoutEngine="css" align="center" wrap={false}>
+      {preview.toolbarAction}
+      {codeToggleAccordion}
+    </Flex.Horizontal>
+  ) : (
+    codeToggleAccordion
+  )
+
   const previewToggleAccordion = (
     <Accordion
       variant="tertiary"
@@ -483,12 +545,15 @@ function LiveCode(props: LiveCodeProps) {
     />
   )
 
+  const Provider = preview ? PreviewProvider : LiveProvider
+
   return (
     <div
       ref={wrapperRef}
       id={focusModeId}
       className={clsx(
         liveCodeEditorStyle,
+        preview?.properties && previewContainerStyle,
         hideCode && 'hide-code',
         hidePreview && 'hide-preview',
         omitWrapper && 'omit-wrapper',
@@ -497,7 +562,7 @@ function LiveCode(props: LiveCodeProps) {
       )}
     >
       {!anotherBlockIsInFocusMode && (
-        <LiveProvider
+        <Provider
           ssr
           theme={prismTheme}
           code={codeToUse}
@@ -522,10 +587,10 @@ function LiveCode(props: LiveCodeProps) {
               className={clsx('dnb-live-toolbar', toolbarStyle)}
             >
               {omitWrapper ? (
-                !previewOnly && codeToggleAccordion
+                !previewOnly && codeActions
               ) : (
                 <>
-                  {!previewOnly && hideCodeProp && codeToggleAccordion}
+                  {!previewOnly && hideCodeProp && codeActions}
 
                   {isInFocusMode && (
                     <ChangeStyleTheme
@@ -597,11 +662,17 @@ function LiveCode(props: LiveCodeProps) {
               !hideCode && codeEditor
             ))}
 
-          <LiveError className="dnb-form-status dnb-form-status__text dnb-form-status--error" />
-        </LiveProvider>
+          {!preview && (
+            <LiveError className="dnb-form-status dnb-form-status__text dnb-form-status--error" />
+          )}
+        </Provider>
       )}
     </div>
   )
+}
+
+function PreviewProvider({ children }: { children: ReactNode }) {
+  return children
 }
 
 /**

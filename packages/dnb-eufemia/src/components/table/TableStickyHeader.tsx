@@ -10,7 +10,7 @@ export type TableStickyHeaderProps = {
   sticky?: boolean | 'css-position'
 
   /**
-   * Defines the offset (top) from where the header should start to stick. Use a `rem` value like `"3.5rem"`, or a number in pixels. You may define your app header height here, if you have a sticky header on your page.
+   * Defines the offset (top) from where the header should start to stick. Use a `rem` value like `"3.5rem"`, or a number in pixels. You may define your app header height here, if you have a sticky header on your page. With `sticky={true}`, the header sticks to the top of a `Table.ScrollView` that has its own vertical scrollbar instead.
    * Default: `0`
    */
   stickyOffset?: string | number
@@ -82,10 +82,14 @@ export const useStickyHeader = ({
 
         const setSizes = () => {
           offsetTopPx = parseFloat(String(stickyOffset)) || 0
-          if (offsetTopPx > 0) {
-            if (String(stickyOffset).includes('rem')) {
-              offsetTopPx = Math.round(offsetTopPx * 16)
-            }
+          let offsetTopRem: string = null
+          if (offsetTopPx !== 0 && String(stickyOffset).includes('rem')) {
+            offsetTopRem = `${offsetTopPx}rem`
+            // The root font size grows with larger text settings, e.g. on iOS
+            offsetTopPx *=
+              parseFloat(
+                getComputedStyle(document.documentElement).fontSize
+              ) || 16
           }
 
           const modalElem = getClosestParent(
@@ -126,9 +130,10 @@ export const useStickyHeader = ({
           setScrollRange()
 
           if (sticky === 'css-position') {
+            // A rem value keeps following the root font size without a new setSizes
             trElem.style.setProperty(
               '--table-top',
-              `${offsetTopPx / 16}rem`
+              offsetTopRem || `${offsetTopPx}px`
             )
             // The sticky row always applies the transform, so a leftover offset would stack on top
             trElem.style.removeProperty('--table-offset')
@@ -159,7 +164,13 @@ export const useStickyHeader = ({
             }
           }
 
-          offset -= hasScrollbar ? offsetTopPx : totalOffset
+          // stickyOffset is meant for a page header, so the header sticks to the top of a scroll view with its own scrollbar.
+          // With "css-position", the CSS "top" applies there as well.
+          if (!hasScrollbar) {
+            offset -= totalOffset
+          } else if (sticky === 'css-position') {
+            offset -= offsetTopPx
+          }
 
           // Stop at the last row, like the scroll timeline. This also avoids a scrollbar inside a Table.ScrollView
           const maxOffset = Math.max(0, tableHeight - thHeight)

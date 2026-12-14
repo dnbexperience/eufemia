@@ -21,6 +21,8 @@ import {
   LogoInTextExample,
 } from 'Docs/web/components/logo/Examples'
 
+import Preview from './Preview'
+
 ## Overview
 
 A ready-to-use Logo component with the needed SVGs.
@@ -28,6 +30,10 @@ A ready-to-use Logo component with the needed SVGs.
 This component provides DNB brand-family logos. For banks, partners, and other
 company logos, use the `@eufemia/logos` package or the public native
 [company-logo CDN](/web/ai-tools-and-resources/asset-cdn/#company-logos).
+
+### Preview
+
+<Preview />
 
 ### Import
 
@@ -44,7 +50,7 @@ import { Logo } from '@dnb/eufemia'
 
 ## Demos
 
-### Importing a logo
+### Import SVG
 
 To use a logo, the svg must be imported and handed to the `Logo` components through the `svg` property.
 
@@ -65,7 +71,7 @@ If no svg is provided, the `DnbDefault` logo is used by default:
 
 <LogoDefaultExample />
 
-### Change logo based on theme
+### Based on theme
 
 The `svg` property can also accept a function that returns a logo svg based on the current [theme](/web/styling-and-themes/brands-and-dark-mode/theme/) props.
 
@@ -75,7 +81,7 @@ import type { UseThemeReturn } from '@dnb/eufemia/shared/useTheme'
 
 <LogoChangeExample />
 
-### Customization
+### Size and color
 
 #### Default inherited height
 
@@ -89,7 +95,7 @@ You can choose to let the height be set by the inherited `height` instead by set
 
 <LogoInheritHeightExample />
 
-#### Fixed height and/or width
+#### Fixed size
 
 The logo's `height` and `width` can be fixed depending on your needs.
 

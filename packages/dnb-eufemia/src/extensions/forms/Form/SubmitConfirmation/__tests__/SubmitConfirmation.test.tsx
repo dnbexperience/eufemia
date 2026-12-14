@@ -736,7 +736,7 @@ describe('Form.SubmitConfirmation', { retry: isCI ? 5 : 0 }, () => {
     })
   })
 
-  it('should prevent "onSubmit" from being called', () => {
+  it('should prevent "onSubmit" from being called', async () => {
     const onSubmit = vi.fn()
 
     const { rerender } = render(
@@ -762,6 +762,15 @@ describe('Form.SubmitConfirmation', { retry: isCI ? 5 : 0 }, () => {
     )
 
     fireEvent.click(document.querySelector('button'))
+    expect(onSubmit).toHaveBeenCalledTimes(0)
+
+    await waitFor(() => {
+      expect(
+        document.querySelector(
+          '.dnb-forms-submit-indicator--state-pending'
+        )
+      ).toBeInTheDocument()
+    })
     expect(onSubmit).toHaveBeenCalledTimes(0)
   })
 

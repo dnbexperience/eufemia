@@ -57,7 +57,7 @@ render(
 )
 ```
 
-### Align vs Justify
+### Align vs justify
 
 `Flex.Container` has two props for positioning its children: `justify` and `align`. These map directly to CSS flexbox properties and their effect depends on the `direction` of the container:
 
@@ -73,7 +73,7 @@ In practice, this means:
 
 The main axis follows the direction: horizontal for `Flex.Horizontal`, vertical for `Flex.Vertical`. The cross axis is always perpendicular.
 
-### Horizontal and Vertical aliases
+### Horizontal and vertical aliases
 
 For shortening the usage of `direction="..."`, you can use:
 
@@ -151,7 +151,7 @@ Use `layoutEngine="css"` when migrating a layout to native gaps. The explicit `l
 
 ## Demos
 
-### No properties
+### Default
 
 <Examples.Default />
 
@@ -159,31 +159,31 @@ Use `layoutEngine="css"` when migrating a layout to native gaps. The explicit `l
 
 <Examples.HorizontalWithFlexItem />
 
-### Horizontal Flex.Item, `justify="center"`
+### Justify center
 
 <Examples.HorizontalWithFlexItemJustifyCenter />
 
-### Horizontal Flex.Item, `justify="flex-end"`
+### Justify flex-end
 
 <Examples.HorizontalWithFlexItemJustifyFlexEnd />
 
-### Horizontal Flex.Item, `align="center"`
+### Align center
 
 Centers items vertically inside a horizontal container.
 
 <Examples.HorizontalWithFlexItemAlignCenter />
 
-### Vertical Flex.Item, `align="center"`
+### Vertical with align center
 
 Centers items horizontally inside a vertical container.
 
 <Examples.VerticalWithFlexItemAlignCenter />
 
-### Horizontal with `size` and `grow`
+### Size and grow
 
 <Examples.LayoutHorizontalFlexGrowItems />
 
-### Horizontal Field.String
+### With Field.String
 
 Will wrap on small screens.
 
@@ -193,7 +193,7 @@ Will wrap on small screens.
 
 <Examples.VerticalWithFlexItem />
 
-### Vertical aligned Card
+### Vertical with Card
 
 <Examples.VerticalWithCard />
 
@@ -209,7 +209,7 @@ This example shows how to use the `Flex.Container` component to create a framed 
 
 <Examples.FramedLineDividers />
 
-### Deprecated Flex.withChildren compatibility example
+### Deprecated Flex.withChildren
 
 `Flex.withChildren` is a temporary compatibility adapter for wrapper components that relied on the legacy child-inspection engine. Do not use it for new integrations.
 

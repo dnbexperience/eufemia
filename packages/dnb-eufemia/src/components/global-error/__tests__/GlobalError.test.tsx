@@ -145,7 +145,9 @@ describe('GlobalError', () => {
     render(
       <Heading.Level reset={1}>
         <Heading>Page Title</Heading>
-        <GlobalError {...props} />
+        <Heading.Increase>
+          <GlobalError {...props} />
+        </Heading.Increase>
       </Heading.Level>
     )
 
@@ -266,5 +268,17 @@ describe('GlobalError scss', () => {
   it('should match style dependencies css', () => {
     const css = loadScss(require.resolve('../style/deps.scss'))
     expect(css).toMatchSnapshot()
+  })
+})
+
+describe('GlobalError with a scoped Provider skeleton', () => {
+  it('lets a scoped Provider skeleton={false} override the Provider skeleton', () => {
+    render(
+      <Provider skeleton GlobalError={{ skeleton: false }}>
+        <GlobalError statusCode="404" />
+      </Provider>
+    )
+
+    expect(document.querySelectorAll('.dnb-skeleton')).toHaveLength(0)
   })
 })

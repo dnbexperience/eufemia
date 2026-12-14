@@ -12,11 +12,17 @@ legacyDemosFragments:
 
 import * as Examples from './Examples'
 
+import Preview from './Preview'
+
 ## Overview
 
 `PortalRoot` is a React component that helps you make React's [createPortal](https://react.dev/reference/react-dom/createPortal).
 
 It lets you render some children into a different part of the DOM.
+
+### Preview
+
+<Preview />
 
 ### Import
 
@@ -181,11 +187,11 @@ When `off` is set, every form component inside the scope will have `translate="n
 
 ## Demos
 
-### PortalRoot \{#portalroot-demo\}
+### Default
 
 <Examples.PortalRootExample />
 
-### BrowserTranslate (Google Translate)
+### BrowserTranslate
 
 The `BrowserTranslate` helper prevents browser translation tools (e.g. Google Translate) from modifying form component content. It sets `translate="no"` on both the component itself and any portal-rendered content like dropdown lists.
 

@@ -716,7 +716,9 @@ function createMaskitoNumberOptions(mp: MaskParams): MaskitoOptions {
       value.slice(0, selection[0]) +
       data +
       value.slice(selection[1])
-    ).replace(stripFormatting, '')
+    )
+      .replaceAll(thousand, '')
+      .replace(stripFormatting, '')
 
     if (decimal !== '.') {
       raw = raw.replace(decimal, '.')

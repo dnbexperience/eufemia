@@ -7,7 +7,10 @@ import {
   fireEvent,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { axeComponent } from '../../../../../core/test-utils/testSetup'
+import {
+  axeComponent,
+  spyOnEufemiaWarn,
+} from '../../../../../core/test-utils/testSetup'
 import {
   DataContext,
   Field,
@@ -1494,7 +1497,9 @@ describe('Field.Date', () => {
 
     const getData = vi.fn(() => '04.03.2028')
 
-    day.focus()
+    act(() => {
+      day.focus()
+    })
     fireEvent.paste(day, { clipboardData: { getData } })
     await userEvent.click(document.querySelector('button[type="submit"]'))
 
@@ -1741,11 +1746,20 @@ describe('Field.Date', () => {
   })
 
   it('should not accept a value that is not a date', () => {
+    const log = spyOnEufemiaWarn()
+
     render(<Field.Date required value="31.02.2028" validateInitially />)
 
     expect(document.querySelector('[role="alert"]')).toHaveTextContent(
       nb.Date.errorRequired
     )
+    expect(log).toHaveBeenCalledWith(
+      expect.anything(),
+      'convertStringToDate got invalid date:',
+      '31.02.2028'
+    )
+
+    log.mockRestore()
   })
 
   it('should check the order and limits of a range in the return format', async () => {
@@ -4799,7 +4813,9 @@ describe('Field.Date', () => {
           document.querySelector('.dnb-form-status')
         ).not.toBeInTheDocument()
 
-        input.focus()
+        act(() => {
+          input.focus()
+        })
         fireEvent.blur(input, { relatedTarget: document.body })
 
         await waitFor(() => {

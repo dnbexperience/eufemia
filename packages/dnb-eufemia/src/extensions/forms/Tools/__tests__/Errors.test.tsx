@@ -20,7 +20,7 @@ describe('Tools.Errors', () => {
     expect(element.textContent).toBe(JSON.stringify(data, null, 2) + ' ')
   })
 
-  it('should render field errors', () => {
+  it('should render field errors', async () => {
     const error = new Error('Field error message')
 
     const { rerender } = render(
@@ -51,16 +51,18 @@ describe('Tools.Errors', () => {
       </Form.Handler>
     )
 
-    expect(element.textContent).toBe(
-      JSON.stringify(
-        {
-          fieldErrors: {},
-          formErrors: {},
-        },
-        null,
-        2
-      ) + ' '
-    )
+    await waitFor(() => {
+      expect(element.textContent).toBe(
+        JSON.stringify(
+          {
+            fieldErrors: {},
+            formErrors: {},
+          },
+          null,
+          2
+        ) + ' '
+      )
+    })
   })
 
   it('should omit field errors after a conditional field unmounts', async () => {
@@ -103,7 +105,7 @@ describe('Tools.Errors', () => {
     })
   })
 
-  it('should render form errors', () => {
+  it('should render form errors', async () => {
     const schema1: JSONSchema = {
       type: 'object',
       properties: {
@@ -152,16 +154,18 @@ describe('Tools.Errors', () => {
       </Form.Handler>
     )
 
-    expect(element.textContent).toBe(
-      JSON.stringify(
-        {
-          fieldErrors: {},
-          formErrors: {},
-        },
-        null,
-        2
-      ) + ' '
-    )
+    await waitFor(() => {
+      expect(element.textContent).toBe(
+        JSON.stringify(
+          {
+            fieldErrors: {},
+            formErrors: {},
+          },
+          null,
+          2
+        ) + ' '
+      )
+    })
   })
 
   it('should render Isolation required', async () => {

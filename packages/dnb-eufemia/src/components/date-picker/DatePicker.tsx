@@ -516,10 +516,10 @@ function DatePicker(externalProps: DatePickerAllProps) {
   )
 
   useEffect(() => {
-    if (disabled && open && !inline) {
+    if ((disabled || extendedProps.skeleton) && open && !inline) {
       hidePicker(undefined, true)
     }
-  }, [disabled, hidePicker, inline, open])
+  }, [disabled, extendedProps.skeleton, hidePicker, inline, open])
 
   // React to open prop changes (only when not inline)
   useEffect(() => {

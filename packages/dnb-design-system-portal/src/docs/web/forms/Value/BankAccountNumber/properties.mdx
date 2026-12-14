@@ -12,14 +12,22 @@ import { BankAccountNumberValueProperties } from '@dnb/eufemia/src/extensions/fo
 
 ## Properties
 
-### BankAccountNumber-specific properties
+### Value-specific
 
 <PropertiesTable props={BankAccountNumberValueProperties} />
 
-### General properties
+### General
 
 <PropertiesTable props={ValueProperties} />
 
 ## Translations
 
-<TranslationsTable localeKey={['BankAccountNumber']} />
+<TranslationsTable
+  localeKey={[
+    'BankAccountNumber.label',
+    'BankAccountNumber.labelSwedishBban',
+    'BankAccountNumber.labelSwedishBankgiro',
+    'BankAccountNumber.labelSwedishPlusgiro',
+    'BankAccountNumber.labelIban',
+  ]}
+/>

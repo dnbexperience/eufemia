@@ -16,13 +16,15 @@ import {
   SwitchExampleDisabled,
 } from 'Docs/web/components/switch/Examples'
 
-## Overview
+import Preview from './Preview'
 
-_Also known as a toggle switch or toggle._
+## Overview
 
 The Switch component (toggle) is a digital on/off switch. Toggle switches are best used for changing system functionalities and preferences. "Toggles may replace two radio buttons or a single checkbox to allow users to choose between two opposing states." – [Source][1]
 
-You may also check out the [Checkbox](/web/components/checkbox) component.
+### Preview
+
+<Preview />
 
 ### Import
 
@@ -36,9 +38,11 @@ import { Switch } from '@dnb/eufemia'
 - [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/switch)
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/switch)
 
-### When to use Switch vs Eufemia Forms
+### When to use Eufemia Forms
 
 <WhenToUseForms />
+
+You may also check out the [Checkbox](/web/components/checkbox) component.
 
 The Eufemia Forms equivalent of `Switch` is [Field.Boolean](/web/forms/base-fields/Boolean/) with the switch variant (`variant="switch"`), or [Field.Toggle](/web/forms/base-fields/Toggle/) for toggling between two values.
 
@@ -62,28 +66,28 @@ The label should describe what the toggle will do when the switch is on.
 
 ## Demos
 
-### Unchecked Switch
+### Unchecked
 
 <SwitchExampleDefault />
 
-### Checked Switch
+### Checked
 
 <SwitchExampleChecked />
 
-### Checked Switch with error message
+### Error
 
 <SwitchExampleErrorMessage />
 
-### Switch with suffix
+### With suffix
 
 <SwitchExampleSuffix />
 
-### Switch in different sizes
+### Sizes
 
 As for now, there are two sizes. `medium` is the default size.
 
 <SwitchExampleSizes />
 
-### Switch in disabled state
+### Disabled
 
 <SwitchExampleDisabled />

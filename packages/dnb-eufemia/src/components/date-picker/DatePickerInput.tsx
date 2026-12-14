@@ -292,18 +292,17 @@ function DatePickerInput(externalProps: DatePickerInputProps) {
       }
 
       try {
-        const separators = ['.', '/']
-        const possibleFormats = [resolvedMaskOrder.replace(/\//g, '-')]
-
-        // Generate all format variations with different separators and reversed versions
-        const baseFormats = [...possibleFormats]
-        baseFormats.forEach((date) => {
-          separators.forEach((sep) => {
-            const format = date.replace(/-/g, sep)
-            possibleFormats.push(format)
-            possibleFormats.push(format.split('').reverse().join(''))
-          })
-        })
+        const maskFormat = resolvedMaskOrder.replace(/\//g, '-')
+        const otherOrder = maskFormat.startsWith('y')
+          ? 'dd-MM-yyyy'
+          : 'yyyy-MM-dd'
+        const possibleFormats = [maskFormat, otherOrder].flatMap(
+          (format) => [
+            format,
+            format.replace(/-/g, '.'),
+            format.replace(/-/g, '/'),
+          ]
+        )
 
         let date: Date
         let index = 0
@@ -1001,7 +1000,10 @@ function hasFullDateStructure(value: string) {
     return false
   }
 
-  return /^(\d{1,4})[./-](\d{1,2})[./-](\d{1,4})$/.test(trimmed)
+  return (
+    /^\d{4}[./-]\d{1,2}[./-]\d{1,2}$/.test(trimmed) ||
+    /^\d{1,2}[./-]\d{1,2}[./-]\d{4}$/.test(trimmed)
+  )
 }
 
 function getCopyValue(date: Date, locale: string) {

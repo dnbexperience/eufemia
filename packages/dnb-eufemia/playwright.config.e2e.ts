@@ -45,12 +45,18 @@ export default defineConfig({
     },
     {
       name: 'chromium-animated-digits',
-      testMatch: 'AnimatedDigits.e2e.spec.ts',
+      testMatch: [
+        'AnimatedDigits.e2e.spec.ts',
+        'NumberFormat.e2e.spec.ts',
+      ],
       use: { browserName: 'chromium' },
     },
     {
       name: 'webkit-animated-digits',
-      testMatch: 'AnimatedDigits.e2e.spec.ts',
+      testMatch: [
+        'AnimatedDigits.e2e.spec.ts',
+        'NumberFormat.e2e.spec.ts',
+      ],
       use: { browserName: 'webkit' },
     },
     {
@@ -91,6 +97,11 @@ export default defineConfig({
         'TableStickyColumn.e2e.spec.ts',
       ],
       use: { browserName: 'webkit' },
+    },
+    {
+      name: 'chromium-multi-selection',
+      testMatch: 'MultiSelection.e2e.spec.ts',
+      use: { browserName: 'chromium' },
     },
     {
       name: 'chromium-outside-click',

@@ -648,6 +648,29 @@ describe('ValueBlock', () => {
       ).toHaveTextContent('THE LABEL')
     })
 
+    it('should provide "convertJsxToString" in an object as the second parameter', () => {
+      const transformLabel = vi.fn()
+
+      render(
+        <Value.String
+          label={<span>The label</span>}
+          transformLabel={(label, { convertJsxToString }) => {
+            transformLabel(label, { convertJsxToString })
+            return convertJsxToString(label).toUpperCase()
+          }}
+          showEmpty
+        />
+      )
+
+      expect(transformLabel).toHaveBeenLastCalledWith(
+        <span>The label</span>,
+        { convertJsxToString: expect.any(Function) }
+      )
+      expect(
+        document.querySelector('.dnb-forms-value-string')
+      ).toHaveTextContent('THE LABEL')
+    })
+
     it('should transform label using Value.Provider', () => {
       const transformLabel = vi.fn((label) => label.toUpperCase())
       render(

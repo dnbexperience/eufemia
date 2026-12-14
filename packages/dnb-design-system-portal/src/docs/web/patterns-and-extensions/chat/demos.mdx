@@ -10,13 +10,13 @@ import * as Examples from './Examples'
 
 ## Examples
 
-### Human support chat
+### Human support
 
 Messages can come from people without an AI service. Use `from="user"` for the current user and `from="assistant"` for the support adviser. Provide their names and avatars, and omit `aiGenerated`. `scrollBehavior="end"` follows the latest messages while preserving the reader's position when they scroll back. The application owns delivery and any typing signal.
 
 <Examples.HumanSupportChat />
 
-### Full chat experience
+### AI assistant
 
 A complete chat with an AI assistant. Choose a suggestion or write a message, e.g. "Block my card" or "Compare my spending", to see the tools, answer and sources stream in. Press stop to end the reply, or regenerate the last answer.
 
@@ -26,7 +26,7 @@ New chat opens an empty conversation and clears any draft or pending reply. The 
 
 <Examples.ChatExample />
 
-### Chat window and customer-service handover
+### In a Dialog with handover
 
 Compose a chat window with Dialog for its keyboard focus, close controls and responsive modal behavior. The input uses the large radius token inside the window. Suggestions sit above the input; the application owns sending them. A customer-service reply uses the assistant side with a headset avatar and no AI-generated label.
 
@@ -38,11 +38,11 @@ The application keeps a separate `AriaLive` region mounted and updates it once w
 
 <Examples.ChatAnnouncements />
 
-### Chat with compact input
+### Compact input
 
 <Examples.ChatCompact />
 
-### Chat with content in the conversation
+### Content without bubble
 
 User messages are placed on the right. Content like a list can be shown without a bubble by using `variant="plain"`.
 

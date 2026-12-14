@@ -918,3 +918,27 @@ describe('Avatar scss', () => {
     expect(css).toMatchSnapshot()
   })
 })
+
+describe('Avatar with a scoped Provider skeleton', () => {
+  it('lets a scoped Provider skeleton={false} override the Provider skeleton', () => {
+    render(
+      <Provider skeleton Avatar={{ skeleton: false }}>
+        <Avatar>AB</Avatar>
+      </Provider>
+    )
+
+    expect(document.querySelectorAll('.dnb-skeleton')).toHaveLength(0)
+  })
+
+  it('lets a scoped Provider skeleton={false} override the Provider skeleton for Avatar.Group', () => {
+    render(
+      <Provider skeleton AvatarGroup={{ skeleton: false }}>
+        <Avatar.Group label="Group">
+          <Avatar>AB</Avatar>
+        </Avatar.Group>
+      </Provider>
+    )
+
+    expect(document.querySelectorAll('.dnb-skeleton')).toHaveLength(0)
+  })
+})

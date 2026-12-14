@@ -8,7 +8,7 @@ export type UploadFileLinkProps = UploadFileAnchorProps &
   UploadFileButtonProps
 
 export const UploadFileLink = (props: UploadFileLinkProps) => {
-  const { onClick, text, href, download, ...rest } = props
+  const { onClick, text, href, download, fileName, ...rest } = props
 
   if (!onClick && !href) {
     return (
@@ -27,6 +27,7 @@ export const UploadFileLink = (props: UploadFileLinkProps) => {
       text={text}
       href={href}
       download={download}
+      fileName={fileName}
       {...rest}
     />
   )
@@ -60,16 +61,19 @@ type UploadFileAnchorProps = {
   text: string
   href: string
   download?: boolean
+
+  /** The download name when `text` is not the file name. */
+  fileName?: string
 } & SpacingProps
 
 const UploadFileAnchor = (props: UploadFileAnchorProps) => {
-  const { text, href, download } = props
+  const { text, href, download, fileName = text } = props
 
   return (
     <Anchor
       target="_blank"
       href={href}
-      download={download ? text : null}
+      download={download ? fileName : null}
       {...useSpacing(props, {
         className: 'dnb-anchor--no-launch-icon',
       })}

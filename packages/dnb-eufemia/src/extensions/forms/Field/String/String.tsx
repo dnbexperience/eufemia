@@ -30,7 +30,7 @@ export type FieldStringProps = FieldProps<string, undefined | string> & {
    */
   multiline?: boolean
   /**
-   * Class name set on the `<input>` DOM element.
+   * Class name set on the input wrapper (`.dnb-input`, or `.dnb-textarea` when `multiline` is used) that contains the `<input>` or `<textarea>` element.
    */
   inputClassName?: string
   /**

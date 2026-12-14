@@ -13,6 +13,11 @@ import { escapeRegexChars, isObject, warn } from './component-helper'
 import type { ICUFormatMessage } from './icuFormatMessage'
 import { LOCALE } from './defaults'
 
+// A message path such as "Field.errorRequired", as opposed to an already
+// translated sentence such as "Feltet må fylles ut."
+// eslint-disable-next-line security/detect-unsafe-regex -- the repeated group starts with '.', which the preceding character class cannot match, so the quantifiers cannot overlap (no ReDoS)
+export const translationKeyPattern = /^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+$/
+
 export type TranslationId = string
 export type TranslationIdAsFunction<T = TranslationCustomLocales> = (
   messages: T & Translation
@@ -347,9 +352,8 @@ export function formatMessage(
       }
     }
     if (!found && typeof id === 'string') {
-      // Only warn when the id looks like a message path (e.g. "MyForm.title").
       // Raw strings passed directly (e.g. already-resolved translations) are not missing keys.
-      if (id.includes('.')) {
+      if (translationKeyPattern.test(id)) {
         warn(
           `formatMessage: Could not resolve translation key "${id}". It may be missing or incorrectly formatted.`
         )

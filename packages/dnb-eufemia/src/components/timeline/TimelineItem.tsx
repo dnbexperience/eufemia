@@ -77,8 +77,8 @@ const TimelineItem = (localProps: TimelineItemAllProps) => {
   const allProps = extendPropsWithContext(
     localProps,
     timelineItemDefaultProps,
-    context?.TimelineItem,
     { skeleton: context?.skeleton },
+    context?.TimelineItem,
     timelineContext
   )
 

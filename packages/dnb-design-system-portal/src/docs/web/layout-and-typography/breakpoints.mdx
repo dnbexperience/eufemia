@@ -38,7 +38,7 @@ import {
 
 To make media queries more declarative and easier to handle from JavaScript, you may be interested in using both the `MediaQuery` React component and the `useMediaQuery` React hook.
 
-## Media Queries Properties Table
+## Media query properties
 
 UX designers are using a 12 column system during their design processes.
 
@@ -77,7 +77,7 @@ Here is how ranges breaks down in pixels:
 - The medium range goes from 640.1px to 960px
 - The large range goes from 960.1px to infinity
 
-### UX Design and Breakpoints
+### UX design and breakpoints
 
 When dealing with breakpoints, UX often designs only for two sizes. This leads to an unknown size between breakpoints. Check with your UX designer how your application should behave when the screen size is in between.
 
@@ -133,7 +133,7 @@ The returned constants like `isLarge` etc. are within "breakpoint ranges" – li
 
 See the [table above](#breakpoint-ranges) for the available breakpoints and their corresponding media queries.
 
-#### SSR (Server Side Render) usage
+#### Server-side rendering (SSR)
 
 To lower the possibility of CLS (Cumulative Layout Shift) on larger screens, you can use the `isSSR` property. Try to use it in combination with `isLarge` because the negative CLS experience is most noticeable on larger screens:
 
@@ -350,7 +350,7 @@ or like this:
 }
 ```
 
-## Media Queries Examples
+## Media query examples
 
 ```css
 @media screen and (max-width: 40em) {

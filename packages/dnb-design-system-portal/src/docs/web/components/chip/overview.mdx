@@ -22,9 +22,15 @@ import {
   LongLabels,
 } from 'Docs/web/components/chip/Examples'
 
+import Preview from './Preview'
+
 ## Overview
 
 Chip is a compact, selectable option for filters, categories, and short choices. The component name is singular because each instance represents one chip.
+
+### Preview
+
+<Preview />
 
 ### Import
 
@@ -87,7 +93,7 @@ Use `icon` for a CountryFlag or an Avatar with a logo. Keep the image decorative
 
 <FlagsAndLogos />
 
-### Group labels, layout, and status
+### Groups
 
 Share selection state and a label with Chip.Group. Use `layoutDirection="column"` to stack the options, `suffix` for guidance, and `status` for a group message.
 
@@ -113,7 +119,7 @@ Use `tooltip` for extra context. With `labelSrOnly`, the name is available to sc
 
 <Tooltips />
 
-### Error messages
+### Error
 
 <Error />
 
@@ -125,7 +131,7 @@ Use `tooltip` for extra context. With `labelSrOnly`, the name is available to sc
 
 <Skeleton />
 
-### Selected, disabled, and read-only states
+### States
 
 <States />
 

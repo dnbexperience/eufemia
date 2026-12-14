@@ -144,7 +144,7 @@ describe('skeleton={false} inside a Provider with skeleton', () => {
     ],
     [
       'Avatar',
-      <Avatar key="avatar" skeleton={false}>
+      <Avatar key="avatar" hasLabel skeleton={false}>
         A
       </Avatar>,
     ],

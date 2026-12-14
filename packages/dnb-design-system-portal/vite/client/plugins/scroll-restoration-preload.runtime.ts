@@ -4,15 +4,18 @@
     const navigation = performance.getEntriesByType('navigation')[0] as
       | PerformanceNavigationTiming
       | undefined
-    const position = Number(sessionStorage.getItem('scroll-window'))
     if (
       navigation?.type !== 'reload' ||
-      location.hash ||
-      new URLSearchParams(location.search).has('focusmode') ||
-      !Number.isFinite(position) ||
-      position <= 0
+      new URLSearchParams(location.search).has('focusmode')
     ) {
       return
+    }
+
+    if (!location.hash) {
+      const position = Number(sessionStorage.getItem('scroll-window'))
+      if (!Number.isFinite(position) || position <= 0) {
+        return
+      }
     }
 
     const style = document.createElement('style')

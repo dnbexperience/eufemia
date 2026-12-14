@@ -32,6 +32,8 @@ export type MountState = {
   isVisible?: boolean
   isFocused?: boolean
   wasStepChange?: boolean
+  /** Schema errors for item paths, e.g. "/path/0", belong to the field at "/path" */
+  includeItemErrors?: boolean
 }
 
 export type EventListenerCall = {

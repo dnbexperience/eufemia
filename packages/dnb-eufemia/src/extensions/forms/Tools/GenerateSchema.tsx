@@ -14,13 +14,13 @@ export type GenerateSchemaReturn = {
 }
 export type GenerateSchemaProps = {
   log?: boolean
-  generateRef?: RefObject<() => GenerateSchemaReturn>
+  generateRef?: RefObject<(() => GenerateSchemaReturn) | null | undefined>
   filterData?: FilterData
   children: ReactNode
 }
 export type GenerateRef = NonNullable<
-  GenerateSchemaProps['generateRef']
->['current']
+  NonNullable<GenerateSchemaProps['generateRef']>['current']
+>
 
 export const schemaParams = [
   'minLength',
@@ -182,10 +182,7 @@ export default function GenerateSchema(props: GenerateSchemaProps) {
     }
 
     if (generateRef) {
-      const mutableGenerateRef = generateRef as RefObject<
-        () => GenerateSchemaReturn
-      >
-      mutableGenerateRef.current = generate
+      generateRef.current = generate
     }
   }
 

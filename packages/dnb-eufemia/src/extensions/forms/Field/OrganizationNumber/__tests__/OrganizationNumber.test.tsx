@@ -1,5 +1,11 @@
 import { axeComponent } from '../../../../../core/test-utils/testSetup'
-import { render, waitFor, screen, fireEvent } from '@testing-library/react'
+import {
+  act,
+  render,
+  waitFor,
+  screen,
+  fireEvent,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { Validator } from '../../..'
 import { Field, Form } from '../../..'
@@ -88,7 +94,9 @@ describe('Field.OrganizationNumber', () => {
     await userEvent.type(element, '{Backspace>9}')
     expect(element).toHaveValue('')
 
-    element.blur()
+    act(() => {
+      element.blur()
+    })
 
     await expect(() => {
       expect(screen.queryByRole('alert')).toBeInTheDocument()
@@ -104,7 +112,9 @@ describe('Field.OrganizationNumber', () => {
     await userEvent.type(element, '{Backspace>9}')
     expect(element).toHaveValue('')
 
-    element.blur()
+    act(() => {
+      element.blur()
+    })
 
     await waitFor(() => {
       expect(screen.queryByRole('alert')).toBeInTheDocument()

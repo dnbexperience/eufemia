@@ -9,6 +9,7 @@ redirect_from:
   - /uilib/forms/base-fields/ArraySelection/events
 ---
 
+import TranslationsTable from 'dnb-design-system-portal/src/shared/parts/TranslationsTable'
 import PropertiesTable from 'dnb-design-system-portal/src/shared/parts/PropertiesTable'
 import { ArraySelectionProperties } from '@dnb/eufemia/src/extensions/forms/Field/ArraySelection/ArraySelectionDocs'
 import {
@@ -18,17 +19,22 @@ import {
 
 ## Properties
 
-### Field-specific properties
+### Field-specific
 
 <PropertiesTable props={ArraySelectionProperties} showDefaultValue />
 
-### General properties
+### General
 
 <PropertiesTable
   props={FieldProperties}
   valueType="Array<string | number>"
+  omit={['width']}
 />
 
 ## Events
 
 <PropertiesTable props={FieldEvents} />
+
+## Translations
+
+<TranslationsTable localeKey={['Field']} />

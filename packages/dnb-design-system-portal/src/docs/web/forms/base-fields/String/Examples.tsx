@@ -130,7 +130,7 @@ export const WithHelp = () => {
         help={{
           title: 'Help is available',
           content:
-            'Take the time to help other people without expecting a reward or gratitude is definitely important in living an optimistic life.',
+            'Taking the time to help other people without expecting a reward or gratitude is definitely important in living an optimistic life.',
         }}
         onChange={(value) => console.log('onChange', value)}
       />
@@ -301,7 +301,7 @@ export const ValidateMaximumLengthCustomError = () => {
         onChange={(value) => console.log('onChange', value)}
         maxLength={8}
         errorMessages={{
-          maxLength: "You can't write THAT long.. Max 8 chars!",
+          maxLength: "You can't write THAT long. Max 8 chars!",
         }}
       />
     </ComponentBox>
@@ -341,7 +341,7 @@ export const AsynchronousExternalChangeValidator = () => {
     <ComponentBox>
       <Field.String
         defaultValue="foo"
-        label="Label text (minimum 4 characters)"
+        label="Label text (minimum 5 characters)"
         onChangeValidator={(value) =>
           new Promise((resolve) =>
             setTimeout(
@@ -381,7 +381,7 @@ export const AsynchronousExternalBlurValidator = () => {
     <ComponentBox>
       <Field.String
         defaultValue="foo"
-        label="Label text (minimum 4 characters)"
+        label="Label text (minimum 5 characters)"
         onBlurValidator={(value) =>
           new Promise((resolve) =>
             setTimeout(

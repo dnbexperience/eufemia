@@ -734,6 +734,10 @@ describe('Provider', () => {
 
       expect(loader).toHaveBeenCalledTimes(1)
       expect(loader).toHaveBeenCalledWith('nb-NO')
+
+      await waitFor(() => {
+        expect(document.querySelector('span').textContent).toBe('Async NB')
+      })
     })
 
     it('should render loaded translations after async load completes', async () => {
@@ -992,6 +996,10 @@ describe('Provider', () => {
       )
 
       expect(loader).toHaveBeenCalledWith('en-GB')
+
+      await waitFor(() => {
+        expect(document.querySelector('span').textContent).toBe('Async EN')
+      })
     })
 
     it('should cascade parent static translations to child before loader resolves', async () => {

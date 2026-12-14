@@ -584,3 +584,20 @@ describe('Breadcrumb scss', () => {
     )
   })
 })
+
+describe('Breadcrumb with a scoped Provider skeleton', () => {
+  it('lets a scoped Provider skeleton={false} override the Provider skeleton', () => {
+    render(
+      <Provider skeleton Breadcrumb={{ skeleton: false }}>
+        <Breadcrumb
+          data={[
+            { href: '/', text: 'Home' },
+            { href: '/page', text: 'Page' },
+          ]}
+        />
+      </Provider>
+    )
+
+    expect(document.querySelectorAll('.dnb-skeleton')).toHaveLength(0)
+  })
+})

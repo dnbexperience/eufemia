@@ -453,6 +453,7 @@ button .dnb-form-status__text {
   text-decoration: underline;
   text-decoration-color: transparent;
   text-decoration-thickness: 0.095rem;
+  text-decoration-thickness: round(nearest, 0.095rem, 1px);
   text-underline-offset: 0.375em;
   transition: text-decoration-color 250ms ease-in-out;
 }
@@ -595,6 +596,9 @@ html:not([data-whatintent=touch]) .dnb-button--tertiary:active:not([disabled]):w
   overflow-wrap: break-word;
   white-space: normal;
 }
+.dnb-button.dnb-button--inherit-font, .dnb-h--xx-large .dnb-button, .dnb-h--x-large .dnb-button, .dnb-h--large .dnb-button, .dnb-h--medium .dnb-button, .dnb-h--basis .dnb-button, .dnb-h--small .dnb-button, .dnb-h--x-small .dnb-button {
+  font-family: inherit;
+}
 .dnb-button__icon {
   margin: var(--button-icon-margin-top) var(--button-icon-margin-right) 0 var(--button-icon-margin-left);
 }
@@ -607,6 +611,7 @@ html:not([data-whatintent=touch]) .dnb-button--tertiary:active:not([disabled]):w
   --button-color-text--focus: var(--token-color-text-action-focus);
   color: var(--button-color-text, var(--button-color-text--default));
   background-color: var(--button-color-bg, var(--button-color-bg--default));
+  font-family: var(--font-family-action);
 }
 .dnb-button--primary .dnb-button__icon, .dnb-button--secondary .dnb-button__icon, .dnb-button--tertiary .dnb-button__icon {
   color: var(--button-color-icon, var(--button-color-icon--default));
@@ -1380,12 +1385,6 @@ button.dnb-button::-moz-focus-inner {
   animation-timing-function: var(--progress-indicator-timing);
   animation-iteration-count: infinite;
 }
-@media (prefers-reduced-motion: reduce) {
-  .dnb-progress-indicator__circular__line {
-    animation-duration: 0.01ms;
-    animation-iteration-count: 1;
-  }
-}
 .dnb-progress-indicator__circular__line.background {
   stroke-dashoffset: var(--progress-indicator-circular-circle-offset--max);
 }
@@ -1401,6 +1400,17 @@ button.dnb-button::-moz-focus-inner {
 }
 .dnb-progress-indicator__circular__line.paused {
   animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dnb-progress-indicator__circular .dnb-progress-indicator__circular__line {
+    animation-name: none;
+  }
+  .dnb-progress-indicator__circular:not(.dnb-progress-indicator__circular--has-progress-value) .dnb-progress-indicator__circular__line.dark {
+    stroke-dashoffset: calc(var(--progress-indicator-circular-circle) * 0.75) !important;
+  }
+  .dnb-progress-indicator__circular:not(.dnb-progress-indicator__circular--has-progress-value) .dnb-progress-indicator__circular__line.dark ~ .dnb-progress-indicator__circular__line.light {
+    visibility: hidden;
+  }
 }
 .dnb-progress-indicator__circular--has-progress-value .dnb-progress-indicator__circular__line {
   animation-name: none;
@@ -1467,9 +1477,9 @@ button.dnb-button::-moz-focus-inner {
 }
 @media (prefers-reduced-motion: reduce) {
   .dnb-progress-indicator__linear__bar1-animation {
-    right: 0;
-    animation-duration: 0.01ms;
-    animation-iteration-count: 1;
+    left: 30%;
+    right: 30%;
+    animation: none;
   }
 }
 .dnb-progress-indicator__linear__bar2-animation {
@@ -1478,9 +1488,7 @@ button.dnb-button::-moz-focus-inner {
 }
 @media (prefers-reduced-motion: reduce) {
   .dnb-progress-indicator__linear__bar2-animation {
-    right: 0;
-    animation-duration: 0.01ms;
-    animation-iteration-count: 1;
+    display: none;
   }
 }
 html[data-visual-test] .dnb-progress-indicator__linear__bar1-animation {

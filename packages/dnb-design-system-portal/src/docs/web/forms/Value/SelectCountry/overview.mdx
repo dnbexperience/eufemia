@@ -42,13 +42,14 @@ You can use the `Value.SelectCountry.useCountry` hook to get the country name by
 import { Value } from '@dnb/eufemia/extensions/forms'
 
 const MyComponent = () => {
-  const { getCountryNameByIso } = Value.SelectCountry.useCountry('NO')
+  const { getCountryNameByIso } = Value.SelectCountry.useCountry()
+  const countryName = getCountryNameByIso('NO')
 }
 ```
 
 ## Demos
 
-### Interactive
+### With Field.SelectCountry
 
 <Examples.WithFieldAndValue />
 
@@ -60,7 +61,7 @@ const MyComponent = () => {
 
 <Examples.WithValue />
 
-### Use different locale
+### Different locale
 
 <Examples.DifferentLocale />
 

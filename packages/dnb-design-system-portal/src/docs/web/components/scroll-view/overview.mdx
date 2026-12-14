@@ -13,20 +13,15 @@ legacyDemosFragments:
 import { ScrollViewInfo } from 'Docs/web/components/scroll-view/Examples'
 import * as Examples from './Examples'
 
+import Preview from './Preview'
+
 ## Overview
 
 `ScrollView` creates a general-purpose horizontal or vertical scrolling area. It renders a `div`, supports native `div` attributes and [spacing properties](/web/layout-and-typography/layout/space/properties), and integrates with Eufemia components that need to identify their nearest scrolling container.
 
-Use it when content must scroll independently from the page, for example when a region has a constrained width or height. Set the constraint through `style`, `className`, or a surrounding layout.
+### Preview
 
-For component-specific behavior, prefer the specialized variants:
-
-- Use [`Table.ScrollView`](/web/components/table/) around tables.
-- Use [`List.ScrollView`](/web/components/list/) around lists, including when using `maxVisibleListItems`.
-
-`Dialog` and `Drawer` already use `ScrollView` internally, so they normally do not need another one around their content.
-
-<ScrollViewInfo />
+<Preview />
 
 ### Import
 
@@ -45,6 +40,19 @@ import { ScrollView } from '@dnb/eufemia/fragments'
 
 - [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/scroll-view)
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/scroll-view)
+
+### Usage
+
+Use it when content must scroll independently from the page, for example when a region has a constrained width or height. Set the constraint through `style`, `className`, or a surrounding layout.
+
+For component-specific behavior, prefer the specialized variants:
+
+- Use [`Table.ScrollView`](/web/components/table/) around tables.
+- Use [`List.ScrollView`](/web/components/list/) around lists, including when using `maxVisibleListItems`.
+
+`Dialog` and `Drawer` already use `ScrollView` internally, so they normally do not need another one around their content.
+
+<ScrollViewInfo />
 
 ### Scrollbar gutter
 

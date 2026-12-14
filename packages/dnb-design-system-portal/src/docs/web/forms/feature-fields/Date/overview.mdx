@@ -34,7 +34,7 @@ render(<Field.Date />)
 
 #### Internal validators exposed
 
-`Field.Date` exposes the `dateValidator` validator through its `onBlurValidator` property. Take a look at [this demo](/web/forms/feature-fields/Date/#extend-validation-with-custom-validation-function).
+`Field.Date` exposes the `dateValidator` validator through its `onBlurValidator` property. Take a look at [this demo](/web/forms/feature-fields/Date/#custom-validation).
 The `dateValidator` validator validates invalid dates and dates against the `minDate` and `maxDate` properties.
 
 #### Extending validators
@@ -72,11 +72,11 @@ render(<Field.Date onBlurValidator={myValidator} />)
 
 <Examples.LabelAndValue />
 
-### With a horizontal layout
+### Horizontal layout
 
 <Examples.HorizontalLayout />
 
-### Date range
+### Range
 
 <Examples.Range />
 
@@ -100,17 +100,17 @@ To enable the picker to close automatically, you have to set `showCancelButton` 
 
 <Examples.WithError />
 
-### Date limit validation
+### Min and max date
 
 The Date field will automatically display an error message if the selected date is before `minDate` or after `maxDate`.
 
 <Examples.DatePickerDateLimitValidation />
 
-### Validation - Required
+### Required
 
 <Examples.ValidationRequired />
 
-### Extend validation with custom validation function
+### Custom validation
 
 You can [extend the existing validation](/web/forms/create-component/useFieldProps/#validators) (`dateValidator`) with your own validation function.
 

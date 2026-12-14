@@ -22,6 +22,7 @@ import useId from '../../shared/helpers/useId'
 import { getOffsetTop } from '../../shared/helpers'
 import decodeHashId from '../../shared/helpers/decodeHashId'
 import { isDangerousHref } from '../../shared/helpers/isDangerousHref'
+import { opensNewTab } from '../../shared/helpers/opensNewTab'
 import IconPrimary from '../icon-primary/IconPrimary'
 import Tooltip from '../tooltip/Tooltip'
 import LaunchIcon from '../../icons/launch'
@@ -77,6 +78,10 @@ export type AnchorProps = {
    */
   noLaunchIcon?: boolean
   /**
+   * Set to `true` to inherit the font family from the parent element instead of using the action font. Defaults to `false`.
+   */
+  inheritFont?: boolean
+  /**
    * Disables the Anchor (no navigation, no hover). A custom `element`, such as a router `Link`, keeps its `href` or `to`, so the browser menu can still open it in a new tab. Keep a short reason nearby (e.g. using the `tooltip` property).
    */
   disabled?: boolean
@@ -93,6 +98,7 @@ const anchorDefaultProps: AnchorProps = {
   noUnderline: false,
   noIcon: false,
   noLaunchIcon: false,
+  inheritFont: false,
 }
 
 export function AnchorComponent(localProps: AnchorAllProps) {
@@ -130,6 +136,7 @@ export function AnchorComponent(localProps: AnchorAllProps) {
     noUnderline,
     noIcon,
     noLaunchIcon,
+    inheritFont,
     disabled,
     ...rest
   } = allProps
@@ -249,6 +256,7 @@ export function AnchorComponent(localProps: AnchorAllProps) {
               hasNoHover && 'dnb-anchor--no-hover',
               noStyle && 'dnb-anchor--no-style',
               hasNoUnderline && 'dnb-anchor--no-underline',
+              inheritFont && 'dnb-anchor--inherit-font',
               isDisabled && 'dnb-anchor--disabled',
               noIcon &&
                 !className?.includes('dnb-anchor--no-icon') &&
@@ -339,8 +347,7 @@ export function pickIcon(icon, className?: string) {
   return null
 }
 
-export const opensNewTab = (target: string, href: string): boolean =>
-  target === '_blank' && !/^(mailto|tel|sms):/i.test(href)
+export { opensNewTab }
 
 // Re-exported from the shared helper so importing it does not pull the whole
 // Anchor module (and its dependency chain) into lightweight consumers.

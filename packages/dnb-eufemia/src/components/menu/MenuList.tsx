@@ -8,6 +8,7 @@ import {
   handleMenuNavigation,
   isMenuNavigationKey,
 } from '../../shared/helpers/menuKeyboardNavigation'
+import { focusMenuItem, getNavigableMenuItems } from './menuFocus'
 
 export default function MenuList(props: MenuListProps) {
   const {
@@ -77,11 +78,7 @@ export default function MenuList(props: MenuListProps) {
     if (!menuEl) {
       return []
     }
-    return Array.from(
-      menuEl.querySelectorAll<HTMLElement>(
-        '[role="menuitem"]:not([aria-disabled="true"])'
-      )
-    )
+    return getNavigableMenuItems(menuEl)
   }, [])
 
   const focusByDomOrder = useCallback(
@@ -89,7 +86,7 @@ export default function MenuList(props: MenuListProps) {
       if (!context) {
         return
       }
-      element.focus({ preventScroll: true })
+      focusMenuItem(element)
       const refIndex = context.itemRefs.current.findIndex(
         (r) => r?.current === element
       )

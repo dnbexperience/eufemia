@@ -1,0 +1,39 @@
+---
+fullscreen: true
+hideInMenu: true
+search: false
+---
+
+import { VisuallyHidden } from '@dnb/eufemia/src'
+import {
+  Field,
+  Form,
+  makeAjvInstance,
+} from '@dnb/eufemia/src/extensions/forms'
+
+<VisuallyHidden element="h1">
+  Field.MultiSelection: Unavailable choices
+</VisuallyHidden>
+
+<Form.Handler
+  locale="en-GB"
+  defaultData={{ items: ['removed'] }}
+  ajvInstance={makeAjvInstance()}
+  schema={{
+    type: 'object',
+    properties: {
+      items: {
+        type: 'array',
+        items: { type: 'string', enum: ['available'] },
+      },
+    },
+  }}
+>
+  <Field.MultiSelection
+    label="Choices"
+    path="/items"
+    variant="inline"
+    data={[]}
+  />
+  <Form.SubmitButton text="Validate choices" />
+</Form.Handler>

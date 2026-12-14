@@ -2938,6 +2938,17 @@ describe('variants', () => {
 
         await openDropdown()
 
+        // Wait for the list to finish opening
+        const triggerId = document.querySelector(
+          '.dnb-dropdown__trigger'
+        ).id
+        await waitFor(() => {
+          expect(document.documentElement).toHaveAttribute(
+            'data-dnb-drawer-list-active',
+            triggerId
+          )
+        })
+
         expect(await axeComponent(result)).toHaveNoViolations()
       })
 
@@ -3707,6 +3718,14 @@ describe('variants', () => {
             <Field.Option value="bar">Bar</Field.Option>
           </Field.Selection>
         )
+
+        // Wait for the live region to announce the options and clear again
+        await waitFor(() => {
+          expect(document.body).toHaveTextContent('2 alternativer')
+        })
+        await waitFor(() => {
+          expect(document.body).not.toHaveTextContent('2 alternativer')
+        })
 
         expect(await axeComponent(result)).toHaveNoViolations()
       })

@@ -12,6 +12,7 @@ import {
 import { fireEvent, render, waitFor } from '@testing-library/react'
 import OriginalTooltip from '../Tooltip'
 import Anchor from '../../anchor/Anchor'
+import Button from '../../button/Button'
 import NumberFormat from '../../number-format/NumberFormat'
 import Popover, * as PopoverModule from '../../popover/Popover'
 import type { TooltipAllProps } from '../types'
@@ -95,6 +96,97 @@ describe('Tooltip', () => {
     })
   })
 
+  it.each([
+    ['Anchor', Anchor],
+    ['Button', Button],
+  ] as const)(
+    'dismisses a custom tooltip on a new-tab %s',
+    async (_, Link) => {
+      render(
+        <Link
+          href="/destination"
+          target="_blank"
+          tooltip={
+            <OriginalTooltip noAnimation>Custom tooltip</OriginalTooltip>
+          }
+        >
+          Visit destination
+        </Link>
+      )
+
+      const link = document.querySelector('a')
+      const customTooltip = () =>
+        Array.from(document.querySelectorAll('[role="tooltip"]')).find(
+          (tooltip) => tooltip.textContent === 'Custom tooltip'
+        )
+
+      act(() => link.focus())
+      await waitFor(() => expect(customTooltip()).toBeVisible())
+      const describedBy = link.getAttribute('aria-describedby')
+      expect(describedBy).toBeTruthy()
+
+      fireEvent.click(link)
+      await act(() => wait(0))
+      fireEvent.blur(link)
+      fireEvent.focus(link)
+      expect(customTooltip()).toBeUndefined()
+      expect(link).toHaveAttribute('aria-describedby', describedBy)
+    }
+  )
+
+  it('shows the tooltip on fresh focus after clicking an unfocused new-tab link', async () => {
+    render(
+      <Tooltip
+        targetElement={
+          <a href="/destination" target="_blank">
+            Visit destination
+          </a>
+        }
+      >
+        Opens in new tab
+      </Tooltip>
+    )
+
+    const link = document.querySelector('a')
+    fireEvent.mouseEnter(link)
+    expect(getMainElem()).toBeVisible()
+
+    fireEvent.click(link)
+    await act(() => wait(0))
+    expect(getMainElem()).toBeNull()
+    expect(document.body).toHaveFocus()
+
+    act(() => link.focus())
+    expect(getMainElem()).toBeVisible()
+  })
+
+  it('keeps a custom tooltip open when a React handler cancels navigation', async () => {
+    const onClick = vi.fn((event) => event.preventDefault())
+
+    render(
+      <Anchor
+        href="/destination"
+        target="_blank"
+        tooltip={
+          <OriginalTooltip noAnimation>Custom tooltip</OriginalTooltip>
+        }
+        onClick={onClick}
+      >
+        Visit destination
+      </Anchor>
+    )
+
+    const link = document.querySelector('a')
+    fireEvent.focus(link)
+    await waitFor(() => expect(getMainElem()).toBeVisible())
+
+    fireEvent.click(link)
+    await act(() => wait(0))
+
+    expect(onClick).toHaveBeenCalledOnce()
+    expect(getMainElem()).toBeVisible()
+  })
+
   it('keeps the Popover max width', async () => {
     render(<Tooltip open>Tooltip content</Tooltip>)
 
@@ -122,7 +214,7 @@ describe('Tooltip', () => {
       expect(getMainElem()).toHaveClass('dnb-tooltip--active')
     })
 
-    document.dispatchEvent(new Event(MODAL_OPEN_EVENT))
+    act(() => document.dispatchEvent(new Event(MODAL_OPEN_EVENT)))
 
     await waitFor(() => {
       expect(getMainElem()).toHaveClass('dnb-tooltip--hide')
@@ -185,7 +277,7 @@ describe('Tooltip', () => {
 
     const button = document.querySelector('button')
     fireEvent.mouseEnter(button)
-    document.dispatchEvent(new Event(MODAL_OPEN_EVENT))
+    act(() => document.dispatchEvent(new Event(MODAL_OPEN_EVENT)))
 
     await wait(70)
 
@@ -421,7 +513,10 @@ describe('Tooltip', () => {
         const buttonElem = document.querySelector('button')
 
         fireEvent.mouseEnter(buttonElem)
-        await wait(100)
+
+        await waitFor(() => {
+          expect(getMainElem()).toHaveClass('dnb-tooltip--active')
+        })
 
         fireEvent.mouseLeave(buttonElem)
 
@@ -666,7 +761,10 @@ describe('Tooltip', () => {
       const buttonElem = document.querySelector('button')
 
       fireEvent.mouseEnter(buttonElem)
-      await wait(100)
+
+      await waitFor(() => {
+        expect(getMainElem()).toHaveClass('dnb-tooltip--active')
+      })
 
       fireEvent.mouseLeave(buttonElem)
 
@@ -821,23 +919,45 @@ describe('Tooltip', () => {
         attributeFilter: ['class'],
       })
 
-      for (let i = 0; i < 3; i++) {
-        fireEvent.mouseLeave(buttonElem)
+      // Control the time between leaving and re-entering, so it stays below hideDelay
+      vi.useFakeTimers()
 
-        expect(buttonElem).toHaveAttribute('aria-describedby', describedBy)
-        expect(getMainElem()).toHaveClass('dnb-tooltip--active')
+      try {
+        for (let i = 0; i < 3; i++) {
+          fireEvent.mouseLeave(buttonElem)
 
-        await wait(80)
-        fireEvent.mouseEnter(buttonElem)
+          expect(buttonElem).toHaveAttribute(
+            'aria-describedby',
+            describedBy
+          )
+          expect(getMainElem()).toHaveClass('dnb-tooltip--active')
 
-        expect(buttonElem).toHaveAttribute('aria-describedby', describedBy)
-        expect(getMainElem()).toHaveClass('dnb-tooltip--active')
+          await act(async () => {
+            vi.advanceTimersByTime(80)
+          })
+          fireEvent.mouseEnter(buttonElem)
 
-        await wait(20)
+          expect(buttonElem).toHaveAttribute(
+            'aria-describedby',
+            describedBy
+          )
+          expect(getMainElem()).toHaveClass('dnb-tooltip--active')
+
+          await act(async () => {
+            vi.advanceTimersByTime(20)
+          })
+        }
+
+        await act(async () => {
+          vi.runOnlyPendingTimers()
+        })
+      } finally {
+        vi.useRealTimers()
       }
+
       observer.disconnect()
 
-      expect(classNames).not.toContain(
+      expect(classNames).not.toContainEqual(
         expect.stringContaining('dnb-tooltip--hide')
       )
       expect(getMainElem()).toHaveClass('dnb-tooltip--active')

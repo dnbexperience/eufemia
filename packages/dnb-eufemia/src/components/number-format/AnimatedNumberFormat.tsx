@@ -1,4 +1,4 @@
-import AnimatedNumber from '../../fragments/animated-digits/AnimatedNumber'
+import AnimatedNumber from './AnimatedNumber'
 import { getReturnValueParts } from './utils/formatCore'
 import type { NumberFormatReturnValue } from './utils'
 
@@ -48,15 +48,12 @@ export default function AnimatedNumberFormat({
     .join('')
 
   return (
-    <span
-      className="dnb-animated-digits__formatted dnb-animated-digits__formatted--fluid"
-      dir="ltr"
-    >
-      <span className="dnb-animated-digits__formatted-text">
+    <span className="dnb-number-format__animated" dir="ltr">
+      <span className="dnb-number-format__animated-text">
         {parts.map(({ value }) => value).join('')}
       </span>
       <span
-        className="dnb-animated-digits__formatted-visual"
+        className="dnb-number-format__animated-visual"
         aria-hidden="true"
       >
         <span className="dnb-number-format__symbol">

@@ -7,7 +7,7 @@ export const AtProperties: PropertiesTableProps = {
     status: 'optional',
   },
   path: {
-    doc: 'JSON Pointer path to where in the outer DataContext source to point at.',
+    doc: 'JSON Pointer path to where in the outer DataContext source to point at. Defaults to `/`.',
     type: 'string',
     status: 'optional',
   },

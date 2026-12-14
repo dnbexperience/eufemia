@@ -53,27 +53,6 @@ export const FieldArraySelectionAndOption = () => {
   )
 }
 
-export const FieldArraySelectionPath = () => {
-  return (
-    <ComponentBox>
-      <Form.Handler
-        data={{
-          myPath: [
-            { value: 'foo', title: 'Foo' },
-            { value: 'bar', title: 'Bar' },
-            { value: 'baz', title: 'Baz' },
-          ],
-        }}
-      >
-        <Flex.Stack>
-          <Field.ArraySelection label="My selections" path="/myPath" />
-          <Value.ArraySelection inheritLabel path="/myPath" />
-        </Flex.Stack>
-      </Form.Handler>
-    </ComponentBox>
-  )
-}
-
 export const Label = () => {
   return (
     <ComponentBox>

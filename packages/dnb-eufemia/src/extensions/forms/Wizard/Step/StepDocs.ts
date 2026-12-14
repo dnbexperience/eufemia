@@ -12,6 +12,11 @@ export const StepProperties: PropertiesTableProps = {
     type: 'React.ReactNode',
     status: 'optional',
   },
+  id: {
+    doc: 'A unique id of the step. It is returned in the options object of the `onStepChange` event.',
+    type: 'string',
+    status: 'optional',
+  },
   inactive: {
     doc: 'Will treat the step as non-navigable if set to `true`.',
     type: 'boolean',

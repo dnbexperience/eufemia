@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, MouseEvent, SVGProps } from 'react'
 import algoliasearch from 'algoliasearch/lite'
 import Search from '@dnb/eufemia/src/components/search/Search'
+import { Provider } from '@dnb/eufemia/src/shared'
 import Chip from '@dnb/eufemia/src/components/chip/Chip'
 import type { SearchProps } from '@dnb/eufemia/src/components/search/Search'
 import type {
@@ -199,74 +200,80 @@ export const SearchBarInput = ({
   }
 
   return (
-    <Search.Panel
-      id={id}
-      variant={variant}
-      shortcut
-      className="portal-search"
-      mode="async"
-      search={{ filter: false }}
-      align={variant === 'compact' ? 'right' : 'left'}
-      panelDescription="Documentation results with a platform filter. While the search input is focused, use the arrow keys to browse results and Enter to open a section. Press Tab to reach the platform chips, then use the arrow keys to change platform. Press Shift+Tab to return, or Escape to close the panel."
-      popoverProps={{
-        fixedPosition: variant === 'compact',
-        placement: 'bottom',
-        autoAlignMode: variant === 'compact' ? 'never' : 'initial',
-        className: panelClassStyle,
-      }}
-      placeholder={placeholder}
-      label="Search the Eufemia documentation"
-      status={status}
-      drawerClass={drawerClassStyle}
-      onType={(params) => {
-        latestQuery.current = params
-        searchForQuery(params, platform)
-      }}
-      onChange={onChangeHandler}
-      onFocus={onFocusHandler}
-      onClear={() => {
-        clearTimeout(hideTimer.current)
-        searchRevision.current++
-        latestQuery.current = null
-        onQuery?.('')
-      }}
-      optionsRender={({ Items, data }) => {
-        return (
+    <Provider locale="en-GB">
+      <Search.Panel
+        id={id}
+        variant={variant}
+        shortcut
+        className="portal-search"
+        mode="async"
+        search={{ filter: false }}
+        align={variant === 'compact' ? 'right' : 'left'}
+        panelDescription="Documentation results with a platform filter. While the search input is focused, use the arrow keys to browse results and Enter to open a section. Press Tab to reach the platform chips, then use the arrow keys to change platform. Press Shift+Tab to return, or Escape to close the panel."
+        popoverProps={{
+          fixedPosition: variant === 'compact',
+          placement: 'bottom',
+          autoAlignMode: variant === 'compact' ? 'never' : 'initial',
+          className: panelClassStyle,
+        }}
+        placeholder={placeholder}
+        label="Search the Eufemia documentation"
+        status={status}
+        drawerClass={drawerClassStyle}
+        onType={(params) => {
+          latestQuery.current = params
+          searchForQuery(params, platform)
+        }}
+        onChange={onChangeHandler}
+        onFocus={onFocusHandler}
+        onClear={() => {
+          clearTimeout(hideTimer.current)
+          searchRevision.current++
+          latestQuery.current = null
+          onQuery?.('')
+        }}
+        optionsRender={({ Items, data }) => {
+          return (
+            <>
+              <Items />
+              {data.length > 1 && !import.meta.env.DEV && (
+                <li>
+                  <SearchLogo />
+                </li>
+              )}
+            </>
+          )
+        }}
+      >
+        {({ results }) => (
           <>
-            <Items />
-            {data.length > 1 && !import.meta.env.DEV && (
-              <li>
-                <SearchLogo />
-              </li>
-            )}
+            <div className={toolbarClassStyle}>
+              <Chip.Group
+                aria-label="Search platform"
+                rowGap="x-small"
+                value={platform}
+                onChange={({ value }) => {
+                  const nextPlatform = value as PortalPlatform
+                  setPlatform(nextPlatform)
+                  if (latestQuery.current) {
+                    searchForQuery(
+                      latestQuery.current,
+                      nextPlatform,
+                      false
+                    )
+                  }
+                }}
+              >
+                <Chip value="web">Web</Chip>
+                <Chip value="ios">iOS</Chip>
+                <Chip value="android">Android</Chip>
+              </Chip.Group>
+            </div>
+            {results}
           </>
-        )
-      }}
-    >
-      {({ results }) => (
-        <>
-          <div className={toolbarClassStyle}>
-            <Chip.Group
-              aria-label="Search platform"
-              rowGap="x-small"
-              value={platform}
-              onChange={({ value }) => {
-                const nextPlatform = value as PortalPlatform
-                setPlatform(nextPlatform)
-                if (latestQuery.current) {
-                  searchForQuery(latestQuery.current, nextPlatform, false)
-                }
-              }}
-            >
-              <Chip value="web">Web</Chip>
-              <Chip value="ios">iOS</Chip>
-              <Chip value="android">Android</Chip>
-            </Chip.Group>
-          </div>
-          {results}
-        </>
-      )}
-    </Search.Panel>
+        )}
+      </Search.Panel>
+    </Provider>
   )
 }
 

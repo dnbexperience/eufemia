@@ -19,14 +19,14 @@ const onSubmit = async (data) => {
       method: 'POST',
       body: JSON.stringify(data),
     })
-    const data = await response.json()
+    const result = await response.json()
 
-    Form.setData(myFormId, data) // Whatever you want to do with the data
+    Form.setData(myFormId, result) // Whatever you want to do with the data
   } catch (error) {
     return error // Will display the error message in the form
   }
 
-  // Optionally, you can return an object with these keys, depending your needs
+  // Optionally, you can return an object with these keys, depending on your needs
   return {
     info: 'Info message',
     warning: 'Warning message',

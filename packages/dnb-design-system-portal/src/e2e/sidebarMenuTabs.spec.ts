@@ -33,7 +33,7 @@ test.describe('SidebarMenu documentation tabs', () => {
 
     await expect(
       page.getByRole('heading', {
-        name: 'SidebarMenu.Root Events',
+        name: 'SidebarMenu.Root events',
         exact: true,
       })
     ).toBeVisible()
@@ -61,7 +61,7 @@ test.describe('SidebarMenu documentation tabs', () => {
     await waitForApp(page)
     await expect(
       page.getByRole('heading', {
-        name: 'SidebarMenu.Root Events',
+        name: 'SidebarMenu.Root events',
         exact: true,
       })
     ).toBeVisible()
@@ -221,7 +221,7 @@ test.describe('Portal SidebarMenu', () => {
     )
     await expect(
       menu.getByRole('link', {
-        name: 'Set up Eufemia Web in Figma',
+        name: 'Set up Eufemia in Figma',
         exact: true,
       })
     ).toHaveAttribute('href', '/web/get-started/design-for-web/')

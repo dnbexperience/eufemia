@@ -19,7 +19,7 @@ This field is meant for [Norwegian national identity numbers (fnr)](https://www.
 More info can be found at [Skatteetaten](https://www.skatteetaten.no/person/folkeregister/identitetsnummer-og-elektronisk-id/fodselsnummer/#:~:text=A%20national%20identity%20number%20consists,national%20identity%20number%20are%20220676).
 
 It validates input for [Norwegian national identity numbers (fnr)](https://www.skatteetaten.no/person/folkeregister/identitetsnummer-og-elektronisk-id/fodselsnummer/) and [D numbers](https://www.skatteetaten.no/person/folkeregister/identitetsnummer-og-elektronisk-id/d-nummer/) using the [fnrvalidator](https://github.com/navikt/fnrvalidator).
-The validation happens on blur, internally using the `onBlurValidator` [property](/web/forms/feature-fields/NationalIdentityNumber/properties/#field-specific-properties).
+The validation happens on blur, internally using the `onBlurValidator` [property](/web/forms/feature-fields/NationalIdentityNumber/properties/#field-specific).
 
 There is a corresponding [Value.NationalIdentityNumber](/web/forms/Value/NationalIdentityNumber) component.
 
@@ -37,7 +37,7 @@ render(<Field.NationalIdentityNumber />)
 
 ### Support for different countries
 
-When it comes to supporting different countries, Eufemia Forms may prefer to introduce a new component for each country, simply because the nature of such a component can differ significantly from the original component which was made for Norway in mind.
+When it comes to supporting different countries, Eufemia Forms may prefer to introduce a new component for each country, simply because the nature of such a component can differ significantly from the original component which was made with Norway in mind.
 
 ### Validators
 
@@ -80,7 +80,7 @@ render(<Field.NationalIdentityNumber onBlurValidator={myValidator} />)
 #### createMinimumAgeValidator
 
 You can create your own age validator by using the `createMinimumAgeValidator` function. It takes an age as a parameter and returns a validator function. The validator function takes a value and returns an error message if the value is not above the given age.
-It validates whether the identification number has a date of birth that is 18 years or older. It uses only the first 7 digits of the identification number to validate. The first 6 digits represent the date of birth, and the next digit represents the century.
+It validates whether the identification number has a date of birth that is at least the given age. It uses only the first 7 digits of the identification number to validate. The first 6 digits represent the date of birth, and together with the birth year, the next digit decides the century, following the [rules of the Norwegian Tax Administration (Skatteetaten)](https://www.skatteetaten.no/rettskilder/type/handboker/folkeregisterhandboken/gjeldende/kapittel2-registreringspliktige-personer-identifikasjonsnummer/ID-2-2.001/ID-2-2.006/). [Numbers issued from 2032](https://skatteetaten.github.io/folkeregisteret-api-dokumentasjon/nytt-fodselsnummer-fra-2032/) will no longer indicate the century, so the age of a person with such a number cannot be derived from the number alone.
 Since it only uses the first 7 digits, it does not validate the identification number itself. Therefore, it's common to use this validator together with one of the validators above (`dnrValidator`, `fnrValidator`, or `dnrAndFnrValidator`) to validate the identification number as well.
 
 You need to import the `createMinimumAgeValidator` function from the `Field.NationalIdentityNumber` component:
@@ -96,7 +96,7 @@ render(
 )
 ```
 
-See the following [example](/web/forms/feature-fields/NationalIdentityNumber/#extend-validation-with-custom-validation-function) on how to extend validation using the exposed validators.
+See the following [example](/web/forms/feature-fields/NationalIdentityNumber/#custom-validation) on how to extend validation using the exposed validators.
 
 #### createMinimumAgeVerifier
 
@@ -146,23 +146,23 @@ isAdult('09100654021') // true
 
 <Examples.WithError />
 
-### Validation - Required
+### Required
 
 <Examples.ValidationRequired />
 
-### Validation - Norwegian national identity numbers
+### Fødselsnummer validation
 
-It validates [Norwegian national identity numbers(fnr)](https://www.skatteetaten.no/person/folkeregister/identitetsnummer-og-elektronisk-id/fodselsnummer/) using the [fnrvalidator](https://github.com/navikt/fnrvalidator).
+It validates [Norwegian national identity numbers (fnr)](https://www.skatteetaten.no/person/folkeregister/identitetsnummer-og-elektronisk-id/fodselsnummer/) using the [fnrvalidator](https://github.com/navikt/fnrvalidator).
 
-Below is an example of the error message displayed when there's an invalid Norwegian national identity number(fnr):
+Below is an example of the error message displayed when there's an invalid Norwegian national identity number (fnr):
 
 <Examples.ValidationFnr />
 
-### Validation - D numbers
+### D number validation
 
 It validates [D numbers](https://www.skatteetaten.no/person/folkeregister/identitetsnummer-og-elektronisk-id/d-nummer/) using the [fnrvalidator](https://github.com/navikt/fnrvalidator).
 
-Below is an example of the error message displayed when there's an invalid D number(a D number has its first number in the identification number increased by 4):
+Below is an example of the error message displayed when there's an invalid D number (a D number has its first number in the identification number increased by 4):
 
 <Examples.ValidationDnr />
 
@@ -172,18 +172,20 @@ You can provide your own validation function, either to `onChangeValidator` or `
 
 <Examples.ValidationFunction />
 
-### Extend validation with custom validation function
+### Custom validation
 
-You can [extend the existing validations](/web/forms/create-component/useFieldProps/#validators)(`dnrValidator`, `fnrValidator`, `dnrAndFnrValidator`, and make your own age validator by using the `createMinimumAgeValidator` function) with your own validation function.
+You can [extend the existing validations](/web/forms/create-component/useFieldProps/#validators) (`dnrValidator`, `fnrValidator`, `dnrAndFnrValidator`, and make your own age validator by using the `createMinimumAgeValidator` function) with your own validation function.
 
 <Examples.ValidationExtendValidator />
 
-### Extend validation with adult validator
+### Minimum age validation
 
-You can [extend the existing validations](/web/forms/create-component/useFieldProps/#validators)(`dnrValidator`, `fnrValidator`, and `dnrAndFnrValidator`) with your own age validator, by using the `createMinimumAgeValidator` function.
+You can [extend the existing validations](/web/forms/create-component/useFieldProps/#validators) (`dnrValidator`, `fnrValidator`, and `dnrAndFnrValidator`) with your own age validator, by using the `createMinimumAgeValidator` function.
 
 <Examples.ValidationExtendValidatorAdult />
 
-### Validate only national identity numbers(fnr) above 18 years old
+### Minimum age without D numbers
+
+Only accepts national identity numbers (fnr) of people who are 18 years or older, and no D numbers.
 
 <Examples.ValidationFnrAdult />

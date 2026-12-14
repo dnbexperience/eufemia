@@ -60,7 +60,12 @@ describe('section search records', () => {
       const { hits } = searchRecords(records, 'button', platform)
       expect(hits).toHaveLength(20)
       expect(
-        hits.every((hit) => hit.slug.startsWith(platform + '/'))
+        hits.every(({ platform: platforms }) =>
+          platforms.includes(platform)
+        )
+      ).toBe(true)
+      expect(
+        hits.some(({ slug }) => slug.startsWith(platform + '/'))
       ).toBe(true)
       const shared = searchRecords(
         records.filter(({ slug }) => slug.startsWith('design-system/')),
@@ -189,6 +194,60 @@ describe('section search records', () => {
     expect(
       searchRecords(records, 'needle').hits.map(({ hash }) => hash)
     ).toEqual(['first', 'second'])
+  })
+
+  it('shows the page description under the page result', () => {
+    const records = buildSearchRecords({
+      ...page,
+      description: 'Use Button to start an action.',
+      markdown: '## Demos\nA button demo.',
+    })
+    expect(records.map(({ hash, content }) => [hash, content])).toEqual([
+      ['', 'Use Button to start an action.'],
+      ['demos', 'A button demo.'],
+    ])
+    expect(
+      searchRecords(records, 'button').hits.map(
+        ({ hash, _snippetResult }) => [hash, _snippetResult.content.value]
+      )
+    ).toEqual([
+      ['', 'Use Button to start an action.'],
+      ['demos', 'A button demo.'],
+    ])
+  })
+
+  it('ranks an exact page title above matching section titles', () => {
+    const records = [
+      ...['Toggle', 'Boolean'].flatMap((field) =>
+        buildSearchRecords({
+          slug: `web/forms/base-fields/${field}`,
+          title: `Field.${field}`,
+          markdown: '## Button\nButton variant.',
+        })
+      ),
+      ...buildSearchRecords({
+        ...page,
+        markdown:
+          '## Button variants\n### Primary button\nButton example.',
+      }),
+    ]
+
+    const { hits } = searchRecords(records, ' BUTTON ')
+    expect(hits[0].url).toBe('/web/components/button/')
+    expect(hits.map(({ url }) => url)).toEqual(
+      expect.arrayContaining([
+        '/web/forms/base-fields/Toggle/#button',
+        '/web/forms/base-fields/Boolean/#button',
+      ])
+    )
+    expect(searchRecords(records, 'primary button').hits[0].url).toBe(
+      '/web/components/button/#primary-button'
+    )
+    expect(searchIndexSettings.customRanking).toEqual(['desc(isPage)'])
+    expect(hits[0].isPage).toBe(true)
+    expect(
+      hits.filter(({ hash }) => hash).every(({ isPage }) => !isPage)
+    ).toBe(true)
   })
 
   it('keeps complete words around a local snippet match', () => {

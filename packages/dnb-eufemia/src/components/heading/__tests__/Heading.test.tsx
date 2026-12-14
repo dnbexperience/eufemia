@@ -13,7 +13,11 @@ import {
 } from 'react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
-import { axeComponent, loadScss } from '../../../core/test-utils/testSetup'
+import {
+  axeComponent,
+  loadScss,
+  spyOnEufemiaWarn,
+} from '../../../core/test-utils/testSetup'
 import { render } from '@testing-library/react'
 import Typography from '../../../elements/typography/Typography'
 import { Theme } from '../../../shared'
@@ -28,6 +32,15 @@ import { windupHeadings, teardownHeadings } from '../HeadingHelpers'
 import H3 from '../../../elements/H3'
 
 const warn = vi.fn()
+
+function expectEufemiaWarning(
+  log: ReturnType<typeof spyOnEufemiaWarn>,
+  message: string
+) {
+  expect(log.mock.calls).toContainEqual(
+    expect.arrayContaining([expect.stringContaining(message)])
+  )
+}
 
 describe('Heading component', () => {
   it('renders with empty props', () => {
@@ -88,7 +101,9 @@ describe('Heading component', () => {
     render(
       <>
         <Heading text={0}>Zero fallback</Heading>
-        <Heading text="">Empty fallback</Heading>
+        <Heading text="" increase>
+          Empty fallback
+        </Heading>
         <Heading text={false}>False fallback</Heading>
       </>
     )
@@ -151,13 +166,23 @@ describe('Heading component', () => {
   it.each([2, '2'] as const)(
     'should correct Heading level %s at the document root',
     (level) => {
+      const log = spyOnEufemiaWarn()
+
       render(<Heading level={level}>Heading</Heading>)
 
       expect(document.querySelector('.dnb-heading')?.tagName).toBe('H1')
+      expectEufemiaWarning(
+        log,
+        'Heading levels can only be changed by factor one!'
+      )
+
+      log.mockRestore()
     }
   )
 
   it('should settle repeated string levels', () => {
+    const log = spyOnEufemiaWarn()
+
     render(
       <Heading.Level reset={1}>
         <Heading level="1">Heading #1</Heading>
@@ -168,11 +193,19 @@ describe('Heading component', () => {
     const headings = document.querySelectorAll('.dnb-heading')
     expect(headings[0].tagName).toBe('H1')
     expect(headings[1].tagName).toBe('H2')
+    expectEufemiaWarning(
+      log,
+      'Cannot set ([set]) heading level 1 several times!'
+    )
+
+    log.mockRestore()
   })
 
   it.each([3, '3'] as const)(
     'should correct Heading.Level level %s at the document root',
     (level) => {
+      const log = spyOnEufemiaWarn()
+
       render(
         <Heading.Level level={level}>
           <Heading>Heading</Heading>
@@ -180,12 +213,20 @@ describe('Heading component', () => {
       )
 
       expect(document.querySelector('.dnb-heading')?.tagName).toBe('H1')
+      expectEufemiaWarning(
+        log,
+        'Heading levels can only be changed by factor one!'
+      )
+
+      log.mockRestore()
     }
   )
 
   it.each([3, '3'] as const)(
     'should correct Heading.Level level %s after a heading',
     (level) => {
+      const log = spyOnEufemiaWarn()
+
       render(
         <>
           <Heading>Heading #1</Heading>
@@ -198,6 +239,12 @@ describe('Heading component', () => {
       const headings = document.querySelectorAll('.dnb-heading')
       expect(headings[0].tagName).toBe('H1')
       expect(headings[1].tagName).toBe('H2')
+      expectEufemiaWarning(
+        log,
+        'Heading levels can only be changed by factor one!'
+      )
+
+      log.mockRestore()
     }
   )
 
@@ -228,6 +275,7 @@ describe('Heading component', () => {
   })
 
   it('should not reuse a torn-down counter when remounting an element', () => {
+    const log = spyOnEufemiaWarn()
     const reusedHeading = <Heading>reused heading</Heading>
     const firstRender = render(reusedHeading)
 
@@ -243,9 +291,16 @@ describe('Heading component', () => {
     const headings = document.querySelectorAll('.dnb-heading')
     expect(headings[0].tagName).toBe('H1')
     expect(headings[1].tagName).toBe('H2')
+    expectEufemiaWarning(
+      log,
+      'Cannot set ([set]) heading level 1 several times!'
+    )
+
+    log.mockRestore()
   })
 
   it('should not share counters between reused element instances', () => {
+    const log = spyOnEufemiaWarn()
     const reusedHeading = <Heading>reused heading</Heading>
 
     render(
@@ -260,6 +315,12 @@ describe('Heading component', () => {
     expect(headings[0].tagName).toBe('H1')
     expect(headings[1].tagName).toBe('H2')
     expect(headings[2].tagName).toBe('H2')
+    expectEufemiaWarning(
+      log,
+      'Cannot set ([set]) heading level 1 several times!'
+    )
+
+    log.mockRestore()
   })
 
   it('should match context reset', () => {
@@ -290,7 +351,7 @@ describe('Heading component', () => {
     render(
       <Heading.Level reset={1}>
         <Heading>Heading #1</Heading>
-        <Heading>Heading #2</Heading>
+        <Heading increase>Heading #2</Heading>
         <Heading increase>Heading #3</Heading>
         <Heading.Reset>
           <Heading>Heading #4</Heading>
@@ -351,6 +412,7 @@ describe('Heading component', () => {
   ])(
     'should recalculate after a preceding %s is removed',
     (_name, middle) => {
+      const log = spyOnEufemiaWarn()
       const App = ({ showMiddle = true }) => (
         <Heading.Level reset={1}>
           <Heading key="first" level={1}>
@@ -378,6 +440,12 @@ describe('Heading component', () => {
         'H1',
         'H2',
       ])
+      expectEufemiaWarning(
+        log,
+        'Heading levels can only be changed by factor one!'
+      )
+
+      log.mockRestore()
     }
   )
 
@@ -449,6 +517,7 @@ describe('Heading component', () => {
   })
 
   it('should expose an updated level in the same commit', () => {
+    const log = spyOnEufemiaWarn()
     const observedTags: Array<string> = []
     const App = ({ level = 1 }: { level?: HeadingLevel }) => {
       useLayoutEffect(() => {
@@ -464,6 +533,12 @@ describe('Heading component', () => {
 
     expect(observedTags).toEqual(['H1', 'H2'])
     expect(document.querySelector('.dnb-heading')?.tagName).toBe('H2')
+    expectEufemiaWarning(
+      log,
+      'Heading levels can only be changed by factor one!'
+    )
+
+    log.mockRestore()
   })
 
   it('should have correct leveling after using setNextLevel', async () => {
@@ -583,7 +658,7 @@ describe('Heading component', () => {
     const App = () => (
       <Heading.Level reset={1}>
         <Heading>h1</Heading>
-        <Heading>h2</Heading>
+        <Heading increase>h2</Heading>
       </Heading.Level>
     )
 
@@ -909,7 +984,7 @@ describe('Heading component', () => {
     const secondRender = render(
       <>
         <Heading>h1</Heading>
-        <Heading>h2</Heading>
+        <Heading increase>h2</Heading>
       </>
     )
     secondRender.unmount()
@@ -917,7 +992,7 @@ describe('Heading component', () => {
     render(
       <>
         <Heading>h1</Heading>
-        <Heading>h2</Heading>
+        <Heading increase>h2</Heading>
       </>
     )
 
@@ -934,7 +1009,7 @@ describe('Heading theming', () => {
       const ui = render(
         <Heading.Level reset={1}>
           <Heading>One</Heading>
-          <Heading>Two</Heading>
+          <Heading increase>Two</Heading>
         </Heading.Level>
       )
       // DNB (ui) maps a level-2 heading to "large"
@@ -948,7 +1023,7 @@ describe('Heading theming', () => {
         <Provider theme={{ brand }}>
           <Heading.Level reset={1}>
             <Heading>One</Heading>
-            <Heading>Two</Heading>
+            <Heading increase>Two</Heading>
           </Heading.Level>
         </Provider>
       )

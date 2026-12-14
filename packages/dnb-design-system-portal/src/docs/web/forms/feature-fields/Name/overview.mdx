@@ -79,7 +79,7 @@ All name fields have the following validation rules:
   - For `Field.Name.First` and `Field.Name.Last`: Names must start and end with a letter, and hyphens and spaces must be placed between two letters, so `Anne-Marie` and `Anne Marie` are valid, but `Anne- Marie` is not. Only letters, spaces, and hyphens are allowed.
   - For `Field.Name.Company`: Must start and end with a letter or number, and cannot contain consecutive hyphens, spaces, or dots. Letters, numbers, punctuation marks, spaces, and dots are allowed in between.
 
-The validation happens on blur, internally using the `onBlurValidator` [property](/web/forms/feature-fields/Name/properties/#field-specific-properties).
+The validation happens on blur, internally using the `onBlurValidator` [property](/web/forms/feature-fields/Name/properties/#field-specific).
 
 **Note**: The validation patterns are tailored to Norwegian name and company name requirements. If you need support for additional characters or different validation rules, you can extend the validation using the `onBlurValidator` property. See the [Validators](#validators) section below for more information.
 
@@ -122,7 +122,7 @@ render(<Field.Name.Company onBlurValidator={myValidator} />)
 
 ## Demos
 
-### Name
+### Default
 
 <Examples.Name />
 
@@ -142,11 +142,11 @@ render(<Field.Name.Company onBlurValidator={myValidator} />)
 
 <Examples.Placeholder />
 
-### Field composition
+### In Field.Composition
 
 <Examples.Composition />
 
-### Data Context
+### In Form.Handler
 
 <Examples.FormHandler />
 
@@ -158,10 +158,10 @@ render(<Field.Name.Company onBlurValidator={myValidator} />)
 
 <Examples.InvalidSyntax />
 
-### Error message
+### Error
 
 <Examples.WithError />
 
-### Validation - Required
+### Required
 
 <Examples.ValidationRequired />

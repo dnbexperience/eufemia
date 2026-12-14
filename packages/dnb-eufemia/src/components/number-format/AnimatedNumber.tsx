@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import AnimatedDigits from './AnimatedDigits'
+import AnimatedDigits from '../../fragments/animated-digits/AnimatedDigits'
 
 type Props = {
   value: string

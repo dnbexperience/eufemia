@@ -280,6 +280,7 @@ describe('Chat.AgentAction', () => {
   )
 
   it('has accessible progress and Undo controls', async () => {
+    vi.useFakeTimers()
     const result = render(
       <>
         <AgentAction actionLabel="Paying" progress={35}>
@@ -291,6 +292,13 @@ describe('Chat.AgentAction', () => {
         </AgentAction>
       </>
     )
+
+    // Let the live regions announce and clear before axe runs
+    act(() => {
+      vi.runAllTimers()
+    })
+    vi.useRealTimers()
+
     expect(await axeComponent(result)).toHaveNoViolations()
   })
 

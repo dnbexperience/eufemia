@@ -28,7 +28,14 @@ export const DataValueWritePropsProperties: PropertiesTableProps = {
   },
   error: {
     doc: "Error message shown below / after the field. When provided as a function, the function will be called with the current value as argument. The second parameter is an object with `{ conditionally, getValueByPath, getFieldByPath }`. To show the message first after the user has interacted with the field, you can call and return `conditionally` function with a callback and with options: `conditionally(() => 'Your message', { showInitially: true })`.",
-    type: ['Error', 'FormError', 'Array<Error | FormError>', 'function'],
+    type: [
+      'string',
+      'React.Element',
+      'Error',
+      'FormError',
+      'Array<string | React.Element | Error | FormError>',
+      'function',
+    ],
     status: 'optional',
   },
   disabled: {
@@ -52,8 +59,8 @@ export const DataValueWritePropsProperties: PropertiesTableProps = {
     status: 'optional',
   },
   schema: {
-    doc: 'Custom JSON Schema for validating the value.',
-    type: 'object',
+    doc: 'Custom JSON Schema or Zod schema for validating the value.',
+    type: ['object', 'ZodSchema'],
     status: 'optional',
   },
   validateInitially: {

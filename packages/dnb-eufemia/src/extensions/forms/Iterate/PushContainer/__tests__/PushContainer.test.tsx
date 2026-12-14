@@ -1,6 +1,12 @@
 import { useContext, useLayoutEffect } from 'react'
 import { wait } from '../../../../../core/test-utils/testSetup'
-import { fireEvent, render, waitFor, screen } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  waitFor,
+  screen,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { JSONSchema } from '../../..'
 import {
@@ -426,7 +432,9 @@ describe('PushContainer', () => {
 
       // Wait for the internal "refresh" to be called,
       // which is inside a requestAnimationFrame.
-      await new Promise((resolve) => requestAnimationFrame(resolve))
+      await act(
+        () => new Promise((resolve) => requestAnimationFrame(resolve))
+      )
 
       await waitFor(() => {
         expect(
@@ -603,9 +611,11 @@ describe('PushContainer', () => {
       await new Promise((resolve) => requestAnimationFrame(resolve))
 
       // Invalidate the comparison
-      dataReference.refresh()
-      dataReference.update({
-        name: 'Tony',
+      act(() => {
+        dataReference.refresh()
+        dataReference.update({
+          name: 'Tony',
+        })
       })
 
       // Wait for the form to be rendered
@@ -2994,7 +3004,7 @@ describe('PushContainer', () => {
       ).toHaveTextContent('Add no. 2')
     })
 
-    await wait(100) // Wait for the animation to finish
+    await act(() => wait(100)) // Wait for the animation to finish
 
     // Remove the item
     await userEvent.click(

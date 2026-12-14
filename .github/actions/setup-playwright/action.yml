@@ -12,6 +12,13 @@ inputs:
     description: Cache key prefix. Pass secrets.CACHE_VERSION.
     required: false
     default: ''
+  cache:
+    description: >-
+      Set to "false" in jobs that hold deploy or write tokens, so they download
+      the browsers instead of restoring binaries that any run on the default
+      branch can save.
+    required: false
+    default: 'true'
 
 runs:
   using: composite
@@ -24,6 +31,7 @@ runs:
       run: echo "browsers=${BROWSERS// /-}" >> "$GITHUB_OUTPUT"
 
     - name: Use Playwright cache
+      if: inputs.cache == 'true'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       id: playwright-cache
       with:

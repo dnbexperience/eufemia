@@ -94,7 +94,7 @@ export type IterateArrayProps = Omit<
      */
     errorMessages?: DefaultErrorMessages
     /**
-     * Will transform the current value before it is displayed.
+     * Transforms each item value when the array is created from `countPath`. Receives an object with the item `value` and `index`, and the returned value is used as the item value.
      */
     countPathTransform?: (params: { value: any; index: number }) => any
 

@@ -63,12 +63,12 @@ export type WizardContainerProps = ComponentProps & {
   mode?: 'static' | 'strict' | 'loose'
 
   /**
-   * If set to `true`, the wizard will not scroll to the first step when the user navigates to a different step.
+   * If set to `true`, the wizard will not scroll to its top when the user navigates to a different step.
    */
   omitScrollManagement?: boolean
 
   /**
-   * If set to `true`, the wizard will not set focus on the next step when the user navigates to a different step.
+   * If set to `true`, the wizard will not set focus on the new step when the user navigates to a different step.
    */
   omitFocusManagement?: boolean
 

@@ -39,9 +39,14 @@ import { Form } from '@dnb/eufemia/extensions/forms'
 // Use Form.useTranslation
 ```
 
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/hooks/useTranslation.ts)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Form/useTranslation)
+
 ### Additional utilities
 
-In addition to all internal translations, you also get;
+In addition to all internal translations, you also get:
 
 - `formatMessage` - a function you can use to get a specific translation based on a key (flattened object with dot-notation).
 - `renderMessage` - a function you can use to render a string with line-breaks. It converts `{br}` to a JSX line-break.
@@ -117,7 +122,7 @@ render(
 
 ### Using the `<Translation />`
 
-Instead of using the hook, you can also, use the `<Translation />` component to consume your translations:
+Instead of using the hook, you can also use the `<Translation />` component to consume your translations:
 
 ```tsx
 import { Form } from '@dnb/eufemia/extensions/forms'
@@ -247,10 +252,10 @@ function MyApp() {
 
 ## Demos
 
-### Custom translations example
+### Custom translations \{#custom-translations-demo\}
 
 <Examples.CustomTranslations />
 
-### Get translations with a key
+### Get translation by key
 
 <Examples.GetTranslation />

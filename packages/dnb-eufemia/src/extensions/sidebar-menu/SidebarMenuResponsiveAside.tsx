@@ -65,7 +65,10 @@ export default function SidebarMenuResponsiveAside({
   const asideRef = useRef<HTMLElement>(null)
   const [inlineElement, setInlineElement] =
     useState<HTMLDivElement | null>(null)
+  const [scrollView, setScrollView] = useState<HTMLDivElement | null>(null)
+  const [hasOverflow, setHasOverflow] = useState(false)
   const combinedRef = useCombinedRef(ref, asideRef)
+  const scrollViewRef = useCombinedRef(scrollViewProps?.ref, setScrollView)
   const internalId = useId(id)
   const { collapseInline, scopeId } = useSidebarMenuResponsiveContext()
   const {
@@ -82,6 +85,27 @@ export default function SidebarMenuResponsiveAside({
     onCollapse,
     ...restResizeHandleProps
   } = resizeHandleProps ?? {}
+
+  useIsomorphicLayoutEffect(() => {
+    if (!scrollView) {
+      return undefined
+    }
+
+    const update = () => {
+      setHasOverflow(scrollView.scrollHeight > scrollView.clientHeight)
+    }
+    update()
+    if (typeof ResizeObserver === 'undefined') {
+      return undefined
+    }
+
+    const observer = new ResizeObserver(update)
+    observer.observe(scrollView)
+    if (scrollView.firstElementChild) {
+      observer.observe(scrollView.firstElementChild)
+    }
+    return () => observer.disconnect()
+  }, [scrollView])
 
   useIsomorphicLayoutEffect(() => {
     if (!onWidthChange) {
@@ -127,6 +151,10 @@ export default function SidebarMenuResponsiveAside({
         >
           <ScrollView
             {...restScrollViewProps}
+            ref={scrollViewRef}
+            data-scroll-view-contain-overscroll-y={
+              hasOverflow || undefined
+            }
             className={clsx(
               'dnb-sidebar-menu-responsive-aside__scroll-view',
               scrollViewClassName

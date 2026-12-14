@@ -12,13 +12,15 @@ legacyDemosFragments:
 
 import * as Examples from './Examples'
 
+import Preview from './Preview'
+
 ## Overview
 
-The `TextCounter` is a component designed to provide real-time character count feedback in text input fields.
+The `TextCounter` is a component designed to provide real-time character count feedback in text input fields. It displays the remaining characters with translated text and is used in the [Textarea](/web/components/textarea/) component.
 
-It provides the correct text translations and color and a visual indicator of the remaining characters.
+### Preview
 
-It is used in the [Textarea](/web/components/textarea/) component.
+<Preview />
 
 ### Import
 
@@ -35,19 +37,19 @@ import { TextCounter } from '@dnb/eufemia/fragments'
 
 ## Demos
 
-### Interactive
+### Count while typing
 
 <Examples.CountCharactersInteractive />
 
-### Count characters downwards
+### Count down
 
 <Examples.CountCharactersDown />
 
-### Count characters upwards
+### Count up
 
 <Examples.CountCharactersUp />
 
-### Show message as exceeded
+### Exceeded
 
 <Examples.CountCharactersExceeded />
 
@@ -55,6 +57,6 @@ import { TextCounter } from '@dnb/eufemia/fragments'
   <Examples.CountCharactersExceededWrapped />
 </VisibleWhenVisualTest>
 
-### Error on a filled surface
+### Error on filled surface
 
 <Examples.ErrorOnFilledSurface />

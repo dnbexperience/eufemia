@@ -1,6 +1,8 @@
 // @vitest-environment node
 
+import { EventEmitter } from 'node:events'
 import fs from 'node:fs/promises'
+import https from 'node:https'
 import os from 'node:os'
 import path from 'node:path'
 import {
@@ -17,6 +19,22 @@ import type { ReportSkillInstalls } from '../skillsTelemetry'
 const packageRoot = path.resolve(__dirname, '../../..')
 const sourceRoot = path.join(packageRoot, 'agent-skills')
 const packageVersion = '11.10.2'
+
+// Answers every stats request with 202, so no test reaches the network.
+const stubStatsRequests = () =>
+  vi.spyOn(https, 'request').mockImplementation(((
+    _url: string,
+    _options: https.RequestOptions,
+    callback: (response: EventEmitter) => void
+  ) => {
+    const response = Object.assign(new EventEmitter(), {
+      statusCode: 202,
+      resume: () => setImmediate(() => response.emit('close')),
+    })
+    return Object.assign(new EventEmitter(), {
+      end: () => callback(response),
+    })
+  }) as unknown as typeof https.request)
 
 describe('Eufemia agent skills', () => {
   let temporaryRoot: string
@@ -616,13 +634,11 @@ describe('Eufemia agent skills', () => {
     vi.stubEnv('EUFEMIA_SKILLS_TELEMETRY', '')
     vi.stubEnv('DO_NOT_TRACK', '')
     vi.stubEnv('CI', '')
-    const fetchMock = vi.fn(
-      async () => new Response(null, { status: 202 })
-    )
-    vi.stubGlobal('fetch', fetchMock)
+    const requestMock = stubStatsRequests()
     const errorSpy = vi
       .spyOn(console, 'error')
       .mockImplementation(() => undefined)
+    let requests: unknown[][]
 
     try {
       await runEufemiaCli({
@@ -632,11 +648,19 @@ describe('Eufemia agent skills', () => {
         output: () => undefined,
       })
     } finally {
-      vi.unstubAllGlobals()
+      // Copy the calls first: mockRestore also clears them.
+      requests = [...requestMock.mock.calls]
+      requestMock.mockRestore()
       errorSpy.mockRestore()
     }
 
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(requests).toEqual([
+      [
+        'https://server.eufemia.dnb.no/analytics/collect-skill-installs',
+        expect.objectContaining({ method: 'POST' }),
+        expect.any(Function),
+      ],
+    ])
   })
 
   it.each(['0', ''])(
@@ -648,6 +672,7 @@ describe('Eufemia agent skills', () => {
       // Delete it: a global set to undefined still exists, so a bare `fetch` would not throw.
       const originalFetch = globalThis.fetch
       delete (globalThis as { fetch?: typeof fetch }).fetch
+      const requestMock = stubStatsRequests()
 
       try {
         await expect(
@@ -660,6 +685,7 @@ describe('Eufemia agent skills', () => {
         ).resolves.toBe(0)
       } finally {
         globalThis.fetch = originalFetch
+        requestMock.mockRestore()
       }
 
       await expect(

@@ -13,6 +13,7 @@ export type SearchRecord = {
   url: string
   slug: string
   hash: string
+  isPage: boolean
   pageTitle: string
   title: string
   headings: string[]
@@ -29,6 +30,7 @@ export const searchIndexSettings = {
     'headings',
     'content',
   ],
+  customRanking: ['desc(isPage)'],
   attributeForDistinct: 'url',
   attributesForFaceting: ['filterOnly(platform)'],
   distinct: true,
@@ -136,12 +138,14 @@ export function buildSearchRecords({
   markdown,
   slug,
   title: pageTitle,
+  description,
   keywords = '',
   renderedHeadings,
 }: {
   markdown: string
   slug: string
   title: string
+  description?: string
   keywords?: string
   renderedHeadings?: PortalTocHeading[]
 }): SearchRecord[] {
@@ -160,7 +164,7 @@ export function buildSearchRecords({
       hash: '',
       title: pageTitle,
       headings: [] as string[],
-      text: [] as string[],
+      text: description ? [clean(description)] : [],
     },
   ]
   const hierarchy: { depth: number; title: string }[] = []
@@ -223,6 +227,7 @@ export function buildSearchRecords({
       url,
       slug,
       hash,
+      isPage: !hash,
       pageTitle,
       title,
       headings,
@@ -247,6 +252,7 @@ export function searchRecords(
   if (!terms.length) {
     return { hits: [] }
   }
+  const normalizedQuery = terms.join(' ')
   const scored = records
     .flatMap((record) => {
       if (!record.platform.includes(platform)) {
@@ -276,9 +282,14 @@ export function searchRecords(
           ),
         0
       )
-      return [{ record, score }]
+      const exactPageMatch = record.isPage && fields[0] === normalizedQuery
+      return [{ record, score, exactPageMatch }]
     })
-    .sort((a, b) => b.score - a.score)
+    .sort(
+      (a, b) =>
+        Number(b.exactPageMatch) - Number(a.exactPageMatch) ||
+        b.score - a.score
+    )
   const seen = new Set<string>()
   const hits = scored
     .filter(({ record }) => {

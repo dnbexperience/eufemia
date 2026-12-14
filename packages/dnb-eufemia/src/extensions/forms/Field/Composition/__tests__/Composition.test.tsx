@@ -1297,6 +1297,14 @@ describe('Field.Composition', () => {
     expect(document.querySelectorAll('.dnb-form-status')).toHaveLength(1)
   })
 
+  // act() flushes renders synchronously, so an endless render loop would
+  // hang the test. Stop it with an error instead.
+  const countCommit = (commits: number) => {
+    if (commits > 500) {
+      throw new Error('Endless render loop')
+    }
+  }
+
   it.each([
     [
       'a nested composition',
@@ -1334,23 +1342,23 @@ describe('Field.Composition', () => {
     let commits = 0
 
     render(
-      <Profiler id="form" onRender={() => commits++}>
+      <Profiler id="form" onRender={() => countCommit(++commits)}>
         <Form.Handler>{fields}</Form.Handler>
       </Profiler>
     )
 
-    // Submit outside of act, so an endless render loop cannot hang the test
-    document
-      .querySelector('form')
-      .dispatchEvent(
-        new Event('submit', { bubbles: true, cancelable: true })
-      )
-
-    await wait(300)
+    await act(async () => {
+      document
+        .querySelector('form')
+        .dispatchEvent(
+          new Event('submit', { bubbles: true, cancelable: true })
+        )
+      await wait(300)
+    })
     expect(document.querySelector('.dnb-form-status--error')).toBeTruthy()
 
     const commitsAfterSubmit = commits
-    await wait(300)
+    await act(() => wait(300))
     expect(commits).toBe(commitsAfterSubmit)
   })
 
@@ -1358,7 +1366,7 @@ describe('Field.Composition', () => {
     let commits = 0
 
     render(
-      <Profiler id="form" onRender={() => commits++}>
+      <Profiler id="form" onRender={() => countCommit(++commits)}>
         <Form.Handler>
           <Field.Composition label="Outer">
             <Field.Composition label="Inner">
@@ -1373,20 +1381,20 @@ describe('Field.Composition', () => {
       </Profiler>
     )
 
-    // Submit outside of act, so an endless render loop cannot hang the test
-    document
-      .querySelector('form')
-      .dispatchEvent(
-        new Event('submit', { bubbles: true, cancelable: true })
-      )
-
-    await wait(300)
+    await act(async () => {
+      document
+        .querySelector('form')
+        .dispatchEvent(
+          new Event('submit', { bubbles: true, cancelable: true })
+        )
+      await wait(300)
+    })
     expect(document.querySelector('.dnb-form-status')).toHaveTextContent(
       'Invalid street'
     )
 
     const commitsAfterSubmit = commits
-    await wait(300)
+    await act(() => wait(300))
     expect(commits).toBe(commitsAfterSubmit)
   })
 
@@ -1840,6 +1848,15 @@ describe('Field.Composition', () => {
         )
       ).toHaveLength(2)
     })
+
+    await waitFor(() => {
+      expect(firstIndicator).toHaveClass(
+        'dnb-forms-submit-indicator--state-complete'
+      )
+      expect(outerIndicator).toHaveClass(
+        'dnb-forms-submit-indicator--state-complete'
+      )
+    })
   })
 
   it('should show submit indicator on Form.SubmitButton inside Field.Composition', async () => {
@@ -1868,5 +1885,11 @@ describe('Field.Composition', () => {
     expect(indicator).toHaveClass(
       'dnb-forms-submit-indicator--state-pending'
     )
+
+    await waitFor(() => {
+      expect(indicator).not.toHaveClass(
+        'dnb-forms-submit-indicator--state-pending'
+      )
+    })
   })
 })

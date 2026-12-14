@@ -12,6 +12,11 @@
       text-decoration: underline;
       text-decoration-color: transparent;
       text-decoration-thickness: 0.095rem;
+
+      // Browsers round a fractional thickness differently: Chromium to the
+      // nearest pixel, Firefox down, and Safari up to a device pixel.
+      // Browsers without round() ignore this line and keep the one above.
+      text-decoration-thickness: round(nearest, 0.095rem, 1px);
       text-underline-offset: 0.375em;
       transition: text-decoration-color 250ms ease-in-out;
     }

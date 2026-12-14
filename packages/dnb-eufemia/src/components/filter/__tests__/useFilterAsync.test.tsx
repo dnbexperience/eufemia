@@ -552,7 +552,7 @@ describe('useFilterAsync debounce', () => {
     // Type another character
     fireEvent.change(input, { target: { value: 'hel' } })
 
-    // The first two should have been cancelled, fetcher not called yet
+    // The first two should have been canceled, fetcher not called yet
     expect(fetcher).not.toHaveBeenCalled()
 
     // Advance past the debounce delay from the last change

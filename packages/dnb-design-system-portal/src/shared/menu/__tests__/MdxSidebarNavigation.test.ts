@@ -106,7 +106,7 @@ describe('MDX-defined Portal navigation', () => {
         'Dialog',
         'Dropdown',
         'Input',
-        'Masked input (InputMasked)',
+        'Masked input',
         'Radio button',
         'Search',
         'Switch',
@@ -187,7 +187,7 @@ describe('MDX-defined Portal navigation', () => {
     for (const [slug, title, menuTitle = title] of [
       ['anchor', 'Text link', 'Text link (Anchor)'],
       ['date-picker', 'Date picker'],
-      ['input-masked', 'Masked input', 'Masked input (InputMasked)'],
+      ['input-masked', 'Masked input'],
       [
         'pagination/infinity-scroller',
         'Infinite scrolling',
@@ -239,6 +239,32 @@ describe('MDX-defined Portal navigation', () => {
       }
     )
     expect(codeCasedLeaves).toEqual([])
+  })
+
+  it('ends the breadcrumb of every navigable page at the page itself', () => {
+    const bySlug = new Map(pages.map((page) => [page.fields.slug, page]))
+    const findParent = (slug: string) => {
+      const parts = slug.split('/')
+      for (let i = parts.length - 1; i > 0; i--) {
+        const parent = bySlug.get(parts.slice(0, i).join('/'))
+        if (parent) {
+          return parent
+        }
+      }
+    }
+
+    const wrongLeaves = pages.flatMap(({ fields, frontmatter: fm }) => {
+      if (!fm.title || fm.hideInMenu || fm.navigation?.hidden) {
+        return []
+      }
+      const breadcrumb =
+        fm.breadcrumb ?? findParent(fields.slug)?.frontmatter.breadcrumb
+      const leaf = breadcrumb?.at(-1)?.href.replace(/^\/|\/$/g, '')
+      return leaf && leaf !== fields.slug
+        ? [`${fields.slug}: ${leaf}`]
+        : []
+    })
+    expect(wrongLeaves).toEqual([])
   })
   it('aligns extension headings and keeps the Vipps button under Extensions', () => {
     const links = flatten(tree().sections[0].items).filter(
@@ -497,7 +523,7 @@ describe('MDX-defined Portal navigation', () => {
       ({ path }) => path === 'web/get-started/design-for-web'
     )
     expect(design).toMatchObject({
-      title: 'Set up Eufemia Web in Figma',
+      title: 'Set up Eufemia in Figma',
       isMenuLink: true,
     })
     expect(design.subheadings).toBeUndefined()
@@ -610,7 +636,7 @@ describe('MDX-defined Portal navigation', () => {
     )
     for (const [path, title] of [
       ['web/get-started/quick-start', 'Quick start'],
-      ['web/get-started/design-for-web', 'Set up Eufemia Web in Figma'],
+      ['web/get-started/design-for-web', 'Set up Eufemia in Figma'],
       ['design-foundations/brand-guidelines', 'Brand guidelines'],
       ['collections/icons', 'Icons'],
       [
@@ -692,7 +718,7 @@ describe('MDX-defined Portal navigation', () => {
       'Quick start',
       'Guided introduction',
       'Requirements and browser support',
-      'Set up Eufemia Web in Figma',
+      'Set up Eufemia in Figma',
     ])
   })
 

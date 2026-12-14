@@ -49,12 +49,12 @@ export const useValuePropsParameters: PropertiesTableProps = {
     status: 'optional',
   },
   transformIn: {
-    doc: 'Transforms the external value before processing. Receives the raw data value.',
+    doc: 'Transforms the value before it is displayed. Runs after `toInput`.',
     type: '(external: Value) => Value',
     status: 'optional',
   },
   toInput: {
-    doc: 'Transforms the internal value for display (after transformIn).',
+    doc: 'Transforms the value before `transformIn`.',
     type: '(value: Value) => Value',
     status: 'optional',
   },

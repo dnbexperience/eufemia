@@ -499,12 +499,12 @@ export const OnFileClick = () => {
         label="Label text"
         value={[
           {
-            file: createMockFile('35217511.jpg', 1000000, 'image/png'),
+            file: createMockFile('35217511.jpg', 1000000, 'image/jpeg'),
             exists: false,
             id: '1',
           },
           {
-            file: createMockFile('1501870.jpg', 2000000, 'image/png'),
+            file: createMockFile('1501870.jpg', 2000000, 'image/jpeg'),
             exists: false,
             id: '2',
           },
@@ -536,12 +536,12 @@ export const DisplayFileAsNonClickable = () => {
         label="Label text"
         value={[
           {
-            file: createMockFile('35217511.jpg', 0, 'image/png'),
+            file: createMockFile('35217511.jpg', 0, 'image/jpeg'),
             exists: false,
             id: '1',
           },
           {
-            file: createMockFile('1501870.jpg', undefined, 'image/png'),
+            file: createMockFile('1501870.jpg', undefined, 'image/jpeg'),
             exists: false,
             id: '2',
           },

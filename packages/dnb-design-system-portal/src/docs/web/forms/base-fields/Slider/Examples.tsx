@@ -163,7 +163,7 @@ export const WithHelp = () => {
           help={{
             title: 'Help is available',
             content:
-              'Take the time to help other people without expecting a reward or gratitude is definitely important in living an optimistic life.',
+              'Taking the time to help other people without expecting a reward or gratitude is definitely important in living an optimistic life.',
           }}
           path="/myValue"
         />

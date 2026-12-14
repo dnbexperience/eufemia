@@ -292,7 +292,7 @@ describe.each([
   it('leaves Escape available when Search was focused directly', () => {
     render(<Component {...requiredProps} shortcut />)
     const input = document.querySelector('input')
-    input.focus()
+    act(() => input.focus())
     const event = new KeyboardEvent('keydown', {
       key: 'Escape',
       bubbles: true,
@@ -314,8 +314,8 @@ describe.each([
     const input = document.querySelector('input')
     origin.focus()
     fireEvent.keyDown(origin, { key: 'k', metaKey: true })
-    origin.focus()
-    input.focus()
+    act(() => origin.focus())
+    act(() => input.focus())
     fireEvent.keyDown(input, { key: 'Escape' })
     expect(input).toHaveFocus()
   })
@@ -323,7 +323,7 @@ describe.each([
   it('keeps the shortcut available in its Search input', () => {
     render(<Component {...requiredProps} shortcut />)
     const input = document.querySelector('input')
-    input.focus()
+    act(() => input.focus())
     const event = new KeyboardEvent('keydown', {
       key: 'k',
       metaKey: true,
@@ -1313,7 +1313,7 @@ describe('Search.Panel', () => {
     expect(input).toHaveFocus()
 
     // A read-only group can move focus without changing the selection.
-    radios[2].focus()
+    act(() => radios[2].focus())
     await user.tab()
     expect(apply).toHaveFocus()
   })

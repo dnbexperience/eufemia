@@ -30,6 +30,7 @@ import Dialog from '../../../components/dialog/Dialog'
 import {
   mockImplementationForDirectionObserver,
   testDirectionObserver,
+  waitForAnimationFrame,
 } from './DrawerListTestMocks'
 import locales from '../../../shared/locales/nb-NO'
 
@@ -581,7 +582,7 @@ describe('DrawerList component', () => {
     })
 
     // close the list
-    contextRef.current.drawerList.setHidden()
+    act(() => contextRef.current.drawerList.setHidden())
 
     await waitFor(() => {
       expect(
@@ -590,7 +591,7 @@ describe('DrawerList component', () => {
     })
 
     // open the list again
-    contextRef.current.drawerList.setVisible()
+    act(() => contextRef.current.drawerList.setVisible())
 
     await waitFor(() => {
       expect(
@@ -633,7 +634,7 @@ describe('DrawerList component', () => {
     })
 
     // close the list
-    contextRef.current.drawerList.setHidden()
+    act(() => contextRef.current.drawerList.setHidden())
 
     await waitFor(() => {
       expect(
@@ -642,7 +643,7 @@ describe('DrawerList component', () => {
     })
 
     // open the list again
-    contextRef.current.drawerList.setVisible()
+    act(() => contextRef.current.drawerList.setVisible())
 
     await waitFor(() => {
       expect(
@@ -1685,6 +1686,9 @@ describe('DrawerList markup', () => {
     const result = render(
       <DrawerList {...snapshotProps} data={mockData} />
     )
+
+    await waitForAnimationFrame()
+
     expect(
       await axeComponent(result, {
         rules: {
@@ -1711,6 +1715,9 @@ describe('DrawerList markup', () => {
     expect(document.querySelector('.dnb-drawer-list')).not.toHaveAttribute(
       'aria-label'
     )
+
+    await waitForAnimationFrame()
+
     expect(
       await axeComponent(result, {
         rules: {
@@ -1775,6 +1782,9 @@ describe('DrawerList markup', () => {
         .querySelector('ul.dnb-drawer-list__options')
         .getAttribute('role')
     ).toBe('listbox')
+
+    await waitForAnimationFrame()
+
     expect(await axeComponent(result)).toHaveNoViolations()
   })
 

@@ -1,4 +1,10 @@
-import { fireEvent, render, waitFor, screen } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  waitFor,
+  screen,
+} from '@testing-library/react'
 import type { FieldNationalIdentityNumberProps } from '..'
 import type { Validator } from '../../..'
 import { Field, Form } from '../../..'
@@ -167,7 +173,7 @@ describe('Field.NationalIdentityNumber', () => {
     expect(element.textContent).toBe(text)
   })
 
-  it('should contain errorMessages as second parameter', () => {
+  it('should contain errorMessages as second parameter', async () => {
     const onChangeValidator = vi.fn()
 
     render(
@@ -193,6 +199,13 @@ describe('Field.NationalIdentityNumber', () => {
         }),
       })
     )
+
+    // validateInitially reveals the error in the next animation frame
+    await waitFor(() => {
+      expect(
+        document.querySelector('.dnb-form-status')
+      ).toBeInTheDocument()
+    })
   })
 
   it('should have numeric input mode', () => {
@@ -212,7 +225,9 @@ describe('Field.NationalIdentityNumber', () => {
     await userEvent.type(element, '{Backspace>11}')
     expect(element).toHaveValue('')
 
-    element.blur()
+    act(() => {
+      element.blur()
+    })
 
     await expect(() => {
       expect(screen.queryByRole('alert')).toBeInTheDocument()
@@ -228,7 +243,9 @@ describe('Field.NationalIdentityNumber', () => {
     await userEvent.type(element, '{Backspace>11}')
     expect(element).toHaveValue('')
 
-    element.blur()
+    act(() => {
+      element.blur()
+    })
 
     await waitFor(() => {
       expect(screen.queryByRole('alert')).toBeInTheDocument()

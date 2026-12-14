@@ -95,7 +95,7 @@ export const Range = () => {
 export const AutoClose = () => {
   return (
     <ComponentBox>
-      <Field.Date label="Automatically Close" showCancelButton={false} />
+      <Field.Date label="Automatically close" showCancelButton={false} />
     </ComponentBox>
   )
 }

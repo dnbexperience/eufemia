@@ -31,7 +31,7 @@ import { getClosestParent } from '../../shared/component-helper'
 import useUpload, { isFileEqual } from './useUpload'
 import { getFileTypeFromExtension } from './UploadVerify'
 import UploadFileLink from './UploadFileListLink'
-import useObjectUrl from './useObjectUrl'
+import useObjectUrl, { canOpenInBrowser } from './useObjectUrl'
 import type { ProgressIndicatorAllProps } from '../progress-indicator/types'
 
 export const fileExtensionImages = {
@@ -68,7 +68,7 @@ export type UploadFileListCellProps = {
   onClick?: () => void
 
   /**
-   * Causes the browser to treat all listed files as downloadable instead of opening them in a new browser tab or window.
+   * Causes the browser to treat all listed files as downloadable instead of opening them in a new browser tab or window. Files that a browser cannot display safely, such as HTML or SVG, are always downloaded.
    * Default: `false`
    */
   download?: boolean
@@ -168,7 +168,9 @@ const UploadFileListCell = ({
         <UploadFileLink
           text={file.name}
           href={removeLink ? null : imageUrl}
-          download={removeLink ? false : download}
+          download={
+            removeLink ? false : download || !canOpenInBrowser(file)
+          }
           onClick={removeLink ? undefined : onClick}
           bottom={0}
         />

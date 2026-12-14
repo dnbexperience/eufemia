@@ -27,6 +27,17 @@ describe('PaymentCard', () => {
     })
   })
 
+  it('have to match a basic card on a small screen', async () => {
+    await makeScreenshot({
+      url: '/web/patterns-and-extensions/payment-card/',
+      pageViewport: {
+        width: 320,
+      },
+      withWrapper: false,
+      selector: '[data-visual-test="payment-card-basic"]',
+    })
+  })
+
   it('have to match all cards', async () => {
     await makeScreenshot({
       selector: '[data-visual-test="all-cards"]',

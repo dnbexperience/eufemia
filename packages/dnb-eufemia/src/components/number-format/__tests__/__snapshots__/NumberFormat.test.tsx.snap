@@ -79,7 +79,7 @@ html[data-dnb-modal-active] .dnb-tooltip--hide {
   font-variant-numeric: tabular-nums;
   white-space: pre;
 }
-.dnb-animated-digits__text::before, .dnb-animated-digits__formatted-literal::before {
+.dnb-animated-digits__text::before {
   content: attr(data-text);
 }
 .dnb-animated-digits__visual {
@@ -104,7 +104,7 @@ html[data-dnb-modal-active] .dnb-tooltip--hide {
   width: 100%;
   text-align: left;
   overflow: hidden;
-  overflow: clip;
+  overflow: clip visible;
 }
 .dnb-animated-digits--reserved .dnb-animated-digits__viewport {
   width: auto;
@@ -126,8 +126,6 @@ html[data-dnb-modal-active] .dnb-tooltip--hide {
   position: relative;
   display: inline-block;
   vertical-align: bottom;
-  overflow: hidden;
-  overflow: clip;
 }
 .dnb-animated-digits__removed {
   position: absolute;
@@ -157,49 +155,20 @@ html[data-dnb-modal-active] .dnb-tooltip--hide {
 .dnb-animated-digits__value::before {
   content: attr(data-text);
 }
-.dnb-animated-digits__formatted {
-  position: relative;
-  display: inline;
-  direction: ltr;
-  unicode-bidi: isolate;
-  font-variant-numeric: tabular-nums;
-  white-space: normal;
-}
-.dnb-animated-digits__formatted--fluid {
-  display: inline-block;
-  white-space: pre;
-}
-.dnb-animated-digits__formatted-visual {
-  position: absolute;
-  inset: 0;
-  display: none;
-  pointer-events: none;
-}
 @media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  .dnb-animated-digits__text, .dnb-animated-digits__formatted-text {
+  .dnb-animated-digits__text {
     color: transparent;
   }
   .dnb-animated-digits__visual {
     display: inline-block;
   }
-  .dnb-animated-digits__formatted-text {
-    position: absolute;
-    pointer-events: none;
-  }
-  .dnb-animated-digits__formatted--fluid > .dnb-animated-digits__formatted-text {
-    pointer-events: auto;
-  }
-  .dnb-animated-digits__formatted-visual {
-    position: relative;
-    inset: auto;
-    display: inline;
-  }
-  .dnb-animated-digits__formatted--fluid > .dnb-animated-digits__formatted-visual {
-    display: inline-block;
-  }
   .dnb-animated-digits__removed {
     display: inline-block;
     animation: dnb-animated-digits-remove 160ms ease-out both;
+  }
+  .dnb-animated-digits__character--animated {
+    overflow: hidden;
+    overflow: clip;
   }
   .dnb-animated-digits__character--animated .dnb-animated-digits__previous {
     display: block;
@@ -291,6 +260,27 @@ html:not([data-whatinput=touch]) .dnb-number-format.dnb-tab-focus:focus-visible:
 .dnb-number-format__visible {
   position: relative;
   z-index: 2;
+}
+.dnb-number-format__animated {
+  position: relative;
+  display: inline-block;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+.dnb-number-format__animated-visual {
+  display: none;
+  pointer-events: none;
+}
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .dnb-number-format__animated-text {
+    position: absolute;
+    color: transparent;
+  }
+  .dnb-number-format__animated-visual {
+    display: inline-block;
+  }
 }
 .dnb-number-format__symbol {
   display: inline-block;

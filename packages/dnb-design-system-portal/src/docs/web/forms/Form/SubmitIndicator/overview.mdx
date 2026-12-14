@@ -28,23 +28,28 @@ import { Form } from '@dnb/eufemia/extensions/forms'
 render(<Form.SubmitIndicator />)
 ```
 
+### Relevant links
+
+- [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/extensions/forms/Form/SubmitIndicator)
+- [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/forms/Form/SubmitIndicator)
+
 ### Integration
 
 The indicator is implemented by default in the [Form.SubmitButton](/web/forms/Form/SubmitButton/) and [FieldBlock](/web/forms/create-component/FieldBlock/) label. It will be displayed when the `onSubmit` event handler on the [Form.Handler](/web/forms/Form/Handler/) component is an async function. You can find some examples down below.
 
 ## Demos
 
-### Default appearance
+### Default
 
 <Examples.Default />
 
-### SubmitIndicator in a simple form
+### In a form
 
 Press the "Send" button to see the submit indicator.
 
 <Examples.AsyncSubmitBehavior />
 
-### SubmitIndicator with field validation
+### With field validation
 
 This example shows a combination of async validation and async change behavior, which could be used for e.g. **autosaving** the field value.
 
@@ -54,10 +59,10 @@ Make a change in the input field.
 
 <Examples.AsyncChangeBehavior />
 
-### Used in other components
+### In other components
 
 <Examples.WithinOtherComponents />
 
-### With a label
+### With label
 
 <Examples.WithinALabel />

@@ -151,7 +151,7 @@ export function useFilterAsync<T>(
     const filters = JSON.parse(filtersKey) as Record<string, FilterValue>
     const requestId = ++requestRef.current
     const isFirstRun = requestId === 1
-    let cancelled = false
+    let canceled = false
 
     if (!isFirstRun || !initialDataRef.current) {
       extend({ resultLoading: true })
@@ -165,7 +165,7 @@ export function useFilterAsync<T>(
 
     fetchFn({ filters, search })
       .then((data) => {
-        if (!cancelled && requestId === requestRef.current) {
+        if (!canceled && requestId === requestRef.current) {
           setResult(data)
           extend({
             resultLoading: false,
@@ -174,14 +174,14 @@ export function useFilterAsync<T>(
         }
       })
       .catch((err) => {
-        if (!cancelled && requestId === requestRef.current) {
+        if (!canceled && requestId === requestRef.current) {
           setError(err instanceof Error ? err : new Error(String(err)))
           extend({ resultLoading: false })
         }
       })
 
     return () => {
-      cancelled = true
+      canceled = true
       if (shouldDebounce) {
         debouncedFetcherRef.current?.cancel()
       }

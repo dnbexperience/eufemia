@@ -27,6 +27,11 @@ export const SelectionProperties: PropertiesTableProps = {
     type: ['number', 'string'],
     status: 'optional',
   },
+  placeholder: {
+    doc: 'Text shown in the Dropdown or Autocomplete when no option is selected.',
+    type: 'React.ReactNode',
+    status: 'optional',
+  },
   transformSelection: {
     doc: 'Transform the displayed selection for Dropdown and Autocomplete variant. Use it to display a different value than the one in the data set. The first parameter is the properties of the Option component or data item. You can return a `React.ReactNode` that will be displayed in the selection.',
     type: 'function',
@@ -68,7 +73,7 @@ export const SelectionProperties: PropertiesTableProps = {
     status: 'optional',
   },
   size: {
-    doc: 'The sizes you can choose are `small` (1.5rem), `default` (2rem), `medium` (2.5rem) and `large` (3rem). Defaults to `default` / `null`. Also, if you define a number like `size="2"` then it will be forwarded as the input element attribute. Consider rather setting field sizes with [Form.Appearance](/web/forms/Form/Appearance/).',
+    doc: 'The size of the options, or of the Dropdown and Autocomplete. Can be `default`, `medium` or `large`. All variants except `radio` also support `small`. Consider rather setting field sizes with [Form.Appearance](/web/forms/Form/Appearance/).',
     type: ['"small"', '"default"', '"medium"', '"large"'],
     status: 'optional',
   },
