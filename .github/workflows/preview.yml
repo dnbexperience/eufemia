@@ -64,6 +64,7 @@ jobs:
         if: steps.changes.outputs.packages-unaffected != 'true'
         run: yarn workspace dnb-design-system-portal build
         env:
+          PORTAL_SEARCH_MODE: preview
           PORTAL_PUBLIC_ORIGIN: ${{ env.PREVIEW_URL }}
           VITE_EUFEMIA_STACKBLITZ_VERSION: 'https://pkg.pr.new/@dnb/eufemia@${{ github.event.pull_request.head.sha }}'
           VITE_GITHUB_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}

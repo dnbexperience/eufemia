@@ -27,6 +27,7 @@ import eufemiaPrebuildPlugin from './vite/client/plugins/eufemia-prebuild.ts'
 import gitBranchPlugin from './vite/client/plugins/git-branch.ts'
 import analyticsCollectDevPlugin from './vite/client/plugins/analytics-collect-dev.ts'
 import productionDependenciesPlugin from './vite/client/plugins/production-dependencies.ts'
+import searchApiLocalPlugin from './vite/client/plugins/search-api-local.ts'
 import path from 'node:path'
 
 const nodeRequire = createRequire(import.meta.url)
@@ -85,6 +86,7 @@ const config = defineConfig({
 
     // Dev-only /collect logger so page-view tracking can be exercised locally
     analyticsCollectDevPlugin(),
+    searchApiLocalPlugin(),
 
     // Prefetch route chunks when internal links are hovered or focused
     withFilter(prefetchOnHoverPlugin(), {
@@ -211,22 +213,22 @@ const config = defineConfig({
 
   server: {
     port: 8000,
+    fs: {
+      deny: [
+        '.env',
+        '.env.*',
+        '*.{crt,pem,key,p12,pfx,cer,der}',
+        '.npmrc',
+        '.yarnrc.yml',
+        '**/.git/**',
+        '**/.search-index/**',
+      ],
+    },
   },
 
   define: {
     // Some dependencies reference Node's `global`
     global: 'globalThis',
-
-    // Algolia search
-    'process.env.ALGOLIA_INDEX_NAME': JSON.stringify(
-      process.env.ALGOLIA_INDEX_NAME || 'prod_eufemia_docs'
-    ),
-    'process.env.ALGOLIA_APP_ID': JSON.stringify(
-      process.env.ALGOLIA_APP_ID || 'SLD6KEYMQ9'
-    ),
-    'process.env.ALGOLIA_SEARCH_KEY': JSON.stringify(
-      process.env.ALGOLIA_SEARCH_KEY || '6cf238b7456ffd9f7a400d8de37318a3'
-    ),
 
     // Style scope flags
     'process.env.ENABLE_BUILD_STYLE_SCOPE': JSON.stringify(false),

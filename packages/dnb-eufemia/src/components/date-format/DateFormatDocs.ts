@@ -21,6 +21,11 @@ export const DateFormatProperties: PropertiesTableProps = {
     type: 'boolean',
     status: 'optional',
   },
+  hideDate: {
+    doc: 'Shows only the time for absolute dates. Defaults to `false`. Uses `timeStyle="short"` unless specified. Ignores `dateStyle`, `hideYear`, and `hideCurrentYear`. The tooltip still shows the full date and time. UTC strings keep UTC time. Pass a `Date` object for local time.',
+    type: 'boolean',
+    status: 'optional',
+  },
   timeStyle: {
     doc: 'Defines the style used to format the time. If provided, time is included in the output.',
     type: ['"long"', '"medium"', '"short"', '"full"'],

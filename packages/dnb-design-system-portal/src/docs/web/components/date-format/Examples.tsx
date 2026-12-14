@@ -312,6 +312,12 @@ export const DateAndTime = () => {
   )
 }
 
+export const TimeOnly = () => (
+  <ComponentBox>
+    <DateFormat value={new Date('2026-01-13T14:30:45Z')} hideDate />
+  </ComponentBox>
+)
+
 export const Animated = () => {
   return (
     <ComponentBox hideCode>

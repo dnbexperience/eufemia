@@ -56,6 +56,10 @@ type DateFormatProps = SpacingProps & {
    * When `true`, the year is always hidden from the formatted date, for any `dateStyle`. Defaults to `false`.
    */
   hideYear?: boolean
+  /**
+   * Shows only the time for absolute dates. Defaults to `false`. Uses `timeStyle="short"` unless specified. Ignores `dateStyle`, `hideYear`, and `hideCurrentYear`. The tooltip still shows the full date and time. UTC strings keep UTC time. Pass a `Date` object for local time.
+   */
+  hideDate?: boolean
   relativeTimeStyle?: Intl.DateTimeFormatOptions['dateStyle']
   relativeTime?: boolean
   relativeTimeReference?: () => Date
@@ -77,11 +81,12 @@ function DateFormat(props: DateFormatProps) {
     children,
     locale: localeProp,
     dateStyle = 'long',
-    timeStyle,
+    timeStyle: timeStyleProp,
     animate = false,
     dateTimeSeparator,
     hideCurrentYear = false,
     hideYear = false,
+    hideDate = false,
     relativeTimeStyle,
     skeleton,
     relativeTime = false,
@@ -89,6 +94,7 @@ function DateFormat(props: DateFormatProps) {
   } = props
 
   const locale = localeProp || context.locale
+  const timeStyle = timeStyleProp ?? (hideDate ? 'short' : undefined)
   const ref = useRef<HTMLTimeElement>(undefined)
 
   // The server cannot know the time and time zone of the browser, so keep the
@@ -177,8 +183,8 @@ function DateFormat(props: DateFormatProps) {
   const getAbsoluteDateFormatted = useCallback(
     ({
       options = {
-        dateStyle,
-        ...(timeStyle ? { timeStyle } : {}),
+        dateStyle: hideDate ? undefined : dateStyle,
+        timeStyle,
       },
       hideYear: hideYearOverride,
       hideCurrentYear: hideCurrentYearOverride,
@@ -200,9 +206,8 @@ function DateFormat(props: DateFormatProps) {
             ? convertJsxToString(children)
             : date
 
-      // When timeStyle is provided, format date and time separately and join with separator
-      // Uses custom dateTimeSeparator if provided, otherwise uses locale-aware separator
-      if (options?.timeStyle) {
+      // Format date and time separately to support a custom separator
+      if (options.dateStyle && options.timeStyle) {
         const formattedDate = formatDate(originalValue, {
           locale,
           options: { dateStyle: options.dateStyle },
@@ -252,6 +257,7 @@ function DateFormat(props: DateFormatProps) {
       dateTimeSeparator,
       hideCurrentYear,
       hideYear,
+      hideDate,
       value,
       children,
       isUTCValue,
@@ -432,10 +438,14 @@ function DateFormat(props: DateFormatProps) {
   return (
     <>
       <time
-        dateTime={getAbsoluteDateTime({
-          // The date of UTC values is only shown in UTC together with the time
-          inUTC: isUTCValue && Boolean(timeStyle),
-        })}
+        dateTime={
+          hideDate
+            ? date.toISOString()
+            : getAbsoluteDateTime({
+                // The date of UTC values is only shown in UTC together with the time
+                inUTC: isUTCValue && Boolean(timeStyle),
+              })
+        }
         {...attributes}
         {...hydrationProps}
         ref={showTooltip ? ref : undefined}
@@ -451,6 +461,7 @@ function DateFormat(props: DateFormatProps) {
               dateTimeSeparator,
               hideYear,
               hideCurrentYear,
+              hideDate,
             ])}
             value={displayedContent}
             timestamp={date.getTime()}
