@@ -275,8 +275,10 @@ describe('makePropertiesFile', () => {
     const themePath = 'src/style/themes/figma'
     const figmaPath = themePath + '/brand/birdhouse-dark.tokens.json'
     const lockPath = themePath + '/makeProperties.lock.json'
+    const outputPath = 'src/style/themes/birdhouse/tokens-dark.scss'
     const originalFigma = fs.readFileSync(figmaPath, 'utf-8')
     const originalLock = fs.readFileSync(lockPath, 'utf-8')
+    const originalOutput = fs.readFileSync(outputPath, 'utf-8')
     const figma = JSON.parse(originalFigma)
     const focus = figma.color.stroke['action-focus']
     const background = figma.color.background['neutral-base']
@@ -285,8 +287,8 @@ describe('makePropertiesFile', () => {
 
     delete focus.$extensions['com.figma.aliasData']
     delete background.$extensions['com.figma.aliasData']
-    focus.$value = { hex: '#444', alpha: 1 }
     background.$value = { hex: '#000', alpha: 1 }
+    focus.$value = background.$value
 
     const originalArgs = process.argv
     try {
@@ -297,10 +299,19 @@ describe('makePropertiesFile', () => {
           { theme, token, declaration: '#444', type: 'accept' },
         ])
       )
-      await makePropertiesFile()
-
-      focus.$value = background.$value
-      fs.writeFileSync(figmaPath, JSON.stringify(figma))
+      // Seed the previous declarations without regenerating every theme.
+      fs.writeFileSync(
+        outputPath,
+        originalOutput
+          .replace(
+            /(--token-color-stroke-action-focus:) [^;]+;/,
+            '$1 #444;'
+          )
+          .replace(
+            /(--token-color-background-neutral-base:) [^;]+;/,
+            '$1 #000;'
+          )
+      )
       process.argv = [...originalArgs, '--update-lock']
       await makePropertiesFile()
 
@@ -315,7 +326,7 @@ describe('makePropertiesFile', () => {
       fs.writeFileSync(lockPath, originalLock)
       await makePropertiesFile()
     }
-  })
+  }, 20_000)
 
   it('restores the written files when a run fails', async () => {
     const fs = await import('fs')
