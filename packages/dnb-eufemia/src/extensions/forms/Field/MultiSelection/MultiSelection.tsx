@@ -759,6 +759,16 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     []
   )
 
+  const getCheckboxes = useCallback(
+    () =>
+      Array.from(
+        contentRef.current?.querySelectorAll<HTMLInputElement>(
+          '.dnb-checkbox__input:not(:disabled)'
+        ) || []
+      ),
+    []
+  )
+
   const suggestedItem =
     canOfferCustomItem &&
     (!customItemCheck || customItemStatus === 'valid')
@@ -807,7 +817,17 @@ function MultiSelection(props: FieldMultiSelectionProps) {
       updateSelection(next)
       if (!allItemsByValue.has(itemValue)) {
         // Move focus after Checkbox finishes handling the change.
-        queueMicrotask(() => getSearchInput()?.focus())
+        queueMicrotask(() => {
+          const content = contentRef.current
+          const target =
+            getSearchInput() ??
+            getCheckboxes()[0] ??
+            content?.querySelector<HTMLButtonElement>(
+              '.dnb-forms-field-multi-selection__confirm-button:not(:disabled)'
+            ) ??
+            content
+          target?.focus()
+        })
       }
     },
     [
@@ -818,6 +838,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
       updateSelection,
       allItemsByValue,
       getSearchInput,
+      getCheckboxes,
     ]
   )
 
@@ -904,16 +925,6 @@ function MultiSelection(props: FieldMultiSelectionProps) {
   const confirmButtonId = `${id}-confirm-button`
   const showSkipToActions =
     showConfirmButton && selectableFilteredFlat.length > 20
-
-  const getCheckboxes = useCallback(
-    () =>
-      Array.from(
-        contentRef.current?.querySelectorAll<HTMLInputElement>(
-          '.dnb-checkbox__input:not(:disabled)'
-        ) || []
-      ),
-    []
-  )
 
   const handlePopoverKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLElement>) => {
@@ -1219,6 +1230,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
           <div
             className="dnb-forms-field-multi-selection__inline-content"
             ref={contentRef}
+            tabIndex={resolveCustomItem ? -1 : undefined}
           >
             {selectedTagsContent}
             {searchContent}

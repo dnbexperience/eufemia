@@ -2364,6 +2364,70 @@ describe('MultiSelection', () => {
       })
     })
 
+    it.each([
+      {
+        variant: 'popover',
+        hasOtherOption: true,
+        showConfirmButton: false,
+      },
+      {
+        variant: 'popover',
+        hasOtherOption: false,
+        showConfirmButton: true,
+      },
+      {
+        variant: 'inline',
+        hasOtherOption: false,
+        showConfirmButton: false,
+      },
+    ] as const)(
+      'moves focus after removing a saved custom item without search ($variant, other option: $hasOtherOption, confirm: $showConfirmButton)',
+      async ({ variant, hasOtherOption, showConfirmButton }) => {
+        render(
+          <Form.Handler locale="en-GB" defaultData={{ accounts: ['123'] }}>
+            <Field.MultiSelection
+              label="Accounts"
+              path="/accounts"
+              variant={variant}
+              showConfirmButton={showConfirmButton}
+              data={
+                hasOtherOption
+                  ? [{ value: 'current', title: 'Current account' }]
+                  : []
+              }
+              resolveCustomItem={(value) => ({
+                value,
+                title: 'Custom account',
+              })}
+            />
+          </Form.Handler>
+        )
+
+        if (variant === 'popover') {
+          fireEvent.click(document.querySelector('.dnb-dropdown__trigger'))
+        }
+
+        const content = document.querySelector<HTMLElement>(
+          `.dnb-forms-field-multi-selection__${variant}-content`
+        )
+        const field = within(content)
+        const checkbox = field.getByRole('checkbox', {
+          name: 'Custom account',
+        })
+        expect(checkbox).toBeChecked()
+        await act(() => checkbox.focus())
+        fireEvent.click(checkbox)
+        expect(checkbox).not.toBeInTheDocument()
+
+        const focusTarget = hasOtherOption
+          ? field.getByRole('checkbox', { name: 'Current account' })
+          : showConfirmButton
+            ? field.getByRole('button', { name: 'Confirm (0 selected)' })
+            : content
+        await waitFor(() => expect(focusTarget).toHaveFocus())
+      }
+    )
+
     it('commits custom titles on confirmation and restores removed items on cancel', async () => {
       const onChange = vi.fn()
       render(
