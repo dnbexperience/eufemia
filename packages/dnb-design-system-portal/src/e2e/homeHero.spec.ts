@@ -651,13 +651,11 @@ test('tiles the Bergen rain across its stage', async ({ page }) => {
   await waitForApp(page)
   await page.locator('#portal-home-search').fill('bergen')
 
-  const stage = page.locator('.dnb-home-bergen-stage')
-  await expect(stage).toBeAttached()
-  expect(
-    await stage.evaluate(
-      (rain) => getComputedStyle(rain, '::before').backgroundRepeat
-    )
-  ).toBe('repeat')
+  await expect(page.locator('.dnb-home-bergen-stage')).toHaveCSS(
+    'background-repeat',
+    'repeat',
+    { pseudo: 'before' }
+  )
 })
 
 test('picks up a first drag while the optional physics download is pending', async ({
