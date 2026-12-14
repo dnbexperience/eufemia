@@ -794,7 +794,11 @@ describe('Form.Handler', () => {
         <Field.String path="/name" autoComplete="cc-name" />
         <Field.String path="/cardNumber" autoComplete="cc-number" />
         <Field.String path="/securityCode" autoComplete="billing cc-csc" />
-        <Field.String path="/cardNumberUpper" autoComplete="CC-NUMBER" />
+        <Field.String
+          path="/cardNumberUpper"
+          // Upper case checks that the match ignores case.
+          autoComplete={'CC-NUMBER' as 'cc-number'}
+        />
       </Form.Handler>
     )
 
