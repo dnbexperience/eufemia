@@ -541,15 +541,17 @@ describe('Form.Handler', () => {
         <Field.String path="/name" autoComplete="cc-name" />
         <Field.String path="/cardNumber" autoComplete="cc-number" />
         <Field.String path="/securityCode" autoComplete="billing cc-csc" />
+        <Field.String path="/cardNumberUpper" autoComplete="CC-NUMBER" />
       </Form.Handler>
     )
 
-    const [name, cardNumber, securityCode] = Array.from(
+    const [name, cardNumber, securityCode, cardNumberUpper] = Array.from(
       document.querySelectorAll('input')
     )
     await userEvent.type(name, 'Ola')
     await userEvent.type(cardNumber, '4111111111111111')
     await userEvent.type(securityCode, '123')
+    await userEvent.type(cardNumberUpper, '5555')
 
     await waitFor(() => {
       expect(
