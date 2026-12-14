@@ -262,13 +262,10 @@ function StringComponent(props: FieldStringProps) {
   )
   const toEvent = useCallback(
     (value: string, type: string) => {
-      if (props.trim && type === 'onBlur') {
-        const spaces = '[\\s ]'
-        if (new RegExp(`^${spaces}|${spaces}$`).test(value)) {
-          value = value.replace(
-            new RegExp(`^${spaces}+|${spaces}+$`, 'g'),
-            ''
-          )
+      if (props.trim && type === 'onBlur' && typeof value === 'string') {
+        const trimmed = value.trim()
+        if (trimmed !== value) {
+          value = trimmed
           handleChange(value)
         }
       }
