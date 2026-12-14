@@ -52,7 +52,8 @@ export type UseFieldValidationParams<Value> = {
   setFieldEventListener(
     identifier: Identifier,
     event: string,
-    fn: () => void
+    fn: () => void,
+    options?: { remove?: boolean }
   ): void
   getValueByPath: (path: string) => unknown
   getSourceValue: (path: string) => unknown
@@ -233,9 +234,11 @@ export default function useFieldValidation<Value>({
     runOnChangeValidator()
     runOnBlurValidator()
   })
+  const connectedPathsRef = useRef<Set<Identifier>>(new Set())
 
   const handleConnectWithPath = useCallback(
     (path: Identifier) => {
+      connectedPathsRef.current.add(path)
       setFieldEventListener?.(
         path,
         'onPathChange',
@@ -248,6 +251,20 @@ export default function useFieldValidation<Value>({
     },
     [getValueByPath, setFieldEventListener]
   )
+
+  useEffect(() => {
+    const connectedPaths = connectedPathsRef.current
+    const listener = connectWithPathListenerRef.current
+
+    return () => {
+      connectedPaths.forEach((path) => {
+        setFieldEventListener?.(path, 'onPathChange', listener, {
+          remove: true,
+        })
+      })
+      connectedPaths.clear()
+    }
+  }, [setFieldEventListener])
 
   // -- additionalArgs --
 

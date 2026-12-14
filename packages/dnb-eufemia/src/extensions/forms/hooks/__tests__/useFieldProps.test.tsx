@@ -5334,6 +5334,38 @@ describe('useFieldProps', () => {
           })
         })
       })
+
+      it('should not run the validator of an unmounted field when the connected path changes', async () => {
+        const onChangeValidator = vi.fn(onChangeValidatorFn)
+
+        const MockForm = ({ showField }: { showField: boolean }) => (
+          <Form.Handler>
+            <Field.Number path="/refValue" defaultValue={2} />
+
+            {showField && (
+              <Field.Number
+                path="/myNumberWithOnChangeValidator"
+                defaultValue={2}
+                onChangeValidator={onChangeValidator}
+                validateInitially
+              />
+            )}
+          </Form.Handler>
+        )
+
+        const { rerender } = render(<MockForm showField />)
+
+        await waitFor(() => {
+          expect(onChangeValidator).toHaveBeenCalled()
+        })
+
+        rerender(<MockForm showField={false} />)
+        onChangeValidator.mockClear()
+
+        await userEvent.type(document.querySelector('input'), '3')
+
+        expect(onChangeValidator).not.toHaveBeenCalled()
+      })
     })
 
     describe('connectWithItemPath', () => {
