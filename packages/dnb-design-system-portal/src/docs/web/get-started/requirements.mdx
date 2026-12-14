@@ -69,7 +69,14 @@ See the [DNB browser support report](https://browsers-support-report.pages.dnb.g
 
 ### Doctype and rendering mode
 
-Use the HTML5 doctype `<!DOCTYPE html>` on pages that use Eufemia. Legacy doctypes, such as XHTML 1.0 Transitional or HTML 4.01 Transitional, make browsers render the page in [Limited Quirks mode](https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Quirks_mode_and_standards_mode), and pages without a doctype render in Quirks mode. In these modes, browsers calculate line heights differently, so icons and other inline content can end up misaligned.
+Use the HTML5 doctype `<!DOCTYPE html>` on pages that use Eufemia. Many legacy doctypes make browsers leave standards mode:
+
+- [Limited Quirks mode](https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Quirks_mode_and_standards_mode): XHTML 1.0 Transitional and Frameset, and HTML 4.01 Transitional and Frameset with the DTD URL.
+- Quirks mode: HTML 4.01 Transitional and Frameset without the DTD URL, older doctypes such as HTML 4.0 Transitional and HTML 3.2, and pages without a doctype.
+
+In these modes, browsers calculate line heights differently, so icons and other inline content can end up misaligned.
+
+`document.compatMode` only detects Quirks mode (`BackCompat`). It returns `CSS1Compat` in both standards mode and Limited Quirks mode. To tell these two apart, check the doctype in the page source.
 
 Eufemia is built for standards mode. If a page can't use `<!DOCTYPE html>`, import the optional quirks stylesheet after the other Eufemia styles:
 
@@ -77,7 +84,7 @@ Eufemia is built for standards mode. If a page can't use `<!DOCTYPE html>`, impo
 @import url('@dnb/eufemia/style/dnb-ui-quirks.min.css');
 ```
 
-You can also import it from JavaScript with `import '@dnb/eufemia/style/quirks'`. For [isolated styles](/web/styling-and-themes/css/style-isolation/), use `dnb-ui-quirks--isolated.min.css` within `IsolatedStyleScope`.
+You can also import it from JavaScript with `import '@dnb/eufemia/style/quirks'`. For [isolated styles](/web/styling-and-themes/css/style-isolation/), use `dnb-ui-quirks--isolated.min.css` within `IsolatedStyleScope`. In the isolated variant, its reset of the form margin applies within the scope, so scope the app's own form styles as well.
 
 The stylesheet keeps the alignment of components we know are affected, such as icons in text (like the TextCounter in input fields) and Pagination. It has no effect in standards mode. Switching to `<!DOCTYPE html>` remains the reliable solution.
 

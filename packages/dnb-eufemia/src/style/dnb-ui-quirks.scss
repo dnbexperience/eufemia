@@ -19,18 +19,33 @@
 // Icons in paragraphs, like in TextCounter
 p > .dnb-icon {
   @include lineBox();
+
+  white-space: nowrap; // keep the alignment helper on the line of the SVG
 }
 
-// Icon-only previous and next links in Pagination
+// The full height would resolve against the viewport in Quirks mode
+p > .dnb-icon--custom-size::before {
+  height: auto;
+}
+
+// Icon-only previous and next links in Pagination.
+// Not in skeleton, where the font would paint the character as a block.
 .dnb-pagination__bar__inner:has(.dnb-anchor)
-  .dnb-anchor:is(
+  .dnb-anchor:not(.dnb-skeleton):is(
     .dnb-pagination__button--prev,
     .dnb-pagination__button--next
   ) {
   @include lineBox();
 }
 
-// Browsers add a bottom margin to forms in Quirks mode
-form {
+// The skeleton font would paint the alignment character as a block
+.dnb-skeleton--font p > .dnb-icon::before,
+p.dnb-skeleton--font > .dnb-icon::before {
+  content: none;
+}
+
+// Browsers add a bottom margin to forms in Quirks mode.
+// Zero specificity, so form styles of the app take precedence.
+:where(form) {
   margin-block-end: 0;
 }

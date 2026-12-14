@@ -51,6 +51,9 @@ const fixtures = `
     )
     .join('')}
 
+  <p class="dnb-p" data-case="icon-custom-size"><span role="presentation" aria-hidden="true" class="dnb-icon dnb-icon--custom-size"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 16 16"><path d="M2 2h12v12H2z"/></svg></span><span>Text</span></p>
+  <p class="dnb-p" data-case="icon-text-indent" style="text-indent: 2rem">${icon('default')}<span>Text</span></p>
+
   <div data-case="text-counter">${textCounter()}</div>
   <div data-case="text-counter-wrapped">${textCounter('10rem')}</div>
 
@@ -157,4 +160,60 @@ test('removes the bottom margin of forms in Quirks mode', async ({
     'margin-bottom',
     '0px'
   )
+})
+
+test('keeps icons in paragraphs the same in Quirks mode as in standards mode', async ({
+  page,
+}) => {
+  await render(page, doctypes.standards, baseCss + quirksCss)
+  const standards = await geometry(page)
+
+  // Without a doctype, browsers render in Quirks mode
+  await render(page, '', baseCss + quirksCss)
+  expect(await page.evaluate(() => document.compatMode)).toBe('BackCompat')
+  const quirks = await geometry(page)
+
+  for (const name of [
+    'icon-default',
+    'icon-custom-size',
+    'icon-text-indent',
+  ]) {
+    expect(quirks[name]).toEqual(standards[name])
+  }
+})
+
+test('keeps the form margins of the app', async ({ page }) => {
+  const appCss = 'form { margin-bottom: 2rem }'
+
+  for (const doctype of [doctypes.standards, '']) {
+    // The app styles load before Eufemia
+    await render(page, doctype, appCss + baseCss + quirksCss)
+    await expect(page.locator('[data-case="form"]')).toHaveCSS(
+      'margin-bottom',
+      '32px'
+    )
+  }
+})
+
+test('leaves skeleton text without the alignment character', async ({
+  page,
+}) => {
+  await page.setContent(`${doctypes.standards}
+    <style>${baseCss + quirksCss}</style>
+    <p class="dnb-p">${icon('default')}Text</p>
+    <p class="dnb-p dnb-skeleton dnb-skeleton--font">${icon('default')}Text</p>
+    <div class="dnb-pagination__bar__inner">
+      <a class="dnb-a dnb-anchor dnb-pagination__button dnb-pagination__button--prev dnb-skeleton dnb-skeleton--font" href="#prev" aria-label="Previous">${icon('default')}</a>
+    </div>`)
+
+  // Chromium paints the character as a block with the skeleton font
+  const contents = await page
+    .locator('p > .dnb-icon, .dnb-pagination__button--prev')
+    .evaluateAll((elements) =>
+      elements.map(
+        (element) => getComputedStyle(element, '::before').content
+      )
+    )
+
+  expect(contents).toEqual(['"\u2060"', 'none', 'none'])
 })
