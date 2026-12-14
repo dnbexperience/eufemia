@@ -254,6 +254,12 @@ function Button({ ref, transitionState, ...restProps }: ButtonProps) {
     params.onClick = handleClick
   }
 
+  // Security: prevent reverse tabnabbing for links that open in a new tab
+  const linkHref = params.href || params.to
+  if (linkHref && opensNewTab(params.target, linkHref) && !params.rel) {
+    params.rel = 'noopener noreferrer'
+  }
+
   // Prevent navigation when used as Anchor and disabled
   if (Element === Anchor && params.disabled) {
     const originalOnClick = params.onClick
