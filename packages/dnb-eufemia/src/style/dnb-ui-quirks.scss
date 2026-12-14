@@ -13,7 +13,10 @@
   @include utilities.alignmentHelper();
 
   &::before {
+    content: '\2060' / ''; // empty alternative text keeps the accessible name
+    order: 1; // keep icons that are flex or grid containers, like CountryFlag, as they are
     font-size: inherit; // keep the line height of the icon size
+    white-space: nowrap; // keep the character on one line in case of ISO-8859-1 encoding
   }
 }
 

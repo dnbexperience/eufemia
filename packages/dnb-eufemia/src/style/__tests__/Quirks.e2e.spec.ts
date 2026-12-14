@@ -52,6 +52,7 @@ const fixtures = `
     .join('')}
 
   <p class="dnb-p" data-case="icon-custom-size"><span role="presentation" aria-hidden="true" class="dnb-icon dnb-icon--custom-size"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 16 16"><path d="M2 2h12v12H2z"/></svg></span><span>Text</span></p>
+  <p class="dnb-p" data-case="icon-country-flag"><span role="presentation" aria-hidden="true" class="dnb-icon dnb-icon--inherit-color dnb-icon--default"><span class="dnb-space dnb-country-flag dnb-country-flag__size--auto"><span class="dnb-sr-only">Norge</span><span class="dnb-country-flag__flag fis fi-no"></span></span></span> Norway</p>
   <p class="dnb-p" data-case="icon-image"><span role="presentation" aria-hidden="true" class="dnb-icon dnb-icon--default"><img src="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}" alt="" /></span><span>Text</span></p>
   <p class="dnb-p" data-case="icon-text-indent" style="text-indent: 2rem">${icon('default')}<span>Text</span></p>
 
@@ -216,7 +217,7 @@ test('leaves skeleton text without the alignment character', async ({
       )
     )
 
-  expect(contents).toEqual(['"\u2060"', 'none', 'none'])
+  expect(contents).toEqual(['"\u2060" / ""', 'none', 'none'])
 })
 
 test('keeps icons the same when an app reset makes SVGs and images blocks', async ({
@@ -232,4 +233,40 @@ test('keeps icons the same when an app reset makes SVGs and images blocks', asyn
     await render(page, doctype, appReset + baseCss + quirksCss)
     expect(await geometry(page)).toEqual(withoutReset)
   }
+})
+
+test('keeps the accessible name of links with an icon in a paragraph', async ({
+  page,
+}) => {
+  await page.setContent(`${doctypes.limitedQuirks}
+    <style>${baseCss + quirksCss}</style>
+    <a href="#"><p class="dnb-p"><span class="dnb-icon dnb-icon--default">${svg}</span>Link</p></a>`)
+
+  await expect(
+    page.getByRole('link', { name: 'Link', exact: true })
+  ).toHaveCount(1)
+})
+
+test('keeps the size of Pagination step links when the page uses ISO-8859-1', async ({
+  page,
+}) => {
+  const linkHeight = async (charset: string) => {
+    await page.route(`http://eufemia.test/${charset}`, (route) =>
+      route.fulfill({
+        contentType: `text/html; charset=${charset}`,
+        body: Buffer.from(`${doctypes.limitedQuirks}
+          <meta charset="${charset}" />
+          <style>${baseCss + quirksCss}</style>
+          <div class="dnb-core-style">${fixtures}</div>`),
+      })
+    )
+    await page.goto(`http://eufemia.test/${charset}`)
+
+    return page
+      .locator('.dnb-pagination__button--prev')
+      .evaluate((element) => element.getBoundingClientRect().height)
+  }
+
+  // The alignment character is decoded as several characters
+  expect(await linkHeight('ISO-8859-1')).toBe(await linkHeight('UTF-8'))
 })
