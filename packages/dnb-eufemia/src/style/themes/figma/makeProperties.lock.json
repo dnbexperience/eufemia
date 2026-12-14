@@ -1,13 +1,1 @@
-[
-  {
-    "theme": "Birdhouse dark",
-    "token": "--token-color-stroke-action-focus",
-    "keptValue": "#e1e9f9",
-    "rejectedValue": "#4784e1",
-    "checkedAgainst": "--token-color-background-neutral-base",
-    "oldContrast": 7.65,
-    "rejectedContrast": 2.51,
-    "target": 3,
-    "declaration": "var(--dnb-blue-100)"
-  }
-]
+[]

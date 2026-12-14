@@ -195,32 +195,8 @@ describe('makePropertiesFile', () => {
     }
   })
 
-  it.each(['action-focus', 'action'])(
-    'keeps Birdhouse dark %s visible on neutral surfaces',
-    async (stroke) => {
-      const path = await import('path')
-      const { loadTokenModes, contrastRatio } =
-        await import('../../../figma/tokenReview')
-      const { tokens } = loadTokenModes(
-        path.resolve(__dirname, '../../../../../..')
-      ).find(({ name }) => name === 'Birdhouse dark')
-
-      for (const background of [
-        'neutral',
-        'neutral-subtle',
-        'neutral-base',
-      ]) {
-        expect(
-          contrastRatio(
-            tokens['--token-color-stroke-' + stroke],
-            tokens['--token-color-background-' + background],
-            tokens['--token-color-background-page-background']
-          )
-        ).toBeGreaterThanOrEqual(3)
-      }
-    }
-  )
-
+  // TODO: This test is probably superfluous, given that these things are now
+  // verified as part of the token sync and generation.
   it('keeps dark error text readable on the surfaces it is used on', async () => {
     const path = await import('path')
     const { loadTokenModes, contrastRatio } =

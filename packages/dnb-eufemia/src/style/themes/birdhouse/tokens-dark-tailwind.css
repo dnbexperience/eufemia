@@ -259,7 +259,7 @@
   --color-stroke-action-alternative-ondark: var(--birdhouse-greyscale-300);
   --color-stroke-action-disabled: var(--birdhouse-greyscale-600);
   --color-stroke-action-disabled-ondark: var(--birdhouse-greyscale-600);
-  --color-stroke-action-focus: var(--dnb-blue-100);
+  --color-stroke-action-focus: var(--dnb-blue-500);
   --color-stroke-action-focus-inverse: var(--dnb-blue-500);
   --color-stroke-action-focus-ondark: var(--dnb-blue-100);
   --color-stroke-action-focus-subtle: var(--dnb-greyscale-1000);
