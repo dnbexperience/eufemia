@@ -129,7 +129,7 @@ test('keeps the chevron on the first line of a multi-line row', async ({
   }
 })
 
-test('leaves skeleton chevrons without the alignment character', async ({
+test('keeps skeleton chevrons aligned without painting the alignment character', async ({
   page,
 }) => {
   await page.setContent(`${standardsDoctype}
@@ -137,14 +137,51 @@ test('leaves skeleton chevrons without the alignment character', async ({
     <table class="dnb-table"><tbody>${clickableRow('', 'Row')}</tbody></table>
     <table class="dnb-table dnb-skeleton dnb-skeleton--font"><tbody>${clickableRow('', 'Row')}</tbody></table>`)
 
-  // Chromium paints the character as a block with the skeleton font
-  const contents = await page
-    .locator('.dnb-table__button')
-    .evaluateAll((buttons) =>
-      buttons.map(
-        (element) => getComputedStyle(element, '::before').content
-      )
+  const [loaded, skeleton] = await page
+    .locator('tbody tr')
+    .evaluateAll((rows) =>
+      rows.map((row) => {
+        const before = getComputedStyle(
+          row.querySelector('.dnb-table__button'),
+          '::before'
+        )
+
+        return {
+          iconTop:
+            row.querySelector('.dnb-icon').getBoundingClientRect().top -
+            row.getBoundingClientRect().top,
+
+          // Chromium would paint the character as a block with the skeleton font
+          visibility: before.visibility,
+        }
+      })
     )
 
-  expect(contents).toEqual(['"\u2060"', 'none'])
+  expect(skeleton.iconTop).toBe(loaded.iconTop)
+  expect([loaded.visibility, skeleton.visibility]).toEqual([
+    'visible',
+    'hidden',
+  ])
+})
+
+test('keeps the accessible name of the chevron cell', async ({ page }) => {
+  await page.setContent(`${standardsDoctype}
+    <style>${compiledCss()}</style>
+    <table class="dnb-table">
+      <tbody>
+        <tr class="dnb-table__tr dnb-table__tr--clickable">
+          <td class="dnb-table__td">Row</td>
+          <td class="dnb-table__td dnb-table__td__button-icon">
+            <span class="dnb-table__button">
+              <span role="presentation" aria-hidden="true" class="dnb-icon dnb-icon--medium"><svg width="24" height="24"></svg></span>
+              <button class="dnb-sr-only" aria-expanded="false">Show more</button>
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>`)
+
+  await expect(
+    page.getByRole('cell', { name: 'Show more', exact: true })
+  ).toHaveCount(1)
 })

@@ -79,6 +79,7 @@
     // so this character gives it one, also in limited-quirks mode (HTML v4)
     &::before {
       content: '\2060'; // zero-width word joiner
+      content: '\2060' / ''; // empty alternative text keeps the accessible name
       width: 0;
     }
 
@@ -97,7 +98,7 @@
 
   // The skeleton font would paint the alignment character as a block
   &.dnb-skeleton--font &__tr--clickable &__button::before {
-    content: none;
+    visibility: hidden;
   }
 
   &__tr--clickable,
