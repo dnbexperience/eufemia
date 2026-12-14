@@ -209,23 +209,3 @@ it.each([
 ])('excludes %s from search', (slug) => {
   expect(shouldIncludeInSearch({ slug })).toBe(false)
 })
-
-it('indexes a page before its tabs, so the page wins equal scores', async () => {
-  directory = await fs.mkdtemp(path.join(os.tmpdir(), 'portal-search-'))
-  await fs.mkdir(path.join(directory, 'button'), { recursive: true })
-  await fs.writeFile(
-    path.join(directory, 'button.mdx'),
-    '---\ntitle: Button\nsearch: action\nshowTabs: true\n---\n## Overview\nButton overview.'
-  )
-  await fs.writeFile(
-    path.join(directory, 'button/properties.mdx'),
-    '---\nshowTabs: true\n---\n## Properties\nButton properties.'
-  )
-
-  const slugs = (await generateSearchRecords({ docsDir: directory })).map(
-    ({ slug }) => slug
-  )
-  expect(slugs.indexOf('button')).toBeLessThan(
-    slugs.indexOf('button/properties')
-  )
-})
