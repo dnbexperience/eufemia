@@ -159,7 +159,7 @@ test('leaves icons in skeleton text without the alignment character', async ({
       icons.map((element) => getComputedStyle(element, '::before').content)
     )
 
-  expect(contents).toEqual(['"\u2060"', 'none', 'none'])
+  expect(contents).toEqual(['"\u2060" / ""', 'none', 'none'])
 })
 
 test('keeps the SVG or image inside icons in paragraphs when an app reset makes them blocks', async ({
@@ -205,7 +205,7 @@ test('keeps the icon separator of skeleton links hidden', async ({
       icons.map((element) => getComputedStyle(element, '::before').content)
     )
 
-  expect(contents).toEqual(['none', '"\u2060"'])
+  expect(contents).toEqual(['none', '"\u2060" / ""'])
 })
 
 test('keeps country flag icons in paragraphs as they are', async ({
@@ -237,4 +237,16 @@ test('keeps country flag icons in paragraphs as they are', async ({
   expect(await flagOffsets()).toEqual(
     await flagOffsets('p > .dnb-icon::before { content: none !important }')
   )
+})
+
+test('keeps the accessible name of links with an icon in a paragraph', async ({
+  page,
+}) => {
+  await page.setContent(`${standardsDoctype}
+    <style>${css}</style>
+    <a href="#"><p class="dnb-p"><span class="dnb-icon dnb-icon--default">${svg}</span>Link</p></a>`)
+
+  await expect(
+    page.getByRole('link', { name: 'Link', exact: true })
+  ).toHaveCount(1)
 })

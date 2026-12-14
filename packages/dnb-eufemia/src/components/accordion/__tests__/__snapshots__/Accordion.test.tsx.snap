@@ -147,6 +147,8 @@ p > .dnb-icon::before {
   opacity: 0;
 }
 p > .dnb-icon::before {
+  content: "⁠"/"";
+  order: 1;
   font-size: inherit;
 }
 p > .dnb-icon > svg,

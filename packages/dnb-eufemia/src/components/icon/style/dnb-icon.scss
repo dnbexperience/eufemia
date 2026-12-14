@@ -177,6 +177,8 @@
     @include utilities.alignmentHelper();
 
     &::before {
+      content: '\2060' / ''; // empty alternative text keeps the accessible name
+      order: 1; // keep icons that are flex or grid containers, like CountryFlag, as they are
       font-size: inherit; // keep the line box of the icon size
     }
 
