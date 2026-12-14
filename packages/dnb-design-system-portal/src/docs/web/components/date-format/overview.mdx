@@ -152,11 +152,13 @@ Use `animate` to highlight a date change. Digits within each changing numeric fi
 Move one day at a time to try the month and year boundaries.
 
 Month names and other text change immediately. Initial values and formatting
-changes appear without motion. The animation respects reduced motion, and
-screen readers receive the final date. Relative times and durations are not
-animated.
+changes appear without motion, as do updates that add or remove a field.
+The animation respects reduced motion, and screen readers receive the final date.
+Relative times and durations do not animate.
 
 Right-to-left dates use native text without animation to preserve shaping and reading order.
+
+Mouse selection starting inside an animated date is limited while motion is enabled.
 
 <Examples.Animated />
 
@@ -164,7 +166,7 @@ The animation styles are included in the standard Eufemia stylesheets. When
 loading individual styles, include:
 
 ```tsx
-import '@dnb/eufemia/fragments/animated-digits/style/dnb-animated-digits.min.css'
+import '@dnb/eufemia/components/date-format/style/dnb-date-format.min.css'
 ```
 
 ### Relative time

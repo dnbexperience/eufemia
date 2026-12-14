@@ -35,17 +35,17 @@ export default function AnimatedDate({ value, timestamp }: Props) {
   }
 
   return (
-    <span className="dnb-animated-digits__formatted" dir="ltr">
-      <span className="dnb-animated-digits__formatted-text">{value}</span>
+    <span className="dnb-date-format__animated" dir="ltr">
+      <span className="dnb-date-format__animated-text">{value}</span>
       <span
-        className="dnb-animated-digits__formatted-visual"
+        className="dnb-date-format__animated-visual"
         aria-hidden="true"
       >
         {parts.map((part, index) =>
           index % 2 === 0 ? (
             <span
               key={index}
-              className="dnb-animated-digits__formatted-literal"
+              className="dnb-date-format__animated-literal"
               data-text={part}
             />
           ) : (

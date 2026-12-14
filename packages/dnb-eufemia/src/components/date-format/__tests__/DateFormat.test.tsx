@@ -45,7 +45,7 @@ describe('DateFormat', () => {
       )
 
       expect(
-        document.querySelector('time > .dnb-animated-digits__formatted')
+        document.querySelector('time > .dnb-date-format__animated')
       ).toHaveAttribute('dir', 'ltr')
     })
 
@@ -106,7 +106,7 @@ describe('DateFormat', () => {
         expect(time).toHaveAttribute('datetime', '2027-01-01')
         expect(time.textContent).toBe(expected)
         expect(
-          time.querySelector('.dnb-animated-digits__formatted-text')
+          time.querySelector('.dnb-date-format__animated-text')
         ).toHaveTextContent(expected)
         expect(animatedDigits().length).toBeGreaterThan(0)
       }
@@ -120,7 +120,7 @@ describe('DateFormat', () => {
 
       expect(previousDigits()).toEqual(['0', '2', '0', '2', '6'])
       expect(
-        document.querySelector('.dnb-animated-digits__formatted-text')
+        document.querySelector('.dnb-date-format__animated-text')
       ).toHaveTextContent('1 January 2027')
 
       rerender(<DateFormat value="2026-12-30" locale="en-GB" animate />)
@@ -152,7 +152,7 @@ describe('DateFormat', () => {
       )
 
       expect(
-        document.querySelector('.dnb-animated-digits__formatted-text')
+        document.querySelector('.dnb-date-format__animated-text')
       ).toHaveTextContent('01.01.2027 / 00:00:00')
       expect(document.querySelector('time')).toHaveAttribute(
         'datetime',
@@ -189,7 +189,7 @@ describe('DateFormat', () => {
       )
 
       expect(
-        document.querySelector('.dnb-animated-digits__formatted-text')
+        document.querySelector('.dnb-date-format__animated-text')
       ).toHaveTextContent('1. januar')
       expect(previousDigits()).toEqual(['0'])
     })

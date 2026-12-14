@@ -1,0 +1,34 @@
+@use '../../../fragments/animated-digits/style/dnb-animated-digits.scss';
+
+.dnb-date-format {
+  &__animated {
+    position: relative;
+    unicode-bidi: isolate;
+    font-variant-numeric: tabular-nums;
+    white-space: normal;
+  }
+
+  &__animated-visual {
+    display: none;
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    &__animated-text {
+      position: absolute;
+      inset: 0;
+      overflow: clip;
+      color: transparent;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    &__animated-visual {
+      display: inline;
+      pointer-events: none;
+    }
+
+    &__animated-literal::before {
+      content: attr(data-text);
+    }
+  }
+}
