@@ -142,6 +142,7 @@ h1 > .dnb-icon, h2 > .dnb-icon, h3 > .dnb-icon, h4 > .dnb-icon, h5 > .dnb-icon, 
 }
 p > .dnb-icon {
   vertical-align: inherit;
+  white-space: nowrap;
 }
 p > .dnb-icon::before {
   content: "⁠";
@@ -155,6 +156,12 @@ p > .dnb-icon::before {
 }
 p > .dnb-icon::before {
   font-size: inherit;
+}
+p > .dnb-icon--custom-size::before {
+  height: auto;
+}
+.dnb-skeleton--font p > .dnb-icon::before, p.dnb-skeleton--font > .dnb-icon::before {
+  content: none;
 }
 .dnb-icon.dnb-skeleton::after {
   content: none !important;

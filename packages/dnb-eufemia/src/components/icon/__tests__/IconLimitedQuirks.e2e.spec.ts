@@ -39,6 +39,8 @@ const fixtures = `
     )
     .join('')}
   <p class="dnb-p" data-case="icon-skeleton">${icon('default', ' dnb-skeleton')}<span>Text</span></p>
+  <p class="dnb-p" data-case="icon-custom-size"><span role="presentation" aria-hidden="true" class="dnb-icon dnb-icon--custom-size"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 16 16"><path d="M2 2h12v12H2z"/></svg></span><span>Text</span></p>
+  <p class="dnb-p" data-case="icon-text-indent" style="text-indent: 2rem">${icon('default')}<span>Text</span></p>
   <div data-case="text-counter">${textCounter()}</div>
   <div data-case="text-counter-exceeded">${textCounter({ exceeded: true })}</div>
   <div data-case="text-counter-exceeded-wrapped">${textCounter({ exceeded: true, width: '10rem' })}</div>
@@ -107,4 +109,53 @@ test('aligns icons in paragraphs the same way in Limited Quirks mode as in stand
     })
 
   expect(limitedQuirks).toEqual(standards)
+})
+
+test('keeps icons in paragraphs the same in Quirks mode as in standards mode', async ({
+  page,
+}) => {
+  await render(page, standardsDoctype)
+  const standards = await geometry(page)
+
+  // Without a doctype, browsers render in Quirks mode
+  await render(page, '')
+  expect(await page.evaluate(() => document.compatMode)).toBe('BackCompat')
+  const quirks = await geometry(page)
+
+  for (const name of [
+    'icon-default',
+    'icon-custom-size',
+    'icon-text-indent',
+  ]) {
+    expect(quirks[name]).toEqual(standards[name])
+  }
+})
+
+test('keeps an icon on the first line of a paragraph with text-indent', async ({
+  page,
+}) => {
+  await render(page, standardsDoctype)
+  const { 'icon-default': plain, 'icon-text-indent': indented } =
+    await geometry(page)
+
+  expect(indented).toEqual(plain)
+})
+
+test('leaves icons in skeleton text without the alignment character', async ({
+  page,
+}) => {
+  await page.setContent(`<!DOCTYPE html>
+    <style>${css}</style>
+    <p class="dnb-p">${icon('default', ' dnb-skeleton')}Text</p>
+    <p class="dnb-p dnb-skeleton dnb-skeleton--font">${icon('default')}Text</p>
+    <div class="dnb-skeleton dnb-skeleton--font"><p class="dnb-p">${icon('default')}Text</p></div>`)
+
+  // Chromium paints the character as a block with the skeleton font
+  const contents = await page
+    .locator('.dnb-icon')
+    .evaluateAll((icons) =>
+      icons.map((element) => getComputedStyle(element, '::before').content)
+    )
+
+  expect(contents).toEqual(['"\u2060"', 'none', 'none'])
 })
