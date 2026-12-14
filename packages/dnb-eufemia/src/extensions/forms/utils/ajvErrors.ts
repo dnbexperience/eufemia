@@ -204,8 +204,11 @@ function ajvErrorsTransformation(
         ajvError.message = `The ${field} value (${value}) type ${ajvError.message}`
       }
 
-      // Warn about the issue
-      console.error(ajvError.message)
+      // Warn about the issue during development only,
+      // as the message contains the field value
+      if (process.env.NODE_ENV !== 'production') {
+        console.error(ajvError.message)
+      }
     }
   }
 
