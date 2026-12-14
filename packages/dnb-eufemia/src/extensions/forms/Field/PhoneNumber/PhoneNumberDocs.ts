@@ -54,7 +54,7 @@ export const PhoneNumberProperties: PropertiesTableProps = {
     status: 'optional',
   },
   numberLabel: {
-    doc: 'Label to show above / before the number field. Defaults to the translated label from `PhoneNumber.label`. Use `false` to only show the default label to screen readers.',
+    doc: 'Label to show above / before the number field. Defaults to the translated label from `PhoneNumber.numberLabel`. Use `false` to only show the default label to screen readers.',
     type: ['React.ReactNode', 'false'],
     status: 'optional',
   },
