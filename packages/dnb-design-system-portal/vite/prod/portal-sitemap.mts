@@ -37,7 +37,7 @@ export function createPortalSitemap(
   return {
     schemaVersion: 1,
     pages: Array.from(new Set(renderedUrls))
-      .filter((url) => canonicalUrls.has(url) && !isVisualTestPage(url))
+      .filter((url) => canonicalUrls.has(url))
       .sort(),
   }
 }

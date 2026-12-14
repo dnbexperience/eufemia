@@ -8,8 +8,8 @@ describe('Portal sitemap', () => {
   it('lists successfully rendered documentation pages in stable order', () => {
     expect(
       createPortalSitemap(
-        ['/new/', '/helper/', '/404/', '/', '/new/', '/new/visual-tests/'],
-        new Set(['/', '/new/', '/old/', '/failed/', '/new/visual-tests/'])
+        ['/new/', '/helper/', '/404/', '/', '/new/'],
+        new Set(['/', '/new/', '/old/', '/failed/'])
       )
     ).toEqual({
       schemaVersion: 1,
