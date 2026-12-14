@@ -27,7 +27,6 @@ function ProgressIndicatorCircular(
     className,
     ...rest
   } = props
-  const keepAnimatingRef = useRef(true)
   const showRef = useRef(false)
   const progressIsControlledRef = useRef(false)
   const useAnimationFrame = typeof onComplete === 'function'
@@ -36,21 +35,22 @@ function ProgressIndicatorCircular(
   const _startupTimeout = useRef<NodeJS.Timeout>(undefined)
 
   useEffect(() => {
-    keepAnimatingRef.current = true
+    // Each run owns its loops, so a cleanup only stops the loops it started
+    const run = { active: true }
 
     if (useAnimationFrame) {
       _startupTimeout.current = setTimeout(() => {
         if (_refDark.current) {
-          doAnimation(_refDark.current, true, callOnCompleteHandler)
+          doAnimation(run, _refDark.current, true, callOnCompleteHandler)
         }
         if (_refLight.current) {
-          doAnimation(_refLight.current, false)
+          doAnimation(run, _refLight.current, false)
         }
       }, 300)
     }
 
     return () => {
-      keepAnimatingRef.current = false
+      run.active = false
       if (_startupTimeout.current) {
         clearTimeout(_startupTimeout.current)
       }
@@ -69,6 +69,7 @@ function ProgressIndicatorCircular(
   }, [progressIsControlled])
 
   const doAnimation = (
+    run: { active: boolean },
     element: SVGSVGElement,
     animateOnStart = true,
     callback = null
@@ -84,6 +85,10 @@ function ProgressIndicatorCircular(
       stopNextRound = false
 
     const step = (timestamp) => {
+      if (!run.active) {
+        return // stop here
+      }
+
       if (!start) {
         start = timestamp
       }
@@ -133,9 +138,7 @@ function ProgressIndicatorCircular(
         ? Math.ceil(ms / 1e3) % 2 === 1 || ms === 0
         : Math.ceil(ms / 1e3) % 2 === 0 && ms !== 0
 
-      if (keepAnimatingRef.current) {
-        window.requestAnimationFrame(step)
-      }
+      window.requestAnimationFrame(step)
     }
     if (typeof window !== 'undefined' && window.requestAnimationFrame) {
       window.requestAnimationFrame(step)
