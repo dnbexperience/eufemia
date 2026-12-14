@@ -92,3 +92,42 @@ test('leaves skeleton step links without the alignment character', async ({
 
   expect(contents).toEqual(['"\u2060"', 'none'])
 })
+
+test('keeps step links intact when an app reset makes SVGs blocks', async ({
+  page,
+}) => {
+  const css = compileString(
+    `@use 'style/dnb-ui-core.scss';
+     @use 'components/icon/style/dnb-icon.scss';
+     @use 'components/anchor/style/dnb-anchor.scss';
+     @use 'components/pagination/style/dnb-pagination.scss';`,
+    { loadPaths: [path.resolve(__dirname, '../../..')], quietDeps: true }
+  ).css
+
+  const bar = `
+    <div class="dnb-pagination__bar__inner">
+      <a href="#prev" aria-label="Previous" class="dnb-a dnb-anchor dnb-pagination__button dnb-pagination__button--prev"><span role="presentation" aria-hidden="true" class="dnb-icon dnb-icon--inherit-color dnb-icon--default"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"></path></svg></span></a>
+      <a href="#1" aria-label="Page 1" class="dnb-a dnb-anchor dnb-pagination__button">1</a>
+    </div>`
+
+  const measure = async (appReset: string) => {
+    await page.setContent(`<!DOCTYPE html>
+      <style>${appReset}</style>
+      <style>${css}</style>
+      <div class="dnb-core-style">${bar}</div>`)
+
+    return page.evaluate(() => {
+      const inner = document
+        .querySelector('.dnb-pagination__bar__inner')
+        .getBoundingClientRect()
+      const svg = document.querySelector('svg').getBoundingClientRect()
+
+      return { barHeight: inner.height, svgTop: svg.top - inner.top }
+    })
+  }
+
+  // Like Tailwind preflight and other popular CSS resets
+  expect(
+    await measure('svg { display: block; vertical-align: middle; }')
+  ).toEqual(await measure(''))
+})

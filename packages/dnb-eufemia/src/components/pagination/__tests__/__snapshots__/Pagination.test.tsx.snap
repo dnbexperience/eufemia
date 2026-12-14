@@ -1668,6 +1668,10 @@ html[data-visual-test] .dnb-progress-indicator {
 .dnb-pagination__button--next)::before {
   font-size: inherit;
 }
+.dnb-pagination__bar__inner:has(.dnb-anchor) .dnb-anchor:not(.dnb-skeleton):is(.dnb-pagination__button--prev,
+.dnb-pagination__button--next) .dnb-icon > svg {
+  display: inline-block;
+}
 .dnb-pagination__bar__inner:has(.dnb-anchor) .dnb-pagination__button--current {
   color: var(--token-color-text-neutral);
   text-decoration: none;

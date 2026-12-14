@@ -90,6 +90,11 @@
       &::before {
         font-size: inherit;
       }
+
+      // App resets that make SVGs blocks would move them below the helper
+      .dnb-icon > svg {
+        display: inline-block;
+      }
     }
 
     .dnb-pagination__button--current {
