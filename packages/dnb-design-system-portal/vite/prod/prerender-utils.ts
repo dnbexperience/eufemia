@@ -111,6 +111,7 @@ export function getPageMeta(
     const parentSlug = slug.split('/').slice(0, -1).join('/')
     const parent = allMdxNodes.find((n) => n.fields.slug === parentSlug)
 
+    let tabTitle: string | undefined
     if (parent?.frontmatter?.title) {
       title = parent.frontmatter.title as string
 
@@ -130,13 +131,17 @@ export function getPageMeta(
         )
 
         if (tab?.title) {
+          tabTitle = tab.title
           title = `${parent.frontmatter.title} → ${tab.title}`
         }
       }
     }
 
+    // Tab pages share the parent description, so name the tab to keep it unique
     if (!description && parent?.frontmatter?.description) {
-      description = parent.frontmatter.description as string
+      description = tabTitle
+        ? `${tabTitle} for ${parent.frontmatter.title}. ${parent.frontmatter.description}`
+        : (parent.frontmatter.description as string)
     }
   }
 
