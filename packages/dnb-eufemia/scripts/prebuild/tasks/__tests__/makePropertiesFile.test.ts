@@ -1281,81 +1281,6 @@ describe('makePropertiesFile', () => {
       ).toEqual(getTypographyFontProperties(await readFontTokens(), 'ui'))
     })
 
-    it('replaces the Coconut font families from Figma and warns when no longer needed', async () => {
-      const fs = await import('fs/promises')
-      const path = await import('path')
-      const os = await import('os')
-      const warn = vi.spyOn(log, 'warn').mockImplementation(vi.fn())
-      const directory = await fs.mkdtemp(
-        path.join(os.tmpdir(), 'eufemia-typography-')
-      )
-
-      try {
-        const tokens = JSON.parse(
-          await fs.readFile(
-            path.resolve(
-              'src/style/themes/figma/brand/coconut-light.tokens.json'
-            ),
-            'utf-8'
-          )
-        )
-        const inputPath = path.join(directory, 'coconut-light.tokens.json')
-        const propertiesPath = path.join(directory, 'properties.scss')
-
-        for (const [body, heading, messages] of [
-          [
-            'Roboto',
-            'Maison Neue',
-            [
-              'Replaced the Coconut body font',
-              'Replaced the Coconut heading font',
-            ],
-          ],
-          [
-            'DNB',
-            'Sbanken Display',
-            [
-              'Remove the Coconut body font family replacement',
-              'Remove the Coconut heading font family replacement',
-            ],
-          ],
-        ] as const) {
-          warn.mockClear()
-          tokens.font.family.body.$value = body
-          tokens.font.family.heading.$value = heading
-          await fs.writeFile(inputPath, JSON.stringify(tokens))
-          await fs.copyFile(
-            path.resolve('src/style/themes/coconut/properties.scss'),
-            propertiesPath
-          )
-
-          await makeTypographyPropertiesSCSS({
-            inputPath,
-            outputPath: path.join(directory, 'typography-properties.scss'),
-            brand: 'coconut',
-          })
-
-          const result = (
-            await fs.readFile(propertiesPath, 'utf-8')
-          ).replace(/\s+/g, ' ')
-          expect(result).toContain(
-            "--sb-font-family-default: 'DNB', 'Arial', sans-serif;"
-          )
-          expect(result).toContain(
-            "--sb-font-family-heading: 'Sbanken Display', var(--sb-font-family-default);"
-          )
-          for (const message of messages) {
-            expect(warn).toHaveBeenCalledWith(
-              expect.stringContaining(message)
-            )
-          }
-        }
-      } finally {
-        warn.mockRestore()
-        await fs.rm(directory, { recursive: true, force: true })
-      }
-    })
-
     it('rejects unknown font families, weights and missing font tokens', async () => {
       for (const [tokenPath, value, message] of [
         [
@@ -1503,12 +1428,7 @@ describe('makePropertiesFile', () => {
             : '--font-'
           const heading = 'var(' + prefix + 'family-default)'
           expect(result.replace(/\s+/g, ' ')).toContain(
-            property +
-              ': ' +
-              (brand === 'coconut'
-                ? "'Sbanken Display', " + heading
-                : heading) +
-              ';'
+            property + ': ' + heading + ';'
           )
           expect(result).toContain(
             brand === 'carnegie'

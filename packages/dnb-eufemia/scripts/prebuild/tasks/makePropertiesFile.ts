@@ -1052,7 +1052,7 @@ const webFontFamilies: Record<string, string> = {
 const webFontFamiliesByBrand: Record<string, string[]> = {
   ui: ['DNB'],
   sbanken: ['Roboto', 'Maison Neue'],
-  coconut: ['DNB', 'Sbanken Display', 'Roboto', 'Maison Neue'],
+  coconut: ['DNB', 'Sbanken Display'],
   birdhouse: ['DNB'],
   carnegie: ['DNB', 'ABC Arizona Flare'],
 }
@@ -1175,35 +1175,6 @@ export const makeTypographyPropertiesSCSS = async ({
   let propertiesToSync: Record<string, string> = fontProperties
 
   if (brand === 'sbanken' || brand === 'coconut') {
-    if (brand === 'coconut') {
-      // @deprecated Transitional "coconut" brand. Its Figma file still uses
-      // the Sbanken font families (Roboto and Maison Neue). Remove this block,
-      // Roboto and Maison Neue from webFontFamiliesByBrand.coconut once Figma
-      // uses DNB and Sbanken Display.
-      const expectedFamilies = {
-        body: ['--font-family-default', webFontFamilies.DNB],
-        heading: [
-          '--font-family-heading',
-          webFontFamilies['Sbanken Display'],
-        ],
-      } as const
-      for (const [role, [property, expected]] of Object.entries(
-        expectedFamilies
-      )) {
-        const actual = fontProperties[property]
-        if (actual === expected) {
-          log.warn(
-            `Figma now exports the expected ${expected} as the Coconut ${role} font. Remove the Coconut ${role} font family replacement in makePropertiesFile.ts.`
-          )
-        } else {
-          log.warn(
-            `Replaced the Coconut ${role} font from Figma (${actual}) with ${expected}.`
-          )
-          fontProperties[property] = expected
-        }
-      }
-    }
-
     propertiesToSync = Object.fromEntries(
       Object.entries(fontProperties).map(([property, value]) => [
         property.replace('--font-', '--sb-font-'),
