@@ -2,11 +2,18 @@
  * Checks that the type definitions emitted by the native TypeScript 7 compiler
  * (tsgo) are compatible with the ones we publish today (emitted by TypeScript 6).
  *
- * Usage: yarn workspace @dnb/eufemia test:types:compatibility [--candidate <path to tsc>] [--keep]
+ * Usage: yarn workspace @dnb/eufemia test:types:compatibility [--candidate <absolute path to bin/tsc>] [--keep]
  */
 
 import { spawn } from 'node:child_process'
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import ts from 'typescript'
@@ -73,18 +80,34 @@ function printSection(title: string, items: Array<string>) {
 
 async function main() {
   const args = process.argv.slice(2)
-  const candidateIndex = args.indexOf('--candidate')
+  const usage =
+    'Usage: yarn workspace @dnb/eufemia test:types:compatibility [--candidate <absolute path to bin/tsc>] [--keep]'
   const keep = args.includes('--keep')
-  const candidatePath =
-    candidateIndex >= 0 ? args[candidateIndex + 1] : undefined
+  const candidateIndex = args.findIndex(
+    (arg) => arg === '--candidate' || arg.startsWith('--candidate=')
+  )
+  const candidateArg = args[candidateIndex] ?? ''
+  const candidatePath = candidateArg.startsWith('--candidate=')
+    ? candidateArg.slice('--candidate='.length)
+    : args[candidateIndex + 1]
 
   if (
     candidateIndex >= 0 &&
     (!candidatePath || candidatePath.startsWith('--'))
   ) {
-    console.error(
-      'Usage: yarn workspace @dnb/eufemia test:types:compatibility [--candidate <path to tsc>] [--keep]'
-    )
+    console.error(usage)
+    process.exitCode = 1
+    return // stop here
+  }
+
+  // `yarn workspace` runs in the package folder, so a relative path would
+  // resolve from there. Symlinks such as node_modules/.bin/tsc are followed.
+  const candidateBin =
+    candidatePath && existsSync(candidatePath)
+      ? realpathSync(candidatePath)
+      : undefined
+  if (candidatePath && !candidateBin) {
+    console.error(`No compiler found at ${candidatePath}.\n${usage}`)
     process.exitCode = 1
     return // stop here
   }
@@ -93,10 +116,10 @@ async function main() {
     requireFromPackage.resolve('typescript/package.json')
   )
   // --candidate takes the bin/tsc of another TypeScript 7 package, such as a beta
-  const candidate = candidatePath
+  const candidate = candidateBin
     ? readCompiler(
-        path.resolve(candidatePath, '..', '..', 'package.json'),
-        path.resolve(candidatePath)
+        path.resolve(candidateBin, '..', '..', 'package.json'),
+        candidateBin
       )
     : readCompiler(
         requireFromPackage.resolve('typescript-native/package.json')

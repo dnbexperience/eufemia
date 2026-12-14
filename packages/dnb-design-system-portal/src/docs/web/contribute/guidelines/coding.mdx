@@ -81,7 +81,7 @@ We publish type definitions emitted by TypeScript 6. TypeScript 7 emits some of 
 yarn workspace @dnb/eufemia test:types:compatibility
 ```
 
-It compares the type definitions emitted by both compilers and reports removed exports, exports whose types are no longer equivalent, lost `@deprecated` tags, added `any` types, and invalid declarations. Use `--candidate <path to bin/tsc>` to test another TypeScript 7 version, and `--keep` to inspect the output in `.type-compatibility/`.
+It compares the type definitions emitted by both compilers and reports removed exports, exports whose types are no longer equivalent, lost `@deprecated` tags, added `any` types, and invalid declarations. Use `--candidate <absolute path to bin/tsc>` to test another TypeScript 7 version, and `--keep` to inspect the output in `.type-compatibility/`.
 
 Two exports count as equivalent when their types are assignable to each other in both directions. That doesn't catch every change that can break consumers, such as an added `readonly`, a narrowed method parameter, a removed or changed type parameter default or constraint, a removed `declare global` block, or a changed type inside the namespace of an `export =` module. Review those by hand in the `--keep` output.
 
