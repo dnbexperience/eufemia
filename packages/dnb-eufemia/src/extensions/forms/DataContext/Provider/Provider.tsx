@@ -502,6 +502,8 @@ export default function Provider<Data extends JsonObject>(
     // eslint-disable-next-line react-hooks/exhaustive-deps -- Avoid triggering code that should only run initially
   }, [])
   const internalDataRef = useRef<Data>(untransformedInitialData)
+  // Data created by updateDataValue, which is not shared with the consumer
+  const ownDataRef = useRef(new WeakSet<object>())
   const isEmptyDataRef = useRef(false)
   const contextValueRef = useRef<ContextState>(undefined)
   const dataValueSubscribersRef = useRef<Map<Path, Set<() => void>>>(
@@ -1403,20 +1405,20 @@ export default function Provider<Data extends JsonObject>(
             (path.match(isArrayJsonPointer) ? [] : {}))
       ) as Data
 
-      // Only copy what changes, so unchanged values keep their references
-      let newData =
-        path !== '/' ? copyContainersAlongPath(givenData, path) : undefined
-      if (newData === undefined) {
-        try {
-          // Update the data even if it contains errors. Submit/SubmitRequest will be called accordingly
-          newData = structuredClone(givenData)
-        } catch (e) {
-          newData = givenData
-        }
-      }
+      // Copy the consumer's data once. After that, only copy the containers
+      // along the path, so unchanged values keep their references.
+      // Update the data even if it contains errors. Submit/SubmitRequest will be called accordingly
+      const newData =
+        (path !== '/' && ownDataRef.current.has(givenData)
+          ? copyContainersAlongPath(givenData, path)
+          : undefined) ?? cloneData(givenData)
 
       if (path !== '/') {
         pointer.set(newData, path, value)
+      }
+
+      if (newData !== givenData && isPlainContainer(newData)) {
+        ownDataRef.current.add(newData)
       }
 
       setData(newData, { preventUpdate: true })
@@ -2485,6 +2487,27 @@ function copyContainersAlongPath<T>(data: T, path: Path): T | undefined {
   }
 
   return root
+}
+
+/**
+ * Deep clones the data. When it contains values that cannot be cloned, such as functions,
+ * the plain objects and arrays are copied and those values are kept as they are.
+ */
+function cloneData<T>(data: T): T {
+  try {
+    return structuredClone(data)
+  } catch (e) {
+    if (Array.isArray(data)) {
+      return data.map(cloneData) as T
+    }
+    if (isPlainContainer(data)) {
+      return Object.fromEntries(
+        Object.entries(data).map(([key, value]) => [key, cloneData(value)])
+      ) as T
+    }
+
+    return data
+  }
 }
 
 function shallowCopy<T>(value: T): T {

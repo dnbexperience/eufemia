@@ -413,7 +413,7 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
         log.mockRestore()
       })
 
-      it('should only replace the changed path and keep references of unchanged values', () => {
+      it('should isolate the data from defaultData on the first change and keep references of unchanged values after that', () => {
         const onChange = vi.fn()
         const defaultData = {
           foo: 'foo',
@@ -439,10 +439,8 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
           nested: { bar: 'changed', other: { baz: 'baz' } },
           list: [{ item: 'item' }],
         })
-        expect(first).not.toBe(defaultData)
-        expect(first.nested).not.toBe(defaultData.nested)
-        expect(first.nested.other).toBe(defaultData.nested.other)
-        expect(first.list).toBe(defaultData.list)
+        expect(first.nested.other).not.toBe(defaultData.nested.other)
+        expect(first.list).not.toBe(defaultData.list)
         expect(defaultData).toEqual({
           foo: 'foo',
           nested: { bar: 'bar', other: { baz: 'baz' } },
@@ -453,6 +451,7 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
 
         const [second] = onChange.mock.calls[1]
         expect(second.nested.bar).toBe('changed again')
+        expect(second).not.toBe(first)
         expect(second.nested).not.toBe(first.nested)
         expect(second.nested.other).toBe(first.nested.other)
         expect(second.list).toBe(first.list)
@@ -462,7 +461,15 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
       it('should not mutate the given data when it contains values that cannot be cloned', () => {
         const onChange = vi.fn()
         const fn = () => null
-        const defaultData = { nested: { foo: 'foo', fn } }
+        class Item {
+          foo = 'foo'
+        }
+        const item = new Item()
+        const defaultData = {
+          nested: { foo: 'foo', fn },
+          other: { bar: 'bar' },
+          item,
+        }
 
         render(
           <DataContext.Provider
@@ -470,18 +477,132 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
             onChange={onChange}
           >
             <Field.String path="/nested/foo" />
+            <Field.String path="/item/foo" />
           </DataContext.Provider>
         )
 
-        fireEvent.change(document.querySelector('input'), {
-          target: { value: 'changed' },
+        const [first, second] = Array.from(
+          document.querySelectorAll('input')
+        )
+        fireEvent.change(first, { target: { value: 'changed' } })
+        fireEvent.change(second, { target: { value: 'changed' } })
+
+        const [data] = onChange.mock.calls[1]
+        expect(data).toEqual({
+          nested: { foo: 'changed', fn },
+          other: { bar: 'bar' },
+          item: { foo: 'changed' },
+        })
+        expect(data.other).not.toBe(defaultData.other)
+        expect(defaultData).toEqual({
+          nested: { foo: 'foo', fn },
+          other: { bar: 'bar' },
+          item,
+        })
+        expect(item.foo).toBe('foo')
+      })
+
+      describe('isolation from the given defaultData', () => {
+        const makeDefaultData = () => ({
+          a: '',
+          nested: { x: 1 },
+          user: { name: 'name', password: 'secret' },
+          other: { foo: 'foo' },
         })
 
-        expect(onChange).toHaveBeenLastCalledWith(
-          { nested: { foo: 'changed', fn } },
-          expect.anything()
-        )
-        expect(defaultData).toEqual({ nested: { foo: 'foo', fn } })
+        it('should not mutate defaultData when onChange mutates the data', () => {
+          const defaultData = makeDefaultData()
+
+          render(
+            <Form.Handler
+              defaultData={defaultData}
+              onChange={(data) => {
+                data.nested.x = 2
+              }}
+            >
+              <Field.String path="/a" />
+            </Form.Handler>
+          )
+
+          fireEvent.change(document.querySelector('input'), {
+            target: { value: 'A' },
+          })
+
+          expect(defaultData.nested.x).toBe(1)
+        })
+
+        it('should not affect another form sharing the same defaultData', () => {
+          const defaultData = makeDefaultData()
+
+          render(
+            <>
+              <Form.Handler
+                defaultData={defaultData}
+                onChange={(data) => {
+                  data.nested.x = 2
+                }}
+              >
+                <Field.String path="/a" />
+              </Form.Handler>
+              <Form.Handler defaultData={defaultData}>
+                <Field.Number path="/nested/x" />
+              </Form.Handler>
+            </>
+          )
+
+          const [first, second] = Array.from(
+            document.querySelectorAll('input')
+          )
+          fireEvent.change(first, { target: { value: 'A' } })
+
+          expect(defaultData.nested.x).toBe(1)
+          expect(second).toHaveValue('1')
+        })
+
+        it('should not mutate defaultData when onSubmit mutates the data after an unrelated change', () => {
+          const defaultData = makeDefaultData()
+
+          render(
+            <Form.Handler
+              defaultData={defaultData}
+              onSubmit={(data) => {
+                delete data.user.password
+              }}
+            >
+              <Field.String path="/a" />
+            </Form.Handler>
+          )
+
+          fireEvent.change(document.querySelector('input'), {
+            target: { value: 'A' },
+          })
+          fireEvent.submit(document.querySelector('form'))
+
+          expect(defaultData.user).toEqual({
+            name: 'name',
+            password: 'secret',
+          })
+        })
+
+        it('should return data from Form.getData that is isolated from defaultData after a change', () => {
+          const id = makeUniqueId()
+          const defaultData = makeDefaultData()
+
+          render(
+            <Form.Handler id={id} defaultData={defaultData}>
+              <Field.String path="/a" />
+            </Form.Handler>
+          )
+
+          fireEvent.change(document.querySelector('input'), {
+            target: { value: 'A' },
+          })
+
+          const { data } = Form.getData<typeof defaultData>(id)
+          expect(data.a).toBe('A')
+          expect(data.other).toEqual(defaultData.other)
+          expect(data.other).not.toBe(defaultData.other)
+        })
       })
     })
 
