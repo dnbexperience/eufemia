@@ -1,7 +1,8 @@
 name: Consumer smoke tests
 
 # Build @dnb/eufemia, then production-build minimal Vite and Next.js consumers
-# against the packed tarball to catch broken exports, types or CSS imports early.
+# and type-check every published module against the packed tarball, to catch
+# broken exports, types or CSS imports early.
 # release.yml runs the same fixtures as a hard pre-publish gate. This workflow
 # needs no secrets, so it runs with least privilege.
 
@@ -66,7 +67,7 @@ jobs:
         if: steps.changes.outputs.packages-unaffected != 'true'
         run: yarn workspace eufemia-starter test:types:published
 
-      # Pack the built library ONCE so both consumers install and test the exact
+      # Pack the built library ONCE so all fixtures install and test the exact
       # same tarball (build once, pack once, test that artifact). It uses the npm
       # from yarn.lock, which semantic-release publishes with, not the runner's.
       - name: Pack @dnb/eufemia tarball
@@ -83,4 +84,4 @@ jobs:
         if: steps.changes.outputs.packages-unaffected != 'true'
         env:
           TARBALL: ${{ steps.pack.outputs.tarball }}
-        run: node smoke/run-smoke.mjs vite nextjs types --tarball "$TARBALL""
+        run: node smoke/run-smoke.mjs vite nextjs types --tarball "$TARBALL"
