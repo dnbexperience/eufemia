@@ -211,7 +211,7 @@ jobs:
       - name: Starter type check against the built package
         run: yarn workspace eufemia-starter test:types:published
 
-      # Pack once and run both consumer builds last. A regression fails this job,
+      # Pack once and run the consumer smoke tests last. A regression fails this job,
       # and the OIDC-enabled release job (`needs: build`) never starts — so the
       # artifact uploaded above is only ever published if these pass. It packs
       # with the npm from yarn.lock, which semantic-release publishes with.
@@ -228,7 +228,7 @@ jobs:
       - name: Vite, Next.js and types consumer smoke tests
         env:
           TARBALL: ${{ steps.smoke-pack.outputs.tarball }}
-        run: node smoke/run-smoke.mjs vite nextjs types --tarball "$TARBALL""
+        run: node smoke/run-smoke.mjs vite nextjs types --tarball "$TARBALL"
 
   # A broken documentation link is a docs problem, so it reports here instead of
   # inside the build job. There it would fail before the package is prepared,
