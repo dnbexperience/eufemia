@@ -1044,23 +1044,20 @@ test('panel draws the keyboard focus ring inside the result', async ({
   await expect(results).toBeVisible()
   await input.press('ArrowDown')
   await expect(input).toHaveAttribute('aria-activedescendant', /option-/)
-  const focusRing = await results
-    .locator('.dnb-drawer-list__option--focus')
-    .evaluate((option) => {
-      const bounds = option.getBoundingClientRect()
-      const clip = option.parentElement.getBoundingClientRect()
-      const style = getComputedStyle(option)
-      return {
-        shadow: style.boxShadow,
-        outline: style.outlineStyle,
-        left: bounds.left - clip.left,
-        right: clip.right - bounds.right,
-      }
-    })
-  expect(focusRing.shadow).toMatch(/0px 0px 0px 4px inset/)
-  expect(focusRing.outline).toBe('none')
-  expect(focusRing.left).toBeGreaterThanOrEqual(0)
-  expect(focusRing.right).toBeGreaterThanOrEqual(0)
+  const focused = results.locator('.dnb-drawer-list__option--focus')
+  await expect(focused).toHaveCSS('outline-style', 'solid')
+  await expect(focused).toHaveCSS('outline-width', '3px')
+  await expect(focused).toHaveCSS('outline-offset', '-3px')
+  const gaps = await focused.evaluate((option) => {
+    const bounds = option.getBoundingClientRect()
+    const clip = option.parentElement.getBoundingClientRect()
+    return {
+      left: bounds.left - clip.left,
+      right: clip.right - bounds.right,
+    }
+  })
+  expect(gaps.left).toBeGreaterThanOrEqual(0)
+  expect(gaps.right).toBeGreaterThanOrEqual(0)
 
   await waitForPanelAnimation(results)
   const second = results.getByRole('option').nth(1)
@@ -1071,7 +1068,9 @@ test('panel draws the keyboard focus ring inside the result', async ({
   expect(await second.evaluate((option) => option.matches(':hover'))).toBe(
     true
   )
-  await expect(second).toHaveCSS('box-shadow', /0px 0px 0px 4px inset/)
+  await expect(second).toHaveCSS('outline-style', 'solid')
+  await expect(second).toHaveCSS('outline-offset', '-3px')
+  await expect(second).toHaveCSS('box-shadow', 'none')
 })
 
 for (const variant of ['default', 'hero']) {
