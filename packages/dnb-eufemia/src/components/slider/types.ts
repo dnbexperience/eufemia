@@ -205,5 +205,5 @@ export type SliderContextValue = {
   ) => void
   trackRef: RefObject<HTMLElement>
   setShouldAnimate: (state: boolean) => void
-  animationTimeout: RefObject<NodeJS.Timeout>
+  animationTimeout: RefObject<ReturnType<typeof setTimeout>>
 }

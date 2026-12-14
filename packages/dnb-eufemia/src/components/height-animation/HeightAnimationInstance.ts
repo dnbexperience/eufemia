@@ -35,8 +35,8 @@ export default class HeightAnimation {
   elem: HeightAnimationElement
   reqId1: number
   reqId2: number
-  resizeTimeout: NodeJS.Timeout
-  timeouts: NodeJS.Timeout[] = []
+  resizeTimeout: ReturnType<typeof setTimeout>
+  timeouts: Array<ReturnType<typeof setTimeout>> = []
   firstTime?: number = 0
   startTime?: number = 0
   private _duration?: number
