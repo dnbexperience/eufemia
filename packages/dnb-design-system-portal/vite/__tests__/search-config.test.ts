@@ -1,10 +1,34 @@
 // @vitest-environment node
 
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { basename, dirname, join, resolve } from 'node:path'
+import { basename, resolve } from 'node:path'
 import { expect, it } from 'vitest'
-import { createServer } from 'vite'
+import {
+  createServer,
+  isFileLoadingAllowed,
+  normalizePath,
+  resolveConfig,
+} from 'vite'
 import { searchIndexFile, searchPath } from 'eufemia-portal-search/config'
+
+it('denies the generated search index within an allowed directory', async () => {
+  const config = await resolveConfig(
+    {
+      configFile: 'vite.config.mts',
+      server: { fs: { allow: [resolve('.')] } },
+    },
+    'serve'
+  )
+
+  expect(
+    isFileLoadingAllowed(
+      config,
+      normalizePath(resolve(basename(searchIndexFile)))
+    )
+  ).toBe(true)
+  expect(
+    isFileLoadingAllowed(config, normalizePath(resolve(searchIndexFile)))
+  ).toBe(false)
+})
 
 it('serves ranked hits from the local docs over the search API', async () => {
   const server = await createServer({
@@ -28,17 +52,6 @@ it('serves ranked hits from the local docs over the search API', async () => {
         url: '/web/components/search/#keyboard-shortcut',
       })
     )
-    const indexDirectory = dirname(resolve(searchIndexFile))
-    await mkdir(indexDirectory, { recursive: true })
-    const fixtureDirectory = await mkdtemp(join(indexDirectory, 'test-'))
-    try {
-      const indexFile = join(fixtureDirectory, basename(searchIndexFile))
-      await writeFile(indexFile, '{}')
-      const index = await fetch(origin + '/@fs/' + indexFile)
-      expect(index.status).toBe(403)
-    } finally {
-      await rm(fixtureDirectory, { recursive: true, force: true })
-    }
   } finally {
     await server.close()
   }

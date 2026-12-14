@@ -80,7 +80,9 @@ The build script does the following:
 
 1. Builds Eufemia docs (`yarn workspace @dnb/eufemia build:docs`). Without
    release tags, as in a shallow clone, the docs report `0.0.0-development`.
-2. Bundles the MCP, usage-consumer and Portal search handlers into separate ESM files
+2. Bundles the MCP and usage-consumer handlers as ES modules and the Portal
+   search handler as CommonJS. The search bundle includes the workspace's pinned
+   S3 SDK version.
 3. Copies the built docs into `dist/docs/`
 4. Creates `dist/lambda.zip`, `dist/usage-consumer.zip`, and `dist/portal-search.zip`
 
