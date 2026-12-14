@@ -39,7 +39,12 @@ export async function generateSearchRecords({
   }
   const records: SearchRecord[] = []
 
-  for (const file of files) {
+  // Pages come before their tabs, which share the page keywords, so a page
+  // ranks above its tabs on an equal score.
+  const filesBySlug = [...files].sort((a, b) =>
+    a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0
+  )
+  for (const file of filesBySlug) {
     const { slug, frontmatter, filePath } = file
     if (
       file.type !== 'mdx' ||
