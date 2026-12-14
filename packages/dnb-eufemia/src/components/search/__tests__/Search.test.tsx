@@ -596,6 +596,37 @@ describe.each([
       (option) => option.textContent
     )
 
+  it.each([
+    ['en-GB', undefined, 'No results found', undefined],
+    ['nb-NO', undefined, 'Ingen resultater', undefined],
+    ['en-GB', 'No matching products', 'No matching products', undefined],
+    ['en-GB', false, null, undefined],
+    ['en-GB', undefined, 'No matching products', 'No matching products'],
+  ] as const)(
+    'uses %s and noOptions=%s to show %s (Provider override: %s)',
+    async (locale, noOptions, message, providerNoOptions) => {
+      render(
+        <Provider
+          locale={locale}
+          Autocomplete={{ noOptions: providerNoOptions }}
+        >
+          <Component
+            {...requiredProps}
+            data={['Button']}
+            noOptions={noOptions}
+          />
+        </Provider>
+      )
+      const input = document.querySelector('input')
+      await userEvent.type(input, 'xyz')
+
+      const emptyRow = document.querySelector(
+        '.dnb-autocomplete__no-options'
+      )
+      expect(emptyRow?.textContent ?? null).toBe(message)
+    }
+  )
+
   it('does not offer to show every item for a filtered query', async () => {
     render(
       <Component

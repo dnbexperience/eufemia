@@ -44,6 +44,7 @@ export default function useSearchProps<Props extends SearchProps>(
   defaults: Partial<Props>
 ) {
   const context = useContext(Context)
+  const autocompleteNoOptions = context.Autocomplete?.noOptions
   const mac = useSyncExternalStore(
     subscribeToPlatform,
     isMac,
@@ -55,9 +56,12 @@ export default function useSearchProps<Props extends SearchProps>(
         Object.entries(localProps).filter(
           ([, value]) => value !== undefined
         )
-      ) as Props,
+      ) as Props & Pick<AutocompleteAllProps, 'noOptions'>,
       { ...searchDefaultProps, ...defaults },
       context.getTranslation(localProps).Search,
+      autocompleteNoOptions === undefined
+        ? undefined
+        : { noOptions: autocompleteNoOptions },
       context.Search
     )
 

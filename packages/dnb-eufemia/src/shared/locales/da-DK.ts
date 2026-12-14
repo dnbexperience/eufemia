@@ -95,6 +95,7 @@ export default {
     Search: {
       label: 'Søg',
       placeholder: 'Søg ...',
+      noOptions: 'Ingen resultater',
     },
     Autocomplete: {
       title: 'Skriv og vælg',
