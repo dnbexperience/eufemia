@@ -160,6 +160,83 @@ test('adds multiple unmatched account numbers from the search field', async ({
   await expect(second).toBeChecked()
 })
 
+test('keeps the rendered list small throughout a virtualized custom item add', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto(
+    '/web/forms/base-fields/MultiSelection/visual-tests/virtualized-custom-items/'
+  )
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-portal-ready',
+    'true'
+  )
+
+  await page.getByRole('button', { name: 'Select items' }).click()
+  const popover = page.locator(
+    '.dnb-forms-field-multi-selection__popover-content'
+  )
+  const search = popover.getByRole('searchbox')
+  const firstItem = popover.getByRole('checkbox', {
+    name: 'Item 1',
+    exact: true,
+  })
+  await expect(firstItem).toBeVisible()
+  await popover.evaluate(async (element) => {
+    await Promise.all(
+      element
+        .closest('.dnb-popover')
+        .getAnimations()
+        .map((animation) => animation.finished)
+    )
+  })
+  await search.fill('Custom choice')
+
+  const suggestion = popover.getByRole('checkbox', {
+    name: 'Custom choice',
+  })
+  await expect(suggestion).toBeVisible()
+  await expect(suggestion).not.toBeChecked()
+
+  const rows = await popover.evaluateHandle((element) => {
+    const sample = { peak: 0 }
+    const record = () => {
+      sample.peak = Math.max(
+        sample.peak,
+        element.querySelectorAll('ul input[type="checkbox"]').length
+      )
+    }
+    const observer = new MutationObserver(record)
+    observer.observe(element, { childList: true, subtree: true })
+    record()
+
+    return { sample, observer }
+  })
+
+  await search.press('Enter')
+  await expect(suggestion).toBeChecked()
+  await expect(search).toHaveValue('')
+  await expect(firstItem).toBeVisible()
+
+  await popover.evaluate(async (element) => {
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+    await Promise.allSettled(
+      element
+        .getAnimations({ subtree: true })
+        .map(({ finished }) => finished)
+    )
+  })
+
+  const peak = await rows.evaluate(({ sample, observer }) => {
+    observer.disconnect()
+    return sample.peak
+  })
+  await rows.dispose()
+  expect(peak).toBeGreaterThan(1)
+  expect(peak).toBeLessThan(50)
+})
+
 test('keeps the suggested checkbox clickable when there is little room below the trigger', async ({
   page,
 }) => {

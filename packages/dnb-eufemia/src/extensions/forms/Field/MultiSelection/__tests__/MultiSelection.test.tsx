@@ -99,34 +99,6 @@ describe('MultiSelection', () => {
       expect(screen.queryByText('Item 0')).not.toBeInTheDocument()
     })
 
-    it('keeps the virtualized scroll container unanimated when adding a custom item', async () => {
-      render(
-        <Field.MultiSelection
-          data={data}
-          listDriver={listDriver}
-          showSearchField
-          showConfirmButton
-          resolveCustomItem={(query) => ({ value: query, title: query })}
-        />
-      )
-
-      fireEvent.click(document.querySelector('button'))
-      const input = document.querySelector('input[type="search"]')
-      fireEvent.change(input, { target: { value: 'Custom value' } })
-      expect(
-        await screen.findByRole('checkbox', { name: 'Custom value' })
-      ).not.toBeChecked()
-      fireEvent.keyDown(input, { key: 'Enter' })
-
-      expect(
-        await screen.findByRole('checkbox', { name: 'Custom value' })
-      ).toBeChecked()
-      expect(input).toHaveValue('')
-      expect(
-        document.querySelector('.dnb-forms-field-multi-selection__items')
-      ).not.toHaveClass('dnb-height-animation')
-    })
-
     it('keeps nested parent and child selection behavior', async () => {
       const onChange = vi.fn()
       render(
