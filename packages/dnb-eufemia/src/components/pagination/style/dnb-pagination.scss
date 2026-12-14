@@ -89,6 +89,7 @@
 
       &::before {
         font-size: inherit;
+        white-space: nowrap; // keep the character on one line in case of ISO-8859-1 encoding
       }
 
       // App resets that make SVGs blocks would move them below the helper

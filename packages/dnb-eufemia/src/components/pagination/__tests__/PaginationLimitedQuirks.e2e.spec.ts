@@ -131,3 +131,41 @@ test('keeps step links intact when an app reset makes SVGs blocks', async ({
     await measure('svg { display: block; vertical-align: middle; }')
   ).toEqual(await measure(''))
 })
+
+test('keeps the size of step links when the page uses ISO-8859-1', async ({
+  page,
+}) => {
+  const css = compileString(
+    `@use 'style/dnb-ui-core.scss';
+     @use 'style/themes/ui/ui-theme-basis.scss';
+     @use 'components/icon/style/dnb-icon.scss';
+     @use 'components/anchor/style/dnb-anchor.scss';
+     @use 'components/pagination/style/dnb-pagination.scss';`,
+    { loadPaths: [path.resolve(__dirname, '../../..')], quietDeps: true }
+  ).css
+
+  const linkHeight = async (charset: string) => {
+    await page.route(`http://eufemia.test/${charset}`, (route) =>
+      route.fulfill({
+        contentType: `text/html; charset=${charset}`,
+        body: Buffer.from(`<!DOCTYPE html>
+          <meta charset="${charset}" />
+          <style>${css}</style>
+          <div class="dnb-core-style">
+            <div class="dnb-pagination__bar__inner">
+              <a href="#prev" aria-label="Previous" class="dnb-a dnb-anchor dnb-pagination__button dnb-pagination__button--prev"><span role="presentation" aria-hidden="true" class="dnb-icon dnb-icon--inherit-color dnb-icon--default"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"></path></svg></span></a>
+              <a href="#1" aria-label="Page 1" class="dnb-a dnb-anchor dnb-pagination__button">1</a>
+            </div>
+          </div>`),
+      })
+    )
+    await page.goto(`http://eufemia.test/${charset}`)
+
+    return page
+      .locator('.dnb-pagination__button--prev')
+      .evaluate((element) => element.getBoundingClientRect().height)
+  }
+
+  // The alignment character is decoded as several characters
+  expect(await linkHeight('ISO-8859-1')).toBe(await linkHeight('UTF-8'))
+})
