@@ -217,3 +217,26 @@ test('leaves skeleton text without the alignment character', async ({
 
   expect(contents).toEqual(['"\u2060"', 'none', 'none'])
 })
+
+test('keeps the SVG inside icons in paragraphs when an app reset makes SVGs blocks', async ({
+  page,
+}) => {
+  // Like Tailwind preflight and other popular CSS resets
+  const appReset = 'svg { display: block; vertical-align: middle; }'
+
+  for (const doctype of [doctypes.standards, doctypes.limitedQuirks]) {
+    await render(page, doctype, appReset + baseCss + quirksCss)
+
+    const offsets = await page
+      .locator('p > .dnb-icon')
+      .evaluateAll((icons) =>
+        icons.map(
+          (element) =>
+            element.querySelector('svg').getBoundingClientRect().top -
+            element.getBoundingClientRect().top
+        )
+      )
+
+    expect(offsets.every((offset) => offset === 0)).toBe(true)
+  }
+})

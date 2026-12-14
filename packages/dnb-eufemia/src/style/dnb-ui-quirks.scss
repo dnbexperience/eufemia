@@ -21,6 +21,11 @@ p > .dnb-icon {
   @include lineBox();
 
   white-space: nowrap; // keep the alignment helper on the line of the SVG
+
+  // App resets that make SVGs blocks would move them below the helper
+  > svg {
+    display: inline-block;
+  }
 }
 
 // The full height would resolve against the viewport in Quirks mode
