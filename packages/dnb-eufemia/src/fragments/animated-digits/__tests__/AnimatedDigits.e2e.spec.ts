@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { PNG } from 'pngjs'
 import { compileString } from 'sass'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -130,6 +132,58 @@ test('preserves copied text and digit order in left-to-right and right-to-left p
   expect(
     Math.abs(bounds.contentRight - bounds.viewportRight)
   ).toBeLessThan(0.5)
+})
+
+test('shows accents and descenders at tight line heights as the digits roll', async ({
+  page,
+}) => {
+  const value = '13 Åg jå'
+  const markup = renderToStaticMarkup(
+    createElement(AnimatedDigits, { value, previousValue: '12 Åg jå' })
+  )
+  const font = readFileSync(
+    __dirname + '/../../../../assets/fonts/dnb/DNB-Regular.woff2'
+  ).toString('base64')
+  await page.setContent(`
+    <style>
+      ${css}
+      @font-face { font-family: DNB; src: url(data:font/woff2;base64,${font}); }
+      .sample { width: 260px; padding: 12px; font: 48px/1 DNB; color: black; background: white; }
+    </style>
+    <div id="plain" class="sample">${value}</div>
+    <div id="animated" class="sample">${markup}</div>
+  `)
+  expect(
+    await page.evaluate(
+      async () => (await document.fonts.load('48px DNB')).length
+    )
+  ).toBe(1)
+
+  const inkBounds = async (id: string) => {
+    const { data, width } = PNG.sync.read(
+      await page.locator(id).screenshot({ scale: 'css' })
+    )
+    const red = data.filter((_, index) => index % 4 === 0)
+    const isInk = (value: number) => value < 64
+    return [red.findIndex(isInk), red.findLastIndex(isInk)].map((index) =>
+      Math.floor(index / width)
+    )
+  }
+  const [plainTop, plainBottom] = await inkBounds('#plain')
+  expect(plainBottom - plainTop).toBeGreaterThan(48)
+
+  const animated = page.locator('#animated')
+  for (const time of [80, 200]) {
+    await animated.evaluate((element, time) => {
+      for (const animation of element.getAnimations({ subtree: true })) {
+        animation.pause()
+        animation.currentTime = time
+      }
+    }, time)
+    const [top, bottom] = await inkBounds('#animated')
+    expect(Math.abs(top - plainTop)).toBeLessThanOrEqual(1)
+    expect(Math.abs(bottom - plainBottom)).toBeLessThanOrEqual(1)
+  }
 })
 
 test('preserves formatted wrapping and complete values in forced colors', async ({

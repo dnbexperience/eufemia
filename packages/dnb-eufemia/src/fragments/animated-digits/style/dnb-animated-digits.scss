@@ -37,7 +37,7 @@
     width: 100%;
     text-align: left;
     overflow: hidden;
-    overflow: clip;
+    overflow: clip visible;
   }
 
   &--reserved &__viewport {
@@ -64,8 +64,6 @@
     position: relative;
     display: inline-block;
     vertical-align: bottom;
-    overflow: hidden;
-    overflow: clip;
   }
 
   &__removed {
@@ -159,6 +157,9 @@
     }
 
     &__character--animated {
+      overflow: hidden;
+      overflow: clip;
+
       .dnb-animated-digits__previous {
         display: block;
         animation: dnb-animated-digits-out 160ms ease-out both;
