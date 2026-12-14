@@ -11,6 +11,7 @@ import {
 } from '@testing-library/react'
 import { flushSync } from 'react-dom'
 import userEvent from '@testing-library/user-event'
+import * as zMini from 'zod/mini'
 import {
   spyOnEufemiaWarn,
   wait,
@@ -1569,6 +1570,35 @@ describe('Form.Handler', () => {
     })
     afterEach(() => {
       log.mockRestore()
+    })
+
+    it('validates with an optional Zod Mini schema', async () => {
+      const schema = zMini.optional(
+        zMini.object({
+          name: zMini
+            .string()
+            .check(zMini.minLength(2, 'Name is too short')),
+        })
+      )
+
+      type HandlerSchema = Parameters<typeof Form.Handler>[0]['schema']
+      expectTypeOf(schema).toExtend<
+        Extract<HandlerSchema, { safeParse: unknown }>
+      >()
+
+      render(
+        <Form.Handler schema={schema} defaultData={{ name: 'A' }}>
+          <Field.String path="/name" />
+        </Form.Handler>
+      )
+
+      fireEvent.submit(document.querySelector('form'))
+
+      await waitFor(() => {
+        expect(
+          document.querySelector('.dnb-form-status')
+        ).toHaveTextContent('Name is too short')
+      })
     })
 
     it('should accept schema without type', () => {

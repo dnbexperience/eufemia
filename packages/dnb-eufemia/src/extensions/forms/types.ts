@@ -1,4 +1,5 @@
 import type { AriaAttributes, ReactElement, ReactNode } from 'react'
+import type { ZodMiniType } from 'zod/mini'
 import type { SpacingProps } from '../../shared/types'
 import type {
   ContextState,
@@ -51,6 +52,7 @@ export { JSONSchemaType }
 export type Schema<Value = unknown> =
   | AllJSONSchemaVersions<Value>
   | ZodSchema
+  | ZodMiniType
 
 export type ValidatorReturnSync<Value> =
   | Error
