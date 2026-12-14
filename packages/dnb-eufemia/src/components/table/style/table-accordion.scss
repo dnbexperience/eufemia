@@ -81,6 +81,9 @@
       content: '\2060'; // zero-width word joiner
       content: '\2060' / ''; // empty alternative text keeps the accessible name
       width: 0;
+
+      // hide the character in case of ISO-8859-1 encoding or the skeleton font
+      visibility: hidden;
     }
 
     .dnb-icon {
@@ -94,11 +97,6 @@
   }
   &__tr--clickable#{&}__tr--no-animation &__button .dnb-icon {
     transition: none !important;
-  }
-
-  // The skeleton font would paint the alignment character as a block
-  &.dnb-skeleton--font &__tr--clickable &__button::before {
-    visibility: hidden;
   }
 
   &__tr--clickable,

@@ -159,9 +159,33 @@ test('keeps skeleton chevrons aligned without painting the alignment character',
 
   expect(skeleton.iconTop).toBe(loaded.iconTop)
   expect([loaded.visibility, skeleton.visibility]).toEqual([
-    'visible',
+    'hidden',
     'hidden',
   ])
+})
+
+test('does not paint the alignment character when the page uses ISO-8859-1', async ({
+  page,
+}) => {
+  await page.route('http://eufemia.test/', (route) =>
+    route.fulfill({
+      contentType: 'text/html; charset=ISO-8859-1',
+      body: Buffer.from(`${limitedQuirksDoctype}
+        <style>${compiledCss()}</style>
+        <table class="dnb-table"><tbody>${clickableRow('', 'Row')}</tbody></table>`),
+    })
+  )
+  await page.goto('http://eufemia.test/')
+
+  const button = page.locator('.dnb-table__button')
+  const withCharacter = await button.screenshot()
+
+  await page.addStyleTag({
+    content:
+      '.dnb-table__button::before { visibility: hidden !important }',
+  })
+
+  expect(await button.screenshot()).toEqual(withCharacter)
 })
 
 test('keeps the accessible name of the chevron cell', async ({ page }) => {

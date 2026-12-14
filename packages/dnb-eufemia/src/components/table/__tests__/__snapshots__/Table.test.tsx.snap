@@ -1297,6 +1297,7 @@ caption:first-child + tbody) > tr:first-of-type {
   content: "⁠";
   content: "⁠"/"";
   width: 0;
+  visibility: hidden;
 }
 
 .dnb-table__tr--clickable .dnb-table__button .dnb-icon {
@@ -1311,10 +1312,6 @@ caption:first-child + tbody) > tr:first-of-type {
 }
 .dnb-table__tr--clickable.dnb-table__tr--no-animation .dnb-table__button .dnb-icon {
   transition: none !important;
-}
-
-.dnb-table.dnb-skeleton--font .dnb-table__tr--clickable .dnb-table__button::before {
-  visibility: hidden;
 }
 
 .dnb-table__tr--clickable, .dnb-table__tr__accordion-content {
