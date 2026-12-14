@@ -65,8 +65,9 @@ export function trailingSlashMiddleware(
 }
 
 /**
- * Serves `<outDir>/404.html` with a 404 status when neither a file nor a page
- * exists for the exact, case-sensitive path, like the production hosting.
+ * Serves `<outDir>/404.html` with a 404 status when a page load requests a
+ * path without a file or page for the exact, case-sensitive path, like the
+ * production hosting.
  */
 export function notFoundMiddleware(
   outDir: string
@@ -83,6 +84,8 @@ export function notFoundMiddleware(
     const notFoundPath = path.join(outDir, '404.html')
     if (
       (req.method && req.method !== 'GET' && req.method !== 'HEAD') ||
+      // Only page loads, so API requests such as search reach their handlers
+      !String(req.headers?.accept ?? '').includes('text/html') ||
       path.extname(pathname) ||
       hasExactPath(outDir, pathname) ||
       hasExactPath(outDir, path.posix.join(pathname, 'index.html')) ||

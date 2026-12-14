@@ -9,8 +9,8 @@ import os from 'node:os'
 import path from 'node:path'
 
 describe('redirect-index-html', () => {
-  function createMockReqRes(url: string) {
-    const req = { url }
+  function createMockReqRes(url: string, accept = 'text/html') {
+    const req = { url, headers: { accept } }
     const res = {
       writeHead: vi.fn(),
       end: vi.fn(),
@@ -190,6 +190,18 @@ describe('redirect-index-html', () => {
 
       expect(res.writeHead).toHaveBeenCalledWith(404, expect.anything())
       expect(next).not.toHaveBeenCalled()
+    })
+
+    it('passes requests that do not load a page through', () => {
+      const middleware = notFoundMiddleware(outDir)
+      const { req, res, next } = createMockReqRes(
+        '/portal-search/v1?q=button',
+        '*/*'
+      )
+      middleware(req as any, res as any, next)
+
+      expect(res.writeHead).not.toHaveBeenCalled()
+      expect(next).toHaveBeenCalled()
     })
 
     it('passes existing pages and files through', () => {
