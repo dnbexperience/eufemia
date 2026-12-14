@@ -42,7 +42,11 @@ import { FocusModeCodeProvider } from '../../src/core/FocusModeCodeContext'
 import BranchBanner from '../../src/shared/menu/BranchBanner'
 import ErrorBoundary from '../../src/core/ErrorBoundary'
 import NavigationProgress from '../../src/core/NavigationProgress'
-import { discoverPortalRoutes, loadHints } from './load-portal-routes'
+import {
+  discoverPortalRoutes,
+  hasAllPortalRoutes,
+  loadHints,
+} from './load-portal-routes'
 import { allMdxNodes } from 'virtual:portal-data'
 import { resolvePageRedirect } from './plugins/portal-pages.shared'
 import { openDocument } from './open-document'
@@ -308,24 +312,28 @@ function createPortalRouter(routes: RouteObject[]) {
         children: routes,
       },
     ],
-    {
-      async patchRoutesOnNavigation({ patch, path, signal }) {
-        try {
-          patch('portal-root', await discoverPortalRoutes(path))
-        } catch (error) {
-          if (signal.aborted) {
-            throw error
-          }
+    // React Router does not hydrate a catch-all match while it can still
+    // discover routes, so the full route table is used without discovery.
+    hasAllPortalRoutes(routes)
+      ? {}
+      : {
+          async patchRoutesOnNavigation({ patch, path, signal }) {
+            try {
+              patch('portal-root', await discoverPortalRoutes(path))
+            } catch (error) {
+              if (signal.aborted) {
+                throw error
+              }
 
-          const pending = router.state.navigation.location
-          return openDocument(
-            pending
-              ? pending.pathname + pending.search + pending.hash
-              : path
-          )
+              const pending = router.state.navigation.location
+              return openDocument(
+                pending
+                  ? pending.pathname + pending.search + pending.hash
+                  : path
+              )
+            }
+          },
         }
-      },
-    }
   )
 
   return router

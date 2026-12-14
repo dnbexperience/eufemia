@@ -117,7 +117,7 @@ export default function testPageFilterPlugin(): Plugin {
     }
   } while (added);
   const filtered = routes.filter(r => {
-    if (r.index) return true;
+    if (r.index || r.path === '*') return true;
     const norm = normalize(r.path);
     if (!norm) return true;
     if (norm === '/404' || norm === '/500') return true;

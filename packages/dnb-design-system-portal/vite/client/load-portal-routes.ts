@@ -26,6 +26,7 @@ let hints: RouteHints | undefined
 let hintsUrl: string | undefined
 let hintsPromise: Promise<void> | undefined
 let routesPromise: Promise<PortalRoute[]> | undefined
+let allRoutes: PortalRoute[] | undefined
 
 export function loadPortalRoutes(): Promise<PortalRoute[]> {
   if (routesPromise) {
@@ -41,6 +42,7 @@ export function loadPortalRoutes(): Promise<PortalRoute[]> {
           routeMap.set(normalizePath(path), route)
         }
       }
+      allRoutes = routes
       return routes
     })
     .catch((error) => {
@@ -162,6 +164,11 @@ function loadHint(hint: RouteHint, recover = false): Promise<PortalRoute> {
     pageLoads.set(hint.id, pending)
   }
   return pending
+}
+
+/** Whether the routes are the complete route table, with nothing to discover. */
+export function hasAllPortalRoutes(routes: unknown[]) {
+  return Boolean(allRoutes) && routes === allRoutes
 }
 
 export async function getInitialPortalRoutes(): Promise<PortalRoute[]> {
