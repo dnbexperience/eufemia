@@ -1653,7 +1653,7 @@ html[data-visual-test] .dnb-progress-indicator {
   margin-inline: -0.25rem;
   padding-inline: 0.25rem;
 }
-.dnb-pagination__bar__inner:has(.dnb-anchor) .dnb-anchor:is(.dnb-pagination__button--prev,
+.dnb-pagination__bar__inner:has(.dnb-anchor) .dnb-anchor:not(.dnb-skeleton):is(.dnb-pagination__button--prev,
 .dnb-pagination__button--next)::before {
   content: "⁠";
   display: inline-block;
@@ -1664,7 +1664,7 @@ html[data-visual-test] .dnb-progress-indicator {
   height: 100%;
   opacity: 0;
 }
-.dnb-pagination__bar__inner:has(.dnb-anchor) .dnb-anchor:is(.dnb-pagination__button--prev,
+.dnb-pagination__bar__inner:has(.dnb-anchor) .dnb-anchor:not(.dnb-skeleton):is(.dnb-pagination__button--prev,
 .dnb-pagination__button--next)::before {
   font-size: inherit;
 }

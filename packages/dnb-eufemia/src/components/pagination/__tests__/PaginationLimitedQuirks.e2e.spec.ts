@@ -1,4 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
+import { compileString } from 'sass'
+import path from 'node:path'
 
 // Legacy doctypes like this one make browsers render in Limited Quirks mode
 const limitedQuirksDoctype =
@@ -60,4 +62,33 @@ test('keeps the size of icon-only step links in Limited Quirks mode', async ({
 
   expect(standards).toHaveLength(2)
   expect(limitedQuirks).toEqual(standards)
+})
+
+test('leaves skeleton step links without the alignment character', async ({
+  page,
+}) => {
+  const css = compileString(
+    `@use 'style/dnb-ui-core.scss';
+     @use 'components/pagination/style/dnb-pagination.scss';`,
+    { loadPaths: [path.resolve(__dirname, '../../..')], quietDeps: true }
+  ).css
+
+  // Chromium paints the character as a block with the skeleton font
+  const link = (className: string) =>
+    `<a class="dnb-a dnb-anchor dnb-pagination__button dnb-pagination__button--prev ${className}" href="#prev" aria-label="Previous"></a>`
+
+  await page.setContent(`<!DOCTYPE html>
+    <style>${css}</style>
+    <div class="dnb-pagination__bar__inner">
+      ${link('')}
+      ${link('dnb-skeleton dnb-skeleton--font')}
+    </div>`)
+
+  const contents = await page
+    .locator('.dnb-pagination__button--prev')
+    .evaluateAll((links) =>
+      links.map((element) => getComputedStyle(element, '::before').content)
+    )
+
+  expect(contents).toEqual(['"\u2060"', 'none'])
 })
