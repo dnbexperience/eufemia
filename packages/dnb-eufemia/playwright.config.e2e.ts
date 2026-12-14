@@ -33,6 +33,8 @@ export default defineConfig({
     {
       name: 'chromium-search',
       testMatch: 'Search.e2e.spec.ts',
+      // Firefox covers the rest; only Chromium emulates forced colors
+      grep: /forced colors mode/,
       use: { browserName: 'chromium' },
     },
     {
