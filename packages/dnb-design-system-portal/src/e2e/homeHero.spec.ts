@@ -645,6 +645,19 @@ test('stops automatic motion when reduced motion is enabled', async ({
   await expect.poll(animations).toBe(0)
 })
 
+test('tiles the Bergen rain across its stage', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  await waitForApp(page)
+  await page.locator('#portal-home-search').fill('bergen')
+
+  await expect(page.locator('.dnb-home-bergen-stage')).toHaveCSS(
+    'background-repeat',
+    'repeat',
+    { pseudo: 'before' }
+  )
+})
+
 test('picks up a first drag while the optional physics download is pending', async ({
   page,
 }) => {
