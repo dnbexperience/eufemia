@@ -36,6 +36,7 @@ test('keeps animated dates within the text flow and retains copying and search',
       @font-face { font-family: DNB; src: url(data:font/woff2;base64,${font}); }
       section { width: 160px; overflow: auto; word-break: break-word; font: 24px/1.5 DNB; }
       p { margin: 0; }
+      .no-wrap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       [hidden] { display: none; }
     </style>
     <section id="plain-short"><p>${fixture(false, false)}</p></section>
@@ -75,6 +76,22 @@ test('keeps animated dates within the text flow and retains copying and search',
           `${size} date aligned ${alignment}`
         ).toEqual([0, 0])
       }
+    }
+  })
+
+  await test.step('keep dates on one line in a truncated container', async () => {
+    for (const id of ['plain-wrapped', 'animated-wrapped']) {
+      const paragraph = page.locator(`#${id} p`)
+      await paragraph.evaluate((element) =>
+        element.classList.add('no-wrap')
+      )
+      expect((await paragraph.boundingBox()).height, id).toBeCloseTo(36, 1)
+      expect(
+        await paragraph.evaluate((element) => element.scrollWidth)
+      ).toBeGreaterThan(160)
+      await paragraph.evaluate((element) =>
+        element.classList.remove('no-wrap')
+      )
     }
   })
 
