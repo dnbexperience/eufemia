@@ -3,6 +3,62 @@
 All notable changes to @dnb/eufemia will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.20.0](https://github.com/dnbexperience/eufemia/compare/v11.19.2...v11.20.0) (2026-12-15)
+
+### :sparkles: Features
+
+* add an optional stylesheet for pages in limited quirks mode ([#11508](https://github.com/dnbexperience/eufemia/issues/11508)) ([83fd2f4](https://github.com/dnbexperience/eufemia/commit/83fd2f47e932862b24fecda3650fed1b5a016fed))
+* **AnimatedDigits:** add a fragment for animated value updates ([#10996](https://github.com/dnbexperience/eufemia/issues/10996)) ([92acc08](https://github.com/dnbexperience/eufemia/commit/92acc08467506ee62c5a91dc2f12e24af4438f4c))
+* **Breadcrumb:** animate navigation changes ([#11094](https://github.com/dnbexperience/eufemia/issues/11094)) ([0056425](https://github.com/dnbexperience/eufemia/commit/00564256dd73780d57ce63eb789bbfefe6de4108))
+* **CountryFlag:** update flags to flag-icons v7.7.0 ([#11635](https://github.com/dnbexperience/eufemia/issues/11635)) ([a23c148](https://github.com/dnbexperience/eufemia/commit/a23c1482df545b8ae782649860a7cd95fcb56779))
+* **DateFormat:** animate digit updates in dates and times ([#10998](https://github.com/dnbexperience/eufemia/issues/10998)) ([e88ea64](https://github.com/dnbexperience/eufemia/commit/e88ea64961a0af3362955c25b95ec76e8641ca10))
+* **DateFormat:** support time-only display ([#11368](https://github.com/dnbexperience/eufemia/issues/11368)) ([54f8667](https://github.com/dnbexperience/eufemia/commit/54f866759580184dac8389f71dec274df50a64a8))
+* **Field.MultiSelection:** select custom values from search ([#11372](https://github.com/dnbexperience/eufemia/issues/11372)) ([31b8001](https://github.com/dnbexperience/eufemia/commit/31b800145b25cfdeedfc4fe4bca985038e7281f3))
+* **NumberFormat:** animate value updates in NumberFormat and Stat ([#10997](https://github.com/dnbexperience/eufemia/issues/10997)) ([3a6fbf2](https://github.com/dnbexperience/eufemia/commit/3a6fbf2a716c800b57bb46f6db8cebb7243e4453))
+* **Stat:** support inherited font size ([#11370](https://github.com/dnbexperience/eufemia/issues/11370)) ([585dafe](https://github.com/dnbexperience/eufemia/commit/585dafed24e7bd060f5d86eaaaccba83127fac0a))
+* **Theme:** add opt-in Expressive colors (Coconut) ([#11383](https://github.com/dnbexperience/eufemia/issues/11383)) ([c172371](https://github.com/dnbexperience/eufemia/commit/c172371006d07820255a236b5463f105363f618c))
+
+### :bug: Bug Fixes
+
+* **Breadcrumb:** stop forwarding deprecated backgroundColor and collapsedStyleType to the DOM ([#11640](https://github.com/dnbexperience/eufemia/issues/11640)) ([a8dc78b](https://github.com/dnbexperience/eufemia/commit/a8dc78bda2f1a0b268e14be788a2b2803a1595ef))
+* **Button:** add rel="noopener noreferrer" to custom element links that open in a new tab ([#11531](https://github.com/dnbexperience/eufemia/issues/11531)) ([8cd68a6](https://github.com/dnbexperience/eufemia/commit/8cd68a6720b6bf9770e981635a1ee48b63bbbea5))
+* **DatePicker:** apply statusProps only to the status message, not the date input ([#11676](https://github.com/dnbexperience/eufemia/issues/11676)) ([e620082](https://github.com/dnbexperience/eufemia/commit/e620082fd1d6dad50cfbc354bc64b4dc3c69ed80))
+* **Dropdown:** support optionsRender ([#11666](https://github.com/dnbexperience/eufemia/issues/11666)) ([1cd9791](https://github.com/dnbexperience/eufemia/commit/1cd97919e676c3d5be667382c30050c1a6d69fdf))
+* **Field.OrganizationNumber:** match the en-US length error to the other locales ([#11686](https://github.com/dnbexperience/eufemia/issues/11686)) ([7052f9a](https://github.com/dnbexperience/eufemia/commit/7052f9a15f57a64139158f30238845163135cb8b))
+* **Field.String:** accept icon components in leftIcon and rightIcon ([#11622](https://github.com/dnbexperience/eufemia/issues/11622)) ([772e073](https://github.com/dnbexperience/eufemia/commit/772e0734025957b8f2c4c5258f44dcdfe132dad7))
+* **Form.Handler:** apply transformIn to the initial data and to new data props ([#11463](https://github.com/dnbexperience/eufemia/issues/11463)) ([08717cf](https://github.com/dnbexperience/eufemia/commit/08717cf77ebaf35d8b79a7bc88dd1e4fca9aab8e))
+* **Form.Handler:** don't store card numbers and security codes in session storage ([#11519](https://github.com/dnbexperience/eufemia/issues/11519)) ([9010de9](https://github.com/dnbexperience/eufemia/commit/9010de92e09379083d3c9d97db56371b1b01ad8e))
+* **Forms:** don't log field values from schema type errors in production ([#11558](https://github.com/dnbexperience/eufemia/issues/11558)) ([e3639f6](https://github.com/dnbexperience/eufemia/commit/e3639f662c35dae8d883aca46d3f46d279aaa984))
+* **Forms:** replace Norwegian words in Swedish translations ([#11684](https://github.com/dnbexperience/eufemia/issues/11684)) ([00bae75](https://github.com/dnbexperience/eufemia/commit/00bae752b4e5baecfe67ffbcc51f0d32646009d1))
+* **GlobalStatus:** keep inline content in the text together ([#11639](https://github.com/dnbexperience/eufemia/issues/11639)) ([af9ac63](https://github.com/dnbexperience/eufemia/commit/af9ac63f9002f3670625b66c76914da3ef891909))
+* **GlobalStatus:** keep inline content in the title together when it wraps ([#11634](https://github.com/dnbexperience/eufemia/issues/11634)) ([aab81cf](https://github.com/dnbexperience/eufemia/commit/aab81cf7f45e238773657f735e7f2bc199166a2d))
+* **GlobalStatus:** show a default title that matches the state ([#11644](https://github.com/dnbexperience/eufemia/issues/11644)) ([03d33d1](https://github.com/dnbexperience/eufemia/commit/03d33d189740a48427eae5aa4c50875f1d4c79b8))
+* **HeightAnimation, InputMasked, Slider:** don't require Node.js types in the type definitions ([#11509](https://github.com/dnbexperience/eufemia/issues/11509)) ([4a0386e](https://github.com/dnbexperience/eufemia/commit/4a0386ef3f6d707ef28f4c9d15cd46d1c7b5aa45))
+* **Icon:** accept SVGR components in icon types ([#11614](https://github.com/dnbexperience/eufemia/issues/11614)) ([e4f0e34](https://github.com/dnbexperience/eufemia/commit/e4f0e3434b0b5755932bc287d5cfc8b22b0cbbc3))
+* **ListFormat:** update the list when className or other props change ([#11579](https://github.com/dnbexperience/eufemia/issues/11579)) ([1dded3b](https://github.com/dnbexperience/eufemia/commit/1dded3bac28d2f753474df7f60c1b288c0e20ab2))
+* **Logo:** align DNB and DNB Eiendom logos ([#11636](https://github.com/dnbexperience/eufemia/issues/11636)) ([9a67dc0](https://github.com/dnbexperience/eufemia/commit/9a67dc0d85498df8ca1fa7ad3a94f6aef5bbc7d6))
+* **Modal:** keep the title as accessible name with a custom contentId ([#11667](https://github.com/dnbexperience/eufemia/issues/11667)) ([34cea21](https://github.com/dnbexperience/eufemia/commit/34cea2116b96515d39bc87f4dcc056ee77063000))
+* **ProgressIndicator:** keep the circular animation running in React StrictMode ([#11541](https://github.com/dnbexperience/eufemia/issues/11541)) ([f6876e5](https://github.com/dnbexperience/eufemia/commit/f6876e5325d3dfc708036663c5621daae8e08066))
+* **Search:** clarify the search empty state ([#11501](https://github.com/dnbexperience/eufemia/issues/11501)) ([bb935e9](https://github.com/dnbexperience/eufemia/commit/bb935e98254e7828c3c7fcf849374c568acc2406))
+* **Search:** improve keyboard-focused result contrast ([#11521](https://github.com/dnbexperience/eufemia/issues/11521)) ([c02bf87](https://github.com/dnbexperience/eufemia/commit/c02bf87074cea0acd73f73cb0def856d96260d93))
+* **Table:** keep the sticky header in place when a hidden table is shown again ([#11355](https://github.com/dnbexperience/eufemia/issues/11355)) ([423b32a](https://github.com/dnbexperience/eufemia/commit/423b32a33dfeffa19a3563882a9aa9e13a484d00))
+* **Upload:** respect changes to allowDuplicates after mount ([#11542](https://github.com/dnbexperience/eufemia/issues/11542)) ([dd1f5fe](https://github.com/dnbexperience/eufemia/commit/dd1f5fedc9ad8d023bc4d70eb78855afde9834c9))
+* write compound words without hyphens in Norwegian, Swedish and Danish translations ([#11682](https://github.com/dnbexperience/eufemia/issues/11682)) ([9e8232d](https://github.com/dnbexperience/eufemia/commit/9e8232dfcfbed4447a7291da0b8c79b8a88642e8))
+
+### :memo: Documentation
+
+* **Field.PhoneNumber:** reference the numberLabel translation key ([#11543](https://github.com/dnbexperience/eufemia/issues/11543)) ([67b476b](https://github.com/dnbexperience/eufemia/commit/67b476b16371a6ff6700d41cb0abb11c84fa1b42))
+* **Modal:** describe what labelledBy does ([#11642](https://github.com/dnbexperience/eufemia/issues/11642)) ([47713c4](https://github.com/dnbexperience/eufemia/commit/47713c42df5145d40a671489ebb423e8e73f8415))
+* **NumberFormat:** document numeric table cells ([#11369](https://github.com/dnbexperience/eufemia/issues/11369)) ([092aa87](https://github.com/dnbexperience/eufemia/commit/092aa872464dff02a085e365c875f8947c48c3f1))
+
+### :barber: Style Changes
+
+* **Coconut, Birdhouse:** remap coconut figma fetch and update tokens ([#11432](https://github.com/dnbexperience/eufemia/issues/11432)) ([67806a7](https://github.com/dnbexperience/eufemia/commit/67806a7c52f80da1e52470f68ca275162825a4ab))
+
+### :fast_forward: Performance Improvements
+
+* remove the Object.hasOwn polyfill from the bundles ([#11470](https://github.com/dnbexperience/eufemia/issues/11470)) ([093aae0](https://github.com/dnbexperience/eufemia/commit/093aae0de22f3c17c39ca0fd998406a4ddc6f8a2))
+
 ## [11.19.2](https://github.com/dnbexperience/eufemia/compare/v11.19.1...v11.19.2) (2026-12-11)
 
 ### :bug: Bug Fixes
