@@ -6,6 +6,7 @@
 import fs from 'fs-extra'
 import path from 'path'
 import globby from 'globby'
+import { transformTypeDeclarations } from './transformTypeDeclarations'
 
 if (require.main === module) {
   copyTypeScriptFiles(process.env.OUT_DIR)
@@ -25,4 +26,6 @@ async function copyTypeScriptFiles(dist) {
       errorOnExist: false,
     })
   }
+
+  await transformTypeDeclarations(dist)
 }
