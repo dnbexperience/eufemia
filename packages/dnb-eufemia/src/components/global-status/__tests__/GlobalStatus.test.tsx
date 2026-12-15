@@ -1425,6 +1425,50 @@ describe('GlobalStatus component', () => {
     expect(closeButton.textContent).toContain('Lukk')
   })
 
+  it('should show a default title that matches the state', () => {
+    const { rerender } = render(
+      <Provider locale="en-GB">
+        <GlobalStatus show noAnimation state="information" />
+      </Provider>
+    )
+
+    const title = document.querySelector('.dnb-global-status__title')
+    expect(title.textContent).toContain('Information')
+
+    rerender(
+      <Provider locale="en-GB">
+        <GlobalStatus show noAnimation state="warning" />
+      </Provider>
+    )
+    expect(title.textContent).toContain('Warning')
+
+    rerender(
+      <Provider locale="nb-NO">
+        <GlobalStatus show noAnimation state="success" />
+      </Provider>
+    )
+    expect(title.textContent).toContain('Vellykket')
+
+    rerender(
+      <Provider locale="nb-NO">
+        <GlobalStatus show noAnimation state="error" />
+      </Provider>
+    )
+    expect(title.textContent).toContain('En feil har skjedd')
+
+    rerender(
+      <Provider locale="nb-NO">
+        <GlobalStatus
+          show
+          noAnimation
+          state="success"
+          defaultTitle="Custom default"
+        />
+      </Provider>
+    )
+    expect(title.textContent).toContain('Custom default')
+  })
+
   it('should reflect dynamic state prop changes combined with locale changes', () => {
     const { rerender } = render(
       <Provider locale="en-GB">
