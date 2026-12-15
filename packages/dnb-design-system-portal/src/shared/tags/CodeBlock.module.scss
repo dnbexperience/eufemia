@@ -244,10 +244,6 @@ button.copyButtonStyle {
   }
 
   :global {
-    .example-caption {
-      margin-bottom: 1.5rem;
-    }
-
     // HeightAnimation renders .dnb-accordion__content as a flex container, so its
     // direct children (the preview's Theme wrapper and the code editor) must fill
     // the full width instead of shrinking to their content.

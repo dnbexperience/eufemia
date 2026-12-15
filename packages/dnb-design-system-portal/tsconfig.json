@@ -28,7 +28,6 @@
     "outDir": "./out",
     "rootDir": ".",
     "paths": {
-      "Pages/*": ["./src/docs/*"],
       "portal-query": ["./vite/client/shims/portal-query.tsx"]
     }
   },

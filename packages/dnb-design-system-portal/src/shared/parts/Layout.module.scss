@@ -109,22 +109,6 @@
       }
     }
 
-    :checked + .radio-label {
-      position: relative;
-      z-index: 1;
-      border-color: var(--token-color-stroke-selected);
-    }
-
-    .markdown-body::before {
-      display: table;
-      content: '';
-    }
-    .markdown-body::after {
-      display: table;
-      clear: both;
-      content: '';
-    }
-
     .contains-task-list {
       padding-left: 0;
     }
@@ -137,25 +121,6 @@
     .task-list-item .dnb-checkbox {
       margin-right: 0.5rem;
       margin-bottom: 0.25em;
-    }
-
-    .example-caption {
-      margin-top: 2rem;
-      padding-top: 0.9375rem;
-
-      font-size: var(--font-size-small);
-      font-style: italic;
-      text-align: center;
-
-      border-top: solid 1px #c4c4c4;
-
-      p {
-        margin: 0;
-        padding: 0;
-      }
-    }
-    .example-box + .example-caption {
-      margin-top: -2rem;
     }
   }
 }
