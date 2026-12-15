@@ -168,7 +168,7 @@ export type DrawerListProps = {
    */
   arrowPosition?: string
   /**
-   * Defines if the options list should be scrollable (the `max-height` is set by default to `50vh`).
+   * Defines if the options list should be scrollable. The `max-height` is calculated from the available space, with a fallback of `70vh` (`50vh` when `inline`).
    */
   scrollable?: boolean
   /**

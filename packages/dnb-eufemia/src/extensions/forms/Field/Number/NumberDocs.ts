@@ -28,7 +28,7 @@ export const NumberProperties: PropertiesTableProps = {
     status: 'optional',
   },
   disallowLeadingZeroes: {
-    doc: 'Whether or not to allow leading zeroes during typing. Defaults to `false`.',
+    doc: 'If set to `true`, leading zeroes are prevented while typing and removed on blur. Defaults to `false`.',
     type: 'boolean',
     status: 'optional',
   },

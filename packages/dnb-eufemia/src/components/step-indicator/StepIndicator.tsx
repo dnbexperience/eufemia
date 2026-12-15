@@ -58,11 +58,11 @@ export type StepIndicatorProps = Omit<
      */
     data: StepIndicatorData
     /**
-     * The title shown inside the `<StepIndicatorModal />` supplemental screen reader text for the `<StepIndicatorTriggerButton />`. Defaults to `Steps overview`.
+     * The title shown inside the `<StepIndicatorModal />` supplemental screen reader text for the `<StepIndicatorTriggerButton />`. Defaults to `Stegoversikt`.
      */
     overviewTitle?: string
     /**
-     * Label for `<StepIndicatorTriggerButton />` and screen reader text for `<StepIndicatorItem />`. Must contain `%step` and `%count` to interpolate `currentStep` and `stepCount` into the text. Defaults to `Step %step of %count:`.
+     * Label for `<StepIndicatorTriggerButton />` and screen reader text for `<StepIndicatorItem />`. Must contain `%step` and `%count` to interpolate `currentStep` and `stepCount` into the text. Defaults to `Steg %step av %count:`.
      */
     stepTitle?: string
     /**
@@ -70,7 +70,7 @@ export type StepIndicatorProps = Omit<
      */
     currentStep?: number
     /**
-     * Define whether to show automatically counted numbers or not. Defaults to `false`.
+     * If set to `true`, the automatically counted step numbers are hidden. Defaults to `false`.
      */
     hideNumbers?: boolean
     /**

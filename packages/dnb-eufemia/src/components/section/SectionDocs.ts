@@ -30,7 +30,7 @@ export const SectionProperties: PropertiesTableProps = {
     status: 'optional',
   },
   outlineWidth: {
-    doc: "Define a custom border width. Defaults to `var(--card-outline-width)`. Also supports media query breakpoints like `{ small: '2px' }`.",
+    doc: "Define a custom border width. Defaults to `1px` when `outline` is set. Also supports media query breakpoints like `{ small: '2px' }`.",
     type: ['string', 'number'],
     status: 'optional',
   },

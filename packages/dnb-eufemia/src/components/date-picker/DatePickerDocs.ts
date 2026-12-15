@@ -86,7 +86,7 @@ export const DatePickerProperties: PropertiesTableProps = {
     status: 'optional',
   },
   maskPlaceholder: {
-    doc: 'To display the placeholder on input. Defaults to `dd/mm/åååå`.',
+    doc: 'To display the placeholder on input. Defaults to the placeholder of the current locale, e.g. `dd.mm.åååå`.',
     type: 'string',
     status: 'optional',
   },
@@ -131,7 +131,7 @@ export const DatePickerProperties: PropertiesTableProps = {
     status: 'optional',
   },
   resetDate: {
-    doc: 'If set to `true`, the date will be reset when the reset button is clicked. Defaults to `true`.',
+    doc: 'In range mode, when a complete range is selected, selecting another date starts a new range. Set to `false` to move the nearest end of the range to the selected date instead. Defaults to `true`.',
     type: 'boolean',
     status: 'optional',
   },

@@ -53,7 +53,7 @@ export const FormStatusProperties: PropertiesTableProps = {
     status: 'optional',
   },
   show: {
-    doc: 'Provide `false` if you want to animate the visibility. Defaults to `true`.',
+    doc: 'Set to `false` to hide the status. The change is only animated when `noAnimation` is `false`. Defaults to `true`.',
     type: 'boolean',
     status: 'optional',
   },

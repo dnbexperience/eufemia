@@ -128,7 +128,7 @@ export type DatePickerProps = {
    */
   maskOrder?: string
   /**
-   * To display the placeholder on input. Defaults to `dd/mm/åååå`.
+   * To display the placeholder on input. Defaults to the placeholder of the current locale, e.g. `dd.mm.åååå`.
    */
   maskPlaceholder?: string
   /**

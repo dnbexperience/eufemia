@@ -62,7 +62,7 @@ export const GlobalStatusProperties: PropertiesTableProps = {
     status: 'optional',
   },
   delay: {
-    doc: 'Defines the delay on how long the automated visibility should wait before it appears to the user. Defaults to `200ms`.',
+    doc: 'Defines the delay on how long the automated visibility should wait before it appears to the user. Defaults to `0`.',
     type: ['number', 'string'],
     status: 'optional',
   },

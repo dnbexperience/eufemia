@@ -71,7 +71,7 @@ export type FieldNumberProps = FieldProps<number, undefined | number> & {
    */
   allowNegative?: boolean
   /**
-   * Whether or not to allow leading zeroes during typing. Defaults to `false`.
+   * If set to `true`, leading zeroes are prevented while typing and removed on blur. Defaults to `false`.
    */
   disallowLeadingZeroes?: boolean
   /**
