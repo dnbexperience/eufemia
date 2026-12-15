@@ -38,6 +38,7 @@ function isDescribeCall(node, testNames) {
   )
 }
 
+/** @type {import('eslint').Rule.RuleModule} */
 module.exports = {
   meta: {
     type: 'problem',
