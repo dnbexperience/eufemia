@@ -113,6 +113,31 @@ describe('Dropdown component', () => {
     expect(document.querySelector('[optionsrender]')).toBeNull()
   })
 
+  it('should not forward DrawerList properties to the DOM', () => {
+    render(
+      <Dropdown
+        data={['A', 'B']}
+        groups={['Group']}
+        alignDrawer="right"
+        minHeight="small"
+        cacheHash="hash"
+        wrapperElement="div"
+        arrowPosition="left"
+      />
+    )
+
+    for (const attribute of [
+      'groups',
+      'aligndrawer',
+      'minheight',
+      'cachehash',
+      'wrapperelement',
+      'arrowposition',
+    ]) {
+      expect(document.querySelector(`[${attribute}]`)).toBeNull()
+    }
+  })
+
   it('has correct value on keydown "ArrowDown" and "Enter"', () => {
     render(<Dropdown {...props} data={mockData} />)
     let elem: HTMLUListElement

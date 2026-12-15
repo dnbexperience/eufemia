@@ -381,6 +381,14 @@ function AutocompleteComponent({
     onItemMouseEnter,
     resultsRender,
 
+    // DrawerList properties are not DOM attributes
+    groups: _groups,
+    alignDrawer: _alignDrawer,
+    minHeight: _minHeight,
+    cacheHash: _cacheHash,
+    wrapperElement: _wrapperElement,
+    arrowPosition: _arrowPosition,
+
     ...attributes
   } = props
 

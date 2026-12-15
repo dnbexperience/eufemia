@@ -72,6 +72,31 @@ const mockData: DrawerListDataArray = [
 mockImplementationForDirectionObserver()
 
 describe('Autocomplete component', () => {
+  it('should not forward DrawerList properties to the DOM', () => {
+    render(
+      <Autocomplete
+        data={['A', 'B']}
+        groups={['Group']}
+        alignDrawer="right"
+        minHeight="small"
+        cacheHash="hash"
+        wrapperElement="div"
+        arrowPosition="left"
+      />
+    )
+
+    for (const attribute of [
+      'groups',
+      'aligndrawer',
+      'minheight',
+      'cachehash',
+      'wrapperelement',
+      'arrowposition',
+    ]) {
+      expect(document.querySelector(`[${attribute}]`)).toBeNull()
+    }
+  })
+
   it('uses an opt-in list rendering driver', () => {
     const listDriver = {
       Renderer: ({ rows }) => (

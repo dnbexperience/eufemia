@@ -488,6 +488,14 @@ const DropdownComponent = memo(function DropdownComponent({
     externalRef: _externalRef,
     externalButtonRef: _externalButtonRef,
 
+    // DrawerList properties are not DOM attributes
+    groups: _groups,
+    alignDrawer: _alignDrawer,
+    minHeight: _minHeight,
+    cacheHash: _cacheHash,
+    wrapperElement: _wrapperElement,
+    arrowPosition: _arrowPosition,
+
     ...attributes
   } = props as any
 
