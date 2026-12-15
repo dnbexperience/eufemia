@@ -4,7 +4,7 @@ import {
   setupPageScreenshot,
 } from '../../../core/vitest-screenshots/setupVitestScreenshots'
 
-describe.each(['ui', 'sbanken', 'coconut'])(
+describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
   `ProgressIndicator for %s`,
   (themeName) => {
     setupPageScreenshot({
