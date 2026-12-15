@@ -1,1 +1,8 @@
 *not_in_use*
+
+# Ignored by the root .gitignore, which Prettier does not read when run from here
+test-results/
+.wrangler/
+.search-index/
+.og-catalogue/
+static/og/images/
