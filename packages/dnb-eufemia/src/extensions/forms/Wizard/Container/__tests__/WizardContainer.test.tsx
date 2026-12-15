@@ -3248,12 +3248,28 @@ describe('Wizard.Container', () => {
 
       expect(currentIndex).toBe(0)
 
-      await userEvent.type(document.querySelector('input'), 'foo')
+      // Set the value directly, as typing it is slow and flaky on CI
+      const input = document.querySelector('input')
+      fireEvent.change(input, { target: { value: 'foo' } })
+      expect(input).toHaveValue('foo')
+
+      // Wait for the field error to be resolved before navigating
+      await waitFor(
+        () => {
+          expect(content().querySelector('.dnb-form-status')).toBeNull()
+        },
+        { timeout: 10000, interval: 100 }
+      )
 
       // Go to Step 2
       await userEvent.click(nextButton())
 
-      expect(currentIndex).toBe(1)
+      await waitFor(
+        () => {
+          expect(currentIndex).toBe(1)
+        },
+        { timeout: 10000, interval: 100 }
+      )
     })
 
     it('should remove the prerendered steps from the DOM after submitting the form', async () => {

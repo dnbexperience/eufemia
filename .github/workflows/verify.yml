@@ -35,8 +35,8 @@ env:
   FIGMA_ICONS_FILE: ${{ secrets.FIGMA_ICONS_FILE }}
 
 jobs:
-  # The job names match the required checks of the `*.x` branch protection
-  # rule, which main's workflows report too.
+  # Run lint, Run type checks and Run tests are required checks of the `*.x`
+  # branch protection rule, which main's workflows report too.
   lint:
     name: Run lint
 
