@@ -18,13 +18,13 @@ export const StringProperties: PropertiesTableProps = {
     status: 'optional',
   },
   leftIcon: {
-    doc: 'For icon at the left side of the text input. Only one of `leftIcon` or `rightIcon` can be used at the same time.',
-    type: 'string',
+    doc: 'For icon at the left side of the text input. Can be either a string defining a primary icon or a Component using an SVG icon of either 16px or 24px. Only one of `leftIcon` or `rightIcon` can be used at the same time.',
+    type: ['string', 'React.ReactNode'],
     status: 'optional',
   },
   rightIcon: {
-    doc: 'For icon at the right side of the text input. Only one of `leftIcon` or `rightIcon` can be used at the same time.',
-    type: 'string',
+    doc: 'For icon at the right side of the text input. Can be either a string defining a primary icon or a Component using an SVG icon of either 16px or 24px. Only one of `leftIcon` or `rightIcon` can be used at the same time.',
+    type: ['string', 'React.ReactNode'],
     status: 'optional',
   },
   capitalize: {

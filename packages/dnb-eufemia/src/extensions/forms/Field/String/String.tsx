@@ -84,13 +84,13 @@ export type FieldStringProps = FieldProps<string, undefined | string> & {
   /** If `true`, allows typing beyond the defined mask boundaries. */
   allowOverflow?: InputMaskedProps['allowOverflow']
   /**
-   * For icon at the left side of the text input. Only one of `leftIcon` or `rightIcon` can be used at the same time.
+   * For icon at the left side of the text input. Can be either a string defining a primary icon or a Component using an SVG icon of either 16px or 24px. Only one of `leftIcon` or `rightIcon` can be used at the same time.
    */
-  leftIcon?: string
+  leftIcon?: InputProps['icon']
   /**
-   * For icon at the right side of the text input. Only one of `leftIcon` or `rightIcon` can be used at the same time.
+   * For icon at the right side of the text input. Can be either a string defining a primary icon or a Component using an SVG icon of either 16px or 24px. Only one of `leftIcon` or `rightIcon` can be used at the same time.
    */
-  rightIcon?: string
+  rightIcon?: InputProps['icon']
   /**
    * Accepts a React element which will show up where the "submit button" would do.
    */
