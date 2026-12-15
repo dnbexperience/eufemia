@@ -405,7 +405,14 @@ export default class HeightAnimation {
     }
 
     if (fromHeight === toHeight) {
-      return // no need to adjust
+      // Measuring the natural height clears the inline height. Cancel any
+      // adjustment that was targeting the previous content.
+      if (this.state === 'adjusting' && !this.elem.style.height) {
+        this.stop()
+        this.setState('adjusted')
+        this.callAnimationEnd()
+      }
+      return
     }
 
     this.setState('adjusting')

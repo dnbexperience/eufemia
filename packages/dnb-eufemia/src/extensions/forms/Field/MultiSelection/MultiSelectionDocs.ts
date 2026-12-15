@@ -29,6 +29,16 @@ export const MultiSelectionProperties: PropertiesTableProps = {
     type: 'SearchOptions',
     status: 'optional',
   },
+  resolveCustomItem: {
+    doc: 'Return a custom item for a non-empty search with no results, or undefined to show a hint to keep typing. Adding items requires a visible search field with filtering enabled. Also receives saved values missing from the list as strings to resolve their titles and optional descriptions.',
+    type: '(query: string) => { value: string | number, title: string, description?: string } | undefined',
+    status: 'optional',
+  },
+  validateCustomItem: {
+    doc: 'Optionally check a search suggestion from `resolveCustomItem` before offering it. Return false to suppress it. The signal is aborted if the suggestion changes or the field closes.',
+    type: '(item: MultiSelectionCustomItem, signal: AbortSignal) => Promise<boolean>',
+    status: 'optional',
+  },
   showSelectAll: {
     doc: 'Show a "Select all" checkbox at the top of the list.',
     type: ['boolean'],

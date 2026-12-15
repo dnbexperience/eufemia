@@ -118,6 +118,8 @@ export default {
       searchPlaceholder: 'Søk...',
       searchLabel: 'Søk',
       noOptions: 'Ingen alternativer',
+      continueTyping: 'Fortsett å skrive',
+      checkingCustomItem: 'Sjekker',
       skipToActions: 'Hopp over alternativer og gå til handlinger',
       confirmButton: 'Bekreft ({count} valgt)',
       cancelButton: 'Avbryt',

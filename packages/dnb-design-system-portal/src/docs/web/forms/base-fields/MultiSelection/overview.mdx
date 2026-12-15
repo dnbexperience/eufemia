@@ -13,7 +13,7 @@ import * as Examples from './Examples'
 
 ## Overview
 
-`Field.MultiSelection` is a component for selecting multiple items from a fixed set with a confirmation flow. The selection interface appears in a popover overlay, keeping your form layout clean.
+`Field.MultiSelection` is a component for selecting multiple items with optional search and confirmation. The selection interface appears in a popover overlay, keeping your form layout clean.
 
 There is a corresponding [Value.MultiSelection](/web/forms/Value/MultiSelection) component.
 
@@ -196,6 +196,18 @@ When `showSelectedTags` is enabled and the number of items exceeds the `selected
 Use the `search` prop to configure search behavior. This example uses `numbers: true` so account numbers can be searched by typing digits.
 
 <Examples.WithSearchOptions />
+
+### With custom items
+
+Set `resolveCustomItem` to let users add an item when a search has no results. The function receives the trimmed query and returns a unique `value` and a display `title` and optional `description`, or `undefined` to show a hint to keep typing. Enable `showSearchField` and leave search filtering on.
+
+A valid custom item appears as an unchecked checkbox. Checking it or pressing Enter in the search field selects the item and clears the search. Unticking a custom item removes it from the list. When confirmation is enabled, custom items follow the same Confirm and Cancel flow as the other options.
+
+For saved selections missing from the list, the field calls `resolveCustomItem` with each saved value as a string and uses the returned title and optional description. The original saved value is preserved. Supply a title in `data` or at `dataPath` if the function cannot resolve it.
+
+This example accepts 11 digits and allows pasted spaces. Try entering `12345678901` to see the progress indicator during a simulated lookup. Use `validateCustomItem` when a suggestion needs an asynchronous check before showing the checkbox.
+
+<Examples.WithCustomItems />
 
 ### Inline variant
 

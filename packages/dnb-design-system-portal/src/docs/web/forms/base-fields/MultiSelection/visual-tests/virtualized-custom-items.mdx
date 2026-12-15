@@ -1,0 +1,30 @@
+---
+fullscreen: true
+hideInMenu: true
+search: false
+---
+
+import { VisuallyHidden } from '@dnb/eufemia/src'
+import { Field } from '@dnb/eufemia/src/extensions/forms'
+import { createMultiSelectionVirtualization } from '@dnb/eufemia/src/extensions/forms/Field/MultiSelection/Virtualization'
+
+export const listDriver = createMultiSelectionVirtualization()
+
+export const items = Array.from({ length: 300 }, (_, index) => ({
+  value: `item-${index + 1}`,
+  title: `Item ${index + 1}`,
+}))
+
+<VisuallyHidden element="h1">
+  Field.MultiSelection with virtualized and custom items
+</VisuallyHidden>
+
+<Field.MultiSelection
+  label="Select items"
+  data={items}
+  listDriver={listDriver}
+  showSearchField
+  showConfirmButton
+  resolveCustomItem={(query) => ({ value: query, title: query })}
+  validateCustomItem={async () => true}
+/>
