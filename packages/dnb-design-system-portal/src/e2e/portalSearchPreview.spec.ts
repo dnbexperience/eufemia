@@ -79,7 +79,7 @@ test('serves the preview index from AWS and opens a documentation anchor', async
   await resultsFor('icons', 'web', () => input.fill('icons'))
   const iconsOption = page
     .getByRole('option')
-    .filter({ hasText: 'List of all Eufemia icons.' })
+    .filter({ hasText: 'Browse all Eufemia icons by category' })
     .first()
   await expect(iconsOption).toBeVisible()
   for (const [platform, name] of [
