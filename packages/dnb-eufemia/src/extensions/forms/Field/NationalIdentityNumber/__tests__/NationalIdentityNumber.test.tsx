@@ -695,15 +695,17 @@ describe('Field.NationalIdentityNumber', () => {
       )
     })
 
-    // Type more digits to reach 11 - error should change to invalid format
-    await userEvent.type(input, '45678901')
+    // Type 11 digits - error should change to invalid format. Typed in one go,
+    // because the mask can drop the first key of a second type call.
+    await userEvent.clear(input)
+    await userEvent.type(input, '12345678901')
 
     await waitFor(() => {
       expect(
         document.querySelector('.dnb-form-status--error')
       ).toBeInTheDocument()
       expect(document.querySelector('[role="alert"]')).toHaveTextContent(
-        nb.NationalIdentityNumber.errorFnrLength
+        nb.NationalIdentityNumber.errorFnr
       )
     })
 
