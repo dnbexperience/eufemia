@@ -52,7 +52,12 @@ test('does not select screenshots for guides or pages without demos', () => {
 
 test('discovers only same-origin documentation routes and removes queries and fragments', () => {
   const routes = discoverRoutes(
-    '- [Button](https://eufemia.dnb.no/uilib/components/button.md)\n- [Bad](https://example.com/x.md)\n- [Guide](https://eufemia.dnb.no/guide/.md)',
+    [
+      '- [Home](https://eufemia.dnb.no/home.md)',
+      '- [Button](https://eufemia.dnb.no/uilib/components/button.md)',
+      '- [Bad](https://example.com/x.md)',
+      '- [Guide](https://eufemia.dnb.no/guide/.md)',
+    ].join('\n'),
     'https://eufemia.dnb.no'
   )
   assert.deepEqual(routes, ['/', '/guide/', '/uilib/components/button/'])
