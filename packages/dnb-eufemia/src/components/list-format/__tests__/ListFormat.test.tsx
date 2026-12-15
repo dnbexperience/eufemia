@@ -17,6 +17,13 @@ describe('ListFormat', () => {
     expectTypeOf<
       NonNullable<ListFormatProps['format']>
     >().toEqualTypeOf<Intl.ListFormatOptions>()
+
+    const format: Intl.ListFormatOptions = { type: 'disjunction' }
+    const { container } = render(
+      <ListFormat value={['Foo', 'Bar']} format={format} />
+    )
+
+    expect(container).toHaveTextContent('Foo eller Bar')
   })
 
   it('renders string values', () => {
