@@ -64,6 +64,11 @@
       flex-shrink: 0;
       max-width: 100%;
 
+      // The animation can replace dnb-no-focus before restored focus blurs.
+      &[tabindex='-1']:focus {
+        outline: none;
+      }
+
       > .dnb-icon {
         flex-shrink: 0;
         transition: color 180ms var(--easing-default);

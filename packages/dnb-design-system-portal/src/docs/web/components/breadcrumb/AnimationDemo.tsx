@@ -36,6 +36,13 @@ export default function AnimationDemo() {
           href={pathname + '?page=overview'}
           variant={isOverview ? 'current' : 'home'}
         />
+        {page.key === 'settings' && (
+          <Breadcrumb.Item
+            key="accounts"
+            text="Accounts"
+            href={pathname + '?page=accounts'}
+          />
+        )}
         {!isOverview && (
           <Breadcrumb.Item
             key={page.key}

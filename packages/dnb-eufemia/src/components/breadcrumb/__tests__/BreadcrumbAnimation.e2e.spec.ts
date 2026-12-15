@@ -172,6 +172,31 @@ test('preserves keyboard focus when a link becomes the current page', async ({
   ).toBeFocused()
 })
 
+test('restores focus without an outline after a new current item enters', async ({
+  page,
+}) => {
+  await page.goto(demo + '?page=settings')
+  const breadcrumb = page.getByRole('navigation', { name: 'Example path' })
+  const accounts = breadcrumb.getByRole('link', { name: 'Accounts' })
+  const current = breadcrumb.locator('[aria-current="page"]')
+  await expect(current).toHaveText('Settings')
+  await accounts.focus()
+  await expect(accounts).toBeFocused()
+
+  await page.evaluate(() => {
+    document
+      .querySelector<HTMLAnchorElement>('a[href$="?page=payments"]')
+      .click()
+  })
+
+  await expect(current).toHaveText('Payments')
+  await expect(breadcrumb.locator('li')).toHaveCount(2)
+  await expect(current).toBeFocused()
+  await expect(current).toHaveCSS('outline-style', 'none')
+  await breadcrumb.getByRole('link', { name: 'Overview' }).focus()
+  await expect(current).not.toHaveAttribute('tabindex')
+})
+
 test('keeps exits inert and settles replacement, history and rapid navigation', async ({
   page,
 }) => {
