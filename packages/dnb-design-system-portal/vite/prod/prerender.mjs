@@ -38,6 +38,7 @@ import { getRoutePreloads, modulePreloadTags } from './route-preloads.mts'
 import {
   createCanonicalUrls,
   createPortalSitemap,
+  isVisualTestPage,
 } from './portal-sitemap.mts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -259,7 +260,13 @@ async function prerender() {
         preloads,
         contentScript,
         result.emotionCss,
-        { url, title: meta.title, description: meta.description, mdPath },
+        {
+          url,
+          title: meta.title,
+          description: meta.description,
+          mdPath,
+          noindex: isVisualTestPage(url),
+        },
         themeCssPaths,
         navigationScript
       )
@@ -729,6 +736,10 @@ function injectHtml(
       ogTags.push(
         `<link rel="alternate" type="text/markdown" title="Markdown documentation" href="${mdPath}">`
       )
+    }
+
+    if (meta.noindex) {
+      ogTags.push(`<meta name="robots" content="noindex">`)
     }
 
     html = html.replace(

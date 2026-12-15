@@ -27,6 +27,10 @@ describe('Portal sitemap', () => {
           fields: { slug: 'web/contribute/draft' },
           frontmatter: { draft: true },
         },
+        {
+          fields: { slug: 'web/contribute/draft/properties' },
+          frontmatter: {},
+        },
       ])
     ).toEqual(new Set(['/', '/500/', '/uilib/button/', '/uilib/anchor/']))
   })

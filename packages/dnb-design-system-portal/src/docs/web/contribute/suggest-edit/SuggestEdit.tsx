@@ -140,11 +140,11 @@ export default function SuggestEdit() {
 
           <p>
             Paste the prompt into your coding agent. For Eufemia guidance,{' '}
-            <Anchor href="/web/ai-tools-and-resources/ai/ai-skills#install-project-skills">
+            <Anchor href="/web/ai-tools-and-resources/ai/ai-skills/#install-project-skills">
               install the Eufemia skills
             </Anchor>
             {' or '}
-            <Anchor href="/web/ai-tools-and-resources/ai/mcp-universe#hosted-mcp-server">
+            <Anchor href="/web/ai-tools-and-resources/ai/mcp-universe/#hosted-mcp-server">
               connect the hosted Eufemia MCP server
             </Anchor>
             .
