@@ -3,7 +3,8 @@
  *
  * Disallows duplicate test titles within the same describe/scope block.
  * Works with both `test('title')` and `test.describe('title')` patterns
- * used in Playwright.
+ * used in Playwright, including aliases from
+ * `settings.playwright.globalAliases.test`.
  */
 
 function getTitle(node) {
@@ -20,19 +21,19 @@ function getTitle(node) {
   return null
 }
 
-function isTestCall(node) {
+function isTestCall(node, testNames) {
   return (
     node.type === 'CallExpression' &&
     node.callee.type === 'Identifier' &&
-    node.callee.name === 'test'
+    testNames.has(node.callee.name)
   )
 }
 
-function isDescribeCall(node) {
+function isDescribeCall(node, testNames) {
   return (
     node.type === 'CallExpression' &&
     node.callee.type === 'MemberExpression' &&
-    node.callee.object.name === 'test' &&
+    testNames.has(node.callee.object.name) &&
     node.callee.property.name === 'describe'
   )
 }
@@ -53,6 +54,10 @@ module.exports = {
     schema: [],
   },
   create(context) {
+    const testNames = new Set([
+      'test',
+      ...(context.settings?.playwright?.globalAliases?.test ?? []),
+    ])
     const scopeStack = [{ tests: new Map(), describes: new Map() }]
 
     function currentScope() {
@@ -101,14 +106,14 @@ module.exports = {
 
     return {
       CallExpression(node) {
-        if (isTestCall(node)) {
+        if (isTestCall(node, testNames)) {
           handleTest(node)
-        } else if (isDescribeCall(node)) {
+        } else if (isDescribeCall(node, testNames)) {
           handleDescribeEnter(node)
         }
       },
       'CallExpression:exit'(node) {
-        if (isDescribeCall(node)) {
+        if (isDescribeCall(node, testNames)) {
           handleDescribeExit()
         }
       },
