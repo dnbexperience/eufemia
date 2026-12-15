@@ -134,7 +134,7 @@ export default {
     },
     HelpButton: {
       title: 'Hjelpetekst',
-      ariaRole: 'Hjelp-knapp',
+      ariaRole: 'Hjelpeknapp',
     },
     Input: {
       submitButtonTitle: 'Søk',

@@ -128,7 +128,7 @@ describe('Provider', () => {
         document
           .querySelector('button.dnb-help-button')
           .getAttribute('aria-roledescription')
-      ).toBe('Hjelp-knapp')
+      ).toBe('Hjelpeknapp')
 
       rerender(
         <LocalProvider locale="en-GB">
