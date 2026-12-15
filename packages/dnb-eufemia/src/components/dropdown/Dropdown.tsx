@@ -456,6 +456,7 @@ const DropdownComponent = memo(function DropdownComponent({
     skeleton,
     variant,
     listDriver,
+    optionsRender,
 
     title: _title,
     icon: _icon,
@@ -696,6 +697,7 @@ const DropdownComponent = memo(function DropdownComponent({
               direction={direction}
               size={size}
               listDriver={listDriver}
+              optionsRender={optionsRender}
               onChange={onChangeHandler}
               onSelect={onSelectHandler}
               onItemMouseEnter={_onItemMouseEnter}
