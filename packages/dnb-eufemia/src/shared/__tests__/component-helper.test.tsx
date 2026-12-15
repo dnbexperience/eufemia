@@ -778,6 +778,15 @@ describe('"convertJsxToString" should', () => {
       'reachable A reachable B'
     )
   })
+
+  it('keep the spaces between inline elements', () => {
+    const Content = (
+      <>
+        Read <strong>this</strong> and the <a href="/">terms</a>.
+      </>
+    )
+    expect(convertJsxToString(Content)).toBe('Read this and the terms.')
+  })
 })
 
 describe('"escapeRegexChars" should', () => {
