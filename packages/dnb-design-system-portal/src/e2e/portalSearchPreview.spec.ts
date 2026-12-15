@@ -9,7 +9,7 @@ import {
 } from 'eufemia-portal-search/config'
 import waitForApp from './shared/waitForApp'
 
-const digest = process.env.PORTAL_SEARCH_PREVIEW_DIGEST
+const index = process.env.PORTAL_SEARCH_PREVIEW_INDEX
 const shortcutUrl = '/web/components/search/#keyboard-shortcut'
 
 test('serves the preview index from AWS and opens a documentation anchor', async ({
@@ -30,7 +30,7 @@ test('serves the preview index from AWS and opens a documentation anchor', async
   await waitForApp(page)
   await expect(
     page.locator('meta[name="' + searchIndexMetaName + '"]')
-  ).toHaveAttribute('content', digest)
+  ).toHaveAttribute('content', index)
 
   const input = page.locator('#portal-search')
   const shortcutOption = page
@@ -57,9 +57,9 @@ test('serves the preview index from AWS and opens a documentation anchor', async
       interact(),
     ])
     expect(response.status()).toBe(200)
-    expect(new URL(response.url()).searchParams.get('index')).toBe(digest)
+    expect(new URL(response.url()).searchParams.get('index')).toBe(index)
     const result: SearchResponse = await response.json()
-    expect(result.index).toBe(digest)
+    expect(result.index).toBe(index)
     return result.hits
   }
 

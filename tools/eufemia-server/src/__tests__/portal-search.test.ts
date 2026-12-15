@@ -40,6 +40,8 @@ const json = serializeSearchIndex(
 )
 const digest = createHash('sha256').update(json).digest('hex')
 const indexKey = 'v1/indexes/' + digest + '.json'
+const previewIndex = 'preview-123-1-' + digest
+const previewKey = 'v1/previews/' + previewIndex + '.json'
 const portal = 'https://eufemia.dnb.no'
 const preview = 'https://pr-1.eufemia-e25.pages.dev'
 let handler: typeof import('../portal-search.js').handler
@@ -138,6 +140,26 @@ it('refreshes the latest pointer while keeping the immutable index cached', asyn
   ])
 })
 
+it('loads a manual preview from its own key and verifies its digest', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => undefined)
+  send
+    .mockResolvedValueOnce(object(json + ' '))
+    .mockResolvedValueOnce(object(json))
+
+  const request = event(
+    'q=button&platform=web&index=' + previewIndex,
+    'https://search-preview-123-1.eufemia-e25.pages.dev'
+  )
+  expect((await handler(request)).statusCode).toBe(503)
+  const response = await handler(request)
+  expect(response.statusCode).toBe(200)
+  expect(JSON.parse(response.body!).index).toBe(previewIndex)
+  expect(send.mock.calls.map(([command]) => command.input.Key)).toEqual([
+    previewKey,
+    previewKey,
+  ])
+})
+
 it('checks edge authorization and validates requests before reading S3', async () => {
   const denied = await handler(
     event('q=button&platform=web', 'https://example.com', 'wrong')
@@ -148,6 +170,7 @@ it('checks edge authorization and validates requests before reading S3', async (
     'platform=web',
     'q=button&platform=unknown',
     'q=button&platform=web&index=../latest',
+    'q=button&platform=web&index=preview-123-../' + digest,
   ]) {
     expect((await handler(event(query))).statusCode).toBe(400)
   }
@@ -191,23 +214,29 @@ it.each([false, true])(
   }
 )
 
-it('confirms absence after AccessDenied by listing only the requested key', async () => {
-  send
-    .mockRejectedValueOnce(
-      Object.assign(new Error(), { name: 'AccessDenied' })
-    )
-    .mockResolvedValueOnce({ Contents: [] })
-    .mockResolvedValueOnce(object(json))
+it.each([
+  [digest, indexKey],
+  [previewIndex, previewKey],
+])(
+  'confirms absence after AccessDenied for pinned index %s',
+  async (index, key) => {
+    send
+      .mockRejectedValueOnce(
+        Object.assign(new Error(), { name: 'AccessDenied' })
+      )
+      .mockResolvedValueOnce({ Contents: [] })
+      .mockResolvedValueOnce(object(json))
 
-  const request = event('q=button&platform=web&index=' + digest)
-  expect((await handler(request)).statusCode).toBe(404)
-  expect(send.mock.calls[1]?.[0].input).toEqual({
-    Bucket: 'test-search',
-    Prefix: indexKey,
-    MaxKeys: 1,
-  })
-  expect((await handler(request)).statusCode).toBe(200)
-})
+    const request = event('q=button&platform=web&index=' + index)
+    expect((await handler(request)).statusCode).toBe(404)
+    expect(send.mock.calls[1]?.[0].input).toEqual({
+      Bucket: 'test-search',
+      Prefix: key,
+      MaxKeys: 1,
+    })
+    expect((await handler(request)).statusCode).toBe(200)
+  }
+)
 
 it('returns unavailable for storage errors or corrupt indexes and retries the next request', async () => {
   const log = vi

@@ -1,7 +1,8 @@
 name: Publish Portal search index
+run-name: ${{ github.event.action == 'portal-search-prune' && format('Prune Portal search ({0})', github.event.client_payload.request_id) || github.event.action }}
 on:
   repository_dispatch:
-    types: [portal-search-index, portal-search-preview-index]
+    types: [portal-search-index, portal-search-preview-index, portal-search-prune]
 
 permissions:
   contents: read
@@ -9,6 +10,10 @@ permissions:
 
 jobs:
   publish:
+    if: github.event.action != 'portal-search-prune'
+    concurrency:
+      group: ${{ github.event.action == 'portal-search-index' && 'portal-search-release' || github.run_id }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -23,7 +28,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          [[ "$PAYLOAD_REF" =~ ^refs/heads/portal-search/[0-9]+-[0-9]+$ ]]
+          [[ "$PAYLOAD_REF" =~ ^refs/heads/portal-search/([0-9]{1,20}-[0-9]{1,6})$ ]]
+          preview_id=${BASH_REMATCH[1]}
           [[ "$PAYLOAD_COMMIT" =~ ^[0-9a-f]{40}$ ]]
           [[ "$DIGEST" =~ ^[0-9a-f]{64}$ ]]
           git init "$RUNNER_TEMP/search-payload"
@@ -38,11 +44,15 @@ jobs:
           git cat-file blob FETCH_HEAD:search-index.json > "$RUNNER_TEMP/search-index.json"
           printf '%s  %s\n' "$DIGEST" "$RUNNER_TEMP/search-index.json" | sha256sum --check
 
-          prefix='arn:aws:s3:::eufemia-dev-mcp-portal-search-*/v1'
-          resources=("$prefix/indexes/$DIGEST.json")
+          bucket_arn='arn:aws:s3:::eufemia-dev-mcp-portal-search-*'
           if [[ "$EVENT_TYPE" == portal-search-index ]]; then
-            resources+=("$prefix/latest")
+            key="v1/indexes/$DIGEST.json"
+            resources=("$bucket_arn/$key" "$bucket_arn/v1/latest")
+          else
+            key="v1/previews/preview-$preview_id-$DIGEST.json"
+            resources=("$bucket_arn/$key")
           fi
+          echo "key=$key" >> "$GITHUB_OUTPUT"
           policy=$(jq -cn '{
             Version: "2012-10-17",
             Statement: [{Effect: "Allow", Action: ["s3:GetObject", "s3:PutObject"], Resource: $ARGS.positional}]
@@ -58,12 +68,13 @@ jobs:
 
       - name: Upload the immutable index
         id: upload
+        env:
+          KEY: ${{ steps.payload.outputs.key }}
         run: |
           set -euo pipefail
           ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
           BUCKET="eufemia-dev-mcp-portal-search-$ACCOUNT"
           INDEX="$RUNNER_TEMP/search-index.json"
-          KEY="v1/indexes/$DIGEST.json"
           CHECKSUM=$(openssl dgst -sha256 -binary "$INDEX" | base64 -w0)
           if ! aws s3api put-object --bucket "$BUCKET" --key "$KEY" \
             --body "$INDEX" --checksum-sha256 "$CHECKSUM" --if-none-match '*' \
@@ -85,3 +96,42 @@ jobs:
           printf '%s' "$DIGEST" > "$RUNNER_TEMP/latest"
           aws s3api put-object --bucket "$BUCKET" --key v1/latest \
             --body "$RUNNER_TEMP/latest" --content-type 'text/plain' >/dev/null
+
+  prune:
+    if: github.event.action == 'portal-search-prune' && github.ref == 'refs/heads/deploy'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: portal-search-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: prune-search-indexes.sh
+          sparse-checkout-cone-mode: false
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@e7f100cf4c008499ea8adda475de1042d6975c7b # v6
+        with:
+          role-to-assume: ${{ vars.AWS_PORTAL_SEARCH_PUBLISH_ROLE_ARN }}
+          aws-region: eu-north-1
+          inline-session-policy: |
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {"Effect": "Allow", "Action": "s3:ListBucket",
+                 "Resource": "arn:aws:s3:::eufemia-dev-mcp-portal-search-*",
+                 "Condition": {"StringEquals": {"s3:prefix": "v1/indexes/"}}},
+                {"Effect": "Allow", "Action": "s3:GetObject",
+                 "Resource": ["arn:aws:s3:::eufemia-dev-mcp-portal-search-*/v1/latest",
+                              "arn:aws:s3:::eufemia-dev-mcp-portal-search-*/v1/indexes/*.json"]},
+                {"Effect": "Allow", "Action": "s3:DeleteObject",
+                 "Resource": "arn:aws:s3:::eufemia-dev-mcp-portal-search-*/v1/indexes/*.json"}
+              ]
+            }
+
+      - name: Prune old production indexes
+        env:
+          DIGEST: ${{ github.event.client_payload.digest }}
+        run: bash prune-search-indexes.sh

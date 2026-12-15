@@ -33,6 +33,7 @@ import {
   maxSearchIndexBytes,
   searchIndexFile,
   searchIndexMetaName,
+  searchPreviewIndex,
 } from 'eufemia-portal-search/config'
 import { getRoutePreloads, modulePreloadTags } from './route-preloads.mts'
 import {
@@ -354,7 +355,14 @@ async function prerender() {
     fs.mkdirSync(path.dirname(stagedFile), { recursive: true })
     fs.writeFileSync(stagedFile, index)
     if (searchMode === 'release') {
-      searchIndexId = createHash('sha256').update(index).digest('hex')
+      const digest = createHash('sha256').update(index).digest('hex')
+      const previewId = process.env.PORTAL_SEARCH_PREVIEW_ID
+      searchIndexId = previewId
+        ? 'preview-' + previewId + '-' + digest
+        : digest
+      if (previewId && !searchPreviewIndex.test(searchIndexId)) {
+        throw new Error('Invalid Portal search preview ID')
+      }
     }
     console.log(
       '✓ Generated search index for ' + records.length + ' records'

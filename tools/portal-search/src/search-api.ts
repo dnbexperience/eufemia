@@ -1,5 +1,9 @@
 import { searchIndex, type loadSearchIndex } from './search-index.ts'
-import { searchIndexDigest, type SearchResponse } from './search-config.ts'
+import {
+  searchIndexDigest,
+  searchPreviewIndex,
+  type SearchResponse,
+} from './search-config.ts'
 
 type Index = ReturnType<typeof loadSearchIndex>
 
@@ -18,7 +22,9 @@ export async function querySearch(
   const query = params.get('q')?.trim() || ''
   const platform = params.get('platform')
   if (
-    (id !== defaultIndex && !searchIndexDigest.test(id)) ||
+    (id !== defaultIndex &&
+      !searchIndexDigest.test(id) &&
+      !searchPreviewIndex.test(id)) ||
     !query ||
     query.length > 120 ||
     (platform !== 'web' && platform !== 'ios' && platform !== 'android')

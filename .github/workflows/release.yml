@@ -894,3 +894,54 @@ jobs:
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         with:
           artifact_name: ${{ needs.build.outputs.pages-artifact }}
+
+  prune-portal-search:
+    name: Prune old Portal search indexes
+    needs: [build, deploy-portal]
+    if: ${{ !cancelled() && github.repository == 'dnbexperience/eufemia' && needs.deploy-portal.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ghe-deploy
+    permissions: {}
+    steps:
+      - name: Run and verify the internal index cleanup
+        env:
+          GH_TOKEN: ${{ secrets.GHE_DEPLOY_PAT }}
+          GHE_REPO: ${{ vars.GHE_MCP_DEPLOY_REPO }}
+          DIGEST: ${{ needs.build.outputs.search-index-digest }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$GHE_REPO" =~ ^[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+$ ]]
+          request_id="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+
+          # On rollout, the deploy workflow may still be syncing the new cleanup job.
+          deadline=$((SECONDS + 420))
+          until gh api --hostname dnb.ghe.com --silent \
+            "repos/$GHE_REPO/contents/prune-search-indexes.sh?ref=deploy" 2>/dev/null; do
+            if [[ $SECONDS -ge $deadline ]]; then
+              echo '::error::The internal Portal search cleanup is not deployed.'
+              exit 1
+            fi
+            sleep 10
+          done
+
+          gh api --hostname dnb.ghe.com "repos/$GHE_REPO/dispatches" \
+            -f event_type=portal-search-prune -f "client_payload[digest]=$DIGEST" \
+            -f "client_payload[request_id]=$request_id"
+
+          echo 'Waiting for the internal Portal search cleanup'
+          while true; do
+            run=$(gh api --hostname dnb.ghe.com \
+              "repos/$GHE_REPO/actions/workflows/portal-search.yml/runs?event=repository_dispatch&branch=deploy&per_page=50" | \
+              jq -r --arg title "Prune Portal search ($request_id)" \
+                'first(.workflow_runs[] | select(.display_title == $title and .status == "completed") | .conclusion) // ""')
+            if [[ -n "$run" ]]; then
+              if [[ "$run" != success ]]; then
+                echo '::error::Check the cleanup run in the internal Portal search workflow.'
+                exit 1
+              fi
+              break
+            fi
+            sleep 10
+          done

@@ -280,15 +280,16 @@ repository to the dedicated publisher role provisioned by OIDC federation.
 The Portal release builds an index and dispatches the internal
 **Publish Portal search index** workflow using `GHE_DEPLOY_PAT`. The token
 needs Contents write on the MCP deploy repository for the temporary payload ref
-and dispatch. The internal workflow verifies the digest, uploads the immutable
-index and updates the latest pointer. The release verifies search results and
-CORS for production and preview origins before deploying GitHub Pages.
+and dispatch, and Actions read to check the cleanup run. The internal workflow
+verifies the digest, uploads the immutable index and updates the latest pointer.
+The release verifies search results and CORS for production and preview origins
+before deploying GitHub Pages.
 
-Published Portal pages reference the index digest from their build. Redeploy a
-previous Pages artifact to restore its matching index. Retain the corresponding
-S3 objects for rollbacks and open browser tabs. Regular PR previews use the most
-recently published release index via `v1/latest`. Re-running an older release can
-move the pointer back. Publish the current release again to restore the pointer.
+Published Portal pages reference the index digest from their build. After Pages
+deploys successfully, the release workflow verifies the live digest and keeps
+the live index plus the nine most recently uploaded distinct production indexes.
+Redeploying a previous Pages artifact requires its matching index. Open tabs
+pinned to a pruned index need a refresh. Regular PR previews use `v1/latest`.
 Keep `/v1` compatible with published Portal builds when changing the index
 format or response.
 
@@ -296,6 +297,6 @@ format or response.
 
 Run **Portal search preview** from `main` in GitHub Actions once the search API
 and publisher are deployed. The workflow pins the Cloudflare preview to its
-own immutable index and tests search links and platform filtering in Playwright
-Chromium and WebKit. The run summary links to the preview and shows its index
-digest and browser versions.
+own immutable index, which expires after 14 days. The workflow tests search
+links and platform filtering in Playwright Chromium and WebKit. The run summary
+links to the preview and shows its index ID and browser versions.

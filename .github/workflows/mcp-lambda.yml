@@ -142,6 +142,7 @@ jobs:
 
           # Include the README so the deploy repo documents the pipeline it runs
           cp "$GITHUB_WORKSPACE/tools/eufemia-server/README.md" README.md
+          cp "$GITHUB_WORKSPACE/tools/eufemia-server/prune-search-indexes.sh" .
 
           # Include the deploy workflow so it lives on (and triggers from) the deploy branch
           mkdir -p .github/workflows
