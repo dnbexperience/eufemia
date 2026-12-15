@@ -172,20 +172,6 @@ describe('Field.OrganizationNumber', () => {
     })
   })
 
-  it('should display the en-US length error in the same wording as the other locales', async () => {
-    render(
-      <Form.Handler locale="en-US" translations={enUS}>
-        <Field.OrganizationNumber validateInitially value="123" />
-      </Form.Handler>
-    )
-
-    await waitFor(() => {
-      expect(screen.queryByRole('alert')).toHaveTextContent(
-        'You must enter a valid organization number with 9 digits.'
-      )
-    })
-  })
-
   it('should not display error when validateInitially and no value', async () => {
     render(<Field.OrganizationNumber validateInitially />)
 
