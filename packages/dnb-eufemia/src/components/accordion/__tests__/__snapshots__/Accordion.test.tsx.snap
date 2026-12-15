@@ -459,9 +459,6 @@ html:not([data-whatinput=touch]) .dnb-accordion__header:focus-visible:not([disab
     width: 60%;
   }
 }
-.dnb-accordion {
-  /* stylelint-disable-next-line no-descending-specificity */
-}
 .dnb-accordion > .dnb-accordion__header--no-animation .dnb-accordion__header__icon {
   transition: none;
 }
