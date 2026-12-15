@@ -790,7 +790,6 @@
 
   // size default
 
-  /* stylelint-disable-next-line */
   &--has-text {
     --button-padding-left: var(--button-padding--default);
     --button-padding-right: var(--button-padding--default);
@@ -885,10 +884,10 @@
   &[type='submit'] {
     appearance: none;
 
-    /* stylelint-disable-next-line */
+    /* stylelint-disable-next-line property-no-vendor-prefix -- Resets the native submit button style */
     -moz-appearance: none;
 
-    /* stylelint-disable-next-line */
+    /* stylelint-disable-next-line property-no-vendor-prefix -- Resets the native submit button style */
     -webkit-appearance: none;
   }
 

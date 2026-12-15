@@ -55,7 +55,6 @@
     );
   }
 
-  /* stylelint-disable no-descending-specificity */
   &--outline {
     :is(
       thead:first-of-type,
@@ -84,5 +83,4 @@
       }
     }
   }
-  /* stylelint-enable no-descending-specificity */
 }

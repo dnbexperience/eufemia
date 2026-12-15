@@ -65,7 +65,6 @@
       > .dnb-ul:first-child > li:first-child {
         margin-top: 0;
       }
-      // stylelint-disable-next-line no-descending-specificity
       .dnb-p,
       .dnb-spacing & .dnb-p,
       .dnb-spacing & .dnb-p:not([class*='dnb-space']) {

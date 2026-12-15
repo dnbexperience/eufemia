@@ -170,7 +170,6 @@
     }
   }
 
-  /* stylelint-disable-next-line no-descending-specificity */
   &,
   &__container {
     --table-border-color: var(--token-color-stroke-neutral-subtle);
@@ -201,7 +200,6 @@
   text-align: left;
 
   // Variants
-  /* stylelint-disable-next-line no-descending-specificity */
   &,
   &__th--emphasis {
     --table-th-text-color: currentcolor;
@@ -220,7 +218,6 @@
   }
 
   // Header
-  /* stylelint-disable no-descending-specificity */
   &__th,
   & thead th {
     // spacing
@@ -255,10 +252,8 @@
     font-size: var(--font-size-small);
     line-height: var(--line-height-small);
   }
-  /* stylelint-enable no-descending-specificity */
 
   // body data
-  /* stylelint-disable */
   &__td,
   & tbody &__th,
   & tbody td,
@@ -299,12 +294,10 @@
     font-size: var(--font-size-small);
     line-height: var(--line-height-small);
   }
-  /* stylelint-enable */
 
   // bottom border
   // The cells of the last visible row draw it, so it shows in a sticky column as well.
   // Safari does not position a tbody, so the line of the tbody would end up at the bottom of the first screen of the page.
-  /* stylelint-disable-next-line no-descending-specificity */
   &:not(&--outline):not(&--no-border) > tbody {
     position: relative;
 

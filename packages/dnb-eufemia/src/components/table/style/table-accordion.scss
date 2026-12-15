@@ -383,13 +383,11 @@
     vertical-align: top;
   }
 
-  // stylelint-disable-next-line
   &__tr--clickable:not(&__tr--disabled) {
     cursor: pointer;
   }
 
   // Prevent selection while animating – useful when user double-clicks
-  // stylelint-disable-next-line
   &__tr--clickable:has(& + &__tr__accordion-content--animating) {
     user-select: none;
   }
