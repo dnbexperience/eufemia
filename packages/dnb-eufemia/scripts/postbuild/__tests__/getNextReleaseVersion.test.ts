@@ -184,6 +184,30 @@ describe('getNextReleaseVersion', () => {
     warn.mockRestore()
   })
 
+  it('returns null when no commit warrants a release on a maintenance branch', async () => {
+    // A clone has no semantic-release notes, so a release of the maintenance
+    // line looks like it still has to be added to its channel. semantic-release
+    // then reports that, without a next release.
+    const { cwd, commit, git } = createRepository({
+      branch: 'release',
+      configuredBranches: [
+        { name: '+([0-9])?(.{+([0-9]),x}).x' },
+        'release',
+      ],
+    })
+    git('switch', '--quiet', '--create', '1.x')
+    commit('chore: update the tooling')
+    git('switch', '--quiet', 'release')
+    commit('feat!: drop a component')
+    git('tag', 'v2.0.0')
+    git('switch', '--quiet', '1.x')
+    commit('fix: correct a component')
+    git('tag', 'v1.0.1')
+    commit('chore: update the tooling again')
+
+    expect(await getNextReleaseVersion({ cwd })).toBeNull()
+  })
+
   it('throws with the reason when the version cannot be resolved', async () => {
     const { cwd, commit } = createRepository({
       configuredBranches: [{ name: 'release', prerelease: '@@' }],
