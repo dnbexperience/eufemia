@@ -114,6 +114,8 @@ describe('Dropdown component', () => {
   })
 
   it('should not forward DrawerList properties to the DOM', () => {
+    const consoleError = vi.spyOn(console, 'error')
+
     render(
       <Dropdown
         data={['A', 'B']}
@@ -123,6 +125,13 @@ describe('Dropdown component', () => {
         cacheHash="hash"
         wrapperElement="div"
         arrowPosition="left"
+        inline={false}
+        isPopup
+        preventFocus
+        skipKeysearch
+        ignoreEvents={false}
+        handleDismissFocus={() => null}
+        onPreChange={() => null}
       />
     )
 
@@ -136,6 +145,10 @@ describe('Dropdown component', () => {
     ]) {
       expect(document.querySelector(`[${attribute}]`)).toBeNull()
     }
+
+    expect(consoleError).not.toHaveBeenCalled()
+
+    consoleError.mockRestore()
   })
 
   it('has correct value on keydown "ArrowDown" and "Enter"', () => {

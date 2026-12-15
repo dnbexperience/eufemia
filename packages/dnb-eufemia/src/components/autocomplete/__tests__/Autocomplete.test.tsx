@@ -73,6 +73,8 @@ mockImplementationForDirectionObserver()
 
 describe('Autocomplete component', () => {
   it('should not forward DrawerList properties to the DOM', () => {
+    const consoleError = vi.spyOn(console, 'error')
+
     render(
       <Autocomplete
         data={['A', 'B']}
@@ -82,6 +84,12 @@ describe('Autocomplete component', () => {
         cacheHash="hash"
         wrapperElement="div"
         arrowPosition="left"
+        isPopup
+        preventFocus
+        skipKeysearch
+        ignoreEvents={false}
+        handleDismissFocus={() => null}
+        onPreChange={() => null}
       />
     )
 
@@ -95,6 +103,10 @@ describe('Autocomplete component', () => {
     ]) {
       expect(document.querySelector(`[${attribute}]`)).toBeNull()
     }
+
+    expect(consoleError).not.toHaveBeenCalled()
+
+    consoleError.mockRestore()
   })
 
   it('uses an opt-in list rendering driver', () => {
