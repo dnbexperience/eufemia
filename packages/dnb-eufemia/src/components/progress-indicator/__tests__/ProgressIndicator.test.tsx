@@ -309,7 +309,26 @@ describe('Circular ProgressIndicator component', () => {
     )
 
     expect(container.querySelectorAll('div')).toHaveLength(0)
-    expect(container.querySelectorAll('span')).toHaveLength(5)
+    expect(container.querySelectorAll('span')).toHaveLength(6)
+  })
+
+  it('should keep inline label content together in one element', () => {
+    const { container } = render(
+      <ProgressIndicator
+        type="circular"
+        progress={50}
+        label={
+          <>
+            Read <strong>this</strong> and the <a href="/">terms</a>.
+          </>
+        }
+      />
+    )
+
+    const label = container.querySelector('.dnb-progress-indicator__label')
+
+    expect(label.childNodes).toHaveLength(1)
+    expect(label.textContent).toBe('Read this and the terms.')
   })
 
   it('should use span for label element', () => {
@@ -597,7 +616,7 @@ describe('Linear ProgressIndicator component', () => {
     )
 
     expect(container.querySelectorAll('div')).toHaveLength(0)
-    expect(container.querySelectorAll('span')).toHaveLength(4)
+    expect(container.querySelectorAll('span')).toHaveLength(5)
   })
 
   it('should use span for label element', () => {
