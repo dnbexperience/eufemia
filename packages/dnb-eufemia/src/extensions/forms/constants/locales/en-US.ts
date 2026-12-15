@@ -10,7 +10,7 @@ export default {
       errorRequired: 'You must enter an organization number.',
       errorOrgNo: 'Invalid organization number.',
       errorOrgNoLength:
-        'Invalid organization number. Enter a valid organization number with 9 digits.',
+        'You must enter a valid organization number with 9 digits.',
     },
   } satisfies typeof enGB,
 }
