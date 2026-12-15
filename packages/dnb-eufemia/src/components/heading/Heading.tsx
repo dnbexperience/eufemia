@@ -26,7 +26,11 @@ import {
   getHeadingSize,
   getHeadingElement,
   releaseHeadingLevel,
+  startHeadingRegistration,
+  isPendingRegistration,
+  commitHeadingRegistration,
 } from './HeadingHelpers'
+import useIsomorphicLayoutEffect from '../../shared/helpers/useIsomorphicLayoutEffect'
 import type { HeadingCounter } from './HeadingCounter'
 import { initCounter } from './HeadingCounter'
 import { useTheme, Context } from '../../shared'
@@ -107,6 +111,8 @@ export default function Heading(props: HeadingAllProps) {
     state.counter.setContextCounter(counter)
     state.counter.isHeading = true
 
+    const registration = startHeadingRegistration(counter)
+
     state.counter = correctInternalHeadingLevel({
       counter: state.counter,
       id,
@@ -121,7 +127,12 @@ export default function Heading(props: HeadingAllProps) {
         state.headingContext?.heading?.skipCorrection,
       source: props.text || props.children, // only for debugging
       debug: props.debug || state.headingContext?.heading?.debug,
+      deferReport: isPendingRegistration(registration),
     })
+
+    // Strict Mode reuses the counter from the first call
+    state.counter.registration ??= registration
+    counter.lastRegistration = state.counter
 
     globalSyncCounter.current = state.counter
 
@@ -203,6 +214,13 @@ export default function Heading(props: HeadingAllProps) {
       recalculate?.()
     }
   }, [notifyScopeRevision, recalculate])
+
+  useIsomorphicLayoutEffect(() => {
+    if (commitHeadingRegistration(counter)) {
+      const newLevel = recalculateLevel(level)
+      setState((state) => ({ ...state, level: newLevel }))
+    }
+  }, [counter])
 
   useEffect(() => {
     windupHeadings()
