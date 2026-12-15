@@ -17,7 +17,6 @@ __tests__
 /src
 /dnb-ui-resources
 @dnb/eufemia-*.tgz
-README.md
 .ncurc.json
 
 # dev
