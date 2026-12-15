@@ -74,6 +74,7 @@ type DatePickerInputProps = Omit<
      * If set to `true`, an overlaying skeleton with animation will be shown.
      */
     skeleton?: SkeletonShow
+    stretch?: boolean
     /**
      * To open the date-picker by default. Defaults to `false`.
      */

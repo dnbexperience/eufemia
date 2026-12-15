@@ -660,11 +660,7 @@ function DatePicker(externalProps: DatePickerAllProps) {
     tooltip,
   }
 
-  const {
-    onSubmit: statusOnSubmit,
-    onChange: _statusOnChange,
-    ...remainingStatusProps
-  } = statusProps ?? {}
+  const statusOnSubmit = statusProps?.onSubmit
 
   const mainParams = useSpacing(props, {
     className: clsx(
@@ -818,7 +814,6 @@ function DatePicker(externalProps: DatePickerAllProps) {
                       { onSubmit: statusOnSubmit }
                     ).onSubmit
                   }
-                  {...remainingStatusProps}
                 />
 
                 <Popover
