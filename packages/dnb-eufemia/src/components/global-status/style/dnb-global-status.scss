@@ -69,6 +69,9 @@
       > .dnb-ul:first-child > li:first-child,
       > .dnb-global-status__message__text:first-child
         > .dnb-ul:first-child
+        > li:first-child,
+      > .dnb-global-status__message__text:empty:first-child
+        + .dnb-ul
         > li:first-child {
         margin-top: 0;
       }
