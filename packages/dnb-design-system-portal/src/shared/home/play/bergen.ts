@@ -72,12 +72,12 @@ export default function bergen(root: HTMLElement): HomePlay {
       items[index].style.setProperty('--bergen-scale', String(scale))
       const from = start[index]
       const turn = Math.sin(beat + index * 0.4) * 0.18
-      const centreX =
+      const centerX =
         scale * (Math.cos(turn) * from.dx - Math.sin(turn) * from.dy)
-      const centreY =
+      const centerY =
         scale * (Math.sin(turn) * from.dx + Math.cos(turn) * from.dy)
-      const targetX = x + Math.cos(lap) * radius - centreX
-      const targetY = y + Math.sin(lap) * radius - centreY
+      const targetX = x + Math.cos(lap) * radius - centerX
+      const targetY = y + Math.sin(lap) * radius - centerY
       return {
         angle: 0,
         x: from.x + (targetX - from.x) * approach,
