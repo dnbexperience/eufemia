@@ -585,9 +585,6 @@ export const UsingIterate = () => {
         }
 
         const MyViewItem = () => {
-          const item = Iterate.useItem()
-          console.log('index:', item.index)
-
           return (
             <Iterate.ViewContainer title="Account holder {itemNo}">
               <Value.SummaryList>
