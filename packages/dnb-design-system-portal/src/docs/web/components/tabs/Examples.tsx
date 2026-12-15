@@ -3,18 +3,59 @@
  *
  */
 
-import { Suspense } from 'react'
+import {
+  Children,
+  isValidElement,
+  Suspense,
+  useSyncExternalStore,
+} from 'react'
 import ComponentBox from '../../../../shared/tags/ComponentBox'
 
 import Input from '@dnb/eufemia/src/components/input/Input'
 import styled from '@emotion/styled'
-import { useLocation } from 'react-router'
-import { navigate } from 'portal-query'
 import { Tabs, Section, H2, P, Chip, Badge } from '@dnb/eufemia/src'
 import type { ReactNode } from 'react'
 
-// No-op Router shell for the reach-router example
-const Router = ({ children }: { children: ReactNode }) => <>{children}</>
+// In-memory location for the reach-router example, so the demo does not navigate the portal
+let demoPathname = '/'
+const demoListeners = new Set<() => void>()
+
+const navigate = (to: string) => {
+  demoPathname = to
+  demoListeners.forEach((listener) => listener())
+}
+
+const subscribe = (listener: () => void) => {
+  demoListeners.add(listener)
+  return () => {
+    demoListeners.delete(listener)
+  }
+}
+
+const useLocation = () => {
+  const pathname = useSyncExternalStore(
+    subscribe,
+    () => demoPathname,
+    () => demoPathname
+  )
+  return { pathname }
+}
+
+const Router = ({ children }: { children: ReactNode }) => {
+  const { pathname } = useLocation()
+  const routes = Children.toArray(children).filter(
+    isValidElement<{
+      path?: string
+      default?: boolean
+    }>
+  )
+
+  return (
+    routes.find((route) => route.props.path === pathname) ??
+    routes.find((route) => route.props.default) ??
+    null
+  )
+}
 
 export const TabsExampleContentOutside = () => (
   <Wrapper>
