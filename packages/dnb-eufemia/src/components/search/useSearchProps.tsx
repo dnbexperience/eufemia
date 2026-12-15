@@ -2,7 +2,6 @@ import { useContext, useEffect, useSyncExternalStore } from 'react'
 import { clsx } from 'clsx'
 import Context from '../../shared/Context'
 import type { Translation } from '../../shared/Context'
-import defaultLocales from '../../shared/locales'
 import { extendPropsWithContext } from '../../shared/helpers/extendPropsWithContext'
 import { isMac } from '../../shared/helpers'
 import type { SearchProps } from './types'
@@ -32,21 +31,24 @@ const searchDefaultProps: Partial<SearchProps> = {
 const subscribeToPlatform = () => () => undefined
 const getServerPlatform = () => null
 
-const isDefaultNoOptions = (
-  component: 'Search' | 'Autocomplete',
-  text: unknown
-) =>
-  Object.values(defaultLocales).some(
-    (locale) => locale[component].noOptions === text
-  )
+// The texts of all shipped locales, also those not bundled by default
+const builtInNoOptions: Record<'Search' | 'Autocomplete', unknown[]> = {
+  Search: ['Ingen resultater', 'No results found', 'Inga resultat'],
+  Autocomplete: [
+    'Ingen alternativer',
+    'No options',
+    'Inga alternativ',
+    'Ingen muligheder',
+  ],
+}
 
 // Search has its own default text, but a customized Autocomplete text is still used
 function getSearchTranslation({ Search, Autocomplete }: Translation) {
   if (
-    isDefaultNoOptions('Search', Search?.noOptions) &&
-    !isDefaultNoOptions('Autocomplete', Autocomplete?.noOptions)
+    builtInNoOptions.Search.includes(Search?.noOptions) &&
+    !builtInNoOptions.Autocomplete.includes(Autocomplete?.noOptions)
   ) {
-    return { ...Search, noOptions: Autocomplete.noOptions }
+    return { ...Search, noOptions: Autocomplete?.noOptions }
   }
 
   return Search

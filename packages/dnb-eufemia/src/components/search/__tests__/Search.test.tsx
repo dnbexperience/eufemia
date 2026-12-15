@@ -7,6 +7,10 @@ import Dropdown from '../../dropdown/Dropdown'
 import Menu from '../../menu/Menu'
 import type { SearchAutocompleteProps } from '../Search'
 import { Provider } from '../../../shared'
+import nbNO from '../../../shared/locales/nb-NO'
+import enGB from '../../../shared/locales/en-GB'
+import svSE from '../../../shared/locales/sv-SE'
+import daDK from '../../../shared/locales/da-DK'
 import FieldBlock from '../../../extensions/forms/FieldBlock/FieldBlock'
 import { axeComponent, loadScss } from '../../../core/test-utils/testSetup'
 
@@ -650,6 +654,43 @@ describe.each([
         document.querySelector('.dnb-autocomplete__no-options')
           ?.textContent
       ).toBe(message)
+    }
+  )
+
+  it.each([
+    ['nb-NO', nbNO, 'Ingen resultater'],
+    ['en-GB', enGB, 'No results found'],
+    ['sv-SE', svSE, 'Inga resultat'],
+    ['da-DK', daDK, 'Ingen resultater'],
+  ] as const)(
+    'uses the Search text of the shipped %s locale, or a customized Autocomplete text',
+    async (locale, translations, message) => {
+      const shipped = translations[locale]
+      const customized = {
+        [locale]: {
+          ...shipped,
+          Autocomplete: { ...shipped.Autocomplete, noOptions: 'Custom' },
+        },
+      }
+
+      for (const [given, expected] of [
+        [translations, message],
+        [customized, 'Custom'],
+      ] as const) {
+        const { unmount } = render(
+          <Provider locale={locale} translations={given}>
+            <Component {...requiredProps} data={['Button']} />
+          </Provider>
+        )
+        await userEvent.type(document.querySelector('input'), 'xyz')
+
+        expect(
+          document.querySelector('.dnb-autocomplete__no-options')
+            ?.textContent
+        ).toBe(expected)
+
+        unmount()
+      }
     }
   )
 
