@@ -56,7 +56,7 @@
     "icons:convert": "babel-node --extensions .js,.ts,.tsx ./scripts/tools/convertIcons && babel-node --extensions .js,.ts,.tsx ./scripts/figma/updateIcons",
     "icons:dev": "nodemon --exec 'babel-node --extensions .js,.ts,.tsx ./scripts/tools/convertIcons' --ext ts --ignore '/icons/**' --ignore '*.json'",
     "icons:downloads": "babel-node --extensions .js,.ts,.tsx ./scripts/figma/buildIconDownloads",
-    "lint": "eslint --quiet --cache --cache-strategy content ./src ./scripts",
+    "lint": "eslint --quiet --cache --cache-strategy content .",
     "lint:ci": "yarn lint:lockfile && yarn lint:resolutions && yarn lint:workflows && yarn lint:js && yarn lint:styles && yarn prettier:check && yarn prettier:package",
     "lint:js": "yarn lint",
     "lint:lockfile": "yarn lockfile-lint --path ../../yarn.lock --type yarn --allowed-schemes https: npm: workspace: patch: --allowed-hosts yarn github.com codeload.github.com",

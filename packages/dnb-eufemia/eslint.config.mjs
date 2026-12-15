@@ -6,7 +6,10 @@ import eslintCommentsPlugin from '@eslint-community/eslint-plugin-eslint-comment
 import tsPlugin from '@typescript-eslint/eslint-plugin'
 import vitestPlugin from '@vitest/eslint-plugin'
 import compatPlugin from 'eslint-plugin-compat'
-import importPlugin, { createNodeResolver } from 'eslint-plugin-import-x'
+import {
+  createNodeResolver,
+  flatConfigs as importFlatConfigs,
+} from 'eslint-plugin-import-x'
 import jsxA11yPlugin from 'eslint-plugin-jsx-a11y'
 import playwrightPlugin from 'eslint-plugin-playwright'
 import reactPlugin from 'eslint-plugin-react'
@@ -73,7 +76,7 @@ export default [
     },
   },
   js.configs.recommended,
-  importPlugin.flatConfigs.recommended,
+  importFlatConfigs.recommended,
   reactHooksPlugin.configs.flat.recommended,
   // These plugins don't support ESLint 10 yet
   ...fixupConfigRules([
@@ -234,6 +237,13 @@ export default [
       'security/detect-non-literal-fs-filename': 'off',
       'security/detect-object-injection': 'off',
       'security/detect-non-literal-regexp': 'off',
+    },
+  },
+  {
+    // Lets import-x parse the plugins that this config imports
+    files: ['eslint.config.mjs'],
+    languageOptions: {
+      ecmaVersion: 'latest',
     },
   },
   {
