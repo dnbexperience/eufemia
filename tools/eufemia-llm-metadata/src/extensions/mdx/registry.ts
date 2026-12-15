@@ -6,7 +6,6 @@ import { createHomeExtension } from './home.ts'
 import { createListAllIconsExtension } from './listAllIcons.ts'
 import { createListComponentsOverviewExtension } from './listComponentsOverview.ts'
 import { createListSummaryFromEdgesExtension } from './listSummaryFromEdges.ts'
-import { createMenuCardExtension } from './menuCard.ts'
 import { createRadiusTokenTableExtension } from './radiusTokenTable.ts'
 import { createRelatedComponentsExtension } from './relatedComponents.ts'
 import { createTokenExampleExtension } from './tokenExample.ts'
@@ -42,7 +41,6 @@ function createSpecialMdxExtensions(
     createHomeExtension(),
     createListComponentsOverviewExtension(deps),
     createRelatedComponentsExtension(deps),
-    createMenuCardExtension(),
     createListAllIconsExtension(deps),
     createAvailableCountriesTableExtension(deps),
     createCardProductsTableExtension(deps),

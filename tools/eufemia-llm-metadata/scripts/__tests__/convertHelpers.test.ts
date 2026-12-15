@@ -1166,53 +1166,6 @@ describe('convertMdxToMd', () => {
     )
   })
 
-  it('renders MenuCard cards and strips the Card.List wrapper', async () => {
-    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'mdx-menucard-'))
-    const docsRoot = path.join(tmpRoot, 'docs')
-    fs.mkdirSync(docsRoot, { recursive: true })
-
-    const mdxPath = path.join(docsRoot, 'contribute.mdx')
-    fs.writeFileSync(
-      mdxPath,
-      [
-        '## Dive in',
-        '',
-        '<Card.List bottom="small">',
-        '  <MenuCard',
-        '    url="/contribute/rules"',
-        '    about="Code of conduct and Development principles"',
-        '    title="Ground rules"',
-        '    icon={Principles}',
-        '  />',
-        '  <MenuCard',
-        '    url="/contribute/getting-started"',
-        '    about="Set up environment"',
-        '    title="Getting started"',
-        '    icon={GettingStarted}',
-        '  />',
-        '</Card.List>',
-      ].join('\n')
-    )
-
-    const output = await convertMdxToMd({
-      inputPath: mdxPath,
-      docsRoot,
-      docsBaseRoot: docsRoot,
-      prettierConfig: {},
-      includeFrontmatter: false,
-      state: { mdxCache: new Map(), inProgress: new Set() },
-    })
-
-    expect(output).toContain(
-      '- [Ground rules](/contribute/rules) – Code of conduct and Development principles'
-    )
-    expect(output).toContain(
-      '- [Getting started](/contribute/getting-started) – Set up environment'
-    )
-    expect(output).not.toContain('<MenuCard')
-    expect(output).not.toContain('Card.List')
-  })
-
   it('renders the portal Home as navigation links', async () => {
     const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'mdx-home-'))
     const docsRoot = path.join(tmpRoot, 'docs')
