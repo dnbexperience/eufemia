@@ -5,9 +5,7 @@ type MdxNode = {
 
 /** Visual test fixtures are rendered for screenshots, not for readers. */
 export function isVisualTestPage(url: string): boolean {
-  return url
-    .split('/')
-    .some((part) => part === 'visual-tests' || part === 'screenshot-test')
+  return url.split('/').includes('visual-tests')
 }
 
 export function createCanonicalUrls(allMdxNodes: MdxNode[]): Set<string> {
