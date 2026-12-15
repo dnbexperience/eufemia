@@ -21,4 +21,4 @@ The postal code and city inputs are grouped in a `fieldset`, and each input has 
 
 ### Soft keyboards and autofill
 
-The postal code input uses `inputMode="numeric"`, so mobile devices show a numeric keypad. The inputs set `autocomplete` to `postal-code` and `address-level2` for browser autofill.
+The postal code input uses `inputMode="numeric"`, so mobile devices show a numeric keypad. For postcodes with letters, also set `postalCode={{ inputMode: 'text' }}`. The inputs set `autocomplete` to `postal-code` and `address-level2` for browser autofill.

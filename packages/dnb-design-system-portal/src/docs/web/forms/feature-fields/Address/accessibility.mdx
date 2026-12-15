@@ -13,7 +13,7 @@ Field.Address renders a single text input with a visible label ("Address" by def
 - Use `Field.Address.Postal` or `Field.Address.Street`, so the label and the error messages tell users which address you ask for.
 - Set `autoComplete` with a grouping identifier, such as `shipping street-address`, when the form asks for more than one address.
 - Use `labelSrOnly` if you need to hide the label visually, so screen readers still announce it.
-- Set `autoComplete` yourself when you use `element`, since the default `street-address` is only added to the default `Field.String`.
+- Set `label` and `autoComplete` yourself when you use `element` with `Field.Address`, since the default label and `street-address` are only added to the default `Field.String`.
 
 **Don't**
 

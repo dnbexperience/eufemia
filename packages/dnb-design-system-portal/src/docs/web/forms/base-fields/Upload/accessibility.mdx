@@ -24,4 +24,4 @@ The upload button gets its accessible name from `label` and the button text, and
 
 While `fileHandler` runs, each new file shows "Loading" and its delete button is disabled. If `fileHandler` throws an error without a message, the file shows "The file could not be uploaded."
 
-When the field is `required` and has no files, it shows "You must upload a file." When a file has an `errorMessage`, the field shows "Remove all files with errors.", so users know what to fix before they continue.
+When the form is submitted, a `required` field with no files shows "You must upload a file.", and a field where a file has an `errorMessage` shows "Remove all files with errors.", so users know what to fix before they continue.
