@@ -649,31 +649,18 @@
   }
 
   :global(.dnb-anchor) {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
     width: fit-content;
     margin-bottom: 1rem;
+
+    // Keeps the nudged arrow inside the hover background and focus ring
     padding-right: 0.25rem;
 
-    :global(.dnb-icon) {
-      display: inline-flex;
-      align-items: center;
-      flex-shrink: 0;
-      width: 1.5rem;
-      height: 1.5rem;
+    // Sizing the anchor itself lets its icon scale and align with the label
+    font-size: var(--font-size-x-large);
+    line-height: var(--line-height-x-large);
 
-      &::before {
-        content: none;
-      }
-
-      svg {
-        width: 100%;
-        height: 100%;
-        margin-left: 0;
-        transform: translateX(0);
-        transition: transform 200ms var(--easing-fast-bounce);
-      }
+    :global(.dnb-icon) svg {
+      transition: translate 200ms var(--easing-fast-bounce);
     }
 
     @media (any-hover: hover) {
@@ -685,12 +672,12 @@
         )
         :global(.dnb-icon)
         svg {
-        transform: translateX(0.25rem);
+        translate: 0.25rem;
       }
     }
 
     &:focus-visible :global(.dnb-icon) svg {
-      transform: translateX(0.25rem);
+      translate: 0.25rem;
     }
   }
 }

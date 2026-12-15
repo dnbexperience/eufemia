@@ -3,7 +3,7 @@
  */
 
 import Anchor, { Link } from '../tags/Anchor'
-import { Card, H2, IconPrimary, P, Span } from '@dnb/eufemia/src'
+import { Card, H2, IconPrimary, P } from '@dnb/eufemia/src'
 import homeData from './HomeData.json'
 import HomeHero from './HomeHero'
 import HomeArtwork from './HomeArtwork'
@@ -80,7 +80,7 @@ export default function Home() {
               icon={<IconPrimary icon="arrow_right" size="medium" />}
               iconPosition="right"
             >
-              <Span size="x-large">{title}</Span>
+              {title}
             </Anchor>
           ))}
         </nav>
