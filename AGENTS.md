@@ -6,7 +6,7 @@
 - Gather the necessary context before making changes. Ask for clarification when required information is missing.
 - Add comments only when they clarify intent that the code cannot express on its own.
 - Do not update changelog files, such as `EUFEMIA_CHANGELOG.mdx` or `changelog.mdx`, unless the user explicitly asks, and preserve changelog changes already made by the user.
-- When deprecating or removing a public API, or introducing a breaking change, add migration guidance to the next major-version info file in `packages/dnb-design-system-portal/src/docs/uilib/about-the-lib/releases/eufemia/`.
+- When deprecating or removing a public API, or introducing a breaking change, add migration guidance to the next major-version info file in `packages/dnb-design-system-portal/src/docs/web/releases-and-upgrades/versions/eufemia/`.
 
 ## Working on Code
 
