@@ -1483,6 +1483,9 @@ button.dnb-button::-moz-focus-inner {
 .dnb-global-status__title .dnb-p, .dnb-spacing .dnb-global-status__title .dnb-p, .dnb-spacing .dnb-global-status__title .dnb-p:not([class*=dnb-space]) {
   margin: 0;
 }
+.dnb-global-status__title__text {
+  flex-grow: 1;
+}
 .dnb-global-status__message {
   cursor: text;
   z-index: 1;
