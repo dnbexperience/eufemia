@@ -9967,7 +9967,6 @@ __metadata:
     "@types/node": "npm:24.13.3"
     "@types/pngjs": "npm:6.0.5"
     pngjs: "npm:7.0.0"
-    prettier: "npm:3.8.1"
     typescript: "npm:6.0.3"
     vitest: "npm:4.1.12"
   languageName: unknown
