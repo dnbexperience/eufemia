@@ -232,10 +232,12 @@ function CustomSVGIcon(props) {
 render(<Button icon={CustomSVGIcon} />)
 ```
 
-#### SVG import in Create React App
+#### SVG as a React component (SVGR)
+
+With [SVGR](https://react-svgr.com/), for example through [vite-plugin-svgr](https://github.com/pd4d10/vite-plugin-svgr) in Vite. Register the `svgr()` plugin in your Vite config, and add `vite-plugin-svgr/client` to your TypeScript types. The plugin's `?react` suffix imports the SVG as a React component:
 
 ```jsx
-import { ReactComponent as CustomIcon } from './custom_icon.svg'
+import CustomIcon from './custom_icon.svg?react'
 
 render(<Icon size="medium">{CustomIcon}</Icon>)
 ```
