@@ -20,7 +20,13 @@ export type ListFormatProps = {
   /**
    * Formatting options for the value when variant is `text`. See the [Intl.ListFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/ListFormat/ListFormat) documentation.
    */
-  format?: Intl.ListFormatOptions
+  format?: {
+    // The same as Intl.ListFormatOptions, which needs the ES2021 lib in
+    // the consumer's TypeScript configuration.
+    localeMatcher?: 'lookup' | 'best fit' | undefined
+    type?: 'conjunction' | 'disjunction' | 'unit' | undefined
+    style?: 'long' | 'short' | 'narrow' | undefined
+  }
   /**
    * Defines if the value should be displayed in list format (`ol`, `ul`) or regular text format in one line. Defaults to `text`.
    */

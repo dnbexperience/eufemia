@@ -4,13 +4,21 @@
  */
 
 import { Fragment } from 'react'
+import { expectTypeOf } from 'vitest'
 import { axeComponent } from '../../../core/test-utils/testSetup'
 import ListFormat, { listFormat } from '../ListFormat'
+import type { ListFormatProps } from '../ListFormat'
 import { Provider } from '../../../shared'
 
 import { render } from '@testing-library/react'
 
 describe('ListFormat', () => {
+  it('accepts the same format options as Intl.ListFormat', () => {
+    expectTypeOf<
+      NonNullable<ListFormatProps['format']>
+    >().toEqualTypeOf<Intl.ListFormatOptions>()
+  })
+
   it('renders string values', () => {
     const { container } = render(
       <ListFormat value={['Foo', 'Bar', 'Baz']} />
