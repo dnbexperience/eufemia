@@ -2189,11 +2189,11 @@ describe('Form.Isolation', () => {
       )
 
       expect(innerContext.data).toEqual({
-        inner: [{ item: undefined }],
-        outer: [{ item: undefined }],
+        inner: [{ item: undefined }], // TODO: should be 'inner value'
+        outer: [{ item: undefined }], // TODO: should be 'outer value'
       })
       expect(outerContext.data).toEqual({
-        outer: [{ item: undefined }],
+        outer: [{ item: undefined }], // TODO: should be 'outer value'
       })
     })
 
