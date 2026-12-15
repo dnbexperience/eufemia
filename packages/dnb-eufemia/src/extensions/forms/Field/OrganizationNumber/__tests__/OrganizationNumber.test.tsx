@@ -11,6 +11,7 @@ import type { Validator } from '../../..'
 import { Field, Form } from '../../..'
 import { norwegianOrgNumberValidator } from '../validators'
 import nbNO from '../../../constants/locales/nb-NO'
+import enUS from '../../../constants/locales/en-US'
 
 const nb = nbNO['nb-NO']
 
@@ -167,6 +168,20 @@ describe('Field.OrganizationNumber', () => {
       expect(screen.queryByRole('alert')).toBeInTheDocument()
       expect(screen.queryByRole('alert')).toHaveTextContent(
         nb.OrganizationNumber.errorOrgNoLength
+      )
+    })
+  })
+
+  it('should display the en-US length error in the same wording as the other locales', async () => {
+    render(
+      <Form.Handler locale="en-US" translations={enUS}>
+        <Field.OrganizationNumber validateInitially value="123" />
+      </Form.Handler>
+    )
+
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')).toHaveTextContent(
+        'You must enter a valid organization number with 9 digits.'
       )
     })
   })
