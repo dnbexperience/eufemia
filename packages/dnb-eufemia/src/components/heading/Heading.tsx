@@ -30,6 +30,7 @@ import {
   finishHeadingRegistration,
   isPendingRegistration,
   commitHeadingRegistration,
+  continueFromLastRegistration,
 } from './HeadingHelpers'
 import useIsomorphicLayoutEffect from '../../shared/helpers/useIsomorphicLayoutEffect'
 import type { HeadingCounter } from './HeadingCounter'
@@ -229,6 +230,7 @@ export default function Heading(props: HeadingAllProps) {
   useIsomorphicLayoutEffect(() => {
     if (commitHeadingRegistration(counter)) {
       const newLevel = recalculateLevel(level)
+      continueFromLastRegistration(counter)
       setState((state) => ({ ...state, level: newLevel }))
     }
   }, [counter])

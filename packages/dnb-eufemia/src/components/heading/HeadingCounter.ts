@@ -46,6 +46,7 @@ export type HeadingRegistration = {
   basedOnLevel: InternalHeadingLevel
   isInRenderOrder: boolean
   hasDirective: boolean
+  hasMountedHeadings: boolean
   props: HeadingAllProps
   context: Pick<ContextCounter, 'level' | 'lastHeadingLevel' | '_isReady'>
 }
