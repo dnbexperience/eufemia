@@ -271,6 +271,21 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
     }
   }, [ownProps.show])
 
+  // Keep the own content in the provider stack up to date
+  useUpdateEffect(() => {
+    const provider = providerRef.current
+    const globalStatus = provider.update(
+      fallbackStatusId,
+      {
+        statusId: fallbackStatusId,
+        title: ownProps.title,
+        text: ownProps.children || ownProps.text,
+      },
+      { preventRerender: true, preventRestack: true }
+    )
+    setProviderGlobalStatus(globalStatus)
+  }, [ownProps.title, ownProps.text, ownProps.children])
+
   const setFocus = useCallback(() => {
     if (
       typeof document !== 'undefined' &&
