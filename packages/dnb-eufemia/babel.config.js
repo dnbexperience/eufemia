@@ -137,7 +137,15 @@ const config = {
     cjs: {
       presets: legacyPresets,
       plugins: productionPlugins.concat([
-        '@babel/plugin-transform-modules-commonjs',
+        [
+          '@babel/plugin-transform-modules-commonjs',
+          {
+            // Only ICU formatting needs intl-messageformat, which is an ES
+            // module. Requiring it on first use lets CommonJS environments
+            // that can't require ES modules, such as Jest, load Eufemia.
+            lazy: (source) => source === 'intl-messageformat',
+          },
+        ],
       ]),
     },
     esm: {

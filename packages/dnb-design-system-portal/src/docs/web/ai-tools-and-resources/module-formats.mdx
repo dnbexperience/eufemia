@@ -81,6 +81,17 @@ or in a `jest.config.js` or `jest.preset.js` file:
   }
 ```
 
+ICU message formatting (`messageFormatter={icu}`) uses `intl-messageformat`, which is only available as an ES module. If your tests use it, let Jest transform it and its `@formatjs` dependencies, with a Babel configuration that converts ES modules, such as `@babel/preset-env`:
+
+```js
+  module.exports = {
+    ...
+    transformIgnorePatterns: [
+      '/node_modules/(?!(intl-messageformat|@formatjs)/)',
+    ],
+  }
+```
+
 If you use [Vitest](https://vitest.dev/), configure the alias in `vitest.config.ts`:
 
 ```ts
