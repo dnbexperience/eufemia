@@ -62,15 +62,15 @@ const H = (props: HProps) => {
   } = useTypography(props)
 
   const resolvedElement = element ?? is
-  const numSiz = parseFloat(String(resolvedElement).substring(1))
+  const numSize = parseFloat(String(resolvedElement).substring(1))
 
   if (level === 'use') {
-    setNextLevel(numSiz)
+    setNextLevel(numSize)
   }
 
   const theme = useTheme()
   const targetSize =
-    (size === 'auto' && getHeadingSize(theme?.brand)[numSiz]) ||
+    (size === 'auto' && getHeadingSize(theme?.brand)[numSize]) ||
     size ||
     'xx-large'
 

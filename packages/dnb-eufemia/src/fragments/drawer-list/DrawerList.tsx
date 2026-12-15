@@ -414,12 +414,12 @@ const DrawerListComponent = memo(function DrawerListComponent(
           ? optionsRender({ data, Items, Item: DrawerList.Item })
           : data.map((dataItem, i) => renderItem(dataItem, i, j, data))
       if (hasGroups) {
-        const groupdId = `${id}-group-title-${j}`
+        const groupId = `${id}-group-title-${j}`
         return (
           <ul
             key={j}
             role="group"
-            aria-labelledby={groupdId}
+            aria-labelledby={groupId}
             className={clsx(
               'dnb-drawer-list__group',
               j === 0 && 'first-of-type',
@@ -427,7 +427,7 @@ const DrawerListComponent = memo(function DrawerListComponent(
             )}
           >
             <li
-              id={groupdId}
+              id={groupId}
               role="presentation"
               className={clsx(
                 'dnb-drawer-list__group-title',

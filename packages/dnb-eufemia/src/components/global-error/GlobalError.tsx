@@ -43,7 +43,7 @@ export type GlobalErrorProps = {
   text?: ReactNode
 
   /**
-   * Overwrites the default error message code text `Feilmeldings-kode: %statusCode`.
+   * Overwrites the default error message code text `Feilmeldingskode: %statusCode`.
    */
   errorMessageCode?: ReactNode
 

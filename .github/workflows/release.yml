@@ -20,7 +20,7 @@ on:
 #
 # Queueing keeps at most one run pending per group (GitHub's default `single`
 # behavior): a newer push supersedes the earlier run while it is still pending,
-# which is safe — semantic-release analyses every commit since the last tag, so
+# which is safe — semantic-release analyzes every commit since the last tag, so
 # the superseded commits are still released by the run that does start.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

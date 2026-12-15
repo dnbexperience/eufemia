@@ -222,7 +222,7 @@ export default {
     },
     BankAccountNumber: {
       label: 'Bankkonto',
-      labelSwedishBban: 'Svenskt kontonummer',
+      labelSwedishBban: 'Svensk kontonummer',
       labelSwedishBankgiro: 'Bankgiro',
       labelSwedishPlusgiro: 'Plusgiro',
       labelIban: 'IBAN',

@@ -51,7 +51,7 @@ describe('GlobalError', () => {
       document.querySelector('.dnb-global-error__inner__content')
         .textContent
     ).toMatchInlineSnapshot(
-      `"Vi finner ikke siden du leter etter …Sikker på at du har skrevet riktig adresse? Eller har vi rotet med lenkene?Feilmeldings-kode: 404"`
+      `"Vi finner ikke siden du leter etter …Sikker på at du har skrevet riktig adresse? Eller har vi rotet med lenkene?Feilmeldingskode: 404"`
     )
   })
 
@@ -62,7 +62,7 @@ describe('GlobalError', () => {
       document.querySelector('.dnb-global-error__inner__content')
         .textContent
     ).toMatchInlineSnapshot(
-      `"Beklager, her skjedde det noe feil!Tjenesten fungerer ikke slik den skal for øyeblikket, men prøv igjen senere.Feilmeldings-kode: 500"`
+      `"Beklager, her skjedde det noe feil!Tjenesten fungerer ikke slik den skal for øyeblikket, men prøv igjen senere.Feilmeldingskode: 500"`
     )
   })
 
@@ -176,7 +176,7 @@ describe('GlobalError', () => {
 
     const elem = document.querySelector('.dnb-global-error__status')
     expect(elem.textContent).toMatchInlineSnapshot(
-      `"Feilmeldings-kode: 404"`
+      `"Feilmeldingskode: 404"`
     )
   })
 
