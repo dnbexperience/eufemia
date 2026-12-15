@@ -202,18 +202,25 @@ export function handleCountryPath({
     additionalArgs,
   })
 
-  if (
-    isPath(countryCodeValue) &&
-    additionalArgs[handler.name] !== handler
-  ) {
-    additionalArgs[handler.name] = handler
-    additionalArgs.setFieldEventListener(
-      countryCodeValue,
-      'onPathChange',
-      () => {
-        handler(value, additionalArgs)
-      }
-    )
+  if (isPath(countryCodeValue)) {
+    // Keep the latest value, so a path change does not run the handler with an outdated value
+    const latest = additionalArgs[handler.name] as
+      | { handler: typeof handler; value: string }
+      | undefined
+
+    if (latest?.handler === handler) {
+      latest.value = value
+    } else {
+      const entry = { handler, value }
+      additionalArgs[handler.name] = entry
+      additionalArgs.setFieldEventListener(
+        countryCodeValue,
+        'onPathChange',
+        () => {
+          handler(entry.value, additionalArgs)
+        }
+      )
+    }
   }
 
   return { countryCode }

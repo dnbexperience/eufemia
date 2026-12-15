@@ -581,6 +581,43 @@ describe('postalCode', () => {
       })
     })
 
+    it('should validate the current postal code when the countryCode path changes', async () => {
+      render(
+        <Form.Handler>
+          <Field.String
+            path="/countryCode"
+            className="country"
+            defaultValue="CH"
+          />
+          <Field.PostalCodeAndCity
+            countryCode="/countryCode"
+            postalCode={{
+              path: '/postalCode',
+              onChangeValidator,
+            }}
+          />
+        </Form.Handler>
+      )
+
+      const postalCodeInput = document.querySelector(
+        '.dnb-forms-field-postal-code-and-city__postal-code .dnb-input__input'
+      )
+      const countryInput = document.querySelector('.country input')
+
+      await userEvent.type(postalCodeInput, '1392{Backspace}1')
+      expect(postalCodeInput).toHaveValue('1391')
+
+      vi.mocked(globalThis.fetch).mockClear()
+      await userEvent.type(countryInput, '{Backspace>2}NO')
+
+      await waitFor(() => {
+        expect(globalThis.fetch).toHaveBeenCalled()
+      })
+      expect(
+        vi.mocked(globalThis.fetch).mock.calls.map(([url]) => url)
+      ).not.toContain('/address/api/no/postal-codes/1392')
+    })
+
     it('should not validate when country is other than "NO"', async () => {
       render(
         <Form.Handler defaultData={{ postalCode: '0000' }}>
@@ -1116,6 +1153,45 @@ describe('postalCode', () => {
 
       expect(postalCodeInput).toHaveValue('1391')
       expect(cityInput).toHaveValue('Vollen')
+    })
+
+    it('should fill city for the current postal code when the countryCode path changes', async () => {
+      render(
+        <Form.Handler>
+          <Field.String
+            path="/countryCode"
+            className="country"
+            defaultValue="CH"
+          />
+          <Field.PostalCodeAndCity
+            countryCode="/countryCode"
+            postalCode={{
+              path: '/postalCode',
+              onChange,
+            }}
+            city={{
+              path: '/city',
+            }}
+          />
+        </Form.Handler>
+      )
+
+      const postalCodeInput = document.querySelector(
+        '.dnb-forms-field-postal-code-and-city__postal-code .dnb-input__input'
+      )
+      const cityInput = document.querySelector(
+        '.dnb-forms-field-postal-code-and-city__city .dnb-input__input'
+      )
+      const countryInput = document.querySelector('.country input')
+
+      await userEvent.type(postalCodeInput, '1392{Backspace}1')
+      expect(postalCodeInput).toHaveValue('1391')
+
+      await userEvent.type(countryInput, '{Backspace>2}NO')
+
+      await waitFor(() => {
+        expect(cityInput).toHaveValue('Vollen')
+      })
     })
 
     it('should not fill city from a stale request', async () => {
