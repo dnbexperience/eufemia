@@ -558,7 +558,7 @@ export default [
   },
   {
     // Playwright stays for E2E tests only.
-    files: ['**/*.e2e.spec.{ts,tsx}'],
+    files: ['**/*.e2e.spec.{ts,tsx}', '**/e2e/**/*.spec.{ts,tsx}'],
     ...playwrightPlugin.configs['flat/recommended'],
     plugins: {
       ...playwrightPlugin.configs['flat/recommended'].plugins,

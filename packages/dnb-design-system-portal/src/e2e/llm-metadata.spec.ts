@@ -20,6 +20,7 @@ test.describe('LLM integration', () => {
     })
     expect(invalid).toEqual([])
   })
+
   test('index exposes llms.txt via alternate link and is reachable', async ({
     page,
     request,

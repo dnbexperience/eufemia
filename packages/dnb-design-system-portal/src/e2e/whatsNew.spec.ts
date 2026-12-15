@@ -154,6 +154,7 @@ test.describe('Releases and upgrades', () => {
     '/web/releases-and-upgrades/upgrade',
   ]) {
     const tab = path.endsWith('/upgrade') ? 'Upgrade' : 'Releases'
+
     test(
       'loads ' + path + ' directly and after reload',
       async ({ page }) => {

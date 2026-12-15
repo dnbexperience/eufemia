@@ -195,6 +195,7 @@ for (const width of [1440, 1280]) {
           await expect
             .poll(() => view.evaluate((element) => element.scrollTop))
             .toBe(storedPosition)
+
           await test.step('matches the hydrated logo and accordion icon before hydration', async () => {
             const logo = view
               .getByTitle('Go to Eufemia home')
@@ -219,6 +220,7 @@ for (const width of [1440, 1280]) {
               )
             expect(visibleIcons).toBe(1)
           })
+
           await expect(page.locator('html')).not.toHaveAttribute(
             'data-portal-ready'
           )

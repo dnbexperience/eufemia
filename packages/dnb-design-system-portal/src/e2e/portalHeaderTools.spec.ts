@@ -67,6 +67,7 @@ for (const width of [320, 390, 640]) {
       )
     }
   )
+
   test(
     'keeps hash headings clear of the phone toolbar at ' + width,
     async ({ page }) => {

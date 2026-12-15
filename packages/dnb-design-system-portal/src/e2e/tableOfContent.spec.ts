@@ -426,6 +426,7 @@ test.describe('TableOfContent extension', () => {
       example.getByRole('link', { name: 'Set a savings goal' })
     ).toHaveAttribute('aria-current', 'location')
   })
+
   for (const colorScheme of ['light', 'dark']) {
     test(
       'keeps the selected color after clicking with the pointer still over the item in ' +
@@ -477,6 +478,7 @@ test.describe('TableOfContent extension', () => {
       }
     )
   }
+
   test('moves directly to a clicked section during smooth scrolling and resumes tracking after interruption', async ({
     page,
   }) => {
@@ -529,6 +531,7 @@ test.describe('TableOfContent extension', () => {
       'Install the package'
     )
   })
+
   test('renders the info page with literal API examples', async ({
     page,
   }) => {
@@ -546,6 +549,7 @@ test.describe('TableOfContent extension', () => {
       page.locator('[data-visual-test="table-of-content-article"] nav')
     ).toBeVisible()
   })
+
   test('moves the selected outline while scrolling the generated-heading example', async ({
     page,
   }) => {
@@ -582,6 +586,7 @@ test.describe('TableOfContent extension', () => {
       .poll(async () => (await marker.boundingBox()).y)
       .toBeGreaterThan(firstMarkerTop)
   })
+
   test.beforeEach(async ({ page }) => {
     await page.goto('/web/patterns-and-extensions/table-of-content/')
   })
