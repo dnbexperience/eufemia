@@ -439,6 +439,7 @@ export async function copyToClipboard(string: string) {
  * @param  {...any} params Pass in whatever you would
  */
 export const warn = (...params) => {
+  /* eslint-disable no-console -- This helper is where development warnings are written */
   // Do not check "typeof process" here. Bundlers replace
   // process.env.NODE_ENV, but browsers have no process global.
   if (
@@ -465,6 +466,7 @@ export const warn = (...params) => {
       )
     }
   }
+  /* eslint-enable no-console */
 }
 
 export function getColor(value: string | undefined) {

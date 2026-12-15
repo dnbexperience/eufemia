@@ -22,6 +22,7 @@ export function runOldBuildDateWarning() {
       )
 
       if (Date.now() > threeMonthsAfterBuildDate.getTime()) {
+        // eslint-disable-next-line no-console -- Asks developers to update an outdated version
         console.log(
           'Your Eufemia version is older than 3 months. Please update.'
         )

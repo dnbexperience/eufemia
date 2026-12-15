@@ -108,6 +108,7 @@ export default function ListAllProps<Data extends JsonObject = JsonObject>(
 
   if (hasContext) {
     if (log) {
+      // eslint-disable-next-line no-console -- Only logs when the log property is set
       console.log(generate())
     }
 

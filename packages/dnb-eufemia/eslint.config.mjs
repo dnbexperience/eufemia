@@ -271,6 +271,19 @@ export default [
     },
   },
   {
+    // Shipped code may report problems, but not leave debug output behind
+    files: [
+      'src/components/**/*',
+      'src/elements/**/*',
+      'src/extensions/**/*',
+      'src/fragments/**/*',
+      'src/shared/**/*',
+    ],
+    rules: {
+      'no-console': ['error', { allow: ['warn', 'error'] }],
+    },
+  },
+  {
     files: ['**/src/**/*'],
     rules: {
       'no-restricted-imports': [
