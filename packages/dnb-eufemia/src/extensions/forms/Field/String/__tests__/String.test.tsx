@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import type { FormEvent, RefObject } from 'react'
+import type { FormEvent, RefObject, SVGProps } from 'react'
 import {
   axeComponent,
   wait,
@@ -69,6 +69,36 @@ describe('Field.String', () => {
       expect(
         // getByText instead of getByPlaceholderText since eufemia adds placeholder as tag, not placeholder-attribute
         screen.getByText('Enter something')
+      ).toBeInTheDocument()
+    })
+
+    it('renders an icon component given to leftIcon or rightIcon', () => {
+      const CustomIcon = (props: SVGProps<SVGSVGElement>) => (
+        <svg data-testid="custom-icon" viewBox="0 0 16 16" {...props}>
+          <path d="M8 1a7 7 0 100 14A7 7 0 008 1z" />
+        </svg>
+      )
+
+      const { rerender } = render(<Field.String leftIcon={CustomIcon} />)
+
+      expect(
+        document.querySelector('.dnb-input--icon-position-left')
+      ).toBeInTheDocument()
+      expect(
+        document.querySelector(
+          '.dnb-input__icon [data-testid="custom-icon"]'
+        )
+      ).toBeInTheDocument()
+
+      rerender(<Field.String rightIcon={CustomIcon} />)
+
+      expect(
+        document.querySelector('.dnb-input--icon-position-right')
+      ).toBeInTheDocument()
+      expect(
+        document.querySelector(
+          '.dnb-input__icon [data-testid="custom-icon"]'
+        )
       ).toBeInTheDocument()
     })
 
