@@ -26,6 +26,7 @@ const cssBundles = [
   { path: 'build/style/dnb-ui-forms.min.css', maxSize: '10kB' },
   { path: 'build/style/dnb-ui-fragments.min.css', maxSize: '5kB' },
   { path: 'build/style/dnb-ui-print.min.css', maxSize: '1kB' },
+  { path: 'build/style/dnb-ui-quirks.min.css', maxSize: '1kB' },
 
   // Themes
   {
