@@ -59,7 +59,7 @@
 // support `:focus-visible` and drops every rule that uses it, so those
 // browsers get the rule without the condition.
 @mixin notFocusVisible() {
-  // stylelint-disable-next-line eufemia/no-unsafe-focus-visible
+  // stylelint-disable-next-line eufemia/no-unsafe-focus-visible -- This is the safe fallback the rule points to
   &:not(:focus-visible) {
     @content;
   }

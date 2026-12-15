@@ -36,7 +36,7 @@
         animation-iteration-count: 1 !important;
         animation-direction: normal !important;
         animation-fill-mode: both !important;
-        // stylelint-disable-next-line declaration-block-no-redundant-longhand-properties
+        // stylelint-disable-next-line declaration-block-no-redundant-longhand-properties -- See the comment above
         animation-play-state: running !important;
         animation-timeline: scroll(root block) !important;
         animation-range: var(--table-scroll-start) var(--table-scroll-end) !important;

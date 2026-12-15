@@ -42,9 +42,9 @@
   top: 0;
 
   /* --aside-width is shared with the resizable SidebarMenu module. */
-  /* stylelint-disable-next-line eufemia/no-undefined-custom-property */
+  /* stylelint-disable-next-line eufemia/no-undefined-custom-property -- Set by the SidebarMenu module and Layout */
   left: var(--aside-width);
-  /* stylelint-disable-next-line eufemia/no-undefined-custom-property */
+  /* stylelint-disable-next-line eufemia/no-undefined-custom-property -- Set by the SidebarMenu module and Layout */
   width: calc(100% - var(--aside-width));
 
   display: flex;
