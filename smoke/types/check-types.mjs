@@ -52,6 +52,9 @@ if (modules.length === 0 || pluginModules.length === 0) {
 }
 
 writeImports('all-modules.generated.ts', modules, { extension: false })
+writeImports('all-modules.nodenext.generated.ts', modules, {
+  extension: true,
+})
 writeImports('plugins.generated.ts', pluginModules, { extension: true })
 
 const setups = [
@@ -69,6 +72,16 @@ const setups = [
     name: 'TypeScript 7',
     compiler: 'typescript-7',
     config: 'tsconfig.json',
+  },
+  {
+    name: 'TypeScript 5.9, Node.js resolution',
+    compiler: 'typescript',
+    config: 'tsconfig.nodenext.json',
+  },
+  {
+    name: 'TypeScript 7, Node.js resolution',
+    compiler: 'typescript-7',
+    config: 'tsconfig.nodenext.json',
   },
   {
     name: 'TypeScript 5.9 with @types/react 19.0',

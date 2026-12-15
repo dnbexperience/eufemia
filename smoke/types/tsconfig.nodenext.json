@@ -1,0 +1,10 @@
+{
+  // Every browser module, in a project that resolves modules like Node.js
+  // does (an ES module package needs the file extensions).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "nodenext",
+    "moduleResolution": "nodenext"
+  },
+  "files": ["all-modules.nodenext.generated.ts", "nodenext-usage.tsx"]
+}

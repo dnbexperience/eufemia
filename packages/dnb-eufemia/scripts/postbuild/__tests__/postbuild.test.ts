@@ -195,7 +195,9 @@ describe('type definitions', () => {
       const content = fs.readFileSync(file, 'utf-8')
       const typesContent = fs.readFileSync(typesFile, 'utf-8')
 
-      expect(content).toMatch(/export type \* from ['"]\.\/types['"]/)
+      expect(content).toMatch(
+        /export type \* from ['"]\.\/types(?:\.js)?['"]/
+      )
 
       // To ensure babel did not compile the d.ts file
       expect(typesContent).toMatch(/export (type|interface)/g)

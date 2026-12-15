@@ -1,4 +1,6 @@
-import Ajv from 'ajv/dist/2020.js'
+// ajv is CommonJS. Its named export is the same class as its default export,
+// and it also has the right type in ES modules that resolve like Node.js.
+import { Ajv2020 as Ajv } from 'ajv/dist/2020.js'
 import ajvErrors from 'ajv-errors'
 import {
   ajvErrorsToFormErrors,
