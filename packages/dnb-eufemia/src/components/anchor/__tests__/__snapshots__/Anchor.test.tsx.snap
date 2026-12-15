@@ -230,7 +230,8 @@ html[data-dnb-modal-active] .dnb-tooltip--hide {
   min-width: 2rem;
   max-width: 37rem;
   min-height: 1.5rem;
-  padding: 0 1rem;
+  padding: 0.125rem 1rem;
+  line-height: var(--line-height-small);
 }
 .dnb-tooltip .dnb-popover__arrow__placement--right {
   left: -13px;
