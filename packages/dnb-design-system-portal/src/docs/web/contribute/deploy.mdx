@@ -81,7 +81,7 @@ The release gate blocks a release when a dependency the package ships has a high
 
 Nothing exercises a maintenance branch between fixes, so the Maintenance branch health workflow (`.github/workflows/maintenance-health.yml`) checks every branch in `.github/maintenance-branches.json` weekly. It audits the dependencies the branch ships, and runs the release workflow of the branch as a dry run.
 
-Run the dry run yourself before a critical backport: in the GitHub Actions **Release** workflow, choose **Run workflow** on the maintenance branch with **dry run** checked. It builds and validates the package, runs the consumer smoke tests and verifies the npm Trusted Publishing and GitHub authentication, but publishes, tags and pushes nothing. A local `yarn publish:dry` cannot verify the authentication.
+Run the dry run yourself before a critical backport, for example `gh workflow run release.yml --ref 10.x -f dry-run=true`. Only the release workflow of a maintenance branch accepts it; GitHub shows no **Run workflow** button for it, because the release workflow on `main` cannot be started by hand. It builds and validates the package, runs the consumer smoke tests and verifies the npm Trusted Publishing and GitHub authentication, but publishes, tags and pushes nothing. A local `yarn publish:dry` cannot verify the authentication.
 
 #### How to start a new maintenance branch?
 
