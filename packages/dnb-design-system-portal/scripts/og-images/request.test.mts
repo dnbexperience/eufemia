@@ -48,9 +48,7 @@ test('dispatches the reviewed SHA and verifies its exact publication and public 
       },
     })
     const request = JSON.parse(await readFile(log, 'utf8'))
-    assert.ok(
-      request.args.includes('repos/org/assets-repo/dispatches')
-    )
+    assert.ok(request.args.includes('repos/org/assets-repo/dispatches'))
     assert.deepEqual(request.input, {
       event_type: 'portal-og-images',
       client_payload: {
