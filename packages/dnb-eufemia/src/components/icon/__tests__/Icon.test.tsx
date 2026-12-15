@@ -3,10 +3,10 @@
  *
  */
 
-import { useState } from 'react'
+import { forwardRef, memo, useState } from 'react'
 import type { FunctionComponent, SVGProps } from 'react'
 import { axeComponent, loadScss } from '../../../core/test-utils/testSetup'
-import { render } from '@testing-library/react'
+import { cleanup, render } from '@testing-library/react'
 import type { IconAllProps } from '../Icon'
 import Icon, { prerenderIcon } from '../Icon'
 import { question, star } from './test-files'
@@ -191,6 +191,66 @@ describe('Icon component', () => {
     expect(
       document.querySelector('span.dnb-icon--medium svg')
     ).toBeInTheDocument()
+  })
+
+  it('should render icon components wrapped in memo or forwardRef', () => {
+    const svg = (props: SVGProps<SVGSVGElement>) => (
+      <svg width={24} height={24} viewBox="0 0 24 24" {...props}>
+        <path d="M12 2a10 10 0 100 20 10 10 0 000-20z" />
+      </svg>
+    )
+    const MemoIcon = memo(function MemoIcon(
+      props: SVGProps<SVGSVGElement>
+    ) {
+      return svg(props)
+    })
+    const ForwardRefIcon = forwardRef<
+      SVGSVGElement,
+      SVGProps<SVGSVGElement>
+    >(function ForwardRefIcon(props, ref) {
+      return svg({ ...props, ref })
+    })
+    const MemoForwardRefIcon = memo(ForwardRefIcon)
+
+    for (const CustomIcon of [
+      MemoIcon,
+      ForwardRefIcon,
+      MemoForwardRefIcon,
+    ]) {
+      const { unmount } = render(<Icon icon={CustomIcon} />)
+      expect(
+        document.querySelector('span.dnb-icon--medium svg')
+      ).toBeInTheDocument()
+      unmount()
+
+      render(<Icon>{CustomIcon}</Icon>)
+      expect(
+        document.querySelector('span.dnb-icon--medium svg')
+      ).toBeInTheDocument()
+      cleanup()
+    }
+  })
+
+  it('should use the component name as the label of a memo or forwardRef icon', () => {
+    const ForwardRefIcon = forwardRef<
+      SVGSVGElement,
+      SVGProps<SVGSVGElement>
+    >(function SvgCustom(props, ref) {
+      return <svg ref={ref} {...props} />
+    })
+
+    const { rerender } = render(
+      <Icon icon={ForwardRefIcon} aria-hidden={false} />
+    )
+    expect(
+      document.querySelector('span.dnb-icon').getAttribute('aria-label')
+    ).toBe('SvgCustom icon')
+
+    ForwardRefIcon.displayName = 'Custom'
+    rerender(<Icon icon={memo(ForwardRefIcon)} aria-hidden={false} />)
+    expect(
+      document.querySelector('span.dnb-icon').getAttribute('aria-label')
+    ).toBe('Custom icon')
   })
 
   it('should not execute hook-based icon elements during size calculation', () => {

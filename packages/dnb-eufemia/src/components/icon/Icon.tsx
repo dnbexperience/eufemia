@@ -137,11 +137,49 @@ export function getIconNameFromComponent(icon: IconProps['icon']): string {
   if (isValidElement(icon) && icon?.type) {
     icon = icon?.type as IconType
   }
+  if (isIconComponentObject(icon)) {
+    let current: unknown = icon
+    while (isIconComponentObject(current)) {
+      if (current.displayName) {
+        return current.displayName
+      }
+      current = current.type ?? current.render
+    }
+    return typeof current === 'function' ? current.name || null : null
+  }
   const name = typeof icon === 'function' ? icon.name : String(icon)
   if (/^data:image\//.test(name)) {
     return null
   }
   return name
+}
+
+const reactMemoType = Symbol.for('react.memo')
+const reactForwardRefType = Symbol.for('react.forward_ref')
+
+type IconComponentObject = {
+  $$typeof: symbol
+  type?: unknown
+  render?: unknown
+  displayName?: string
+}
+
+/**
+ * Icons wrapped in memo or forwardRef, like SVGR output with the ref or memo
+ * option, are objects instead of functions.
+ */
+function isIconComponentObject(
+  icon: unknown
+): icon is IconComponentObject {
+  const type = (icon as IconComponentObject)?.$$typeof
+  return type === reactMemoType || type === reactForwardRefType
+}
+
+function unwrapIconComponent(icon: unknown): unknown {
+  while (isIconComponentObject(icon)) {
+    icon = icon.type ?? icon.render
+  }
+  return icon
 }
 
 export function calcSize(props: IconProps) {
@@ -178,9 +216,10 @@ export function calcSize(props: IconProps) {
       // This handles minified builds where Function.name no longer contains
       // the size suffix (e.g. "bell_medium" → "e"), so we fall back to
       // reading the SVG's width/viewBox from the rendered output.
+      const unwrappedIcon = unwrapIconComponent(icon)
       const iconFn =
-        typeof icon === 'function'
-          ? (icon as IconFunction)
+        typeof unwrappedIcon === 'function'
+          ? (unwrappedIcon as IconFunction)
           : isValidElement(icon) && typeof icon.type === 'function'
             ? (icon.type as IconFunction)
             : null
@@ -496,7 +535,7 @@ export function prerenderIcon(
     return () => <img src={String(icon)} alt={alt || ''} />
   }
 
-  if (typeof icon === 'function') {
+  if (typeof icon === 'function' || isIconComponentObject(icon)) {
     return icon as ComponentType<IconSVGProps>
   }
 
@@ -535,7 +574,10 @@ function getIcon(props) {
   if (props.icon) {
     return props.icon
   }
-  if (typeof props.children === 'function') {
+  if (
+    typeof props.children === 'function' ||
+    isIconComponentObject(props.children)
+  ) {
     return props.children
   }
   return processChildren(props)
