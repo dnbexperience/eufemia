@@ -63,6 +63,54 @@ describe('PropertiesTable', () => {
     )
   })
 
+  it('shows the default value when the doc only mentions a default in passing', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <PropertiesTable
+          showDefaultValue={false}
+          props={{
+            horizontalOffset: {
+              doc: 'Useful when the default placement needs adjustment.',
+              type: 'number',
+              defaultValue: '0',
+              status: 'optional',
+            },
+          }}
+        />
+      </MemoryRouter>
+    )
+
+    expect(container.querySelector('td.description').textContent).toBe(
+      '(optional) Useful when the default placement needs adjustment. Defaults to 0.'
+    )
+  })
+
+  it('renders Markdown in a default value that explains conditions', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <PropertiesTable
+          showDefaultValue={false}
+          props={{
+            mainSize: {
+              doc: 'Font size of the main content.',
+              type: 'string',
+              defaultValue: 'large (`basis` when nested)',
+              status: 'optional',
+            },
+          }}
+        />
+      </MemoryRouter>
+    )
+
+    const description = container.querySelector('td.description')
+
+    expect(description.textContent).toBe(
+      '(optional) Font size of the main content. Defaults to large (basis when nested).'
+    )
+    expect(description.querySelectorAll('code')).toHaveLength(1)
+    expect(description.querySelector('code').textContent).toBe('basis')
+  })
+
   it('shows the default value in its own column when enabled', () => {
     const { container } = render(
       <MemoryRouter>
