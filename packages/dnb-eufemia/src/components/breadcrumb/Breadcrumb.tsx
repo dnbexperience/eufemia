@@ -20,6 +20,10 @@ import { clsx } from 'clsx'
 // Components
 import { createSkeletonClass } from '../skeleton/SkeletonHelper'
 import { useSpacing } from '../space/SpacingUtils'
+import type {
+  SectionBackgroundColor,
+  SectionVariants,
+} from '../section/types'
 import Button from '../button/Button'
 import Icon from '../icon/Icon'
 import Accordion from '../accordion/Accordion'
@@ -112,6 +116,18 @@ export type BreadcrumbProps = {
   backToText?: ReactNode
 
   /**
+   * No longer supported after the Breadcrumb redesign.
+   * @deprecated No longer supported after the Breadcrumb redesign.
+   */
+  backgroundColor?: SectionBackgroundColor
+
+  /**
+   * No longer supported after the Breadcrumb redesign.
+   * @deprecated No longer supported after the Breadcrumb redesign.
+   */
+  collapsedStyleType?: SectionVariants
+
+  /**
    * For variant `collapse`, override collapsed state for the collapsed content by updating this value using the provided property `onClick`.
    */
   collapsed?: boolean
@@ -174,6 +190,8 @@ const Breadcrumb = (localProps: BreadcrumbAllProps) => {
     goBackText, // has a translation in context
     homeText,
     backToText, // has a translation in context
+    backgroundColor: _backgroundColor, // deprecated, has no effect
+    collapsedStyleType: _collapsedStyleType, // deprecated, has no effect
     collapsed: overrideCollapsed,
     spacing,
     noAnimation,
