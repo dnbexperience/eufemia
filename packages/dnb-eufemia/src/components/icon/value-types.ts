@@ -5,7 +5,7 @@
  * because `IconType` is not public and would be picked up by its star export.
  */
 
-import type { JSX, ReactElement, SVGProps } from 'react'
+import type { FunctionComponent, JSX, ReactElement, SVGProps } from 'react'
 
 export type IconSVGProps = SVGProps<SVGSVGElement> & {
   title?: string
@@ -21,4 +21,5 @@ export type IconType =
   | string
   | ReactElement<SVGElement>
   | IconFunction
+  | FunctionComponent<IconSVGProps>
   | false
