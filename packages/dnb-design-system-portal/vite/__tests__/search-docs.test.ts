@@ -46,11 +46,11 @@ it.each([
   )
   vi.stubGlobal('fetch', fetch)
 
-  const search = searchDocs('keyboard shortcut', 'web')
-  const result = index
-    ? expect(search).rejects.toThrow('Search aborted')
-    : expect(search).resolves.toEqual([])
-  await Promise.all([result, vi.advanceTimersByTimeAsync(duration)])
+  const [result] = await Promise.all([
+    searchDocs('keyboard shortcut', 'web').catch((error: Error) => error),
+    vi.advanceTimersByTimeAsync(duration),
+  ])
+  expect(result).toEqual(index ? new Error('Search aborted') : [])
   expect(fetch).toHaveBeenCalledWith(url, expect.anything())
   expect(vi.getTimerCount()).toBe(0)
 })

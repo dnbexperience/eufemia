@@ -41,7 +41,7 @@ vi.mock(
   () => ({ getPreHydrationScript: () => '' })
 )
 vi.mock('../../../src/shared/parts/PortalToc', () => ({
-  default: () => {
+  default: function PortalToc() {
     const snapshot = useContext(PortalTocData)
     return snapshot
       ? createElement(

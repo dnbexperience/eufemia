@@ -107,6 +107,9 @@ jobs:
           yarn workspace markdown-tables-utils lint
           yarn workspace react-live-ssr-adapter lint
           yarn workspace eufemia-starter lint
+          yarn workspace eufemia-portal-search lint
+          yarn workspace repo-utils lint
+          yarn workspace eufemia-service-monitoring lint
 
   lint-portal:
     name: Run portal lint
@@ -133,12 +136,14 @@ jobs:
       # eslint-plugin-workspaces here) as a config change. The portal config
       # extends the library config, so the local rules are in the hash too,
       # even though no portal file uses them today.
+      # The import-x rules read imported .js, .mjs and .cjs modules, so those
+      # portal files are in the hash too.
       - name: Use ESLint cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: packages/dnb-design-system-portal/.eslintcache
-          key: ${{ secrets.CACHE_VERSION }}-${{ runner.os }}-eslint-portal-${{ hashFiles('yarn.lock', 'packages/dnb-eufemia/scripts/eslint/**/*.js') }}-${{ github.sha }}
-          restore-keys: ${{ secrets.CACHE_VERSION }}-${{ runner.os }}-eslint-portal-${{ hashFiles('yarn.lock', 'packages/dnb-eufemia/scripts/eslint/**/*.js') }}-
+          key: ${{ secrets.CACHE_VERSION }}-${{ runner.os }}-eslint-portal-${{ hashFiles('yarn.lock', 'packages/dnb-eufemia/scripts/eslint/**/*.js', 'packages/dnb-design-system-portal/src/**/*.js', 'packages/dnb-design-system-portal/src/**/*.[cm]js', 'packages/dnb-design-system-portal/vite/**/*.js', 'packages/dnb-design-system-portal/vite/**/*.[cm]js') }}-${{ github.sha }}
+          restore-keys: ${{ secrets.CACHE_VERSION }}-${{ runner.os }}-eslint-portal-${{ hashFiles('yarn.lock', 'packages/dnb-eufemia/scripts/eslint/**/*.js', 'packages/dnb-design-system-portal/src/**/*.js', 'packages/dnb-design-system-portal/src/**/*.[cm]js', 'packages/dnb-design-system-portal/vite/**/*.js', 'packages/dnb-design-system-portal/vite/**/*.[cm]js') }}-
 
       - name: Run lint
         run: yarn workspace dnb-design-system-portal lint:ci

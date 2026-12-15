@@ -384,6 +384,8 @@ export default [
     },
     rules: {
       ...vitestPlugin.configs.recommended.rules,
+      // Vitest accepts a custom failure message as the second argument
+      'vitest/valid-expect': ['error', { maxArgs: 2 }],
       'vitest/no-focused-tests': 'error',
       'vitest/no-conditional-expect': 'warn',
       'no-console': 'off',

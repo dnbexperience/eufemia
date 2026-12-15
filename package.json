@@ -27,7 +27,7 @@
     "test:update": "yarn workspace @dnb/eufemia test:update",
     "test:types": "yarn workspace @dnb/eufemia test:types",
     "test:types:watch": "yarn workspace @dnb/eufemia test:types:watch",
-    "lint": "yarn workspace @dnb/eufemia lint && yarn workspace dnb-design-system-portal lint",
+    "lint": "yarn workspaces foreach --all --exclude eufemia run lint",
     "lint:styles": "yarn workspace @dnb/eufemia lint:styles && yarn workspace dnb-design-system-portal lint:styles"
   },
   "devDependencies": {

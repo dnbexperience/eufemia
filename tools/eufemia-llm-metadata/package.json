@@ -10,7 +10,7 @@
   "scripts": {
     "test": "vitest run",
     "test:types": "node ../../node_modules/typescript-native/bin/tsc --noEmit",
-    "lint": "node ../../node_modules/.bin/eslint --quiet **/*.ts",
+    "lint": "node ../../node_modules/.bin/eslint --quiet .",
     "generate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/run-llm-metadata.ts"
   },
   "dependencies": {

@@ -14,7 +14,6 @@ export default [
       '**/reports/**',
       '**/node_modules/**',
       '*not_in_use*',
-      '**/vite/**',
     ],
   },
   ...eufemiaConfig,
@@ -49,6 +48,14 @@ export default [
     files: ['src/docs/**'],
     rules: {
       'no-console': 'off',
+    },
+  },
+
+  {
+    // Node scripts that use top-level await
+    files: ['vite/**/*.mjs'],
+    languageOptions: {
+      ecmaVersion: 'latest',
     },
   },
 
