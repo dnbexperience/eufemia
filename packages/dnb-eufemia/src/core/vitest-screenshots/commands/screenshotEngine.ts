@@ -1776,16 +1776,10 @@ async function diffAndPersist(
 
   if (refWidth !== actWidth || refHeight !== actHeight) {
     if (payload.update) {
-      // Help V8 reclaim memory before return
-      // eslint-disable-next-line no-useless-assignment
-      referencePng = null
-      // eslint-disable-next-line no-useless-assignment
-      actualPng = null
-
       return updateScreenshot(payload, actualBytes, 'updated')
     }
 
-    let diff: PNG | null = createSizeMismatchDiff(referencePng, actualPng)
+    const diff = createSizeMismatchDiff(referencePng, actualPng)
     await writeFile(payload.actualPath, actualBytes)
     await writeFile(payload.diffPath, PNG.sync.write(diff))
     recordFailure({
@@ -1797,14 +1791,6 @@ async function diffAndPersist(
       message: `Screenshot dimensions differ: reference ${refWidth}x${refHeight}, actual ${actWidth}x${actHeight}.`,
       htmlDumpPath: payload.htmlDumpPath,
     })
-
-    // Help V8 reclaim memory before return
-    // eslint-disable-next-line no-useless-assignment
-    referencePng = null
-    // eslint-disable-next-line no-useless-assignment
-    actualPng = null
-    // eslint-disable-next-line no-useless-assignment
-    diff = null
 
     return {
       status: 'size-mismatch',
@@ -1831,14 +1817,6 @@ async function diffAndPersist(
 
   if (ratio > payload.allowedMismatchedPixelRatio) {
     if (payload.update) {
-      // Help V8 reclaim memory before return
-      // eslint-disable-next-line no-useless-assignment
-      referencePng = null
-      // eslint-disable-next-line no-useless-assignment
-      actualPng = null
-      // eslint-disable-next-line no-useless-assignment
-      diff = null
-
       return updateScreenshot(payload, actualBytes, 'updated')
     }
 
@@ -1853,14 +1831,6 @@ async function diffAndPersist(
       message: `Screenshot mismatch: ${diffPixels} px differ (${(ratio * 100).toFixed(3)}%).`,
       htmlDumpPath: payload.htmlDumpPath,
     })
-
-    // Help V8 reclaim memory before return
-    // eslint-disable-next-line no-useless-assignment
-    referencePng = null
-    // eslint-disable-next-line no-useless-assignment
-    actualPng = null
-    // eslint-disable-next-line no-useless-assignment
-    diff = null
 
     return {
       status: 'mismatch',
