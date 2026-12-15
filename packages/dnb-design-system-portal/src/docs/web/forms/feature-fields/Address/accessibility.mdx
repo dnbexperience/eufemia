@@ -1,0 +1,24 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+Field.Address renders a single text input with a visible label ("Address" by default, or "Postal address" and "Street address" for `Field.Address.Postal` and `Field.Address.Street`).
+
+### Do and don't
+
+**Do**
+
+- Use `Field.Address.Postal` or `Field.Address.Street`, so the label and the error messages tell users which address you ask for.
+- Set `autoComplete` with a grouping identifier, such as `shipping street-address`, when the form asks for more than one address.
+- Use `labelSrOnly` if you need to hide the label visually, so screen readers still announce it.
+- Set `label` and `autoComplete` yourself when you use `element` with `Field.Address`, since the default label and `street-address` are only added to the default `Field.String`.
+
+**Don't**
+
+- Use `placeholder` as a replacement for a label.
+
+### Soft keyboards and autofill
+
+The input uses `inputMode="text"` and sets `autocomplete` to `street-address` for browser autofill.

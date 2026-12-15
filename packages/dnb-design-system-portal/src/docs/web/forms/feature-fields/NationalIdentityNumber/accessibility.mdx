@@ -1,0 +1,24 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+`Field.NationalIdentityNumber` renders a single text input with the default label "National identity number (11 digits)", so users know the expected length.
+
+### Do and don't
+
+**Do**
+
+- Keep the number of digits in the text when you set your own `label`.
+- Keep the default validation, so users get specific error messages, such as "You must enter a valid national identity number with 11 digits.".
+- Set `required` when the number is mandatory, so the input gets `aria-required` and an empty field shows "You must enter a national identity number.".
+
+**Don't**
+
+- Set `validate={false}` without adding your own validation, since users then get no feedback on a mistyped number.
+- Use `placeholder` as a replacement for the label, since it disappears when the input gets focus.
+
+### Soft keyboards and screen readers
+
+The input uses `inputMode="numeric"`, so mobile devices show a numeric keyboard. Error messages are linked to the input with `aria-describedby`, and errors set `aria-invalid` on the input.

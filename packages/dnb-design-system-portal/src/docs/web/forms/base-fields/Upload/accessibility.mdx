@@ -1,0 +1,27 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+The upload button gets its accessible name from `label` and the button text, and screen readers read `labelDescription` as its description.
+
+### Do and don't
+
+**Do**
+
+- Set `label` to tell users what to upload, such as "Upload payslip", since the default label is "Upload documents".
+- Use `labelDescription` for instructions that help users choose the right files.
+- Throw an error, or return files with an `errorMessage`, from `fileHandler` when an upload fails, so the message is shown right below that file.
+- Use `onValidationError` to give files that were rejected for their size or type a message that explains what to do.
+
+**Don't**
+
+- Set `label` to an empty string, since the upload button is then only named by its button text, such as "Choose files". `Field.Upload` does not support `labelSrOnly`.
+- Write a `labelDescription` that presents drag and drop as the only way to add files, since keyboard and screen reader users add files with the upload button.
+
+### Loading and errors
+
+While `fileHandler` runs, each new file shows "Loading" and its delete button is disabled. If `fileHandler` throws an error without a message, the file shows "The file could not be uploaded."
+
+When the form is submitted, a `required` field with no files shows "You must upload a file.", and a field where a file has an `errorMessage` shows "Remove all files with errors.", so users know what to fix before they continue.

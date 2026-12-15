@@ -1,0 +1,24 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+The postal code and city inputs are grouped in a `fieldset`, and each input has its own label ("Postcode" and "City" by default).
+
+### Do and don't
+
+**Do**
+
+- Set `label` through `postalCode` or `city` only when you need other wording than the default labels.
+- Write `help` so it makes sense for both inputs, since the help button is shown next to the city label.
+- Set `autoComplete` with a grouping identifier through `postalCode` and `city`, such as `postalCode={{ autoComplete: 'billing postal-code' }}`, when the form asks for more than one address.
+- Set `countryCode` when you ask for an address outside Norway, so the four-digit mask and the Norwegian city rule do not block valid input.
+
+**Don't**
+
+- Use `placeholder` as a replacement for a label.
+
+### Soft keyboards and autofill
+
+The postal code input uses `inputMode="numeric"`, so mobile devices show a numeric keypad. For postcodes with letters, also set `postalCode={{ inputMode: 'text' }}`. The inputs set `autocomplete` to `postal-code` and `address-level2` for browser autofill.
