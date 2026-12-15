@@ -1,6 +1,7 @@
 // @vitest-environment node
 
-import postcss from 'postcss'
+import { parse } from 'postcss'
+import type { AtRule, Rule } from 'postcss'
 import { loadScss } from '../../../core/test-utils/testSetup'
 
 // Safari before 15.4 and Firefox before 121 do not support :has().
@@ -16,13 +17,13 @@ function getFallbackRules() {
     media?: string
   }> = []
 
-  postcss.parse(css).walkAtRules('supports', (atRule) => {
+  parse(css).walkAtRules('supports', (atRule) => {
     if (atRule.params.includes('not (selector(:has(*)))')) {
       atRule.walkRules((rule) => {
         const media =
           rule.parent.type === 'atrule' &&
-          (rule.parent as postcss.AtRule).name === 'media'
-            ? (rule.parent as postcss.AtRule).params
+          (rule.parent as AtRule).name === 'media'
+            ? (rule.parent as AtRule).params
             : undefined
 
         for (const selector of rule.selectors) {
@@ -145,8 +146,8 @@ describe('List scss', () => {
     const surfaces: Array<string> = []
     const fixedOutsideSurface: Array<string> = []
 
-    postcss.parse(css).walkDecls((decl) => {
-      const rule = decl.parent as postcss.Rule
+    parse(css).walkDecls((decl) => {
+      const rule = decl.parent as Rule
 
       if (decl.prop === '--list-item-cell-height') {
         surfaces.push(rule.selector)
@@ -185,9 +186,9 @@ describe('List scss', () => {
     const css = loadScss(require.resolve('../style/dnb-list.scss'))
     const boxHeights: Array<string> = []
 
-    postcss.parse(css).walkDecls((decl) => {
+    parse(css).walkDecls((decl) => {
       if (/(^|[^.\d])2rem\b/.test(decl.value)) {
-        const rule = decl.parent as postcss.Rule
+        const rule = decl.parent as Rule
         boxHeights.push(`${rule.selector} { ${decl.prop} }`)
       }
     })
@@ -203,11 +204,8 @@ describe('List scss', () => {
     const css = loadScss(require.resolve('../style/dnb-list.scss'))
     const cellHeights: Array<string> = []
 
-    postcss.parse(css).walkDecls('--list-item-cell-height', (decl) => {
-      if (
-        (decl.parent as postcss.Rule).selector ===
-        '.dnb-list--variant-basic'
-      ) {
+    parse(css).walkDecls('--list-item-cell-height', (decl) => {
+      if ((decl.parent as Rule).selector === '.dnb-list--variant-basic') {
         cellHeights.push(normalize(decl.value))
       }
     })
@@ -225,11 +223,11 @@ describe('List scss', () => {
       value: string
     }> = []
 
-    postcss.parse(css).walkDecls('max-height', (decl) => {
-      const rule = decl.parent as postcss.Rule
+    parse(css).walkDecls('max-height', (decl) => {
+      const rule = decl.parent as Rule
       if (rule.selector.includes('.dnb-list__item__end')) {
         maxHeights.push({
-          media: (rule.parent as postcss.AtRule).params,
+          media: (rule.parent as AtRule).params,
           selector: rule.selector,
           value: decl.value,
         })

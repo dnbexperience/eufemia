@@ -1,13 +1,13 @@
 // @vitest-environment node
 
 import { loadScss } from '../../core/test-utils/testSetup'
-import postcss from 'postcss'
+import postcss, { parse } from 'postcss'
 import isolatedStyleScopePlugin from '../../plugins/postcss-isolated-style-scope/isolated-style-scope-plugin.js'
 
 function getReducedMotionSelectors(css: string) {
   const selectors: string[] = []
 
-  postcss.parse(css).walkAtRules('media', (atRule) => {
+  parse(css).walkAtRules('media', (atRule) => {
     if (!atRule.params.includes('prefers-reduced-motion: reduce')) {
       return // stop here
     }
