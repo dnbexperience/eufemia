@@ -226,7 +226,62 @@ describe('mcp-http-server', () => {
     expect(res.headers.get('content-type')).toContain('application/json')
     expect(JSON.parse(text)).toEqual({
       jsonrpc: '2.0',
-      error: { code: -32600, message: 'request entity too large' },
+      error: { code: -32000, message: 'request entity too large' },
+      id: null,
+    })
+  })
+
+  it('keeps the status of a client error that is not exposed', async () => {
+    const res = await fetch(`${server.url}/mcp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: 'x'.repeat(4 * 1024 * 1024 + 1),
+    })
+
+    expect(res.status).toBe(413)
+    expect(await res.json()).toEqual({
+      jsonrpc: '2.0',
+      error: { code: -32000, message: 'Payload Too Large' },
+      id: null,
+    })
+  })
+
+  it('answers an unexpected error with a JSON-RPC error without details', async () => {
+    const { status, contentType, text } = await new Promise<{
+      status?: number
+      contentType?: string
+      text: string
+    }>((resolve, reject) => {
+      const { port } = new URL(server.url)
+      const req = http.request(
+        {
+          host: '127.0.0.1',
+          port,
+          path: '/mcp',
+          method: 'POST',
+          headers: { Host: 'a b', 'Content-Type': 'application/json' },
+        },
+        (res) => {
+          let data = ''
+          res.on('data', (chunk) => (data += chunk))
+          res.on('end', () =>
+            resolve({
+              status: res.statusCode,
+              contentType: res.headers['content-type'],
+              text: data,
+            })
+          )
+        }
+      )
+      req.on('error', reject)
+      req.end('{}')
+    })
+
+    expect(status).toBe(500)
+    expect(contentType).toContain('application/json')
+    expect(JSON.parse(text)).toEqual({
+      jsonrpc: '2.0',
+      error: { code: -32603, message: 'Internal server error' },
       id: null,
     })
   })

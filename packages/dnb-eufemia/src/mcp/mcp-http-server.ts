@@ -29,6 +29,7 @@
  */
 
 import type http from 'node:http'
+import { STATUS_CODES } from 'node:http'
 import { randomUUID, timingSafeEqual } from 'node:crypto'
 import path from 'node:path'
 import process from 'node:process'
@@ -246,16 +247,23 @@ function jsonRpcErrorHandler(
       return
     }
 
-    if (expose && status && status >= 400 && status < 500 && message) {
+    if (typeof status === 'number' && status >= 400 && status < 500) {
       res.status(status).json({
         jsonrpc: '2.0',
-        error: { code: -32600, message },
+        error: {
+          code: -32000,
+          message:
+            (expose && message) || STATUS_CODES[status] || 'Bad Request',
+        },
         id: null,
       })
       return
     }
 
-    logErr('[eufemia] request error:', err)
+    logErr(
+      '[eufemia] request error:',
+      err instanceof Error ? err.stack : err
+    )
     res.status(500).json({
       jsonrpc: '2.0',
       error: { code: -32603, message: 'Internal server error' },
