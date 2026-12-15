@@ -301,16 +301,18 @@ describe('Value.Date', () => {
           .spyOn(console, 'warn')
           .mockImplementation(() => undefined)
 
-        render(<Value.Date value="2024-09-01" dateFormat="DD/MM/YYYY" />)
+        try {
+          render(<Value.Date value="2024-09-01" dateFormat="DD/MM/YYYY" />)
 
-        expect(
-          document.querySelector('.dnb-forms-value-block__content')
-        ).toHaveTextContent('2024-09-01')
-        expect(warn).toHaveBeenCalledWith(
-          expect.stringContaining('Use `dd` instead of `DD`')
-        )
-
-        warn.mockRestore()
+          expect(
+            document.querySelector('.dnb-forms-value-block__content')
+          ).toHaveTextContent('2024-09-01')
+          expect(warn).toHaveBeenCalledWith(
+            expect.stringContaining('Use `dd` instead of `DD`')
+          )
+        } finally {
+          warn.mockRestore()
+        }
       })
 
       describe('in a time zone west of UTC', () => {
