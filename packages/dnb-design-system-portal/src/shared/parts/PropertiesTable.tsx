@@ -201,6 +201,14 @@ export default function PropertiesTable({
           >
             {doc}
           </ReactMarkdown>
+          {!showDefaultValue && defaultValue && !/default/i.test(doc) && (
+            <span>
+              {' '}
+              Defaults to{' '}
+              <FormattedCode variant="value">{defaultValue}</FormattedCode>
+              .
+            </span>
+          )}
         </Td>
       </Tr>
     )
