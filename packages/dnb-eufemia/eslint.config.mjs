@@ -244,6 +244,13 @@ export default [
     },
   },
   {
+    // Lets import-x parse the plugins that this config imports
+    files: ['eslint.config.mjs'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+    },
+  },
+  {
     files: ['**/scripts/**/*'],
     languageOptions: {
       sourceType: 'module',
