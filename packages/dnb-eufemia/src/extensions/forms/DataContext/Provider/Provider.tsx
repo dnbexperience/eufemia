@@ -1203,9 +1203,11 @@ export default function Provider<Data extends JsonObject>(
       const hasChanged = !shallowEqual(data, cacheRef.current.data)
       cacheRef.current.data = data
 
-      // Controlled forms can pass the same data back from onChange.
-      if (hasChanged && data !== internalDataRef.current) {
-        return transformInputData(data)
+      // Controlled forms can pass the data, or a copy of it, back from onChange
+      if (hasChanged) {
+        return shallowEqual(data, internalDataRef.current)
+          ? data
+          : transformInputData(data)
       }
     }
 
