@@ -69,6 +69,13 @@ jobs:
       prepared-package-artifact-id: ${{ steps.upload-prepared-package.outputs.artifact-id }}
 
     steps:
+      # Releases are published on push only, so a manual run is a dry run.
+      - name: Reject a manual release
+        if: github.event_name == 'workflow_dispatch' && !inputs.dry-run
+        run: |
+          echo "::error::Releases are published when a commit is pushed to the branch. Run the workflow with dry-run to verify the release."
+          exit 1
+
       - name: Git checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -359,7 +366,7 @@ jobs:
               exit 0
             fi
           done
-          echo "::error::npm does not list @dnb/eufemia@$version yet. npm can take up to an hour to list a published version; once it does, re-run the publish job. If it never does and the v$version tag is on the branch, read 'Releases queue' in deploy.mdx before the next release."
+          echo "::error::npm does not list @dnb/eufemia@$version yet. npm can take up to an hour to list a published version; once it does, re-run the publish job. If it never does and the v$version tag is on the branch, read 'Releases queue' in the deploy docs on main (https://eufemia.dnb.no/web/contribute/deploy/) before the next release."
           exit 1
 
   # Notifications can be retried without publishing or deploying again.
@@ -431,7 +438,7 @@ jobs:
   # attestation-writing credentials exist here. Blanking secrets alone would not
   # remove those job credentials, which is why generation is isolated rather than
   # kept inline. Non-blocking (every step is continue-on-error), so a failure
-  # here never affects the release. See docs/sbom.md for what these files are,
+  # here never affects the release. See docs/sbom.md on main for what these files are,
   # where they are stored, and why. `!cancelled()` keeps the SBOM when the
   # publish job failed after npm had the version.
   sbom:
@@ -491,7 +498,7 @@ jobs:
           # Generated from the source workspace: the CycloneDX plugin needs a
           # Yarn project, and direct runtime deps are identical to the published
           # package. Generator version pinned for reproducibility — bump
-          # deliberately and keep it in sync with dependency-audit.yml, as yarn
+          # deliberately and keep it in sync with release.yml on main, as yarn
           # dlx is not covered by Dependabot.
           yarn dlx -q @cyclonedx/yarn-plugin-cyclonedx@3.3.3 \
             --output-format JSON --spec-version 1.6 \
@@ -662,7 +669,7 @@ jobs:
           path: packages/dnb-eufemia
 
       # Sign a CycloneDX SBOM attestation (Sigstore-backed) binding the SBOM to
-      # the npm tarball. Complements npm provenance; docs/sbom.md shows how to
+      # the npm tarball. Complements npm provenance; docs/sbom.md on main shows how to
       # verify it.
       - name: Attest the SBOM
         continue-on-error: true
