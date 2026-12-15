@@ -498,7 +498,7 @@ test.describe('Sidebar resize', () => {
     await expect(sidebar).toBeVisible()
     await expect(sidebar).toHaveCSS('width', '384px')
     await expect(resizeHandle).toHaveAttribute('aria-valuenow', '384')
-    await expect(trigger).not.toBeVisible()
+    await expect(trigger).toBeHidden()
 
     await dragSidebarToWidth(page, resizeHandle, 400)
     await expect(sidebar).toHaveCSS('width', '400px')

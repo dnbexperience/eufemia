@@ -25,11 +25,9 @@ test.describe('Theme', () => {
     }
 
     // Vite uses data-eufemia-theme links — no preload links
-    expect(
-      await page
-        .locator('link[rel="preload"][href*="eufemia-theme"]')
-        .count()
-    ).toEqual(0)
+    await expect(
+      page.locator('link[rel="preload"][href*="eufemia-theme"]')
+    ).toHaveCount(0)
   })
 
   test('should have one default theme loaded', async ({ page }) => {

@@ -78,7 +78,7 @@ test.describe('TableOfContent extension', () => {
         0
       )
       await code.click()
-      await expect(editor).not.toBeVisible()
+      await expect(editor).toBeHidden()
     }
   })
 
@@ -113,14 +113,14 @@ test.describe('TableOfContent extension', () => {
     await toc
       .getByRole('button', { name: 'On this page', exact: true })
       .click()
-    await expect(showAll).not.toBeVisible()
+    await expect(showAll).toBeHidden()
     await toc
       .getByRole('button', { name: 'On this page', exact: true })
       .click()
     await expect(toc.getByRole('link')).toHaveCount(14)
     await page.setViewportSize({ width: 2600, height: 1000 })
     await expect(toc.getByRole('link')).toHaveCount(14)
-    await expect(showAll).not.toBeVisible()
+    await expect(showAll).toBeHidden()
   })
 
   test('keeps a collapsed disclosure findable after changing from desktop to mobile', async ({
