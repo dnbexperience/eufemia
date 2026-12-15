@@ -160,6 +160,33 @@ describe('Dialog', () => {
     ).not.toBeInTheDocument()
   })
 
+  it('references its title and content inside a shadow root', () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const container = document.createElement('div')
+    host.attachShadow({ mode: 'open' }).appendChild(container)
+
+    render(
+      <Dialog title="Shadow title" open noAnimation directDomReturn>
+        Content
+      </Dialog>,
+      { container }
+    )
+
+    const dialog = container.querySelector('.dnb-modal__content')
+    const labelledBy = dialog.getAttribute('aria-labelledby')
+    const describedBy = dialog.getAttribute('aria-describedby')
+    expect(labelledBy).toMatch(/-title$/)
+    expect(describedBy).toMatch(/-content$/)
+    expect(
+      container.querySelector(`[id="${labelledBy}"]`)
+    ).toHaveTextContent('Shadow title')
+    expect(container.querySelector(`[id="${describedBy}"]`)).toBeTruthy()
+    expect(dialog).not.toHaveAttribute('aria-label')
+
+    host.remove()
+  })
+
   it('sends along closeButtonProps to close button', () => {
     render(
       <Dialog open noAnimation closeButtonProps={{ text: 'Custom text' }}>

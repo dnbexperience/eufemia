@@ -531,22 +531,30 @@ export default function ModalContent(props: ModalContentProps) {
 
   // The base Modal renders neither a title element nor a content wrapper,
   // so only reference elements that exist
+  const dialogRef = useRef<HTMLDivElement>(null)
   const [missingTargets, setMissingTargets] = useState({
     title: false,
     content: false,
   })
   useLayoutEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) {
+      return // stop here
+    }
+
     const titleMissing =
-      Boolean(title) && !document.getElementById(usedContentId + '-title')
-    const contentMissing = !document.getElementById(
-      usedContentId + '-content'
+      Boolean(title) &&
+      !dialog.querySelector(idSelector(usedContentId + '-title'))
+    const contentMissing = !dialog.querySelector(
+      idSelector(usedContentId + '-content')
     )
-    setMissingTargets((prev) =>
-      prev.title === titleMissing && prev.content === contentMissing
-        ? prev
-        : { title: titleMissing, content: contentMissing }
-    )
-  }, [title, usedContentId, children])
+    if (
+      titleMissing !== missingTargets.title ||
+      contentMissing !== missingTargets.content
+    ) {
+      setMissingTargets({ title: titleMissing, content: contentMissing })
+    }
+  }, [title, usedContentId, children, missingTargets])
 
   const titleId =
     title && !missingTargets.title ? usedContentId + '-title' : null
@@ -607,7 +615,7 @@ export default function ModalContent(props: ModalContentProps) {
         close,
       }}
     >
-      <div id={usedContentId} {...contentParams}>
+      <div id={usedContentId} ref={dialogRef} {...contentParams}>
         {content}
       </div>
 
