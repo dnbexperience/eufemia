@@ -180,7 +180,7 @@ export function calcSize(props: IconProps) {
       // reading the SVG's width/viewBox from the rendered output.
       const iconFn =
         typeof icon === 'function'
-          ? icon
+          ? (icon as IconFunction)
           : isValidElement(icon) && typeof icon.type === 'function'
             ? (icon.type as IconFunction)
             : null
