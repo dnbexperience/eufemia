@@ -44,6 +44,7 @@ baseline := {
 	"AWS-0017|aws_cloudwatch_log_group.monitor[\"Analytics\"]",
 	"AWS-0017|aws_cloudwatch_log_group.monitor[\"CDN\"]",
 	"AWS-0017|aws_cloudwatch_log_group.monitor[\"MCP\"]",
+	"AWS-0017|aws_cloudwatch_log_group.monitor[\"Search\"]",
 	"AWS-0017|aws_cloudwatch_log_group.monitor[\"Tokens\"]",
 	"AWS-0017|aws_cloudwatch_log_group.notifier",
 	# DynamoDB encrypts tables by default. The check asks for a customer
@@ -58,6 +59,7 @@ baseline := {
 	"AWS-0066|aws_lambda_function.monitor[\"Analytics\"]",
 	"AWS-0066|aws_lambda_function.monitor[\"CDN\"]",
 	"AWS-0066|aws_lambda_function.monitor[\"MCP\"]",
+	"AWS-0066|aws_lambda_function.monitor[\"Search\"]",
 	"AWS-0066|aws_lambda_function.monitor[\"Tokens\"]",
 	"AWS-0066|aws_lambda_function.notifier",
 	# Search uses its CloudWatch log group instead of X-Ray.

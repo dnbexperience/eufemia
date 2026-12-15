@@ -131,7 +131,8 @@ Lambda log group, which Terraform creates:
   (`sqs:ReceiveMessage`/`DeleteMessage`/`GetQueueAttributes` on that queue and
   `s3:PutObject` on the analytics bucket's `mcp-usage/*` prefix).
 - `eufemia-<env>-mcp-portal-search-lambda` gets `eufemia-<env>-mcp-portal-search-read`
-  (`s3:GetObject` on the search index objects and the latest pointer).
+  (reads published indexes and the latest pointer, and checks whether a pinned
+  index exists).
 
 The deploy role can't change a role's trust policy, description or maximum
 session duration; such a change fails the deploy until the OIDC federation repo
@@ -274,7 +275,9 @@ recent indexes in memory. The response contains up to 20 ranked,
 platform-filtered hits with snippets. The client renders them in that order.
 
 The Lambda stack and index publisher require the search policies in the OIDC
-federation repo. The Portal release builds an index and dispatches the internal
+federation repo. Set `AWS_PORTAL_SEARCH_PUBLISH_ROLE_ARN` in the internal deploy
+repository to the dedicated publisher role provisioned by OIDC federation.
+The Portal release builds an index and dispatches the internal
 **Publish Portal search index** workflow using `GHE_DEPLOY_PAT`. The token
 needs Contents write on the MCP deploy repository for the temporary payload ref
 and dispatch. The internal workflow verifies the digest, uploads the immutable

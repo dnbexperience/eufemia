@@ -52,7 +52,7 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@e7f100cf4c008499ea8adda475de1042d6975c7b # v6
         with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-to-assume: ${{ vars.AWS_PORTAL_SEARCH_PUBLISH_ROLE_ARN }}
           aws-region: eu-north-1
           inline-session-policy: ${{ steps.payload.outputs.policy }}
 
