@@ -219,7 +219,7 @@ describe('run convertSvgToJsx with an unreadable lock file', () => {
         destPath,
         customIconsLockFilePath: path.join(destPath, 'icons-svg.lock'),
       })
-    ).rejects.toThrow()
+    ).rejects.toThrow('is empty or could not be read')
 
     expect(
       fs.existsSync(path.join(destPath, 'dnb/primary_icons.ts'))
