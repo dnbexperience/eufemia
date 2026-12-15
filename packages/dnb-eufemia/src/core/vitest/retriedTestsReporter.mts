@@ -8,6 +8,10 @@
 
 import type { Reporter, TestCase } from 'vitest/node'
 
+// GitHub reads %, \r and \n in a workflow command value as control characters
+const escapeAnnotation = (value: string) =>
+  value.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A')
+
 export default class RetriedTestsReporter implements Reporter {
   private retried: string[] = []
 
@@ -24,16 +28,23 @@ export default class RetriedTestsReporter implements Reporter {
     }
 
     const name = `${testCase.module.relativeModuleId} > ${testCase.fullName} (retry #${retryCount})`
-    const firstError = errors?.find(({ message }) => message)?.message
+    const firstError = errors
+      ?.find(({ message }) => message?.trim())
+      ?.message.split('\n')
+      .find((line) => line.trim())
 
     if (process.env.GITHUB_ACTIONS === 'true') {
-      process.stdout.write(`::warning title=Passed after retry::${name}\n`)
+      process.stdout.write(
+        `::warning title=Passed after retry::${escapeAnnotation(name)}\n`
+      )
     }
 
+    // Keep each test on its own line, so no line starts with "::"
+    const label = name.replace(/\s*[\r\n]+\s*/g, ' ')
     this.retried.push(
       firstError
-        ? `  ${name}\n    Previous attempt: ${firstError.split('\n')[0]}`
-        : `  ${name}`
+        ? `  ${label}\n    Previous attempt: ${firstError.trim()}`
+        : `  ${label}`
     )
   }
 

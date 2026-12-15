@@ -74,3 +74,32 @@ it('adds a GitHub Actions annotation for each retried test', () => {
     '::warning title=Passed after retry::src/components/button/Button.test.tsx > Button > handles clicks (retry #2)'
   )
 })
+
+it('keeps a test name with line breaks inside its annotation', () => {
+  vi.stubEnv('GITHUB_ACTIONS', 'true')
+
+  const output = run({
+    ...createTestCase({ retryCount: 1 }),
+    fullName: 'handles 100%\nof clicks',
+  } as unknown as TestCase)
+
+  expect(output).toContain(
+    '::warning title=Passed after retry::src/components/button/Button.test.tsx > handles 100%25%0Aof clicks (retry #1)\n'
+  )
+  expect(output).toContain(
+    '  src/components/button/Button.test.tsx > handles 100% of clicks (retry #1)'
+  )
+})
+
+it('shows the first line of the error that has text', () => {
+  vi.stubEnv('GITHUB_ACTIONS', '')
+
+  const output = run(
+    createTestCase({
+      retryCount: 1,
+      errors: [{ message: '\n  \nexpected 1 to be 2' }],
+    })
+  )
+
+  expect(output).toContain('Previous attempt: expected 1 to be 2')
+})
