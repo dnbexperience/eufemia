@@ -1448,6 +1448,38 @@ describe('ESM plugins build', () => {
       expect(missingImports).toEqual([])
     }
   )
+
+  it.each(getBuildStages(['/es', '/esm']))(
+    'loads the config modules in Node.js on stage %s',
+    (stage) => {
+      const buildDir = path.resolve(
+        PKG_ROOT,
+        `build${makeStagePathException(stage)}`
+      )
+
+      const output = execFileSync(
+        process.execPath,
+        [
+          '--input-type=module',
+          '-e',
+          `
+            const font = await import('./plugins/postcss-font-url-rewrite/config/index.js')
+            const scope = await import('./plugins/postcss-isolated-style-scope/config/index.js')
+            console.log(JSON.stringify([font.getFontBasePaths('11.0.0'), scope.enablePortalStyleScope()]))
+          `,
+        ],
+        { cwd: buildDir, encoding: 'utf-8' }
+      )
+
+      expect(JSON.parse(output)).toEqual([
+        {
+          basePath: 'https://assets.eufemia.dnb.no/v11.0.0/fonts/',
+          fallbackBasePath: 'https://assets.eufemia.dnb.no/fonts/',
+        },
+        true,
+      ])
+    }
+  )
 })
 
 describe('package.json dependencies', () => {
