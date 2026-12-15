@@ -281,7 +281,7 @@ const makeIconsEntryFiles = async ({
   // get all the svg icons we find
   const icons: Array<IconItem> = (
     await globby([
-      path.resolve(destPath, assetsDir, '*.tsx'),
+      path.resolve(ROOT_DIR, destPath, assetsDir, '*.tsx'),
       '!**/index*',
       '!**/__tests__/*',
       '!**/icons-meta*',
@@ -373,10 +373,16 @@ const generateGroupFiles = async ({
 }: Partial<ForwardParams> & { customIconsLockFilePath: string }) => {
   // get the svg lock file
   const { iconsLockFile } = IconsConfig({ assetsDir })
+  const lockFile = customIconsLockFilePath || iconsLockFile
   const lockFileContent: Record<string, { bundleName: string }> =
-    await readIconsLockFile({
-      file: customIconsLockFilePath || iconsLockFile,
-    })
+    await readIconsLockFile({ file: lockFile })
+
+  // Without the groups, their files would be deleted as stale
+  if (Object.keys(lockFileContent).length === 0) {
+    throw new Error(
+      `The icons lock file "${lockFile}" is empty or could not be read`
+    )
+  }
 
   // from the svg lock file we can generate groups out of the "bundleName"
   const groups: Record<string, Array<IconItem>> = Object.entries(
