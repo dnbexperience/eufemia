@@ -5,10 +5,11 @@
 
 import { defineConfig } from 'vitest/config'
 import { isCI } from 'repo-utils'
+import RetriedTestsReporter from './src/core/vitest/retriedTestsReporter.mts'
 
 export default defineConfig({
   test: {
-    reporters: ['default'],
+    reporters: ['default', new RetriedTestsReporter()],
     globals: true,
     environment: 'jsdom',
 
@@ -26,6 +27,7 @@ export default defineConfig({
     // The threads pool schedules more work concurrently, which can surface
     // timing-sensitive tests under CI load. Retry only in CI to absorb such
     // transient flakiness (mirrors the screenshot suite's retry policy).
+    // RetriedTestsReporter lists the tests that needed a retry.
     retry: isCI ? 2 : 0,
 
     // The default 300 ms lists hundreds of passing tests in every CI log
