@@ -51,6 +51,10 @@
     .dnb-spacing & .dnb-p:not([class*='dnb-space']) {
       margin: 0;
     }
+
+    &__text {
+      flex-grow: 1;
+    }
   }
 
   &__message {

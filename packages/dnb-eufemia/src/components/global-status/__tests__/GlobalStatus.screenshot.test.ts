@@ -45,6 +45,14 @@ describe.each(['ui', 'sbanken', 'coconut'])(
       })
     })
 
+    it('have to match a message only with inline content', async () => {
+      await makeScreenshot({
+        style,
+        selector:
+          '[data-visual-test="global-status-message-only"] .dnb-global-status',
+      })
+    })
+
     it('have to match the close button in focus state', async () => {
       await makeScreenshot({
         style,

@@ -21,6 +21,7 @@ import {
   GlobalStatusInfo,
   GlobalStatusWarning,
   GlobalInfoOverlaySuccess,
+  GlobalInfoMessageOnly,
   GlobalStatusUpdate,
   GlobalStatusCoupling,
   GlobalStatusAddRemoveItems,
@@ -125,6 +126,12 @@ If you need an additional `GlobalStatus`, define a custom ID (custom-status):
 ### Success
 
 <GlobalInfoOverlaySuccess />
+
+### Message only
+
+When you only have one message to show, such as a notice below the header, pass it as the `title`. The `text` and `items` are optional and appear below the title. The `title` can contain inline content, such as bold text and links.
+
+<GlobalInfoMessageOnly />
 
 ### Custom icon
 

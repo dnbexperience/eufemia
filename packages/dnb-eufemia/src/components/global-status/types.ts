@@ -53,7 +53,7 @@ export type GlobalStatusProps = {
   id?: string
   statusId?: string
   /**
-   * The title appears as a part of the status content. Defaults to `En feil har skjedd`.
+   * The title appears as a part of the status content. Besides plain text, you can send in inline content, such as bold text and links. Defaults to `En feil har skjedd`.
    */
   title?: GlobalStatusTitle
   defaultTitle?: string
