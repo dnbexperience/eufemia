@@ -72,9 +72,14 @@ export default defineConfig({
   },
 
   // Vite only exposes VITE_* env vars to browser code by default.
-  // The screenshot setup reads import.meta.env.CI to set
-  // allowedMismatchedPixelRatio, so we inject it explicitly.
+  // isCI and onMain() in themeSelection.client read these, so we inject them explicitly.
   define: {
     'import.meta.env.CI': JSON.stringify(process.env.CI ?? ''),
+    'import.meta.env.GITHUB_REF_NAME': JSON.stringify(
+      process.env.GITHUB_REF_NAME ?? ''
+    ),
+    'import.meta.env.GITHUB_REF': JSON.stringify(
+      process.env.GITHUB_REF ?? ''
+    ),
   },
 })
