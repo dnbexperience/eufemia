@@ -1,0 +1,26 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+The country input is a combobox with a visible label ("Country" by default) and a "Show options" button that opens the list of countries.
+
+### Do and don't
+
+**Do**
+
+- Set `label` when you ask for a specific country, such as the country of residence or citizenship.
+- Use `countries` or `filterCountries` to leave out countries users cannot choose, so the list is shorter to browse.
+
+**Don't**
+
+- Use `placeholder` as a replacement for the label.
+
+### Keyboard
+
+Typing filters the list. Arrow Down or Arrow Up opens the list and moves between countries, Enter selects the active country, and Escape closes the list.
+
+### Screen readers and autofill
+
+While the list is open, a live region announces the number of matching countries, such as "12 options", or "No options". The input sets `autocomplete` to `country-name`, and when the browser fills in a country name, the matching country is selected.

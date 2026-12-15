@@ -1,0 +1,28 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+The expiry date is entered in separate month and year segments, and each segment works as a spin button with its own label ("Month" and "Year").
+
+### Do and don't
+
+**Do**
+
+- Keep the default label "Expiry date", or set `label` to a more specific text when needed.
+- Set `required` when the expiry date is mandatory, so both segments get `aria-required` and an empty field shows "You must enter an expiry date.".
+- Use `help` for extra instructions, such as where to find the date on the card, since it is linked to both segments with `aria-describedby`.
+
+**Don't**
+
+- Set `aria-label` on the field, since it replaces the "Month" and "Year" labels of the segments.
+- Split the expiry date into two separate fields, since `Field.Expiry` already handles validation and keyboard navigation between the month and the year.
+
+### Keyboard
+
+Each segment is a Tab stop. Users can type all four digits in one go, since typing continues in the year segment when the month is full. The Up and Down arrow keys change the value (month 01–12, year 00–99) and start from the current month or year when the segment is empty. The Left and Right arrow keys move between the segments, and clicking the label moves focus to the month segment. The segments use `inputMode="numeric"`, so mobile devices show a numeric keyboard.
+
+### Screen readers
+
+Each segment has `role="spinbutton"` with `aria-valuemin`, `aria-valuemax`, and `aria-valuetext`, which is "Empty" when the segment has no value. Errors set `aria-invalid` on both segments, and error, warning, and info messages are linked to both segments with `aria-describedby`. The "/" delimiter is hidden from screen readers.

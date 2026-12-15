@@ -1,0 +1,28 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+Each thumb is a native range input named by the field `label`, and screen readers announce its value together with the minimum and maximum.
+
+### Do and don't
+
+**Do**
+
+- Set `label`, since it names the thumbs. `thumbTitle` is only used when there is no `label`.
+- Write a `label` that describes the whole range when you use `paths`, such as "Price range", since every thumb gets the same label as its name.
+- Set `numberFormat` when the value has a unit or currency, so screen readers hear the formatted value, both on the thumb and on the increase and decrease buttons.
+
+**Don't**
+
+- Set `hideButtons` without a good reason, since the increase and decrease buttons let users change the value without dragging. They are only shown when there is one thumb.
+- Rely on `tooltip` to show the value, since it is hidden from screen readers and only shows on hover, touch or focus unless `alwaysShowTooltip` is set.
+
+### Keyboard
+
+The thumbs are native range inputs, so the arrow keys, Page Up, Page Down, Home and End change the value. End and the arrow keys still reach `max` when `step` does not divide the range evenly.
+
+### Screen readers
+
+When the field is `required` or has an error, the range inputs get `aria-required` and `aria-invalid`, and the error message is linked with `aria-describedby`.
