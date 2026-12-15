@@ -145,7 +145,6 @@
       flex-flow: column;
     }
 
-    /* stylelint-disable */
     & > .dnb-dl,
     &:not([class*='dnb-space']) > .dnb-dl {
       margin: 0;
@@ -158,7 +157,6 @@
       // Make it possible to omit labels in a SummaryList with a horizontal/grid layout that has a label
       margin-top: 0;
     }
-    /* stylelint-enable */
   }
 
   // Composition block in a SummaryList
@@ -186,7 +184,6 @@
     }
   }
   .dnb-forms-summary-list &__composition--horizontal &__content {
-    /* stylelint-disable */
     & > .dnb-dl,
     &:not([class*='dnb-space']) > .dnb-dl {
       .dnb-forms-value-block__help .dnb-section {
@@ -202,7 +199,6 @@
         width: 100%;
       }
     }
-    /* stylelint-enable */
   }
 
   &__help--next-line {

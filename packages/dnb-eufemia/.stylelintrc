@@ -4,6 +4,9 @@
     "stylelint-config-standard-scss"
   ],
   "plugins": ["stylelint-scss", "./src/plugins/stylelint/index.js"],
+  "reportNeedlessDisables": true,
+  "reportInvalidScopeDisables": true,
+  "reportUnscopedDisables": true,
   "rules": {
     "scss/at-mixin-argumentless-call-parentheses": "always",
     "scss/double-slash-comment-empty-line-before": null,

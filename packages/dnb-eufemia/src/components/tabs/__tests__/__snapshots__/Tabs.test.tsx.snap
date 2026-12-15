@@ -85,7 +85,6 @@ exports[`Tabs scss > has to match style dependencies css 1`] = `
 }
 .dnb-tabs__tabs__tablist {
   /* Hide scrollbar for Chrome, Safari */
-  /* stylelint-disable-next-line */
 }
 .dnb-tabs__tabs__tablist::-webkit-scrollbar {
   display: none;
@@ -174,7 +173,7 @@ exports[`Tabs scss > has to match style dependencies css 1`] = `
   position: relative;
   z-index: 1;
   user-select: none;
-  /* stylelint-disable-next-line */
+  /* stylelint-disable-next-line property-no-vendor-prefix */
   -webkit-user-select: none;
   margin: 0;
   padding: 0;
@@ -252,9 +251,6 @@ exports[`Tabs scss > has to match style dependencies css 1`] = `
 }
 .dnb-tabs__button span[hidden] {
   font-weight: var(--tab-title-font-weight--selected);
-}
-.dnb-tabs__button {
-  /* stylelint-disable no-descending-specificity */
 }
 .dnb-tabs__button:not([aria-disabled=true]):active {
   --tab-title-background: var(
@@ -571,7 +567,6 @@ exports[`Tabs scss > have to match default theme snapshot 1`] = `
 }
 .dnb-tabs__tabs__tablist {
   /* Hide scrollbar for Chrome, Safari */
-  /* stylelint-disable-next-line */
 }
 .dnb-tabs__tabs__tablist::-webkit-scrollbar {
   display: none;
@@ -660,7 +655,7 @@ exports[`Tabs scss > have to match default theme snapshot 1`] = `
   position: relative;
   z-index: 1;
   user-select: none;
-  /* stylelint-disable-next-line */
+  /* stylelint-disable-next-line property-no-vendor-prefix */
   -webkit-user-select: none;
   margin: 0;
   padding: 0;
@@ -738,9 +733,6 @@ exports[`Tabs scss > have to match default theme snapshot 1`] = `
 }
 .dnb-tabs__button span[hidden] {
   font-weight: var(--tab-title-font-weight--selected);
-}
-.dnb-tabs__button {
-  /* stylelint-disable no-descending-specificity */
 }
 .dnb-tabs__button:not([aria-disabled=true]):active {
   --tab-title-background: var(

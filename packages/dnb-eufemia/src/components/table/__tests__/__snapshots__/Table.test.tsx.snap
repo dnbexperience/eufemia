@@ -120,9 +120,6 @@ exports[`Table scss > should match style dependencies css 1`] = `
   margin-top: 0;
   margin-bottom: 0;
 }
-.dnb-table {
-  /* stylelint-disable-next-line no-descending-specificity */
-}
 .dnb-table, .dnb-table__container {
   --table-border-color: var(--token-color-stroke-neutral-subtle);
   --table-outline-color: var(--token-color-stroke-neutral-subtle);
@@ -320,7 +317,6 @@ html:where([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-table > the
 }
 .dnb-table {
   text-align: left;
-  /* stylelint-disable-next-line no-descending-specificity */
 }
 .dnb-table, .dnb-table__th--emphasis {
   --table-th-text-color: currentcolor;
@@ -335,9 +331,6 @@ html:where([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-table > the
 .dnb-table__th--subtle.dnb-table__th--subtle {
   padding-top: 1.5rem;
   padding-bottom: 0.5rem;
-}
-.dnb-table {
-  /* stylelint-disable no-descending-specificity */
 }
 .dnb-table__th, .dnb-table thead th {
   padding: 2rem 1rem 1rem;
@@ -360,10 +353,6 @@ html:where([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-table > the
   font-size: var(--font-size-small);
   line-height: var(--line-height-small);
 }
-.dnb-table {
-  /* stylelint-enable no-descending-specificity */
-  /* stylelint-disable */
-}
 .dnb-table__td, .dnb-table tbody .dnb-table__th, .dnb-table tbody td, .dnb-table tbody th {
   padding: 1rem;
   color: currentcolor;
@@ -384,10 +373,6 @@ html:where([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-table > the
   padding: 0.625rem 1rem;
   font-size: var(--font-size-small);
   line-height: var(--line-height-small);
-}
-.dnb-table {
-  /* stylelint-enable */
-  /* stylelint-disable-next-line no-descending-specificity */
 }
 .dnb-table:not(.dnb-table--outline):not(.dnb-table--no-border) > tbody {
   position: relative;
@@ -693,16 +678,11 @@ html:where([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-table > the
     --table-td-background--selected,
     var(--token-color-background-selected-subtle)
   );
-  /* stylelint-disable */
 }
 
 .dnb-table__td--selected .dnb-table__td__button__icon {
   opacity: 1;
   color: var(--token-color-icon-selected);
-}
-
-.dnb-table__td--selected {
-  /* stylelint-enable */
 }
 
 .dnb-table__td--selected .dnb-table__td__button:not(:hover):not(:active)::before {
@@ -721,10 +701,6 @@ html:where([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-table__td--
     --border-color: var(--token-color-stroke-selected);
   }
 }
-.dnb-table {
-  /* stylelint-disable */
-}
-
 .dnb-table--outline thead:first-of-type .dnb-table__tr:first-of-type .dnb-table__th:first-child, .dnb-table--outline thead:first-of-type .dnb-table__tr:first-of-type .dnb-table__th:first-child::before, .dnb-table--outline thead:first-of-type .dnb-table__tr:first-of-type .dnb-table__th:first-child::after,
 .dnb-table--outline thead:first-of-type .dnb-table__tr:first-of-type .dnb-table__td:first-child,
 .dnb-table--outline thead:first-of-type .dnb-table__tr:first-of-type .dnb-table__td:first-child::before,
@@ -801,10 +777,6 @@ html:where([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-table__td--
 .dnb-table--outline tbody:last-child .dnb-table__tr--clickable:not(.dnb-table__tr--expanded).dnb-table__tr--last .dnb-table__th:last-child .dnb-table__td__button::before,
 .dnb-table--outline tbody:last-child .dnb-table__tr--clickable:not(.dnb-table__tr--expanded).dnb-table__tr--last .dnb-table__td:last-child .dnb-table__td__button::before {
   border-bottom-right-radius: var(--table-outline-radius);
-}
-
-.dnb-table {
-  /* stylelint-enable */
 }
 
 .dnb-table__td--no-spacing,
@@ -890,10 +862,6 @@ html:where([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-table__td--
   outline-offset: calc(-1 * var(--focus-outline-width));
 }
 
-.dnb-table {
-  /* stylelint-disable no-descending-specificity */
-}
-
 .dnb-table--outline :is(thead:first-of-type,
 tbody:first-child,
 caption:first-child + tbody) :is(tr, .dnb-table__tr):first-of-type > .dnb-table__cell--focus:first-child {
@@ -914,10 +882,6 @@ caption:first-child + tbody) :is(tr, .dnb-table__tr):first-of-type > .dnb-table_
 .dnb-table--outline tbody:last-child tr:last-of-type > .dnb-table__cell--focus:last-child,
 .dnb-table--outline tbody:last-child .dnb-table__tr:last-of-type > .dnb-table__cell--focus:last-child {
   border-bottom-right-radius: var(--table-outline-radius);
-}
-
-.dnb-table {
-  /* stylelint-enable no-descending-specificity */
 }
 
 /*
@@ -1203,18 +1167,10 @@ caption:first-child + tbody) > tr:first-of-type {
   border-bottom: var(--table-border);
 }
 
-.dnb-table__container__body .dnb-table {
-  /* stylelint-disable */
-}
-
 .dnb-table__container__body .dnb-table tbody:first-child .dnb-table__tr:first-of-type .dnb-table__th::after,
 .dnb-table__container__body .dnb-table tbody:first-child .dnb-table__tr:first-of-type .dnb-table__td::after, .dnb-table__container__body .dnb-table > :not(thead) + tbody .dnb-table__tr:first-of-type .dnb-table__th::after,
 .dnb-table__container__body .dnb-table > :not(thead) + tbody .dnb-table__tr:first-of-type .dnb-table__td::after {
   border-top: none;
-}
-
-.dnb-table__container__body .dnb-table {
-  /* stylelint-enable */
 }
 
 .dnb-table__container__head {

@@ -1153,9 +1153,6 @@ html:not([data-whatinput=touch]) .dnb-button--tertiary:focus-visible:not([disabl
   width: calc(var(--button-width--large) - 0.5rem);
   line-height: calc(var(--button-height) - 0.5rem);
 }
-.dnb-button {
-  /* stylelint-disable-next-line */
-}
 .dnb-button--has-text {
   --button-padding-left: var(--button-padding--default);
   --button-padding-right: var(--button-padding--default);
@@ -1228,9 +1225,9 @@ html:not([data-whatinput=touch]) .dnb-button--tertiary:focus-visible:not([disabl
 }
 .dnb-button[type=button], .dnb-button[type=reset], .dnb-button[type=submit] {
   appearance: none;
-  /* stylelint-disable-next-line */
+  /* stylelint-disable-next-line property-no-vendor-prefix -- Resets the native submit button style */
   -moz-appearance: none;
-  /* stylelint-disable-next-line */
+  /* stylelint-disable-next-line property-no-vendor-prefix -- Resets the native submit button style */
   -webkit-appearance: none;
 }
 .dnb-button[disabled] {

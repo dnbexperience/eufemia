@@ -218,12 +218,10 @@
       var(--token-color-background-selected-subtle)
     );
 
-    /* stylelint-disable */
     .dnb-table__td__button__icon {
       opacity: 1;
       color: var(--token-color-icon-selected);
     }
-    /* stylelint-enable */
 
     .dnb-table__td__button:not(:hover):not(:active)::before {
       --border-width: var(--table-accordion-outline-width--active);
@@ -250,7 +248,6 @@
     }
   }
 
-  /* stylelint-disable */
   &--outline {
     // first row must be rounded
     thead:first-of-type,
@@ -307,7 +304,6 @@
       }
     }
   }
-  /* stylelint-enable */
 
   // spacing
   &__td--no-spacing,

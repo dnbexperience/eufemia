@@ -36,7 +36,6 @@
     &[disabled] {
       cursor: not-allowed;
     }
-    // stylelint-disable-next-line
     &:not([disabled]):where(:not([aria-disabled='true'])) {
       @content;
     }
@@ -49,7 +48,6 @@
       &[disabled] {
         cursor: not-allowed;
       }
-      // stylelint-disable-next-line
       &:not([disabled]) {
         @content;
       }
@@ -76,7 +74,6 @@
     &[disabled] {
       cursor: not-allowed;
     }
-    // stylelint-disable-next-line
     &:not([disabled]) {
       @content;
     }
@@ -256,7 +253,7 @@
     transparent;
 
   @supports not (scrollbar-color: auto) {
-    // stylelint-disable
+    // stylelint-disable selector-pseudo-class-no-unknown -- WebKit scrollbar pseudo-classes
     &::-webkit-scrollbar {
       &:vertical {
         width: var(--scrollbar-track-width, 0.5rem);
@@ -286,7 +283,7 @@
 
       border-radius: var(--scrollbar-thumb-width, 0.5rem);
     }
-    // stylelint-enable
+    // stylelint-enable selector-pseudo-class-no-unknown
   }
 }
 
@@ -318,7 +315,6 @@
 
 @mixin hideScrollbar() {
   /* Hide scrollbar for Chrome, Safari */
-  /* stylelint-disable-next-line */
   &::-webkit-scrollbar {
     display: none;
   }
