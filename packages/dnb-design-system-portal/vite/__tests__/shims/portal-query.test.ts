@@ -95,6 +95,26 @@ describe('portal-query', () => {
         { replace: true }
       )
     })
+
+    it('navigates within the portal when given an absolute URL with a hash', () => {
+      const routerNavigate = vi.fn()
+      vi.mocked(useNavigate).mockReturnValueOnce(routerNavigate)
+      useNavigateSetup()
+
+      navigate(
+        window.location.origin +
+          '/web/forms/Wizard/location-hooks/?step=1#reach-router'
+      )
+
+      expect(routerNavigate).toHaveBeenCalledWith(
+        {
+          pathname: '/web/forms/Wizard/location-hooks/',
+          search: '?step=1',
+          hash: '#reach-router',
+        },
+        undefined
+      )
+    })
   })
 
   describe('graphql', () => {

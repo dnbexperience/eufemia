@@ -198,6 +198,7 @@ function useRouteFocus() {
     pathname: string
     route: string
     search: string
+    hash: string
     key: string
   } | null>(null)
 
@@ -219,11 +220,18 @@ function useRouteFocus() {
       pathname,
       route: currentRoute,
       search,
+      hash,
       key,
     }
+
+    // Query changes within a page, like focus mode or a demo that stores its state in the URL, keep the reader in place.
+    const isSearchOnlyChange =
+      previousRoute?.pathname === pathname &&
+      previousRoute.hash === hash &&
+      previousRoute.search !== search
     if (
-      previousRoute?.route === currentRoute &&
-      (previousRoute.key === key || previousRoute.search !== search)
+      isSearchOnlyChange ||
+      (previousRoute?.route === currentRoute && previousRoute.key === key)
     ) {
       return
     }

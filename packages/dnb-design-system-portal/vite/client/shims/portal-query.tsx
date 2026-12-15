@@ -245,10 +245,13 @@ function buildFilteredEdges(
 let _navigate: ReturnType<typeof useNavigate> | null = null
 
 function normalizeTo(to: string): To {
+  // react-router reads an absolute URL as a relative path
+  const isAbsolute = /^[a-z][a-z\d+\-.]*:/i.test(to)
+
   if (
     typeof window === 'undefined' ||
     to.startsWith('#') ||
-    to.includes('#')
+    (to.includes('#') && !isAbsolute)
   ) {
     return to
   }
@@ -258,7 +261,7 @@ function normalizeTo(to: string): To {
   return {
     pathname: url.pathname,
     search: url.search,
-    hash: '',
+    hash: url.hash,
   }
 }
 
