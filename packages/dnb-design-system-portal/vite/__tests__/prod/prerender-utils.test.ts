@@ -1431,7 +1431,7 @@ describe('prerender-utils', () => {
       expect(enabledThemes()).toEqual(['ui'])
     })
 
-    it('still honours a valid query param over the stored brand', () => {
+    it('still honors a valid query param over the stored brand', () => {
       localStorage.setItem(
         'eufemia-theme',
         JSON.stringify({ brand: 'eiendom' })

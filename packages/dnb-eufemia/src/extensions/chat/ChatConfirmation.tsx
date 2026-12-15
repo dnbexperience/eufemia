@@ -68,7 +68,7 @@ export default function ChatConfirmation(props: ChatConfirmationProps) {
         active === document.body ||
         !active)
     ) {
-      // Focus the labelled group, so screen readers say what it is
+      // Focus the labeled group, so screen readers say what it is
       rootRef.current?.focus()
     }
     if (unavailable) {

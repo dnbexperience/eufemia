@@ -135,7 +135,7 @@ export function parseDocsPath(value: unknown): string {
   const raw = value.split(/[?#]/)[0] ?? ''
 
   // Bound and reject traversal on the raw value, before collapsing segments, so
-  // canonicalisation cannot mask a `..` the check would otherwise catch.
+  // canonicalization cannot mask a `..` the check would otherwise catch.
   if (raw.length > MAX_PATH_LENGTH || raw.includes('..')) {
     return ''
   }

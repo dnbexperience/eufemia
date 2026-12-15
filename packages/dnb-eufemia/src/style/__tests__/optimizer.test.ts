@@ -230,7 +230,7 @@ describe('createSafelist', () => {
       result.greedy.some((re) => re.test(selector))
 
     // `dnb-h` must not keep `dnb-heading`/`dnb-help-button`; `dnb-p` must not
-    // keep `dnb-popover`; `dnb-hr` must not keep `dnb-p`'s unrelated neighbours.
+    // keep `dnb-popover`; `dnb-hr` must not keep `dnb-p`'s unrelated neighbors.
     expect(matches('dnb-heading')).toBe(false)
     expect(matches('dnb-help-button')).toBe(false)
     expect(matches('dnb-height-animation')).toBe(false)

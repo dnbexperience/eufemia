@@ -58,7 +58,7 @@ export const AccordionLargeContentExample = () => (
   </ComponentBox>
 )
 
-export const AccordionCustomisationExample = () => (
+export const AccordionCustomizationExample = () => (
   <ComponentBox data-visual-test="accordion-custom" scope={{ bell }}>
     <Accordion group="unique-id" leftComponent={<Icon icon={bell} />}>
       <Accordion.Header>Accordion with icon</Accordion.Header>

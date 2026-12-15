@@ -166,9 +166,9 @@ type SnapshotState = {
 const stateBySession = new WeakMap<object, SnapshotState>()
 
 // We deliberately cap the per-test counter map so a single test file
-// with many parameterised cases (Button, Table, …) cannot keep growing
+// with many parameterized cases (Button, Table, …) cannot keep growing
 // the bookkeeping table for the whole run. Each entry is keyed by the
-// sanitised describe-stack + title, so a few hundred entries is more
+// sanitized describe-stack + title, so a few hundred entries is more
 // than enough; older keys are evicted FIFO.
 const MAX_PER_TITLE_ENTRIES = 1024
 

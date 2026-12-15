@@ -145,7 +145,7 @@ const config = {
 //
 // Slots are lazily created when a new session arrives, and recycled
 // when the vitest-managed page for the previous session closes
-// (signalling that the worker moved to the next test file).
+// (signaling that the worker moved to the next test file).
 
 type BrowserSlot = {
   browser: Browser
@@ -482,16 +482,16 @@ const ensureSession = async (
 // Re-running them on every test (which the engine used to do) added
 // ~200ms of protocol roundtrips per screenshot under Firefox; that
 // compounds badly across thousands of tests.
-const initialisedPages = new WeakSet<Page>()
+const initializedPages = new WeakSet<Page>()
 const stylesheetTaggedPages = new WeakSet<Page>()
 
 const resetPageBootstrapMemo = (page: Page) => {
-  initialisedPages.delete(page)
+  initializedPages.delete(page)
   stylesheetTaggedPages.delete(page)
 }
 
 const applyTestConfiguration = async (page: Page) => {
-  if (initialisedPages.has(page)) {
+  if (initializedPages.has(page)) {
     return
   }
   await page.evaluate(() => {
@@ -502,7 +502,7 @@ const applyTestConfiguration = async (page: Page) => {
       // stop here
     }
   })
-  initialisedPages.add(page)
+  initializedPages.add(page)
 }
 
 const addTestStylesheet = async (page: Page) => {

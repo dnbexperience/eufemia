@@ -183,7 +183,7 @@ describe('trackPageView', () => {
     expect(payload[0].color_scheme).toBe('dark')
   })
 
-  it('categorises an empty referrer as "direct"', async () => {
+  it('categorizes an empty referrer as "direct"', async () => {
     setReferrer('')
 
     trackPageView('/direct')
@@ -195,7 +195,7 @@ describe('trackPageView', () => {
     expect(payload[0].referrer).toBe('direct')
   })
 
-  it('categorises a same-origin referrer as "internal"', async () => {
+  it('categorizes a same-origin referrer as "internal"', async () => {
     setReferrer(`${window.location.origin}/uilib/components/button`)
 
     trackPageView('/internal')
@@ -207,7 +207,7 @@ describe('trackPageView', () => {
     expect(payload[0].referrer).toBe('internal')
   })
 
-  it('categorises a search-engine referrer as "search"', async () => {
+  it('categorizes a search-engine referrer as "search"', async () => {
     for (const origin of [
       'https://www.google.com',
       'https://duckduckgo.com',
@@ -229,7 +229,7 @@ describe('trackPageView', () => {
     }
   })
 
-  it('categorises any other cross-origin referrer as "external"', async () => {
+  it('categorizes any other cross-origin referrer as "external"', async () => {
     setReferrer('https://example.com/some/article')
 
     trackPageView('/from-external')

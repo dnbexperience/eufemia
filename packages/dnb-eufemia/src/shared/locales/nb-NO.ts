@@ -67,7 +67,7 @@ export default {
         title: 'Beklager, her skjedde det noe feil!',
         text: 'Tjenesten fungerer ikke slik den skal for øyeblikket, men prøv igjen senere.',
       },
-      errorMessageCode: 'Feilmeldings-kode: %statusCode',
+      errorMessageCode: 'Feilmeldingskode: %statusCode',
       help: 'Her er noen lenker som kanskje kan hjelpe:',
     },
     ProgressIndicator: {

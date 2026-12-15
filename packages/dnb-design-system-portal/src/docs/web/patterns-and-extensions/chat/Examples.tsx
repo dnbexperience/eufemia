@@ -759,7 +759,7 @@ export function ChatWelcomeChips() {
       >
         <Suggestions>
           <Suggestion suggestion="Make a transfer" />
-          <Suggestion suggestion="Look at my spendings" />
+          <Suggestion suggestion="Look at my spending" />
           <Suggestion suggestion="Pay a bill" />
         </Suggestions>
       </Welcome>
