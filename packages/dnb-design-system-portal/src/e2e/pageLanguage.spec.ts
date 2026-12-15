@@ -80,7 +80,7 @@ test('keeps documentation in English and follows Settings for previews and popup
     .getByRole('button', { name: /Close|Lukk/ })
     .first()
     .click()
-  await expect(tools).not.toBeVisible()
+  await expect(tools).toBeHidden()
 
   await page.reload()
   await waitForApp(page)

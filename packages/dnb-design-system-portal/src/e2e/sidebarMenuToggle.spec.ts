@@ -40,7 +40,7 @@ test.describe('Reveal page boundaries with iOS scroll locking', () => {
       }
       expect(await page.evaluate(() => scrollY)).toBe(0)
       await dialog.locator('.dnb-modal__close-button').click()
-      await expect(dialog).not.toBeVisible()
+      await expect(dialog).toBeHidden()
       for (const selector of ['html', 'body']) {
         await expect(page.locator(selector)).toHaveCSS(
           'background-color',
@@ -146,7 +146,7 @@ test.describe('Reveal page boundaries with iOS scroll locking', () => {
     })
 
     await dialog.press('Escape')
-    await expect(dialog).not.toBeVisible()
+    await expect(dialog).toBeHidden()
 
     await test.step('restores the page after closing', expectPageBounds)
   })
@@ -203,20 +203,20 @@ test.describe('Reveal documentation demos', () => {
       await expect(target).toHaveAttribute('inert', '')
       await expect(
         page.locator('#portal-sidebar-menu-drawer')
-      ).not.toBeVisible()
+      ).toBeHidden()
       await expect(target).toHaveAttribute('aria-hidden', 'true')
       await dialog.press('Escape')
-      await expect(dialog).not.toBeVisible()
+      await expect(dialog).toBeHidden()
       await expect(trigger).toBeFocused()
       await expect(target).not.toHaveAttribute('inert')
       await trigger.click()
       await dialog.locator('.dnb-modal__close-button').click()
-      await expect(dialog).not.toBeVisible()
+      await expect(dialog).toBeHidden()
       await expect(trigger).toBeFocused()
 
       if (example.title === 'Sidebar reveal demo') {
         await page.setViewportSize({ width: 1200, height: 900 })
-        await expect(trigger).not.toBeVisible()
+        await expect(trigger).toBeHidden()
         await expect(
           page.getByRole('navigation', { name: 'Application navigation' })
         ).toBeVisible()
@@ -258,7 +258,7 @@ test.describe('Reveal documentation demos', () => {
       await expect(target).toHaveAttribute('inert', '')
       await expect(
         page.locator('#portal-sidebar-menu-drawer')
-      ).not.toBeVisible()
+      ).toBeHidden()
       if (example.title === 'Drawer reveal demo') {
         const action = page.getByRole('button', {
           name: 'Menu action',
@@ -266,7 +266,7 @@ test.describe('Reveal documentation demos', () => {
         })
         await action.focus()
         await action.press('Enter')
-        await expect(page.getByRole('dialog')).not.toBeVisible()
+        await expect(page.getByRole('dialog')).toBeHidden()
         await expect(target).not.toHaveAttribute('inert')
       }
       await session.detach()
@@ -513,7 +513,7 @@ test.describe('Portal sidebar reveal', () => {
       )
     ).toBe('dialog')
     await page.keyboard.press('Escape')
-    await expect(dialog).not.toBeVisible()
+    await expect(dialog).toBeHidden()
     await expect(trigger).toBeFocused()
     await expect
       .poll(() =>
@@ -534,13 +534,13 @@ test.describe('Portal sidebar reveal', () => {
     await trigger.click()
     await expect(dialog).toBeFocused()
     await page.mouse.click(375, 200)
-    await expect(dialog).not.toBeVisible()
+    await expect(dialog).toBeHidden()
     await expect(trigger).toBeFocused()
 
     await trigger.click()
     await expect(dialog).toBeVisible()
     await page.setViewportSize({ width: 1600, height: 1000 })
-    await expect(dialog).not.toBeVisible()
+    await expect(dialog).toBeHidden()
     await expect(surface).not.toHaveClass(/dnb-drawer__reveal-target/)
     await expect(page.locator('html')).not.toHaveAttribute(
       'data-dnb-modal-active'
@@ -604,7 +604,7 @@ test.describe('Portal sidebar reveal', () => {
     })
     await expect(surface).not.toHaveClass(/dnb-drawer__reveal-dragging/)
     await link.click()
-    await expect(dialog).not.toBeVisible()
+    await expect(dialog).toBeHidden()
     await expect(page).toHaveURL(/design-principles/)
   })
 
@@ -640,9 +640,9 @@ test.describe('Portal sidebar reveal', () => {
     }
 
     await drag(24, 80)
-    await expect(dialog).not.toBeVisible()
+    await expect(dialog).toBeHidden()
     await drag(24, 300, true)
-    await expect(dialog).not.toBeVisible()
+    await expect(dialog).toBeHidden()
 
     const closedX = await surface.evaluate(
       (element) => element.getBoundingClientRect().x
@@ -730,7 +730,7 @@ test.describe('Portal sidebar reveal', () => {
     await drag(375, 320)
     await expect(dialog).toBeVisible()
     await drag(375, 100)
-    await expect(dialog).not.toBeVisible()
+    await expect(dialog).toBeHidden()
     await expect(surface).not.toHaveClass(/dnb-drawer__reveal-target/)
     const trigger = page.locator('#toggle-sidebar-menu')
     await expect(trigger).toBeFocused()
@@ -838,7 +838,7 @@ test.describe('Portal sidebar reveal', () => {
         })
     )
     await touch('touchEnd')
-    await expect(dialog).not.toBeVisible()
+    await expect(dialog).toBeHidden()
     const positions = await settling
     expect(positions.length).toBeGreaterThan(1)
     positions.forEach((position, index) => {
@@ -856,7 +856,7 @@ test.describe('Portal sidebar reveal', () => {
       await touch('touchMove', 30, y)
     }
     await touch('touchEnd')
-    await expect(dialog).not.toBeVisible()
+    await expect(dialog).toBeHidden()
     await expect
       .poll(() => page.evaluate(() => window.scrollY))
       .toBeGreaterThan(0)
@@ -891,7 +891,7 @@ test.describe('Portal sidebar reveal', () => {
       tapBounds.y + tapBounds.height / 2
     )
     await touch('touchEnd')
-    await expect(dialog).not.toBeVisible()
+    await expect(dialog).toBeHidden()
     await expect(page).not.toHaveURL(url)
     await session.detach()
   })
@@ -981,7 +981,7 @@ test.describe('SidebarMenu toggle', () => {
     await expect(dialog).toBeVisible()
     await expect(toggle).toHaveAttribute('aria-hidden', 'true')
     await page.keyboard.press('Escape')
-    await expect(dialog).not.toBeVisible()
+    await expect(dialog).toBeHidden()
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
     await expect(toggle).toBeFocused()
   })
@@ -1212,7 +1212,7 @@ test.describe('SidebarMenu toggle', () => {
     await expect(page.locator('#toggle-example-drawer')).toBeVisible()
     await page.reload()
     await waitForApp(page)
-    await expect(page.locator('#toggle-example-drawer')).not.toBeVisible()
+    await expect(page.locator('#toggle-example-drawer')).toBeHidden()
     await expect(external).toHaveAttribute('aria-expanded', 'false')
   })
 

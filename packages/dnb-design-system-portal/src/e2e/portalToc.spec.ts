@@ -331,7 +331,7 @@ test.describe('Portal table of contents', () => {
     await expect(toc.getByRole('link')).toHaveCount(total)
     await expect(
       toc.getByRole('button', { name: 'Show all', exact: true })
-    ).not.toBeVisible()
+    ).toBeHidden()
   })
 
   test('marks the last section before the exact last scroll pixel, including zoomed text', async ({
@@ -967,7 +967,7 @@ test.describe('Portal table of contents', () => {
       )
       const before = await content.boundingBox()
       const navigation = page.locator('#content-grid-sidebar nav')
-      expect(await navigation.count()).toBe(1)
+      await expect(navigation).toHaveCount(1)
       await expect(navigation).toBeVisible()
       if (width < 1152) {
         await expect(navigation.getByRole('button')).toBeVisible()
@@ -1432,11 +1432,10 @@ test.describe('Portal table of contents', () => {
         .locator('#portal-sidebar-menu')
         .evaluate((element) => element.scrollWidth <= element.clientWidth)
     ).toBe(true)
-    expect(
-      await page
+    await expect(
+      page
         .locator('#tab-bar-content > ul')
         .filter({ has: page.locator('a[href^="#"]') })
-        .count()
-    ).toBe(0)
+    ).toHaveCount(0)
   })
 })

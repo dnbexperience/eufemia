@@ -45,9 +45,9 @@ for (const [javaScriptEnabled, title] of [
           )
           if (width <= 640) {
             await expect(trigger).toBeVisible()
-            await expect(inline).not.toBeVisible()
+            await expect(inline).toBeHidden()
           } else {
-            await expect(trigger).not.toBeVisible()
+            await expect(trigger).toBeHidden()
             await expect(inline).toBeVisible()
             if (compact) {
               await expect(inline).toHaveCSS('width', '64px')

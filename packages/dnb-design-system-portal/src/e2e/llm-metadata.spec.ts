@@ -28,7 +28,7 @@ test.describe('LLM integration', () => {
     // Visit home to inspect head links
     await page.goto('/')
 
-    const llmsLink = await page
+    const llmsLink = page
       .locator(
         'head link[rel="alternate"][type="text/plain"][href="/llms.txt"]'
       )
