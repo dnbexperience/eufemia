@@ -3,9 +3,16 @@
  *
  */
 
-import { useCallback, useContext, useEffect, useRef } from 'react'
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 import type { RefObject, SyntheticEvent } from 'react'
 import useMountEffect from '../../shared/helpers/useMountEffect'
+import { useIsomorphicLayoutEffect as useLayoutEffect } from '../../shared/helpers/useIsomorphicLayoutEffect'
 import { clsx } from 'clsx'
 import {
   disableBodyScroll,
@@ -522,20 +529,43 @@ export default function ModalContent(props: ModalContentProps) {
 
   const role = dialogRole || 'dialog'
 
+  // The base Modal renders neither a title element nor a content wrapper,
+  // so only reference elements that exist
+  const [missingTargets, setMissingTargets] = useState({
+    title: false,
+    content: false,
+  })
+  useLayoutEffect(() => {
+    const titleMissing =
+      Boolean(title) && !document.getElementById(usedContentId + '-title')
+    const contentMissing = !document.getElementById(
+      usedContentId + '-content'
+    )
+    setMissingTargets((prev) =>
+      prev.title === titleMissing && prev.content === contentMissing
+        ? prev
+        : { title: titleMissing, content: contentMissing }
+    )
+  }, [title, usedContentId, children])
+
+  const titleId =
+    title && !missingTargets.title ? usedContentId + '-title' : null
+
   const contentParams = {
     role,
     tabIndex: -1,
     'aria-modal': true,
-    'aria-labelledby': combineLabelledBy(
-      props,
-      title ? usedContentId + '-title' : null,
-      labelledBy
-    ),
+    'aria-labelledby': combineLabelledBy(props, titleId, labelledBy),
     'aria-describedby': combineDescribedBy(
       props,
-      usedContentId + '-content'
+      missingTargets.content ? null : usedContentId + '-content'
     ),
-    'aria-label': !title && !labelledBy ? dialogTitle : undefined,
+    'aria-label':
+      !titleId && !labelledBy
+        ? typeof title === 'string'
+          ? title
+          : dialogTitle
+        : undefined,
     className: clsx(
       'dnb-modal__content',
       'dnb-no-focus',

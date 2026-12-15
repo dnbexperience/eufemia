@@ -1852,7 +1852,11 @@ describe('Modal component', () => {
   })
 
   it('should have the correct aria-describedby', () => {
-    render(<Modal {...props} open />)
+    render(
+      <Modal {...props} open>
+        <DialogContent />
+      </Modal>
+    )
     expect(
       document.querySelector(
         `[aria-describedby="dnb-modal-${props.id}-content"]`
@@ -1899,8 +1903,32 @@ describe('Modal component', () => {
 
     rerender(<Modal {...props} title="now there is a title" />)
     expect(
-      document.querySelector('.dnb-modal__content')
-    ).not.toHaveAttribute('aria-label')
+      document
+        .querySelector('.dnb-modal__content')
+        .getAttribute('aria-label')
+    ).toBe('now there is a title')
+  })
+
+  it('should not reference a title or content element the base Modal does not render', () => {
+    const { rerender } = render(
+      <Modal {...props} title="Base title">
+        <p>Content</p>
+      </Modal>
+    )
+    fireEvent.click(document.querySelector('button'))
+
+    const content = document.querySelector('.dnb-modal__content')
+    expect(content).not.toHaveAttribute('aria-labelledby')
+    expect(content).not.toHaveAttribute('aria-describedby')
+    expect(content).toHaveAttribute('aria-label', 'Base title')
+
+    rerender(
+      <Modal {...props} title="Base title" labelledBy="custom-label">
+        <p id="custom-label">Content</p>
+      </Modal>
+    )
+    expect(content).toHaveAttribute('aria-labelledby', 'custom-label')
+    expect(content).not.toHaveAttribute('aria-label')
   })
 
   it('should have aria-labelledby and aria-describedby', () => {
