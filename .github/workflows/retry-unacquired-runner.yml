@@ -1,0 +1,75 @@
+name: Retry jobs without a runner
+
+# Hosted macOS runners are sometimes unavailable, and GitHub then cancels the queued job before it starts.
+
+on:
+  workflow_run:
+    workflows:
+      - Visual Regression Tests
+    types:
+      - completed
+
+permissions:
+  actions: write
+  checks: read
+
+jobs:
+  retry:
+    name: Re-run jobs that never got a runner
+
+    # At most two automatic attempts, and only for branches in this repository
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.run_attempt < 3 &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 5
+
+    steps:
+      - name: Re-run failed jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+
+          # A re-run joins the branch's concurrency group and would cancel the run of a newer push
+          branch_sha="$(gh api "repos/$GH_REPO/git/ref/heads/$HEAD_BRANCH" --jq '.object.sha' 2>/dev/null || true)"
+          if [ "$branch_sha" != "$HEAD_SHA" ]; then
+            echo "Skipping: $HEAD_BRANCH no longer points to $HEAD_SHA."
+            exit 0
+          fi
+
+          failed_jobs="$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | "\(.id) \(.conclusion) \(.runner_id // 0)"')"
+
+          if [ -z "$failed_jobs" ]; then
+            echo "Skipping: no failed jobs found."
+            exit 0
+          fi
+
+          while read -r job_id conclusion runner_id; do
+            unacquired=false
+            if [ "$conclusion" = "cancelled" ] && [ "$runner_id" = "0" ]; then
+              matches="$(gh api "repos/$GH_REPO/check-runs/$job_id/annotations" \
+                --jq '[.[] | select(.message | contains("was not acquired by Runner"))] | length')"
+              if [ "$matches" != "0" ]; then
+                unacquired=true
+              fi
+            fi
+
+            # Real failures need a person to look at them
+            if [ "$unacquired" != "true" ]; then
+              echo "Skipping: job $job_id ended with $conclusion for another reason."
+              exit 0
+            fi
+          done <<< "$failed_jobs"
+
+          echo "::notice::No runner was acquired in attempt $RUN_ATTEMPT of run $RUN_ID. Re-running the failed jobs."
+          gh run rerun "$RUN_ID" --failed
