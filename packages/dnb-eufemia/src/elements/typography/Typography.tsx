@@ -4,7 +4,7 @@
  */
 
 import { createContext, useContext } from 'react'
-import type { Ref, RefObject } from 'react'
+import type { JSX, Ref, RefObject } from 'react'
 import { clsx } from 'clsx'
 import type { DynamicElement } from '../../shared/types'
 import E from '../Element'
@@ -29,40 +29,11 @@ type TypographyInternalProps = {
   ref?: RefObject<HTMLElement> | Ref<unknown>
 }
 
-const Typography = (props: TypographyProps & TypographyInternalProps) => {
-  const {
-    element = 'p',
-    className,
-    size,
-    lineHeight,
-    align,
-    family,
-    weight,
-    decoration,
-    slant,
-    ...rest
-  } = useTypography(props)
-
-  const context = useContext(Context)
-
-  return (
-    <E
-      as={element as DynamicElement<unknown>}
-      {...rest}
-      className={clsx(
-        className,
-        size && `dnb-t__size--${size}`,
-        align && `dnb-t__align--${align}`,
-        family && `dnb-t__family--${family}`,
-        weight && `dnb-t__weight--${weight}`,
-        decoration && `dnb-t__decoration--${decoration}`,
-        slant && `dnb-t__slant--${slant}`,
-        context?.theme?.surface === 'dark' && 'dnb-t--surface-dark',
-        (lineHeight || (family !== 'display' && size)) &&
-          `dnb-t__line-height--${lineHeight || size}`
-      )}
-    />
-  )
+type TypographyComponent = {
+  (props: TypographyProps & TypographyInternalProps): JSX.Element
+  /** @deprecated use Typography.Context */
+  Provider: typeof Provider
+  Context: typeof Provider
 }
 
 const Provider = ({ children, ...rest }: TypographyProviderProps) => {
@@ -74,10 +45,46 @@ const Provider = ({ children, ...rest }: TypographyProviderProps) => {
   )
 }
 
+const Typography: TypographyComponent = Object.assign(
+  function Typography(props: TypographyProps & TypographyInternalProps) {
+    const {
+      element = 'p',
+      className,
+      size,
+      lineHeight,
+      align,
+      family,
+      weight,
+      decoration,
+      slant,
+      ...rest
+    } = useTypography(props)
+
+    const context = useContext(Context)
+
+    return (
+      <E
+        as={element as DynamicElement<unknown>}
+        {...rest}
+        className={clsx(
+          className,
+          size && `dnb-t__size--${size}`,
+          align && `dnb-t__align--${align}`,
+          family && `dnb-t__family--${family}`,
+          weight && `dnb-t__weight--${weight}`,
+          decoration && `dnb-t__decoration--${decoration}`,
+          slant && `dnb-t__slant--${slant}`,
+          context?.theme?.surface === 'dark' && 'dnb-t--surface-dark',
+          (lineHeight || (family !== 'display' && size)) &&
+            `dnb-t__line-height--${lineHeight || size}`
+        )}
+      />
+    )
+  },
+  { Provider, Context: Provider }
+)
+
 withComponentMarkers(Typography, { _supportsSpacingProps: true })
-/** @deprecated use Typography.Context */
-Typography.Provider = Provider
-Typography.Context = Provider
 
 export default Typography
 export { Provider }
