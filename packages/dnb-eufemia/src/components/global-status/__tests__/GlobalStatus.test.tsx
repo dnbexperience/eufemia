@@ -126,6 +126,32 @@ describe('GlobalStatus component', () => {
     expect(titleContent[0].textContent).toBe('Read this and the terms.')
   })
 
+  it('should keep inline text content together in one element', () => {
+    render(
+      <GlobalStatus
+        show
+        noAnimation
+        title="Title"
+        text={
+          <>
+            Read <strong>this</strong> and the <a href="/">terms</a>.
+          </>
+        }
+        items={['Item']}
+      />
+    )
+
+    const content = document.querySelector(
+      '.dnb-global-status__message__content'
+    )
+    const textContent = Array.from(content.childNodes).filter(
+      (node) => !(node as Element).matches?.('.dnb-ul')
+    )
+
+    expect(textContent).toHaveLength(1)
+    expect(textContent[0].textContent).toBe('Read this and the terms.')
+  })
+
   it('should have correct attributes like "aria-live"', async () => {
     const { rerender } = render(<GlobalStatus autoScroll={false} />)
     expect(document.querySelector('[aria-live]')).toBeInTheDocument()
