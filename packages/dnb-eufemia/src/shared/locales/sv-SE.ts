@@ -71,7 +71,7 @@ export default {
         title: 'Tyvärr, något gick fel!',
         text: 'Tjänsten fungerar inte som den ska just nu, men försök igen senare.',
       },
-      errorMessageCode: 'Felmeddelande-kod: %statusCode',
+      errorMessageCode: 'Felmeddelandekod: %statusCode',
       help: 'Här är några länkar som kanske kan hjälpa:',
     },
     ProgressIndicator: {
@@ -135,7 +135,7 @@ export default {
     },
     HelpButton: {
       title: 'Hjälptext',
-      ariaRole: 'Hjälp-knapp',
+      ariaRole: 'Hjälpknapp',
     },
     Input: {
       submitButtonTitle: 'Sök',

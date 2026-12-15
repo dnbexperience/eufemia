@@ -226,7 +226,7 @@ describe('Modal component', () => {
     const buttonElem = document.querySelector('button.dnb-modal__trigger')
     expect(buttonElem.getAttribute('aria-label')).toBe(props.title)
     expect(buttonElem.getAttribute('aria-roledescription')).toBe(
-      'Hjelp-knapp'
+      'Hjelpeknapp'
     )
     fireEvent.click(document.querySelector('button'))
     expect(document.querySelector('.dnb-modal__title').textContent).toBe(
@@ -2202,7 +2202,7 @@ describe('Modal component', () => {
 })
 
 describe('Modal trigger', () => {
-  const roledescription = 'Hjelp-knapp'
+  const roledescription = 'Hjelpeknapp'
 
   // Deprecated: triggerAttributes – remove this test in v13
   it('will act by default as a HelpButton', () => {
