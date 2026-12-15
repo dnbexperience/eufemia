@@ -3,7 +3,7 @@
  * way the published JavaScript does.
  */
 
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import globby from 'globby'
 import ts from 'typescript'
@@ -53,14 +53,98 @@ export function toEsmExports(fileName: string, text: string) {
     .replace(IMPORT_REQUIRE, 'import $1 from $2;')
 }
 
+function getRelativeSpecifiers(sourceFile: ts.SourceFile) {
+  const specifiers: Array<ts.StringLiteralLike> = []
+
+  const visit = (node: ts.Node) => {
+    let literal: ts.Node | undefined
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
+      literal = node.moduleSpecifier
+    } else if (ts.isExternalModuleReference(node)) {
+      literal = node.expression
+    } else if (
+      ts.isImportTypeNode(node) &&
+      ts.isLiteralTypeNode(node.argument)
+    ) {
+      literal = node.argument.literal
+    }
+    if (
+      literal &&
+      ts.isStringLiteralLike(literal) &&
+      /^\.\.?(\/|$)/.test(literal.text)
+    ) {
+      specifiers.push(literal)
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sourceFile)
+
+  return specifiers
+}
+
+/**
+ * Adds the file extension to relative imports, like in the published
+ * JavaScript. The package is an ES module package, so Node.js resolution
+ * (`moduleResolution: node16` or `nodenext`) needs it. Without it, consumers
+ * using that resolution get no types for the package.
+ */
+export function addImportExtensions(
+  filePath: string,
+  text: string,
+  fileExists: (file: string) => boolean = existsSync
+) {
+  if (!filePath.endsWith('.d.ts')) {
+    return text
+  }
+
+  const sourceFile = ts.createSourceFile(
+    filePath,
+    text,
+    ts.ScriptTarget.Latest,
+    true
+  )
+  const dir = path.dirname(filePath)
+  let result = text
+
+  for (const literal of getRelativeSpecifiers(sourceFile).reverse()) {
+    const specifier = literal.text
+    if (/\.(c|m)?js$|\.json$/.test(specifier)) {
+      continue
+    }
+
+    const target = path.resolve(dir, specifier)
+    const asDirectory = specifier.replace(/\/?$/, '/')
+    const replacement =
+      !/\/$|^\.\.?$/.test(specifier) && fileExists(`${target}.d.ts`)
+        ? `${specifier}.js`
+        : fileExists(path.join(target, 'index.d.ts'))
+          ? `${asDirectory}index.js`
+          : fileExists(`${target}.d.cts`)
+            ? `${specifier}.cjs`
+            : null
+    if (replacement) {
+      const start = literal.getStart(sourceFile) + 1
+      result =
+        result.slice(0, start) +
+        replacement +
+        result.slice(start + specifier.length)
+    }
+  }
+
+  return result
+}
+
 export function transformTypeDeclaration(
-  fileName: string,
+  filePath: string,
   text: string,
   { esm }: { esm: boolean }
 ) {
+  const fileName = path.basename(filePath)
   const result = removeStyleImports(fileName, text)
 
-  return esm ? toEsmExports(fileName, result) : result
+  return esm
+    ? addImportExtensions(filePath, toEsmExports(fileName, result))
+    : result
 }
 
 /**
@@ -77,9 +161,7 @@ export async function transformTypeDeclarations(
 
   for (const file of files) {
     const text = readFileSync(file, 'utf8')
-    const result = transformTypeDeclaration(path.basename(file), text, {
-      esm,
-    })
+    const result = transformTypeDeclaration(file, text, { esm })
     if (result !== text) {
       writeFileSync(file, result)
     }
