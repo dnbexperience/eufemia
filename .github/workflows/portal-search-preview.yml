@@ -38,6 +38,7 @@ jobs:
         run: yarn workspace dnb-design-system-portal build
         env:
           PORTAL_SEARCH_MODE: release
+          PORTAL_SEARCH_PREVIEW_ID: ${{ github.run_id }}-${{ github.run_attempt }}
           PORTAL_PUBLIC_ORIGIN: ${{ env.PREVIEW_URL }}
 
       - name: Record the search index digest
@@ -46,8 +47,10 @@ jobs:
           set -euo pipefail
           file=packages/dnb-design-system-portal/.search-index/search-index.json
           digest=$(sha256sum "$file" | cut -d ' ' -f1)
-          grep -Fq "name=\"portal-search-index\" content=\"$digest\"" packages/dnb-design-system-portal/public/index.html
+          selector="preview-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$digest"
+          grep -Fq "name=\"portal-search-index\" content=\"$selector\"" packages/dnb-design-system-portal/public/index.html
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "selector=$selector" >> "$GITHUB_OUTPUT"
 
       - name: Upload and verify the preview index
         env:
@@ -60,7 +63,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          DIGEST: ${{ steps.index.outputs.digest }}
+          INDEX: ${{ steps.index.outputs.selector }}
         run: |
           set -euo pipefail
           yarn workspace dnb-design-system-portal wrangler pages deploy ./public \
@@ -70,7 +73,7 @@ jobs:
             echo
             echo "[Open the preview]($PREVIEW_URL/web/components/overview/)"
             echo
-            echo "Index digest: $DIGEST"
+            echo "Search index: $INDEX"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Setup Playwright
@@ -83,7 +86,7 @@ jobs:
         id: smoke
         env:
           PORTAL_SEARCH_PREVIEW_URL: ${{ env.PREVIEW_URL }}
-          PORTAL_SEARCH_PREVIEW_DIGEST: ${{ steps.index.outputs.digest }}
+          PORTAL_SEARCH_PREVIEW_INDEX: ${{ steps.index.outputs.selector }}
         run: yarn workspace dnb-design-system-portal playwright test --config=playwright.config.search-preview.ts
 
       - name: Store browser traces on failure

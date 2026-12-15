@@ -1,11 +1,11 @@
 import { defineConfig } from '@playwright/test'
-import { searchIndexDigest } from 'eufemia-portal-search/config'
+import { searchPreviewIndex } from 'eufemia-portal-search/config'
 
 const baseURL = process.env.PORTAL_SEARCH_PREVIEW_URL
-const digest = process.env.PORTAL_SEARCH_PREVIEW_DIGEST
-if (!baseURL || !digest || !searchIndexDigest.test(digest)) {
+const index = process.env.PORTAL_SEARCH_PREVIEW_INDEX
+if (!baseURL || !index || !searchPreviewIndex.test(index)) {
   throw new Error(
-    'Set PORTAL_SEARCH_PREVIEW_URL and PORTAL_SEARCH_PREVIEW_DIGEST'
+    'Set PORTAL_SEARCH_PREVIEW_URL and PORTAL_SEARCH_PREVIEW_INDEX'
   )
 }
 

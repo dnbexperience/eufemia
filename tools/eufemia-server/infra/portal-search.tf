@@ -38,6 +38,48 @@ resource "aws_s3_bucket_versioning" "portal_search" {
   }
 }
 
+resource "aws_s3_bucket_lifecycle_configuration" "portal_search" {
+  bucket = aws_s3_bucket.portal_search.id
+
+  depends_on = [aws_s3_bucket_versioning.portal_search]
+
+  rule {
+    id     = "expire-manual-preview-indexes"
+    status = "Enabled"
+
+    filter {
+      prefix = "v1/previews/"
+    }
+
+    expiration {
+      days = 14
+    }
+  }
+
+  # Removing an index creates a delete marker in this versioned bucket.
+  rule {
+    id     = "expire-noncurrent-versions"
+    status = "Enabled"
+
+    filter {}
+
+    noncurrent_version_expiration {
+      noncurrent_days = 1
+    }
+  }
+
+  rule {
+    id     = "remove-expired-delete-markers"
+    status = "Enabled"
+
+    filter {}
+
+    expiration {
+      expired_object_delete_marker = true
+    }
+  }
+}
+
 resource "aws_iam_role" "portal_search" {
   name                 = "${local.portal_search_name}-lambda"
   assume_role_policy   = data.aws_iam_policy_document.lambda_assume.json

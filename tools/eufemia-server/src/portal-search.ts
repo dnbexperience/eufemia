@@ -13,6 +13,7 @@ import { querySearch, SearchRequestError } from 'eufemia-portal-search/api'
 import {
   maxSearchIndexBytes,
   searchIndexDigest,
+  searchPreviewIndex,
 } from 'eufemia-portal-search/config'
 import { loadSearchIndex } from 'eufemia-portal-search/index'
 import { isEdgeAuthorized } from './transports/edge-auth.js'
@@ -114,8 +115,13 @@ async function getIndex(id: string) {
   if (index) {
     indexes.delete(id)
   } else {
-    const json = await readIndex('v1/indexes/' + id + '.json', pinned)
-    if (createHash('sha256').update(json).digest('hex') !== id) {
+    const preview = id.match(searchPreviewIndex)
+    const prefix = preview ? 'v1/previews/' : 'v1/indexes/'
+    const json = await readIndex(prefix + id + '.json', pinned)
+    if (
+      createHash('sha256').update(json).digest('hex') !==
+      (preview?.[1] ?? id)
+    ) {
       throw new SearchIndexError('InvalidIndexDigest')
     }
     index = loadSearchIndex(json)

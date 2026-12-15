@@ -8,11 +8,12 @@ fi
 mode=$1
 index=$2
 case "$mode" in
-  release) origin=https://eufemia.dnb.no; event=portal-search-index ;;
+  release) origin=https://eufemia.dnb.no; event=portal-search-index; index_selector=$DIGEST ;;
   preview)
     origin=$PREVIEW_URL
     [[ "$origin" =~ ^https://search-preview-[0-9]+-[0-9]+\.eufemia-e25\.pages\.dev$ ]]
     event=portal-search-preview-index
+    index_selector="preview-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$DIGEST"
     ;;
   *) echo 'Invalid search publication mode.' >&2; exit 1 ;;
 esac
@@ -47,14 +48,14 @@ verify() {
     --data-urlencode "index=$selector" --data-urlencode 'platform=web' \
     --data-urlencode 'q=keyboard shortcut' "$endpoint") &&
     [[ "$allow_origin" == "$request_origin" ]] &&
-    jq -e --arg digest "$DIGEST" --arg mode "$mode" '
-      .index == $digest and (.hits | type == "array") and
+    jq -e --arg index "$index_selector" --arg mode "$mode" '
+      .index == $index and (.hits | type == "array") and
       ($mode == "preview" or (.hits | any(.url == "/web/components/search/#keyboard-shortcut" and .title != "")))
     ' "$workdir/body" >/dev/null
 }
 
 verified() {
-  verify "$DIGEST" "$origin" &&
+  verify "$index_selector" "$origin" &&
     { [[ "$mode" == preview ]] || verify latest https://pr-1.eufemia-e25.pages.dev; }
 }
 
