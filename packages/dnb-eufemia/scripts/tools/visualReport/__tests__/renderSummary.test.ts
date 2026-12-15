@@ -31,7 +31,7 @@ describe('renderVisualReportSummary', () => {
     )
   })
 
-  it('pluralises the count and verb for several failures', () => {
+  it('pluralizes the count and verb for several failures', () => {
     const md = renderVisualReportSummary({
       failures: [makeFailure(), makeFailure()],
     })

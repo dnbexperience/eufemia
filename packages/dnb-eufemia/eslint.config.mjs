@@ -605,7 +605,7 @@ export default [
     },
   },
   {
-    // Vitest browser-mode screenshot tests use the plain Jest-flavoured API
+    // Vitest browser-mode screenshot tests use the plain Jest-flavored API
     // (`describe` / `it`). Lint them with @vitest/eslint-plugin instead of
     // eslint-plugin-playwright.
     files: ['**/*.screenshot.test.{ts,tsx}'],

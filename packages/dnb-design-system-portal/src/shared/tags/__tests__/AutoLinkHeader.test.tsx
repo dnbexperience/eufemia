@@ -121,7 +121,7 @@ describe('AutoLinkHeader', () => {
     expect(anchor?.getAttribute('id')).toBe('v11130')
   })
 
-  it('honours a custom id without rendering the marker', () => {
+  it('honors a custom id without rendering the marker', () => {
     render(
       <MemoryRouter>
         <AutoLinkHeader level={1}>

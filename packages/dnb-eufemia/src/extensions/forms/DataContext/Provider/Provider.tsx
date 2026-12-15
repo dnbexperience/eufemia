@@ -477,7 +477,7 @@ export default function Provider<Data extends JsonObject>(
   const fieldStatusRef = useRef<Record<Path, EventStateObject>>({})
   const fieldStateRef = useRef<Record<Path, SubmitState>>({})
   const onSubmitContinueRef = useRef<(() => void) | null>(null)
-  const submitContinuationCancelledRef = useRef(false)
+  const submitContinuationCanceledRef = useRef(false)
   const validationVersionRef = useRef(0)
   const bumpValidationVersionRef = useRef<() => void>(() => null)
 
@@ -769,7 +769,7 @@ export default function Provider<Data extends JsonObject>(
   const setFieldState: ContextState['setFieldState'] = useCallback(
     (path, fieldState, { cancelPendingSubmit = false } = {}) => {
       if (cancelPendingSubmit) {
-        submitContinuationCancelledRef.current = true
+        submitContinuationCanceledRef.current = true
         onSubmitContinueRef.current = null
       }
 
@@ -1647,7 +1647,7 @@ export default function Provider<Data extends JsonObject>(
       } = args
 
       if (!skipFieldValidation) {
-        submitContinuationCancelledRef.current = false
+        submitContinuationCanceledRef.current = false
       }
 
       setSubmitState({
@@ -1767,7 +1767,7 @@ export default function Provider<Data extends JsonObject>(
 
           if (
             !skipFieldValidation &&
-            !submitContinuationCancelledRef.current
+            !submitContinuationCanceledRef.current
           ) {
             // Add an event listener to continue the submit after the pending state is resolved
             onSubmitContinueRef.current = () => {

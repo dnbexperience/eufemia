@@ -9,7 +9,7 @@ on:
       - 'next'
       - '*.x'
 
-# Releases queue; they are never cancelled mid-flight. semantic-release pushes
+# Releases queue; they are never canceled mid-flight. semantic-release pushes
 # the version tag and the changelog commit BEFORE the publish plugins run (see
 # semantic-release's index.js: `tag()` and `push()` precede `plugins.publish()`),
 # so a run interrupted in that window leaves the tag in git with nothing on npm.
@@ -19,7 +19,7 @@ on:
 # release branch enough to trigger that, which is why releases wait instead.
 #
 # Queueing keeps at most one run pending per group (GitHub's default `single`
-# behaviour): a newer push supersedes the earlier run while it is still pending,
+# behavior): a newer push supersedes the earlier run while it is still pending,
 # which is safe — semantic-release analyses every commit since the last tag, so
 # the superseded commits are still released by the run that does start.
 concurrency:
@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
 
     # Bound how long a release can occupy the concurrency group. Because releases
-    # now queue instead of cancelling (see the note above), a stuck run would
+    # now queue instead of canceling (see the note above), a stuck run would
     # hold back every later release, and GitHub's default job limit is 6 hours.
     # The whole release job on the previous single-job workflow measured 7-20
     # minutes; this job adds the two consumer smoke builds on top, so 45 minutes
@@ -355,7 +355,7 @@ jobs:
       # validation went first, the `--ignore-scripts` flag inside
       # validatePackageContents.mjs would be the only thing standing between a
       # re-added `scripts` entry and code execution in this job. Rejecting the
-      # manifest first means that flag is defence in depth rather than the sole
+      # manifest first means that flag is defense in depth rather than the sole
       # control. The reorder is otherwise inert: this step overwrites the
       # `.releaserc.json` prepareForRelease already put on the artifact, so
       # validation still sees the same packed file set.
@@ -634,7 +634,7 @@ jobs:
           '
 
           # Vulnerability report over the same production scope. yarn npm audit
-          # emits NDJSON (one advisory per line); normalise it into a single
+          # emits NDJSON (one advisory per line); normalize it into a single
           # JSON document, capturing the exit status so an audit that could not
           # run is never recorded as a clean result.
           audit_exit=0

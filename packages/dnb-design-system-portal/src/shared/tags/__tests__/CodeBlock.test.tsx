@@ -1343,7 +1343,7 @@ describe('CodeBlock', () => {
       ).toBeTruthy()
     })
 
-    it('should render the toolbar as a labelled group, not as a landmark', () => {
+    it('should render the toolbar as a labeled group, not as a landmark', () => {
       const { container } = render(
         <CodeBlock reactLive scope={{}} language="jsx">
           {'<div>Hello</div>'}

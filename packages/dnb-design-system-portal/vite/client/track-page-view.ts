@@ -179,7 +179,7 @@ type PageViewEvent = {
 /**
  * The in-app path to record for a location: its pathname, query and hash.
  *
- * Sent raw on purpose: minimisation is centralised in the collector's
+ * Sent raw on purpose: minimization is centralized in the collector's
  * `normalizeTrackedPath`, which drops search terms and other incidental query
  * values at ingest. Do not strip here — that would only duplicate, and risk
  * drifting from, the authoritative server-side allow-list.

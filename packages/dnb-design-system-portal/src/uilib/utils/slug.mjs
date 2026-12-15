@@ -68,7 +68,7 @@ export function getSlugFromMdxHeading(source) {
  * Take the `{#custom-id}` declaration out of a heading's React children, so
  * the markdown syntax does not render as visible text. Only string children
  * can carry it, but it has to go without collapsing the spacing around
- * neighbouring elements.
+ * neighboring elements.
  */
 export function stripCustomMarkdownId(children) {
   if (typeof children === 'string') {
