@@ -1929,6 +1929,21 @@ describe('Modal component', () => {
     ).toBe('dnb-modal-modal_id-content')
   })
 
+  it('should add labelledBy to aria-labelledby in addition to the title', () => {
+    render(
+      <Modal {...props} labelledBy="custom-label">
+        <DialogContent />
+      </Modal>
+    )
+    fireEvent.click(document.querySelector('button'))
+
+    expect(
+      document
+        .querySelector('.dnb-modal__content')
+        .getAttribute('aria-labelledby')
+    ).toBe('dnb-modal-modal_id-title custom-label')
+  })
+
   // Deprecated: triggerAttributes – remove this test in v13
   it('should have no icon', () => {
     render(<Modal triggerAttributes={{ text: 'Open Modal' }} />)

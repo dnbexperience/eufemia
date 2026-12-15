@@ -36,10 +36,9 @@ export const ModalExampleStateOnly = () => (
               onClick={() => setModalState((s) => !s)}
             />
             <Modal
-              title="Modal Title"
               omitTriggerButton
               open={modalIsActive}
-              labelledBy="custom-triggerer"
+              labelledBy="custom-modal-label"
               onClose={() => setModalState(false)}
             >
               <div
@@ -48,7 +47,9 @@ export const ModalExampleStateOnly = () => (
                   backgroundColor: 'var(--token-color-background-neutral)',
                 }}
               >
-                <P>This Modal was opened by a custom trigger button.</P>
+                <P id="custom-modal-label">
+                  This Modal was opened by a custom trigger button.
+                </P>
               </div>
             </Modal>
           </>
