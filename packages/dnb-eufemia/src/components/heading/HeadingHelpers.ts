@@ -241,6 +241,7 @@ export function startHeadingRegistration(
     hasDirective: Boolean(
       globalResetNextTime.current || globalNextLevel.current
     ),
+    hasMountedHeadings: countHeadings > 0,
     props,
     context: {
       level: contextCounter.level,
@@ -311,12 +312,25 @@ export function commitHeadingRegistration(counter: HeadingCounter) {
   discarded.forEach((previous, index) => {
     if (
       previous.registration &&
+      previous.contextCounter === counter.contextCounter &&
       isSameHeading(previous.registration.props, registration.props)
     ) {
       attemptIndex = index
     }
   })
-  const attempt = discarded[attemptIndex] ?? null
+  let attempt = discarded[attemptIndex] ?? null
+
+  // Strict Mode can drop the global counter while headings are mounted, and
+  // a snapshot from the new, empty counter does not know about them
+  const snapshot = attempt?.registration.context
+  if (
+    snapshot &&
+    attempt.registration.hasMountedHeadings &&
+    !snapshot._isReady &&
+    !snapshot.lastHeadingLevel
+  ) {
+    attempt = null
+  }
 
   if (
     discarded
@@ -355,14 +369,21 @@ export function commitHeadingRegistration(counter: HeadingCounter) {
     globalSyncCounter.current = basedOn
   }
 
-  if (
-    !context.lastRegistration ||
-    !isCommitted(context.lastRegistration)
-  ) {
-    context.lastRegistration = counter
-  }
-
   return true
+}
+
+/**
+ * After a heading recalculated its level, the context continues from the
+ * last heading that registered, as when the headings rendered.
+ */
+export function continueFromLastRegistration(counter: HeadingCounter) {
+  const context = counter.contextCounter
+  const last = context.lastRegistration
+
+  if (last && last !== counter) {
+    context.level = last.level
+    context.lastHeadingLevel = last.lastHeadingLevel
+  }
 }
 
 function report(debug, source, ...reports) {
