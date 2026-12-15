@@ -149,7 +149,9 @@ function ProgressIndicator(props: ProgressIndicatorAllProps) {
       )}
       {usedIndicatorLabel && (
         <span className="dnb-progress-indicator__label dnb-p">
-          {usedIndicatorLabel}
+          <span className="dnb-progress-indicator__label__text">
+            {usedIndicatorLabel}
+          </span>
         </span>
       )}
     </span>
