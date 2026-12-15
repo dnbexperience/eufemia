@@ -11,7 +11,7 @@ test('keeps Chat.Info and the AI overview on separate routes', async ({
   await expect(info).toContainText('Do not share personal information')
   await expect(info.locator('a')).toHaveAttribute(
     'href',
-    'https://www.dnb.no/personvern'
+    'https://www.dnb.no/om-oss/personvern'
   )
   await expect(info).toHaveCSS('font-size', '16px')
 
@@ -30,7 +30,7 @@ test('keeps Chat.Info and the AI overview on separate routes', async ({
     })
   ).toBeVisible()
 
-  await page.goto('/web/patterns-and-extensions/chat/about/')
+  await page.goto('/web/patterns-and-extensions/chat/')
   await waitForApp(page)
   await expect(page.locator('h1')).toHaveAccessibleName('Using Chat')
   await page

@@ -169,6 +169,288 @@ describe('Form.Handler', () => {
     )
   })
 
+  it('should transform the initial and external "data" with "transformIn"', () => {
+    const onSubmit = vi.fn()
+
+    const transformIn = ({ path, value }) => {
+      if (path === '/foo' && value === 'foo') {
+        return 'transformed'
+      }
+      return value
+    }
+
+    const { rerender } = render(
+      <Form.Handler
+        data={{ foo: 'foo', bar: '' }}
+        onSubmit={onSubmit}
+        transformIn={transformIn}
+      >
+        <Field.String path="/foo" />
+        <Field.String path="/bar" />
+      </Form.Handler>
+    )
+
+    const [foo, bar] = Array.from(document.querySelectorAll('input'))
+    expect(foo).toHaveValue('transformed')
+
+    fireEvent.submit(document.querySelector('form'))
+    expect(onSubmit).toHaveBeenLastCalledWith(
+      { foo: 'transformed', bar: '' },
+      expect.anything()
+    )
+
+    fireEvent.change(bar, { target: { value: 'bar' } })
+    fireEvent.submit(document.querySelector('form'))
+    expect(onSubmit).toHaveBeenLastCalledWith(
+      { foo: 'transformed', bar: 'bar' },
+      expect.anything()
+    )
+
+    rerender(
+      <Form.Handler
+        data={{ foo: 'foo', bar: 'baz' }}
+        onSubmit={onSubmit}
+        transformIn={transformIn}
+      >
+        <Field.String path="/foo" />
+        <Field.String path="/bar" />
+      </Form.Handler>
+    )
+
+    expect(foo).toHaveValue('transformed')
+    expect(bar).toHaveValue('baz')
+
+    fireEvent.submit(document.querySelector('form'))
+    expect(onSubmit).toHaveBeenLastCalledWith(
+      { foo: 'transformed', bar: 'baz' },
+      expect.anything()
+    )
+  })
+
+  it('should transform the new "data" and not the previous data with "transformIn"', () => {
+    const onSubmit = vi.fn()
+
+    const transformIn = ({ value }) => {
+      if (typeof value === 'string') {
+        return value.toUpperCase()
+      }
+
+      return value ?? 'fallback'
+    }
+
+    const { rerender } = render(
+      <Form.Handler onSubmit={onSubmit} transformIn={transformIn}>
+        <Field.String path="/foo" />
+      </Form.Handler>
+    )
+
+    rerender(
+      <Form.Handler
+        data={{ foo: 'foo', bar: 'bar', settings: { name: 'name' } }}
+        onSubmit={onSubmit}
+        transformIn={transformIn}
+      >
+        <Field.String path="/foo" />
+      </Form.Handler>
+    )
+
+    expect(document.querySelector('input')).toHaveValue('FOO')
+
+    fireEvent.submit(document.querySelector('form'))
+    expect(onSubmit).toHaveBeenLastCalledWith(
+      {
+        foo: 'FOO',
+        bar: 'BAR',
+        settings: { name: 'NAME' },
+      },
+      expect.anything()
+    )
+
+    rerender(
+      <Form.Handler
+        data={{ foo: 'baz' }}
+        onSubmit={onSubmit}
+        transformIn={transformIn}
+      >
+        <Field.String path="/foo" />
+      </Form.Handler>
+    )
+
+    expect(document.querySelector('input')).toHaveValue('BAZ')
+
+    fireEvent.submit(document.querySelector('form'))
+    expect(onSubmit).toHaveBeenLastCalledWith(
+      { foo: 'BAZ' },
+      expect.anything()
+    )
+  })
+
+  it('should transform "defaultData" with "transformIn"', () => {
+    const onSubmit = vi.fn()
+
+    render(
+      <StrictMode>
+        <Form.Handler
+          defaultData={{ foo: 'foo' }}
+          onSubmit={onSubmit}
+          transformIn={({ value }) => {
+            return value === 'foo' ? 'transformed' : value
+          }}
+        >
+          <Field.String path="/foo" />
+        </Form.Handler>
+      </StrictMode>
+    )
+
+    expect(document.querySelector('input')).toHaveValue('transformed')
+
+    fireEvent.submit(document.querySelector('form'))
+    expect(onSubmit).toHaveBeenLastCalledWith(
+      { foo: 'transformed' },
+      expect.anything()
+    )
+  })
+
+  it('should not give "transformIn" the object and array paths of the initial data, like on changes', () => {
+    const onSubmit = vi.fn()
+    const transformIn = vi.fn(({ path, value }) => {
+      return path === '/name' ? value : value.trim()
+    })
+
+    render(
+      <Form.Handler
+        defaultData={{
+          name: 'Name',
+          address: { street: ' Street ' },
+          list: [' item '],
+        }}
+        onSubmit={onSubmit}
+        transformIn={transformIn}
+      >
+        <Field.String path="/name" />
+      </Form.Handler>
+    )
+
+    expect(transformIn.mock.calls.map(([{ path }]) => path)).toEqual([
+      '/name',
+      '/address/street',
+      '/list/0',
+    ])
+
+    fireEvent.submit(document.querySelector('form'))
+    expect(onSubmit).toHaveBeenLastCalledWith(
+      { name: 'Name', address: { street: 'Street' }, list: ['item'] },
+      expect.anything()
+    )
+  })
+
+  it('should give "transformIn" the array of a mounted field when the "data" property changes, like on changes', () => {
+    const transformIn = vi.fn(({ value }) => value)
+    const paths = () => transformIn.mock.calls.map(([{ path }]) => path)
+    const options = [
+      { value: 'a', title: 'A' },
+      { value: 'b', title: 'B' },
+    ]
+
+    const { rerender } = render(
+      <Form.Handler data={{ items: ['a'] }} transformIn={transformIn}>
+        <Field.MultiSelection
+          path="/items"
+          variant="inline"
+          data={options}
+        />
+      </Form.Handler>
+    )
+
+    expect(paths()).toEqual(['/items/0'])
+
+    transformIn.mockClear()
+    rerender(
+      <Form.Handler data={{ items: ['b'] }} transformIn={transformIn}>
+        <Field.MultiSelection
+          path="/items"
+          variant="inline"
+          data={options}
+        />
+      </Form.Handler>
+    )
+
+    expect(paths()).toEqual(['/items', '/items/0'])
+  })
+
+  it.each([
+    ['the same data', (data: { name: string }) => data],
+    ['a copy of the data', (data: { name: string }) => ({ ...data })],
+  ])(
+    'should skip transformIn when onChange passes %s back',
+    (_, passBack) => {
+      const onSubmit = vi.fn()
+      const onChange = vi.fn()
+
+      function ControlledForm() {
+        const [data, setData] = useState({ name: '' })
+
+        return (
+          <Form.Handler
+            data={data}
+            onChange={(nextData) => {
+              onChange(nextData)
+              setData(passBack(nextData))
+            }}
+            onSubmit={onSubmit}
+            transformIn={({ value }) => `${value}!`}
+          >
+            <Field.String path="/name" />
+          </Form.Handler>
+        )
+      }
+
+      render(<ControlledForm />)
+
+      const input = document.querySelector('input')
+      fireEvent.change(input, { target: { value: 'Name' } })
+      expect(onChange).toHaveBeenCalledWith({ name: 'Name!' })
+      expect(input).toHaveValue('Name!')
+
+      fireEvent.submit(document.querySelector('form'))
+      expect(onSubmit).toHaveBeenLastCalledWith(
+        { name: 'Name!' },
+        expect.anything()
+      )
+    }
+  )
+
+  it('should give "transformIn" the new "data" after a "data" property change', () => {
+    const transformIn = ({ path, value, data }) => {
+      if (path === '/full') {
+        return `${data.first}-${data.last}`
+      }
+      return value
+    }
+
+    const { rerender } = render(
+      <Form.Handler
+        data={{ first: 'a', last: 'b', full: '' }}
+        transformIn={transformIn}
+      >
+        <Field.String path="/full" />
+      </Form.Handler>
+    )
+
+    expect(document.querySelector('input')).toHaveValue('a-b')
+
+    rerender(
+      <Form.Handler
+        data={{ first: 'c', last: 'd', full: '' }}
+        transformIn={transformIn}
+      >
+        <Field.String path="/full" />
+      </Form.Handler>
+    )
+
+    expect(document.querySelector('input')).toHaveValue('c-d')
+  })
+
   it('should call preventDefault', () => {
     const onSubmit: OnSubmit = vi.fn()
 
@@ -530,6 +812,37 @@ describe('Form.Handler', () => {
       expect(
         JSON.parse(window.sessionStorage.getItem('test-data'))
       ).toEqual({ username: 'ola', user: {} })
+    })
+
+    window.sessionStorage.removeItem('test-data')
+  })
+
+  it('should not store card numbers or security codes in session storage', async () => {
+    render(
+      <Form.Handler sessionStorageId="test-data">
+        <Field.String path="/name" autoComplete="cc-name" />
+        <Field.String path="/cardNumber" autoComplete="cc-number" />
+        <Field.String path="/securityCode" autoComplete="billing cc-csc" />
+        <Field.String
+          path="/cardNumberUpper"
+          // Upper case checks that the match ignores case.
+          autoComplete={'CC-NUMBER' as 'cc-number'}
+        />
+      </Form.Handler>
+    )
+
+    const [name, cardNumber, securityCode, cardNumberUpper] = Array.from(
+      document.querySelectorAll('input')
+    )
+    await userEvent.type(name, 'Ola')
+    await userEvent.type(cardNumber, '4111111111111111')
+    await userEvent.type(securityCode, '123')
+    await userEvent.type(cardNumberUpper, '5555')
+
+    await waitFor(() => {
+      expect(
+        JSON.parse(window.sessionStorage.getItem('test-data'))
+      ).toEqual({ name: 'Ola' })
     })
 
     window.sessionStorage.removeItem('test-data')

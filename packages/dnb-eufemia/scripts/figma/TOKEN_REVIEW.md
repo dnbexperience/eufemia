@@ -11,9 +11,9 @@ The report lists resolved values for every changed semantic token in DNB, Sbanke
 
 The checked pairs are listed in tokenReview.ts:
 
-- Main, secondary, action and error text on neutral and information surfaces: 4.5:1.
-- Information icons, strokes and focus outlines: 3:1.
-- Neutral UI fills on their parent surfaces: 1.01:1, to detect a fill becoming identical to its background. This is a visibility check, not a WCAG requirement.
+- Text on backgrounds: 4.5:1.
+- Graphical elements on backgrounds (like icons, strokes and focus outlines): 3:1.
+- Fills on backgrounds: 1.01:1, to detect identical colors. This is not a WCAG requirement.
 
 A transparent background is composited over the pair's transparency background, which defaults to the page background. The transparency background is then also part of the pair.
 
@@ -32,6 +32,13 @@ The held back tokens are written to the lock file and listed first in the report
 
 To override a token by hand, add an entry to the lock file and run make-properties. An entry needs `theme` (the mode name, such as `Coconut dark`), `token` and `declaration` (the CSS value, such as `var(--coconut-brown-100)`). `fallback` is optional, and make-properties fails if `declaration` is missing. The remaining fields are only used by the report. A manual entry lasts until the next fetch: it is kept, with all fields filled in, while the new Figma value still lowers contrast, and dropped otherwise.
 
+An entry can also set `type`, which makes the review list it under "Manual overrides", together with any pairs it lowers below their target, without failing on them. Typed entries are never held back:
+
+- `"type": "lock"` keeps `declaration` regardless of Figma and the contrast rules. It is kept by every fetch until it is removed by hand.
+- `"type": "accept"` takes the Figma value even if it lowers contrast. Set `declaration` to the accepted Figma value. The entry is kept while Figma still gives that value and dropped by the first fetch that changes it, so it never blocks later Figma changes.
+
 The report also lists tokens that newly reference a foundation color from another brand, such as a Carnegie token using a DNB color. These are generated as Figma defines them; the list is a prompt to confirm in Figma that they are intended.
+
+To inspect an export failure locally, set `FIGMA_RAW_RESPONSE_FILE` to a new file in an existing private directory outside the checkout before running `yarn workspace @dnb/eufemia figma:tokens`. The raw response can include unpublished variables, so keep it private.
 
 The sync workflow publishes the report in its job summary and PR comment. The sync workflow can skip make-properties and lock file generation to debug a failing run. It then commits only the exports, and make-properties --update-lock can be run locally once the cause is fixed. The PR workflow reviews the committed files and publishes its report in the job summary. It then runs make-properties and fails if the committed files differ from its output, so generated files are never edited by hand. It does not run on pull requests into release branches, because those only bundle token changes that were already reviewed in earlier pull requests. Unsupported colors, unresolved references and cyclic aliases fail the review rather than producing an incomplete report.

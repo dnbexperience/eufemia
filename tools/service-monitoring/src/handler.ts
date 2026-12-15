@@ -6,8 +6,9 @@ import {
 } from '@aws-sdk/client-dynamodb'
 import { readSecret } from './secrets.ts'
 import { checkCdn } from '../../assets/check-cdn.ts'
-import { checkHttpMcp } from '../../mcp-lambda/src/check-http.ts'
+import { checkHttpMcp } from '../../eufemia-server/src/check-http.ts'
 import { checkAnalytics } from '../../analytics/src/monitor/check-analytics.ts'
+import { checkPortalSearch } from './check-portal-search.ts'
 import { checkScheduledWorkflows } from './check-scheduled-workflows.ts'
 import { runMonitor, services } from './monitor.ts'
 import type { Service, State } from './monitor.ts'
@@ -137,6 +138,8 @@ export async function handler() {
               ...options,
               githubToken,
             })
+          } else if (service === 'Search') {
+            report = await checkPortalSearch({ ...options, githubToken })
           } else if (service === 'MCP') {
             report = await checkHttpMcp({ ...options, githubToken })
           } else {
@@ -175,7 +178,11 @@ export async function handler() {
         metric(service, 'Unhealthy', report.status === 'unhealthy' ? 1 : 0)
       },
     })
-    return { service, status: report.status }
+    return {
+      service,
+      status: report.status,
+      ...(service === 'Search' ? { checks: report.checks } : {}),
+    }
   } catch (error) {
     logFailure(service, stage, error)
     metric(service, 'MonitorError', 1)

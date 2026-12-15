@@ -69,6 +69,36 @@ describe('useTranslation without an ID', () => {
     )
   })
 
+  it.each(['__proto__', 'constructor'])(
+    'should not modify built-in objects when locale is "%s"',
+    (locale) => {
+      const messages = {
+        'nb-NO': { MyComponent: { label: 'Etikett' } },
+        'en-GB': { MyComponent: { label: 'Label' } },
+      }
+
+      const { result } = renderHook(() => useTranslation(messages), {
+        wrapper: ({ children }) => (
+          <Provider locale={locale as never}>{children}</Provider>
+        ),
+      })
+
+      const plainObject: Record<string, unknown> = {}
+      const objectConstructor = Object as unknown as Record<
+        string,
+        unknown
+      >
+
+      expect(plainObject.MyComponent).toBeUndefined()
+      expect(plainObject['nb-NO']).toBeUndefined()
+      expect(objectConstructor.MyComponent).toBeUndefined()
+      expect(objectConstructor['nb-NO']).toBeUndefined()
+      expect(result.current).toMatchObject({
+        DatePicker: nbNO['nb-NO'].DatePicker,
+      })
+    }
+  )
+
   it('should extend translation', () => {
     const extendedLocale = {
       DatePicker: {

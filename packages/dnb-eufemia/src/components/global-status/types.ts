@@ -53,7 +53,7 @@ export type GlobalStatusProps = {
   id?: string
   statusId?: string
   /**
-   * The title appears as a part of the status content. Defaults to `En feil har skjedd`.
+   * The title appears as a part of the status content. Besides plain text, you can send in inline content, such as bold text and links. Defaults to a title that matches the `state`, such as `En feil har skjedd` for `error` and `Informasjon` for `information`.
    */
   title?: GlobalStatusTitle
   defaultTitle?: string
@@ -94,7 +94,7 @@ export type GlobalStatusProps = {
    */
   noAnimation?: boolean
   /**
-   * Defines the delay on how long the automated visibility should wait before it appears to the user. Defaults to `200ms`.
+   * Defines the delay on how long the automated visibility should wait before it appears to the user. Defaults to `0`.
    */
   delay?: GlobalStatusDelay
   /**
@@ -146,7 +146,7 @@ export type GlobalStatusAddProps = {
   id: string
   statusId: GlobalStatusStatusId
   /**
-   * The title appears as a part of the status content. Defaults to `En feil har skjedd`.
+   * The title appears as a part of the status content. Defaults to a title that matches the `state`, such as `En feil har skjedd` for `error` and `Informasjon` for `information`.
    */
   title?: string
   /**
@@ -187,7 +187,7 @@ export type GlobalStatusInterceptorProps = {
    */
   id: string
   /**
-   * The title appears as a part of the status content. Defaults to `En feil har skjedd`.
+   * The title appears as a part of the status content. Defaults to a title that matches the `state`, such as `En feil har skjedd` for `error` and `Informasjon` for `information`.
    */
   title?: string
   /**

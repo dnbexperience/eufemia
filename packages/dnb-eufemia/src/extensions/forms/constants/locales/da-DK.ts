@@ -119,6 +119,8 @@ export default {
       searchPlaceholder: 'Søg...',
       searchLabel: 'Søg',
       noOptions: 'Ingen muligheder',
+      continueTyping: 'Fortsæt med at skrive',
+      checkingCustomItem: 'Kontrollerer',
       skipToActions: 'Spring muligheder over, og gå til handlinger',
       confirmButton: 'Bekræft ({count} valgt)',
       cancelButton: 'Annuller',

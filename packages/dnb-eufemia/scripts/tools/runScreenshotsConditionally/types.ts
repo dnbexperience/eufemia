@@ -1,10 +1,5 @@
 export type SelectionMode = 'skip' | 'partial' | 'all'
 
-export type DepCruiserModule = {
-  source: string
-  dependents?: string[]
-}
-
 export type SelectionResult = {
   mode: SelectionMode
   reason: string

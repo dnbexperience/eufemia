@@ -178,6 +178,7 @@ export default function GenerateSchema(props: GenerateSchemaProps) {
 
   if (hasContext) {
     if (log) {
+      // eslint-disable-next-line no-console -- Only logs when the log property is set
       console.log(generate().schema)
     }
 

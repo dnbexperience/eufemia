@@ -70,7 +70,6 @@
     }
   }
 
-  // stylelint-disable-next-line
   &__input,
   .dnb-input__input#{&}__input,
   .dnb-core-style &__input {
@@ -709,7 +708,6 @@
     }
   }
 
-  // stylelint-disable-next-line no-descending-specificity
   &:not(.dnb-date-picker--show-input)
     .dnb-input__submit-button
     .dnb-button {

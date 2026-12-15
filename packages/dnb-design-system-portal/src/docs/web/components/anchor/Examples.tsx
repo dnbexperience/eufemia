@@ -67,7 +67,7 @@ export const AnchorDarkSurfaceExample = () => (
         innerSpace
         data-visual-test="anchor-surface-dark"
       >
-        <Anchor href="/web/components/anchor">Dark surface style</Anchor>
+        <Anchor href="/web/components/anchor/">Dark surface style</Anchor>
       </Section>
     </ComponentBox>
   </Wrapper>
@@ -81,11 +81,11 @@ export const AnchorExampleStates = () => (
       hideCode
     >
       <Example>
-        <Anchor href="/web/components/anchor">Default Style</Anchor>
+        <Anchor href="/web/components/anchor/">Default Style</Anchor>
       </Example>
       <Example>
         <Anchor
-          href="/web/components/anchor"
+          href="/web/components/anchor/"
           className="dnb-anchor--hover"
         >
           Hover Style
@@ -93,7 +93,7 @@ export const AnchorExampleStates = () => (
       </Example>
       <Example>
         <Anchor
-          href="/web/components/anchor"
+          href="/web/components/anchor/"
           className="dnb-anchor--active"
         >
           Active Style
@@ -101,7 +101,7 @@ export const AnchorExampleStates = () => (
       </Example>
       <Example>
         <Anchor
-          href="/web/components/anchor"
+          href="/web/components/anchor/"
           className="dnb-anchor--focus"
         >
           Focus Style
@@ -116,7 +116,7 @@ export const AnchorExampleHelperClasses = () => (
     <ComponentBox hideCode scope={{ Example }}>
       <Example>
         <Anchor
-          href="/web/components/anchor"
+          href="/web/components/anchor/"
           className="dnb-anchor--no-underline"
         >
           No underline
@@ -125,7 +125,7 @@ export const AnchorExampleHelperClasses = () => (
       <Example data-visual-test="anchor-no-icon">
         <Anchor
           target="_blank"
-          href="/web/components/anchor"
+          href="/web/components/anchor/"
           className="dnb-anchor--no-icon"
         >
           Blank target without launch icon
@@ -133,7 +133,7 @@ export const AnchorExampleHelperClasses = () => (
       </Example>
       <Example data-visual-test="anchor-no-hover">
         <Anchor
-          href="/web/components/anchor"
+          href="/web/components/anchor/"
           className="dnb-anchor--no-hover"
         >
           No hover
@@ -141,7 +141,7 @@ export const AnchorExampleHelperClasses = () => (
       </Example>
       <Example>
         <Anchor
-          href="/web/components/anchor"
+          href="/web/components/anchor/"
           className="dnb-anchor--no-radius"
         >
           No border-radius
@@ -149,7 +149,7 @@ export const AnchorExampleHelperClasses = () => (
       </Example>
       <Example>
         <Anchor
-          href="/web/components/anchor"
+          href="/web/components/anchor/"
           className="dnb-anchor--no-animation"
         >
           No animation
@@ -157,7 +157,7 @@ export const AnchorExampleHelperClasses = () => (
       </Example>
       <Example data-visual-test="anchor-no-style">
         <Anchor
-          href="/web/components/anchor"
+          href="/web/components/anchor/"
           className="dnb-anchor--no-style"
         >
           Reset anchor style
@@ -167,13 +167,13 @@ export const AnchorExampleHelperClasses = () => (
         <button className="dnb-anchor">I'm a Button!</button>
       </Example>
       <Example data-visual-test="anchor-newline">
-        <Anchor href="/web/components/anchor">
+        <Anchor href="/web/components/anchor/">
           Newline <br />
           Newline
         </Anchor>
       </Example>
       <Example data-visual-test="anchor-skeleton">
-        <Anchor skeleton href="/web/components/anchor">
+        <Anchor skeleton href="/web/components/anchor/">
           Skeleton
         </Anchor>
       </Example>
@@ -185,7 +185,7 @@ export const AnchorExampleDisabled = () => (
   <Wrapper>
     <ComponentBox data-visual-test="anchor-disabled">
       <Anchor
-        href="/web/components/anchor"
+        href="/web/components/anchor/"
         disabled
         tooltip="This is disabled because ..."
       >
@@ -206,7 +206,7 @@ export const AnchorExampleHelperContrastVariations = () => (
             data-visual-test="anchor-contrast-no-hover"
           >
             <Anchor
-              href="/web/components/anchor"
+              href="/web/components/anchor/"
               className="dnb-anchor--no-hover"
             >
               Dark surface - no hover
@@ -220,7 +220,7 @@ export const AnchorExampleHelperContrastVariations = () => (
             data-visual-test="anchor-contrast-no-radius"
           >
             <Anchor
-              href="/web/components/anchor"
+              href="/web/components/anchor/"
               className="dnb-anchor--no-radius"
             >
               Dark surface - no radius
@@ -234,7 +234,7 @@ export const AnchorExampleHelperContrastVariations = () => (
             data-visual-test="anchor-contrast-no-underline"
           >
             <Anchor
-              href="/web/components/anchor"
+              href="/web/components/anchor/"
               className="dnb-anchor--no-underline"
             >
               Dark surface - no underline
@@ -248,7 +248,7 @@ export const AnchorExampleHelperContrastVariations = () => (
             data-visual-test="anchor-contrast-no-underline-no-hover"
           >
             <Anchor
-              href="/web/components/anchor"
+              href="/web/components/anchor/"
               className="dnb-anchor--no-underline dnb-anchor--no-hover"
             >
               Dark surface - no underline - no hover
@@ -262,7 +262,7 @@ export const AnchorExampleHelperContrastVariations = () => (
             data-visual-test="anchor-contrast-no-underline-no-radius"
           >
             <Anchor
-              href="/web/components/anchor"
+              href="/web/components/anchor/"
               className="dnb-anchor--no-underline dnb-anchor--no-radius"
             >
               Dark surface - no underline - no radius
@@ -278,7 +278,7 @@ export const AnchorExampleIcons = () => (
     <ComponentBox hideCode scope={{ Example }}>
       <Example data-visual-test="anchor-icon-right">
         <Anchor
-          href="/web/components/anchor"
+          href="/web/components/anchor/"
           icon="arrow_right"
           iconPosition="right"
         >
@@ -286,13 +286,13 @@ export const AnchorExampleIcons = () => (
         </Anchor>
       </Example>
       <Example data-visual-test="anchor-icon-left">
-        <Anchor href="/web/components/anchor" icon="chevron_right">
+        <Anchor href="/web/components/anchor/" icon="chevron_right">
           Anchor with icon left
         </Anchor>
       </Example>
       <Example data-visual-test="anchor-icon-node">
         <Anchor
-          href="/web/components/anchor"
+          href="/web/components/anchor/"
           icon={<IconPrimary icon="question" />}
         >
           Anchor with icon left using a html/react element
@@ -302,7 +302,7 @@ export const AnchorExampleIcons = () => (
         <P>
           A text paragraph with an{' '}
           <Anchor
-            href="/web/components/anchor"
+            href="/web/components/anchor/"
             icon="bell"
             iconPosition="right"
             className="dnb-anchor--inline"
@@ -320,14 +320,14 @@ export const AnchorTargetBlank = () => (
   <Wrapper>
     <ComponentBox hideCode scope={{ Example }}>
       <Example data-visual-test="anchor-blank">
-        <Anchor target="_blank" href="/web/components/anchor">
+        <Anchor target="_blank" href="/web/components/anchor/">
           Blank target with https
         </Anchor>
       </Example>
       <Example>
         <Anchor
           target="_blank"
-          href="/web/components/anchor"
+          href="/web/components/anchor/"
           icon="arrow_right"
           iconPosition="right"
         >
@@ -337,7 +337,7 @@ export const AnchorTargetBlank = () => (
       <Example data-visual-test="anchor-blank-icon-left">
         <Anchor
           target="_blank"
-          href="/web/components/anchor"
+          href="/web/components/anchor/"
           icon="bell"
           iconPosition="left"
         >
@@ -380,7 +380,7 @@ export const AnchorExampleHeadings = () => (
       <Example data-visual-test="anchor-heading">
         <H2>
           <Anchor
-            href="/web/components/anchor"
+            href="/web/components/anchor/"
             icon="bell"
             iconPosition="right"
           >
@@ -391,7 +391,7 @@ export const AnchorExampleHeadings = () => (
       </Example>
       <Example data-visual-test="anchor-heading-blank">
         <H2>
-          <Anchor target="_blank" href="/web/components/anchor">
+          <Anchor target="_blank" href="/web/components/anchor/">
             Blank target in headings
           </Anchor>{' '}
           H2
@@ -414,7 +414,7 @@ export const AnchorIconWordBreak = () => (
         <P>
           Some space{' '}
           <Anchor
-            href="/web/components/anchor"
+            href="/web/components/anchor/"
             icon="bell"
             className="dnb-anchor--inline"
           >
@@ -426,7 +426,7 @@ export const AnchorIconWordBreak = () => (
         <P>
           Some{' '}
           <Anchor
-            href="/web/components/anchor"
+            href="/web/components/anchor/"
             icon="bell"
             iconPosition="right"
             className="dnb-anchor--inline"
@@ -445,11 +445,11 @@ export const AnchorNoIconAndNoLaunchIcon = () => {
     <Wrapper>
       <ComponentBox hideCode scope={{ Example, CountryFlag }}>
         <Example data-visual-test="anchor-no-icon-prop">
-          <Anchor href="/web/components/anchor" noIcon icon="bell">
+          <Anchor href="/web/components/anchor/" noIcon icon="bell">
             Anchor without icon
           </Anchor>
           <Anchor
-            href="/web/components/anchor"
+            href="/web/components/anchor/"
             noIcon
             icon={<CountryFlag iso="NO" />}
             left
@@ -460,7 +460,7 @@ export const AnchorNoIconAndNoLaunchIcon = () => {
         <Example data-visual-test="anchor-no-launch-icon-prop">
           <Anchor
             target="_blank"
-            href="/web/components/anchor"
+            href="/web/components/anchor/"
             noLaunchIcon
           >
             Blank target without launch icon

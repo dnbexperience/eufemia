@@ -17,7 +17,7 @@ export const GlobalErrorProperties: PropertiesTableProps = {
     status: 'optional',
   },
   errorMessageCode: {
-    doc: 'Overwrites the default error message code text `Feilmeldings-kode: %statusCode`.',
+    doc: 'Overwrites the default error message code text `Feilmeldingskode: %statusCode`.',
     type: 'React.ReactNode',
     status: 'optional',
   },

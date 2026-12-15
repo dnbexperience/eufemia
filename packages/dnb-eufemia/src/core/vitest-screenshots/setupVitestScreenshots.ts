@@ -16,6 +16,7 @@ import {
 import { commands } from 'vitest/browser'
 
 import { onMain, runOnMain, selectThemes } from './themeSelection.client'
+import { toSnapshotBaseName } from './snapshotNames'
 
 import type {
   MakeScreenshotPayload,
@@ -81,10 +82,7 @@ let describeDefaults: DescribeDefaults = {
   withWrapper: null,
 }
 
-// @ts-expect-error
-const env = (import.meta as unknown as { env?: Record<string, string> })
-  .env
-export const isCI = String(env?.CI) === 'true' || String(env?.CI) === '1'
+export { isCI } from './themeSelection.client'
 
 export const setupPageScreenshot = ({
   url,
@@ -149,9 +147,6 @@ export type MakeScreenshotOptions = {
 
 const defaultAllowedMismatchedPixelRatio = 0
 
-const sanitize = (input: string) =>
-  input.replace(/[^a-z0-9-_]+/gi, '-').replace(/^-+|-+$/g, '')
-
 type SnapshotState = {
   testFilePath: string
   imageDir: string
@@ -166,9 +161,9 @@ type SnapshotState = {
 const stateBySession = new WeakMap<object, SnapshotState>()
 
 // We deliberately cap the per-test counter map so a single test file
-// with many parameterised cases (Button, Table, …) cannot keep growing
+// with many parameterized cases (Button, Table, …) cannot keep growing
 // the bookkeeping table for the whole run. Each entry is keyed by the
-// sanitised describe-stack + title, so a few hundred entries is more
+// sanitized describe-stack + title, so a few hundred entries is more
 // than enough; older keys are evicted FIFO.
 const MAX_PER_TITLE_ENTRIES = 1024
 
@@ -200,10 +195,10 @@ beforeEach(() => {
 })
 
 const resolveSnapshotName = (state: SnapshotState) => {
-  const titleSegments = [...state.describeStack, state.testTitle]
-    .filter(Boolean)
-    .map(sanitize)
-  const baseName = titleSegments.join('-')
+  const baseName = toSnapshotBaseName([
+    ...state.describeStack,
+    state.testTitle,
+  ])
 
   const next = (state.perTitleCount.get(baseName) ?? 0) + 1
   state.perTitleCount.set(baseName, next)

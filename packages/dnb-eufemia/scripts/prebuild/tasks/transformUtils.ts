@@ -2,13 +2,10 @@ import path from 'path'
 import * as sass from 'sass'
 import postcss, { type AcceptedPlugin } from 'postcss'
 import cssnano from 'cssnano'
-import { log } from '../../lib'
 
 export const transformCssnano =
   (config: Record<string, unknown> = {}) =>
   async (content: string, file: { path: string }) => {
-    log.info(`> PrePublish: cssnano process | ${file.path}`)
-
     return (
       await postcss([
         cssnano({
@@ -24,8 +21,6 @@ export const transformCssnano =
 export const transformSass =
   (config: Record<string, unknown> = {}) =>
   (content: string, file: { path: string }) => {
-    log.info(`> PrePublish: sass process | ${file.path}`)
-
     type LocationLike = Location | { href: string }
     let before: LocationLike | null
     // Only manipulate window.location if we're not in a test environment
@@ -73,8 +68,6 @@ export const transformSass =
 export const transformPostcss =
   (config: AcceptedPlugin[]) =>
   async (content: string, file: { path: string }) => {
-    log.info(`> PrePublish: postcss process | ${file.path}`)
-
     return (
       await postcss(config).process(content, {
         from: file.path,

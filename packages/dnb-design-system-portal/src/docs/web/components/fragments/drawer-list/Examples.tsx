@@ -111,7 +111,6 @@ export const DrawerListExampleDefault = () => (
         skipPortal
         open
         preventClose
-        arrowPosition="left"
         aria-label="Choose an item"
         data={data}
         value={3}

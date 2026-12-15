@@ -366,39 +366,36 @@ function InputComponent({ ref, ...restProps }: InputProps) {
     autocomplete,
     readOnly,
     stretch,
-    inputAttributes: _inputAttributes, //eslint-disable-line
+    inputAttributes: _inputAttributes,
     icon,
     iconPosition,
     iconSize,
     className,
 
-    id: _id_unused, //eslint-disable-line
-    children, //eslint-disable-line
-    value: _value, //eslint-disable-line
-    selectAll, //eslint-disable-line
-    inputElement: _inputElement, //eslint-disable-line
-    ref: _ref, //eslint-disable-line
-    inputState: _inputState, //eslint-disable-line
+    id: _id_unused,
+    children,
+    value: _value,
+    selectAll,
+    inputElement: _inputElement,
+    ref: _ref,
+    inputState: _inputState,
 
-    onSubmit, //eslint-disable-line
-    onClear, //eslint-disable-line
+    onSubmit,
+    onClear,
 
     ...inputSubmitButtonAttributes
   } = props
 
-  const {
-    onSubmitBlur, //eslint-disable-line
-    onSubmitFocus, //eslint-disable-line
-    ...attributes
-  } = inputSubmitButtonAttributes
+  const { onSubmitBlur, onSubmitFocus, ...attributes } =
+    inputSubmitButtonAttributes
 
   // These handlers belong to the input element, which receives them through
   // `attributes`. Forwarding them to the submit button as well would replace
   // the handlers it needs to emit onSubmit, onSubmitFocus and onSubmitBlur.
   const {
-    onClick: _onClick, //eslint-disable-line
-    onFocus: _onFocus, //eslint-disable-line
-    onBlur: _onBlur, //eslint-disable-line
+    onClick: _onClick,
+    onFocus: _onFocus,
+    onBlur: _onBlur,
     ...submitButtonAttributes
   } = inputSubmitButtonAttributes
 
@@ -754,8 +751,8 @@ function InputSubmitButton({
     statusProps,
     className,
 
-    onSubmitBlur: _onSubmitBlur, //eslint-disable-line
-    onSubmitFocus: _onSubmitFocus, //eslint-disable-line
+    onSubmitBlur: _onSubmitBlur,
+    onSubmitFocus: _onSubmitFocus,
 
     // A given handler replaces the own one, which DatePicker and Field.Password rely on
     onClick,

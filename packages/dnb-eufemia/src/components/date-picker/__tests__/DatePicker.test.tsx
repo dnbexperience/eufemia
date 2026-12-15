@@ -9130,6 +9130,24 @@ describe('DatePicker ARIA', () => {
         document.querySelector('.dnb-date-picker__container--open')
       ).toBeInTheDocument()
     })
+
+    it('should apply statusProps to the status only, not to the input', () => {
+      render(
+        <DatePicker
+          id="date"
+          showInput
+          status="Error message"
+          statusProps={{ id: 'custom-status', className: 'custom-class' }}
+        />
+      )
+
+      expect(document.querySelector('input').id).toBe('date-start')
+      expect(document.querySelectorAll('#custom-status')).toHaveLength(1)
+      expect(document.querySelectorAll('.custom-class')).toHaveLength(1)
+      expect(
+        document.querySelector('.custom-class').closest('.dnb-form-status')
+      ).toBeInTheDocument()
+    })
   })
 })
 

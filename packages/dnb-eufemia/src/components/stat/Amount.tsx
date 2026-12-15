@@ -19,6 +19,8 @@ import StatValueContext from './StatValueContext'
 import useStatSkeleton from './useStatSkeleton'
 import { TextInternal as Text } from './Text'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
+import AnimatedNumber from '../number-format/AnimatedNumber'
+import hasRtlText from '../../fragments/animated-digits/hasRtlText'
 
 type AmountOwnProps = Omit<
   NumberFormatProps,
@@ -29,23 +31,23 @@ type AmountOwnProps = Omit<
   currencyDisplay?: NumberFormatProps['currencyDisplay']
   currencyPosition?: NumberFormatProps['currencyPosition']
   /**
-   * Typography size fallback used for both main and auxiliary content. `mainSize` and `auxiliarySize` override this value. If omitted, default is `large` (`basis` when nested inside `Stat.Trend` or `Stat.Info`, unless any size prop is set).
+   * Typography size fallback used for both main and auxiliary content. Use `inherit` to match the font size and line height of the parent element. `mainSize` and `auxiliarySize` override this value. If omitted, default is `large` (`basis` when nested inside `Stat.Trend` or `Stat.Info`, unless any size prop is set).
    */
-  fontSize?: TypographySize
+  fontSize?: TypographySize | 'inherit'
   /**
    * Typography size for the main content. When omitted, it falls back to `fontSize` if provided.
    */
   mainSize?: TypographySize
   /**
-   * Typography weight for the main content. Defaults to `medium`.
+   * Typography weight for the amount and its sign. Use `inherit` to match the parent element's weight. Defaults to `medium` (`regular` inside `Stat.Info`).
    */
-  mainWeight?: TypographyWeight
+  mainWeight?: TypographyWeight | 'inherit'
   /**
    * Typography size for secondary content like currency sign and affixes (`prefix` and `suffix`). When omitted, it falls back to `fontSize` if provided.
    */
   auxiliarySize?: TypographySize
   /**
-   * Typography weight for secondary content like currency sign and affixes. If omitted, and `mainSize` equals `auxiliarySize` while `mainWeight` is omitted, `medium` is used.
+   * Typography weight for secondary content like the currency symbol and affixes. If omitted, it inherits the parent element's weight, except when `mainWeight` is omitted and both parts resolve to the same size, in which case `medium` is used.
    */
   auxiliaryWeight?: TypographyWeight
   /**
@@ -63,6 +65,14 @@ export type AmountProps = Omit<
 > &
   AmountOwnProps &
   SpacingProps
+
+function getSizeClasses(size: NonNullable<AmountOwnProps['fontSize']>) {
+  if (size === 'inherit') {
+    return undefined
+  }
+
+  return `dnb-t__size--${size} dnb-t__line-height--${getHeadingLineHeightSize(size)}`
+}
 
 const renderAffix = (
   resolved: NumberFormatProps['prefix'] | NumberFormatProps['suffix'],
@@ -104,9 +114,10 @@ function AmountBase(props: AmountProps) {
     options = null,
     compact = null,
     percent = null,
+    animate = false,
     ...rest
   } = props
-  const { context } = useStatSkeleton(skeleton)
+  const { context, hasSkeleton } = useStatSkeleton(skeleton)
   const { useBasisSize, defaultMainWeight } = useContext(StatValueContext)
   const resolvedLocale =
     locale ?? (context?.NumberFormat?.locale as string) ?? context?.locale
@@ -149,6 +160,8 @@ function AmountBase(props: AmountProps) {
   })
 
   const parts = formatted.parts
+  const shouldAnimate =
+    animate && !hasSkeleton && !hasRtlText(formatted.number)
   const omitCurrencySpacing =
     isCurrency && currencyPosition === 'auto' && signDisplay === 'always'
   const isNegativeZero = Object.is(Number(rawValue), -0)
@@ -170,35 +183,48 @@ function AmountBase(props: AmountProps) {
   const resolvedMainSize = mainSize ?? fontSize ?? defaultFontSize
   const resolvedAuxiliarySize =
     auxiliarySize ?? fontSize ?? defaultFontSize
-  const resolvedMainLineHeight = getHeadingLineHeightSize(resolvedMainSize)
-  const resolvedAuxiliaryLineHeight = getHeadingLineHeightSize(
-    resolvedAuxiliarySize
-  )
+  const mainSizeClasses = getSizeClasses(resolvedMainSize)
+  const auxiliarySizeClasses = getSizeClasses(resolvedAuxiliarySize)
   const resolvedMainWeight = mainWeight ?? defaultMainWeight ?? 'medium'
+  const mainWeightClass =
+    resolvedMainWeight !== 'inherit' &&
+    `dnb-t__weight--${resolvedMainWeight}`
   const resolvedAuxWeight =
     auxiliaryWeight ??
     (typeof mainWeight === 'undefined' &&
     resolvedMainSize === resolvedAuxiliarySize
       ? 'medium'
       : null)
-  const numericValue = Number(rawValue)
+  const numericValue =
+    rawValue === null || rawValue === '' ? NaN : Number(rawValue)
+  const animationFormat = animate
+    ? JSON.stringify([
+        formatted.locale,
+        currency,
+        currencyDisplay,
+        currencyPosition,
+        percent,
+        decimals,
+        rounding,
+        signDisplay,
+        compact,
+        options,
+      ])
+    : ''
 
   const currencyClass = clsx(
     'dnb-stat__currency',
-    `dnb-t__size--${resolvedAuxiliarySize}`,
-    `dnb-t__line-height--${resolvedAuxiliaryLineHeight}`,
+    auxiliarySizeClasses,
     resolvedAuxWeight && `dnb-t__weight--${resolvedAuxWeight}`
   )
   const amountClass = clsx(
     'dnb-stat__amount',
-    `dnb-t__size--${resolvedMainSize}`,
-    `dnb-t__line-height--${resolvedMainLineHeight}`,
-    `dnb-t__weight--${resolvedMainWeight}`
+    mainSizeClasses,
+    mainWeightClass
   )
   const percentClass = clsx(
     'dnb-stat__percent',
-    `dnb-t__size--${resolvedAuxiliarySize}`,
-    `dnb-t__line-height--${resolvedAuxiliaryLineHeight}`,
+    auxiliarySizeClasses,
     resolvedAuxWeight && `dnb-t__weight--${resolvedAuxWeight}`
   )
 
@@ -209,9 +235,8 @@ function AmountBase(props: AmountProps) {
           <span
             className={clsx(
               'dnb-stat__sign',
-              `dnb-t__size--${resolvedMainSize}`,
-              `dnb-t__line-height--${resolvedMainLineHeight}`,
-              `dnb-t__weight--${resolvedMainWeight}`
+              mainSizeClasses,
+              mainWeightClass
             )}
           >
             {renderSign}
@@ -225,7 +250,22 @@ function AmountBase(props: AmountProps) {
           {parts.spaceAfterCurrency && !omitCurrencySpacing ? ' ' : null}
         </>
       )}
-      <span className={amountClass}>{renderedAmount}</span>
+      <span className={amountClass}>
+        {shouldAnimate ? (
+          <AnimatedNumber
+            key={animationFormat}
+            value={renderedAmount}
+            numericValue={numericValue}
+            reserveWidth={
+              typeof animate === 'object'
+                ? animate.reserveWidth
+                : undefined
+            }
+          />
+        ) : (
+          renderedAmount
+        )}
+      </span>
       {parts.percent && (
         <>
           {parts.percentSpacing}
@@ -256,8 +296,7 @@ function AmountBase(props: AmountProps) {
       prefix,
       clsx(
         'dnb-stat__prefix',
-        `dnb-t__size--${resolvedAuxiliarySize}`,
-        `dnb-t__line-height--${resolvedAuxiliaryLineHeight}`,
+        auxiliarySizeClasses,
         resolvedAuxWeight && `dnb-t__weight--${resolvedAuxWeight}`
       )
     )
@@ -276,8 +315,7 @@ function AmountBase(props: AmountProps) {
       suffix,
       clsx(
         'dnb-stat__suffix',
-        `dnb-t__size--${resolvedAuxiliarySize}`,
-        `dnb-t__line-height--${resolvedAuxiliaryLineHeight}`,
+        auxiliarySizeClasses,
         resolvedAuxWeight && `dnb-t__weight--${resolvedAuxWeight}`
       )
     )
@@ -308,7 +346,16 @@ function AmountBase(props: AmountProps) {
       skeleton={skeleton}
       textClassName={false}
     >
-      <span className="dnb-stat__content" aria-hidden>
+      <span
+        className={clsx(
+          'dnb-stat__content',
+          (resolvedMainSize === 'inherit' ||
+            resolvedAuxiliarySize === 'inherit') &&
+            'dnb-stat__content--inherit-line-height'
+        )}
+        aria-hidden
+        dir={shouldAnimate ? 'ltr' : undefined}
+      >
         {content}
       </span>
       {/* Used for VoiceOver and NVDA when navigating with arrow keys */}

@@ -62,7 +62,7 @@ export default function ModalHeader({
     <Section {...sectionProps}>
       {showTitle ? (
         <Space
-          id={'dnb-modal-' + context.id + '-title'}
+          id={(context.contentId || 'dnb-modal-' + context.id) + '-title'}
           element="h1"
           top="zero"
           bottom="small"

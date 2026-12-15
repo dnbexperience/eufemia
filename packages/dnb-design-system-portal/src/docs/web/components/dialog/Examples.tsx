@@ -275,7 +275,6 @@ export const DialogConfirmLoggedOut = () => {
                   close()
                   loginHandler()
                 }}
-                labelledBy="custom-triggerer"
               />
             </>
           )

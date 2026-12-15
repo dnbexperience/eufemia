@@ -1,0 +1,29 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+The `checkbox`, `switch`, `button` and `checkbox-button` variants render a native checkbox input, while `radio`, `buttons` and `radio-button` render two radio options in a radio group.
+
+### Do and don't
+
+**Do**
+
+- Set `label` for the `checkbox` and `switch` variants, since it becomes the label of the control itself.
+- Set `label` for the `radio`, `buttons` and `radio-button` variants, so the options are grouped in a `fieldset` with the label as its `legend`. Use `aria-label` to name the group when there is no visible label.
+- Set `textOn` and `textOff` when the default "Yes" and "No" do not answer the question.
+- Use `labelSrOnly` to hide the label visually, since screen readers still announce it.
+
+**Don't**
+
+- Leave out `label` on `checkbox` or `switch`, since the control is then named by `textOn`/`textOff` (or "Yes"/"No"), and the name changes when the user toggles it.
+- Use `button` or `checkbox-button` without a `label`, since the button text only tells the current state, such as "Yes" or "No".
+
+### Keyboard
+
+Space and Enter toggle the `checkbox`, `switch`, `button` and `checkbox-button` variants. Enter does not submit the form.
+
+### Screen readers
+
+The `switch` variant has `role="switch"` and `aria-checked`, so it is announced as a switch that is on or off. In the `button` and `checkbox-button` variants, the input is labeled by both the field `label` and the current `textOn` or `textOff`.

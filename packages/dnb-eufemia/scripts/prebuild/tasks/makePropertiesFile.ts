@@ -13,6 +13,11 @@ import { transformSass } from './transformUtils'
 import { convertVariablesToTailwindFormat } from './tailwindTransform'
 import { foundationPrefixMap } from './foundationPrefixMap'
 import {
+  expressiveNamespace,
+  expressiveStylePaths,
+  expressiveTokenFileName,
+} from '../../figma/expressiveColors'
+import {
   makePropertiesLockFile,
   holdBackContrastRegressions,
   loadTokenModes,
@@ -289,7 +294,8 @@ type FigmaExport = {
 }
 
 type FigmaSetId =
-  (typeof TOKEN_SETS)[keyof typeof TOKEN_SETS]['targetVariableSetId']
+  | typeof expressiveNamespace
+  | (typeof TOKEN_SETS)[keyof typeof TOKEN_SETS]['targetVariableSetId']
 
 // Types for converted Figma export files for internal use in token generation
 type TokenList = TokenItem[]
@@ -634,21 +640,24 @@ const keepOnlyReferencedVariableDeclarations = (
 }
 
 const shouldGenerateCSSVariable = (value: TokenItem) =>
-  value.$type !== 'string' && value.figmaPath[0] !== 'font'
+  value.$type !== 'string' &&
+  (value.figmaSetId === expressiveNamespace ||
+    value.figmaPath[0] !== 'font')
 
 /** Generates CSS variables as a SCSS string from a token list */
 export const generateCSSVariablesFromTokenList = (
   /** An exported figma collection converted to a token list */
   tokenList: TokenList,
   /** string placed first in the css variable: `--namespace-color-blue-500` */
-  namespace?: string
+  namespace?: string,
+  transformValue = transformFigmaValue
 ) => {
   let returnValue = ''
 
   tokenList.forEach((value) => {
     try {
       if (shouldGenerateCSSVariable(value)) {
-        const valuePart = transformFigmaValue(value)
+        const valuePart = transformValue(value)
 
         if (valuePart) {
           const namespacePart = transformNamespace(namespace)
@@ -855,10 +864,15 @@ export const readLockedTokens = (lockPath: string): LockedToken[] => {
     }
   }
 
-  for (const { theme, token, declaration } of lockedTokens) {
+  for (const { theme, token, declaration, type } of lockedTokens) {
     if (!declaration) {
       throw new Error(
         `The lock entry for ${token} in ${theme} has no declaration. See scripts/figma/TOKEN_REVIEW.md.`
+      )
+    }
+    if (type && type !== 'lock' && type !== 'accept') {
+      throw new Error(
+        `The lock entry for ${token} in ${theme} has an unknown type "${type}". See scripts/figma/TOKEN_REVIEW.md.`
       )
     }
   }
@@ -866,10 +880,15 @@ export const readLockedTokens = (lockPath: string): LockedToken[] => {
   return lockedTokens
 }
 
+const readFigmaTokenList = (inputPath: string, figmaSetId: FigmaSetId) =>
+  convertToTokenList(
+    JSON.parse(fs.readFileSync(path.resolve(inputPath), 'utf-8')),
+    figmaSetId
+  )
+
 const makeDesignTokenSCSS = async ({
-  inputPath,
+  tokenList,
   outputPath,
-  figmaSetId,
   namespace,
   scopeSelector = ':root',
   appendToFile = false,
@@ -877,12 +896,9 @@ const makeDesignTokenSCSS = async ({
   colorScheme,
   heldBack,
 }: {
-  /** Root path to Figma JSON export file */
-  inputPath: string
+  tokenList: TokenList
   /** Root path for the generated SCSS file */
   outputPath: string
-  /** id of the Figma collection */
-  figmaSetId: FigmaSetId
   /** prefix that is added to the start of the css variable name */
   namespace?: string
   /** selector receiving generated variables */
@@ -894,32 +910,22 @@ const makeDesignTokenSCSS = async ({
   heldBack?: HeldBackDeclarations
 }) => {
   try {
-    const tokenList = convertToTokenList(
-      JSON.parse(fs.readFileSync(path.resolve(inputPath), 'utf-8')),
-      figmaSetId
-    )
+    const isExpressive = namespace === expressiveNamespace
 
-    // When scoping to :root, also add .eufemia-theme__color-scheme--light
-    // so that light tokens can override dark tokens in nested contexts.
+    // Light brand tokens also override dark tokens in nested contexts.
     const combinedSelector =
-      scopeSelector === ':root'
+      scopeSelector === ':root' && !isExpressive
         ? ':root,\n.eufemia-theme__color-scheme--light'
         : scopeSelector
 
-    let scssContent = `${combinedSelector} {\n`
-
-    if (colorScheme) {
-      scssContent += `color-scheme: ${colorScheme};\n`
-    }
-
     let declarations = generateCSSVariablesFromTokenList(
       tokenList,
-      namespace
+      namespace,
+      isExpressive ? transformFigmaRawValue : transformFigmaValue
     )
-    let fallbackDeclarations = generateColorMixFallbackDeclarations(
-      tokenList,
-      namespace
-    )
+    let fallbackDeclarations = isExpressive
+      ? ''
+      : generateColorMixFallbackDeclarations(tokenList, namespace)
 
     if (heldBack) {
       declarations = replaceHeldBackDeclarations(
@@ -934,12 +940,22 @@ const makeDesignTokenSCSS = async ({
       )
     }
 
-    scssContent += declarations
-    scssContent += '}\n'
-    scssContent += wrapColorMixFallback(
-      fallbackDeclarations,
-      combinedSelector
-    )
+    let scssContent = ''
+
+    if (!isExpressive || declarations) {
+      scssContent = `${combinedSelector} {\n`
+
+      if (colorScheme) {
+        scssContent += `color-scheme: ${colorScheme};\n`
+      }
+
+      scssContent += declarations
+      scssContent += '}\n'
+      scssContent += wrapColorMixFallback(
+        fallbackDeclarations,
+        combinedSelector
+      )
+    }
 
     if (referencedVariables) {
       scssContent = keepOnlyReferencedVariableDeclarations(
@@ -957,7 +973,8 @@ const makeDesignTokenSCSS = async ({
 
     const outputScssContent = appendToFile
       ? `\n${formattedScssContent}`
-      : `/* This file is auto generated by makePropertiesFile.ts */\n\n${formattedScssContent}`
+      : '/* This file is auto generated by makePropertiesFile.ts */\n' +
+        (formattedScssContent ? `\n${formattedScssContent}` : '')
 
     const stylelintResult = await stylelint.lint({
       code: outputScssContent,
@@ -1021,6 +1038,39 @@ export const convertToTokenList = (
   return tokenList
 }
 
+export const makeExpressiveColorSCSS = async (
+  themePath = './src/style/themes'
+) => {
+  const tokenList = readFigmaTokenList(
+    path.join(themePath, 'figma', expressiveTokenFileName),
+    expressiveNamespace
+  )
+
+  for (const {
+    $type,
+    figmaPath: [brand],
+  } of tokenList) {
+    if ($type !== 'color') {
+      throw new Error('Expressive tokens must be colors')
+    }
+    if (!Object.hasOwn(expressiveStylePaths, brand ?? '')) {
+      throw new Error(
+        `Unsupported Expressive color brand "${brand || '<missing>'}"`
+      )
+    }
+  }
+
+  for (const [brand, outputPath] of Object.entries(expressiveStylePaths)) {
+    await makeDesignTokenSCSS({
+      tokenList: tokenList.filter(
+        ({ figmaPath }) => figmaPath[0] === brand
+      ),
+      outputPath: path.join(themePath, outputPath),
+      namespace: expressiveNamespace,
+    })
+  }
+}
+
 // Map Eufemia's public scale to the corresponding Figma typography values.
 const typographyProperties = {
   '--font-size-xx-small': ['font', 'size', 'text-2xs'],
@@ -1052,7 +1102,7 @@ const webFontFamilies: Record<string, string> = {
 const webFontFamiliesByBrand: Record<string, string[]> = {
   ui: ['DNB'],
   sbanken: ['Roboto', 'Maison Neue'],
-  coconut: ['DNB', 'Sbanken Display', 'Roboto', 'Maison Neue'],
+  coconut: ['DNB', 'Sbanken Display'],
   birdhouse: ['DNB'],
   carnegie: ['DNB', 'ABC Arizona Flare'],
 }
@@ -1175,35 +1225,6 @@ export const makeTypographyPropertiesSCSS = async ({
   let propertiesToSync: Record<string, string> = fontProperties
 
   if (brand === 'sbanken' || brand === 'coconut') {
-    if (brand === 'coconut') {
-      // @deprecated Transitional "coconut" brand. Its Figma file still uses
-      // the Sbanken font families (Roboto and Maison Neue). Remove this block,
-      // Roboto and Maison Neue from webFontFamiliesByBrand.coconut once Figma
-      // uses DNB and Sbanken Display.
-      const expectedFamilies = {
-        body: ['--font-family-default', webFontFamilies.DNB],
-        heading: [
-          '--font-family-heading',
-          webFontFamilies['Sbanken Display'],
-        ],
-      } as const
-      for (const [role, [property, expected]] of Object.entries(
-        expectedFamilies
-      )) {
-        const actual = fontProperties[property]
-        if (actual === expected) {
-          log.warn(
-            `Figma now exports the expected ${expected} as the Coconut ${role} font. Remove the Coconut ${role} font family replacement in makePropertiesFile.ts.`
-          )
-        } else {
-          log.warn(
-            `Replaced the Coconut ${role} font from Figma (${actual}) with ${expected}.`
-          )
-          fontProperties[property] = expected
-        }
-      }
-    }
-
     propertiesToSync = Object.fromEntries(
       Object.entries(fontProperties).map(([property, value]) => [
         property.replace('--font-', '--sb-font-'),
@@ -1299,6 +1320,7 @@ export const makeTypographyPropertiesSCSS = async ({
 const runDesignTokenFactory = async () => {
   log.start('> PrePublish: transforming figma variables to SCSS')
 
+  // Legacy Sbanken Figma-derived styles are frozen.
   const tokenFiles: Array<{
     theme: string
     in: string
@@ -1321,24 +1343,6 @@ const runDesignTokenFactory = async () => {
       theme: 'ui',
       in: './src/style/themes/figma/brand/dnb-dark.tokens.json',
       out: './src/style/themes/ui/tokens-dark.scss',
-      figmaSetId: TOKEN_SETS.brand.targetVariableSetId,
-      prefix: 'token',
-      scopeSelector: '.eufemia-theme__color-scheme--dark',
-      colorScheme: 'dark',
-    },
-
-    {
-      theme: 'sbanken',
-      in: './src/style/themes/figma/brand/sbanken-light.tokens.json',
-      out: './src/style/themes/sbanken/tokens.scss',
-      figmaSetId: TOKEN_SETS.brand.targetVariableSetId,
-      prefix: 'token',
-      colorScheme: 'light',
-    },
-    {
-      theme: 'sbanken',
-      in: './src/style/themes/figma/brand/sbanken-dark.tokens.json',
-      out: './src/style/themes/sbanken/tokens-dark.scss',
       figmaSetId: TOKEN_SETS.brand.targetVariableSetId,
       prefix: 'token',
       scopeSelector: '.eufemia-theme__color-scheme--dark',
@@ -1401,12 +1405,6 @@ const runDesignTokenFactory = async () => {
       out: './src/style/themes/ui/foundation.scss',
       figmaSetId: TOKEN_SETS.colors.targetVariableSetId,
     },
-    {
-      theme: 'sbanken',
-      in: `./src/style/themes/figma/${TOKEN_SETS.colors.fileName}`,
-      out: './src/style/themes/sbanken/foundation.scss',
-      figmaSetId: TOKEN_SETS.colors.targetVariableSetId,
-    },
     // @deprecated Transitional "coconut" brand, removed later
     {
       theme: 'coconut',
@@ -1454,9 +1452,8 @@ const runDesignTokenFactory = async () => {
     heldBack?: HeldBackDeclarations
   ) =>
     makeDesignTokenSCSS({
-      inputPath: file.in,
+      tokenList: readFigmaTokenList(file.in, file.figmaSetId),
       outputPath: file.out,
-      figmaSetId: file.figmaSetId,
       namespace: file.prefix,
       scopeSelector: file.scopeSelector,
       appendToFile: file.appendToFile,
@@ -1504,9 +1501,8 @@ const runDesignTokenFactory = async () => {
     await waitForTokenWrites(
       foundationFiles.map(async (file) =>
         makeDesignTokenSCSS({
-          inputPath: file.in,
+          tokenList: readFigmaTokenList(file.in, file.figmaSetId),
           outputPath: file.out,
-          figmaSetId: file.figmaSetId,
           referencedVariables: referencedVariablesByTheme.get(file.theme),
         })
       )
@@ -1533,10 +1529,30 @@ const runDesignTokenFactory = async () => {
         )
       )
     ).main
-    lockedTokens = []
+    const manualTokens = lockedTokens.filter(({ type }) => type)
+    lockedTokens = manualTokens.filter(({ type }) => type === 'lock')
 
     for (const file of tokenFiles) {
       const name = modeName(file)
+      const manual = manualTokens.filter(({ theme }) => theme === name)
+      const lightFile = tokenFiles.find(
+        ({ theme, colorScheme }) =>
+          theme === file.theme && colorScheme === 'light'
+      )
+
+      // The files on disk now hold the Figma values, so an accepted entry is kept while Figma still gives its declaration
+      const figmaSources = [file, lightFile].map(({ out }) =>
+        parseGeneratedDeclarations(fs.readFileSync(out, 'utf-8'))
+      )
+      for (const entry of manual) {
+        const figmaValue = figmaSources
+          .find(({ main }) => main.has(entry.token))
+          ?.main.get(entry.token)
+        if (entry.type === 'accept' && figmaValue === entry.declaration) {
+          lockedTokens.push(entry)
+        }
+      }
+
       const previous = previousModes.find((mode) => mode.name === name)
       const current = currentModes.find((mode) => mode.name === name)
 
@@ -1555,15 +1571,17 @@ const runDesignTokenFactory = async () => {
         )
       ).main
       // Dark files may inherit a token from the light file
-      const sources = [
-        file,
-        tokenFiles.find(
-          ({ theme, colorScheme }) =>
-            theme === file.theme && colorScheme === 'light'
-        ),
-      ].map(({ out }) => parseGeneratedDeclarations(readPrevious(out)))
+      const sources = [file, lightFile].map(({ out }) =>
+        parseGeneratedDeclarations(readPrevious(out))
+      )
 
-      for (const heldBackToken of heldBack) {
+      for (const heldBackToken of heldBack.filter(
+        ({ token }) =>
+          !lockedTokens.some(
+            (entry) =>
+              entry.type && entry.theme === name && entry.token === token
+          )
+      )) {
         const source = sources.find(({ main }) =>
           main.has(heldBackToken.token)
         )
@@ -1599,7 +1617,7 @@ const runDesignTokenFactory = async () => {
     const name = modeName(file)
     const declarations: HeldBackDeclarations = new Map(
       lockedTokens
-        .filter(({ theme }) => theme === name)
+        .filter(({ theme, type }) => theme === name && type !== 'accept')
         .map(({ token, declaration, fallback }) => [
           token,
           { value: declaration, fallback },
@@ -1611,7 +1629,7 @@ const runDesignTokenFactory = async () => {
     }
 
     log.info(
-      `Holding back ${declarations.size} token(s) in ${name}: ${Array.from(
+      `Applying ${declarations.size} locked or held back token(s) in ${name}: ${Array.from(
         declarations.keys()
       ).join(', ')}`
     )
@@ -1625,6 +1643,8 @@ const runDesignTokenFactory = async () => {
   const uniqueTokenOutputs = Array.from(
     new Set(tokenFiles.map((file) => file.out))
   )
+
+  await makeExpressiveColorSCSS()
 
   await waitForTokenWrites(
     uniqueTokenOutputs.map(async (tokensOutPath) => {

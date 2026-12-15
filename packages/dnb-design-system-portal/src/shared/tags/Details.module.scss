@@ -17,7 +17,6 @@
   transition: 400ms var(--easing-default);
   transition-property: margin-left, margin-right, padding;
 
-  /* stylelint-disable-next-line selector-pseudo-element-no-unknown */
   &::details-content {
     display: block; /* ensure it keeps a block box while closing */
     overflow: clip; /* prevents content from overflowing outside the box while closing */
@@ -143,7 +142,6 @@
     padding-left: var(--details-outset);
     padding-right: var(--details-outset);
 
-    /* stylelint-disable-next-line selector-pseudo-element-no-unknown */
     &::details-content {
       visibility: visible;
       max-height: 100rem; /* for the transition — large enough for typical content */

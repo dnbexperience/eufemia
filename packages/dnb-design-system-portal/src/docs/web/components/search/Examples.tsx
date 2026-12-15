@@ -1,12 +1,4 @@
-import {
-  Search,
-  Flex,
-  Chip,
-  Menu,
-  P,
-  Button,
-  ToggleButton,
-} from '@dnb/eufemia/src'
+import { Search, Flex, Chip, Menu, P, Button } from '@dnb/eufemia/src'
 import { useRef, useState } from 'react'
 import styled from '@emotion/styled'
 import ComponentBox from '../../../../shared/tags/ComponentBox'
@@ -147,7 +139,7 @@ export const SearchHero = () => (
             {({ results }) => (
               <>
                 <PanelToolbar>
-                  <ToggleButton.Group
+                  <Chip.Group
                     label="Search in"
                     labelSrOnly
                     value={scope}
@@ -155,9 +147,9 @@ export const SearchHero = () => (
                       setScope(value as 'components' | 'guidance')
                     }
                   >
-                    <ToggleButton text="Components" value="components" />
-                    <ToggleButton text="Guidance" value="guidance" />
-                  </ToggleButton.Group>
+                    <Chip value="components">Components</Chip>
+                    <Chip value="guidance">Guidance</Chip>
+                  </Chip.Group>
                 </PanelToolbar>
                 {results}
               </>

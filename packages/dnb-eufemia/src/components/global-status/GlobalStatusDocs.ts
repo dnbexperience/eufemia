@@ -7,7 +7,7 @@ export const GlobalStatusProperties: PropertiesTableProps = {
     status: 'optional',
   },
   title: {
-    doc: 'The title appears as a part of the status content. Defaults to `En feil har skjedd`.',
+    doc: 'The title appears as a part of the status content. Besides plain text, you can send in inline content, such as bold text and links. Defaults to a title that matches the `state`, such as `En feil har skjedd` for `error` and `Informasjon` for `information`.',
     type: 'React.ReactNode',
     status: 'optional',
   },
@@ -62,7 +62,7 @@ export const GlobalStatusProperties: PropertiesTableProps = {
     status: 'optional',
   },
   delay: {
-    doc: 'Defines the delay on how long the automated visibility should wait before it appears to the user. Defaults to `200ms`.',
+    doc: 'Defines the delay on how long the automated visibility should wait before it appears to the user. Defaults to `0`.',
     type: ['number', 'string'],
     status: 'optional',
   },

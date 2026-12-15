@@ -145,7 +145,7 @@ const config = {
 //
 // Slots are lazily created when a new session arrives, and recycled
 // when the vitest-managed page for the previous session closes
-// (signalling that the worker moved to the next test file).
+// (signaling that the worker moved to the next test file).
 
 type BrowserSlot = {
   browser: Browser
@@ -482,16 +482,16 @@ const ensureSession = async (
 // Re-running them on every test (which the engine used to do) added
 // ~200ms of protocol roundtrips per screenshot under Firefox; that
 // compounds badly across thousands of tests.
-const initialisedPages = new WeakSet<Page>()
+const initializedPages = new WeakSet<Page>()
 const stylesheetTaggedPages = new WeakSet<Page>()
 
 const resetPageBootstrapMemo = (page: Page) => {
-  initialisedPages.delete(page)
+  initializedPages.delete(page)
   stylesheetTaggedPages.delete(page)
 }
 
 const applyTestConfiguration = async (page: Page) => {
-  if (initialisedPages.has(page)) {
+  if (initializedPages.has(page)) {
     return
   }
   await page.evaluate(() => {
@@ -502,7 +502,7 @@ const applyTestConfiguration = async (page: Page) => {
       // stop here
     }
   })
-  initialisedPages.add(page)
+  initializedPages.add(page)
 }
 
 const addTestStylesheet = async (page: Page) => {
@@ -987,7 +987,7 @@ const makePageReady = async (
 
   // resetStrategy === 'none'
   if (targetUrl !== state.navigatedUrl) {
-    // The previous navigation tagged the page as initialised /
+    // The previous navigation tagged the page as initialized /
     // stylesheet-applied, but `page.goto()` discards the test
     // stylesheet we injected with `addStyleTag`. Drop the per-Page
     // memo so the bootstrap actually re-runs after the navigation.
@@ -1776,16 +1776,10 @@ async function diffAndPersist(
 
   if (refWidth !== actWidth || refHeight !== actHeight) {
     if (payload.update) {
-      // Help V8 reclaim memory before return
-      // eslint-disable-next-line no-useless-assignment
-      referencePng = null
-      // eslint-disable-next-line no-useless-assignment
-      actualPng = null
-
       return updateScreenshot(payload, actualBytes, 'updated')
     }
 
-    let diff: PNG | null = createSizeMismatchDiff(referencePng, actualPng)
+    const diff = createSizeMismatchDiff(referencePng, actualPng)
     await writeFile(payload.actualPath, actualBytes)
     await writeFile(payload.diffPath, PNG.sync.write(diff))
     recordFailure({
@@ -1797,14 +1791,6 @@ async function diffAndPersist(
       message: `Screenshot dimensions differ: reference ${refWidth}x${refHeight}, actual ${actWidth}x${actHeight}.`,
       htmlDumpPath: payload.htmlDumpPath,
     })
-
-    // Help V8 reclaim memory before return
-    // eslint-disable-next-line no-useless-assignment
-    referencePng = null
-    // eslint-disable-next-line no-useless-assignment
-    actualPng = null
-    // eslint-disable-next-line no-useless-assignment
-    diff = null
 
     return {
       status: 'size-mismatch',
@@ -1831,14 +1817,6 @@ async function diffAndPersist(
 
   if (ratio > payload.allowedMismatchedPixelRatio) {
     if (payload.update) {
-      // Help V8 reclaim memory before return
-      // eslint-disable-next-line no-useless-assignment
-      referencePng = null
-      // eslint-disable-next-line no-useless-assignment
-      actualPng = null
-      // eslint-disable-next-line no-useless-assignment
-      diff = null
-
       return updateScreenshot(payload, actualBytes, 'updated')
     }
 
@@ -1853,14 +1831,6 @@ async function diffAndPersist(
       message: `Screenshot mismatch: ${diffPixels} px differ (${(ratio * 100).toFixed(3)}%).`,
       htmlDumpPath: payload.htmlDumpPath,
     })
-
-    // Help V8 reclaim memory before return
-    // eslint-disable-next-line no-useless-assignment
-    referencePng = null
-    // eslint-disable-next-line no-useless-assignment
-    actualPng = null
-    // eslint-disable-next-line no-useless-assignment
-    diff = null
 
     return {
       status: 'mismatch',

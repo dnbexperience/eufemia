@@ -55,6 +55,9 @@ export default {
     },
     GlobalStatus: {
       defaultTitle: 'En feil har skjedd',
+      defaultInformationTitle: 'Informasjon',
+      defaultWarningTitle: 'Advarsel',
+      defaultSuccessTitle: 'Vellykket',
       closeText: 'Lukk',
       statusAnchorText: 'Gå til %s',
     },
@@ -67,7 +70,7 @@ export default {
         title: 'Beklager, her skjedde det noe feil!',
         text: 'Tjenesten fungerer ikke slik den skal for øyeblikket, men prøv igjen senere.',
       },
-      errorMessageCode: 'Feilmeldings-kode: %statusCode',
+      errorMessageCode: 'Feilmeldingskode: %statusCode',
       help: 'Her er noen lenker som kanskje kan hjelpe:',
     },
     ProgressIndicator: {
@@ -93,6 +96,7 @@ export default {
     Search: {
       label: 'Søk',
       placeholder: 'Søk ...',
+      noOptions: 'Ingen resultater',
     },
     Autocomplete: {
       title: 'Skriv og velg',
@@ -130,7 +134,7 @@ export default {
     },
     HelpButton: {
       title: 'Hjelpetekst',
-      ariaRole: 'Hjelp-knapp',
+      ariaRole: 'Hjelpeknapp',
     },
     Input: {
       submitButtonTitle: 'Søk',

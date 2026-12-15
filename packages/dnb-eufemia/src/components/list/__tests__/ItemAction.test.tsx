@@ -708,6 +708,18 @@ describe('ItemAction', () => {
       expect(anchor?.getAttribute('rel')).toBe('noopener noreferrer')
     })
 
+    it('sets rel="noopener noreferrer" when target is _blank and rel is not given', () => {
+      render(
+        <ItemAction href="https://example.com" target="_blank">
+          Content
+        </ItemAction>
+      )
+
+      expect(document.querySelector('a').getAttribute('rel')).toBe(
+        'noopener noreferrer'
+      )
+    })
+
     it('renders as button (no anchor) when href is not provided', () => {
       render(<ItemAction>Content</ItemAction>)
 

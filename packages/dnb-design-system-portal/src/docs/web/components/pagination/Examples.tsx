@@ -49,7 +49,7 @@ export const PaginationExampleWithTransformNavigationItem = () => (
       pageCount={10}
       currentPage={3}
       transformNavigationItem={(pageNumber, navigationItemProps) => (
-        <Anchor href={`/page/${pageNumber}`} {...navigationItemProps} />
+        <Anchor href={`?page=${pageNumber}`} {...navigationItemProps} />
       )}
       onChange={({ pageNumber }) => {
         console.log('onChange:', pageNumber)
@@ -261,7 +261,7 @@ export const InfinityPaginationTable = ({ tableItems, ...props }) => {
             <TableRow className={className}>
               <TableData colSpan={2} {...props} />
             </TableRow>
-          )} // in order to show the injected "indicator" and "load button" in the middle of the orw
+          )} // in order to show the injected "indicator" and "load button" in the middle of the row
           currentPage={currentPage}
           pageCount={maxPagesCount}
           {...props}
@@ -284,9 +284,8 @@ const InfinityPagination = ({
   ...props
 }) => {
   const mountedItems = []
-  if (onMounted) {
-    useEffect(() => onMounted && onMounted(mountedItems), []) // eslint-disable-line
-  }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- Only report the items rendered on mount
+  useEffect(() => onMounted && onMounted(mountedItems), [])
 
   items = items.filter((cur, idx) => {
     const floor = (currentPage - 1) * perPageCount

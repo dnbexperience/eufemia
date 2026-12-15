@@ -393,7 +393,7 @@ function getValueByFeature(
   types: MediaQueryBreakpoints = null
 ) {
   types = types || defaultBreakpoints
-  if (Object.hasOwn(types, value)) {
+  if (Object.prototype.hasOwnProperty.call(types, value)) {
     value = types[value]
   }
   return value

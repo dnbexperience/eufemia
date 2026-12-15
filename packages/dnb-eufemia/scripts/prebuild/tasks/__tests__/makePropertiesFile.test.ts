@@ -9,10 +9,15 @@ import makePropertiesFile, {
   syncTypographyProperties,
   getTypographyFontProperties,
   makeTypographyPropertiesSCSS,
+  makeExpressiveColorSCSS,
   generateColorMixFallback,
   readLockedTokens,
 } from '../makePropertiesFile'
 import { log } from '../../../lib'
+import {
+  expressiveStylePaths,
+  expressiveTokenFileName,
+} from '../../../figma/expressiveColors'
 
 const colorsVariableSetId =
   'VariableCollectionId:e5cc40ef8bbcdb0b7df7793463523846b0a81d09/6948:19'
@@ -195,32 +200,8 @@ describe('makePropertiesFile', () => {
     }
   })
 
-  it.each(['action-focus', 'action'])(
-    'keeps Birdhouse dark %s visible on neutral surfaces',
-    async (stroke) => {
-      const path = await import('path')
-      const { loadTokenModes, contrastRatio } =
-        await import('../../../figma/tokenReview')
-      const { tokens } = loadTokenModes(
-        path.resolve(__dirname, '../../../../../..')
-      ).find(({ name }) => name === 'Birdhouse dark')
-
-      for (const background of [
-        'neutral',
-        'neutral-subtle',
-        'neutral-base',
-      ]) {
-        expect(
-          contrastRatio(
-            tokens['--token-color-stroke-' + stroke],
-            tokens['--token-color-background-' + background],
-            tokens['--token-color-background-page-background']
-          )
-        ).toBeGreaterThanOrEqual(3)
-      }
-    }
-  )
-
+  // TODO: This test is probably superfluous, given that these things are now
+  // verified as part of the token sync and generation.
   it('keeps dark error text readable on the surfaces it is used on', async () => {
     const path = await import('path')
     const { loadTokenModes, contrastRatio } =
@@ -277,7 +258,80 @@ describe('makePropertiesFile', () => {
     expect(() => readLockedTokens(lockPath)).toThrow(
       'The lock entry for --token-color-icon-info in DNB light has no declaration'
     )
+
+    writeFileSync(
+      lockPath,
+      JSON.stringify([
+        {
+          theme: 'DNB light',
+          token: '--token-color-icon-info',
+          declaration: 'var(--dnb-white)',
+          type: 'override',
+        },
+      ])
+    )
+    expect(() => readLockedTokens(lockPath)).toThrow(
+      'The lock entry for --token-color-icon-info in DNB light has an unknown type "override"'
+    )
   })
+
+  it('holds back a contrast regression when Figma changes an accepted token', async () => {
+    const fs = await import('fs')
+    const themePath = 'src/style/themes/figma'
+    const figmaPath = themePath + '/brand/birdhouse-dark.tokens.json'
+    const lockPath = themePath + '/makeProperties.lock.json'
+    const outputPath = 'src/style/themes/birdhouse/tokens-dark.scss'
+    const originalFigma = fs.readFileSync(figmaPath, 'utf-8')
+    const originalLock = fs.readFileSync(lockPath, 'utf-8')
+    const originalOutput = fs.readFileSync(outputPath, 'utf-8')
+    const figma = JSON.parse(originalFigma)
+    const focus = figma.color.stroke['action-focus']
+    const background = figma.color.background['neutral-base']
+    const theme = 'Birdhouse dark'
+    const token = '--token-color-stroke-action-focus'
+
+    delete focus.$extensions['com.figma.aliasData']
+    delete background.$extensions['com.figma.aliasData']
+    background.$value = { hex: '#000', alpha: 1 }
+    focus.$value = background.$value
+
+    const originalArgs = process.argv
+    try {
+      fs.writeFileSync(figmaPath, JSON.stringify(figma))
+      fs.writeFileSync(
+        lockPath,
+        JSON.stringify([
+          { theme, token, declaration: '#444', type: 'accept' },
+        ])
+      )
+      // Seed the previous declarations without regenerating every theme.
+      fs.writeFileSync(
+        outputPath,
+        originalOutput
+          .replace(
+            /(--token-color-stroke-action-focus:) [^;]+;/,
+            '$1 #444;'
+          )
+          .replace(
+            /(--token-color-background-neutral-base:) [^;]+;/,
+            '$1 #000;'
+          )
+      )
+      process.argv = [...originalArgs, '--update-lock']
+      await makePropertiesFile()
+
+      const entry = readLockedTokens(lockPath).find(
+        (entry) => entry.theme === theme && entry.token === token
+      )
+      expect(entry).toMatchObject({ declaration: '#444' })
+      expect(entry).not.toHaveProperty('type')
+    } finally {
+      process.argv = originalArgs
+      fs.writeFileSync(figmaPath, originalFigma)
+      fs.writeFileSync(lockPath, originalLock)
+      await makePropertiesFile()
+    }
+  }, 20_000)
 
   it('restores the written files when a run fails', async () => {
     const fs = await import('fs')
@@ -314,7 +368,7 @@ describe('makePropertiesFile', () => {
     const { default: stylelint } = await import('stylelint')
     const { setImmediate } = await import('node:timers/promises')
     const outputPath = path.resolve(
-      'src/style/themes/sbanken/foundation.scss'
+      'src/style/themes/coconut/foundation.scss'
     )
     const original = fs.readFileSync(outputPath, 'utf-8')
     const beforeRun = '/* before the run */\n'
@@ -340,7 +394,7 @@ describe('makePropertiesFile', () => {
           throw error
         }
 
-        if (options.code?.includes('--sbanken-purple-50:')) {
+        if (options.code?.includes('--coconut-brown-25:')) {
           startPendingLint()
           // Let the failure propagate before this writer resumes.
           pendingLint = lintFailed
@@ -366,6 +420,16 @@ describe('makePropertiesFile', () => {
   })
 
   describe('Tokens snapshots for', () => {
+    it("Expressive colors for 'sbanken'", async () => {
+      const { readFileSync } = await import('fs')
+      const styles = readFileSync(
+        'src/style/themes/' + expressiveStylePaths.sbanken,
+        'utf-8'
+      )
+
+      expect(styles).toMatchSnapshot()
+    })
+
     it('ui', () => {
       expect(global.uiTokens).toMatchSnapshot()
       expect(global.uiTokensDark).toMatchSnapshot()
@@ -512,7 +576,7 @@ describe('makePropertiesFile', () => {
       expect(read('birdhouse')).toContain('--font-size-basis: 1.125rem;')
       expect(read('ui')).toContain('--font-size-xx-large: 3rem;')
       expect(read('sbanken')).toContain('--font-size-xx-large: 3rem;')
-      expect(read('coconut')).toContain('--font-size-xx-large: 3rem;')
+      expect(read('coconut')).toContain('--font-size-xx-large: 4.5rem;')
       expect(read('carnegie')).toContain('--font-size-xx-large: 3.5rem;')
       expect(read('carnegie')).toContain(
         '--line-height-xx-large: 4.25rem;'
@@ -568,7 +632,7 @@ describe('makePropertiesFile', () => {
       expect(getValues('eiendom')).toEqual(['3rem', '3rem'])
       expect(getValues('birdhouse')).toEqual(['3rem', '3rem'])
       expect(getValues('sbanken')).toEqual(['3rem', '3rem'])
-      expect(getValues('coconut')).toEqual(['3rem', '3rem'])
+      expect(getValues('coconut')).toEqual(['3rem', '4.5rem'])
       expect(getValues('carnegie')).toEqual(['3rem', '3.5rem'])
     })
 
@@ -1305,81 +1369,6 @@ describe('makePropertiesFile', () => {
       ).toEqual(getTypographyFontProperties(await readFontTokens(), 'ui'))
     })
 
-    it('replaces the Coconut font families from Figma and warns when no longer needed', async () => {
-      const fs = await import('fs/promises')
-      const path = await import('path')
-      const os = await import('os')
-      const warn = vi.spyOn(log, 'warn').mockImplementation(vi.fn())
-      const directory = await fs.mkdtemp(
-        path.join(os.tmpdir(), 'eufemia-typography-')
-      )
-
-      try {
-        const tokens = JSON.parse(
-          await fs.readFile(
-            path.resolve(
-              'src/style/themes/figma/brand/coconut-light.tokens.json'
-            ),
-            'utf-8'
-          )
-        )
-        const inputPath = path.join(directory, 'coconut-light.tokens.json')
-        const propertiesPath = path.join(directory, 'properties.scss')
-
-        for (const [body, heading, messages] of [
-          [
-            'Roboto',
-            'Maison Neue',
-            [
-              'Replaced the Coconut body font',
-              'Replaced the Coconut heading font',
-            ],
-          ],
-          [
-            'DNB',
-            'Sbanken Display',
-            [
-              'Remove the Coconut body font family replacement',
-              'Remove the Coconut heading font family replacement',
-            ],
-          ],
-        ] as const) {
-          warn.mockClear()
-          tokens.font.family.body.$value = body
-          tokens.font.family.heading.$value = heading
-          await fs.writeFile(inputPath, JSON.stringify(tokens))
-          await fs.copyFile(
-            path.resolve('src/style/themes/coconut/properties.scss'),
-            propertiesPath
-          )
-
-          await makeTypographyPropertiesSCSS({
-            inputPath,
-            outputPath: path.join(directory, 'typography-properties.scss'),
-            brand: 'coconut',
-          })
-
-          const result = (
-            await fs.readFile(propertiesPath, 'utf-8')
-          ).replace(/\s+/g, ' ')
-          expect(result).toContain(
-            "--sb-font-family-default: 'DNB', 'Arial', sans-serif;"
-          )
-          expect(result).toContain(
-            "--sb-font-family-heading: 'Sbanken Display', var(--sb-font-family-default);"
-          )
-          for (const message of messages) {
-            expect(warn).toHaveBeenCalledWith(
-              expect.stringContaining(message)
-            )
-          }
-        }
-      } finally {
-        warn.mockRestore()
-        await fs.rm(directory, { recursive: true, force: true })
-      }
-    })
-
     it('rejects unknown font families, weights and missing font tokens', async () => {
       for (const [tokenPath, value, message] of [
         [
@@ -1527,12 +1516,7 @@ describe('makePropertiesFile', () => {
             : '--font-'
           const heading = 'var(' + prefix + 'family-default)'
           expect(result.replace(/\s+/g, ' ')).toContain(
-            property +
-              ': ' +
-              (brand === 'coconut'
-                ? "'Sbanken Display', " + heading
-                : heading) +
-              ';'
+            property + ': ' + heading + ';'
           )
           expect(result).toContain(
             brand === 'carnegie'
@@ -1918,4 +1902,41 @@ describe('makePropertiesFile', () => {
       ).toEqual([])
     })
   })
+})
+
+it.each([
+  [
+    {
+      dnb: {
+        gold: { $type: 'color', $value: { alpha: 1, hex: '#fdbb31' } },
+      },
+    },
+    'Unsupported Expressive color brand "dnb"',
+  ],
+  [
+    { sbanken: { size: { $type: 'number', $value: 1 } } },
+    'Expressive tokens must be colors',
+  ],
+])('rejects invalid Expressive exports (%j)', async (tokens, message) => {
+  const fs = await import('fs/promises')
+  const path = await import('path')
+  const { tmpdir } = await import('os')
+  const directory = await fs.mkdtemp(
+    path.join(tmpdir(), 'eufemia-expressive-')
+  )
+
+  try {
+    const figmaPath = path.join(directory, 'figma')
+    await fs.mkdir(figmaPath)
+    await fs.writeFile(
+      path.join(figmaPath, expressiveTokenFileName),
+      JSON.stringify(tokens)
+    )
+
+    await expect(makeExpressiveColorSCSS(directory)).rejects.toThrow(
+      message
+    )
+  } finally {
+    await fs.rm(directory, { force: true, recursive: true })
+  }
 })

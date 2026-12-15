@@ -515,9 +515,6 @@ html[data-whatinput=keyboard]:where(:not([data-whatintent=mouse])) .dnb-drawer-l
 .dnb-drawer-list--large.dnb-drawer-list--is-popup.dnb-drawer-list--right .dnb-drawer-list__list {
   right: -0.25rem;
 }
-.dnb-drawer-list {
-  /* stylelint-disable-next-line  */
-}
 .dnb-drawer-list--is-popup.dnb-drawer-list--right .dnb-drawer-list__list {
   left: auto;
 }
@@ -1132,9 +1129,6 @@ html[data-whatinput=keyboard]:where(:not([data-whatintent=mouse])) .dnb-drawer-l
 }
 .dnb-drawer-list--large.dnb-drawer-list--is-popup.dnb-drawer-list--right .dnb-drawer-list__list {
   right: -0.25rem;
-}
-.dnb-drawer-list {
-  /* stylelint-disable-next-line  */
 }
 .dnb-drawer-list--is-popup.dnb-drawer-list--right .dnb-drawer-list__list {
   left: auto;

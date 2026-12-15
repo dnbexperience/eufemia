@@ -56,6 +56,9 @@ export default {
     },
     GlobalStatus: {
       defaultTitle: 'An error has occurred',
+      defaultInformationTitle: 'Information',
+      defaultWarningTitle: 'Warning',
+      defaultSuccessTitle: 'Success',
       closeText: 'Close',
       statusAnchorText: 'Go to %s',
     },
@@ -94,6 +97,7 @@ export default {
     Search: {
       label: 'Search',
       placeholder: 'Search ...',
+      noOptions: 'No results found',
     },
     Autocomplete: {
       title: 'Type and select',

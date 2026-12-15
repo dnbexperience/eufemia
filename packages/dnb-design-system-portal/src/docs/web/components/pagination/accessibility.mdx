@@ -1,0 +1,23 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+Each page button has a label such as "Page 3", and the current page is marked with `aria-current="page"`.
+
+### Do and don't
+
+**Do**
+
+- Render the page content inside Pagination, for example with `setContent`, so focus can move to the new content after a page number is selected.
+- Move focus to the new content yourself when you use `Bar` outside the content.
+- Spread all props from `transformNavigationItem` onto your element.
+
+**Don't**
+
+- Replace the `aria-label` from `transformNavigationItem` with only the page number, since "3" alone gives screen reader users little context.
+
+### Screen readers and focus
+
+A live region announces the new current page, and when users select a page number, focus moves to the new page content. The navigation bar comes before the content in the markup, even when it is shown below it, so screen reader users reach it first.

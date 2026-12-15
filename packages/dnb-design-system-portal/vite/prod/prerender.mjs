@@ -29,10 +29,17 @@ import {
 } from '../../src/shared/social-image.mjs'
 import { collectMarkdownPaths, getMdPath } from './md-paths.mts'
 import { escapeHtml } from './html-escape.mts'
+import {
+  maxSearchIndexBytes,
+  searchIndexFile,
+  searchIndexMetaName,
+  searchPreviewIndex,
+} from 'eufemia-portal-search/config'
 import { getRoutePreloads, modulePreloadTags } from './route-preloads.mts'
 import {
   createCanonicalUrls,
   createPortalSitemap,
+  isVisualTestPage,
 } from './portal-sitemap.mts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -254,7 +261,13 @@ async function prerender() {
         preloads,
         contentScript,
         result.emotionCss,
-        { url, title: meta.title, description: meta.description, mdPath },
+        {
+          url,
+          title: meta.title,
+          description: meta.description,
+          mdPath,
+          noindex: isVisualTestPage(url),
+        },
         themeCssPaths,
         navigationScript
       )
@@ -267,7 +280,8 @@ async function prerender() {
 
   // Write 404 page from the last render result
   const result404 = renderResults[urls.length]
-  if (result404?.status === 'fulfilled' && result404.value?.html) {
+  const has404 = result404?.status === 'fulfilled' && result404.value?.html
+  if (has404) {
     writeHtml(
       '/404.html',
       injectHtml(
@@ -314,6 +328,60 @@ async function prerender() {
     console.log(
       `✓ Generated sitemap for ${sitemap.pages.length} canonical pages`
     )
+  }
+
+  const searchMode = process.env.PORTAL_SEARCH_MODE ?? 'local'
+  if (!['local', 'release', 'preview'].includes(searchMode)) {
+    throw new Error('Invalid PORTAL_SEARCH_MODE')
+  }
+  let searchIndexId = searchMode === 'preview' ? 'latest' : undefined
+  if (searchMode !== 'preview' && process.env.IS_VISUAL_TEST !== '1') {
+    const { generateSearchRecords } =
+      await import('../search/generate-search-records.ts')
+    const { serializeSearchIndex } =
+      await import('eufemia-portal-search/index')
+    const records = await generateSearchRecords({
+      renderedDir: outDir,
+      renderedUrls,
+    })
+    const index = serializeSearchIndex(records)
+    if (
+      !records.length ||
+      Buffer.byteLength(index) > maxSearchIndexBytes
+    ) {
+      throw new Error('Invalid Portal search index size')
+    }
+    const stagedFile = path.resolve(portalRoot, searchIndexFile)
+    fs.mkdirSync(path.dirname(stagedFile), { recursive: true })
+    fs.writeFileSync(stagedFile, index)
+    if (searchMode === 'release') {
+      const digest = createHash('sha256').update(index).digest('hex')
+      const previewId = process.env.PORTAL_SEARCH_PREVIEW_ID
+      searchIndexId = previewId
+        ? 'preview-' + previewId + '-' + digest
+        : digest
+      if (previewId && !searchPreviewIndex.test(searchIndexId)) {
+        throw new Error('Invalid Portal search preview ID')
+      }
+    }
+    console.log(
+      '✓ Generated search index for ' + records.length + ' records'
+    )
+  }
+  if (searchIndexId) {
+    const tag =
+      '<meta name="' +
+      searchIndexMetaName +
+      '" content="' +
+      searchIndexId +
+      '">'
+    for (const url of has404
+      ? [...renderedUrls, '/404.html']
+      : renderedUrls) {
+      const file = getOutputPath(url, outDir)
+      const html = fs.readFileSync(file, 'utf8')
+      fs.writeFileSync(file, html.replace('</head>', tag + '\n</head>'))
+    }
   }
 
   function getInitialRoute(url) {
@@ -462,7 +530,7 @@ prerender().catch((err) => {
 
 // ---------------------------------------------------------------------------
 // Inline utility functions (mirrored from prerender-utils.ts for testing).
-// Keep the behaviour in sync — the .ts versions are the source of truth. A
+// Keep the behavior in sync — the .ts versions are the source of truth. A
 // helper that needs no Vite-resolved imports belongs in its own .mts module
 // instead, as md-paths.mts does: imported both here and by the tests, so there
 // is only one copy that can be wrong.
@@ -520,6 +588,7 @@ function getPageMeta(url, allMdxNodes) {
     const parentSlug = slug.split('/').slice(0, -1).join('/')
     const parent = allMdxNodes.find((n) => n.fields.slug === parentSlug)
 
+    let tabTitle
     if (parent?.frontmatter?.title) {
       title = parent.frontmatter.title
 
@@ -538,13 +607,17 @@ function getPageMeta(url, allMdxNodes) {
         )
 
         if (tab?.title) {
+          tabTitle = tab.title
           title = `${parent.frontmatter.title} → ${tab.title}`
         }
       }
     }
 
+    // Tab pages share the parent description, so name the tab to keep it unique
     if (!description && parent?.frontmatter?.description) {
-      description = parent.frontmatter.description
+      description = tabTitle
+        ? `${tabTitle} for ${parent.frontmatter.title}. ${parent.frontmatter.description}`
+        : parent.frontmatter.description
     }
   }
 
@@ -671,6 +744,10 @@ function injectHtml(
       ogTags.push(
         `<link rel="alternate" type="text/markdown" title="Markdown documentation" href="${mdPath}">`
       )
+    }
+
+    if (meta.noindex) {
+      ogTags.push(`<meta name="robots" content="noindex">`)
     }
 
     html = html.replace(

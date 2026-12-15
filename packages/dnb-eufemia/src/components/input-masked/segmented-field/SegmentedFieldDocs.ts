@@ -99,7 +99,7 @@ export const SegmentedFieldInputsProperties: PropertiesTableProps = {
     type: 'string',
     status: 'optional',
   },
-  '[HTML input attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input)':
+  '[HTML input attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input)':
     {
       doc: 'Common input attributes like `autoComplete`, `inputMode`, `disabled`, `lang`, `required`, and `aria-*` are forwarded to each section.',
       type: 'Various',

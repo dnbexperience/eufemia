@@ -303,4 +303,45 @@ describe('ScreenshotReporter.onTestRunEnd', () => {
       false
     )
   })
+
+  it('warns about obsolete snapshots, and removes them when updating', () => {
+    const imageDir = path.join(tmpDir, '__image_snapshots__')
+    const obsolete = path.join(imageDir, 'Card-removed-test-1.png')
+    const kept = path.join(imageDir, 'Card-matches-default-1.png')
+    fs.mkdirSync(imageDir)
+    fs.writeFileSync(path.join(tmpDir, 'Card.screenshot.test.ts'), '')
+    fs.writeFileSync(obsolete, '')
+    fs.writeFileSync(kept, '')
+
+    const modules = [
+      {
+        moduleId: path.join(tmpDir, 'Card.screenshot.test.ts'),
+        errors: () => [],
+        children: {
+          allTests: () => [{ fullName: 'Card > matches default' }],
+        },
+      },
+    ] as never
+
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+
+    new ScreenshotReporter().onTestRunEnd(modules, [], 'passed' as never)
+
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining(
+        '__image_snapshots__/Card-removed-test-1.png'
+      )
+    )
+    expect(fs.existsSync(obsolete)).toBe(true)
+
+    const reporter = new ScreenshotReporter()
+    reporter.onInit({
+      config: { snapshotOptions: { updateSnapshot: 'all' } },
+    } as never)
+    reporter.onTestRunEnd(modules, [], 'passed' as never)
+
+    expect(fs.existsSync(obsolete)).toBe(false)
+    expect(fs.existsSync(kept)).toBe(true)
+  })
 })

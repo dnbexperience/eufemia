@@ -57,15 +57,17 @@ run "shadow_rollout" {
   assert {
     condition = (
       aws_scheduler_schedule.monitor["Analytics"].schedule_expression == "cron(17 * * * ? *)" &&
+      aws_scheduler_schedule.monitor["Search"].schedule_expression == "cron(29 * * * ? *)" &&
       aws_lambda_function.monitor["Analytics"].environment[0].variables["GHE_TOKEN_SECRET"] == "eufemia/dev/monitoring/ghe-analytics-token" &&
       aws_lambda_function.monitor["Analytics"].environment[0].variables["GITHUB_TOKEN_SECRET_ARN"] == var.github_token_secret_arn &&
       aws_lambda_function.monitor["MCP"].environment[0].variables["GITHUB_TOKEN_SECRET_ARN"] == var.github_token_secret_arn &&
       aws_lambda_function.monitor["CDN"].environment[0].variables["GITHUB_TOKEN_SECRET_ARN"] == "" &&
+      aws_lambda_function.monitor["Search"].environment[0].variables["GITHUB_TOKEN_SECRET_ARN"] == var.github_token_secret_arn &&
       aws_lambda_function.monitor["Tokens"].environment[0].variables["GITHUB_TOKEN_SECRET_ARN"] == var.github_token_secret_arn &&
       aws_lambda_function.monitor["Analytics"].environment[0].variables["ANALYTICS_DEPLOY_REPOSITORY"] == "owner/deploy-repo" &&
       !contains(keys(aws_lambda_function.monitor["MCP"].environment[0].variables), "GHE_TOKEN_SECRET")
     )
-    error_message = "MCP, analytics and Tokens get the GitHub token; only analytics gets the GHE credential and deploy repository."
+    error_message = "MCP, analytics, Search, and Tokens get the GitHub token. Only analytics gets the GHE credential and deploy repository."
   }
   assert {
     condition = alltrue([

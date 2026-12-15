@@ -35,8 +35,8 @@ export default class HeightAnimation {
   elem: HeightAnimationElement
   reqId1: number
   reqId2: number
-  resizeTimeout: NodeJS.Timeout
-  timeouts: NodeJS.Timeout[] = []
+  resizeTimeout: ReturnType<typeof setTimeout>
+  timeouts: Array<ReturnType<typeof setTimeout>> = []
   firstTime?: number = 0
   startTime?: number = 0
   private _duration?: number
@@ -405,7 +405,14 @@ export default class HeightAnimation {
     }
 
     if (fromHeight === toHeight) {
-      return // no need to adjust
+      // Measuring the natural height clears the inline height. Cancel any
+      // adjustment that was targeting the previous content.
+      if (this.state === 'adjusting' && !this.elem.style.height) {
+        this.stop()
+        this.setState('adjusted')
+        this.callAnimationEnd()
+      }
+      return
     }
 
     this.setState('adjusting')

@@ -1,0 +1,28 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+The time is entered in separate hour and minute segments, and optionally a seconds segment, where each segment works as a spin button with its own label ("Hours", "Minutes", and "Seconds").
+
+### Do and don't
+
+**Do**
+
+- Set a specific `label`, such as "Departure time", since the default label is "Time".
+- Use `showSeconds` only when users need to enter seconds, since it adds a third segment and Tab stop.
+- Set `required` when a time is mandatory, so all segments get `aria-required` and an empty field shows "You must enter a time.".
+
+**Don't**
+
+- Set `aria-label` on the field, since it replaces the "Hours", "Minutes", and "Seconds" labels of the segments.
+- Use a text field for times, since it lacks the segment labels, the keyboard support, and the validation of `Field.Time`.
+
+### Keyboard
+
+Each segment is a Tab stop. Users can type the digits in one go, since typing continues in the next segment when one is full. The Up and Down arrow keys change the value (hours 00–24, minutes and seconds 00–59) and start from the current time when the segment is empty. The Left and Right arrow keys move between the segments, and clicking the label moves focus to the hours segment. The segments use `inputMode="numeric"`, so mobile devices show a numeric keyboard.
+
+### Screen readers
+
+Each segment has `role="spinbutton"` with `aria-valuemin`, `aria-valuemax`, and `aria-valuetext`, which is "Empty" when the segment has no value. Errors, such as "Invalid time.", set `aria-invalid` on all segments, and error, warning, and info messages are linked to the segments with `aria-describedby`. The ":" delimiter is hidden from screen readers.

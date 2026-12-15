@@ -4,6 +4,13 @@ description: >-
   environment, and build steps before contributing.
 title: Before getting started
 contentTitle: What you should know before getting started
+breadcrumb:
+  - text: Contribute to Web
+    href: /web/contribute/
+  - text: Your first contribution
+    href: /web/contribute/first-contribution/
+  - text: Before getting started
+    href: /web/contribute/first-contribution/before-started/
 navigation:
   parent: web/contribute/first-contribution
   title: Before getting started
@@ -51,11 +58,11 @@ All you need to do to add a new page is to create a new markdown (`.mdx`) file w
 
 ### Configuration files
 
-- `ncurc.json` is used to ignore certain dependencies during a dependency update made by [npm-check-updates](https://www.npmjs.com/package/npm-check-updates).
-- `.eslintrc` is a file with configurations to [ESLint](https://eslint.org/docs/user-guide/configuring/), which is a tool for identifying and reporting on patterns found in ECMAScript/JavaScript code, with the goal of making code more consistent and avoiding bugs.
-- `.prettierrc` is a file with configurations to [Prettier](https://prettier.io/docs/en/configuration.html), which is a code formatter for multiple languages.
+- `.ncurc.json` is used to ignore certain dependencies during a dependency update made by [npm-check-updates](https://www.npmjs.com/package/npm-check-updates).
+- `eslint.config.mjs` is a file with configurations to [ESLint](https://eslint.org/docs/latest/use/configure/configuration-files), which is a tool for identifying and reporting on patterns found in ECMAScript/JavaScript code, with the goal of making code more consistent and avoiding bugs.
+- `.prettierrc` is a file with configurations to [Prettier](https://prettier.io/docs/configuration), which is a code formatter for multiple languages.
 - `.stylelintrc` is a file with configurations to [stylelint](https://stylelint.io/user-guide/configure), which is a linter for styling (SCSS/CSS).
-- `babel.config.js` configures [Babel](https://babeljs.io/docs/en/configuration), a JavaScript compiler.
+- `babel.config.js` configures [Babel](https://babeljs.io/docs/configuration), a JavaScript compiler.
 - `vitest.config.mts` configures [Vitest](https://vitest.dev/config/), the unit testing framework for this project.
 - `vitest.config.screenshots.mts` configures [Vitest browser mode](https://vitest.dev/guide/browser/) (driving Playwright under the hood) for screenshot testing (visual assertion).
 - `tsconfig.json` is a file with configurations to [TypeScript](https://www.typescriptlang.org/docs/handbook/tsconfig-json.html).
@@ -130,7 +137,7 @@ There are a couple of environments for different purposes.
 
 - For writing documentation and displaying the components, you can run [the portal](/web/contribute/first-contribution/before-started#eufemia-portal) locally.
 - After development, you can run [your tests](/web/contribute/local-development#make-and-run-tests).
-- If you want to see the local changes in the search results, you can run [Algolia search queries locally](/web/contribute/local-development#submit-algolia-search-queries-locally).
+- Portal search uses your local documentation. See [running search queries locally](/web/contribute/local-development#search-the-documentation-locally).
 
 ### Eufemia portal
 

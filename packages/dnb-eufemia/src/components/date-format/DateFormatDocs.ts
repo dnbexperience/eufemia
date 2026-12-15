@@ -21,9 +21,19 @@ export const DateFormatProperties: PropertiesTableProps = {
     type: 'boolean',
     status: 'optional',
   },
+  hideDate: {
+    doc: 'Shows only the time for absolute dates. Defaults to `false`. Uses `timeStyle="short"` unless specified. Ignores `dateStyle`, `hideYear`, and `hideCurrentYear`. The tooltip still shows the full date and time. UTC strings keep UTC time. Pass a `Date` object for local time.',
+    type: 'boolean',
+    status: 'optional',
+  },
   timeStyle: {
     doc: 'Defines the style used to format the time. If provided, time is included in the output.',
     type: ['"long"', '"medium"', '"short"', '"full"'],
+    status: 'optional',
+  },
+  animate: {
+    doc: 'Cascades digits within each changing numeric date or time field from left to right, 25 ms apart with a 160 ms slide per digit. Text such as month names changes immediately. Initial values, formatting changes, and values revealed after a skeleton appear without motion. Respects reduced motion. Relative times and durations are not animated. Defaults to `false`.',
+    type: 'boolean',
     status: 'optional',
   },
   dateTimeSeparator: {

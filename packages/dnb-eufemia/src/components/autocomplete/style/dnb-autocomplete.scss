@@ -150,7 +150,6 @@
     }
   }
   &--icon-position-right .dnb-input {
-    // stylelint-disable-next-line
     &__inner__element.dnb-p {
       padding-right: 3rem;
     }
@@ -159,7 +158,6 @@
     }
   }
   &--disabled .dnb-input {
-    // stylelint-disable-next-line
     &__inner__element {
       cursor: not-allowed;
     }

@@ -10,6 +10,10 @@ export default defineConfig({
     ],
     environment: 'jsdom',
     setupFiles: ['vite/__tests__/setup.ts'],
+
+    // The llm-metadata tool imports portal TypeScript files with Node. Like
+    // the portal scripts, hide the reparsing notice for the typeless package.
+    execArgv: ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON'],
   },
   resolve: {
     alias: {

@@ -12,7 +12,7 @@ export const ModalProperties: PropertiesTableProps = {
     status: 'optional',
   },
   labelledBy: {
-    doc: 'The ID of the trigger component, describing the modal content. Defaults to the internal `trigger`, so make sure you define the `title` in `triggerAttributes`.',
+    doc: 'The ID of an element that labels the modal content. It is added to `aria-labelledby`, in addition to the `title`.',
     type: 'string',
     status: 'optional',
   },

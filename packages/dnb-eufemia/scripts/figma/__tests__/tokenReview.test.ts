@@ -1,6 +1,7 @@
 import {
   type CrossBrandReference,
   type HeldBackToken,
+  type LockedToken,
   changedTokens,
   contrastRatio,
   findCrossBrandReferences,
@@ -87,11 +88,22 @@ it('flags the actual darker-background regression while retaining names', () => 
     mode('#007272', '#f2f2f5'),
     mode('#007272', '#ccc')
   )
-  expect(
-    result.regressions.filter((item) =>
-      item.includes('--token-color-text-')
+  const textPairs = result.regressions
+    .filter((item) => item.includes('--token-color-text-'))
+    .map((item) =>
+      item
+        .replace('DNB light: --token-color-text-', '')
+        .split(' (')[0]
+        .replace('--token-color-background-', '')
     )
-  ).toHaveLength(20)
+
+  expect(textPairs).toHaveLength(17)
+  expect(textPairs).toContain('neutral on neutral-alternative')
+  expect(textPairs).not.toContain(
+    'neutral-alternative on neutral-alternative'
+  )
+  expect(textPairs).not.toContain('error on neutral-base')
+  expect(textPairs).not.toContain('error on neutral-alternative')
   expect(result.markdown).toContain('5.15:1 → 3.58:1; target 4.5:1')
 })
 
@@ -107,7 +119,7 @@ it('reports existing failures without blocking unchanged or improved pairs', () 
   expect(
     reviewTokenChanges(mode('#808080', '#fff'), mode('#909090', '#fff'))
       .regressions
-  ).toHaveLength(20)
+  ).toHaveLength(17)
 })
 
 it('holds back a token that would lower contrast and keeps the other changes', () => {
@@ -256,6 +268,31 @@ it('does not hold back pairs that stay below the target without losing contrast'
     tokens: after,
     heldBack: [],
   })
+})
+
+it('reports manual overrides without failing on the pairs they lower', () => {
+  const before = mode('#000', '#fff')
+  const after = mode('#000', '#fff')
+  after[0].tokens['--token-color-stroke-action-focus'] = '#fff'
+
+  const { markdown, regressions } = reviewTokenChanges(before, after, [
+    {
+      theme: 'DNB light',
+      token: '--token-color-stroke-action-focus',
+      declaration: 'var(--dnb-white)',
+      type: 'accept',
+    } as LockedToken,
+  ])
+
+  expect(regressions).toEqual([])
+  expect(markdown).toContain(
+    '| DNB light | --token-color-stroke-action-focus | accept | var(--dnb-white) |'
+  )
+  expect(markdown).toContain(
+    '| DNB light | --token-color-stroke-action-focus | --token-color-background-neutral | 21.00:1 | 1.00:1 | 3:1 |'
+  )
+  expect(markdown).not.toContain('## Contrast regressions')
+  expect(markdown).toMatch(/## Held back tokens\n\n[^\n]+\n\nNone\./)
 })
 
 it('renders held back tokens with their contrast and cascade cause', () => {
@@ -446,7 +483,7 @@ it('blocks a new threshold failure even when the ratio change is tiny', () => {
       mode(gray(4.5002), '#fff'),
       mode(gray(4.4998), '#fff')
     ).regressions
-  ).toHaveLength(20)
+  ).toHaveLength(17)
 })
 
 it('checks control boundary contrast on each neutral surface', () => {

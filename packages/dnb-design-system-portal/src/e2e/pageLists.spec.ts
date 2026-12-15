@@ -38,7 +38,7 @@ test.describe('Page Lists', () => {
       const headingText = await getHeadingTextWithoutSrDescription(
         page.locator('h1')
       )
-      await expect(headingText).toBe('Components by category')
+      expect(headingText).toBe('Components by category')
       await expect(page.locator('h1')).toHaveCount(1)
     })
 
@@ -111,7 +111,7 @@ test.describe('Page Lists', () => {
       const headingText = await getHeadingTextWithoutSrDescription(
         page.locator('h1')
       )
-      await expect(headingText).toBe('Using patterns and extensions')
+      expect(headingText).toBe('Using patterns and extensions')
       await expect(page.locator('h1')).toHaveCount(1)
     })
 
@@ -147,7 +147,7 @@ test.describe('Page Lists', () => {
       const headingText = await getHeadingTextWithoutSrDescription(
         page.locator('h1')
       )
-      await expect(headingText).toBe('HTML elements')
+      expect(headingText).toBe('HTML elements')
       await expect(page.locator('h1')).toHaveCount(1)
     })
 

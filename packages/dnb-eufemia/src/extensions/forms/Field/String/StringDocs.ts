@@ -18,13 +18,13 @@ export const StringProperties: PropertiesTableProps = {
     status: 'optional',
   },
   leftIcon: {
-    doc: 'For icon at the left side of the text input. Only one of `leftIcon` or `rightIcon` can be used at the same time.',
-    type: 'string',
+    doc: 'For icon at the left side of the text input. Can be either a string defining a primary icon or a Component using an SVG icon of either 16px or 24px. Only one of `leftIcon` or `rightIcon` can be used at the same time.',
+    type: ['string', 'React.ReactNode'],
     status: 'optional',
   },
   rightIcon: {
-    doc: 'For icon at the right side of the text input. Only one of `leftIcon` or `rightIcon` can be used at the same time.',
-    type: 'string',
+    doc: 'For icon at the right side of the text input. Can be either a string defining a primary icon or a Component using an SVG icon of either 16px or 24px. Only one of `leftIcon` or `rightIcon` can be used at the same time.',
+    type: ['string', 'React.ReactNode'],
     status: 'optional',
   },
   capitalize: {
@@ -38,7 +38,7 @@ export const StringProperties: PropertiesTableProps = {
     status: 'optional',
   },
   inputMode: {
-    doc: 'Define an [inputmode](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/inputmode).',
+    doc: 'Define an [inputmode](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inputmode).',
     type: [
       '"none"',
       '"text"',
@@ -52,7 +52,7 @@ export const StringProperties: PropertiesTableProps = {
     status: 'optional',
   },
   autoComplete: {
-    doc: 'For HTML [autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete) attributes.',
+    doc: 'For HTML [autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete) attributes.',
     type: ['"on"', 'string'],
     status: 'optional',
   },

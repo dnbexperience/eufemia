@@ -35,6 +35,7 @@ import {
 import { useTranslation } from '../../shared'
 import { convertJsxToString } from '../../shared/component-helper'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
+import AnimatedDate from './AnimatedDate'
 
 type DateFormatProps = SpacingProps & {
   value?: Date | string | number
@@ -42,6 +43,10 @@ type DateFormatProps = SpacingProps & {
   locale?: InternalLocale
   dateStyle?: Intl.DateTimeFormatOptions['dateStyle']
   timeStyle?: Intl.DateTimeFormatOptions['timeStyle']
+  /**
+   * Cascades digits within each changing numeric date or time field from left to right, 25 ms apart with a 160 ms slide per digit. Text such as month names changes immediately. Initial values, formatting changes, and values revealed after a skeleton appear without motion. Respects reduced motion. Relative times and durations are not animated. Defaults to `false`.
+   */
+  animate?: boolean
   dateTimeSeparator?: string
   /**
    * When `true`, the year is hidden if the date is in the current year, for any `dateStyle` (e.g. "4. feb." instead of "4. feb. 2025"). Defaults to `false`.
@@ -51,6 +56,10 @@ type DateFormatProps = SpacingProps & {
    * When `true`, the year is always hidden from the formatted date, for any `dateStyle`. Defaults to `false`.
    */
   hideYear?: boolean
+  /**
+   * Shows only the time for absolute dates. Defaults to `false`. Uses `timeStyle="short"` unless specified. Ignores `dateStyle`, `hideYear`, and `hideCurrentYear`. The tooltip still shows the full date and time. UTC strings keep UTC time. Pass a `Date` object for local time.
+   */
+  hideDate?: boolean
   relativeTimeStyle?: Intl.DateTimeFormatOptions['dateStyle']
   relativeTime?: boolean
   relativeTimeReference?: () => Date
@@ -72,10 +81,12 @@ function DateFormat(props: DateFormatProps) {
     children,
     locale: localeProp,
     dateStyle = 'long',
-    timeStyle,
+    timeStyle: timeStyleProp,
+    animate = false,
     dateTimeSeparator,
     hideCurrentYear = false,
     hideYear = false,
+    hideDate = false,
     relativeTimeStyle,
     skeleton,
     relativeTime = false,
@@ -83,6 +94,7 @@ function DateFormat(props: DateFormatProps) {
   } = props
 
   const locale = localeProp || context.locale
+  const timeStyle = timeStyleProp ?? (hideDate ? 'short' : undefined)
   const ref = useRef<HTMLTimeElement>(undefined)
 
   // The server cannot know the time and time zone of the browser, so keep the
@@ -171,8 +183,8 @@ function DateFormat(props: DateFormatProps) {
   const getAbsoluteDateFormatted = useCallback(
     ({
       options = {
-        dateStyle,
-        ...(timeStyle ? { timeStyle } : {}),
+        dateStyle: hideDate ? undefined : dateStyle,
+        timeStyle,
       },
       hideYear: hideYearOverride,
       hideCurrentYear: hideCurrentYearOverride,
@@ -194,9 +206,8 @@ function DateFormat(props: DateFormatProps) {
             ? convertJsxToString(children)
             : date
 
-      // When timeStyle is provided, format date and time separately and join with separator
-      // Uses custom dateTimeSeparator if provided, otherwise uses locale-aware separator
-      if (options?.timeStyle) {
+      // Format date and time separately to support a custom separator
+      if (options.dateStyle && options.timeStyle) {
         const formattedDate = formatDate(originalValue, {
           locale,
           options: { dateStyle: options.dateStyle },
@@ -246,6 +257,7 @@ function DateFormat(props: DateFormatProps) {
       dateTimeSeparator,
       hideCurrentYear,
       hideYear,
+      hideDate,
       value,
       children,
       isUTCValue,
@@ -426,15 +438,37 @@ function DateFormat(props: DateFormatProps) {
   return (
     <>
       <time
-        dateTime={getAbsoluteDateTime({
-          // The date of UTC values is only shown in UTC together with the time
-          inUTC: isUTCValue && Boolean(timeStyle),
-        })}
+        dateTime={
+          hideDate
+            ? date.toISOString()
+            : getAbsoluteDateTime({
+                // The date of UTC values is only shown in UTC together with the time
+                inUTC: isUTCValue && Boolean(timeStyle),
+              })
+        }
         {...attributes}
         {...hydrationProps}
         ref={showTooltip ? ref : undefined}
       >
-        {isHydrating ? '' : displayedContent}
+        {isHydrating ? (
+          ''
+        ) : animate && !attributes['aria-disabled'] ? (
+          <AnimatedDate
+            key={JSON.stringify([
+              locale,
+              dateStyle,
+              timeStyle,
+              dateTimeSeparator,
+              hideYear,
+              hideCurrentYear,
+              hideDate,
+            ])}
+            value={displayedContent}
+            timestamp={date.getTime()}
+          />
+        ) : (
+          displayedContent
+        )}
       </time>
       {showTooltip && (
         <Tooltip

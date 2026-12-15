@@ -128,7 +128,7 @@ export type DatePickerProps = {
    */
   maskOrder?: string
   /**
-   * To display the placeholder on input. Defaults to `dd/mm/åååå`.
+   * To display the placeholder on input. Defaults to the placeholder of the current locale, e.g. `dd.mm.åååå`.
    */
   maskPlaceholder?: string
   /**
@@ -660,8 +660,7 @@ function DatePicker(externalProps: DatePickerAllProps) {
     tooltip,
   }
 
-  const { onSubmit: statusOnSubmit, ...remainingStatusProps } =
-    statusProps ?? {}
+  const statusOnSubmit = statusProps?.onSubmit
 
   const mainParams = useSpacing(props, {
     className: clsx(
@@ -788,7 +787,6 @@ function DatePicker(externalProps: DatePickerAllProps) {
               </span>
             ) : (
               <span className="dnb-date-picker__shell" id={`${id}-shell`}>
-                {/* @ts-expect-error statusProps (FormStatusProps) is spread as DatePickerInput props, which it only partly matches */}
                 <DatePickerInput
                   id={id}
                   title={title}
@@ -816,7 +814,6 @@ function DatePicker(externalProps: DatePickerAllProps) {
                       { onSubmit: statusOnSubmit }
                     ).onSubmit
                   }
-                  {...remainingStatusProps}
                 />
 
                 <Popover

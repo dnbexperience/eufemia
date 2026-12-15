@@ -22,7 +22,11 @@ export function discoverRoutes(markdown: string, origin: string) {
   for (const match of markdown.matchAll(/\]\((https?:\/\/[^\s)]+)\)/g)) {
     const url = new URL(match[1])
     if (url.origin === origin && url.pathname.endsWith('.md')) {
-      routes.add(normalizeRoute(url.pathname.slice(0, -3)))
+      routes.add(
+        url.pathname === '/home.md'
+          ? '/'
+          : normalizeRoute(url.pathname.slice(0, -3))
+      )
     }
   }
   return [...routes].sort()

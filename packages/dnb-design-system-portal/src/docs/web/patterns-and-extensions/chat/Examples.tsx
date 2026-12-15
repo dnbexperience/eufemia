@@ -722,7 +722,7 @@ export function ChatConversationExample() {
           <P>
             Aino is a chatbot for customer service. Do not share personal
             information with the chatbot. Read more about{' '}
-            <Anchor href="https://www.dnb.no/personvern">
+            <Anchor href="https://www.dnb.no/om-oss/personvern">
               your privacy
             </Anchor>
             .
@@ -759,7 +759,7 @@ export function ChatWelcomeChips() {
       >
         <Suggestions>
           <Suggestion suggestion="Make a transfer" />
-          <Suggestion suggestion="Look at my spendings" />
+          <Suggestion suggestion="Look at my spending" />
           <Suggestion suggestion="Pay a bill" />
         </Suggestions>
       </Welcome>
@@ -819,7 +819,7 @@ export function ChatInfoExample() {
         <P>
           Aino is a chatbot for customer service. Do not share personal
           information with the chatbot. Read more about{' '}
-          <Anchor href="https://www.dnb.no/personvern">
+          <Anchor href="https://www.dnb.no/om-oss/personvern">
             your privacy
           </Anchor>
           .
@@ -1158,7 +1158,7 @@ export function ChatExample() {
                           Aino is a chatbot for customer service. Do not
                           share personal information with the chatbot. Read
                           more about{' '}
-                          <Anchor href="https://www.dnb.no/personvern">
+                          <Anchor href="https://www.dnb.no/om-oss/personvern">
                             your privacy
                           </Anchor>
                           .

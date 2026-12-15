@@ -31,7 +31,7 @@ describe('renderVisualReportSummary', () => {
     )
   })
 
-  it('pluralises the count and verb for several failures', () => {
+  it('pluralizes the count and verb for several failures', () => {
     const md = renderVisualReportSummary({
       failures: [makeFailure(), makeFailure()],
     })
@@ -47,7 +47,7 @@ describe('renderVisualReportSummary', () => {
       'https://vr-branch.eufemia.pages.dev/'
     )
 
-    // trailing slash is normalised away
+    // trailing slash is normalized away
     expect(md).toContain(
       '[Open the full interactive report](https://vr-branch.eufemia.pages.dev)'
     )

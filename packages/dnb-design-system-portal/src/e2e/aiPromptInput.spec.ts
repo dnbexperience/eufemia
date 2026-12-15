@@ -174,6 +174,7 @@ test.describe('Chat.PromptInput interaction styles', () => {
       await expect(button).toBeDisabled()
     }
   })
+
   for (const demo of ['compact', 'inline', 'busy']) {
     test(`keeps the ${demo} prompt height when typing starts`, async ({
       page,

@@ -14,9 +14,8 @@ export const TableProperties: PropertiesTableProps = {
     status: 'optional',
   },
   border: {
-    doc: 'Use `true` to show borders between table data cells. Use `"horizontal"` to show only horizontal borders between rows.',
+    doc: 'Use `true` to show borders between table data cells. Use `"horizontal"` to show only horizontal borders between rows. Use `false` to also remove the bottom border of the table body.',
     type: ['boolean', '"horizontal"'],
-    defaultValue: 'false',
     status: 'optional',
   },
   outline: {

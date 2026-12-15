@@ -5,6 +5,7 @@ locals {
     MCP       = "cron(11 * * * ? *)"
     Analytics = "cron(17 * * * ? *)"
     Tokens    = "cron(23 * * * ? *)"
+    Search    = "cron(29 * * * ? *)"
   }
   services = toset(keys(local.schedules))
   tags = {

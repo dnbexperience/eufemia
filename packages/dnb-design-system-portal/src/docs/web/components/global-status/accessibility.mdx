@@ -1,0 +1,28 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+GlobalStatus renders its messages in a `section` inside a focusable live region, with a title, optional list items with "Go to" links, and a "Close" button.
+
+### Do and don't
+
+**Do**
+
+- Write the `title` and the item `text` so they make sense when read aloud, since screen readers announce new content as soon as it appears.
+- Use `statusAnchorUrl={true}` together with an `itemId` that matches the ID of the related field, so users can jump straight to the field that needs attention.
+- Set `statusAnchorLabel` on items you add yourself, so each link reads "Go to" followed by the field name instead of only "Go to".
+
+**Don't**
+
+- Use GlobalStatus for minor or frequent updates, since its content is announced assertively and interrupts what screen readers are reading.
+- Set `omitSetFocus` unless you move focus to the message yourself, since keyboard users may otherwise not notice that it appeared.
+
+### Keyboard
+
+When the status opens, focus moves to it and the page scrolls to it, unless you set `omitSetFocus` or `autoScroll={false}`. Content updates do not move focus unless you set `omitSetFocusOnUpdate={false}`. Escape (when focus is in the status) or the "Close" button closes the status and returns focus to the element that had focus before. A "Go to" link that points to a field moves focus to that field with Enter, Space or a click.
+
+### Screen readers
+
+While visible, the status has `aria-live="assertive"`. Each "Go to" link is described by the item text through `aria-describedby`.

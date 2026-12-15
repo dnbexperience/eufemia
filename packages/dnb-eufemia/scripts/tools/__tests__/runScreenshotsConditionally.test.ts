@@ -1,10 +1,7 @@
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { GLOBAL_VISUAL_PORTAL_FILES } from '../runScreenshotsConditionally/config'
-import {
-  buildDependencyMap,
-  buildScssDependencyMap,
-} from '../runScreenshotsConditionally/dependencyMaps'
+import { buildScssDependencyMap } from '../runScreenshotsConditionally/dependencyMaps'
 import {
   analyzeSelection,
   isGlobalVisualImpact,
@@ -122,19 +119,13 @@ describe('runScreenshotsConditionally', () => {
   })
 
   it('runs partial tests based on reverse dependencies', () => {
-    const dependencyMap = buildDependencyMap([
-      {
-        source: 'src/components/button/Button.js',
-        dependents: ['src/components/input/Input.js'],
-      },
-      {
-        source: 'src/components/input/Input.js',
-        dependents: ['src/components/tag/Tag.tsx'],
-      },
-      {
-        source: 'src/components/tag/Tag.tsx',
-        dependents: [],
-      },
+    const dependencyMap = new Map([
+      [
+        'src/components/button/Button.js',
+        ['src/components/input/Input.js'],
+      ],
+      ['src/components/input/Input.js', ['src/components/tag/Tag.tsx']],
+      ['src/components/tag/Tag.tsx', []],
     ])
 
     const selection = select({
@@ -165,15 +156,12 @@ describe('runScreenshotsConditionally', () => {
   })
 
   it('runs all tests when impacted ratio crosses the threshold', () => {
-    const dependencyMap = buildDependencyMap([
-      {
-        source: 'src/components/button/Button.js',
-        dependents: ['src/components/input/Input.js'],
-      },
-      {
-        source: 'src/components/input/Input.js',
-        dependents: [],
-      },
+    const dependencyMap = new Map([
+      [
+        'src/components/button/Button.js',
+        ['src/components/input/Input.js'],
+      ],
+      ['src/components/input/Input.js', []],
     ])
 
     const selection = select({
@@ -256,15 +244,12 @@ describe('runScreenshotsConditionally', () => {
         content: '',
       },
     ])
-    const dependencyMap = buildDependencyMap([
-      {
-        source: 'src/components/input/Input.tsx',
-        dependents: ['src/components/tag/Tag.tsx'],
-      },
-      {
-        source: 'src/components/input/InputDocs.ts',
-        dependents: ['src/components/badge/BadgeDocs.ts'],
-      },
+    const dependencyMap = new Map([
+      ['src/components/input/Input.tsx', ['src/components/tag/Tag.tsx']],
+      [
+        'src/components/input/InputDocs.ts',
+        ['src/components/badge/BadgeDocs.ts'],
+      ],
     ])
 
     const analysis = analyzeSelection({
@@ -300,11 +285,8 @@ describe('runScreenshotsConditionally', () => {
           "@use '../../../components/button/style/themes/dnb-button-theme-ui.scss';",
       },
     ])
-    const dependencyMap = buildDependencyMap([
-      {
-        source: 'src/components/modal/Modal.tsx',
-        dependents: ['src/components/tabs/Tabs.tsx'],
-      },
+    const dependencyMap = new Map([
+      ['src/components/modal/Modal.tsx', ['src/components/tabs/Tabs.tsx']],
     ])
 
     const selection = select({
@@ -322,14 +304,14 @@ describe('runScreenshotsConditionally', () => {
   })
 
   it('does not select screenshot tests through other test files', () => {
-    const dependencyMap = buildDependencyMap([
-      {
-        source: 'src/components/button/Button.tsx',
-        dependents: [
+    const dependencyMap = new Map([
+      [
+        'src/components/button/Button.tsx',
+        [
           'src/components/tabs/__tests__/TabsExports.test.ts',
           'src/components/input/Input.tsx',
         ],
-      },
+      ],
     ])
 
     const selection = select({

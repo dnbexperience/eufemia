@@ -84,13 +84,13 @@ export type FieldStringProps = FieldProps<string, undefined | string> & {
   /** If `true`, allows typing beyond the defined mask boundaries. */
   allowOverflow?: InputMaskedProps['allowOverflow']
   /**
-   * For icon at the left side of the text input. Only one of `leftIcon` or `rightIcon` can be used at the same time.
+   * For icon at the left side of the text input. Can be either a string defining a primary icon or a Component using an SVG icon of either 16px or 24px. Only one of `leftIcon` or `rightIcon` can be used at the same time.
    */
-  leftIcon?: string
+  leftIcon?: InputProps['icon']
   /**
-   * For icon at the right side of the text input. Only one of `leftIcon` or `rightIcon` can be used at the same time.
+   * For icon at the right side of the text input. Can be either a string defining a primary icon or a Component using an SVG icon of either 16px or 24px. Only one of `leftIcon` or `rightIcon` can be used at the same time.
    */
-  rightIcon?: string
+  rightIcon?: InputProps['icon']
   /**
    * Accepts a React element which will show up where the "submit button" would do.
    */
@@ -128,11 +128,11 @@ export type FieldStringProps = FieldProps<string, undefined | string> & {
 
   // - Html props
   /**
-   * For HTML [autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete) attributes.
+   * For HTML [autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete) attributes.
    */
   autoComplete?: HTMLInputElement['autocomplete']
   /**
-   * Define an [inputmode](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/inputmode).
+   * Define an [inputmode](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inputmode).
    */
   inputMode?: HTMLAttributes<HTMLInputElement>['inputMode']
   /** Controls browser autocorrect behavior. */
@@ -262,13 +262,10 @@ function StringComponent(props: FieldStringProps) {
   )
   const toEvent = useCallback(
     (value: string, type: string) => {
-      if (props.trim && type === 'onBlur') {
-        const spaces = '[\\s ]'
-        if (new RegExp(`^${spaces}|${spaces}$`).test(value)) {
-          value = value.replace(
-            new RegExp(`^${spaces}+|${spaces}+$`, 'g'),
-            ''
-          )
+      if (props.trim && type === 'onBlur' && typeof value === 'string') {
+        const trimmed = value.trim()
+        if (trimmed !== value) {
+          value = trimmed
           handleChange(value)
         }
       }

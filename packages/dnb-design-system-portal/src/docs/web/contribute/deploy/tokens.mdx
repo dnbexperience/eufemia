@@ -3,6 +3,13 @@ description: >-
   Sync design tokens from Figma and generate brand color, radius and typography variables
   through the Design Tokens workflow.
 title: Publish design tokens
+breadcrumb:
+  - text: Contribute to Web
+    href: /web/contribute/
+  - text: Release process
+    href: /web/contribute/deploy/
+  - text: Publish design tokens
+    href: /web/contribute/deploy/tokens/
 navigation:
   title: Publish design tokens
   order: 2
@@ -27,7 +34,7 @@ The design tokens are synchronized from Figma with the "Design Tokens" GitHub Ac
 
 - Design tokens are synchronized from Figma by a GitHub Action, which opens a draft pull request for review.
 - We generate color tokens and radius values. Font families, body weights, font sizes and line heights use the existing typography properties, without an additional `--token-font-*` layer. Other string values are skipped.
-- We export Foundation colors, plus light and dark brand token modes for DNB and Sbanken (Carnegie is light-only for now)
+- We export Foundation colors and light and dark brand modes for DNB, Coconut and Birdhouse. Carnegie exports its light mode.
 
 ## How to update
 
@@ -50,6 +57,16 @@ The workflow writes `color.tokens.json` with only the foundation colors the bran
 
 The workflow needs the repository secret `FIGMA_TOKEN` (a personal access token with the `file_variables:read` scope) and the repository variable `FIGMA_TOKENS_FILE` (the key of the "💻 Eufemia - Web" file). The Figma variables API is only available to Enterprise organizations.
 
+#### Expressive colors
+
+Set the repository variable `FIGMA_EXPRESSIVE_FILE` to the main file key of Eufemia Expressive. The same `FIGMA_TOKEN` account needs access to both files. Without the variable, the workflow uses the committed Expressive export.
+
+In the `Expressive colors` collection, use one mode and alias each variable directly to a Foundation color in the `colors` collection. Use `Brand/expressive/color-name` or `Brand/Program/expressive/color-name`. The color name describes its visual identity in lowercase kebab case. For brand and program names, the sync lowercases letters and replaces spaces with hyphens. When providing Web code syntax, use the generated CSS name. For example, `Sbanken/expressive/deep-sea` becomes `--expressive-sbanken-deep-sea`.
+
+The web sync currently exports the Sbanken palette to its own stylesheet.
+
+Publish Expressive changes in Figma before syncing. The workflow exports only published Sbanken colors and stops if one has been renamed, hidden, or deleted in the main file. Figma's REST API supplies current values from the main file, so publish value edits before running the workflow too. Review Expressive additions, value changes, and removals in the same pull request as the brand token updates. Expressive colors have no predefined foreground and background pairs.
+
 ### 2. Exporting design tokens manually
 
 As a fallback, the same files can be exported by hand.
@@ -60,14 +77,13 @@ We currently export the Figma variable collections for:
 - "💻 Eufemia - Web" collection "brand" with modes:
   - "dnb-light" (`brand/dnb-light.tokens.json`)
   - "dnb-dark" (`brand/dnb-dark.tokens.json`)
-  - "sbanken-light" (`brand/sbanken-light.tokens.json`)
-  - "sbanken-dark" (`brand/sbanken-dark.tokens.json`)
+  - "sbanken-light" (`brand/coconut-light.tokens.json`)
+  - "sbanken-dark" (`brand/coconut-dark.tokens.json`)
   - "dnbcarnegie-light" (`brand/dnbcarnegie-light.tokens.json`)
   - "dnbeiendom-light" (`brand/birdhouse-light.tokens.json`)
   - "dnbeiendom-dark" (`brand/birdhouse-dark.tokens.json`)
 
-These modes generate the opt-in Birdhouse preview. The legacy Eiendom theme
-continues to use the DNB tokens.
+The Sbanken-named modes generate the Coconut preview. The legacy Sbanken exports and Figma-derived styles are frozen. The Eiendom-named modes generate the Birdhouse preview. The legacy Eiendom theme uses the DNB tokens.
 
 Place `color.tokens.json` directly in `packages/dnb-eufemia/src/style/themes/figma`, and place the brand-mode exports in its `brand` subfolder.
 
@@ -93,7 +109,13 @@ When a new Figma value would lower the contrast of a token pair below its target
 
 To generate the files manually you can run the command `yarn workspace @dnb/eufemia make-properties`.
 
-To fetch the tokens from Figma locally, add `FIGMA_TOKEN` and `FIGMA_TOKENS_FILE` to your `.env` file and run `yarn workspace @dnb/eufemia figma:tokens`.
+To fetch the tokens from Figma locally, you need the environment variables `FIGMA_TOKEN` and `FIGMA_TOKENS_FILE`. They can be added to your `.env` file or set directly on the command line. Then run `yarn workspace @dnb/eufemia figma:tokens`. Set `FIGMA_EXPRESSIVE_FILE` to include the Expressive palette.
+
+To inspect the unprocessed Figma response, also set the `FIGMA_RAW_RESPONSE_FILE` environment variable to the path the response should be written to. This is only meant for debugging locally:
+
+```bash
+FIGMA_RAW_RESPONSE_FILE=/tmp/figma-response.json yarn workspace @dnb/eufemia figma:tokens
+```
 
 ### Typography mapping
 
@@ -103,7 +125,6 @@ Typography uses an explicit mapping in `makePropertiesFile.ts`, rather than the 
 - `font/weight/text-basis` supplies the existing default, basis and regular weight aliases. It must remain `Regular` until the web's regular font rules and brand mappings are migrated together. `text-basis-medium` supplies `--font-weight-medium`. The `text-sm` and `text-xs` weights must match their corresponding basis weight. `Regular` maps to `normal`, and `Medium` to `500`. Unknown values fail generation.
 - Sizes and line heights use the [public typography scale](/web/styling-and-themes/design-tokens/typography/). Regular and medium variants share sizes and line heights.
 - Carnegie inherits its body family and weight scale from DNB. The generator checks that its exported values still match. Sbanken and the transitional Coconut theme keep their existing `--sb-*` aliases, and Carnegie keeps `--ca-font-family-heading`.
-- Coconut uses the DNB body family. Until its Figma export provides it, the generator replaces the exported body family with DNB and logs a warning. Once Figma exports DNB, the warning will ask for the replacement to be removed.
 
 Heading and lead weights keep their existing theme rules. Sbanken exports `Book Sbanken` for headings and `Demi Sbanken` for lead, while the web uses regular weight for both and registers one Maison heading face. Coconut exports medium for headings and lead, while its web rules also use regular. Carnegie exports regular headings, while the web uses medium. Confirm the intended web appearance and available font files with UX before changing those rules. Bold, light, display, monospace and native sizes also retain their existing code values because the brand exports do not provide matching roles.
 

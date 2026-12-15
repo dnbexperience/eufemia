@@ -3,8 +3,9 @@
  *
  */
 
+import { Activity, StrictMode } from 'react'
 import { axeComponent, loadScss } from '../../../core/test-utils/testSetup'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import ProgressIndicator from '../ProgressIndicator'
 import Provider from '../../../shared/Provider'
 import type { ProgressIndicatorAllProps } from '../types'
@@ -52,6 +53,93 @@ describe('Circular ProgressIndicator component', () => {
     expect(
       document.querySelector(mainLineSelector).getAttribute('style')
     ).toBe(`stroke-dashoffset: ${Math.PI * 60}%;`)
+  })
+
+  it('keeps animating when rendered in StrictMode', () => {
+    vi.useFakeTimers()
+    onTestFinished(() => {
+      vi.useRealTimers()
+    })
+
+    render(
+      <StrictMode>
+        <ProgressIndicator type="circular" onComplete={vi.fn()} />
+      </StrictMode>
+    )
+
+    const getOffset = () =>
+      document.querySelector(mainLineSelector).getAttribute('style')
+
+    vi.advanceTimersByTime(1000)
+    const firstOffset = getOffset()
+
+    vi.advanceTimersByTime(250)
+
+    expect(getOffset()).not.toBe(firstOffset)
+  })
+
+  it('calls onComplete once after Activity hides and shows it again', () => {
+    vi.useFakeTimers()
+    onTestFinished(() => {
+      vi.useRealTimers()
+    })
+
+    const onComplete = vi.fn()
+
+    const MockComponent = ({
+      mode,
+      show = true,
+    }: {
+      mode: 'visible' | 'hidden'
+      show?: boolean
+    }) => (
+      <Activity mode={mode}>
+        <ProgressIndicator
+          type="circular"
+          show={show}
+          onComplete={onComplete}
+        />
+      </Activity>
+    )
+
+    const { rerender } = render(<MockComponent mode="visible" />)
+    act(() => {
+      vi.advanceTimersByTime(1000)
+    })
+
+    rerender(<MockComponent mode="hidden" />)
+    rerender(<MockComponent mode="visible" />)
+    act(() => {
+      vi.advanceTimersByTime(2000)
+    })
+
+    rerender(<MockComponent mode="visible" show={false} />)
+    act(() => {
+      vi.advanceTimersByTime(5000)
+    })
+
+    expect(onComplete).toHaveBeenCalledTimes(1)
+  })
+
+  it('stops updating the line after unmount', () => {
+    vi.useFakeTimers()
+    onTestFinished(() => {
+      vi.useRealTimers()
+    })
+
+    const { unmount } = render(
+      <ProgressIndicator type="circular" onComplete={vi.fn()} />
+    )
+
+    vi.advanceTimersByTime(1000)
+
+    const element = document.querySelector(mainLineSelector)
+    unmount()
+    const offsetAfterUnmount = element.getAttribute('style')
+
+    vi.advanceTimersByTime(100)
+
+    expect(element.getAttribute('style')).toBe(offsetAfterUnmount)
   })
 
   it('should have a aria-label with a 50% value', () => {

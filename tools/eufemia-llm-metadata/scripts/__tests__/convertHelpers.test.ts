@@ -196,6 +196,23 @@ describe('convertMdxToMd', () => {
     )
   })
 
+  it('summarizes a component that is unhandled in many files on one line', () => {
+    for (const slug of ['accordion', 'anchor', 'avatar', 'badge']) {
+      recordUnhandledStandaloneMdxWarning({
+        inputPath: `/repo/docs/web/components/${slug}.mdx`,
+        docsRoot: '/repo/docs',
+        components: ['Preview'],
+      })
+    }
+
+    expect(formatUnhandledStandaloneMdxWarnings()).toBe(
+      [
+        '[llm-metadata] warnings: unhandled standalone MDX components in 4 files',
+        '- Preview (4 files, such as web/components/accordion.mdx)',
+      ].join('\n')
+    )
+  })
+
   it('loads TypeScript docs for canonical and legacy web paths only', async () => {
     const nonUilibTsDocs = await loadTsDocsForDocPath(
       'web/get-started/design-for-web/tools.mdx'
@@ -1147,53 +1164,6 @@ describe('convertMdxToMd', () => {
     expect(output).toContain(
       '| 043 | Sølv MasterCard | Pluss Mastercard | Pluss |'
     )
-  })
-
-  it('renders MenuCard cards and strips the Card.List wrapper', async () => {
-    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'mdx-menucard-'))
-    const docsRoot = path.join(tmpRoot, 'docs')
-    fs.mkdirSync(docsRoot, { recursive: true })
-
-    const mdxPath = path.join(docsRoot, 'contribute.mdx')
-    fs.writeFileSync(
-      mdxPath,
-      [
-        '## Dive in',
-        '',
-        '<Card.List bottom="small">',
-        '  <MenuCard',
-        '    url="/contribute/rules"',
-        '    about="Code of conduct and Development principles"',
-        '    title="Ground rules"',
-        '    icon={Principles}',
-        '  />',
-        '  <MenuCard',
-        '    url="/contribute/getting-started"',
-        '    about="Set up environment"',
-        '    title="Getting started"',
-        '    icon={GettingStarted}',
-        '  />',
-        '</Card.List>',
-      ].join('\n')
-    )
-
-    const output = await convertMdxToMd({
-      inputPath: mdxPath,
-      docsRoot,
-      docsBaseRoot: docsRoot,
-      prettierConfig: {},
-      includeFrontmatter: false,
-      state: { mdxCache: new Map(), inProgress: new Set() },
-    })
-
-    expect(output).toContain(
-      '- [Ground rules](/contribute/rules) – Code of conduct and Development principles'
-    )
-    expect(output).toContain(
-      '- [Getting started](/contribute/getting-started) – Set up environment'
-    )
-    expect(output).not.toContain('<MenuCard')
-    expect(output).not.toContain('Card.List')
   })
 
   it('renders the portal Home as navigation links', async () => {

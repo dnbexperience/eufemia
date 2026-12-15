@@ -87,6 +87,32 @@ describe('Dropdown component', () => {
     dispatchKeyDown('Escape')
   })
 
+  it('renders additional options with optionsRender', () => {
+    render(
+      <Dropdown
+        data={['A', 'B']}
+        skipPortal
+        noAnimation
+        optionsRender={({ Items }) => (
+          <>
+            <li className="custom-option">Custom option</li>
+            <Items />
+          </>
+        )}
+      />
+    )
+
+    fireEvent.click(document.querySelector('.dnb-dropdown__trigger'))
+
+    expect(document.querySelector('.custom-option')).toHaveTextContent(
+      'Custom option'
+    )
+    expect(
+      document.querySelectorAll('li.dnb-drawer-list__option')
+    ).toHaveLength(2)
+    expect(document.querySelector('[optionsrender]')).toBeNull()
+  })
+
   it('has correct value on keydown "ArrowDown" and "Enter"', () => {
     render(<Dropdown {...props} data={mockData} />)
     let elem: HTMLUListElement

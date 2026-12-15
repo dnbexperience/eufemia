@@ -218,7 +218,6 @@
   }
 }
 
-/* stylelint-disable-next-line no-descending-specificity */
 .dnb-space {
   &--no-collapse {
     display: flow-root;
@@ -229,19 +228,15 @@
   &--inline {
     display: inline-block;
   }
-  /* stylelint-disable-next-line no-descending-specificity */
   &__top {
     @include marginDirection(top);
   }
-  /* stylelint-disable-next-line no-descending-specificity */
   &__right {
     @include marginDirection(right);
   }
-  /* stylelint-disable-next-line no-descending-specificity */
   &__bottom {
     @include marginDirection(bottom);
   }
-  /* stylelint-disable-next-line no-descending-specificity */
   &__left {
     @include marginDirection(left);
   }

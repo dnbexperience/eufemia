@@ -106,7 +106,7 @@ describe('debounce', () => {
     expect(immediateResult).toBe('two')
   })
 
-  it('should not run debounced function when cancelled', () => {
+  it('should not run debounced function when canceled', () => {
     let outside = 'one'
 
     const debounced = debounce(({ inside }) => {

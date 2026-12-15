@@ -45,7 +45,6 @@
         border-bottom: var(--table-border);
       }
 
-      /* stylelint-disable */
       & tbody:first-child,
       & > :not(thead) + tbody {
         .dnb-table__tr:first-of-type .dnb-table__th::after,
@@ -53,7 +52,6 @@
           border-top: none;
         }
       }
-      /* stylelint-enable */
     }
   }
 

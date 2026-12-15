@@ -28,7 +28,6 @@ const require = createRequire(import.meta.url)
 
 export function injectScope(babel: { types: typeof BabelTypes }) {
   const { types: t } = babel
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const generate = require('@babel/generator').default as (
     ast: BabelTypes.Node
   ) => { code: string }

@@ -52,6 +52,10 @@ const DEFAULT_POLICY = {
     birdhouse: 'birdhouse',
   },
 
+  // Themes whose tokens are no longer synced from Figma, so they don't get new tokens.
+  // @deprecated Transitional "coconut" brand. Remove "sbanken" once coconut replaces it.
+  frozenThemes: ['sbanken'],
+
   // Prevent temporary in-progress tokens from being committed as stable API.
   disallowedSuffixes: ['-wip'],
 
@@ -347,7 +351,9 @@ const ruleFunction = (primary, secondaryOptions = {}) => {
       isKnownTheme && isTokensFile(filePath)
     const shouldValidateTokenDeclarationPrefix = isTokensFile(filePath)
     const shouldValidateHasAllTokensAsOtherBrands =
-      isKnownTheme && isTokensFile(filePath)
+      isKnownTheme &&
+      isTokensFile(filePath) &&
+      !DEFAULT_POLICY.frozenThemes.includes(theme)
 
     if (shouldValidateHasAllTokensAsOtherBrands) {
       const normalizedFilePath = path.resolve(filePath)
@@ -617,6 +623,8 @@ const ruleFunction = (primary, secondaryOptions = {}) => {
 ruleFunction.ruleName = RULE_NAME
 ruleFunction.messages = messages
 
-module.exports = stylelint.createPlugin(RULE_NAME, ruleFunction)
-module.exports.ruleName = RULE_NAME
-module.exports.messages = messages
+const plugin = stylelint.createPlugin(RULE_NAME, ruleFunction)
+plugin.ruleName = RULE_NAME
+plugin.messages = messages
+
+module.exports = plugin

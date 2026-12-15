@@ -5,36 +5,20 @@ import type { Nodes } from 'mdast'
 import { parseFragment } from 'parse5'
 import type { DefaultTreeAdapterTypes } from 'parse5'
 import { getSlugFromMdastHeading } from '../../src/uilib/utils/slug.mjs'
-import type { PortalTocHeading } from '../../src/shared/parts/PortalTocData'
-import type { PortalPlatform } from '../../src/shared/menu/MdxSidebarNavigation'
+import type { PortalTocHeading } from '../../src/shared/parts/PortalTocData.ts'
+import type { PortalPlatform } from '../../src/shared/menu/MdxSidebarNavigation.ts'
 
 export type SearchRecord = {
-  objectID: string
+  id: string
   url: string
   slug: string
   hash: string
-  isPage: boolean
   pageTitle: string
   title: string
   headings: string[]
   keywords: string
   content: string
   platform: PortalPlatform[]
-}
-
-export const searchIndexSettings = {
-  searchableAttributes: [
-    'title',
-    'pageTitle',
-    'keywords',
-    'headings',
-    'content',
-  ],
-  customRanking: ['desc(isPage)'],
-  attributeForDistinct: 'url',
-  attributesForFaceting: ['filterOnly(platform)'],
-  distinct: true,
-  attributesToSnippet: ['content:24'],
 }
 
 const parser = unified().use(remarkParse).use(remarkGfm)
@@ -221,106 +205,19 @@ export function buildSearchRecords({
 
   return sections.flatMap(({ hash, title, headings, text }) => {
     const url = `/${slug}${slug ? '/' : ''}${hash ? `#${hash}` : ''}`
-    // Keep well below Algolia's record limit, including multibyte content.
+    // Keep long sections in passages so matches rank near their context.
     return splitContent(text.join(' ')).map((content, index) => ({
-      objectID: `${url}:${index}`,
+      id: `${url}:${index}`,
       url,
       slug,
       hash,
-      isPage: !hash,
       pageTitle,
       title,
       headings,
-      keywords,
+      // Keywords lead to the page, so sections don't crowd out other results.
+      keywords: hash || index ? '' : keywords,
       content,
       platform: platform ? [platform] : platforms,
     }))
   })
-}
-
-/** Local preview only. Algolia handles production ranking and typo tolerance. */
-export function searchRecords(
-  records: SearchRecord[],
-  query: string,
-  platform: PortalPlatform = 'web'
-) {
-  const terms = query
-    .toLocaleLowerCase()
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-  if (!terms.length) {
-    return { hits: [] }
-  }
-  const normalizedQuery = terms.join(' ')
-  const scored = records
-    .flatMap((record) => {
-      if (!record.platform.includes(platform)) {
-        return []
-      }
-      const fields = [
-        record.title,
-        record.pageTitle,
-        record.keywords,
-        record.headings.join(' '),
-        record.content,
-      ].map((value) => value.toLocaleLowerCase())
-      if (
-        !terms.every((term) =>
-          fields.some((field) => field.includes(term))
-        )
-      ) {
-        return []
-      }
-      const score = terms.reduce(
-        (score, term) =>
-          score +
-          fields.reduce(
-            (score, field, index) =>
-              score + (field.includes(term) ? [16, 8, 4, 2, 1][index] : 0),
-            0
-          ),
-        0
-      )
-      const exactPageMatch = record.isPage && fields[0] === normalizedQuery
-      return [{ record, score, exactPageMatch }]
-    })
-    .sort(
-      (a, b) =>
-        Number(b.exactPageMatch) - Number(a.exactPageMatch) ||
-        b.score - a.score
-    )
-  const seen = new Set<string>()
-  const hits = scored
-    .filter(({ record }) => {
-      if (seen.has(record.url)) {
-        return false
-      }
-      seen.add(record.url)
-      return true
-    })
-    .slice(0, 20)
-    .map(({ record }) => {
-      const firstMatch = Math.min(
-        ...terms
-          .map((term) => record.content.toLocaleLowerCase().indexOf(term))
-          .filter((index) => index >= 0)
-      )
-      let start = Number.isFinite(firstMatch)
-        ? Math.max(0, firstMatch - 60)
-        : 0
-      if (start > 0) {
-        start = record.content.lastIndexOf(' ', start) + 1
-      }
-      let end = Math.min(record.content.length, start + 180)
-      if (end < record.content.length && record.content[end] !== ' ') {
-        const boundary = record.content.lastIndexOf(' ', end)
-        if (boundary > start) {
-          end = boundary
-        }
-      }
-      const value = `${start ? '…' : ''}${record.content.slice(start, end).trim()}${record.content.length > end ? '…' : ''}`
-      return { ...record, _snippetResult: { content: { value } } }
-    })
-  return { hits }
 }

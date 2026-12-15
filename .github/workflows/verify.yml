@@ -88,8 +88,8 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: packages/dnb-eufemia/.eslintcache
-          key: ${{ secrets.CACHE_VERSION }}-${{ runner.os }}-eslint-eufemia-${{ hashFiles('yarn.lock', 'packages/dnb-eufemia/scripts/**/*.js', 'packages/dnb-eufemia/scripts/**/*.[cm]js', 'packages/dnb-eufemia/src/**/*.js', 'packages/dnb-eufemia/src/**/*.[cm]js', 'packages/dnb-eufemia/src/**/*Docs.[jt]s', 'packages/dnb-eufemia/src/**/*Docs.[jt]sx', 'packages/dnb-eufemia/.browserslistrc') }}-${{ github.sha }}
-          restore-keys: ${{ secrets.CACHE_VERSION }}-${{ runner.os }}-eslint-eufemia-${{ hashFiles('yarn.lock', 'packages/dnb-eufemia/scripts/**/*.js', 'packages/dnb-eufemia/scripts/**/*.[cm]js', 'packages/dnb-eufemia/src/**/*.js', 'packages/dnb-eufemia/src/**/*.[cm]js', 'packages/dnb-eufemia/src/**/*Docs.[jt]s', 'packages/dnb-eufemia/src/**/*Docs.[jt]sx', 'packages/dnb-eufemia/.browserslistrc') }}-
+          key: ${{ secrets.CACHE_VERSION }}-${{ runner.os }}-eslint-eufemia-${{ hashFiles('yarn.lock', 'packages/dnb-eufemia/*.js', 'packages/dnb-eufemia/*.[cm]js', 'packages/dnb-eufemia/scripts/**/*.js', 'packages/dnb-eufemia/scripts/**/*.[cm]js', 'packages/dnb-eufemia/src/**/*.js', 'packages/dnb-eufemia/src/**/*.[cm]js', 'packages/dnb-eufemia/src/**/*Docs.[jt]s', 'packages/dnb-eufemia/src/**/*Docs.[jt]sx', 'packages/dnb-eufemia/.browserslistrc') }}-${{ github.sha }}
+          restore-keys: ${{ secrets.CACHE_VERSION }}-${{ runner.os }}-eslint-eufemia-${{ hashFiles('yarn.lock', 'packages/dnb-eufemia/*.js', 'packages/dnb-eufemia/*.[cm]js', 'packages/dnb-eufemia/scripts/**/*.js', 'packages/dnb-eufemia/scripts/**/*.[cm]js', 'packages/dnb-eufemia/src/**/*.js', 'packages/dnb-eufemia/src/**/*.[cm]js', 'packages/dnb-eufemia/src/**/*Docs.[jt]s', 'packages/dnb-eufemia/src/**/*Docs.[jt]sx', 'packages/dnb-eufemia/.browserslistrc') }}-
 
       - name: Run lint
         # Every workspace with a lint script runs here, except the Portal which
@@ -107,6 +107,9 @@ jobs:
           yarn workspace markdown-tables-utils lint
           yarn workspace react-live-ssr-adapter lint
           yarn workspace eufemia-starter lint
+          yarn workspace eufemia-portal-search lint
+          yarn workspace repo-utils lint
+          yarn workspace eufemia-service-monitoring lint
 
   lint-portal:
     name: Run portal lint
@@ -133,12 +136,14 @@ jobs:
       # eslint-plugin-workspaces here) as a config change. The portal config
       # extends the library config, so the local rules are in the hash too,
       # even though no portal file uses them today.
+      # The import-x rules read imported .js, .mjs and .cjs modules, so those
+      # portal files are in the hash too.
       - name: Use ESLint cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: packages/dnb-design-system-portal/.eslintcache
-          key: ${{ secrets.CACHE_VERSION }}-${{ runner.os }}-eslint-portal-${{ hashFiles('yarn.lock', 'packages/dnb-eufemia/scripts/eslint/**/*.js') }}-${{ github.sha }}
-          restore-keys: ${{ secrets.CACHE_VERSION }}-${{ runner.os }}-eslint-portal-${{ hashFiles('yarn.lock', 'packages/dnb-eufemia/scripts/eslint/**/*.js') }}-
+          key: ${{ secrets.CACHE_VERSION }}-${{ runner.os }}-eslint-portal-${{ hashFiles('yarn.lock', 'packages/dnb-eufemia/scripts/eslint/**/*.js', 'packages/dnb-design-system-portal/src/**/*.js', 'packages/dnb-design-system-portal/src/**/*.[cm]js', 'packages/dnb-design-system-portal/vite/**/*.js', 'packages/dnb-design-system-portal/vite/**/*.[cm]js') }}-${{ github.sha }}
+          restore-keys: ${{ secrets.CACHE_VERSION }}-${{ runner.os }}-eslint-portal-${{ hashFiles('yarn.lock', 'packages/dnb-eufemia/scripts/eslint/**/*.js', 'packages/dnb-design-system-portal/src/**/*.js', 'packages/dnb-design-system-portal/src/**/*.[cm]js', 'packages/dnb-design-system-portal/vite/**/*.js', 'packages/dnb-design-system-portal/vite/**/*.[cm]js') }}-
 
       - name: Run lint
         run: yarn workspace dnb-design-system-portal lint:ci
@@ -162,23 +167,14 @@ jobs:
         with:
           cache-version: ${{ secrets.CACHE_VERSION }}
 
-      # Persist TypeScript's incremental build info so unchanged files are
-      # skipped on type-check. Unique key per commit + restore-keys pulls the
-      # latest prior build info; tsc re-checks only what changed (and falls
-      # back to a full check if the cache is missing or stale). The library
-      # and portal check with tsgo (TypeScript 7) without build info, because
-      # tsgo 7.0 can skip files that need a re-check when it reuses one.
-      - name: Use TypeScript build-info cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: |
-            tools/eufemia-llm-metadata/tsconfig.tsbuildinfo
-          key: ${{ secrets.CACHE_VERSION }}-${{ runner.os }}-tsbuildinfo-${{ github.sha }}
-          restore-keys: ${{ secrets.CACHE_VERSION }}-${{ runner.os }}-tsbuildinfo-
-
       - name: Run type checks
-        # Every workspace with a type-check script runs here — keep this list
-        # complete when adding one.
+        # Every workspace with a type-check script runs here, except
+        # eufemia-assets-hosting and eufemia-service-monitoring, which run in
+        # assets.yml and service-monitoring.yml — keep this list complete when
+        # adding one. The checks use tsgo (TypeScript 7) without
+        # build info, because tsgo 7.0 can skip files that need a re-check when
+        # it reuses one. test:types:definitions emits the published .d.ts files
+        # with TypeScript 6 and checks them with both compilers.
         run: |
           yarn workspace @dnb/eufemia test:types
           yarn workspace @dnb/eufemia test:types:definitions

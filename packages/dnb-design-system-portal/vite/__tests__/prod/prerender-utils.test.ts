@@ -163,7 +163,9 @@ describe('prerender-utils', () => {
     it('constructs tab title for tab sub-pages with showTabs', () => {
       const meta = getPageMeta('/uilib/components/button/overview/', nodes)
       expect(meta.title).toBe('Button → Overview')
-      expect(meta.description).toBe('A button component')
+      expect(meta.description).toBe(
+        'Overview for Button. A button component'
+      )
     })
 
     it('constructs tab title for properties tab', () => {
@@ -172,6 +174,9 @@ describe('prerender-utils', () => {
         nodes
       )
       expect(meta.title).toBe('Button → Properties')
+      expect(meta.description).toBe(
+        'Properties for Button. A button component'
+      )
     })
 
     it('constructs tab title when the tab keys are full paths', () => {
@@ -747,6 +752,25 @@ describe('prerender-utils', () => {
       )
     })
 
+    it('asks search engines not to index a page when meta.noindex is set', () => {
+      const meta = {
+        url: '/web/components/button/visual-tests/',
+        title: 'Button',
+        description: 'A button',
+      }
+      const robots = '<meta name="robots" content="noindex">'
+
+      expect(
+        injectHtml(template, '', { js: [], css: [] }, '', {
+          ...meta,
+          noindex: true,
+        })
+      ).toContain(robots)
+      expect(
+        injectHtml(template, '', { js: [], css: [] }, '', meta)
+      ).not.toContain(robots)
+    })
+
     it('uses the preview page origin and shared CDN image URLs', () => {
       vi.stubEnv(
         'PORTAL_PUBLIC_ORIGIN',
@@ -1259,7 +1283,7 @@ describe('prerender-utils', () => {
     })
 
     // Run the generated script against real <link>s, so assertions cover
-    // behaviour, not syntax.
+    // behavior, not syntax.
     function runHeadScript() {
       const html = injectHtml(
         template,
@@ -1407,7 +1431,7 @@ describe('prerender-utils', () => {
       expect(enabledThemes()).toEqual(['ui'])
     })
 
-    it('still honours a valid query param over the stored brand', () => {
+    it('still honors a valid query param over the stored brand', () => {
       localStorage.setItem(
         'eufemia-theme',
         JSON.stringify({ brand: 'eiendom' })

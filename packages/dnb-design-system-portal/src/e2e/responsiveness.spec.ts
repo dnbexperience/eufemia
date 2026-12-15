@@ -156,8 +156,8 @@ test.describe('Responsiveness', () => {
     expect(sidebarWidth).toBe(384)
     await expect(
       header.getByRole('link', { name: 'Go to Eufemia home' })
-    ).not.toBeVisible()
-    await expect(page.locator('#toggle-sidebar-menu')).not.toBeVisible()
+    ).toBeHidden()
+    await expect(page.locator('#toggle-sidebar-menu')).toBeHidden()
     expect((await search.boundingBox()).width).toBeLessThanOrEqual(280)
 
     await page.evaluate(() => window.scrollTo({ top: 400 }))
@@ -388,7 +388,7 @@ test.describe('Responsiveness', () => {
     expect(scrolledCloseButtonBox.y).toBe(closeButtonBox.y)
     await closeButton.click()
     await expect(dialog).toBeHidden()
-    await expect(sidebar).not.toBeVisible()
+    await expect(sidebar).toBeHidden()
     await expect(menuButton).toHaveAttribute('aria-expanded', 'false')
 
     await page.setViewportSize({ width: 600, height: 667 })
@@ -398,7 +398,7 @@ test.describe('Responsiveness', () => {
     await expect(page.locator('#dnb-app-content')).toBeVisible()
     await closeButton.click()
     await expect(dialog).toBeHidden()
-    await expect(sidebar).not.toBeVisible()
+    await expect(sidebar).toBeHidden()
     await expect(menuButton).toHaveAttribute('aria-expanded', 'false')
   })
 

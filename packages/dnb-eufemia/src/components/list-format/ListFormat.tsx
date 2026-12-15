@@ -87,29 +87,32 @@ function ListFormat(
       : valueToUse
   }, [value, children, variant, listType])
 
-  const result = useMemo(() => {
+  const formattedText = useMemo(() => {
     if (variant === 'text') {
       return listFormat(list, { locale, format })
     }
+    return null
+  }, [variant, format, list, locale])
 
-    const ListElement = variant.startsWith('ol') ? Ol : Ul
+  if (variant === 'text') {
+    return formattedText
+  }
 
-    return (
-      <ListElement
-        type={listType !== 'unstyled' ? listType : null}
-        className={clsx(
-          'dnb-list-format',
-          listType === 'unstyled' && 'dnb-unstyled-list',
-          className
-        )}
-        {...props}
-      >
-        {list}
-      </ListElement>
-    )
-  }, [format, list, locale])
+  const ListElement = variant.startsWith('ol') ? Ol : Ul
 
-  return result
+  return (
+    <ListElement
+      type={listType !== 'unstyled' ? listType : null}
+      className={clsx(
+        'dnb-list-format',
+        listType === 'unstyled' && 'dnb-unstyled-list',
+        className
+      )}
+      {...props}
+    >
+      {list}
+    </ListElement>
+  )
 }
 
 export function listFormat(

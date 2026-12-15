@@ -673,6 +673,9 @@ describe('Eufemia agent skills', () => {
       const originalFetch = globalThis.fetch
       delete (globalThis as { fetch?: typeof fetch }).fetch
       const requestMock = stubStatsRequests()
+      const errorSpy = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined)
 
       try {
         await expect(
@@ -686,6 +689,7 @@ describe('Eufemia agent skills', () => {
       } finally {
         globalThis.fetch = originalFetch
         requestMock.mockRestore()
+        errorSpy.mockRestore()
       }
 
       await expect(

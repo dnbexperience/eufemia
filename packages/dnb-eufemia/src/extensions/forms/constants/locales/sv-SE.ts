@@ -119,6 +119,8 @@ export default {
       searchPlaceholder: 'Sök...',
       searchLabel: 'Sök',
       noOptions: 'Inga alternativ',
+      continueTyping: 'Fortsätt skriva',
+      checkingCustomItem: 'Kontrollerar',
       skipToActions: 'Hoppa över alternativ och gå till åtgärder',
       confirmButton: 'Bekräfta ({count} valda)',
       cancelButton: 'Avbryt',
@@ -202,10 +204,10 @@ export default {
     },
     NationalIdentityNumber: {
       label: 'Norsk "fødselsnummer" (11 siffror)',
-      errorRequired: 'Du måste fylla i ett födselsnummer.',
-      errorFnr: 'Ogiltigt födselsnummer.',
+      errorRequired: 'Du måste fylla i ett "fødselsnummer".',
+      errorFnr: 'Ogiltigt "fødselsnummer".',
       errorFnrLength:
-        'Du måste ange ett giltigt födselsnummer med 11 siffror.',
+        'Du måste ange ett giltigt "fødselsnummer" med 11 siffror.',
       errorDnr: 'Ogiltigt d-nummer.',
       errorDnrLength: 'Du måste ange ett giltigt d-nummer med 11 siffror.',
       errorMinimumAgeValidator: 'Måste vara minst {age} år.',

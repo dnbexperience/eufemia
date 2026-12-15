@@ -56,6 +56,9 @@ export default {
     },
     GlobalStatus: {
       defaultTitle: 'Ett fel har inträffat',
+      defaultInformationTitle: 'Information',
+      defaultWarningTitle: 'Varning',
+      defaultSuccessTitle: 'Lyckades',
       closeText: 'Stäng',
       statusAnchorText: 'Gå till %s',
     },
@@ -68,7 +71,7 @@ export default {
         title: 'Tyvärr, något gick fel!',
         text: 'Tjänsten fungerar inte som den ska just nu, men försök igen senare.',
       },
-      errorMessageCode: 'Felmeddelande-kod: %statusCode',
+      errorMessageCode: 'Felmeddelandekod: %statusCode',
       help: 'Här är några länkar som kanske kan hjälpa:',
     },
     ProgressIndicator: {
@@ -94,6 +97,7 @@ export default {
     Search: {
       label: 'Sök',
       placeholder: 'Sök ...',
+      noOptions: 'Inga resultat',
     },
     Autocomplete: {
       title: 'Skriv och välj',
@@ -131,7 +135,7 @@ export default {
     },
     HelpButton: {
       title: 'Hjälptext',
-      ariaRole: 'Hjälp-knapp',
+      ariaRole: 'Hjälpknapp',
     },
     Input: {
       submitButtonTitle: 'Sök',

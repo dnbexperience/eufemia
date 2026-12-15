@@ -12,7 +12,7 @@ export const AriaLiveProperties: PropertiesTableProps = {
     status: 'optional',
   },
   delay: {
-    doc: 'Delay in milliseconds before the announcement is made. Defaults to `1000`.',
+    doc: 'Delay in milliseconds before the announcement is made. Defaults to `1000` for the `text` variant and `-1` (announced as content changes, without a delay) for the `content` variant.',
     type: 'number',
     status: 'optional',
   },
@@ -22,7 +22,7 @@ export const AriaLiveProperties: PropertiesTableProps = {
     status: 'optional',
   },
   atomic: {
-    doc: 'If `true`, assistive technologies will present the entire region as a whole. If `false`, only additions will be announced.',
+    doc: 'If `true`, assistive technologies will present the entire region as a whole. If `false`, only additions will be announced. Defaults to `true` for the `text` variant and `false` for the `content` variant.',
     type: 'boolean',
     status: 'optional',
   },
@@ -37,7 +37,7 @@ export const AriaLiveProperties: PropertiesTableProps = {
     status: 'optional',
   },
   showAnnouncement: {
-    doc: 'Whether to show the children or not. Defaults to `false`.',
+    doc: 'Whether to show the children or not. Defaults to `false` for the `text` variant and `true` for the `content` variant.',
     type: 'boolean',
     status: 'optional',
   },

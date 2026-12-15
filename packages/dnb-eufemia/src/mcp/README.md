@@ -135,7 +135,7 @@ curl http://localhost:8787/healthz
 
 The **stdio** server sends anonymous, aggregate usage statistics so we can see
 which tools, components, documentation areas and agent skills are most used and
-prioritise the docs accordingly. It is **on by default** and **opt-out**.
+prioritize the docs accordingly. It is **on by default** and **opt-out**.
 
 **What is collected** (a closed, public vocabulary only):
 

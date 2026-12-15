@@ -57,6 +57,9 @@ export default {
     },
     GlobalStatus: {
       defaultTitle: 'Der er opstået en fejl',
+      defaultInformationTitle: 'Information',
+      defaultWarningTitle: 'Advarsel',
+      defaultSuccessTitle: 'Gennemført',
       closeText: 'Luk',
       statusAnchorText: 'Gå til %s',
     },
@@ -95,6 +98,7 @@ export default {
     Search: {
       label: 'Søg',
       placeholder: 'Søg ...',
+      noOptions: 'Ingen resultater',
     },
     Autocomplete: {
       title: 'Skriv og vælg',
@@ -132,7 +136,7 @@ export default {
     },
     HelpButton: {
       title: 'Hjælpetekst',
-      ariaRole: 'Hjælp-knap',
+      ariaRole: 'Hjælpeknap',
     },
     Input: {
       submitButtonTitle: 'Søg',

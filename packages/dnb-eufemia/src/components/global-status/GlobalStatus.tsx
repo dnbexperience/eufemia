@@ -514,6 +514,9 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
   const {
     title,
     defaultTitle,
+    defaultInformationTitle,
+    defaultWarningTitle,
+    defaultSuccessTitle,
     state: rawState,
     className,
     noAnimation,
@@ -571,8 +574,16 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
     icon: icon || fallbackProps.icon,
     iconSize: iconSize || fallbackProps.iconSize,
   })
-  const titleToRender =
-    title || fallbackProps.title || fallbackProps.defaultTitle
+  const stateDefaultTitles: Record<string, unknown> = {
+    information: defaultInformationTitle,
+    warning: defaultWarningTitle,
+    success: defaultSuccessTitle,
+  }
+  const titleToRender = (title ||
+    fallbackProps.title ||
+    ownProps.defaultTitle ||
+    stateDefaultTitles[state] ||
+    fallbackProps.defaultTitle) as ReactNode
   const noAnimationUsed = noAnimation
   const itemsToRender = items || []
   const contentToRender = text || children
@@ -663,7 +674,9 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
             lang={lang}
           >
             <span className="dnb-global-status__icon">{iconToRender}</span>
-            {titleToRender}
+            <span className="dnb-global-status__title__text">
+              {titleToRender}
+            </span>
             {!hideCloseButton && (
               <Button
                 text={closeText}
@@ -688,7 +701,11 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
                 {typeof contentToRender === 'string' ? (
                   <p className="dnb-p">{contentToRender}</p>
                 ) : (
-                  contentToRender
+                  contentToRender && (
+                    <div className="dnb-global-status__message__text">
+                      {contentToRender}
+                    </div>
+                  )
                 )}
                 {renderedItems}
               </Space>

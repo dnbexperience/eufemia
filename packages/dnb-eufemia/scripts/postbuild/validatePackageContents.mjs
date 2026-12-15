@@ -53,6 +53,7 @@ export const REQUIRED_CSS_FILES = [
   'style/dnb-ui-basis.min.css',
   'style/dnb-ui-core.min.css',
   'style/dnb-ui-components.min.css',
+  'style/themes/sbanken/sbanken-theme-expressive-colors.min.css',
 ]
 
 // Patterns that must never appear in a published tarball.
@@ -76,7 +77,7 @@ export const FORBIDDEN_PATTERNS = [
   },
 ]
 
-// Normalise a packed or manifest path for comparison: strip a leading "./" and
+// Normalize a packed or manifest path for comparison: strip a leading "./" and
 // use forward slashes so "./"-prefixed and Windows-style paths match.
 function normalizePath(value) {
   return String(value).replace(/^\.\//, '').replace(/\\/g, '/')

@@ -173,7 +173,7 @@
 
     user-select: none;
 
-    /* stylelint-disable-next-line */
+    /* stylelint-disable-next-line property-no-vendor-prefix */
     -webkit-user-select: none; // Safari / Touch fix
 
     margin: 0;
@@ -270,8 +270,6 @@
     span[hidden] {
       font-weight: var(--tab-title-font-weight--selected);
     }
-
-    /* stylelint-disable no-descending-specificity */
 
     // active (pressed)
     &:not([aria-disabled='true']):active {

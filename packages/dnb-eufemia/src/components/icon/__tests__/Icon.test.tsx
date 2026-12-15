@@ -4,7 +4,7 @@
  */
 
 import { useState } from 'react'
-import type { SVGProps } from 'react'
+import type { FunctionComponent, SVGProps } from 'react'
 import { axeComponent, loadScss } from '../../../core/test-utils/testSetup'
 import { render } from '@testing-library/react'
 import type { IconAllProps } from '../Icon'
@@ -166,6 +166,31 @@ describe('Icon component', () => {
       <Icon icon={FunctionalComponentWithHookIcon} inheritColor={false} />
     )
     expect(document.querySelector('svg title').textContent).toBe('banana')
+  })
+
+  it('should render an SVG component typed like an SVGR import', () => {
+    const SvgrIcon: FunctionComponent<
+      SVGProps<SVGSVGElement> & { title?: string; titleId?: string }
+    > = ({ title, titleId, ...props }) => (
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        aria-labelledby={titleId}
+        {...props}
+      >
+        {title ? <title id={titleId}>{title}</title> : null}
+        <path d="M12 2a10 10 0 100 20 10 10 0 000-20z" />
+      </svg>
+    )
+
+    const { rerender } = render(<Icon icon={SvgrIcon} />)
+    expect(document.querySelector('span.dnb-icon svg')).toBeInTheDocument()
+
+    rerender(<Icon size="medium">{SvgrIcon}</Icon>)
+    expect(
+      document.querySelector('span.dnb-icon--medium svg')
+    ).toBeInTheDocument()
   })
 
   it('should not execute hook-based icon elements during size calculation', () => {

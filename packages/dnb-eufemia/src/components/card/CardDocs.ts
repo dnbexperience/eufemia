@@ -53,7 +53,7 @@ export const CardProperties: PropertiesTableProps = {
     status: 'optional',
   },
   responsive: {
-    doc: 'Define if the card should behave responsive. Defaults to `true`.',
+    doc: 'Define if the card should behave responsive. Defaults to `true`, or `false` when nested inside another Card.',
     type: 'boolean',
     status: 'optional',
   },

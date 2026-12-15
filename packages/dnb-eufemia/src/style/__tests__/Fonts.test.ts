@@ -2,8 +2,8 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
-import opentype from 'opentype.js'
-import postcss from 'postcss'
+import { parse as parseFont } from 'opentype.js'
+import { parse } from 'postcss'
 import { loadScss } from '../../core/test-utils/testSetup'
 
 const themeDirectory = path.resolve(__dirname, '../themes')
@@ -11,7 +11,7 @@ const fontsDirectory = path.resolve(__dirname, '../../../assets/fonts/dnb')
 
 function loadFont(name: string) {
   const file = fs.readFileSync(path.join(fontsDirectory, name + '.ttf'))
-  return opentype.parse(
+  return parseFont(
     file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength)
   )
 }
@@ -31,7 +31,7 @@ function getLineMetrics(font: ReturnType<typeof loadFont>) {
 function getFontFaces(theme = 'ui') {
   const css = loadScss(path.join(themeDirectory, theme, 'fonts.scss'))
   const faces: Record<string, string>[] = []
-  postcss.parse(css).walkAtRules('font-face', (rule) => {
+  parse(css).walkAtRules('font-face', (rule) => {
     const face: Record<string, string> = {}
     rule.walkDecls((decl) => {
       face[decl.prop] = decl.value
@@ -95,7 +95,7 @@ describe('DNB font faces', () => {
       )
     )
     const skeletonFaces: Record<string, string>[] = []
-    postcss.parse(skeletonCss).walkAtRules('font-face', (rule) => {
+    parse(skeletonCss).walkAtRules('font-face', (rule) => {
       const face: Record<string, string> = {}
       rule.walkDecls((decl) => {
         face[decl.prop] = decl.value

@@ -101,6 +101,57 @@ describe('GlobalStatus component', () => {
     expect(element).not.toHaveAttribute('role', 'paragraph')
   })
 
+  it('should keep inline title content together in one element', () => {
+    render(
+      <GlobalStatus
+        show
+        noAnimation
+        title={
+          <>
+            Read <strong>this</strong> and the <a href="/">terms</a>.
+          </>
+        }
+      />
+    )
+
+    const title = document.querySelector('.dnb-global-status__title')
+    const titleContent = Array.from(title.childNodes).filter(
+      (node) =>
+        !(node as Element).matches?.(
+          '.dnb-global-status__icon, .dnb-global-status__close-button'
+        )
+    )
+
+    expect(titleContent).toHaveLength(1)
+    expect(titleContent[0].textContent).toBe('Read this and the terms.')
+  })
+
+  it('should keep inline text content together in one element', () => {
+    render(
+      <GlobalStatus
+        show
+        noAnimation
+        title="Title"
+        text={
+          <>
+            Read <strong>this</strong> and the <a href="/">terms</a>.
+          </>
+        }
+        items={['Item']}
+      />
+    )
+
+    const content = document.querySelector(
+      '.dnb-global-status__message__content'
+    )
+    const textContent = Array.from(content.childNodes).filter(
+      (node) => !(node as Element).matches?.('.dnb-ul')
+    )
+
+    expect(textContent).toHaveLength(1)
+    expect(textContent[0].textContent).toBe('Read this and the terms.')
+  })
+
   it('should have correct attributes like "aria-live"', async () => {
     const { rerender } = render(<GlobalStatus autoScroll={false} />)
     expect(document.querySelector('[aria-live]')).toBeInTheDocument()
@@ -1398,6 +1449,50 @@ describe('GlobalStatus component', () => {
 
     expect(titleElement.textContent).toContain('En feil har skjedd')
     expect(closeButton.textContent).toContain('Lukk')
+  })
+
+  it('should show a default title that matches the state', () => {
+    const { rerender } = render(
+      <Provider locale="en-GB">
+        <GlobalStatus show noAnimation state="information" />
+      </Provider>
+    )
+
+    const title = document.querySelector('.dnb-global-status__title')
+    expect(title.textContent).toContain('Information')
+
+    rerender(
+      <Provider locale="en-GB">
+        <GlobalStatus show noAnimation state="warning" />
+      </Provider>
+    )
+    expect(title.textContent).toContain('Warning')
+
+    rerender(
+      <Provider locale="nb-NO">
+        <GlobalStatus show noAnimation state="success" />
+      </Provider>
+    )
+    expect(title.textContent).toContain('Vellykket')
+
+    rerender(
+      <Provider locale="nb-NO">
+        <GlobalStatus show noAnimation state="error" />
+      </Provider>
+    )
+    expect(title.textContent).toContain('En feil har skjedd')
+
+    rerender(
+      <Provider locale="nb-NO">
+        <GlobalStatus
+          show
+          noAnimation
+          state="success"
+          defaultTitle="Custom default"
+        />
+      </Provider>
+    )
+    expect(title.textContent).toContain('Custom default')
   })
 
   it('should reflect dynamic state prop changes combined with locale changes', () => {

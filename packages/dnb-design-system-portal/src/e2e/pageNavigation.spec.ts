@@ -99,7 +99,7 @@ test.describe('Page Navigation', () => {
 
       await page.goto('/web/components/overview/')
       await page.click('#portal-tools', { force: true })
-      expect(await page.locator('#switch-grid').count()).toBe(0)
+      await expect(page.locator('#switch-grid')).toHaveCount(0)
     })
 
     test('should contain page title and heading', async ({ page }) => {

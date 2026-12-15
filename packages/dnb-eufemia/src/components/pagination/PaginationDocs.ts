@@ -67,7 +67,7 @@ export const PaginationProperties: PropertiesTableProps = {
     status: 'optional',
   },
   pageElement: {
-    doc: 'By default a `<div>` is used. Set it to any element you have to use. Adds also a class: `dnb-pagination__page` shown.',
+    doc: 'Only used in infinity mode. By default, the pages are not wrapped in an element. Set it to an element to wrap each page in it. The element gets the class `dnb-pagination__page`.',
     type: ['string', 'object', 'React.ReactNode'],
     status: 'optional',
   },

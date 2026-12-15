@@ -2,9 +2,11 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import {
-  type HeldBackToken,
+  type LockedToken,
   makePropertiesLockFile,
   loadTokenModes,
+  loadExpressiveColors,
+  changedTokens,
   reviewTokenChanges,
 } from './tokenReview.ts'
 
@@ -19,13 +21,17 @@ const mergeBase = execFileSync('git', ['merge-base', 'HEAD', base], {
   encoding: 'utf8',
 }).trim()
 const lockPath = path.join(repositoryRoot, makePropertiesLockFile)
-const heldBackTokens: HeldBackToken[] = existsSync(lockPath)
+const lockedTokens: LockedToken[] = existsSync(lockPath)
   ? JSON.parse(readFileSync(lockPath, 'utf8'))
   : []
 const result = reviewTokenChanges(
   loadTokenModes(repositoryRoot, mergeBase),
   loadTokenModes(repositoryRoot),
-  heldBackTokens
+  lockedTokens,
+  changedTokens(
+    loadExpressiveColors(repositoryRoot, mergeBase),
+    loadExpressiveColors(repositoryRoot)
+  )
 )
 
 if (output) {

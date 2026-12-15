@@ -8,10 +8,6 @@ export default function christmas(
 ): HomePlay {
   const restoreTheme = forceDark ? darkMode() : undefined
   const home = root.closest('[data-portal-home]')
-  const snow = document.createElement('span')
-  snow.className = 'dnb-home-snow'
-  snow.setAttribute('aria-hidden', 'true')
-  root.appendChild(snow)
   root.classList.add('dnb-home-christmas')
 
   let burst: HTMLSpanElement | undefined
@@ -118,7 +114,6 @@ export default function christmas(
       burst?.remove()
       burst = undefined
       shake?.remove()
-      snow.remove()
       root.classList.remove('dnb-home-christmas')
     },
   }

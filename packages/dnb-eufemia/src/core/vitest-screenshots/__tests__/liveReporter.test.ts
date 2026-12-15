@@ -89,6 +89,27 @@ it('keeps successful tests without retries to a single result line', () => {
   expect(String(write.mock.calls[0][0])).toContain('Tag > active')
 })
 
+it('leaves out skipped tests, which the final summary counts', () => {
+  const write = vi.spyOn(process.stdout, 'write').mockReturnValue(true)
+  const skipped = {
+    fullName: 'Tag for coconut > active',
+    result: () => ({ state: 'skipped' }),
+    diagnostic: () => undefined,
+  } as unknown as TestCase
+  const passed = {
+    fullName: 'Tag > active',
+    result: () => ({ state: 'passed' }),
+    diagnostic: () => ({ retryCount: 0, duration: 100 }),
+  } as unknown as TestCase
+
+  const reporter = new LiveReporter()
+  reporter.onTestCaseResult(skipped)
+  reporter.onTestCaseResult(passed)
+
+  expect(write).toHaveBeenCalledTimes(1)
+  expect(String(write.mock.calls[0][0])).toContain('[1] Tag > active')
+})
+
 it.each([
   ['prints', 'false', true],
   ['leaves out', 'true', false],

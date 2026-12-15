@@ -600,7 +600,7 @@ describe('a symlink reaches the publish job and is followed', () => {
 // Control for the premise of the filesystem guard above: package-content
 // validation works from `npm pack`, so it can only ever see what a pack reports.
 // npm force-excludes .npmrc, a root node_modules and .git from every tarball, so
-// no content check can see those three at all. If npm's behaviour changes, this
+// no content check can see those three at all. If npm's behavior changes, this
 // fails — and the deny-list in validatePackageContents.mjs could then cover them
 // instead.
 describe('npm pack cannot reveal the forbidden artifact paths', () => {
@@ -656,7 +656,7 @@ describe('npm pack cannot reveal the forbidden artifact paths', () => {
   })
 
   // Why `.env` needs the filesystem guard even though npm does not strip it: an
-  // .npmignore travelling on the same artifact takes it out of the pack listing,
+  // .npmignore traveling on the same artifact takes it out of the pack listing,
   // and npm excludes the .npmignore itself too, so a content check sees neither.
   it('reports a plain .env but not one an .npmignore hides', () => {
     writeFileSync(
@@ -1253,7 +1253,7 @@ describe('the guard runs when invoked through a symlinked path', () => {
 // Control for the premise of the .env entry in FORBIDDEN_ARTIFACT_FILES:
 // publish-release.sh runs `cd ./build` and then `dotenv semantic-release`, and
 // dotenv-cli's default path list is exactly `.env`, resolved against that
-// working directory. So a .env travelling on the artifact does not merely add
+// working directory. So a .env traveling on the artifact does not merely add
 // noise — it injects variables into the process that holds the GitHub token and
 // the OIDC token-request credentials, and NODE_OPTIONS turns that into running
 // the artifact's own code. If dotenv ever stops reading the working directory,

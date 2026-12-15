@@ -10,6 +10,11 @@
 import fs from 'fs-extra'
 import path from 'path'
 import { log } from '../../lib'
+import {
+  expressiveNamespace,
+  expressiveStylePaths,
+  expressiveTokenFileName,
+} from '../expressiveColors'
 import { createFigmaClient } from '../helpers/figmaClient'
 
 try {
@@ -61,6 +66,11 @@ type FigmaVariable = {
   scopes?: string[]
   codeSyntax?: Record<string, string>
 }
+
+type FigmaPublishedVariable = Pick<
+  FigmaVariable,
+  'id' | 'name' | 'variableCollectionId'
+>
 
 type FigmaVariableCollection = {
   id: string
@@ -148,17 +158,20 @@ export const TOKEN_EXPORTS: ReadonlyArray<{
     mode: 'dnb-dark',
     fileName: 'brand/dnb-dark.tokens.json',
   },
+  // These Figma modes now feed Coconut. Legacy Sbanken exports are frozen.
+  // @deprecated Transitional "coconut" brand, removed later.
   {
     collection: 'brand',
     collectionId: BRAND_COLLECTION_ID,
     mode: 'sbanken-light',
-    fileName: 'brand/sbanken-light.tokens.json',
+    fileName: 'brand/coconut-light.tokens.json',
   },
+  // @deprecated Transitional "coconut" brand, removed later.
   {
     collection: 'brand',
     collectionId: BRAND_COLLECTION_ID,
     mode: 'sbanken-dark',
-    fileName: 'brand/sbanken-dark.tokens.json',
+    fileName: 'brand/coconut-dark.tokens.json',
   },
   {
     collection: 'brand',
@@ -178,22 +191,6 @@ export const TOKEN_EXPORTS: ReadonlyArray<{
     collectionId: BRAND_COLLECTION_ID,
     mode: 'dnbeiendom-dark',
     fileName: 'brand/birdhouse-dark.tokens.json',
-  },
-  // @deprecated Transitional "coconut" brand, removed later.
-  // The Figma modes are still named after the brand it replaces.
-  {
-    collection: 'brand',
-    collectionId: BRAND_COLLECTION_ID,
-    mode: 'sbanken-new-light',
-    fileName: 'brand/coconut-light.tokens.json',
-  },
-  // @deprecated Transitional "coconut" brand, removed later.
-  // The Figma modes are still named after the brand it replaces.
-  {
-    collection: 'brand',
-    collectionId: BRAND_COLLECTION_ID,
-    mode: 'sbanken-new-dark',
-    fileName: 'brand/coconut-dark.tokens.json',
   },
 ]
 
@@ -495,10 +492,10 @@ const addTokenLeaf = (
     const existing = group[name]
 
     if (existing === undefined) {
-      group[name] = {}
+      group[name] = Object.create(null)
     } else if (isLeaf(existing)) {
       // A variable can share its name with a group, then it becomes the group root
-      group[name] = { $root: existing }
+      group[name] = Object.assign(Object.create(null), { $root: existing })
     }
 
     group = group[name] as TokenGroup
@@ -520,6 +517,24 @@ const addTokenLeaf = (
   }
 }
 
+const nameCollator = new Intl.Collator('en', { numeric: true })
+
+/** Compares variable names path segment by path segment, with numbers in numeric order */
+const compareVariableNames = (a: string, b: string) => {
+  const aSegments = a.split('/')
+  const bSegments = b.split('/')
+
+  for (let i = 0; i < Math.min(aSegments.length, bSegments.length); i++) {
+    const result = nameCollator.compare(aSegments[i], bSegments[i])
+
+    if (result !== 0) {
+      return result
+    }
+  }
+
+  return aSegments.length - bSegments.length
+}
+
 /**
  * Converts one mode of one Figma variable collection into the
  * DTCG structure used by the committed `*.tokens.json` files.
@@ -537,39 +552,60 @@ export const convertVariablesToTokens = ({
 }): TokenExport => {
   const collection = findCollection(meta, collectionName, collectionId)
   const modeId = findModeId(collection, modeName)
-  const tokens: TokenGroup = {}
 
-  for (const variableId of collection.variableIds) {
-    const variable = meta.variables[variableId]
+  return convertCollectionToTokens(
+    meta,
+    collection,
+    modeId,
+    (variable) => {
+      const webCodeSyntax = variable.codeSyntax?.WEB
+      const expectedCodeSyntax = `--token-${variable.name.replaceAll('/', '-')}`
 
+      if (
+        /^(color|radius)\//.test(variable.name) &&
+        webCodeSyntax &&
+        webCodeSyntax !== expectedCodeSyntax
+      ) {
+        throw new Error(
+          `The Figma variable "${variable.name}" must use WEB code syntax "${expectedCodeSyntax}", but has "${webCodeSyntax}"`
+        )
+      }
+
+      return variable.name.split('/')
+    }
+  )
+}
+
+const convertCollectionToTokens = (
+  meta: FigmaLocalVariables,
+  collection: FigmaVariableCollection,
+  modeId: string,
+  getPath: (variable: FigmaVariable) => string[] | undefined,
+  { includeDescriptions = true } = {}
+): TokenExport => {
+  const tokens: TokenGroup = Object.create(null)
+
+  // Sort by name, so the generated files do not change when variables are reordered in Figma
+  const variables = collection.variableIds
+    .map((variableId) => meta.variables[variableId])
     // A deleted variable keeps its name, and can collide with the one that replaced it
-    if (!variable || variable.deletedButReferenced) {
-      continue
+    .filter((variable) => variable && !variable.deletedButReferenced)
+    .sort((a, b) => compareVariableNames(a.name, b.name))
+
+  for (const variable of variables) {
+    const figmaPath = getPath(variable)
+    if (figmaPath) {
+      const leaf = makeTokenLeaf(meta, variable, modeId)
+      if (!includeDescriptions) {
+        delete leaf.$description
+      }
+      addTokenLeaf(tokens, figmaPath, leaf)
     }
-
-    const webCodeSyntax = variable.codeSyntax?.WEB
-    const expectedCodeSyntax = `--token-${variable.name.replaceAll('/', '-')}`
-
-    if (
-      /^(color|radius)\//.test(variable.name) &&
-      webCodeSyntax &&
-      webCodeSyntax !== expectedCodeSyntax
-    ) {
-      throw new Error(
-        `The Figma variable "${variable.name}" must use WEB code syntax "${expectedCodeSyntax}"`
-      )
-    }
-
-    addTokenLeaf(
-      tokens,
-      variable.name.split('/'),
-      makeTokenLeaf(meta, variable, modeId)
-    )
   }
 
   if (Object.keys(tokens).length === 0) {
     throw new Error(
-      `The Figma variable collection "${collectionName}" has no variables`
+      `The Figma variable collection "${collection.name}" has no exportable variables`
     )
   }
 
@@ -581,14 +617,146 @@ export const convertVariablesToTokens = ({
   }
 }
 
-const fetchLocalVariables = async (figmaFile: string) => {
-  const Figma = createFigmaClient({
-    personalAccessToken: process.env.FIGMA_TOKEN,
-  })
+const isKebabCase = (name: string) =>
+  /^[a-z]/.test(name) &&
+  name.split('-').every((part) => /^[a-z0-9]+$/.test(part))
 
-  const { data } = await Figma.client.get<{ meta: FigmaLocalVariables }>(
+const normalizeExpressiveGroup = (name: string) =>
+  name.toLowerCase().replaceAll(' ', '-')
+
+const isSupportedExpressiveColor = (name: string) =>
+  Object.hasOwn(
+    expressiveStylePaths,
+    normalizeExpressiveGroup(name.split('/')[0] ?? '')
+  )
+
+export const convertExpressiveColors = (
+  meta: FigmaLocalVariables,
+  published: readonly FigmaPublishedVariable[]
+): TokenExport => {
+  const collection = findCollection(meta, 'Expressive colors')
+  const [mode] = collection.modes
+  if (
+    collection.modes.length !== 1 ||
+    mode.modeId !== collection.defaultModeId
+  ) {
+    throw new Error('Expressive colors must have a single Figma mode')
+  }
+
+  const localIds = new Set(collection.variableIds)
+  const variableIds = published
+    .filter(
+      ({ variableCollectionId }) => variableCollectionId === collection.id
+    )
+    .filter(({ id, name }) => {
+      const local = meta.variables[id]
+      return (
+        isSupportedExpressiveColor(name) ||
+        (local && isSupportedExpressiveColor(local.name))
+      )
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, 'en'))
+    .map(({ id, name }) => {
+      const local = meta.variables[id]
+      if (
+        !local ||
+        !localIds.has(id) ||
+        local.name !== name ||
+        local.variableCollectionId !== collection.id ||
+        local.hiddenFromPublishing ||
+        local.deletedButReferenced
+      ) {
+        throw new Error(
+          `The published Expressive color "${name}" differs from the main file. Publish the latest Expressive color changes in Figma before syncing.`
+        )
+      }
+
+      return id
+    })
+
+  const { modeId } = mode
+  const foundation = findCollection(meta, 'colors')
+  const cssNames = new Set<string>()
+
+  return convertCollectionToTokens(
+    meta,
+    { ...collection, variableIds },
+    modeId,
+    (variable) => {
+      const parts = variable.name.split('/')
+      const namespace = parts.slice(0, -2).map(normalizeExpressiveGroup)
+      const colorName = parts.at(-1) ?? ''
+      if (
+        (namespace.length !== 1 && namespace.length !== 2) ||
+        !namespace.every(isKebabCase) ||
+        parts.at(-2) !== expressiveNamespace ||
+        !isKebabCase(colorName)
+      ) {
+        throw new Error(
+          `Invalid Expressive color name "${variable.name}". Expected Brand[/Program]/expressive/color-name.`
+        )
+      }
+
+      const alias = variable.valuesByMode[modeId]
+      const target = isAlias(alias) ? meta.variables[alias.id] : undefined
+      if (
+        variable.resolvedType !== 'COLOR' ||
+        target?.resolvedType !== 'COLOR' ||
+        target.deletedButReferenced ||
+        target.variableCollectionId !== foundation.id
+      ) {
+        throw new Error(
+          `The Expressive color "${variable.name}" must directly alias a Foundation color`
+        )
+      }
+
+      const value = target.valuesByMode[foundation.defaultModeId]
+      if (isAlias(value) || isComposedColor(value)) {
+        throw new Error(
+          `The Expressive color "${variable.name}" must alias a plain Foundation color`
+        )
+      }
+
+      const figmaPath = [...namespace, colorName]
+      const cssName = `--${expressiveNamespace}-${figmaPath.join('-')}`
+      if (cssNames.has(cssName)) {
+        throw new Error(`Multiple Expressive colors map to "${cssName}"`)
+      }
+      cssNames.add(cssName)
+
+      const webCodeSyntax = variable.codeSyntax?.WEB
+      if (webCodeSyntax && webCodeSyntax !== cssName) {
+        throw new Error(
+          `The Figma variable "${variable.name}" must use WEB code syntax "${cssName}"`
+        )
+      }
+
+      return figmaPath
+    },
+    { includeDescriptions: false }
+  )
+}
+
+const fetchLocalVariables = async (
+  { client }: ReturnType<typeof createFigmaClient>,
+  figmaFile: string,
+  rawResponseFile?: string
+) => {
+  const { data } = await client.get<{ meta: FigmaLocalVariables }>(
     `files/${encodeURIComponent(figmaFile)}/variables/local`
   )
+
+  // Written before validation, so a failing response can still be inspected
+  if (rawResponseFile) {
+    await fs.writeFile(rawResponseFile, JSON.stringify(data, null, 2), {
+      flag: 'wx',
+      mode: 0o600,
+    })
+
+    log.info(
+      `> Figma: Wrote the raw variables response to ${rawResponseFile}`
+    )
+  }
 
   if (!data?.meta?.variables || !data?.meta?.variableCollections) {
     throw new Error('The Figma variables response was empty')
@@ -597,16 +765,35 @@ const fetchLocalVariables = async (figmaFile: string) => {
   return data.meta
 }
 
+const fetchPublishedVariables = async (
+  { client }: ReturnType<typeof createFigmaClient>,
+  figmaFile: string
+) => {
+  const { data } = await client.get<{
+    meta: { variables: Record<string, FigmaPublishedVariable> }
+  }>(`files/${figmaFile}/variables/published`)
+
+  if (!data?.meta?.variables) {
+    throw new Error('The published Figma variables response was empty')
+  }
+
+  return Object.values(data.meta.variables)
+}
+
 /**
  * Writes every configured collection mode to disk and
  * returns the files that were written.
  */
 export const extractTokens = async ({
   figmaFile,
+  expressiveFile,
   tokensDir = path.resolve(__dirname, '../../../src/style/themes/figma'),
+  rawResponseFile = process.env.FIGMA_RAW_RESPONSE_FILE,
 }: {
   figmaFile?: string
+  expressiveFile?: string
   tokensDir?: string
+  rawResponseFile?: string
 } = {}) => {
   if (!figmaFile) {
     throw new Error(
@@ -614,14 +801,22 @@ export const extractTokens = async ({
     )
   }
 
-  // Figma file keys are alphanumeric; reject anything else so it cannot alter the request path
-  if (!/^[A-Za-z0-9]+$/.test(figmaFile)) {
-    throw new Error(
-      'Invalid Figma file key in "FIGMA_TOKENS_FILE". Expected an alphanumeric key.'
-    )
+  for (const [name, key] of [
+    ['FIGMA_TOKENS_FILE', figmaFile],
+    ['FIGMA_EXPRESSIVE_FILE', expressiveFile],
+  ]) {
+    // Figma file keys are alphanumeric; reject anything else so it cannot alter the request path
+    if (key && !/^[A-Za-z0-9]+$/.test(key)) {
+      throw new Error(
+        `Invalid Figma file key in "${name}". Expected an alphanumeric key.`
+      )
+    }
   }
 
-  const meta = await fetchLocalVariables(figmaFile)
+  const figma = createFigmaClient({
+    personalAccessToken: process.env.FIGMA_TOKEN,
+  })
+  const meta = await fetchLocalVariables(figma, figmaFile, rawResponseFile)
 
   warnAboutSkippedModes(meta)
 
@@ -650,6 +845,21 @@ export const extractTokens = async ({
       }
     }
   )
+
+  if (expressiveFile) {
+    const [expressiveMeta, published] = await Promise.all([
+      expressiveFile === figmaFile
+        ? meta
+        : fetchLocalVariables(figma, expressiveFile),
+      fetchPublishedVariables(figma, expressiveFile),
+    ])
+    const tokens = convertExpressiveColors(expressiveMeta, published)
+    exports.push({
+      file: path.resolve(tokensDir, expressiveTokenFileName),
+      fileName: expressiveTokenFileName,
+      content: JSON.stringify(tokens, null, 2),
+    })
+  }
 
   for (const { file, fileName, content } of exports) {
     await fs.outputFile(file, content)

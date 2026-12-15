@@ -77,7 +77,7 @@ describe('Context', () => {
     const helpButtonNb = screen.getByLabelText(titleNb)
     expect(helpButtonNb.getAttribute('aria-label')).toBe(titleNb)
     expect(helpButtonNb.getAttribute('aria-roledescription')).toBe(
-      'Hjelp-knapp'
+      'Hjelpeknapp'
     )
 
     render(<HelpButton lang="en-GB">content</HelpButton>)
@@ -192,7 +192,7 @@ describe('Context', () => {
 
     const helpButton = document.querySelector('.dnb-help-button')
     expect(helpButton.getAttribute('aria-roledescription')).toBe(
-      'Hjelp-knapp'
+      'Hjelpeknapp'
     )
     expect(helpButton.getAttribute('aria-label')).toBe(titleNb)
   })

@@ -15,11 +15,11 @@ export type DataAttributes = {
    * When using HTMLAttributes on object to define props,
    * we need not get data-* attributes as valid types:
    *
-   * triggerAttributes={{
+   * triggerProps={{
    *   'data-testid': 'html-selector'
    * }}
    *
-   * Effects: triggerAttributes, closeButtonAttributes
+   * Effects: triggerProps, closeButtonProps
    */
   [property: `data-${string}`]: string
 }

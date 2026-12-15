@@ -381,7 +381,6 @@
    * Color scheme
    */
 
-  // stylelint-disable no-descending-specificity
   // We prioritize categorization and readability over specificity here
 
   /** Normal state **/
@@ -741,6 +740,4 @@
   &.dnb-skeleton &__input[disabled] ~ &__indeterminate {
     background-color: var(--skeleton-color);
   }
-
-  // stylelint-enable no-descending-specificity
 }

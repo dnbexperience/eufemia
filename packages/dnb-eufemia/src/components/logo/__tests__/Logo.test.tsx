@@ -63,6 +63,11 @@ describe('Logo component', () => {
     expect(document.querySelector('svg')).toMatchSnapshot()
   })
 
+  it('should set correct DNB Eiendom SVG', () => {
+    render(<Logo svg={EiendomDefault} />)
+    expect(document.querySelector('svg')).toMatchSnapshot()
+  })
+
   it('should set correct Sbanken brand SVG', () => {
     render(<Logo svg={SbankenDefault} />)
     expect(document.querySelector('svg')).toMatchSnapshot()
@@ -414,7 +419,7 @@ describe('Logo component', () => {
       render(<Logo svg={DnbDefault} />)
 
       const svg = document.querySelector('svg')
-      expect(svg).toHaveAttribute('fill', logoColors.dnb.light)
+      expect(svg).toHaveAttribute('fill', '#006c6c')
     })
 
     it('should use correct fill in dark mode for DnbDefault', () => {
@@ -425,14 +430,14 @@ describe('Logo component', () => {
       )
 
       const svg = document.querySelector('svg')
-      expect(svg).toHaveAttribute('fill', logoColors.dnb.dark)
+      expect(svg).toHaveAttribute('fill', '#ffffe8')
     })
 
     it('should use correct fill in light mode for EiendomDefault', () => {
       render(<Logo svg={EiendomDefault} />)
 
       const svg = document.querySelector('svg')
-      expect(svg).toHaveAttribute('fill', logoColors.eiendom.light)
+      expect(svg).toHaveAttribute('fill', '#14555a')
     })
 
     it('should use correct fill in dark mode for EiendomDefault', () => {

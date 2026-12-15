@@ -32,7 +32,7 @@ function check(
   minute: number,
   failures = ['HTTP health'],
   detail = 'test'
-): Observation {
+): Extract<Observation, { kind: 'service' }> {
   return {
     kind: 'service',
     service: 'MCP',
@@ -97,6 +97,59 @@ describe('quiet notifications', () => {
     await test.run(check('healthy', 2))
     expect(test.dependencies.post.mock.calls.at(-1)?.[0]).not.toContain(
       'https://'
+    )
+  })
+  it('links a failed search publication in the open Search incident and replies when it recovers', async () => {
+    const test = setup()
+    const search = (
+      status: 'healthy' | 'unhealthy' | 'pending',
+      minute: number,
+      failures: string[],
+      detail?: string
+    ): Observation => ({
+      ...check(status, minute, failures, detail),
+      service: 'Search',
+    })
+    const preview = 'Portal search (preview)'
+    const publish = 'Portal search publication'
+    const job =
+      'https://github.com/dnbexperience/eufemia/actions/runs/42/job/43'
+    await test.run(search('unhealthy', 0, [preview], 'HTTP 503'))
+    expect(test.dependencies.post.mock.calls[0]?.[0]).toContain(
+      'Service: https://eufemia.dnb.no/'
+    )
+    const thread = test.state().sources.Search?.outage?.thread
+    await test.run(
+      search(
+        'unhealthy',
+        1,
+        [publish],
+        'Publish job concluded failure: ' + job
+      )
+    )
+    expect(test.dependencies.post).toHaveBeenLastCalledWith(
+      expect.stringContaining(
+        '• ' + publish + ': Publish job concluded failure: ' + job
+      ),
+      expect.any(String),
+      thread
+    )
+    const count = test.dependencies.post.mock.calls.length
+    await test.run(search('pending', 2, [publish]))
+    await test.run(
+      search(
+        'unhealthy',
+        3,
+        [publish],
+        'Publish job concluded failure: ' + job
+      )
+    )
+    expect(test.dependencies.post).toHaveBeenCalledTimes(count)
+    await test.run(search('healthy', 4, []))
+    expect(test.dependencies.post).toHaveBeenLastCalledWith(
+      expect.stringContaining('Eufemia Search recovered.'),
+      expect.any(String),
+      thread
     )
   })
   it('links the alarm that opened a monitoring incident and says what to inspect', async () => {

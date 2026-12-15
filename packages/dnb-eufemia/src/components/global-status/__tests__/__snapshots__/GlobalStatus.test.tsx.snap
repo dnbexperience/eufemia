@@ -1153,9 +1153,6 @@ html:not([data-whatinput=touch]) .dnb-button--tertiary:focus-visible:not([disabl
   width: calc(var(--button-width--large) - 0.5rem);
   line-height: calc(var(--button-height) - 0.5rem);
 }
-.dnb-button {
-  /* stylelint-disable-next-line */
-}
 .dnb-button--has-text {
   --button-padding-left: var(--button-padding--default);
   --button-padding-right: var(--button-padding--default);
@@ -1228,9 +1225,9 @@ html:not([data-whatinput=touch]) .dnb-button--tertiary:focus-visible:not([disabl
 }
 .dnb-button[type=button], .dnb-button[type=reset], .dnb-button[type=submit] {
   appearance: none;
-  /* stylelint-disable-next-line */
+  /* stylelint-disable-next-line property-no-vendor-prefix -- Resets the native button appearance */
   -moz-appearance: none;
-  /* stylelint-disable-next-line */
+  /* stylelint-disable-next-line property-no-vendor-prefix -- Resets the native button appearance */
   -webkit-appearance: none;
 }
 .dnb-button[disabled] {
@@ -1486,6 +1483,9 @@ button.dnb-button::-moz-focus-inner {
 .dnb-global-status__title .dnb-p, .dnb-spacing .dnb-global-status__title .dnb-p, .dnb-spacing .dnb-global-status__title .dnb-p:not([class*=dnb-space]) {
   margin: 0;
 }
+.dnb-global-status__title__text {
+  flex-grow: 1;
+}
 .dnb-global-status__message {
   cursor: text;
   z-index: 1;
@@ -1495,13 +1495,18 @@ button.dnb-button::-moz-focus-inner {
   flex-direction: column;
   padding: 0 0 0.5rem 2.5rem;
 }
-.dnb-global-status__message__content > .dnb-ul:first-child > li:first-child {
+.dnb-global-status__message__content > .dnb-ul:first-child > li:first-child,
+.dnb-global-status__message__content > .dnb-global-status__message__text:first-child > .dnb-ul:first-child > li:first-child,
+.dnb-global-status__message__content > .dnb-global-status__message__text:empty:first-child + .dnb-ul > li:first-child {
   margin-top: 0;
 }
 .dnb-global-status__message__content .dnb-p, .dnb-spacing .dnb-global-status__message__content .dnb-p, .dnb-spacing .dnb-global-status__message__content .dnb-p:not([class*=dnb-space]) {
   display: inline-block;
   margin: 0;
   padding: 0;
+}
+.dnb-global-status__message__text > .dnb-p, .dnb-spacing .dnb-global-status__message__text > .dnb-p, .dnb-spacing .dnb-global-status__message__text > .dnb-p:not([class*=dnb-space]) {
+  display: block;
 }
 .dnb-global-status__icon {
   position: absolute;

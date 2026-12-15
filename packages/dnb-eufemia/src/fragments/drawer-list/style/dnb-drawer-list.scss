@@ -663,7 +663,6 @@
     right: -0.25rem;
   }
 
-  /* stylelint-disable-next-line  */
   &--is-popup#{&}--right &__list {
     left: auto;
   }

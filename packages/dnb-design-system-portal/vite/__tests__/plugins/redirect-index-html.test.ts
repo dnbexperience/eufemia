@@ -1,13 +1,16 @@
-import { describe, it, expect, vi, afterEach } from 'vitest'
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import redirectIndexHtmlPlugin, {
+  notFoundMiddleware,
   redirectIndexHtmlMiddleware,
   trailingSlashMiddleware,
 } from '../../client/plugins/redirect-index-html'
 import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 
 describe('redirect-index-html', () => {
-  function createMockReqRes(url: string) {
-    const req = { url }
+  function createMockReqRes(url: string, accept = 'text/html') {
+    const req = { url, headers: { accept } }
     const res = {
       writeHead: vi.fn(),
       end: vi.fn(),
@@ -144,6 +147,73 @@ describe('redirect-index-html', () => {
 
       expect(res.writeHead).not.toHaveBeenCalled()
       expect(next).toHaveBeenCalled()
+    })
+  })
+
+  describe('notFoundMiddleware', () => {
+    let outDir: string
+
+    beforeEach(() => {
+      outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'portal-preview-'))
+      fs.mkdirSync(path.join(outDir, 'web', 'forms', 'Form'), {
+        recursive: true,
+      })
+      fs.writeFileSync(
+        path.join(outDir, 'web', 'forms', 'Form', 'index.html'),
+        'page'
+      )
+      fs.writeFileSync(path.join(outDir, 'index.html'), 'home')
+      fs.writeFileSync(path.join(outDir, 'CNAME'), 'eufemia.dnb.no')
+      fs.writeFileSync(path.join(outDir, '404.html'), 'not found')
+    })
+
+    afterEach(() => {
+      fs.rmSync(outDir, { recursive: true, force: true })
+    })
+
+    it('serves 404.html for a missing page', () => {
+      const middleware = notFoundMiddleware(outDir)
+      const { req, res, next } = createMockReqRes('/web/missing/')
+      middleware(req as any, res as any, next)
+
+      expect(res.writeHead).toHaveBeenCalledWith(404, {
+        'Content-Type': 'text/html; charset=utf-8',
+      })
+      expect(String(res.end.mock.calls[0][0])).toBe('not found')
+      expect(next).not.toHaveBeenCalled()
+    })
+
+    it('serves 404.html when only the letter case differs', () => {
+      const middleware = notFoundMiddleware(outDir)
+      const { req, res, next } = createMockReqRes('/web/forms/form/')
+      middleware(req as any, res as any, next)
+
+      expect(res.writeHead).toHaveBeenCalledWith(404, expect.anything())
+      expect(next).not.toHaveBeenCalled()
+    })
+
+    it('passes requests that do not load a page through', () => {
+      const middleware = notFoundMiddleware(outDir)
+      const { req, res, next } = createMockReqRes(
+        '/portal-search/v1?q=button',
+        '*/*'
+      )
+      middleware(req as any, res as any, next)
+
+      expect(res.writeHead).not.toHaveBeenCalled()
+      expect(next).toHaveBeenCalled()
+    })
+
+    it('passes existing pages and files through', () => {
+      const middleware = notFoundMiddleware(outDir)
+
+      for (const url of ['/', '/web/forms/Form/', '/CNAME', '/x.js']) {
+        const { req, res, next } = createMockReqRes(url)
+        middleware(req as any, res as any, next)
+
+        expect(res.writeHead).not.toHaveBeenCalled()
+        expect(next).toHaveBeenCalled()
+      }
     })
   })
 

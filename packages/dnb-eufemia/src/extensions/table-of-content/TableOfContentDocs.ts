@@ -9,7 +9,7 @@ export const TableOfContentRootProperties: PropertiesTableProps = {
   title: {
     doc: 'Visible title and default accessible name. Translated through locale or the Provider locale.',
     type: 'React.ReactNode',
-    defaultValue: '"On this page"',
+    defaultValue: '"På denne siden"',
     status: 'optional',
   },
   locale: {

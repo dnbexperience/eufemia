@@ -7,9 +7,11 @@ import useSearchProps from './useSearchProps'
 export type SearchInputProps = InputProps & SearchProps
 
 function SearchInput(localProps: SearchInputProps) {
-  const { variant: _variant, ...props } = useSearchProps(localProps, {
-    type: 'search',
-  })
+  const {
+    variant: _variant,
+    noOptions: _noOptions,
+    ...props
+  } = useSearchProps(localProps, { type: 'search' })
 
   return (
     <Input

@@ -69,7 +69,7 @@ describe('HelpButton', () => {
       document
         .querySelector('.dnb-button')
         .getAttribute('aria-roledescription')
-    ).toBe('Hjelp-knapp')
+    ).toBe('Hjelpeknapp')
   })
 
   it('should have larger bounding class when size is set to small', () => {

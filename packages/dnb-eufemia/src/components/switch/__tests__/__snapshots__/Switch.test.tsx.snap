@@ -371,7 +371,6 @@ button .dnb-form-status__text {
   height: var(--switch-icon-size-on--large);
 }
 .dnb-switch {
-  /* stylelint-disable no-descending-specificity */
   /*
     * When switched OFF
     * aka when the switch is not :checked

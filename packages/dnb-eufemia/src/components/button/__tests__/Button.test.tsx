@@ -3,7 +3,7 @@
  *
  */
 
-import type { RefObject } from 'react'
+import type { AnchorHTMLAttributes, RefObject } from 'react'
 import { axeComponent, loadScss } from '../../../core/test-utils/testSetup'
 import type { ButtonOnClick, ButtonProps } from '../Button'
 import Button from '../Button'
@@ -299,6 +299,40 @@ describe('Button component', () => {
     it('supports anchor rel property', () => {
       render(<Button {...props} href="https://url" icon={null} rel="me" />)
       expect(document.querySelector('a').getAttribute('rel')).toBe('me')
+    })
+
+    it('sets rel="noopener noreferrer" on a custom element link that opens in a new tab', () => {
+      const Link = ({
+        children,
+        ...props
+      }: AnchorHTMLAttributes<HTMLAnchorElement>) => (
+        <a {...props}>{children}</a>
+      )
+
+      const { rerender } = render(
+        <Button element={Link} href="https://url" target="_blank" />
+      )
+      expect(document.querySelector('a').getAttribute('rel')).toBe(
+        'noopener noreferrer'
+      )
+
+      rerender(<Button element={Link} to="/url" target="_blank" />)
+      expect(document.querySelector('a').getAttribute('rel')).toBe(
+        'noopener noreferrer'
+      )
+
+      rerender(
+        <Button
+          element={Link}
+          href="https://url"
+          target="_blank"
+          rel="me"
+        />
+      )
+      expect(document.querySelector('a').getAttribute('rel')).toBe('me')
+
+      rerender(<Button element={Link} href="https://url" />)
+      expect(document.querySelector('a').hasAttribute('rel')).toBe(false)
     })
 
     it('removes a javascript: href to prevent script execution', () => {

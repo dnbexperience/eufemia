@@ -3,6 +3,19 @@
 ✨ Use this Eufemia starter to create and report issues.
 🍀 Remember to update related versions.
 
+## Type checking
+
+In this monorepo, the starter imports the Eufemia source. To check the starter
+code against the built type definitions, like a consumer of the published
+package, build Eufemia first and run:
+
+```bash
+yarn workspace eufemia-starter test:types:published
+```
+
+In the StackBlitz template, the imports already point to the installed
+package, so run `yarn test:types:published` there.
+
 ## Removing unused Eufemia CSS
 
 The normal production build removes unused Eufemia component CSS:

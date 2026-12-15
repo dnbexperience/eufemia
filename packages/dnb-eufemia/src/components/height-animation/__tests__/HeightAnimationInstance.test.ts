@@ -809,6 +809,28 @@ describe('HeightAnimationInstance', () => {
       expect(onEnd).toHaveBeenLastCalledWith('adjusted')
     })
 
+    it('ends an equal-height adjustment when the inline height was cleared', () => {
+      const inst = new HeightAnimationInstance()
+      inst.setElement(element)
+      const onEnd = vi.fn()
+      inst.onEnd(onEnd)
+      vi.mocked(window.requestAnimationFrame).mockReturnValueOnce(42)
+      inst.adjustTo(100, 200)
+      expect(inst.isAnimating).toBe(true)
+
+      element.style.height = ''
+      const cancelFrame = vi.spyOn(window, 'cancelAnimationFrame')
+      inst.adjustTo(100, 100)
+      expect(cancelFrame).toHaveBeenCalledWith(42)
+      cancelFrame.mockRestore()
+
+      expect(inst.isAnimating).toBe(false)
+      expect(onEnd).toHaveBeenCalledExactlyOnceWith('adjusted')
+
+      simulateAnimationEnd(element)
+      expect(onEnd).toHaveBeenCalledTimes(1)
+    })
+
     it('should ignore transition events from nested elements', () => {
       const nestedElement = document.createElement('span')
       element.appendChild(nestedElement)

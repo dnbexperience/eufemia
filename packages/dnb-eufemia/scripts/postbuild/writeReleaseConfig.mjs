@@ -1,5 +1,5 @@
 /**
- * Re-materialise the semantic-release configuration in the credentialed publish
+ * Re-materialize the semantic-release configuration in the credentialed publish
  * job from the trusted source package.json.
  *
  * The build artifact carries a `.releaserc.json` written by the low-privilege
@@ -87,8 +87,8 @@
  * - `repository` — when the release config does not pin `repositoryUrl`,
  *   semantic-release derives it from this field and embeds the release GitHub
  *   token into the authenticated git push URL, leaking it to an attacker host.
- *   `repositoryUrl` is pinned in the trusted config as the primary defence; the
- *   comparison rejects a mismatch as defence in depth.
+ *   `repositoryUrl` is pinned in the trusted config as the primary defense; the
+ *   comparison rejects a mismatch as defense in depth.
  * - `tag` — libnpmpublish resolves the dist-tag as `manifest.tag || defaultTag`,
  *   so a top-level `tag` overrides the `--tag` semantic-release passes and can
  *   route a prerelease onto the `latest` channel every consumer installs.
@@ -244,7 +244,7 @@ export function findCompetingConfigSources(
 }
 
 /**
- * Serialise a value structurally, independent of object key order, so that a
+ * Serialize a value structurally, independent of object key order, so that a
  * harmless reordering of a manifest field never fails a release.
  */
 function stableSerialize(value) {
@@ -319,10 +319,10 @@ export function expectedReleaseManifest(sourceManifest) {
  *
  * This replaces earlier per-field checks (scripts, publishConfig, repository):
  * comparing the whole manifest catches those and every other publish-affecting
- * field at once — a top-level `tag` that libnpmpublish honours over the `--tag`
+ * field at once — a top-level `tag` that libnpmpublish honors over the `--tag`
  * flag, a `private: true` that makes @semantic-release/npm skip publication, a
  * redirected `name`, injected `dependencies`, and so on. Key order is
- * normalised, so a harmless reordering never fails a release. Pure function —
+ * normalized, so a harmless reordering never fails a release. Pure function —
  * no I/O — so it is easy to unit test.
  */
 export function findManifestMismatch(buildManifest, sourceManifest) {
@@ -422,7 +422,7 @@ function describeEntryType(entry) {
  * `fs-extra`'s `writeFile`, so a `CHANGELOG.md` link makes the release write
  * through it to the target, and `@semantic-release/git` stages the same path with
  * `git add --force`, which records the link itself (mode 120000) even under an
- * ignored `build/`. The next release then materialises that link from the
+ * ignored `build/`. The next release then materializes that link from the
  * trusted checkout, so a single tampered artifact persists. Content validation
  * is no help either: verified on the pinned npm 11.15.0, `npm pack` omits a
  * symlink from the tarball altogether rather than following or recording it, so
@@ -468,7 +468,7 @@ export function findNonRegularArtifactEntries(buildDir) {
 /**
  * Read the trusted source package.json, extract its semantic-release config and
  * write it as `.releaserc.json` in the build directory, replacing any copy that
- * travelled on the build artifact. Throws when the build directory also carries
+ * traveled on the build artifact. Throws when the build directory also carries
  * a configuration source that would take precedence. Returns the path written.
  */
 export function writeReleaseConfig(sourcePackageJsonPath, buildDir) {

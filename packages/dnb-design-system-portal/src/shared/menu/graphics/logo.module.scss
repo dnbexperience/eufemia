@@ -2,9 +2,26 @@
   overflow: visible;
 
   .i {
-    transform-box: fill-box;
-    transform-origin: center;
+    // Pin the flip axis to the i, so the hat doesn't move it.
+    transform-box: view-box;
+    transform-origin: 92.75px 11.12px;
     transition: transform 700ms var(--easing-fast-bounce);
+  }
+
+  .hat {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    rotate: -10deg;
+  }
+
+  .hatCrown {
+    fill: #d6312b;
+  }
+
+  .hatTrim {
+    fill: #f7f4ee;
+    stroke: #cfc5b4;
+    stroke-width: 0.35;
   }
 
   @media (any-hover: hover) {

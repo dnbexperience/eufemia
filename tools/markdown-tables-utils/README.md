@@ -23,4 +23,4 @@ Consumed by [`eufemia-llm-metadata`](../eufemia-llm-metadata) when converting do
 ## Scripts
 
 - `yarn test` – run the unit tests with Vitest.
-- `yarn lint` – lint the TypeScript sources with ESLint.
+- `yarn lint` – lint the package with ESLint.

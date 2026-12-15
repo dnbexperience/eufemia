@@ -51,7 +51,7 @@ export type SectionProps = {
   outline?: SectionOutlineColor | ResponsiveProp<SectionOutlineColor>
 
   /**
-   * Define a custom border width. Defaults to `var(--card-outline-width)`. Also supports media query breakpoints like `{ small: '2px' }`.
+   * Define a custom border width. Defaults to `1px` when `outline` is set. Also supports media query breakpoints like `{ small: '2px' }`.
    */
   outlineWidth?: number | string | ResponsiveProp<number | string>
 

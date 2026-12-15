@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 const mocks = vi.hoisted(() => ({
   save: vi.fn(),
   check: vi.fn(),
+  search: vi.fn(),
   secret: vi.fn(),
   publish: vi.fn(),
 }))
@@ -16,8 +17,11 @@ vi.mock('@aws-sdk/client-dynamodb', () => ({
     constructor(public input: unknown) {}
   },
 }))
+vi.mock('../src/check-portal-search.ts', () => ({
+  checkPortalSearch: mocks.search,
+}))
 vi.mock('../../assets/check-cdn.ts', () => ({ checkCdn: mocks.check }))
-vi.mock('../../mcp-lambda/src/check-http.ts', () => ({
+vi.mock('../../eufemia-server/src/check-http.ts', () => ({
   checkHttpMcp: mocks.check,
 }))
 vi.mock('../../analytics/src/monitor/check-analytics.ts', () => ({
@@ -70,6 +74,43 @@ it('publishes observations and never reads a Slack credential in the check funct
     expect.objectContaining({ kind: 'service', service: 'CDN' })
   )
   expect(mocks.secret).not.toHaveBeenCalled()
+})
+it('publishes Portal search incidents with the read-only GitHub credential available for publication checks', async () => {
+  vi.stubEnv('SERVICE', 'Search')
+  vi.stubEnv('GITHUB_TOKEN_SECRET_ARN', 'test-secret')
+  mocks.secret.mockResolvedValue('github-token')
+  const checks = [
+    { name: 'Portal search (preview)', ok: true, detail: 'OK' },
+    { name: 'Portal search (production)', ok: true, detail: 'OK' },
+    {
+      name: 'Portal search publication',
+      ok: false,
+      detail: 'Search index publish job failed',
+    },
+  ]
+  mocks.search.mockResolvedValue({
+    ...healthy(),
+    status: 'unhealthy',
+    checks,
+  })
+  expect(await handler()).toEqual({
+    service: 'Search',
+    status: 'unhealthy',
+    checks,
+  })
+  expect(mocks.publish).toHaveBeenCalledWith(
+    'test-topic',
+    expect.objectContaining({
+      kind: 'service',
+      service: 'Search',
+      report: expect.objectContaining({ status: 'unhealthy', checks }),
+    })
+  )
+  expect(mocks.secret).toHaveBeenCalledWith('test-secret')
+  expect(mocks.search).toHaveBeenCalledWith(
+    expect.objectContaining({ githubToken: 'github-token' })
+  )
+  expect(mocks.check).not.toHaveBeenCalled()
 })
 it('does not publish while notifications are disabled', async () => {
   vi.stubEnv('NOTIFICATIONS_ENABLED', 'false')

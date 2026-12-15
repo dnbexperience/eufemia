@@ -13,7 +13,7 @@ export type AriaLiveProps = {
   priority?: 'low' | 'high'
 
   /**
-   * Delay in milliseconds before the announcement is made. Defaults to `1000`.
+   * Delay in milliseconds before the announcement is made. Defaults to `1000` for the `text` variant and `-1` (announced as content changes, without a delay) for the `content` variant.
    */
   delay?: number
 
@@ -28,7 +28,7 @@ export type AriaLiveProps = {
   politeness?: HTMLAttributes<HTMLElement>['aria-live']
 
   /**
-   * If `true`, assistive technologies will present the entire region as a whole. If `false`, only additions will be announced.
+   * If `true`, assistive technologies will present the entire region as a whole. If `false`, only additions will be announced. Defaults to `true` for the `text` variant and `false` for the `content` variant.
    */
   atomic?: HTMLAttributes<HTMLElement>['aria-atomic']
 
@@ -38,7 +38,7 @@ export type AriaLiveProps = {
   relevant?: HTMLAttributes<HTMLElement>['aria-relevant']
 
   /**
-   * Whether to show the children or not. Defaults to `false`.
+   * Whether to show the children or not. Defaults to `false` for the `text` variant and `true` for the `content` variant.
    */
   showAnnouncement?: boolean
 

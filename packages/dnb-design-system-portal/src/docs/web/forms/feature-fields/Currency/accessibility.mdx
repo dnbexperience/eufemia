@@ -1,0 +1,24 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+`Field.Currency` renders a single text input that shows the currency together with the amount, but it has no default label.
+
+### Do and don't
+
+**Do**
+
+- Always set `label`, such as "Amount", since the field has no default label.
+- Set `autoComplete="transaction-amount"` when the field sets the amount of a payment.
+- Set `minimum` and `maximum`, so error messages show the limits as amounts in the selected currency.
+
+**Don't**
+
+- Use `placeholder` as a replacement for a label, since the default placeholder only shows the currency symbol.
+- Set `currencyDisplay={false}` unless the label or the context tells users which currency to use.
+
+### Step controls
+
+With `showStepControls`, the input gets `role="spinbutton"` with `aria-valuemin`, `aria-valuemax`, and `aria-valuenow`, and users change the value with the Up and Down arrow keys. The step buttons are hidden from screen readers and are not in the Tab order.

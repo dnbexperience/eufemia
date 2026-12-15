@@ -4,6 +4,7 @@
 
 import { execFileSync, spawnSync } from 'node:child_process'
 import {
+  copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -121,7 +122,7 @@ describe('findPackageContentViolations', () => {
     expect(errors[0]).toContain('Suspiciously many files')
   })
 
-  it('normalises leading ./ and backslashes before matching', () => {
+  it('normalizes leading ./ and backslashes before matching', () => {
     const files = [
       './package.json',
       'components\\__tests__\\Button.test.js',
@@ -134,7 +135,7 @@ describe('findPackageContentViolations', () => {
 })
 
 describe('collectManifestEntryPoints', () => {
-  it('collects main, module and types, normalised and de-duplicated', () => {
+  it('collects main, module and types, normalized and de-duplicated', () => {
     const targets = collectManifestEntryPoints({
       main: './index.js',
       module: './index.js',
@@ -195,6 +196,7 @@ describe('findMissingEntryPoints', () => {
     'style/dnb-ui-basis.min.css',
     'style/dnb-ui-core.min.css',
     'style/dnb-ui-components.min.css',
+    'style/themes/sbanken/sbanken-theme-expressive-colors.min.css',
   ]
 
   it('returns no violations when entry points and CSS bundles are present', () => {
@@ -221,9 +223,12 @@ describe('findMissingEntryPoints', () => {
     expect(errors).toHaveLength(1)
     expect(errors[0]).toContain('CSS bundle')
     expect(errors[0]).toContain('dnb-ui-components.min.css')
+    expect(errors[0]).toContain(
+      'style/themes/sbanken/sbanken-theme-expressive-colors.min.css'
+    )
   })
 
-  it('normalises leading ./ and backslashes before matching', () => {
+  it('normalizes leading ./ and backslashes before matching', () => {
     const files = ['./index.js', 'index.d.ts']
 
     expect(
@@ -321,6 +326,28 @@ describe('getPackedFiles', () => {
     expect(existsSync(path.join(dir, MARKER))).toBe(true)
   })
 
+  // The build ships this package's .npmignore (copy-build-artifacts.sh), and
+  // npm 11 only force-includes the root README, so an ignore rule would drop
+  // the MCP server's README from the release.
+  it('keeps the nested READMEs with the shipped .npmignore', () => {
+    writeFileSync(
+      path.join(dir, 'package.json'),
+      JSON.stringify({ name: 'eufemia-readme-probe', version: '1.0.0' })
+    )
+    writeFileSync(path.join(dir, 'README.md'), '# Eufemia\n')
+    mkdirSync(path.join(dir, 'mcp'))
+    writeFileSync(path.join(dir, 'mcp', 'README.md'), '# MCP\n')
+    copyFileSync(
+      path.join(PKG_ROOT, '.npmignore'),
+      path.join(dir, '.npmignore')
+    )
+
+    const { files } = getPackedFiles(dir)
+
+    expect(files).toContain('README.md')
+    expect(files).toContain('mcp/README.md')
+  })
+
   // semantic-release publishes with the npm from yarn.lock, so the file list
   // has to come from that npm rather than the one the runner puts on PATH.
   it('packs with the npm from yarn.lock, not the npm on PATH', () => {
@@ -386,7 +413,7 @@ describe('the validator runs when invoked through a symlinked path', () => {
     expect(result.stderr).toContain('Package content validation FAILED')
   })
 
-  // Control: identical behaviour through the real path, so the case above is
+  // Control: identical behavior through the real path, so the case above is
   // about the entry point rather than about the fixture.
   it('reports the same violations through the real path', () => {
     const result = runValidator(script)

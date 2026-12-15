@@ -21,8 +21,8 @@ test.describe('Focus mode', () => {
     await expect(page).toHaveURL(/focusmode=/)
 
     // Sidebar and footer should be hidden
-    await expect(page.locator('#portal-sidebar-menu')).not.toBeVisible()
-    await expect(page.locator('footer')).not.toBeVisible()
+    await expect(page.locator('#portal-sidebar-menu')).toBeHidden()
+    await expect(page.locator('footer')).toBeHidden()
 
     // The code block preview and toolbar should still be visible
     await expect(
@@ -303,6 +303,6 @@ test.describe('Focus mode', () => {
     ).toBeVisible()
 
     // Sidebar should be hidden
-    await expect(page.locator('#portal-sidebar-menu')).not.toBeVisible()
+    await expect(page.locator('#portal-sidebar-menu')).toBeHidden()
   })
 })

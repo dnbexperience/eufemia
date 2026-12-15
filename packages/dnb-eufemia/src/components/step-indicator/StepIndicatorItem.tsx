@@ -151,7 +151,7 @@ function StepIndicatorItem({
     currentItemNum <= activeStep ||
     listOfReachedSteps.includes(currentItemNum)
 
-  const isNavigatable = mode === 'strict' || mode === 'loose'
+  const isNavigable = mode === 'strict' || mode === 'loose'
 
   let isInactive =
     inactive || disabled || (mode === 'strict' && !hasPassedAndIsCurrent)
@@ -187,7 +187,7 @@ function StepIndicatorItem({
     buttonParams.disabled = true
   }
 
-  if (isNavigatable && !isInactive) {
+  if (isNavigable && !isInactive) {
     buttonParams.onClick = (event: never) =>
       onClickHandler({
         event,

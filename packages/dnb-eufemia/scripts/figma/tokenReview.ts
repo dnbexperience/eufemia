@@ -1,8 +1,12 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import * as sass from 'sass'
 import postcss from 'postcss'
+import {
+  expressiveNamespace,
+  expressiveStylePaths,
+} from './expressiveColors.ts'
 import { foundationPrefixMap } from '../prebuild/tasks/foundationPrefixMap.ts'
 
 export const tokenModes = [
@@ -186,7 +190,10 @@ const collectDeclarations = (css: string): TokenValues => {
   return declarations
 }
 
-export const resolveTokenValues = (css: string): TokenValues => {
+export const resolveTokenValues = (
+  css: string,
+  prefix = '--token-'
+): TokenValues => {
   const declarations = collectDeclarations(css)
   const resolve = (name: string, chain: string[] = []): string => {
     if (chain.includes(name)) {
@@ -204,9 +211,51 @@ export const resolveTokenValues = (css: string): TokenValues => {
   }
   return Object.fromEntries(
     Object.keys(declarations)
-      .filter((name) => name.startsWith('--token-'))
+      .filter((name) => name.startsWith(prefix))
       .sort()
       .map((name) => [name, resolve(name)])
+  )
+}
+
+const themeRoot = 'packages/dnb-eufemia/src/style/themes/'
+
+const readThemeFile = (
+  repositoryRoot: string,
+  file: string,
+  revision?: string
+) =>
+  revision
+    ? execFileSync('git', ['show', revision + ':' + file], {
+        cwd: repositoryRoot,
+        encoding: 'utf8',
+      })
+    : readFileSync(path.join(repositoryRoot, file), 'utf8')
+
+export const loadExpressiveColors = (
+  repositoryRoot: string,
+  revision?: string
+) => {
+  const files = Object.values(expressiveStylePaths).map(
+    (file) => themeRoot + file
+  )
+  const existingFiles = revision
+    ? execFileSync(
+        'git',
+        ['ls-tree', '--name-only', revision, '--', ...files],
+        {
+          cwd: repositoryRoot,
+          encoding: 'utf8',
+        }
+      )
+        .split('\n')
+        .filter(Boolean)
+    : files.filter((file) => existsSync(path.join(repositoryRoot, file)))
+
+  return resolveTokenValues(
+    existingFiles
+      .map((file) => readThemeFile(repositoryRoot, file, revision))
+      .join('\n'),
+    '--' + expressiveNamespace + '-'
   )
 }
 
@@ -215,14 +264,8 @@ export const loadTokenModes = (
   revision?: string
 ): TokenMode[] => {
   const read = (file: string) =>
-    revision
-      ? execFileSync('git', ['show', revision + ':' + file], {
-          cwd: repositoryRoot,
-          encoding: 'utf8',
-        })
-      : readFileSync(path.join(repositoryRoot, file), 'utf8')
+    readThemeFile(repositoryRoot, file, revision)
   return tokenModes.map(({ brand, mode, name }) => {
-    const themeRoot = 'packages/dnb-eufemia/src/style/themes/'
     let sourceBrand: string = brand
     if (revision && brand === 'birdhouse') {
       const existing = execFileSync(
@@ -270,8 +313,12 @@ export const loadTokenModes = (
   })
 }
 
+const isColorToken = (name: string) =>
+  name.startsWith('--token-color-') ||
+  name.startsWith('--' + expressiveNamespace + '-')
+
 const sameValue = (name: string, a: string, b: string) =>
-  name.startsWith('--token-color-')
+  isColorToken(name)
     ? JSON.stringify(parseColor(a)) === JSON.stringify(parseColor(b))
     : a === b
 
@@ -280,7 +327,7 @@ export const changedTokens = (before: TokenValues, after: TokenValues) =>
     .sort()
     .flatMap((name) => {
       for (const value of [before[name], after[name]]) {
-        if (name.startsWith('--token-color-') && value !== undefined) {
+        if (isColorToken(name) && value !== undefined) {
           parseColor(value)
         }
       }
@@ -302,25 +349,32 @@ type ContrastPair = {
   transparencyBackground?: string
 }
 
-// Normal text requires 4.5:1. These pairs cover application surfaces and filled form containers.
-export const textContrastPairs = [
-  'neutral',
-  'neutral-alternative',
-  'action',
-  'error',
-].flatMap((text) =>
+// Normal text requires 4.5:1 for the foreground and background pairs listed here.
+export const textContrastPairs = (
   [
-    'neutral',
-    'neutral-subtle',
-    'neutral-base',
-    'neutral-alternative',
-    'info-subtle',
-  ].map((background) => ({
-    foreground: '--token-color-text-' + text,
-    background: '--token-color-background-' + background,
-    minimum: 4.5,
-  }))
-)
+    ['neutral', 'neutral'],
+    ['neutral', 'neutral-subtle'],
+    ['neutral', 'neutral-base'],
+    ['neutral', 'neutral-alternative'],
+    ['neutral', 'info-subtle'],
+    ['neutral-alternative', 'neutral'],
+    ['neutral-alternative', 'neutral-subtle'],
+    ['neutral-alternative', 'neutral-base'],
+    ['neutral-alternative', 'info-subtle'],
+    ['action', 'neutral'],
+    ['action', 'neutral-subtle'],
+    ['action', 'neutral-base'],
+    ['action', 'neutral-alternative'],
+    ['action', 'info-subtle'],
+    ['error', 'neutral'],
+    ['error', 'neutral-subtle'],
+    ['error', 'info-subtle'],
+  ] satisfies Array<[text: string, background: string]>
+).map(([text, background]) => ({
+  foreground: '--token-color-text-' + text,
+  background: '--token-color-background-' + background,
+  minimum: 4.5,
+}))
 
 // Decorative status fills need to remain visible against their parent surface.
 // This 1.01 threshold detects identical fills; it is not a WCAG requirement.
@@ -373,6 +427,11 @@ export const makePropertiesLockFile =
 export type LockedToken = HeldBackToken & {
   declaration: string
   fallback?: string
+  /**
+   * Set by hand. `lock` keeps the declaration until the entry is removed.
+   * `accept` takes the Figma value even if it lowers contrast, while Figma still gives `declaration`.
+   */
+  type?: 'lock' | 'accept'
 }
 
 export type HeldBackToken = {
@@ -676,10 +735,16 @@ const ratioText = (ratio: number) => ratio.toFixed(2) + ':1'
 export const reviewTokenChanges = (
   before: ReturnType<typeof loadTokenModes>,
   after: ReturnType<typeof loadTokenModes>,
-  heldBack: HeldBackToken[] = []
+  lockedTokens: Array<HeldBackToken & Partial<LockedToken>> = [],
+  expressiveChanges: ReturnType<typeof changedTokens> = []
 ) => {
+  const heldBack = lockedTokens.filter(({ type }) => !type)
+  const overrides = lockedTokens.filter(({ type }) => type)
+  const isOverridden = (theme: string, token: string) =>
+    overrides.some((item) => item.theme === theme && item.token === token)
   const changes: string[][] = []
   const regressions: string[] = []
+  const overriddenPairs: string[][] = []
   const existingFailures: string[][] = []
   const newCrossBrandReferences: string[][] = []
   for (const current of after) {
@@ -710,7 +775,20 @@ export const reviewTokenChanges = (
       if (newRatio >= pair.minimum) {
         continue
       }
-      if (isContrastRegression(oldRatio, newRatio, pair.minimum)) {
+      if (
+        isContrastRegression(oldRatio, newRatio, pair.minimum) &&
+        (isOverridden(current.name, pair.foreground) ||
+          isOverridden(current.name, pair.background))
+      ) {
+        overriddenPairs.push([
+          current.name,
+          pair.foreground,
+          pair.background,
+          ratioText(oldRatio),
+          ratioText(newRatio),
+          pair.minimum + ':1',
+        ])
+      } else if (isContrastRegression(oldRatio, newRatio, pair.minimum)) {
         regressions.push(
           current.name +
             ': ' +
@@ -772,12 +850,50 @@ export const reviewTokenChanges = (
       ])
     ),
     '',
+    '## Manual overrides',
+    '',
+    ...table(
+      'Tokens locked or accepted by hand in the lock file, regardless of the contrast rules.',
+      ['Theme / mode', 'Token', 'Type', 'Declaration'],
+      overrides.map((item) => [
+        item.theme,
+        item.token,
+        String(item.type),
+        String(item.declaration),
+      ])
+    ),
+    '',
+    ...table(
+      "Pairs that lost contrast below the target because of a manual override. They don't block anything.",
+      [
+        'Theme / mode',
+        'Token',
+        'Checked against',
+        'Old contrast',
+        'New contrast',
+        'Target',
+      ],
+      overriddenPairs
+    ),
+    '',
     '## Resolved design token changes',
     '',
     ...table(
       'Semantic tokens whose generated value changed, compared with the base.',
       ['Theme / mode', 'Token', 'Before', 'After'],
       changes
+    ),
+    '',
+    '## Expressive color changes',
+    '',
+    ...table(
+      'Changes to the opt-in Expressive palette.',
+      ['Color', 'Before', 'After'],
+      expressiveChanges.map(({ name, before, after }) => [
+        name,
+        before ?? 'Not present',
+        after ?? 'Removed',
+      ])
     ),
     '',
     '## New cross-brand foundation references',

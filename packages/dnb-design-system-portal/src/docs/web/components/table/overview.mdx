@@ -34,7 +34,7 @@ import Table, {
 
 ### Relevant links
 
-- [Figma](https://www.figma.com/design/cdtwQD8IJ7pTeE45U148r1/%F0%9F%92%BB-Eufemia---Web?node-id=4243-1499)
+- [Figma](https://www.figma.com/design/cdtwQD8IJ7pTeE45U148r1/%F0%9F%92%BB-Eufemia---Web?node-id=64098-1652)
 - [Source code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/src/components/table)
 - [Docs code](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-design-system-portal/src/docs/web/components/table)
 
@@ -52,6 +52,36 @@ Please use the properties instead of overwriting the styles. If you miss a featu
 ### Alignment
 
 Use e.g. `align="right"` on a `<Th>`, `<Td>` or `<Tr>` to align a table header or a table data element.
+
+### Numeric cells
+
+Right-align numeric values and their column headers with `align="right"`. Use `NumberFormat.Number`, `NumberFormat.Percent` or `NumberFormat.Currency` to format values with the table's typography. See [NumberFormat](/web/components/number-format/).
+
+For columns that show an increase or decrease, use `colorizeBySign` on the matching `Stat` formatter. Show the sign as well as color so readers can tell the direction without relying on color. Use `fontSize="inherit"` and `mainWeight="inherit"` to match the cell's font size, line height, and weight. See [Stat](/web/components/stat/).
+
+```tsx
+import { Stat } from '@dnb/eufemia'
+import { Td } from '@dnb/eufemia/components/Table'
+
+const ChangeCell = ({ value }: { value: number }) => (
+  <Td align="right">
+    <Stat.Percent
+      value={value}
+      decimals={1}
+      fontSize="inherit"
+      mainWeight="inherit"
+      colorizeBySign
+      signDisplay="exceptZero"
+    />
+  </Td>
+)
+```
+
+With `mainWeight="inherit"`, currency symbols and other affixes also inherit the cell's weight unless you set `auxiliaryWeight`.
+
+Set `decimals` explicitly for consistent precision when mixing `NumberFormat` and `Stat` in a column. For example, `NumberFormat.Currency` defaults to two decimal places and `Stat.Currency` defaults to zero.
+
+In narrow columns, `Stat` can wrap between the amount and the currency symbol or suffix.
 
 ### Fixed layout
 

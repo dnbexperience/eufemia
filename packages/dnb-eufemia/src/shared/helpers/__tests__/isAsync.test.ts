@@ -67,7 +67,7 @@ describe('isAsync', () => {
   })
 
   it('should return correct result based async function transpiled using @babel/plugin-transform-async-to-generator', () => {
-    /* eslint-disable */
+    /* eslint-disable no-var, prefer-rest-params, require-yield, @typescript-eslint/no-this-alias -- Mimics output from @babel/plugin-transform-async-to-generator */
     function asyncGeneratorStep(n, t, e, r, o, a, c) {
       try {
         var i = n[a](c),

@@ -14,7 +14,6 @@ export default [
       '**/reports/**',
       '**/node_modules/**',
       '*not_in_use*',
-      '**/vite/**',
     ],
   },
   ...eufemiaConfig,
@@ -42,6 +41,21 @@ export default [
       // The portal is a documentation site, not shipped to browsers with
       // restricted compat requirements – disable compat checking.
       'compat/compat': 'off',
+    },
+  },
+  {
+    // Demos log events to show what components emit
+    files: ['src/docs/**'],
+    rules: {
+      'no-console': 'off',
+    },
+  },
+
+  {
+    // Node scripts that use top-level await
+    files: ['vite/**/*.mjs'],
+    languageOptions: {
+      ecmaVersion: 'latest',
     },
   },
 
@@ -74,6 +88,15 @@ export default [
       'import-x/no-unresolved': 'off',
       'workspaces/no-absolute-imports': 'off',
       'compat/compat': 'off',
+    },
+  },
+  {
+    files: ['src/e2e/**/*.spec.{ts,tsx}'],
+    settings: {
+      playwright: {
+        // Custom fixtures from src/e2e/shared/homeTest.ts
+        globalAliases: { test: ['testWithClock'] },
+      },
     },
   },
 ]

@@ -51,6 +51,10 @@
     .dnb-spacing & .dnb-p:not([class*='dnb-space']) {
       margin: 0;
     }
+
+    &__text {
+      flex-grow: 1;
+    }
   }
 
   &__message {
@@ -62,10 +66,15 @@
       flex-direction: column;
 
       padding: 0 0 0.5rem 2.5rem;
-      > .dnb-ul:first-child > li:first-child {
+      > .dnb-ul:first-child > li:first-child,
+      > .dnb-global-status__message__text:first-child
+        > .dnb-ul:first-child
+        > li:first-child,
+      > .dnb-global-status__message__text:empty:first-child
+        + .dnb-ul
+        > li:first-child {
         margin-top: 0;
       }
-      // stylelint-disable-next-line no-descending-specificity
       .dnb-p,
       .dnb-spacing & .dnb-p,
       .dnb-spacing & .dnb-p:not([class*='dnb-space']) {
@@ -73,6 +82,12 @@
         margin: 0;
         padding: 0;
       }
+    }
+
+    &__text > .dnb-p,
+    .dnb-spacing &__text > .dnb-p,
+    .dnb-spacing &__text > .dnb-p:not([class*='dnb-space']) {
+      display: block;
     }
   }
 
