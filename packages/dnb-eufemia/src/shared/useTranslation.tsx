@@ -313,7 +313,10 @@ export function combineWithExternalTranslations({
 
   if (messages) {
     if (Object.keys(defaultLocales).some((locale) => messages[locale])) {
-      if (messages[locale]) {
+      if (
+        Object.prototype.hasOwnProperty.call(messages, locale) &&
+        messages[locale]
+      ) {
         combined = messages[locale]
       }
     }
