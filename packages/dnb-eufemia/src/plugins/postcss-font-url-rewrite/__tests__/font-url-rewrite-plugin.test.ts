@@ -236,7 +236,7 @@ describe('font-url-rewrite-plugin', () => {
     // Fail the test if font is not accessible on CDN
     expect(accessible).toBe(true)
     expect(status).toBe(200)
-  }, 15000)
+  }, 30000)
 
   it('should verify CDN font accessibility with actual request', async () => {
     const input = `
@@ -276,7 +276,7 @@ describe('font-url-rewrite-plugin', () => {
       expect(accessible).toBe(true)
       expect(status).toBe(200)
     }
-  }, 15000)
+  }, 30000)
 
   it('should skip malformed/invalid URLs', async () => {
     const input = `
@@ -375,8 +375,28 @@ describe('font-url-rewrite-plugin', () => {
   })
 })
 
+// A request that gets no response is retried, so a network blip on the CI
+// runner does not fail the test, while a CDN that answers with an error does.
+async function checkUrlExists(
+  urlString: string,
+  attempts = 3
+): Promise<{ status: number; accessible: boolean }> {
+  let result = await requestUrlStatus(urlString)
+
+  for (
+    let attempt = 1;
+    attempt < attempts && result.status === 0;
+    attempt++
+  ) {
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+    result = await requestUrlStatus(urlString)
+  }
+
+  return result
+}
+
 // Helper function to make HTTP HEAD request
-function checkUrlExists(
+function requestUrlStatus(
   urlString: string
 ): Promise<{ status: number; accessible: boolean }> {
   return new Promise((resolve) => {
