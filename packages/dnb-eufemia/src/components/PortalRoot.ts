@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index portal-root to autogenerate all the components and extensions
- * Used by "preparePortalRoots"
- */
-
 import PortalRoot from './portal-root/PortalRoot'
 export * from './portal-root/PortalRoot'
 export default PortalRoot

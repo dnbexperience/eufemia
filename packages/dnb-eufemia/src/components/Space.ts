@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index space to autogenerate all the components and extensions
- * Used by "prepareSpaces"
- */
-
 import Space from './space/Space'
 export * from './space/Space'
 export default Space

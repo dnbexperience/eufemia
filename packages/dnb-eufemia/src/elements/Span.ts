@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index span to autogenerate all the elements and extensions
- * Used by "prepareSpans"
- */
-
 import Span from './span/Span'
 export * from './span/Span'
 export default Span

@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index blockquote to autogenerate all the elements and extensions
- * Used by "prepareBlockquotes"
- */
-
 import Blockquote from './blockquote/Blockquote'
 export * from './blockquote/Blockquote'
 export default Blockquote

@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index radio to autogenerate all the components and extensions
- * Used by "prepareRadios"
- */
-
 import Radio from './radio/Radio'
 export * from './radio/Radio'
 export default Radio

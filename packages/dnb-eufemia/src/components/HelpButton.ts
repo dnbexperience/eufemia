@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index help-button to autogenerate all the components and extensions
- * Used by "prepareHelpButtons"
- */
-
 import HelpButton from './help-button/HelpButton'
 export * from './help-button/HelpButton'
 export default HelpButton

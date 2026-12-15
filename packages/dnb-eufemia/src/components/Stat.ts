@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index stat to autogenerate all the components and extensions
- * Used by "prepareStats"
- */
-
 import Stat from './stat/Stat'
 export * from './stat/Stat'
 export default Stat

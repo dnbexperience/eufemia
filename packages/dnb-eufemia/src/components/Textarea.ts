@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index textarea to autogenerate all the components and extensions
- * Used by "prepareTextareas"
- */
-
 import Textarea from './textarea/Textarea'
 export * from './textarea/Textarea'
 export default Textarea

@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index badge to autogenerate all the components and extensions
- * Used by "prepareBadges"
- */
-
 import Badge from './badge/Badge'
 export * from './badge/Badge'
 export default Badge

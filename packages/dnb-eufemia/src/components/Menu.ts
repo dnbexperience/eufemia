@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index menu to autogenerate all the components and extensions
- * Used by "prepareMenus"
- */
-
 import Menu from './menu/Menu'
 export * from './menu/Menu'
 export default Menu

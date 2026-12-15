@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index icon to autogenerate all the components and extensions
- * Used by "prepareIcons"
- */
-
 import Icon from './icon/Icon'
 export * from './icon/Icon'
 export default Icon

@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index switch to autogenerate all the components and extensions
- * Used by "prepareSwitchs"
- */
-
 import Switch from './switch/Switch'
 export * from './switch/Switch'
 export default Switch

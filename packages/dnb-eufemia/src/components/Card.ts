@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index card to autogenerate all the components and extensions
- * Used by "prepareCards"
- */
-
 import Card from './card/Card'
 export * from './card/Card'
 export default Card

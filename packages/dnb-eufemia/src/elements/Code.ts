@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index code to autogenerate all the elements and extensions
- * Used by "prepareCodes"
- */
-
 import Code from './code/Code'
 export * from './code/Code'
 export default Code
