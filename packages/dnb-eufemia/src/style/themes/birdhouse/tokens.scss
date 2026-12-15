@@ -77,6 +77,20 @@
   );
   --token-color-background-warning: var(--dnb-yellow-500);
   --token-color-background-warning-subtle: var(--dnb-yellow-200);
+  --token-color-component-avatar-background-first: var(
+    --birdhouse-emeraldgreen-700
+  );
+  --token-color-component-avatar-background-second: var(
+    --birdhouse-emeraldgreen-500
+  );
+  --token-color-component-avatar-background-third: var(
+    --birdhouse-emeraldgreen-200
+  );
+  --token-color-component-avatar-text-first: var(--birdhouse-beige-50);
+  --token-color-component-avatar-text-second: var(--birdhouse-beige-50);
+  --token-color-component-avatar-text-third: var(
+    --birdhouse-greyscale-800
+  );
   --token-color-component-button-background-action: var(
     --birdhouse-emeraldgreen-700
   );
@@ -356,7 +370,7 @@
   --token-color-text-action-pressed-inverse: var(--birdhouse-beige-300);
   --token-color-text-action-pressed-ondark: var(--birdhouse-beige-300);
   --token-color-text-error: var(--dnb-red-700);
-  --token-color-text-error-inverse: var(--dnb-red-500);
+  --token-color-text-error-inverse: var(--dnb-red-400);
   --token-color-text-neutral: var(--birdhouse-greyscale-800);
   --token-color-text-neutral-alternative: var(--birdhouse-greyscale-600);
   --token-color-text-neutral-alternative-inverse: var(

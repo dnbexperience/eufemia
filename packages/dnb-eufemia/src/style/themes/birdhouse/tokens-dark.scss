@@ -79,13 +79,27 @@
   --token-color-background-selected: var(--birdhouse-beige-200);
   --token-color-background-selected-ondark: var(--birdhouse-beige-200);
   --token-color-background-selected-subtle: var(
-    --birdhouse-emeraldgreen-700
+    --birdhouse-emeraldgreen-500
   );
   --token-color-background-selected-subtle-ondark: var(
     --birdhouse-emeraldgreen-500
   );
   --token-color-background-warning: var(--dnb-yellow-500);
   --token-color-background-warning-subtle: var(--dnb-yellow-950);
+  --token-color-component-avatar-background-first: var(
+    --birdhouse-emeraldgreen-200
+  );
+  --token-color-component-avatar-background-second: var(
+    --birdhouse-emeraldgreen-500
+  );
+  --token-color-component-avatar-background-third: var(
+    --birdhouse-emeraldgreen-700
+  );
+  --token-color-component-avatar-text-first: var(
+    --birdhouse-greyscale-800
+  );
+  --token-color-component-avatar-text-second: var(--birdhouse-beige-50);
+  --token-color-component-avatar-text-third: var(--birdhouse-beige-50);
   --token-color-component-button-background-action: var(
     --birdhouse-beige-50
   );
@@ -310,8 +324,8 @@
   --token-color-stroke-action-disabled-ondark: var(
     --birdhouse-greyscale-600
   );
-  --token-color-stroke-action-focus: var(--dnb-blue-100);
-  --token-color-stroke-action-focus-inverse: var(--dnb-blue-600);
+  --token-color-stroke-action-focus: var(--dnb-blue-500);
+  --token-color-stroke-action-focus-inverse: var(--dnb-blue-500);
   --token-color-stroke-action-focus-ondark: var(--dnb-blue-100);
   --token-color-stroke-action-focus-subtle: var(--dnb-greyscale-1000);
   --token-color-stroke-action-hover: var(--birdhouse-beige-100);
@@ -360,7 +374,7 @@
     --birdhouse-emeraldgreen-500
   );
   --token-color-text-action-pressed-ondark: var(--birdhouse-beige-300);
-  --token-color-text-error: var(--dnb-red-100);
+  --token-color-text-error: var(--dnb-red-400);
   --token-color-text-error-inverse: var(--dnb-red-700);
   --token-color-text-neutral: var(--birdhouse-beige-50);
   --token-color-text-neutral-alternative: var(--birdhouse-beige-300);

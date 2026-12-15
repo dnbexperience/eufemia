@@ -380,6 +380,11 @@ export const makePropertiesLockFile =
 export type LockedToken = HeldBackToken & {
   declaration: string
   fallback?: string
+  /**
+   * Set by hand. `lock` keeps the declaration until the entry is removed.
+   * `accept` takes the Figma value even if it lowers contrast, while Figma still gives `declaration`.
+   */
+  type?: 'lock' | 'accept'
 }
 
 export type HeldBackToken = {
@@ -683,10 +688,15 @@ const ratioText = (ratio: number) => ratio.toFixed(2) + ':1'
 export const reviewTokenChanges = (
   before: ReturnType<typeof loadTokenModes>,
   after: ReturnType<typeof loadTokenModes>,
-  heldBack: HeldBackToken[] = []
+  lockedTokens: Array<HeldBackToken & Partial<LockedToken>> = []
 ) => {
+  const heldBack = lockedTokens.filter(({ type }) => !type)
+  const overrides = lockedTokens.filter(({ type }) => type)
+  const isOverridden = (theme: string, token: string) =>
+    overrides.some((item) => item.theme === theme && item.token === token)
   const changes: string[][] = []
   const regressions: string[] = []
+  const overriddenPairs: string[][] = []
   const existingFailures: string[][] = []
   const newCrossBrandReferences: string[][] = []
   for (const current of after) {
@@ -717,7 +727,20 @@ export const reviewTokenChanges = (
       if (newRatio >= pair.minimum) {
         continue
       }
-      if (isContrastRegression(oldRatio, newRatio, pair.minimum)) {
+      if (
+        isContrastRegression(oldRatio, newRatio, pair.minimum) &&
+        (isOverridden(current.name, pair.foreground) ||
+          isOverridden(current.name, pair.background))
+      ) {
+        overriddenPairs.push([
+          current.name,
+          pair.foreground,
+          pair.background,
+          ratioText(oldRatio),
+          ratioText(newRatio),
+          pair.minimum + ':1',
+        ])
+      } else if (isContrastRegression(oldRatio, newRatio, pair.minimum)) {
         regressions.push(
           current.name +
             ': ' +
@@ -777,6 +800,32 @@ export const reviewTokenChanges = (
         item.target === undefined ? 'undefined' : item.target + ':1',
         item.cause ? item.cause + ' held back' : '–',
       ])
+    ),
+    '',
+    '## Manual overrides',
+    '',
+    ...table(
+      'Tokens locked or accepted by hand in the lock file, regardless of the contrast rules.',
+      ['Theme / mode', 'Token', 'Type', 'Declaration'],
+      overrides.map((item) => [
+        item.theme,
+        item.token,
+        String(item.type),
+        String(item.declaration),
+      ])
+    ),
+    '',
+    ...table(
+      "Pairs that lost contrast below the target because of a manual override. They don't block anything.",
+      [
+        'Theme / mode',
+        'Token',
+        'Checked against',
+        'Old contrast',
+        'New contrast',
+        'Target',
+      ],
+      overriddenPairs
     ),
     '',
     '## Resolved design token changes',

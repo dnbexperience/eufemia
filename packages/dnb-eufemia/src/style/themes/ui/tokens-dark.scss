@@ -56,6 +56,18 @@
   --token-color-background-selected-subtle-ondark: var(--dnb-green-900);
   --token-color-background-warning: var(--dnb-yellow-500);
   --token-color-background-warning-subtle: var(--dnb-yellow-950);
+  --token-color-component-avatar-background-first: var(
+    --dnb-coldgreen-300
+  );
+  --token-color-component-avatar-background-second: var(
+    --dnb-coldgreen-500
+  );
+  --token-color-component-avatar-background-third: var(
+    --dnb-coldgreen-700
+  );
+  --token-color-component-avatar-text-first: var(--dnb-greyscale-800);
+  --token-color-component-avatar-text-second: var(--dnb-greyscale-0);
+  --token-color-component-avatar-text-third: var(--dnb-greyscale-0);
   --token-color-component-button-background-action: var(
     --dnb-coldgreen-300
   );

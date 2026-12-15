@@ -1,6 +1,7 @@
 import {
   type CrossBrandReference,
   type HeldBackToken,
+  type LockedToken,
   changedTokens,
   contrastRatio,
   findCrossBrandReferences,
@@ -267,6 +268,31 @@ it('does not hold back pairs that stay below the target without losing contrast'
     tokens: after,
     heldBack: [],
   })
+})
+
+it('reports manual overrides without failing on the pairs they lower', () => {
+  const before = mode('#000', '#fff')
+  const after = mode('#000', '#fff')
+  after[0].tokens['--token-color-stroke-action-focus'] = '#fff'
+
+  const { markdown, regressions } = reviewTokenChanges(before, after, [
+    {
+      theme: 'DNB light',
+      token: '--token-color-stroke-action-focus',
+      declaration: 'var(--dnb-white)',
+      type: 'accept',
+    } as LockedToken,
+  ])
+
+  expect(regressions).toEqual([])
+  expect(markdown).toContain(
+    '| DNB light | --token-color-stroke-action-focus | accept | var(--dnb-white) |'
+  )
+  expect(markdown).toContain(
+    '| DNB light | --token-color-stroke-action-focus | --token-color-background-neutral | 21.00:1 | 1.00:1 | 3:1 |'
+  )
+  expect(markdown).not.toContain('## Contrast regressions')
+  expect(markdown).toMatch(/## Held back tokens\n\n[^\n]+\n\nNone\./)
 })
 
 it('renders held back tokens with their contrast and cascade cause', () => {

@@ -50,6 +50,12 @@
   --color-background-selected-subtle-ondark: var(--dnb-green-900);
   --color-background-warning: var(--dnb-yellow-500);
   --color-background-warning-subtle: var(--dnb-yellow-50);
+  --color-component-avatar-background-first: var(--dnb-coldgreen-700);
+  --color-component-avatar-background-second: var(--dnb-coldgreen-500);
+  --color-component-avatar-background-third: var(--dnb-coldgreen-300);
+  --color-component-avatar-text-first: var(--dnb-greyscale-0);
+  --color-component-avatar-text-second: var(--dnb-greyscale-0);
+  --color-component-avatar-text-third: var(--dnb-greyscale-800);
   --color-component-button-background-action: var(--dnb-coldgreen-600);
   --color-component-button-background-action-destructive: var(
     --dnb-red-600

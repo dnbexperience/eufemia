@@ -47,10 +47,16 @@
   --color-background-positive-subtle: var(--coconut-semantic-success-900);
   --color-background-selected: var(--coconut-brown-25);
   --color-background-selected-ondark: var(--coconut-brown-25);
-  --color-background-selected-subtle: var(--coconut-brown-850);
+  --color-background-selected-subtle: var(--coconut-brown-700);
   --color-background-selected-subtle-ondark: var(--coconut-brown-850);
   --color-background-warning: var(--coconut-semantic-warning-500);
   --color-background-warning-subtle: var(--coconut-semantic-warning-900);
+  --color-component-avatar-background-first: var(--coconut-blue-500);
+  --color-component-avatar-background-second: var(--coconut-green-500);
+  --color-component-avatar-background-third: var(--coconut-pink-500);
+  --color-component-avatar-text-first: var(--coconut-coffee-900);
+  --color-component-avatar-text-second: var(--coconut-coffee-900);
+  --color-component-avatar-text-third: var(--coconut-coffee-900);
   --color-component-button-background-action: var(--coconut-brown-25);
   --color-component-button-background-action-destructive: var(
     --coconut-semantic-error-500
@@ -207,8 +213,8 @@
   --color-stroke-action-alternative-ondark: var(--coconut-brown-100);
   --color-stroke-action-disabled: var(--coconut-brown-600);
   --color-stroke-action-disabled-ondark: var(--coconut-brown-600);
-  --color-stroke-action-focus: var(--coconut-semantic-information-100);
-  --color-stroke-action-focus-inverse: var(--dnb-blue-600);
+  --color-stroke-action-focus: var(--dnb-blue-500);
+  --color-stroke-action-focus-inverse: var(--dnb-blue-500);
   --color-stroke-action-focus-ondark: var(--dnb-blue-100);
   --color-stroke-action-focus-subtle: var(--dnb-greyscale-1000);
   --color-stroke-action-hover: var(--coconut-brown-25);

@@ -32,6 +32,11 @@ The held back tokens are written to the lock file and listed first in the report
 
 To override a token by hand, add an entry to the lock file and run make-properties. An entry needs `theme` (the mode name, such as `Coconut dark`), `token` and `declaration` (the CSS value, such as `var(--coconut-brown-100)`). `fallback` is optional, and make-properties fails if `declaration` is missing. The remaining fields are only used by the report. A manual entry lasts until the next fetch: it is kept, with all fields filled in, while the new Figma value still lowers contrast, and dropped otherwise.
 
+An entry can also set `type`, which makes the review list it under "Manual overrides", together with any pairs it lowers below their target, without failing on them. Typed entries are never held back:
+
+- `"type": "lock"` keeps `declaration` regardless of Figma and the contrast rules. It is kept by every fetch until it is removed by hand.
+- `"type": "accept"` takes the Figma value even if it lowers contrast. Set `declaration` to the accepted Figma value. The entry is kept while Figma still gives that value and dropped by the first fetch that changes it, so it never blocks later Figma changes.
+
 The report also lists tokens that newly reference a foundation color from another brand, such as a Carnegie token using a DNB color. These are generated as Figma defines them; the list is a prompt to confirm in Figma that they are intended.
 
 To inspect an export failure locally, set `FIGMA_RAW_RESPONSE_FILE` to a new file in an existing private directory outside the checkout before running `yarn workspace @dnb/eufemia figma:tokens`. The raw response can include unpublished variables, so keep it private.
