@@ -187,6 +187,7 @@
     "@dnb/browserslist-config": "1.4.1",
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.0",
+    "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
     "@eslint/compat": "2.1.1",
     "@eslint/js": "10.0.1",
     "@modelcontextprotocol/node": "2.1.2",

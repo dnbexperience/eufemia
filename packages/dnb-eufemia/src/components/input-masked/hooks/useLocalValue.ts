@@ -41,7 +41,8 @@ export const useLocalValue = () => {
     setLocalValue(value)
 
     // Do not set "localValue" and "maskParams" here
-  }, [props, context, locale]) // eslint-disable-line
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- See the comment above
+  }, [props, context, locale])
 
   return { localValue, setLocalValue }
 }

@@ -450,7 +450,8 @@ export const useResizeObserver = (element) => {
     return () => {
       resizeObserver.current?.disconnect()
     }
-  }, [element]) // eslint-disable-line
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Only observe again when the element changes
+  }, [element])
 
   return currentSize
 }
