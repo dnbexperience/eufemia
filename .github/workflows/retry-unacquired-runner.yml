@@ -71,5 +71,12 @@ jobs:
             fi
           done <<< "$failed_jobs"
 
+          # Someone may have re-run it while this job was queued
+          latest_attempt="$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID" --jq '.run_attempt')"
+          if [ "$latest_attempt" != "$RUN_ATTEMPT" ]; then
+            echo "Skipping: run $RUN_ID was already re-run (attempt $latest_attempt)."
+            exit 0
+          fi
+
           echo "::notice::No runner was acquired in attempt $RUN_ATTEMPT of run $RUN_ID. Re-running the failed jobs."
           gh run rerun "$RUN_ID" --failed
