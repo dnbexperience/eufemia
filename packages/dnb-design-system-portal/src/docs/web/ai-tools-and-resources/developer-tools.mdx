@@ -137,13 +137,13 @@ import eufemiaStylelint from '@dnb/eufemia/plugins/stylelint.js'
 export default eufemiaStylelint.recommended
 ```
 
-If you need full control, register individual plugins and configure the rules yourself:
+If you need full control, register the plugins and configure the rules yourself. `eufemiaStylelint` is an array of plugins, so pass it as `plugins`, or spread it next to other plugins (`plugins: [...eufemiaStylelint, otherPlugin]`):
 
 ```js
 import eufemiaStylelint from '@dnb/eufemia/plugins/stylelint.js'
 
 export default {
-  plugins: [eufemiaStylelint],
+  plugins: eufemiaStylelint,
   rules: {
     'eufemia/no-deprecated-color-variables': [
       true,
