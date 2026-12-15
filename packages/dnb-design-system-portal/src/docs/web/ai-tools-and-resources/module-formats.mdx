@@ -92,6 +92,8 @@ ICU message formatting (`messageFormatter={icu}`) uses `intl-messageformat`, whi
   }
 ```
 
+If a `transform` setting only covers TypeScript files, for example with `ts-jest`, add `'^.+\\.m?jsx?$': 'babel-jest'` so these packages are transformed too. Without the transform, ICU messages don't format: the component shows the translation key and logs a warning.
+
 If you use [Vitest](https://vitest.dev/), configure the alias in `vitest.config.ts`:
 
 ```ts
