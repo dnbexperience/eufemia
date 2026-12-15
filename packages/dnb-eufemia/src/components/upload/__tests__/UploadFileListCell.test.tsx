@@ -473,6 +473,33 @@ describe('UploadFileListCell', () => {
       ).toBeInTheDocument()
     })
 
+    it('keeps inline loading text content together in one element', () => {
+      render(
+        <UploadFileListCell
+          {...defaultProps}
+          loadingText={
+            <>
+              Uploading <strong>file.png</strong> to the{' '}
+              <a href="/">archive</a>.
+            </>
+          }
+          uploadFile={{
+            file: createMockFile('file.png', 100, 'image/png'),
+            isLoading: true,
+          }}
+        />
+      )
+
+      const container = document.querySelector(
+        '.dnb-upload__file-cell__text-container--loading'
+      )
+
+      expect(container.childNodes).toHaveLength(1)
+      expect(container.textContent).toBe(
+        'Uploading file.png to the archive.'
+      )
+    })
+
     it('executes onDelete event when delete button is clicked', () => {
       const onDelete = vi.fn()
 
