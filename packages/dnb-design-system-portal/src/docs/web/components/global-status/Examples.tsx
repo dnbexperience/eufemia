@@ -13,6 +13,7 @@ import {
 import ComponentBox from '../../../../shared/tags/ComponentBox'
 import {
   GlobalStatus,
+  Anchor,
   Button,
   Input,
   Section,
@@ -86,6 +87,25 @@ export const GlobalInfoOverlaySuccess = () => (
       noAnimation={true}
       omitSetFocus={true}
       id="demo-6"
+    />
+  </ComponentBox>
+)
+
+export const GlobalInfoMessageOnly = () => (
+  <ComponentBox data-visual-test="global-status-message-only">
+    <GlobalStatus
+      state="information"
+      title={
+        <>
+          Some services are <strong>temporarily unavailable</strong>. Read
+          more on the <Anchor href="/">status page</Anchor>.
+        </>
+      }
+      show={true}
+      autoScroll={false}
+      noAnimation={true}
+      omitSetFocus={true}
+      id="demo-message-only"
     />
   </ComponentBox>
 )

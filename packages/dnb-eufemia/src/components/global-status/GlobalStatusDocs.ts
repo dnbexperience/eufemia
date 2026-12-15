@@ -7,7 +7,7 @@ export const GlobalStatusProperties: PropertiesTableProps = {
     status: 'optional',
   },
   title: {
-    doc: 'The title appears as a part of the status content. Defaults to `En feil har skjedd`.',
+    doc: 'The title appears as a part of the status content. Besides plain text, you can send in inline content, such as bold text and links. Defaults to `En feil har skjedd`.',
     type: 'React.ReactNode',
     status: 'optional',
   },

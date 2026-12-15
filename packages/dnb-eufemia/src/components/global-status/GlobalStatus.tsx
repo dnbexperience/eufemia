@@ -663,7 +663,9 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
             lang={lang}
           >
             <span className="dnb-global-status__icon">{iconToRender}</span>
-            {titleToRender}
+            <span className="dnb-global-status__title__text">
+              {titleToRender}
+            </span>
             {!hideCloseButton && (
               <Button
                 text={closeText}

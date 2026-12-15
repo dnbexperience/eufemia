@@ -101,6 +101,31 @@ describe('GlobalStatus component', () => {
     expect(element).not.toHaveAttribute('role', 'paragraph')
   })
 
+  it('should keep inline title content together in one element', () => {
+    render(
+      <GlobalStatus
+        show
+        noAnimation
+        title={
+          <>
+            Read <strong>this</strong> and the <a href="/">terms</a>.
+          </>
+        }
+      />
+    )
+
+    const title = document.querySelector('.dnb-global-status__title')
+    const titleContent = Array.from(title.childNodes).filter(
+      (node) =>
+        !(node as Element).matches?.(
+          '.dnb-global-status__icon, .dnb-global-status__close-button'
+        )
+    )
+
+    expect(titleContent).toHaveLength(1)
+    expect(titleContent[0].textContent).toBe('Read this and the terms.')
+  })
+
   it('should have correct attributes like "aria-live"', async () => {
     const { rerender } = render(<GlobalStatus autoScroll={false} />)
     expect(document.querySelector('[aria-live]')).toBeInTheDocument()
