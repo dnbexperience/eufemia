@@ -128,11 +128,11 @@ export type FieldStringProps = FieldProps<string, undefined | string> & {
 
   // - Html props
   /**
-   * For HTML [autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete) attributes.
+   * For HTML [autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete) attributes.
    */
   autoComplete?: HTMLInputElement['autocomplete']
   /**
-   * Define an [inputmode](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/inputmode).
+   * Define an [inputmode](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inputmode).
    */
   inputMode?: HTMLAttributes<HTMLInputElement>['inputMode']
   /** Controls browser autocorrect behavior. */

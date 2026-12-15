@@ -38,7 +38,7 @@ export const StringProperties: PropertiesTableProps = {
     status: 'optional',
   },
   inputMode: {
-    doc: 'Define an [inputmode](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/inputmode).',
+    doc: 'Define an [inputmode](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inputmode).',
     type: [
       '"none"',
       '"text"',
@@ -52,7 +52,7 @@ export const StringProperties: PropertiesTableProps = {
     status: 'optional',
   },
   autoComplete: {
-    doc: 'For HTML [autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete) attributes.',
+    doc: 'For HTML [autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete) attributes.',
     type: ['"on"', 'string'],
     status: 'optional',
   },

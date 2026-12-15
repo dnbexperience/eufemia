@@ -41,7 +41,7 @@ export const HandlerProperties: PropertiesTableProps = {
     type: 'Various',
     status: 'optional',
   },
-  '[Form Attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/form#attributes)':
+  '[Form Attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/form#attributes)':
     {
       doc: 'All supported form element attributes.',
       type: 'string',
