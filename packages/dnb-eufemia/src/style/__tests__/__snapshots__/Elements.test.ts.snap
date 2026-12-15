@@ -616,7 +616,6 @@ del .dnb-code {
     grid-template-columns: max-content 1fr;
     column-gap: var(--column-gap);
     row-gap: var(--row-gap);
-    /* stylelint-disable */
   }
   .dnb-dl__layout--grid dt {
     max-width: var(--dt-max-width);
@@ -630,9 +629,6 @@ del .dnb-code {
   }
   .dnb-dl__layout--grid dt, .dnb-dl__layout--grid dd, .dnb-dl__layout--grid dd ~ dt {
     margin: 0;
-  }
-  .dnb-dl__layout--grid {
-    /* stylelint-enable */
   }
 }
 
@@ -648,7 +644,6 @@ del .dnb-code {
 .dnb-spacing .dnb-ol > li {
   margin-top: 1rem;
   margin-bottom: 1rem;
-  /* stylelint-disable-next-line */
 }
 .dnb-spacing .dnb-ul > li > p,
 .dnb-spacing .dnb-ol > li > p {

@@ -498,7 +498,6 @@ exports[`Space scss > should match style dependencies css 1`] = `
   margin-left: 0;
 }
 
-/* stylelint-disable-next-line no-descending-specificity */
 .dnb-space--no-collapse {
   display: flow-root;
 }
@@ -507,9 +506,6 @@ exports[`Space scss > should match style dependencies css 1`] = `
 }
 .dnb-space--inline {
   display: inline-block;
-}
-.dnb-space {
-  /* stylelint-disable-next-line no-descending-specificity */
 }
 .dnb-space__top--xx-small {
   margin-top: var(--spacing-xx-small);
@@ -592,9 +588,6 @@ exports[`Space scss > should match style dependencies css 1`] = `
 .dnb-space__top--zero {
   margin-top: 0;
 }
-.dnb-space {
-  /* stylelint-disable-next-line no-descending-specificity */
-}
 .dnb-space__right--xx-small {
   margin-right: var(--spacing-xx-small);
 }
@@ -676,9 +669,6 @@ exports[`Space scss > should match style dependencies css 1`] = `
 .dnb-space__right--zero {
   margin-right: 0;
 }
-.dnb-space {
-  /* stylelint-disable-next-line no-descending-specificity */
-}
 .dnb-space__bottom--xx-small {
   margin-bottom: var(--spacing-xx-small);
 }
@@ -759,9 +749,6 @@ exports[`Space scss > should match style dependencies css 1`] = `
 }
 .dnb-space__bottom--zero {
   margin-bottom: 0;
-}
-.dnb-space {
-  /* stylelint-disable-next-line no-descending-specificity */
 }
 .dnb-space__left--xx-small {
   margin-left: var(--spacing-xx-small);
