@@ -10,7 +10,7 @@
   },
   "main": "src/index.ts",
   "scripts": {
-    "lint": "eslint --quiet .",
+    "lint": "eslint --quiet . && node ../../node_modules/.bin/prettier --check .",
     "test": "vitest run",
     "test:types": "node ../../node_modules/typescript-native/bin/tsc --noEmit"
   },
