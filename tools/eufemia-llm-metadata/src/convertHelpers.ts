@@ -135,6 +135,7 @@ type UnhandledStandaloneMdxWarningGroup = {
   files: Set<string>
 }
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const MAX_LISTED_WARNING_FILES = 3
 const unhandledStandaloneMdxWarningGroups = new Map<
   string,
   UnhandledStandaloneMdxWarningGroup
@@ -196,9 +197,20 @@ export function formatUnhandledStandaloneMdxWarnings() {
   ]
 
   for (const group of groups) {
-    lines.push(`- ${group.components.join(', ')}`)
+    const files = Array.from(group.files).sort()
+    const components = group.components.join(', ')
 
-    for (const file of Array.from(group.files).sort()) {
+    // A shared component, such as Preview, would list most of the docs
+    if (files.length > MAX_LISTED_WARNING_FILES) {
+      lines.push(
+        `- ${components} (${files.length} files, such as ${files[0]})`
+      )
+      continue
+    }
+
+    lines.push(`- ${components}`)
+
+    for (const file of files) {
       lines.push(`  ${file}`)
     }
   }

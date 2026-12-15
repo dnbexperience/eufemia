@@ -297,11 +297,20 @@ describe('Value.Date', () => {
       })
 
       it('shows the value as given when the date format is not supported', () => {
+        const warn = vi
+          .spyOn(console, 'warn')
+          .mockImplementation(() => undefined)
+
         render(<Value.Date value="2024-09-01" dateFormat="DD/MM/YYYY" />)
 
         expect(
           document.querySelector('.dnb-forms-value-block__content')
         ).toHaveTextContent('2024-09-01')
+        expect(warn).toHaveBeenCalledWith(
+          expect.stringContaining('Use `dd` instead of `DD`')
+        )
+
+        warn.mockRestore()
       })
 
       describe('in a time zone west of UTC', () => {

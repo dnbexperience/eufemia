@@ -5,8 +5,8 @@ import type { Nodes } from 'mdast'
 import { parseFragment } from 'parse5'
 import type { DefaultTreeAdapterTypes } from 'parse5'
 import { getSlugFromMdastHeading } from '../../src/uilib/utils/slug.mjs'
-import type { PortalTocHeading } from '../../src/shared/parts/PortalTocData'
-import type { PortalPlatform } from '../../src/shared/menu/MdxSidebarNavigation'
+import type { PortalTocHeading } from '../../src/shared/parts/PortalTocData.ts'
+import type { PortalPlatform } from '../../src/shared/menu/MdxSidebarNavigation.ts'
 
 export type SearchRecord = {
   id: string

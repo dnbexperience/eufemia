@@ -1232,7 +1232,7 @@ describe('DrawerList component', () => {
             return { top: -64, left: 0 } as DOMRect
           }
           if (this.classList.contains('dnb-drawer-list__root')) {
-            return { top: 184, bottom: 227 } as DOMRect
+            return { top: 184, bottom: 227, left: 0 } as DOMRect
           }
           return getBoundingClientRect.call(this)
         })
