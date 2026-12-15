@@ -277,8 +277,10 @@ platform-filtered hits with snippets. The client renders them in that order.
 The Lambda stack and index publisher require the search policies in the OIDC
 federation repo. Set `AWS_PORTAL_SEARCH_PUBLISH_ROLE_ARN` in the internal deploy
 repository to the dedicated publisher role provisioned by OIDC federation.
-The Portal release builds an index and dispatches the internal
-**Publish Portal search index** workflow using `GHE_DEPLOY_PAT`. The token
+For the index cleanup, the role also needs to read `v1/latest` and to list,
+read and delete objects under `v1/indexes/`. The Portal release builds an index
+and dispatches the internal **Publish Portal search index** workflow using
+`GHE_DEPLOY_PAT`. The token
 needs Contents write on the MCP deploy repository for the temporary payload ref
 and dispatch, and Actions read to check the cleanup run. The internal workflow
 verifies the digest, uploads the immutable index and updates the latest pointer.
