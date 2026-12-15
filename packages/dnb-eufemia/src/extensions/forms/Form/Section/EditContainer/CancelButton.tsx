@@ -64,7 +64,7 @@ export default function CancelButton({
     ]
   )
 
-  const triggerAttributes: ComponentProps<typeof Button> = {
+  const triggerProps: ComponentProps<typeof Button> = {
     variant: 'tertiary',
     icon: close,
     iconPosition: 'left',
@@ -78,7 +78,7 @@ export default function CancelButton({
       <Dialog
         variant="confirmation"
         title={confirmCancelText}
-        triggerAttributes={triggerAttributes}
+        triggerProps={triggerProps}
         onConfirm={cancelHandler}
       />
     )
@@ -88,7 +88,7 @@ export default function CancelButton({
     <Button
       {...mergeProps(
         { onClick: (args) => cancelHandler(args) },
-        triggerAttributes
+        triggerProps
       )}
     />
   )

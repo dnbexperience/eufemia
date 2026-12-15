@@ -199,7 +199,7 @@ export type ModalContentProps = {
   id?: string
 
   /**
-   * The ID of the trigger component, describing the modal content. Defaults to the internal `trigger`, so make sure you define the `title` in `triggerAttributes`.
+   * The ID of the trigger component, describing the modal content. Defaults to the internal `trigger`, so make sure you define the `title` in `triggerProps`.
    */
   labelledBy?: string
 
