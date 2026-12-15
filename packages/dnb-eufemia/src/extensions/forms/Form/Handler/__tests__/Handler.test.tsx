@@ -230,11 +230,7 @@ describe('Form.Handler', () => {
   it('should transform the new "data" and not the previous data with "transformIn"', () => {
     const onSubmit = vi.fn()
 
-    const transformIn = ({ path, value }) => {
-      if (path === '/settings') {
-        return { ...value, enabled: true }
-      }
-
+    const transformIn = ({ value }) => {
       if (typeof value === 'string') {
         return value.toUpperCase()
       }
@@ -265,7 +261,7 @@ describe('Form.Handler', () => {
       {
         foo: 'FOO',
         bar: 'BAR',
-        settings: { name: 'NAME', enabled: true },
+        settings: { name: 'NAME' },
       },
       expect.anything()
     )
@@ -315,81 +311,114 @@ describe('Form.Handler', () => {
     )
   })
 
-  it('should transform initial array and object paths before the first submit', () => {
+  it('should not give "transformIn" the object and array paths of the initial data, like on changes', () => {
     const onSubmit = vi.fn()
+    const transformIn = vi.fn(({ path, value }) => {
+      return path === '/name' ? value : value.trim()
+    })
 
     render(
       <Form.Handler
-        defaultData={{ items: [' option1 '], empty: [], settings: {} }}
-        onSubmit={onSubmit}
-        transformIn={({ path, value }) => {
-          if (path === '/items' && Array.isArray(value)) {
-            return value.map((item: string) => item.trim())
-          }
-          if (path === '/empty') {
-            return ['default']
-          }
-          if (path === '/settings') {
-            return { enabled: true }
-          }
-          return undefined
+        defaultData={{
+          name: 'Name',
+          address: { street: ' Street ' },
+          list: [' item '],
         }}
+        onSubmit={onSubmit}
+        transformIn={transformIn}
       >
+        <Field.String path="/name" />
+      </Form.Handler>
+    )
+
+    expect(transformIn.mock.calls.map(([{ path }]) => path)).toEqual([
+      '/name',
+      '/address/street',
+      '/list/0',
+    ])
+
+    fireEvent.submit(document.querySelector('form'))
+    expect(onSubmit).toHaveBeenLastCalledWith(
+      { name: 'Name', address: { street: 'Street' }, list: ['item'] },
+      expect.anything()
+    )
+  })
+
+  it('should give "transformIn" the array of a mounted field when the "data" property changes, like on changes', () => {
+    const transformIn = vi.fn(({ value }) => value)
+    const paths = () => transformIn.mock.calls.map(([{ path }]) => path)
+    const options = [
+      { value: 'a', title: 'A' },
+      { value: 'b', title: 'B' },
+    ]
+
+    const { rerender } = render(
+      <Form.Handler data={{ items: ['a'] }} transformIn={transformIn}>
         <Field.MultiSelection
           path="/items"
           variant="inline"
-          data={[{ value: 'option1', title: 'Option 1' }]}
+          data={options}
         />
       </Form.Handler>
     )
 
-    fireEvent.submit(document.querySelector('form'))
-    expect(onSubmit).toHaveBeenLastCalledWith(
-      {
-        items: ['option1'],
-        empty: ['default'],
-        settings: { enabled: true },
-      },
-      expect.anything()
+    expect(paths()).toEqual(['/items/0'])
+
+    transformIn.mockClear()
+    rerender(
+      <Form.Handler data={{ items: ['b'] }} transformIn={transformIn}>
+        <Field.MultiSelection
+          path="/items"
+          variant="inline"
+          data={options}
+        />
+      </Form.Handler>
     )
-    expect(document.querySelector('input[type="checkbox"]')).toBeChecked()
+
+    expect(paths()).toEqual(['/items', '/items/0'])
   })
 
-  it('should skip transformIn when onChange data is passed back unchanged', () => {
-    const onSubmit = vi.fn()
-    const onChange = vi.fn()
+  it.each([
+    ['the same data', (data: { name: string }) => data],
+    ['a copy of the data', (data: { name: string }) => ({ ...data })],
+  ])(
+    'should skip transformIn when onChange passes %s back',
+    (_, passBack) => {
+      const onSubmit = vi.fn()
+      const onChange = vi.fn()
 
-    function ControlledForm() {
-      const [data, setData] = useState({ name: '' })
+      function ControlledForm() {
+        const [data, setData] = useState({ name: '' })
 
-      return (
-        <Form.Handler
-          data={data}
-          onChange={(nextData) => {
-            onChange(nextData)
-            setData(nextData)
-          }}
-          onSubmit={onSubmit}
-          transformIn={({ value }) => `${value}!`}
-        >
-          <Field.String path="/name" />
-        </Form.Handler>
+        return (
+          <Form.Handler
+            data={data}
+            onChange={(nextData) => {
+              onChange(nextData)
+              setData(passBack(nextData))
+            }}
+            onSubmit={onSubmit}
+            transformIn={({ value }) => `${value}!`}
+          >
+            <Field.String path="/name" />
+          </Form.Handler>
+        )
+      }
+
+      render(<ControlledForm />)
+
+      const input = document.querySelector('input')
+      fireEvent.change(input, { target: { value: 'Name' } })
+      expect(onChange).toHaveBeenCalledWith({ name: 'Name!' })
+      expect(input).toHaveValue('Name!')
+
+      fireEvent.submit(document.querySelector('form'))
+      expect(onSubmit).toHaveBeenLastCalledWith(
+        { name: 'Name!' },
+        expect.anything()
       )
     }
-
-    render(<ControlledForm />)
-
-    const input = document.querySelector('input')
-    fireEvent.change(input, { target: { value: 'Name' } })
-    expect(onChange).toHaveBeenCalledWith({ name: 'Name!' })
-    expect(input).toHaveValue('Name!')
-
-    fireEvent.submit(document.querySelector('form'))
-    expect(onSubmit).toHaveBeenLastCalledWith(
-      { name: 'Name!' },
-      expect.anything()
-    )
-  })
+  )
 
   it('should give "transformIn" the new "data" after a "data" property change', () => {
     const transformIn = ({ path, value, data }) => {

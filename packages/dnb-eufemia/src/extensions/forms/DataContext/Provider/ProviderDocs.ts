@@ -57,7 +57,7 @@ export const ProviderProperties: PropertiesTableProps = {
     status: 'optional',
   },
   transformIn: {
-    doc: "Mutate the data context (internally as well) based on your criteria: `({ path, value, data, properties, internal }) => 'new value'`. It will iterate on each data entry (/path). It runs on the initial `data` or `defaultData`, when the `data` property changes, and on every change in the form. Data set with `Form.setData`, or with `Form.useData` and an `id`, is transformed with the next change in the form. On the initial data, `props`, `label` and `displayValue` are not available yet.",
+    doc: "Mutate the data context (internally as well) based on your criteria: `({ path, value, data, properties, internal }) => 'new value'`. It will iterate on each data entry (/path). It runs on the initial `data` or `defaultData`, when the `data` property changes, and on every change in the form. Data set with `Form.setData`, or with `Form.useData` and an `id`, is transformed with the next change in the form. Plain objects and arrays are only passed when a field uses their path, such as `Field.MultiSelection` or `Iterate.Array`. On the initial data, no fields are mounted yet. So only values that are not plain objects or arrays are passed, and `props`, `label` and `displayValue` are not available.",
     type: 'function',
     status: 'optional',
   },
