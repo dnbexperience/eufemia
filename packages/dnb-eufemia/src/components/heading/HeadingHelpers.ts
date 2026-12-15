@@ -11,7 +11,11 @@ import type {
 import type { ThemeNames } from '../../shared'
 import { warn, convertJsxToString } from '../../shared/component-helper'
 import type { DynamicElement } from '../../shared/types'
-import type { HeadingCounter } from './HeadingCounter'
+import type {
+  ContextCounter,
+  HeadingCounter,
+  HeadingRegistration,
+} from './HeadingCounter'
 
 type GlobalSyncCounter = { current: HeadingCounter }
 type GlobalHeadingCounter = { current: HeadingCounter }
@@ -39,6 +43,7 @@ type CorrectInternalHeadingLevel = {
   source?: HeadingAllProps['children']
   bypassChecks?: boolean
   isRerender?: boolean
+  deferReport?: boolean
   debug?: HeadingAllProps['debug']
 }
 
@@ -73,6 +78,7 @@ export const correctInternalHeadingLevel = ({
   source = null,
   bypassChecks = false,
   isRerender = false,
+  deferReport = false,
   debug = null,
 }: CorrectInternalHeadingLevel) => {
   // Reuse the counter when Strict Mode invokes the initializer twice.
@@ -176,7 +182,11 @@ export const correctInternalHeadingLevel = ({
 
   const hasReport = counter.useLastReport()
   if (hasReport) {
-    report(debug, source, ...hasReport)
+    if (deferReport) {
+      counter.pendingReport = () => report(debug, source, ...hasReport)
+    } else {
+      report(debug, source, ...hasReport)
+    }
   }
 
   if (bypassChecks) {
@@ -204,6 +214,103 @@ export function releaseHeadingLevel(
       counterCache.delete(ref)
     }
   }
+}
+
+const committedCounters = new WeakSet<HeadingCounter>()
+
+// Heading.Level counters are no headings, and do not commit
+const isCommitted = (counter: HeadingCounter) =>
+  !counter.isHeading || committedCounters.has(counter)
+
+/**
+ * Remembers what a heading registers against during render,
+ * so the registration can be checked when the heading commits.
+ */
+export function startHeadingRegistration(
+  contextCounter: ContextCounter
+): HeadingRegistration {
+  // After a commit, the sync counter is empty, but the context remembers
+  const basedOn =
+    globalSyncCounter.current || contextCounter.lastRegistration || null
+
+  return {
+    basedOn,
+    basedOnLevel: basedOn?.lastHeadingLevel,
+    context: {
+      level: contextCounter.level,
+      lastHeadingLevel: contextCounter.lastHeadingLevel,
+      _isReady: contextCounter._isReady,
+    },
+  }
+}
+
+export function isPendingRegistration(registration: HeadingRegistration) {
+  return Boolean(
+    registration.basedOn && !isCommitted(registration.basedOn)
+  )
+}
+
+/**
+ * React can discard a render, for example when a sibling suspends or an
+ * error boundary retries. Headings from such a render never commit, but
+ * they did register a level. Returns true when the heading has to
+ * recalculate its level, after the counters are restored to what the
+ * heading would have seen without the discarded headings.
+ */
+export function commitHeadingRegistration(counter: HeadingCounter) {
+  committedCounters.add(counter)
+
+  const { registration, pendingReport } = counter
+  counter.registration = null
+  counter.pendingReport = null
+
+  if (!registration) {
+    return false // stop here
+  }
+
+  let discarded: HeadingCounter = null
+  for (
+    let previous = registration.basedOn;
+    previous && !isCommitted(previous);
+    previous = previous.registration?.basedOn
+  ) {
+    discarded = previous
+  }
+
+  const { basedOn } = registration
+  const hasChanged =
+    !discarded &&
+    basedOn &&
+    basedOn.lastHeadingLevel !== registration.basedOnLevel
+
+  if (!discarded && !hasChanged) {
+    pendingReport?.()
+    return false
+  }
+
+  // Heading.Level recalculates its headings in document order
+  const context = counter.contextCounter
+  if (!context?.isGlobal) {
+    return false
+  }
+
+  if (discarded) {
+    Object.assign(context, discarded.registration.context)
+    globalSyncCounter.current = discarded.registration.basedOn
+  } else {
+    context.level = basedOn.level
+    context.lastHeadingLevel = basedOn.lastHeadingLevel
+    globalSyncCounter.current = basedOn
+  }
+
+  if (
+    !context.lastRegistration ||
+    !isCommitted(context.lastRegistration)
+  ) {
+    context.lastRegistration = counter
+  }
+
+  return true
 }
 
 function report(debug, source, ...reports) {
