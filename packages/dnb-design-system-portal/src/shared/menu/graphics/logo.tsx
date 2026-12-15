@@ -15,7 +15,7 @@ export default function Logo({
   className,
   ...props
 }: SVGProps<SVGSVGElement> = {}) {
-  // Prerendered HTML has no hat, so it drops in after hydration.
+  // Use the visitor's date after hydration.
   const festive = useSyncExternalStore(
     subscribe,
     getSeason,

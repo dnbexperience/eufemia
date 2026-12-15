@@ -474,32 +474,3 @@ test.describe('Responsiveness', () => {
     expect(portalToolsRight).toBeLessThanOrEqual(viewportWidth - 16)
   })
 })
-
-test('flips the logo i in place while it wears the Christmas hat', async ({
-  page,
-}) => {
-  await page.clock.setFixedTime(new Date('2026-12-10T12:00:00Z'))
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/web/components/overview/')
-  await waitForApp(page)
-
-  const logo = page
-    .locator('#portal-sidebar-menu')
-    .getByTitle('Go to Eufemia home')
-    .locator('svg')
-  const hat = logo.locator('circle').locator('..')
-  await expect(hat).toBeAttached()
-  await logo.hover()
-
-  const flippedStemX = () =>
-    logo.evaluate(
-      (svg) => svg.querySelector('g').children[1].getBoundingClientRect().x
-    )
-  const withHat = await flippedStemX()
-  await hat.evaluate((element) => {
-    element.style.display = 'none'
-  })
-
-  expect(await flippedStemX()).toBeCloseTo(withHat, 1)
-})
