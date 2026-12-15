@@ -246,7 +246,7 @@ describe('ItemAccordion', () => {
     expect(contentRegion).not.toHaveAttribute('aria-expanded')
   })
 
-  it('content region is a labelled region (aria-labelledby is valid, not on a role-less element)', () => {
+  it('content region is a labeled region (aria-labelledby is valid, not on a role-less element)', () => {
     render(
       <ItemAccordion open>
         <ItemAccordion.Header>Title</ItemAccordion.Header>
@@ -262,7 +262,7 @@ describe('ItemAccordion', () => {
 
     // A naming attribute (aria-labelledby) is prohibited on a role-less
     // generic element, so the content region carries role="region" to make
-    // the labelled association valid.
+    // the labeled association valid.
     expect(contentRegion.getAttribute('role')).toBe('region')
     expect(contentRegion.getAttribute('aria-labelledby')).toBe(
       header.getAttribute('id')

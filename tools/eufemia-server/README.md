@@ -19,7 +19,7 @@ For local development, a stdio transport is also available.
 > **Relationship to the in-repo MCP core:** A local stdio/HTTP MCP server lives
 > under [`packages/dnb-eufemia/src/mcp/`](https://github.com/dnbexperience/eufemia/blob/main/packages/dnb-eufemia/src/mcp/)
 > for editor integrations and offline use. It was previously also deployed as a
-> Cloudflare Worker; that hosted deployment has been removed in favour of this
+> Cloudflare Worker; that hosted deployment has been removed in favor of this
 > Lambda-based server.
 
 ## Available tools

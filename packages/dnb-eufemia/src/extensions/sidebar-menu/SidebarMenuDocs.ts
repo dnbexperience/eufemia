@@ -735,7 +735,7 @@ export const SidebarMenuHeaderProperties: PropertiesTableProps = {
     status: 'optional',
   },
   children: {
-    doc: 'Menu items labelled by text, or the label itself when text is omitted.',
+    doc: 'Menu items labeled by text, or the label itself when text is omitted.',
     type: 'React.ReactNode',
     status: 'optional',
   },

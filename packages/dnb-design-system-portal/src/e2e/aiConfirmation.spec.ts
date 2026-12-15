@@ -72,7 +72,7 @@ test('keeps focus and announces the decision through controlled states', async (
     name: 'Keep current list',
     exact: true,
   })
-  // Focus moves to the labelled group, not to the role-less body
+  // Focus moves to the labeled group, not to the role-less body
   const group = demo.getByRole('group', {
     name: 'Add these companies to your watchlist?',
   })

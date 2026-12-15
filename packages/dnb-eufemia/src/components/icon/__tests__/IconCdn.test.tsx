@@ -13,7 +13,7 @@ const getImage = () =>
   document.querySelector<HTMLElement>('.dnb-icon__cdn')
 
 describe('Icon CDN rendering', () => {
-  it('renders a runtime name without an inline SVG or icon catalogue', () => {
+  it('renders a runtime name without an inline SVG or icon catalog', () => {
     render(<Icon icon="future_icon" />)
 
     expect(getImage().style.maskImage).toBe(

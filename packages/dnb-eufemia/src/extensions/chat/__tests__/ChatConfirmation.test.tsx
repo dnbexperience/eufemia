@@ -13,7 +13,7 @@ const getButton = (text: string) =>
   )
 
 describe('Chat.Confirmation', () => {
-  it('renders a labelled card with the question and translated decisions', () => {
+  it('renders a labeled card with the question and translated decisions', () => {
     render(
       <Confirmation title={title} onConfirm={vi.fn()} onDecline={vi.fn()}>
         {question}
@@ -277,7 +277,7 @@ describe('Chat.Confirmation', () => {
           {question}
         </Confirmation>
       )
-      // Focus lands on the labelled group, not on a role-less element
+      // Focus lands on the labeled group, not on a role-less element
       const group = document.querySelector('[role="group"]')
       expect(group).toHaveFocus()
       expect(group).toHaveClass('dnb-ai-confirmation')

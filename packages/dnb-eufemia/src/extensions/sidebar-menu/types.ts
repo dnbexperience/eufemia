@@ -359,7 +359,7 @@ type SidebarMenuHeaderBaseProps = Omit<
 export type SidebarMenuHeaderProps = SidebarMenuHeaderBaseProps & {
   /** Visible label for the grouped menu items. Required when children contains menu items. */
   text?: ReactNode
-  /** Menu items labelled by text, or the label itself when text is omitted. */
+  /** Menu items labeled by text, or the label itself when text is omitted. */
   children?: ReactNode
 }
 

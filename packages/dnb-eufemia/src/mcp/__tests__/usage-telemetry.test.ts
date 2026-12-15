@@ -303,7 +303,7 @@ describe('createUsageReporter', () => {
     expect(init.signal).toBeInstanceOf(AbortSignal)
   })
 
-  it('honours an endpoint override from the environment', () => {
+  it('honors an endpoint override from the environment', () => {
     const fetchImpl = vi.fn().mockResolvedValue(new Response(null))
     const reporter = createUsageReporter({
       eufemiaVersion: VERSION,

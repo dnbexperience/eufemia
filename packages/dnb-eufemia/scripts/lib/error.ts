@@ -20,7 +20,7 @@ function ErrorHandler(
     message = error.message
   }
 
-  // Neutralise CR/LF so a value cannot forge extra log lines.
+  // Neutralize CR/LF so a value cannot forge extra log lines.
   message = String(message).replace(/\n/g, '').replace(/\r/g, '')
 
   const err = new Error(`${message} (error code ${code})`)
