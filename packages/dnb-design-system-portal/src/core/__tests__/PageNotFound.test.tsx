@@ -1,6 +1,6 @@
-import { render } from '@testing-library/react'
+import { render, waitFor } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Provider } from '@dnb/eufemia/src/shared'
 import PageNotFound from '../../docs/404'
@@ -63,5 +63,40 @@ describe('PageNotFound', () => {
 
     expect(html).toContain('dnb-global-error')
     expect(html).not.toContain('/404/')
+  })
+
+  it('suggests pages for a mistyped path', async () => {
+    const { container } = render(
+      <MemoryRouter initialEntries={['/uilib/components/buton/']}>
+        <PageNotFound />
+      </MemoryRouter>
+    )
+
+    await waitFor(() => {
+      expect(
+        container.querySelector(
+          '.dnb-global-error a[href="/uilib/components/button/"]'
+        )?.textContent
+      ).toBe('Button')
+    })
+  })
+
+  it('opens the page when only the letter case differs', async () => {
+    render(
+      <MemoryRouter initialEntries={['/uilib/components/Button/#demos']}>
+        <Routes>
+          <Route
+            path="/uilib/components/button"
+            caseSensitive
+            element={<p>Button page</p>}
+          />
+          <Route path="*" element={<PageNotFound />} />
+        </Routes>
+      </MemoryRouter>
+    )
+
+    await waitFor(() => {
+      expect(document.querySelector('p')?.textContent).toBe('Button page')
+    })
   })
 })

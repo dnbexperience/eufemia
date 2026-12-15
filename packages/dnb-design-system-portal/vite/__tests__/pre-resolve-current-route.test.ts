@@ -100,6 +100,22 @@ describe('preResolveCurrentRoute', () => {
     expect(routes[0].lazy).toBe(lazy)
   })
 
+  it('pre-resolves the catch-all route when no page matches', async () => {
+    const pageLazy = vi.fn(async () => ({ Component: () => null }))
+    const notFoundLazy = vi.fn(async () => ({ Component: () => null }))
+    const routes = [
+      { path: '/web/forms/Form', caseSensitive: true, lazy: pageLazy },
+      { path: '*', lazy: notFoundLazy },
+    ]
+
+    await preResolveCurrentRoute(routes, '/web/forms/form/')
+
+    expect(pageLazy).not.toHaveBeenCalled()
+    expect(notFoundLazy).toHaveBeenCalledTimes(1)
+    expect(routes[1].lazy).toBeUndefined()
+    expect(routes[1]).toHaveProperty('Component')
+  })
+
   it('resolves both trailing-slash variants of the same route', async () => {
     const lazy1 = vi.fn(async () => ({ Component: () => null }))
     const lazy2 = vi.fn(async () => ({ Component: () => null }))

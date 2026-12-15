@@ -53,6 +53,23 @@ describe('test-page-filter plugin', () => {
       expect(pages.has(path)).toBe(true)
     }
   })
+  it('keeps the not-found route in the partial build', () => {
+    vi.stubEnv('IS_E2E', '1')
+    try {
+      const plugin = testPageFilterPlugin()
+      const transform = plugin.transform as (
+        code: string,
+        id: string
+      ) => { code: string }
+      const { code } = transform('', 'virtual:portal-pages')
+      const routes = [{ path: '/unrelated-page/' }, { path: '*' }]
+      new Function('routes', code)(routes)
+      expect(routes.map(({ path }) => path)).toEqual(['*'])
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
   it('retains the canonical destination of a legacy URL used by a test', () => {
     vi.stubEnv('IS_E2E', '1')
     try {
