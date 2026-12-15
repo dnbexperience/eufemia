@@ -16,6 +16,7 @@ import {
 import { commands } from 'vitest/browser'
 
 import { onMain, runOnMain, selectThemes } from './themeSelection.client'
+import { toSnapshotBaseName } from './snapshotNames'
 
 import type {
   MakeScreenshotPayload,
@@ -149,9 +150,6 @@ export type MakeScreenshotOptions = {
 
 const defaultAllowedMismatchedPixelRatio = 0
 
-const sanitize = (input: string) =>
-  input.replace(/[^a-z0-9-_]+/gi, '-').replace(/^-+|-+$/g, '')
-
 type SnapshotState = {
   testFilePath: string
   imageDir: string
@@ -200,10 +198,10 @@ beforeEach(() => {
 })
 
 const resolveSnapshotName = (state: SnapshotState) => {
-  const titleSegments = [...state.describeStack, state.testTitle]
-    .filter(Boolean)
-    .map(sanitize)
-  const baseName = titleSegments.join('-')
+  const baseName = toSnapshotBaseName([
+    ...state.describeStack,
+    state.testTitle,
+  ])
 
   const next = (state.perTitleCount.get(baseName) ?? 0) + 1
   state.perTitleCount.set(baseName, next)

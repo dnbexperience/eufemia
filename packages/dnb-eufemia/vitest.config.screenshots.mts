@@ -29,7 +29,7 @@ export default defineConfig({
     reporters: [
       new SummaryOnlyReporter(),
       new LiveReporter(),
-      new ScreenshotReporter(),
+      new ScreenshotReporter({ reportObsoleteSnapshots: !isCI }),
     ],
 
     // Each worker gets its own forked process. The screenshot engine

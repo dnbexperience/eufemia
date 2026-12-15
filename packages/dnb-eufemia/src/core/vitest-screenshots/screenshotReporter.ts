@@ -18,8 +18,10 @@ import type {
   TestModule,
   TestRunEndReason,
   TestSuite,
+  Vitest,
 } from 'vitest/node'
 import { drainFailures, type ScreenshotFailureRecord } from './failures.ts'
+import { findObsoleteSnapshots } from './obsoleteSnapshots.ts'
 
 // eslint-disable-next-line no-control-regex
 const ANSI_ESCAPE_SEQUENCE = /\u001B\[[0-?]*[ -/]*[@-~]/g
@@ -403,14 +405,32 @@ const collectFinallyFailedNames = (
 }
 
 export default class ScreenshotReporter implements Reporter {
-  // We don't read TestModule data here; the engine already has the
-  // failure records it needs. This callback exists just to fire at the
-  // right moment in the Vitest lifecycle.
+  private updateSnapshots = false
+  private reportObsoleteSnapshots: boolean
+
+  // CI registers a different set of tests (some are local only), so the
+  // config only enables the obsolete snapshot check outside CI
+  constructor({ reportObsoleteSnapshots = true } = {}) {
+    this.reportObsoleteSnapshots = reportObsoleteSnapshots
+  }
+
+  onInit(vitest: Vitest) {
+    this.updateSnapshots =
+      vitest.config.snapshotOptions?.updateSnapshot === 'all'
+  }
+
+  // We don't read TestModule data for failures; the engine already has
+  // the failure records it needs. This callback exists just to fire at
+  // the right moment in the Vitest lifecycle.
   onTestRunEnd(
     modules: ReadonlyArray<TestModule>,
     _unhandledErrors: ReadonlyArray<unknown>,
-    _reason: TestRunEndReason
+    reason: TestRunEndReason
   ) {
+    if (this.reportObsoleteSnapshots && reason !== 'interrupted') {
+      this.handleObsoleteSnapshots(modules)
+    }
+
     const records = drainFailures()
     if (records.length === 0) {
       return
@@ -475,6 +495,31 @@ export default class ScreenshotReporter implements Reporter {
     fs.writeFileSync(
       path.join(reportDir, 'report.json'),
       JSON.stringify(buildReportManifest(genuineFailures), null, 2)
+    )
+  }
+
+  private handleObsoleteSnapshots(modules: ReadonlyArray<TestModule>) {
+    const obsolete = findObsoleteSnapshots(modules)
+
+    if (obsolete.length === 0) {
+      return
+    }
+
+    const cwd = process.cwd()
+    const list = obsolete
+      .map((file) => `  ${path.relative(cwd, file)}`)
+      .join('\n')
+
+    if (this.updateSnapshots) {
+      obsolete.forEach((file) => fs.rmSync(file, { force: true }))
+      console.log(
+        `\nRemoved ${obsolete.length} obsolete screenshot snapshot(s):\n${list}\n`
+      )
+      return
+    }
+
+    console.warn(
+      `\n${obsolete.length} obsolete screenshot snapshot(s) that no test produces:\n${list}\nRun the screenshot tests with --update to remove them.\n`
     )
   }
 }

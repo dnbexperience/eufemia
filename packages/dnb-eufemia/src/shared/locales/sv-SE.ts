@@ -56,6 +56,9 @@ export default {
     },
     GlobalStatus: {
       defaultTitle: 'Ett fel har inträffat',
+      defaultInformationTitle: 'Information',
+      defaultWarningTitle: 'Varning',
+      defaultSuccessTitle: 'Lyckades',
       closeText: 'Stäng',
       statusAnchorText: 'Gå till %s',
     },

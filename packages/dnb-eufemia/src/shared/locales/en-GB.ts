@@ -56,6 +56,9 @@ export default {
     },
     GlobalStatus: {
       defaultTitle: 'An error has occurred',
+      defaultInformationTitle: 'Information',
+      defaultWarningTitle: 'Warning',
+      defaultSuccessTitle: 'Success',
       closeText: 'Close',
       statusAnchorText: 'Go to %s',
     },

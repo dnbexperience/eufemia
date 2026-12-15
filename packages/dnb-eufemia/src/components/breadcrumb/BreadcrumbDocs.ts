@@ -73,7 +73,7 @@ export const BreadcrumbProperties: PropertiesTableProps = {
     status: 'optional',
   },
   noAnimation: {
-    doc: 'Disables the height animation. Defaults to `false`.',
+    doc: 'Disables height, item, and navigation icon animations. Defaults to `false`.',
     type: 'boolean',
     status: 'optional',
   },

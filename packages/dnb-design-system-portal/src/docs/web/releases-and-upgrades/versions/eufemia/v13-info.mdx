@@ -266,9 +266,17 @@ When using `divider="line"` or `divider="line-framed"`, the CSS engine paints th
 
 - Replace `id` with `connectedTo` on `Accordion.Content` when connecting to a standalone tertiary button.
 
+### [Breadcrumb](/web/components/breadcrumb/)
+
+- Remove `backgroundColor` and `collapsedStyleType`. They have no effect since the Breadcrumb redesign.
+
 ### [DatePicker](/web/components/date-picker/)
 
 - Remove `enableKeyboardNav`. It has no effect, because keyboard navigation in the calendar is always enabled.
+
+### [Autocomplete](/web/components/autocomplete/), [Dropdown](/web/components/dropdown/) and [DrawerList](/web/components/fragments/drawer-list/)
+
+- Remove `arrowPosition`. It has no effect, because the drawer list no longer has an arrow.
 
 ### [Modal](/web/components/modal/), [Dialog](/web/components/dialog/) and [Drawer](/web/components/drawer/)
 
@@ -352,6 +360,15 @@ After:
 ```diff
 -import { ScrollView } from '@dnb/eufemia/fragments'
 +import { ScrollView } from '@dnb/eufemia'
+```
+
+- The deprecated `@dnb/eufemia/fragments/scroll-view` entry points have been removed. Import the component from the main package and its styles from `components`.
+
+```diff
+-import ScrollView from '@dnb/eufemia/fragments/scroll-view'
+-import '@dnb/eufemia/fragments/scroll-view/style'
++import { ScrollView } from '@dnb/eufemia'
++import '@dnb/eufemia/components/scroll-view/style'
 ```
 
 ### [Field.Name.Company](/web/forms/feature-fields/Name/)
@@ -467,6 +484,15 @@ Note that the `disable*` props invert, so a disabled feature becomes `false`:
 +    match: 'starts-with',
 +  }}
 +/>
+```
+
+### [HeightAnimation](/web/components/height-animation/)
+
+The `untilFound` property is deprecated and remains supported as an alias. Use `openOnFind` for new code.
+
+```diff
+-<HeightAnimation open={open} untilFound>
++<HeightAnimation open={open} openOnFind>
 ```
 
 ### [Img](/web/layout-and-typography/elements/image/)
