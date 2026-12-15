@@ -132,7 +132,7 @@ export type DataContextProviderProps<Data extends JsonObject> =
      */
     errorMessages?: GlobalErrorMessagesWithPaths
     /**
-     * Mutate the data context (internally as well) based on your criteria: `({ path, value, data, properties, internal }) => 'new value'`. It will iterate on each data entry (/path). It runs on the initial `data` or `defaultData`, when the `data` property changes, and on every change in the form. Data set with `Form.setData`, or with `Form.useData` and an `id`, is transformed with the next change in the form. On the initial data, `props`, `label` and `displayValue` are not available yet.
+     * Mutate the data context (internally as well) based on your criteria: `({ path, value, data, properties, internal }) => 'new value'`. It will iterate on each data entry (/path). It runs on the initial `data` or `defaultData`, when the `data` property changes, and on every change in the form. Data set with `Form.setData`, or with `Form.useData` and an `id`, is transformed with the next change in the form. On the initial data, no fields are mounted yet. So only values that are not objects or arrays are passed, and `props`, `label` and `displayValue` are not available.
      */
     transformIn?: TransformData
     /**
@@ -823,13 +823,11 @@ export default function Provider<Data extends JsonObject>(
         mutate = true,
         fireHandlerWhen = null,
         fullData = undefined,
-        includeContainers = false,
       }: {
         remove?: boolean
         mutate?: boolean
         fireHandlerWhen?: (params: { type: unknown }) => boolean
         fullData?: Data
-        includeContainers?: boolean
       } = {}
     ) => {
       const freshData = {} as Data
@@ -863,28 +861,19 @@ export default function Provider<Data extends JsonObject>(
           }
         }
 
-        if (!includeContainers) {
-          // Keep the existing field-first order for edits and output.
-          for (const path in fieldInternalsRef.current) {
-            if (pointer.has(data, path)) {
-              run(path)
-            }
+        // First, iterate over fields which are already mounted
+        for (const path in fieldInternalsRef.current) {
+          if (pointer.has(data, path)) {
+            run(path)
           }
         }
 
-        pointer.walk(
-          sourceData,
-          (_, path) => {
-            if (
-              includeContainers ||
-              fieldInternalsRef.current[path] === undefined
-            ) {
-              run(path)
-            }
-          },
-          undefined,
-          { includeContainers }
-        )
+        // Then iterate over the rest of the given data set
+        pointer.walk(sourceData, (_, path) => {
+          if (fieldInternalsRef.current[path] === undefined) {
+            run(path)
+          }
+        })
 
         if (!mutate) {
           return freshData
@@ -1062,10 +1051,7 @@ export default function Provider<Data extends JsonObject>(
   const transformInputData = useCallback(
     (data: Data) =>
       transformIn && data !== undefined
-        ? mutateDataHandler(data, transformIn, {
-            fullData: data,
-            includeContainers: true,
-          })
+        ? mutateDataHandler(data, transformIn, { fullData: data })
         : data,
     [mutateDataHandler, transformIn]
   )
