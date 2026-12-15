@@ -17,13 +17,3 @@ export function getGitHubEditUrl(
 ): string {
   return `https://github.com/${source.repository}/edit/${source.editRef}/${sourcePath}`
 }
-
-export function getGitHubEditTitle(
-  source = githubSource
-): string | undefined {
-  if (!source.commitSha) {
-    return undefined
-  }
-
-  return `Edit source from preview commit ${source.commitSha.slice(0, 7)} on GitHub`
-}

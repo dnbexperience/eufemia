@@ -7,22 +7,7 @@ import {
 } from './config'
 import { normalizePath } from './context'
 import { collectScssFiles } from './discovery'
-import type { DepCruiserModule, RunnerContext } from './types'
-
-export function buildDependencyMap(
-  modules: DepCruiserModule[]
-): Map<string, string[]> {
-  const dependencyMap = new Map<string, string[]>()
-
-  for (const module of modules) {
-    dependencyMap.set(
-      module.source,
-      Array.from(new Set(module.dependents || []))
-    )
-  }
-
-  return dependencyMap
-}
+import type { RunnerContext } from './types'
 
 export function expandReverseDependencies(
   seedFiles: string[],

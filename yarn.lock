@@ -2678,7 +2678,6 @@ __metadata:
     "@blazediff/core": "npm:1.9.1"
     "@dnb/browserslist-config": "npm:1.4.1"
     "@emotion/react": "npm:11.14.0"
-    "@emotion/styled": "npm:11.14.0"
     "@eslint-community/eslint-plugin-eslint-comments": "npm:4.8.1"
     "@eslint/compat": "npm:2.1.1"
     "@eslint/js": "npm:10.0.1"
@@ -2775,7 +2774,6 @@ __metadata:
     stylelint-scss: "npm:6.14.0"
     svgo: "npm:3.3.5"
     tar: "npm:8.1.6"
-    traverse: "npm:0.6.14"
     tsdown: "npm:0.23.4"
     typescript: "npm:6.0.3"
     vd-tool: "npm:4.0.2"
@@ -18635,7 +18633,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"traverse@npm:0.6.14, traverse@npm:~0.6.6":
+"traverse@npm:~0.6.6":
   version: 0.6.14
   resolution: "traverse@npm:0.6.14"
   dependencies:

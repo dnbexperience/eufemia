@@ -12,9 +12,3 @@ export const EventsExample = () => (
     <Button text="Button" onClick={() => console.log('click')} />
   </ComponentBox>
 )
-
-export const PrimaryButtonExample = () => (
-  <ComponentBox hideCode hideToolbar>
-    <Button text="Primary Button" />
-  </ComponentBox>
-)

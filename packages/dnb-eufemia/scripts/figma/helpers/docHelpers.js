@@ -6,29 +6,11 @@
 import fs from 'fs-extra'
 import https from 'https'
 import path from 'path'
-import traverse from 'traverse'
 import { isDeepStrictEqual } from 'node:util'
 import { ErrorHandler, ERROR_HARMLESS } from '../../lib/error'
 import { log } from '../../lib'
 import crypto from 'crypto'
 import { createFigmaClient } from './figmaClient'
-
-/**
- * Convert an [r, g, b] array (0–255) to a hex color string.
- * Replaces the 'color' npm package which was only used for this conversion.
- */
-function rgbaToHex([r, g, b]) {
-  return (
-    '#' +
-    [r, g, b]
-      .map((c) => {
-        const hex = Math.round(Math.max(0, Math.min(255, c))).toString(16)
-        return hex.length === 1 ? '0' + hex : hex
-      })
-      .join('')
-      .toUpperCase()
-  )
-}
 
 try {
   process.loadEnvFile()
@@ -39,58 +21,6 @@ try {
 const Figma = createFigmaClient({
   personalAccessToken: process.env.FIGMA_TOKEN,
 })
-
-export const fetchTextColor = (node) => {
-  const vector = findNode(node, {
-    name: 'text',
-    // type: 'TEXT'
-  })
-  if (!vector) return null
-  return fetchColors(vector.fills)[0]
-}
-export const fetchFillColor = (node) => {
-  const vector = findNode(node, {
-    name: 'bg',
-    // type: 'VECTOR'
-  })
-  if (!vector) return null
-  return fetchColors(vector.fills)[0]
-}
-export const fetchStrokes = (node) => {
-  const vector = findNode(node, {
-    name: 'bg',
-    // type: 'VECTOR'
-  })
-  if (!vector) return null
-  const { strokes, strokeWeight } = vector
-  return {
-    color: fetchColors(strokes)[0],
-    weight: strokeWeight,
-  }
-}
-export const fetchColors = (fills) => {
-  return fills
-    .map((fill) => {
-      return fill.color
-    })
-    .reduce((acc, c) => {
-      acc.push(
-        rgbaToHex([c.r * 255, c.g * 255, c.b * 255, c.a])
-        // .rgb()
-        // .string()
-      )
-      return acc
-    }, [])
-}
-
-export const fetchSize = (node) => {
-  const { width, height } = node.absoluteBoundingBox
-  return { width, height }
-}
-export const fetchText = (node) =>
-  findNode(node, {
-    type: 'TEXT',
-  })
 
 export const findAll = (
   tree,
@@ -423,14 +353,6 @@ export const saveToFile = async (file, data) => {
     ? file
     : path.resolve(__dirname, `../.cache/${file}`)
   await fs.writeFile(localFile, data)
-}
-
-export const getNodes = (doc, type = 'TEXT') => {
-  const hasKey = (node, key) =>
-    node && typeof node === 'object' && key in node
-  return traverse
-    .nodes(doc)
-    .filter((node) => hasKey(node, 'type') && node.type === type)
 }
 
 export const md5 = (d) => crypto.createHash('md5').update(d).digest('hex')

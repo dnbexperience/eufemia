@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getGitHubEditTitle, getGitHubEditUrl } from '../githubSource'
+import { getGitHubEditUrl } from '../githubSource'
 
 const sourcePath =
   'packages/dnb-design-system-portal/src/docs/web/components/button/overview.mdx'
@@ -15,18 +15,5 @@ describe('getGitHubEditUrl', () => {
     expect(getGitHubEditUrl(sourcePath, source)).toBe(
       `https://github.com/contributor/eufemia/edit/fix/button-docs/${sourcePath}`
     )
-    expect(getGitHubEditTitle(source)).toBe(
-      'Edit source from preview commit abc1234 on GitHub'
-    )
-  })
-
-  it('omits the preview title without a commit', () => {
-    expect(
-      getGitHubEditTitle({
-        repository: 'dnbexperience/eufemia',
-        editRef: 'main',
-        commitSha: '',
-      })
-    ).toBeUndefined()
   })
 })
