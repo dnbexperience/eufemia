@@ -32,8 +32,11 @@ on:
 # behaviour): a newer push supersedes the earlier run while it is still pending,
 # which is safe — semantic-release analyses every commit since the last tag, so
 # the superseded commits are still released by the run that does start.
+#
+# A dry run has its own group, so it can never supersede a pending release. It
+# publishes, tags and pushes nothing, so it may run alongside one.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event_name == 'workflow_dispatch' && '-dry-run' || '' }}
   cancel-in-progress: false
 
 permissions:
