@@ -34,6 +34,10 @@ const colors = {
   },
 }
 
+// Docs that already state their default, e.g. "Defaults to `css`".
+const statesDefault =
+  /defaults? (to|is)\b|\(default\)|by default|default:/i
+
 export const FormattedCode = ({
   variant,
   strikethrough,
@@ -201,6 +205,27 @@ export default function PropertiesTable({
           >
             {doc}
           </ReactMarkdown>
+          {!showDefaultValue &&
+            defaultValue &&
+            !statesDefault.test(doc) && (
+              <span>
+                {' '}
+                Defaults to{' '}
+                {defaultValue.includes('`') ? (
+                  <ReactMarkdown
+                    // @ts-expect-error -- strictFunctionTypes
+                    components={components}
+                  >
+                    {defaultValue}
+                  </ReactMarkdown>
+                ) : (
+                  <FormattedCode variant="value">
+                    {defaultValue}
+                  </FormattedCode>
+                )}
+                .
+              </span>
+            )}
         </Td>
       </Tr>
     )
