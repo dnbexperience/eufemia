@@ -113,6 +113,44 @@ describe('Dropdown component', () => {
     expect(document.querySelector('[optionsrender]')).toBeNull()
   })
 
+  it('should not forward DrawerList properties to the DOM', () => {
+    const consoleError = vi.spyOn(console, 'error')
+
+    render(
+      <Dropdown
+        data={['A', 'B']}
+        groups={['Group']}
+        alignDrawer="right"
+        minHeight="small"
+        cacheHash="hash"
+        wrapperElement="div"
+        arrowPosition="left"
+        inline={false}
+        isPopup
+        preventFocus
+        skipKeysearch
+        ignoreEvents={false}
+        handleDismissFocus={() => null}
+        onPreChange={() => null}
+      />
+    )
+
+    for (const attribute of [
+      'groups',
+      'aligndrawer',
+      'minheight',
+      'cachehash',
+      'wrapperelement',
+      'arrowposition',
+    ]) {
+      expect(document.querySelector(`[${attribute}]`)).toBeNull()
+    }
+
+    expect(consoleError).not.toHaveBeenCalled()
+
+    consoleError.mockRestore()
+  })
+
   it('has correct value on keydown "ArrowDown" and "Enter"', () => {
     render(<Dropdown {...props} data={mockData} />)
     let elem: HTMLUListElement
