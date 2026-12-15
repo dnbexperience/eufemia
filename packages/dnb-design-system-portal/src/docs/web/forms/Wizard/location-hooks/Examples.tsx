@@ -5,6 +5,15 @@ import { navigate } from 'portal-query'
 import { P } from '@dnb/eufemia/src'
 import { Form, Wizard } from '@dnb/eufemia/src/extensions/forms'
 
+// The portal uses react-router, whose location lacks the href that @reach/router provides
+const useReachLocation = () => {
+  const location = useLocation()
+  return {
+    ...location,
+    href: typeof window !== 'undefined' ? window.location.href : undefined,
+  }
+}
+
 export const Default = () => {
   return (
     <ComponentBox>
@@ -51,7 +60,7 @@ export const Default = () => {
 
 export const ReachRouter = () => {
   return (
-    <ComponentBox scope={{ useLocation, navigate }}>
+    <ComponentBox scope={{ useLocation: useReachLocation, navigate }}>
       {() => {
         const Component = () => {
           Wizard.useReachRouter('wizard-with-router', {
