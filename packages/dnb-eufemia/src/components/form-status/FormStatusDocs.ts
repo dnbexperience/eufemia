@@ -12,7 +12,7 @@ export const FormStatusProperties: PropertiesTableProps = {
     status: 'optional',
   },
   role: {
-    doc: 'The `role` attribute for accessibility, defaults to `alert`.',
+    doc: 'The `role` attribute for accessibility. Defaults to `status` when `state` is `information`, otherwise `alert`.',
     type: 'string',
     status: 'optional',
   },

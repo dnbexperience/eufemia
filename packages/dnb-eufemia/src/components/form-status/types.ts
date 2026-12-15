@@ -105,7 +105,7 @@ export type FormStatusProps = {
    */
   stretch?: boolean
   /**
-   * The `role` attribute for accessibility, defaults to `alert`.
+   * The `role` attribute for accessibility. Defaults to `status` when `state` is `information`, otherwise `alert`.
    */
   role?: string
   /**
