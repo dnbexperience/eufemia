@@ -78,6 +78,12 @@ type Middleware = (
   res: ExpressResponse,
   next: NextFn
 ) => void
+type ErrorMiddleware = (
+  err: unknown,
+  req: ExpressRequest,
+  res: ExpressResponse,
+  next: NextFn
+) => void
 
 type DocsToolsOptions = { docsRoot?: string }
 
@@ -210,6 +216,51 @@ function authMiddleware(token: string | undefined): Middleware {
         error: { code: -32001, message: 'Unauthorized' },
         id: null,
       })
+  }
+}
+
+// Express's default error handler answers with an HTML page that includes the
+// stack trace unless NODE_ENV is production, so errors are sent as JSON-RPC.
+function jsonRpcErrorHandler(
+  logErr: (...args: unknown[]) => void
+): ErrorMiddleware {
+  return (err, _req, res, next) => {
+    if (res.headersSent) {
+      next(err)
+      return // stop here
+    }
+
+    const { status, expose, type, message } = (err ?? {}) as {
+      status?: number
+      expose?: boolean
+      type?: string
+      message?: string
+    }
+
+    if (type === 'entity.parse.failed') {
+      res.status(400).json({
+        jsonrpc: '2.0',
+        error: { code: -32700, message: 'Parse error' },
+        id: null,
+      })
+      return
+    }
+
+    if (expose && status && status >= 400 && status < 500 && message) {
+      res.status(status).json({
+        jsonrpc: '2.0',
+        error: { code: -32600, message },
+        id: null,
+      })
+      return
+    }
+
+    logErr('[eufemia] request error:', err)
+    res.status(500).json({
+      jsonrpc: '2.0',
+      error: { code: -32603, message: 'Internal server error' },
+      id: null,
+    })
   }
 }
 
@@ -602,6 +653,8 @@ export async function startHttpServer(
       await transport.handlePostMessage(req, res, req.body)
     }
   )
+
+  app.use(jsonRpcErrorHandler(logErr))
 
   // ---------- Boot ----------
   const docsRootAbs = path.resolve(

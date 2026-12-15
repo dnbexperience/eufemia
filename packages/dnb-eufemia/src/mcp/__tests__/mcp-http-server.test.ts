@@ -194,6 +194,43 @@ describe('mcp-http-server', () => {
     ).toContain('docs_entry')
   })
 
+  it.each(['/mcp', '/messages?sessionId=unknown'])(
+    'answers invalid JSON sent to %s with a JSON-RPC parse error',
+    async (route) => {
+      const res = await fetch(`${server.url}${route}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{not json',
+      })
+      const text = await res.text()
+
+      expect(res.status).toBe(400)
+      expect(res.headers.get('content-type')).toContain('application/json')
+      expect(JSON.parse(text)).toEqual({
+        jsonrpc: '2.0',
+        error: { code: -32700, message: 'Parse error' },
+        id: null,
+      })
+    }
+  )
+
+  it('answers a body over the size limit with a JSON-RPC error', async () => {
+    const res = await fetch(`${server.url}/mcp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: 'x'.repeat(4 * 1024 * 1024) }),
+    })
+    const text = await res.text()
+
+    expect(res.status).toBe(413)
+    expect(res.headers.get('content-type')).toContain('application/json')
+    expect(JSON.parse(text)).toEqual({
+      jsonrpc: '2.0',
+      error: { code: -32600, message: 'request entity too large' },
+      id: null,
+    })
+  })
+
   describe('streamable HTTP transport', () => {
     it('rejects non-initialize requests without a session id', async () => {
       const res = await postJson(`${server.url}/mcp`, {
