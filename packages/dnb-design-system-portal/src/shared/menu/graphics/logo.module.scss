@@ -7,6 +7,23 @@
     transition: transform 700ms var(--easing-fast-bounce);
   }
 
+  .hat {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    rotate: -10deg;
+    animation: logo-hat-drop 900ms ease-out 300ms both;
+  }
+
+  .hatCrown {
+    fill: #d6312b;
+  }
+
+  .hatTrim {
+    fill: #f7f4ee;
+    stroke: #cfc5b4;
+    stroke-width: 0.35;
+  }
+
   @media (any-hover: hover) {
     &:hover:not(
         :where(
@@ -24,5 +41,34 @@
 @media (prefers-reduced-motion: reduce) {
   .logo .i {
     transition: none;
+  }
+
+  .logo .hat {
+    animation: none;
+  }
+}
+
+// px values are user units of the logo's viewBox.
+@keyframes logo-hat-drop {
+  0% {
+    opacity: 0;
+    translate: 0 -10px;
+    rotate: -35deg;
+  }
+
+  55% {
+    opacity: 1;
+    translate: 0 0.4px;
+    rotate: 6deg;
+  }
+
+  78% {
+    translate: 0 -0.6px;
+    rotate: -16deg;
+  }
+
+  100% {
+    translate: 0 0;
+    rotate: -10deg;
   }
 }
