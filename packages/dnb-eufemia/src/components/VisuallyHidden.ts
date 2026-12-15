@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index visually-hidden to autogenerate all the components and extensions
- * Used by "prepareVisuallyHiddens"
- */
-
 import VisuallyHidden from './visually-hidden/VisuallyHidden'
 export * from './visually-hidden/VisuallyHidden'
 export default VisuallyHidden

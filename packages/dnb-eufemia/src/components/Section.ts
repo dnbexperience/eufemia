@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index section to autogenerate all the components and extensions
- * Used by "prepareSections"
- */
-
 import Section from './section/Section'
 export * from './section/Section'
 export default Section

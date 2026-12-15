@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index upload to autogenerate all the components and extensions
- * Used by "prepareUploads"
- */
-
 import Upload from './upload/Upload'
 export * from './upload/Upload'
 export default Upload

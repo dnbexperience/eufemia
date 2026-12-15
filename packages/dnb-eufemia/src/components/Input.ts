@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index input to autogenerate all the components and extensions
- * Used by "prepareInputs"
- */
-
 import Input from './input/Input'
 export * from './input/Input'
 export default Input

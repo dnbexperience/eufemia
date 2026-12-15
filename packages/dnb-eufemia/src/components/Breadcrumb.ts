@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index breadcrumb to autogenerate all the components and extensions
- * Used by "prepareBreadcrumbs"
- */
-
 import Breadcrumb from './breadcrumb/Breadcrumb'
 export * from './breadcrumb/Breadcrumb'
 export default Breadcrumb

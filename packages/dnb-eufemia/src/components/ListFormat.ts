@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index list-format to autogenerate all the components and extensions
- * Used by "prepareListFormats"
- */
-
 import ListFormat from './list-format/ListFormat'
 export * from './list-format/ListFormat'
 export default ListFormat

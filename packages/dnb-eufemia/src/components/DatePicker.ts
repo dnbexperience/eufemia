@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index date-picker to autogenerate all the components and extensions
- * Used by "prepareDatePickers"
- */
-
 import DatePicker from './date-picker/DatePicker'
 export * from './date-picker/DatePicker'
 export default DatePicker

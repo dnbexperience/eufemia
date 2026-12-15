@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index popover to autogenerate all the components and extensions
- * Used by "preparePopovers"
- */
-
 import Popover from './popover/Popover'
 export * from './popover/Popover'
 export default Popover

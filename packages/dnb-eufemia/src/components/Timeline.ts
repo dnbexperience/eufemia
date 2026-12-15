@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index timeline to autogenerate all the components and extensions
- * Used by "prepareTimelines"
- */
-
 import Timeline from './timeline/Timeline'
 export * from './timeline/Timeline'
 export default Timeline

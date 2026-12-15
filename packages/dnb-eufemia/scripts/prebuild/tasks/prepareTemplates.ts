@@ -341,6 +341,8 @@ export const runFactory = async ({
         try {
           // replace the content in the template
           const content = template
+            // The template's own doc comment would get its tokens replaced too
+            .replace(/^\s*\/\*\*[\s\S]*?\*\/\s*/, '')
             .trim()
             // 1. replace templateListToExtendBy
             .replace(

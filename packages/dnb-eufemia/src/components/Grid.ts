@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index grid to autogenerate all the components and extensions
- * Used by "prepareGrids"
- */
-
 import Grid from './grid/Grid'
 export * from './grid/Grid'
 export default Grid

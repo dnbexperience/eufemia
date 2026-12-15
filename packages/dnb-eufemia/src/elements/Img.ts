@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index img to autogenerate all the elements and extensions
- * Used by "prepareImgs"
- */
-
 import Img from './img/Img'
 export * from './img/Img'
 export default Img
