@@ -272,7 +272,7 @@
 }
 
 @mixin whereFallback() {
-  /* stylelint-disable-next-line scss/operator-no-unspaced */
+  /* stylelint-disable-next-line scss/operator-no-unspaced -- The rule reads the * in selector() as an operator */
   @supports not (selector(*:where(*))) {
     @content;
   }

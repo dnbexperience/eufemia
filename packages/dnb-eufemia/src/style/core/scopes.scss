@@ -23,8 +23,7 @@
 
   -webkit-font-smoothing: antialiased;
 
-  /* stylelint-disable-next-line alpha-value-notation */
-  -webkit-tap-highlight-color: rgba(0 0 0 / 0);
+  -webkit-tap-highlight-color: rgba(0 0 0 / 0%);
 
   /**
   * Ensure consistency and use the same as HTML reset -> html {...}
@@ -32,7 +31,7 @@
   */
   tab-size: 4;
 
-  /* stylelint-disable-next-line property-no-vendor-prefix */
+  /* stylelint-disable-next-line property-no-vendor-prefix -- Safari needs the prefix */
   -webkit-text-size-adjust: 100%;
 
   word-break: break-word;
@@ -74,7 +73,7 @@
     @supports (-webkit-touch-callout: none) {
       @supports (font: -apple-system-body) {
         &:not([data-eufemia-text-scale]) {
-          font: -apple-system-body; /* stylelint-disable-line font-family-no-missing-generic-family-keyword */
+          font: -apple-system-body; /* stylelint-disable-line font-family-no-missing-generic-family-keyword -- A system font keyword needs no fallback */
         }
       }
     }
