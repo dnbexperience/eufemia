@@ -227,15 +227,21 @@ const isCommitted = (counter: HeadingCounter) =>
  * so the registration can be checked when the heading commits.
  */
 export function startHeadingRegistration(
-  contextCounter: ContextCounter
+  contextCounter: ContextCounter,
+  props: HeadingAllProps
 ): HeadingRegistration {
   // After a commit, the sync counter is empty, but the context remembers
-  const basedOn =
-    globalSyncCounter.current || contextCounter.lastRegistration || null
+  const sync = globalSyncCounter.current
+  const basedOn = sync || contextCounter.lastRegistration || null
 
   return {
     basedOn,
     basedOnLevel: basedOn?.lastHeadingLevel,
+    isInRenderOrder: Boolean(sync),
+    hasDirective: Boolean(
+      globalResetNextTime.current || globalNextLevel.current
+    ),
+    props,
     context: {
       level: contextCounter.level,
       lastHeadingLevel: contextCounter.lastHeadingLevel,
@@ -244,18 +250,41 @@ export function startHeadingRegistration(
   }
 }
 
+/**
+ * Whether resetLevels or setNextLevel was used by this registration.
+ * Such a level does not depend on the headings before it.
+ */
+export function finishHeadingRegistration(
+  registration: HeadingRegistration
+) {
+  registration.hasDirective &&=
+    !globalResetNextTime.current && !globalNextLevel.current
+}
+
 export function isPendingRegistration(registration: HeadingRegistration) {
   return Boolean(
     registration.basedOn && !isCommitted(registration.basedOn)
   )
 }
 
+function isSameHeading(a: HeadingAllProps, b: HeadingAllProps) {
+  if (a === b) {
+    return true
+  }
+
+  const keys = Object.keys(a)
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every((key) => Object.is(a[key], b[key]))
+  )
+}
+
 /**
  * React can discard a render, for example when a sibling suspends or an
- * error boundary retries. Headings from such a render never commit, but
- * they did register a level. Returns true when the heading has to
- * recalculate its level, after the counters are restored to what the
- * heading would have seen without the discarded headings.
+ * error boundary retries. A heading from such a render never commits, but
+ * it did register a level, so the same heading counted itself when React
+ * rendered it again. Returns true when the heading has to recalculate its
+ * level, after the counters are restored to what it saw the first time.
  */
 export function commitHeadingRegistration(counter: HeadingCounter) {
   committedCounters.add(counter)
@@ -268,35 +297,58 @@ export function commitHeadingRegistration(counter: HeadingCounter) {
     return false // stop here
   }
 
-  let discarded: HeadingCounter = null
+  // Headings from discarded renders, nearest first
+  const discarded: HeadingCounter[] = []
   for (
     let previous = registration.basedOn;
     previous && !isCommitted(previous);
     previous = previous.registration?.basedOn
   ) {
-    discarded = previous
+    discarded.push(previous)
+  }
+
+  let attemptIndex = -1
+  discarded.forEach((previous, index) => {
+    if (
+      previous.registration &&
+      isSameHeading(previous.registration.props, registration.props)
+    ) {
+      attemptIndex = index
+    }
+  })
+  const attempt = discarded[attemptIndex] ?? null
+
+  if (
+    discarded
+      .slice(0, attemptIndex + 1)
+      .some((previous) => previous.registration?.hasDirective)
+  ) {
+    return false // resetLevels or setNextLevel cannot be used again
   }
 
   const { basedOn } = registration
   const hasChanged =
-    !discarded &&
-    basedOn &&
+    !attempt &&
+    registration.isInRenderOrder &&
     basedOn.lastHeadingLevel !== registration.basedOnLevel
 
-  if (!discarded && !hasChanged) {
-    pendingReport?.()
-    return false
-  }
+  const context = counter.contextCounter
 
   // Heading.Level recalculates its headings in document order
-  const context = counter.contextCounter
-  if (!context?.isGlobal) {
+  if (
+    (!attempt && !hasChanged) ||
+    registration.hasDirective ||
+    !context?.isGlobal
+  ) {
+    if (!attempt) {
+      pendingReport?.()
+    }
     return false
   }
 
-  if (discarded) {
-    Object.assign(context, discarded.registration.context)
-    globalSyncCounter.current = discarded.registration.basedOn
+  if (attempt) {
+    Object.assign(context, attempt.registration.context)
+    globalSyncCounter.current = attempt.registration.basedOn
   } else {
     context.level = basedOn.level
     context.lastHeadingLevel = basedOn.lastHeadingLevel

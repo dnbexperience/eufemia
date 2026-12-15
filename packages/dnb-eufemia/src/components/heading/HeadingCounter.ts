@@ -44,6 +44,9 @@ export type CounterChildren = HeadingAllProps['children']
 export type HeadingRegistration = {
   basedOn: Counter
   basedOnLevel: InternalHeadingLevel
+  isInRenderOrder: boolean
+  hasDirective: boolean
+  props: HeadingAllProps
   context: Pick<ContextCounter, 'level' | 'lastHeadingLevel' | '_isReady'>
 }
 

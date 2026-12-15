@@ -829,6 +829,56 @@ describe('Heading component', () => {
 
       log.mockRestore()
     })
+
+    it('should keep the level from setNextLevel when a lazy sibling suspends', async () => {
+      const { Lazy, load } = createLazy()
+
+      setNextLevel(3)
+
+      render(
+        <Suspense fallback="Loading">
+          <Heading>A</Heading>
+          <Heading>B</Heading>
+          <Lazy />
+        </Suspense>
+      )
+
+      await act(async () => {
+        load()
+      })
+
+      const headings = document.querySelectorAll('.dnb-heading')
+      expect(headings[0].tagName).toBe('H3')
+      expect(headings[1].tagName).toBe('H3')
+    })
+
+    it('should not use a heading that renders later as the previous one', async () => {
+      let show: () => void
+
+      function App() {
+        const [isShown, setIsShown] = useState(false)
+        show = () => setIsShown(true)
+
+        return (
+          <>
+            <Heading level={1}>A</Heading>
+            {isShown && <Heading>New</Heading>}
+            <Heading level={isShown ? 3 : 2}>C</Heading>
+          </>
+        )
+      }
+
+      render(<App />)
+
+      await act(async () => {
+        show()
+      })
+
+      const headings = document.querySelectorAll('.dnb-heading')
+      expect(headings[0].tagName).toBe('H1')
+      expect(headings[1].tagName).toBe('H2')
+      expect(headings[2].tagName).toBe('H3')
+    })
   })
 
   it('should have correct leveling after using resetLevels', () => {

@@ -27,6 +27,7 @@ import {
   getHeadingElement,
   releaseHeadingLevel,
   startHeadingRegistration,
+  finishHeadingRegistration,
   isPendingRegistration,
   commitHeadingRegistration,
 } from './HeadingHelpers'
@@ -111,7 +112,11 @@ export default function Heading(props: HeadingAllProps) {
     state.counter.setContextCounter(counter)
     state.counter.isHeading = true
 
-    const registration = startHeadingRegistration(counter)
+    // Effects do not run on the server, so nothing could check it there
+    const registration =
+      typeof window === 'undefined'
+        ? null
+        : startHeadingRegistration(counter, props)
 
     state.counter = correctInternalHeadingLevel({
       counter: state.counter,
@@ -127,12 +132,18 @@ export default function Heading(props: HeadingAllProps) {
         state.headingContext?.heading?.skipCorrection,
       source: props.text || props.children, // only for debugging
       debug: props.debug || state.headingContext?.heading?.debug,
-      deferReport: isPendingRegistration(registration),
+      deferReport: Boolean(
+        registration && isPendingRegistration(registration)
+      ),
     })
 
-    // Strict Mode reuses the counter from the first call
-    state.counter.registration ??= registration
-    counter.lastRegistration = state.counter
+    if (registration) {
+      finishHeadingRegistration(registration)
+
+      // Strict Mode reuses the counter from the first call
+      state.counter.registration ??= registration
+      counter.lastRegistration = state.counter
+    }
 
     globalSyncCounter.current = state.counter
 
