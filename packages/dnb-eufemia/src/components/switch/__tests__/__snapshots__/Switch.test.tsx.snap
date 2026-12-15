@@ -629,23 +629,25 @@ html[data-whatinput=keyboard] .dnb-switch--surface-dark .dnb-switch__input:not([
     */
 }
 .dnb-switch__status--error {
-  --switch-background: var(--token-color-background-error-subtle);
+  --switch-background: var(--token-color-component-switch-error-subtle);
   --switch-border: var(--token-color-stroke-error);
   --switch-button-background: var(--token-color-background-error);
   --switch-checked-background: var(
-    --token-color-background-error-subtle
+    --token-color-component-switch-error-subtle
   );
   --switch-checked-border: var(--token-color-stroke-error);
   --switch-checked-button-background: var(
     --token-color-background-error
   );
   --switch-checked-icon: var(--token-color-icon-neutral-inverse);
-  --switch-hover-background: var(--token-color-background-error-subtle);
+  --switch-hover-background: var(
+    --token-color-component-switch-error-subtle
+  );
   --switch-hover-border: var(--token-color-stroke-error);
   --switch-hover-button-background: var(--token-color-background-error);
   --switch-interaction-icon: var(--token-color-icon-neutral-inverse);
   --switch-pressed-background: var(
-    --token-color-background-error-subtle
+    --token-color-component-switch-error-subtle
   );
   --switch-pressed-border: var(--token-color-stroke-error);
   --switch-pressed-button-background: var(
