@@ -81,6 +81,19 @@ or in a `jest.config.js` or `jest.preset.js` file:
   }
 ```
 
+ICU message formatting (`messageFormatter={icu}`) uses `intl-messageformat`, which is only available as an ES module. If your tests use it, let Jest transform it and its `@formatjs` dependencies. This needs a project-wide Babel configuration (`babel.config.js`, not `.babelrc`) that converts ES modules, such as `@babel/preset-env`. The optional `.pnpm/` part makes the pattern work with pnpm too:
+
+```js
+  module.exports = {
+    ...
+    transformIgnorePatterns: [
+      '/node_modules/(?!(\\.pnpm/)?(intl-messageformat|@formatjs))',
+    ],
+  }
+```
+
+If a `transform` setting only covers TypeScript files, for example with `ts-jest`, add `'^.+\\.m?jsx?$': 'babel-jest'` so these packages are transformed too. Without the transform, ICU messages don't format: the component shows the translation key and logs a warning.
+
 If you use [Vitest](https://vitest.dev/), configure the alias in `vitest.config.ts`:
 
 ```ts

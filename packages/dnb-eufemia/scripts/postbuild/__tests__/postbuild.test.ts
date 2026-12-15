@@ -1450,6 +1450,50 @@ describe('ESM plugins build', () => {
   )
 })
 
+describe('CommonJS build without ES module support', () => {
+  // Like Jest, which can't require ES modules such as intl-messageformat.
+  const runWithoutEsModules = (code: string) =>
+    execFileSync(
+      process.execPath,
+      [
+        '-e',
+        `
+          const Module = require('module')
+          const load = Module._load
+          Module._load = function (request, ...args) {
+            if (request === 'intl-messageformat' && !globalThis.allowEsm) {
+              throw new Error('Cannot require ' + request)
+            }
+            return load.call(this, request, ...args)
+          }
+          ${code}
+        `,
+      ],
+      { cwd: path.resolve(PKG_ROOT, 'build/cjs'), encoding: 'utf-8' }
+    )
+
+  it('loads the main entries', () => {
+    expect(
+      runWithoutEsModules(`
+        require('./index.js')
+        require('./components/index.js')
+        require('./extensions/forms/index.js')
+        console.log('loaded')
+      `)
+    ).toContain('loaded')
+  })
+
+  it('loads intl-messageformat when an ICU message is formatted', () => {
+    expect(
+      runWithoutEsModules(`
+        const { icu } = require('./shared/index.js')
+        globalThis.allowEsm = true
+        console.log(icu.format('{count, plural, one {# item} other {# items}}', { count: 2 }, 'en-GB'))
+      `)
+    ).toContain('2 items')
+  })
+})
+
 describe('package.json dependencies', () => {
   it('includes @babel/runtime-corejs3 as a runtime dependency', () => {
     // The published build artifacts contain imports from
