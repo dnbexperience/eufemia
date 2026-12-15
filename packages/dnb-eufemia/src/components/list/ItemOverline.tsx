@@ -53,7 +53,7 @@ function ItemOverline({
       )}
       {...rest}
     >
-      {children}
+      <span className="dnb-list__item__overline__text">{children}</span>
     </FlexItem>
   )
 

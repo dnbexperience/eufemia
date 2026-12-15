@@ -26,6 +26,19 @@ describe('ItemOverline', () => {
     expect(element.textContent).toContain('Content')
   })
 
+  it('keeps inline content together in one element', () => {
+    render(
+      <ItemOverline>
+        Read <strong>this</strong> and the <a href="/">terms</a>.
+      </ItemOverline>
+    )
+
+    const element = document.querySelector('.dnb-list__item__overline')
+
+    expect(element.childNodes).toHaveLength(1)
+    expect(element.textContent).toBe('Read this and the terms.')
+  })
+
   it('merges custom className', () => {
     render(<ItemOverline className="my-overline">Content</ItemOverline>)
 
