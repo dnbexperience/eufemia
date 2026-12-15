@@ -257,6 +257,27 @@ describe('Breadcrumb', () => {
     expect(screen.getAllByRole('button')[0]).toHaveClass('dnb-skeleton')
   })
 
+  it('should not forward the deprecated backgroundColor and collapsedStyleType to the DOM', () => {
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => null)
+
+    render(
+      <Breadcrumb
+        data={[{ href: '/', text: 'Home' }, { text: 'Page' }]}
+        backgroundColor="white"
+        collapsedStyleType="information"
+      />
+    )
+
+    const element = document.querySelector('.dnb-breadcrumb')
+    expect(element).not.toHaveAttribute('backgroundcolor')
+    expect(element).not.toHaveAttribute('collapsedstyletype')
+    expect(consoleError).not.toHaveBeenCalled()
+
+    consoleError.mockRestore()
+  })
+
   it('should support spacing props', () => {
     render(
       <Breadcrumb
