@@ -56,8 +56,7 @@ export type TableProps = {
   variant?: TableVariants
 
   /**
-   * Use `true` to show borders between table data cells. Use `"horizontal"` to show only horizontal borders between rows.
-   * Default: `false`
+   * Use `true` to show borders between table data cells. Use `"horizontal"` to show only horizontal borders between rows. Use `false` to also remove the bottom border of the table body.
    */
   border?: boolean | 'horizontal'
 

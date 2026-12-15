@@ -17,17 +17,17 @@ export const StepIndicatorProperties: PropertiesTableProps = {
     status: 'optional',
   },
   overviewTitle: {
-    doc: 'The title shown inside the `<StepIndicatorModal />` supplemental screen reader text for the `<StepIndicatorTriggerButton />`. Defaults to `Steps overview`.',
+    doc: 'The title shown inside the `<StepIndicatorModal />` supplemental screen reader text for the `<StepIndicatorTriggerButton />`. Defaults to `Stegoversikt`.',
     type: 'string',
     status: 'optional',
   },
   stepTitle: {
-    doc: 'Label for `<StepIndicatorTriggerButton />` and screen reader text for `<StepIndicatorItem />`. Must contain `%step` and `%count` to interpolate `currentStep` and `stepCount` into the text. Defaults to `Step %step of %count:`.',
+    doc: 'Label for `<StepIndicatorTriggerButton />` and screen reader text for `<StepIndicatorItem />`. Must contain `%step` and `%count` to interpolate `currentStep` and `stepCount` into the text. Defaults to `Steg %step av %count:`.',
     type: 'string',
     status: 'optional',
   },
   hideNumbers: {
-    doc: 'Define whether to show automatically counted numbers or not. Defaults to `false`.',
+    doc: 'If set to `true`, the automatically counted step numbers are hidden. Defaults to `false`.',
     type: 'boolean',
     status: 'optional',
   },

@@ -25,7 +25,7 @@ export type TableOfContentRootProps = {
   children?: ReactNode
   /**
    * Visible title and default accessible name. Translated through locale or the Provider locale.
-   * Default: `"On this page"`
+   * Default: `"På denne siden"`
    */
   title?: ReactNode
   /**

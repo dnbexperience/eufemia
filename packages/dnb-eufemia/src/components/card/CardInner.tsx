@@ -23,7 +23,7 @@ export type CardProps = {
   title?: ReactNode
 
   /**
-   * Define if the card should behave responsive. Defaults to `true`.
+   * Define if the card should behave responsive. Defaults to `true`, or `false` when nested inside another Card.
    */
   responsive?: boolean
 

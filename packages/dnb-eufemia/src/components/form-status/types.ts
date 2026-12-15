@@ -57,7 +57,7 @@ export type FormStatusProps = {
   id?: string
   label?: ReactNode
   /**
-   * Provide `false` if you want to animate the visibility. Defaults to `true`.
+   * Set to `false` to hide the status. The change is only animated when `noAnimation` is `false`. Defaults to `true`.
    */
   show?: boolean
   /**
@@ -105,7 +105,7 @@ export type FormStatusProps = {
    */
   stretch?: boolean
   /**
-   * The `role` attribute for accessibility, defaults to `alert`.
+   * The `role` attribute for accessibility. Defaults to `status` when `state` is `information`, otherwise `alert`.
    */
   role?: string
   /**

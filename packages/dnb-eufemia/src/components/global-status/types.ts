@@ -94,7 +94,7 @@ export type GlobalStatusProps = {
    */
   noAnimation?: boolean
   /**
-   * Defines the delay on how long the automated visibility should wait before it appears to the user. Defaults to `200ms`.
+   * Defines the delay on how long the automated visibility should wait before it appears to the user. Defaults to `0`.
    */
   delay?: GlobalStatusDelay
   /**

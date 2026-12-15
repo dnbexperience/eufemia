@@ -58,7 +58,7 @@ export type DialogContentProps = Omit<DialogActionProps, 'children'> & {
   modalContent?: ReactNode | ((props: DialogContentProps) => ReactNode)
 
   /**
-   * Define the inner horizontal alignment of the content. Can be set to `left`, `center`, `right` and `centered`. If `centered`, then the content will also be centered vertically. Defaults to `left`.
+   * Define the inner horizontal alignment of the content. Can be set to `left`, `center`, `right` and `centered`. If `centered`, then the content will also be centered vertically. Defaults to `left` for the `information` variant and `centered` for the `confirmation` variant.
    */
   alignContent?: ModalAlignContent
 

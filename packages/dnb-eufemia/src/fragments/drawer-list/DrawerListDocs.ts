@@ -92,7 +92,7 @@ export const DrawerListProperties: PropertiesTableProps = {
     status: 'optional',
   },
   scrollable: {
-    doc: 'Defines if the options list should be scrollable (the `max-height` is set by default to `50vh`).',
+    doc: 'Defines if the options list should be scrollable. The `max-height` is calculated from the available space, up to `70vh`. When `inline`, it is `50vh`.',
     type: 'boolean',
     status: 'optional',
   },
