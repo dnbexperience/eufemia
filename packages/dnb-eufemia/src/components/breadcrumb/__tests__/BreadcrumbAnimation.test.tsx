@@ -72,7 +72,9 @@ describe('Breadcrumb animation', () => {
     const { rerender } = render(
       <Breadcrumb variant="multiple" data={[root, accounts, details]} />
     )
-    const accountsLink = document.querySelector('a[href="#accounts"]')
+    const accountsLink = document.querySelector<HTMLAnchorElement>(
+      'a[href="#accounts"]'
+    )
     const accountsItem = accountsLink.closest('li')
     act(() => accountsLink.focus())
 
