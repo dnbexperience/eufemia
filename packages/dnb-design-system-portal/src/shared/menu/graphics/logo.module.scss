@@ -2,8 +2,9 @@
   overflow: visible;
 
   .i {
-    transform-box: fill-box;
-    transform-origin: center;
+    // Pin the flip axis to the i, so the hat doesn't move it.
+    transform-box: view-box;
+    transform-origin: 92.75px 11.12px;
     transition: transform 700ms var(--easing-fast-bounce);
   }
 
