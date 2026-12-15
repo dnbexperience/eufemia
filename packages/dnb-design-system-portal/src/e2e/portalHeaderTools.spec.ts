@@ -427,7 +427,7 @@ test.describe('header logo', () => {
     const logo = page
       .locator('header.sticky-menu')
       .getByRole('link', { name: 'Go to Eufemia home' })
-    const letter = logo.locator('svg g')
+    const letter = logo.locator('svg > g')
     await logo.hover()
     await expect(letter).not.toHaveCSS('transform', 'none')
     await page.mouse.move(5, 600)
@@ -449,7 +449,7 @@ test.describe('header logo', () => {
       expect(await logo.evaluate((link) => link.matches(':hover'))).toBe(
         true
       )
-      await expect(logo.locator('svg g')).toHaveCSS('transform', 'none')
+      await expect(logo.locator('svg > g')).toHaveCSS('transform', 'none')
     })
   })
 
@@ -461,7 +461,7 @@ test.describe('header logo', () => {
     const logo = page
       .locator('header.sticky-menu')
       .getByRole('link', { name: 'Go to Eufemia home' })
-    const letter = logo.locator('svg g')
+    const letter = logo.locator('svg > g')
     const url = page.url()
     // The touch test above covers navigation. Keep the same link under the
     // pointer here to test the hybrid hover guard.
