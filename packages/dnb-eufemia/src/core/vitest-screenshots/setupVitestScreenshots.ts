@@ -81,10 +81,7 @@ let describeDefaults: DescribeDefaults = {
   withWrapper: null,
 }
 
-// @ts-expect-error
-const env = (import.meta as unknown as { env?: Record<string, string> })
-  .env
-export const isCI = String(env?.CI) === 'true' || String(env?.CI) === '1'
+export { isCI } from './themeSelection.client'
 
 export const setupPageScreenshot = ({
   url,

@@ -660,8 +660,11 @@ function DatePicker(externalProps: DatePickerAllProps) {
     tooltip,
   }
 
-  const { onSubmit: statusOnSubmit, ...remainingStatusProps } =
-    statusProps ?? {}
+  const {
+    onSubmit: statusOnSubmit,
+    onChange: _statusOnChange,
+    ...remainingStatusProps
+  } = statusProps ?? {}
 
   const mainParams = useSpacing(props, {
     className: clsx(
@@ -788,7 +791,6 @@ function DatePicker(externalProps: DatePickerAllProps) {
               </span>
             ) : (
               <span className="dnb-date-picker__shell" id={`${id}-shell`}>
-                {/* @ts-expect-error statusProps (FormStatusProps) is spread as DatePickerInput props, which it only partly matches */}
                 <DatePickerInput
                   id={id}
                   title={title}

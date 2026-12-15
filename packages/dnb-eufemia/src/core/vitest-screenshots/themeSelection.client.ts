@@ -14,24 +14,21 @@ type BranchScopedThemeGroups = {
   onMain?: ThemeName[]
 }
 
-const isCI =
-  // @ts-expect-error
-  String(import.meta.env?.CI) === 'true' ||
-  // @ts-expect-error
-  String(import.meta.env?.CI) === '1'
+const env: Record<string, string | undefined> | undefined =
+  // @ts-expect-error -- the package tsconfig targets CommonJS
+  import.meta.env
+
+export const isCI = String(env?.CI) === 'true' || String(env?.CI) === '1'
 
 const VERSION_BRANCH_PATTERN = /^v\d+/
 
 const branchName: string | null = (() => {
-  const ref =
-    // @ts-expect-error
-    (import.meta.env?.GITHUB_REF_NAME as string | undefined) ?? null
+  const ref = env?.GITHUB_REF_NAME ?? null
   if (ref) {
     return ref
   }
 
-  // @ts-expect-error
-  const fullRef = (import.meta.env?.GITHUB_REF as string | undefined) ?? ''
+  const fullRef = env?.GITHUB_REF ?? ''
   const prefix = 'refs/heads/'
   if (fullRef.startsWith(prefix)) {
     return fullRef.slice(prefix.length)
