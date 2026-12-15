@@ -166,6 +166,32 @@ describe('ListFormat', () => {
     expect(valueBlock).toHaveTextContent('123, 456 og 789')
   })
 
+  it('should update className and other props when value is unchanged', () => {
+    const values = [123, 456, 789]
+    const { rerender } = render(
+      <ListFormat
+        variant="ul"
+        value={values}
+        className="first"
+        aria-label="First"
+      />
+    )
+
+    rerender(
+      <ListFormat
+        variant="ul"
+        value={values}
+        className="second"
+        aria-label="Second"
+      />
+    )
+
+    const ul = document.querySelector('.dnb-ul')
+    expect(ul).toHaveClass('second')
+    expect(ul).not.toHaveClass('first')
+    expect(ul).toHaveAttribute('aria-label', 'Second')
+  })
+
   it('should render different `listTypes` using value', () => {
     const values = [123, 456, 789]
     const { container, rerender } = render(
