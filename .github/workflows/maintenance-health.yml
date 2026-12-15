@@ -1,14 +1,14 @@
 name: Maintenance branch health
 
 # Checks every week that each maintenance branch in
-# .github/maintenance-branches.json can still ship a fix. It audits the
-# dependencies the branch ships, and runs the branch's release workflow as a
-# dry run, which builds and validates the package and verifies the npm and
-# GitHub authentication without publishing anything. Nothing else exercises a
+# .github/maintenance-branches.json can still ship a fix. It runs the branch's
+# release workflow as a dry run, which audits the dependencies the branch
+# ships, builds and validates the package and verifies the npm and GitHub
+# authentication without publishing anything. The dry run runs on the branch
+# itself, so no code from it runs in this workflow. Nothing else exercises a
 # maintenance branch between fixes, so this reports a broken release path
-# before a critical fix has to ship. GitHub sends scheduled-run failure
-# notifications only to whoever last edited the cron, so check the workflow
-# status during the weekly Dependabot review.
+# before a critical fix has to ship. The service monitoring reports a failed or
+# missing scheduled run (tools/service-monitoring).
 
 on:
   schedule:
@@ -38,40 +38,6 @@ jobs:
       - name: Read the maintenance branches
         id: read
         run: echo "branches=$(jq -c '.branches' .github/maintenance-branches.json)" >> "$GITHUB_OUTPUT"
-
-  audit:
-    name: Audit ${{ matrix.branch }}
-    needs: branches
-    if: needs.branches.outputs.branches != '[]'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-
-    strategy:
-      fail-fast: false
-      matrix:
-        branch: ${{ fromJSON(needs.branches.outputs.branches) }}
-
-    steps:
-      - name: Git checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ matrix.branch }}
-          persist-credentials: false
-
-      - name: Use Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version-file: 'package.json'
-          package-manager-cache: false
-
-      # The same scope as the release gate (audit:ci). It reads the lockfile,
-      # so no install is needed. Run from the workspace: `--recursive` adds the
-      # transitive dependencies of the current workspace only.
-      - name: Audit the shipped dependencies
-        working-directory: packages/dnb-eufemia
-        env:
-          YARN_HTTP_TIMEOUT: '360000'
-        run: yarn npm audit --recursive --environment production --severity high
 
   release-dry-run:
     name: Release dry run of ${{ matrix.branch }}
