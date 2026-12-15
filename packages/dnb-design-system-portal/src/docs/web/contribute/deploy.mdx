@@ -89,10 +89,11 @@ Once a new major version is released from `release`, for example `12.0.0`, start
 
 1. `git fetch origin --tags`
 2. `git push origin "v11.19.2^{commit}:refs/heads/11.x"` (use the last `v11` tag)
-3. In a _Pull Request_ to `origin/main`, add `11.x` to `.github/maintenance-branches.json` and update the supported versions in `SECURITY.md`.
-4. Create the `backport 11.x` label.
+3. In a _Pull Request_ to `11.x`, adapt its release workflow (`.github/workflows/release.yml`) the way `10.x` did: remove the Portal jobs and add the `workflow_dispatch` dry run. The release workflow on `main` cannot be started by hand, so the branch does not have the dry run yet. Run the dry run once it is merged.
+4. In a _Pull Request_ to `origin/main`, add `11.x` to `.github/maintenance-branches.json` and update the supported versions in `SECURITY.md`. The weekly health check runs the dry run, so merge this after the previous step.
+5. Create the `backport 11.x` label.
 
-The branch already has the release workflow of the release it was started from. The `*.x` branch protection rule, the `npm-release` environment and the npm trusted publisher cover it without changes. Do not start it before the new major is released: until then, `release` publishes the versions of that major line.
+The `*.x` branch protection rule, the `npm-release` environment and the npm trusted publisher cover the branch without changes. Do not start it before the new major is released: until then, `release` publishes the versions of that major line.
 
 When a major version reaches its end of life, remove its branch from `.github/maintenance-branches.json`, delete its `backport` label and update `SECURITY.md`. Keep the branch, so its history stays available.
 
