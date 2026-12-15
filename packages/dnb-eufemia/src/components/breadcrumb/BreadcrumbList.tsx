@@ -11,6 +11,12 @@ type Item = {
   key: string
   element: ReactElement<BreadcrumbItemProps>
   itemNo: number
+  dataLabel?: string
+  unlinkedCurrent?: boolean
+}
+
+type RetainedItem = Item & {
+  renderKey: number
   motion?: 'enter' | 'exit'
 }
 
@@ -59,6 +65,11 @@ export default function BreadcrumbList({ data, items }: Props) {
         key: identity + ':' + occurrence,
         element,
         itemNo,
+        dataLabel: isData && typeof text === 'string' ? text : undefined,
+        unlinkedCurrent:
+          element.props.variant === 'current' &&
+          href == null &&
+          to == null,
       }
     })
   }, [data, items])
@@ -66,21 +77,23 @@ export default function BreadcrumbList({ data, items }: Props) {
   const reducedMotion = useMediaQuery({
     query: '(prefers-reduced-motion: reduce)',
   })
-  const [retained, setRetained] = useState(current)
+  const [retained, setRetained] = useState<RetainedItem[]>(() =>
+    current.map((item, renderKey) => ({ ...item, renderKey }))
+  )
   const previous = useRef(current)
   const previousReducedMotion = useRef(reducedMotion)
-  const latest = useRef(current)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const listRef = useRef<HTMLOListElement>(null)
   const focusedElement = useRef<HTMLElement>(null)
   const restoreFocus = useRef(false)
 
   useLayoutEffect(() => {
-    latest.current = current
+    const previousPath = previous.current
+    previous.current = current
     if (
       previousReducedMotion.current === reducedMotion &&
-      previous.current.length === current.length &&
-      previous.current.every(
+      previousPath.length === current.length &&
+      previousPath.every(
         ({ key, element }, i) =>
           key === current[i].key &&
           element.props.variant === current[i].element.props.variant
@@ -88,7 +101,6 @@ export default function BreadcrumbList({ data, items }: Props) {
     ) {
       return
     }
-    previous.current = current
     previousReducedMotion.current = reducedMotion
     clearTimeout(timer.current)
     restoreFocus.current = Boolean(
@@ -97,10 +109,29 @@ export default function BreadcrumbList({ data, items }: Props) {
     )
 
     setRetained((old) => {
-      const next = current.map((item): Item => {
-        const existing = old.find(({ key }) => key === item.key)
+      const currentKeys = new Set(current.map(({ key }) => key))
+      const previousByKey = new Map(old.map((item) => [item.key, item]))
+      let renderKey =
+        Math.max(-1, ...old.map((item) => item.renderKey)) + 1
+      const next = current.map((item): RetainedItem => {
+        let existing = previousByKey.get(item.key)
+        const atPosition = previousPath[item.itemNo]
+
+        // The current page often omits the destination it had as a link.
+        if (
+          !existing &&
+          atPosition &&
+          item.dataLabel !== undefined &&
+          atPosition.dataLabel === item.dataLabel &&
+          (item.unlinkedCurrent || atPosition.unlinkedCurrent) &&
+          !currentKeys.has(atPosition.key)
+        ) {
+          existing = previousByKey.get(atPosition.key)
+        }
+
         return {
           ...item,
+          renderKey: existing?.renderKey ?? renderKey++,
           motion: reducedMotion
             ? undefined
             : !existing || existing.motion === 'exit'
@@ -110,8 +141,11 @@ export default function BreadcrumbList({ data, items }: Props) {
       })
 
       if (!reducedMotion) {
+        const retainedKeys = new Set(
+          next.map(({ renderKey }) => renderKey)
+        )
         old.forEach((item, index) => {
-          if (!current.some(({ key }) => key === item.key)) {
+          if (!retainedKeys.has(item.renderKey)) {
             next.splice(index, 0, { ...item, motion: 'exit' })
           }
         })
@@ -121,7 +155,13 @@ export default function BreadcrumbList({ data, items }: Props) {
 
     if (!reducedMotion) {
       // Settle hidden lists too, where no animation may run.
-      timer.current = setTimeout(() => setRetained(latest.current), 180)
+      timer.current = setTimeout(() => {
+        setRetained((items) =>
+          items
+            .filter(({ motion }) => motion !== 'exit')
+            .map((item) => ({ ...item, motion: undefined }))
+        )
+      }, 180)
     }
   }, [current, reducedMotion])
 
@@ -156,11 +196,11 @@ export default function BreadcrumbList({ data, items }: Props) {
       }}
     >
       {retained.map((item) => {
-        const { key, element, itemNo } =
+        const { element, itemNo } =
           current.find(({ key }) => key === item.key) ?? item
         return (
           <BreadcrumbItemContext
-            key={key}
+            key={item.renderKey}
             value={{ itemNo, animate: true, motion: item.motion }}
           >
             {element}

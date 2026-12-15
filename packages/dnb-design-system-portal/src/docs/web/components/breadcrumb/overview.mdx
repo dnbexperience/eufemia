@@ -45,7 +45,7 @@ Item transitions apply to the horizontal list. The `collapse` variant and the sm
 
 Keep Breadcrumb mounted in a shared application layout and update its items when the route changes. A Breadcrumb that mounts again for every page cannot animate the previous path because it has no previous items.
 
-Give child items stable React keys for their page identity. Change the key when replacing a page. Data items use their `href`, string `to`, or text as identity. Repeated identities are matched by occurrence. Use keyed children when repeated labels or rich text need to keep their identity after reordering.
+Give child items stable React keys for their page identity. Change the key when replacing a page. Data items use their `href`, string `to`, or text as identity. If the current page omits its link, it can still match a data item with the same text at the same position. Repeated identities are matched by occurrence. Use keyed children when repeated labels or rich text need to keep their identity after reordering.
 
 ```tsx
 <Breadcrumb variant="multiple">

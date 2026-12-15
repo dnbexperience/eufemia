@@ -65,6 +65,39 @@ describe('Breadcrumb animation', () => {
     }
   )
 
+  it('keeps a data item when it becomes current without a link', () => {
+    const root = { text: 'Overview', href: '#overview' }
+    const accounts = { text: 'Accounts', href: '#accounts' }
+    const details = { text: 'Details' }
+    const { rerender } = render(
+      <Breadcrumb variant="multiple" data={[root, accounts, details]} />
+    )
+    const accountsLink = document.querySelector('a[href="#accounts"]')
+    const accountsItem = accountsLink.closest('li')
+    act(() => accountsLink.focus())
+
+    rerender(
+      <Breadcrumb variant="multiple" data={[root, { text: 'Accounts' }]} />
+    )
+    expect(document.querySelector('[aria-current="page"]')).toBe(
+      accountsItem
+    )
+    expect(document.querySelector('[inert]')).toHaveTextContent('Details')
+    expect(accountsItem).toHaveFocus()
+    act(() => vi.advanceTimersByTime(180))
+    expect(accountsItem).toHaveClass('dnb-no-focus')
+
+    rerender(
+      <Breadcrumb variant="multiple" data={[root, accounts, details]} />
+    )
+    expect(
+      document.querySelector('a[href="#accounts"]').closest('li')
+    ).toBe(accountsItem)
+    expect(document.querySelector('[class*="--enter"]')).toHaveTextContent(
+      'Details'
+    )
+  })
+
   it('only makes the current item focusable while restoring focus', () => {
     const { rerender } = render(
       <Breadcrumb variant="multiple" data={pages('Page')} />
