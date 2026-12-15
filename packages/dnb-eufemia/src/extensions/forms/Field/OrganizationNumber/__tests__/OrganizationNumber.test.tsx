@@ -11,7 +11,6 @@ import type { Validator } from '../../..'
 import { Field, Form } from '../../..'
 import { norwegianOrgNumberValidator } from '../validators'
 import nbNO from '../../../constants/locales/nb-NO'
-import enUS from '../../../constants/locales/en-US'
 
 const nb = nbNO['nb-NO']
 
