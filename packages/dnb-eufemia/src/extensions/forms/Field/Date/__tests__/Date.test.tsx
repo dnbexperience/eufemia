@@ -2710,7 +2710,7 @@ describe('Field.Date', () => {
     expect(year.value).toBe('2025')
   })
 
-  it('should keep value unchanged when cancelling without changes', async () => {
+  it('should keep value unchanged when canceling without changes', async () => {
     render(<Field.Date value="2023-01-16" showInput />)
 
     const [day, month, year]: Array<HTMLInputElement> = Array.from(
@@ -2734,7 +2734,7 @@ describe('Field.Date', () => {
     expect(year.value).toBe('2023')
   })
 
-  it('should keep typed value when cancelling after typing', async () => {
+  it('should keep typed value when canceling after typing', async () => {
     render(<Field.Date value="2023-01-16" showInput />)
 
     const [day, month, year]: Array<HTMLInputElement> = Array.from(
@@ -2763,7 +2763,7 @@ describe('Field.Date', () => {
     expect(year.value).toBe('2025')
   })
 
-  it('should revert to value at open when cancelling after submit and typing', async () => {
+  it('should revert to value at open when canceling after submit and typing', async () => {
     render(<Field.Date value="2023-01-16" showInput showSubmitButton />)
 
     const [day, month, year]: Array<HTMLInputElement> = Array.from(
@@ -2808,7 +2808,7 @@ describe('Field.Date', () => {
     expect(year.value).toBe('2026')
   })
 
-  it('should keep typed value when cancelling after reset with no initial value', async () => {
+  it('should keep typed value when canceling after reset with no initial value', async () => {
     render(<Field.Date showInput />)
 
     const [day, month, year]: Array<HTMLInputElement> = Array.from(
@@ -2857,7 +2857,7 @@ describe('Field.Date', () => {
     expect(year.value).toBe('2025')
   })
 
-  it('should keep typed value when cancelling after double reset', async () => {
+  it('should keep typed value when canceling after double reset', async () => {
     render(<Field.Date value="2023-01-16" showInput />)
 
     const [day, month, year]: Array<HTMLInputElement> = Array.from(
@@ -2918,7 +2918,7 @@ describe('Field.Date', () => {
     expect(year.value).toBe('2025')
   })
 
-  it('should keep typed value when cancelling after reset in range mode', async () => {
+  it('should keep typed value when canceling after reset in range mode', async () => {
     render(<Field.Date value="2023-01-16|2023-02-20" range showInput />)
 
     const inputs: Array<HTMLInputElement> = Array.from(

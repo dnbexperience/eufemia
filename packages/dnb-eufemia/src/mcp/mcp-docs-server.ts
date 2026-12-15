@@ -907,17 +907,17 @@ export function createDocsTools(
   const docsRead = async ({
     path: userPath,
   }: DocsReadInputType): Promise<ToolResult> => {
-    let normalised: string
+    let normalized: string
     try {
-      normalised = normalizeDocsPath(userPath)
+      normalized = normalizeDocsPath(userPath)
     } catch (e) {
       return makeTextResult(
         `Invalid path: ${e instanceof Error ? e.message : String(e)}`
       )
     }
 
-    const relWithLeadingSlash = withLeadingSlash(normalised)
-    const st = await context.source.stat(normalised)
+    const relWithLeadingSlash = withLeadingSlash(normalized)
+    const st = await context.source.stat(normalized)
 
     if (st.kind === 'missing') {
       const base = relWithLeadingSlash.replace(/\/+$/, '')
@@ -967,7 +967,7 @@ export function createDocsTools(
     }
 
     if (st.kind === 'dir') {
-      const children = await context.source.listDir(normalised, 60)
+      const children = await context.source.listDir(normalized, 60)
       const base = relWithLeadingSlash.replace(/\/+$/, '')
 
       const guessList = [
@@ -1007,7 +1007,7 @@ export function createDocsTools(
       )
     }
 
-    const text = await context.readCached(normalised)
+    const text = await context.readCached(normalized)
     if (text === null) {
       return makeTextResult(
         JSON.stringify(

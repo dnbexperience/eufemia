@@ -81,11 +81,11 @@ export default function Provider<Props>(
       return undefined // stop here
     }
 
-    let cancelled = false
+    let canceled = false
 
     loader(effectiveLocale)
       .then((loaded) => {
-        if (!cancelled && loaded) {
+        if (!canceled && loaded) {
           const base = propTranslationsRef.current || {}
           const merged = mergeTranslations(
             base as Record<string, unknown>,
@@ -101,13 +101,13 @@ export default function Provider<Props>(
         }
       })
       .catch((error) => {
-        if (!cancelled) {
+        if (!canceled) {
           warn('Provider: translationsLoader failed:', error)
         }
       })
 
     return () => {
-      cancelled = true
+      canceled = true
     }
   }, [effectiveLocale])
 

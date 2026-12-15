@@ -423,7 +423,7 @@ describe('buildTrackedPath', () => {
     ).toBe('/uilib/components/button?fullscreen#events')
   })
 
-  it('sends the raw query as-is; the collector minimises it on ingest', () => {
+  it('sends the raw query as-is; the collector minimizes it on ingest', () => {
     expect(
       buildTrackedPath(location('/uilib', '?q=some+search+term'))
     ).toBe('/uilib?q=some+search+term')

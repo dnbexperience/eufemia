@@ -1,7 +1,7 @@
 /**
  * Anonymous page-view tracking for the docs portal.
  *
- * The in-app path (pathname, query and hash) is sent; the collector minimises
+ * The in-app path (pathname, query and hash) is sent; the collector minimizes
  * it to a safe shape — dropping docs search terms and other incidental query
  * values — before storing, so nothing incidental is persisted. Each view also
  * carries its dimensions: the source environment, status, the active component
@@ -45,7 +45,7 @@ function analyticsEnv(): string {
 // preferences (never written) so the stored value matches what the user saw.
 //
 // locale/theme/color_scheme are emitted from the portal's own supported values.
-// The collector coerces any unrecognised value to `unknown` (it no longer
+// The collector coerces any unrecognized value to `unknown` (it no longer
 // rejects the batch), so a drift between the two sides costs one dimension at
 // most — but keep them in sync so real values aren't silently bucketed.
 

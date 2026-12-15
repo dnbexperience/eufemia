@@ -98,10 +98,10 @@ function Layout(props: LayoutProps) {
 
       // Use double requestAnimationFrame to ensure the DOM has fully
       // settled after the sidebar, header, and footer are re-rendered
-      let cancelled = false
+      let canceled = false
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
-          if (cancelled) {
+          if (canceled) {
             return // stop here
           }
 
@@ -111,7 +111,7 @@ function Layout(props: LayoutProps) {
         })
       })
       return () => {
-        cancelled = true
+        canceled = true
       }
     }
   }, [fs, savedScrollY])

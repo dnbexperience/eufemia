@@ -207,7 +207,7 @@ function toArgs(input: unknown): Record<string, unknown> {
  * `docs_read`'s `path` / `docs_list`'s `prefix`, and `skill` from `docs_meta`'s
  * `skill` when it is a known skill name. Anything that fails
  * validation is dropped, so the event degrades to a tool count rather than
- * leaking free text or an unrecognised path.
+ * leaking free text or an unrecognized path.
  */
 export function buildUsageRecord(
   toolName: string,

@@ -98,7 +98,7 @@ describe('EditContainer and ViewContainer', () => {
       )
     })
 
-    it('should clear the navigation block after changes are cancelled', async () => {
+    it('should clear the navigation block after changes are canceled', async () => {
       render(
         <Form.Handler defaultData={{ person: { name: 'Ada' } }}>
           <Wizard.Container>

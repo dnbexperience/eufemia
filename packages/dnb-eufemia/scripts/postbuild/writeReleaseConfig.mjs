@@ -244,7 +244,7 @@ export function findCompetingConfigSources(
 }
 
 /**
- * Serialise a value structurally, independent of object key order, so that a
+ * Serialize a value structurally, independent of object key order, so that a
  * harmless reordering of a manifest field never fails a release.
  */
 function stableSerialize(value) {
@@ -322,7 +322,7 @@ export function expectedReleaseManifest(sourceManifest) {
  * field at once — a top-level `tag` that libnpmpublish honours over the `--tag`
  * flag, a `private: true` that makes @semantic-release/npm skip publication, a
  * redirected `name`, injected `dependencies`, and so on. Key order is
- * normalised, so a harmless reordering never fails a release. Pure function —
+ * normalized, so a harmless reordering never fails a release. Pure function —
  * no I/O — so it is easy to unit test.
  */
 export function findManifestMismatch(buildManifest, sourceManifest) {
@@ -468,7 +468,7 @@ export function findNonRegularArtifactEntries(buildDir) {
 /**
  * Read the trusted source package.json, extract its semantic-release config and
  * write it as `.releaserc.json` in the build directory, replacing any copy that
- * travelled on the build artifact. Throws when the build directory also carries
+ * traveled on the build artifact. Throws when the build directory also carries
  * a configuration source that would take precedence. Returns the path written.
  */
 export function writeReleaseConfig(sourcePackageJsonPath, buildDir) {

@@ -17,7 +17,7 @@ export type DocsEntry = {
 
 export type DocsSource = {
   /**
-   * Returns markdown/MDX file paths relative to the docs root, normalised to
+   * Returns markdown/MDX file paths relative to the docs root, normalized to
    * forward slashes and **without** a leading slash. Order is implementation
    * defined.
    */
@@ -27,7 +27,7 @@ export type DocsSource = {
    * Reads a single file given a path relative to the docs root.
    *
    * Returns `null` when the path does not exist or is not a regular file.
-   * The path is normalised before lookup; a leading slash is allowed.
+   * The path is normalized before lookup; a leading slash is allowed.
    */
   read(relPath: string): Promise<string | null>
 
@@ -49,7 +49,7 @@ export type DocsSource = {
 }
 
 /**
- * Normalises a user-supplied path so it can safely be used as a key into the
+ * Normalizes a user-supplied path so it can safely be used as a key into the
  * docs source. Strips leading slashes, converts back-slashes, and rejects
  * paths that try to escape the docs root with `..`.
  */

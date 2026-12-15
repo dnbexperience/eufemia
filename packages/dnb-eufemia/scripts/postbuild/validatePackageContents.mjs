@@ -77,7 +77,7 @@ export const FORBIDDEN_PATTERNS = [
   },
 ]
 
-// Normalise a packed or manifest path for comparison: strip a leading "./" and
+// Normalize a packed or manifest path for comparison: strip a leading "./" and
 // use forward slashes so "./"-prefixed and Windows-style paths match.
 function normalizePath(value) {
   return String(value).replace(/^\.\//, '').replace(/\\/g, '/')

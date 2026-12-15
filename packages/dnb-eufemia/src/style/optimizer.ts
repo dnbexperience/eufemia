@@ -311,8 +311,8 @@ function resolveFormsDeepMember(
  *
  * Deep imports identify the component through the path rather than the binding,
  * so `import Button from '@dnb/eufemia/components/Button'` (a default import) is
- * recognised just like a named import from the barrel. The segment is read from
- * the first path part after `components` / `fragments` / `extensions`, normalised
+ * recognized just like a named import from the barrel. The segment is read from
+ * the first path part after `components` / `fragments` / `extensions`, normalized
  * to the kebab-case entry name, and only returned when it is a known entry –
  * otherwise the caller falls back to named-import detection (for sub-path barrels
  * such as `@dnb/eufemia/components/lib`). Only called after `isEufemiaSource`.
@@ -341,7 +341,7 @@ function escapeRegExp(value: string): string {
 /**
  * Resolve the `@dnb/eufemia` component names used in a single source file.
  *
- * Recognises named imports (including `A as B` aliases), deep imports where the
+ * Recognizes named imports (including `A as B` aliases), deep imports where the
  * component is identified by the path (for example `import Button from
  * '@dnb/eufemia/components/Button'`), namespace imports together with their
  * `Namespace.Component` member usage (for example `import * as Eufemia from
@@ -650,7 +650,7 @@ function listSourceFiles(dir: string, extensions: Set<string>): string[] {
  * Scan the given source directories for `@dnb/eufemia` imports and resolve them
  * to component names known to the manifest.
  *
- * Recognises named imports (including aliases), deep imports identified by their
+ * Recognizes named imports (including aliases), deep imports identified by their
  * path (`@dnb/eufemia/components/Button`), namespace imports together with their
  * `Namespace.Component` member usage, and any import from the Eufemia Forms
  * subpath (`@dnb/eufemia/extensions/forms`), which keeps the shared forms style

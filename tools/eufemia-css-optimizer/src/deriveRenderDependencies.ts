@@ -43,7 +43,7 @@ export type ComponentDirEntry = {
 /**
  * Build a component-directory lookup sorted longest-first so the most specific
  * directory wins (e.g. `components/form-status` is matched before
- * `components/form`). Directories are normalised to absolute paths so they can
+ * `components/form`). Directories are normalized to absolute paths so they can
  * be compared against resolved import paths.
  */
 export function buildComponentDirIndex(

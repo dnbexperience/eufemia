@@ -8,7 +8,7 @@ export type PageResetStrategy = 'none' | 'reload' | 'navigate'
  * - 'structural'  – page state we can't trivially undo: a click that
  *                   may have toggled a modal/accordion, an
  *                   `executeBeforeSimulate` script, a `rootClassName`
- *                   change, or any unrecognised mutation. Triggers a
+ *                   change, or any unrecognized mutation. Triggers a
  *                   reload-or-navigate on the next test.
  */
 export type PageMutationKind = 'none' | 'structural'
