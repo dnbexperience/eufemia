@@ -71,6 +71,7 @@ exports[`Timeline scss > should match style dependencies css 1`] = `
   cursor: text;
   font-size: var(--font-size-x-small);
   font-weight: var(--font-weight-basis);
+  line-height: var(--line-height-x-small);
   color: var(--token-color-text-neutral-alternative);
 }
 .dnb-timeline__item__content__info {
@@ -79,12 +80,18 @@ exports[`Timeline scss > should match style dependencies css 1`] = `
 .dnb-timeline__item--completed .dnb-timeline__item__content {
   border-left: 1px solid var(--token-color-stroke-neutral-subtle);
 }
+.dnb-timeline__item--completed .dnb-timeline__item__content__subtitle:first-child {
+  margin-top: 0.125rem;
+}
 .dnb-timeline__item--completed .dnb-timeline__item__label__title {
   color: var(--token-color-text-neutral);
 }
 .dnb-timeline__item--current .dnb-timeline__item__content, .dnb-timeline__item--upcoming .dnb-timeline__item__content {
   margin-left: calc(var(--timeline-icon-width--medium) / 2);
   padding-left: calc(var(--timeline-icon-width--medium) / 2 + var(--timeline-border-spacing));
+}
+.dnb-timeline__item--current .dnb-timeline__item__content {
+  padding-bottom: 2.75rem;
 }
 .dnb-timeline__item--current .dnb-timeline__item__label__title {
   margin-left: var(--timeline-border-spacing);
