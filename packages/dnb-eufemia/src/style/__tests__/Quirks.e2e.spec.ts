@@ -68,6 +68,11 @@ const fixtures = `
     </div>
   </div>
 
+  <div class="dnb-pagination__bar__inner" data-case="pagination-text" data-measure="a">
+    <a class="dnb-a dnb-anchor dnb-pagination__button dnb-pagination__button--prev" href="#prev"> Previous page</a>
+    <a class="dnb-a dnb-anchor dnb-pagination__button dnb-pagination__button--next" href="#next"> Continue ${icon('default')} </a>
+  </div>
+
   <form data-case="form"><p class="dnb-p">Form</p></form>
 `
 
@@ -210,7 +215,7 @@ test('leaves skeleton text without the alignment character', async ({
 
   // Chromium paints the character as a block with the skeleton font
   const contents = await page
-    .locator('p > .dnb-icon, .dnb-pagination__button--prev')
+    .locator('p > .dnb-icon, .dnb-pagination__button--prev .dnb-icon')
     .evaluateAll((elements) =>
       elements.map(
         (element) => getComputedStyle(element, '::before').content
@@ -327,7 +332,7 @@ test('keeps the size of Pagination step links when the page uses ISO-8859-1', as
     await page.goto(`http://eufemia.test/${charset}`)
 
     return page
-      .locator('.dnb-pagination__button--prev')
+      .getByRole('link', { name: 'Previous', exact: true })
       .evaluate((element) => element.getBoundingClientRect().height)
   }
 

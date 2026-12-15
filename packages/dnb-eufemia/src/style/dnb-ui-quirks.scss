@@ -43,14 +43,25 @@ p > .dnb-icon {
   content: none;
 }
 
-// Icon-only previous and next links in Pagination.
+// Icons in previous and next links in Pagination.
 // Not in skeleton, where the font would paint the character as a block.
 .dnb-pagination__bar__inner:has(.dnb-anchor)
   .dnb-anchor:not(.dnb-skeleton):is(
     .dnb-pagination__button--prev,
     .dnb-pagination__button--next
   ) {
-  @include lineBox();
+  // Keep the text strut inside the icon so it cannot make a line of its own.
+  > .dnb-icon:has(> svg) {
+    vertical-align: baseline;
+
+    &::before {
+      // Emit a CSS escape that also works with legacy page encodings.
+      content: #{'"\\2060"'} / '';
+      font-size: var(--font-size-basis);
+      line-height: var(--line-height-basis);
+      opacity: 0;
+    }
+  }
 
   // App resets that make SVGs blocks would move them below the helper.
   // Important, so it also applies when Eufemia is in a cascade layer.
