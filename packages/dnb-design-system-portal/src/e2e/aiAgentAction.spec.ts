@@ -225,7 +225,7 @@ test.describe('Chat.AgentAction', () => {
         await page.goto('/web/patterns-and-extensions/chat/AgentAction/')
         await waitForApp(page)
         const fill = page.locator(
-          '[aria-valuenow="35"] .dnb-ai-agent-action__fill'
+          '#States [aria-valuenow="35"] .dnb-ai-agent-action__fill'
         )
         const indicator = await fill.evaluate((el) => {
           const style = getComputedStyle(el, '::after')
@@ -243,12 +243,20 @@ test.describe('Chat.AgentAction', () => {
   test('grows known progress from the initial pill width to the full target', async ({
     page,
   }) => {
+    const now = new Date('2026-01-01T12:00:00Z')
+    await page.clock.install({ time: now })
+    await page.clock.pauseAt(now)
     await page.goto('/web/patterns-and-extensions/chat/AgentAction/')
     await waitForApp(page)
     await page.evaluate(() => document.fonts.ready)
+    // Keep the timed demo at the same progress as the static example.
+    await page.clock.runFor(770)
+    await expect(
+      page.locator('#KnownProgress [role="progressbar"]')
+    ).toHaveAttribute('aria-valuenow', '35')
     for (const progress of [35, 65]) {
       const fill = page.locator(
-        '[role="progressbar"][aria-valuenow="' +
+        '#States [role="progressbar"][aria-valuenow="' +
           progress +
           '"] .dnb-ai-agent-action__fill'
       )
