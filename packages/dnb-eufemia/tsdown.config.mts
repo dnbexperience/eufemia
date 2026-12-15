@@ -104,8 +104,9 @@ function makeBundleConfig(
     plugins:
       outName === 'dnb-ui-icons' ? [] : [externalIcons(iconsBundle)],
 
-    // Bundle these, even though they are dependencies
-    deps: { alwaysBundle },
+    // Bundle these, even though they are dependencies. The bundles are
+    // standalone, so skip tsdown's check for bundled dependencies.
+    deps: { alwaysBundle, onlyBundle: false },
 
     // Some tools also read this
     globalName,

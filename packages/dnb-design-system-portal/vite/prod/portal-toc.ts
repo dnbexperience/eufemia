@@ -1,6 +1,6 @@
 import { parseFragment } from 'parse5'
 import type { DefaultTreeAdapterTypes } from 'parse5'
-import type { PortalTocHeading } from '../../src/shared/parts/PortalTocData'
+import type { PortalTocHeading } from '../../src/shared/parts/PortalTocData.ts'
 
 type Node = DefaultTreeAdapterTypes.ChildNode
 type Element = DefaultTreeAdapterTypes.Element

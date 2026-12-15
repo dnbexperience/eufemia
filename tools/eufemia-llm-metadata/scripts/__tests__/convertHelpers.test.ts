@@ -196,6 +196,23 @@ describe('convertMdxToMd', () => {
     )
   })
 
+  it('summarizes a component that is unhandled in many files on one line', () => {
+    for (const slug of ['accordion', 'anchor', 'avatar', 'badge']) {
+      recordUnhandledStandaloneMdxWarning({
+        inputPath: `/repo/docs/web/components/${slug}.mdx`,
+        docsRoot: '/repo/docs',
+        components: ['Preview'],
+      })
+    }
+
+    expect(formatUnhandledStandaloneMdxWarnings()).toBe(
+      [
+        '[llm-metadata] warnings: unhandled standalone MDX components in 4 files',
+        '- Preview (4 files, such as web/components/accordion.mdx)',
+      ].join('\n')
+    )
+  })
+
   it('loads TypeScript docs for canonical and legacy web paths only', async () => {
     const nonUilibTsDocs = await loadTsDocsForDocPath(
       'web/get-started/design-for-web/tools.mdx'

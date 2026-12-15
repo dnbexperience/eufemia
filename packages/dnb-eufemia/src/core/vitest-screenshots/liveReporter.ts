@@ -102,8 +102,14 @@ export default class LiveReporter implements Reporter {
   onTestCaseResult(testCase: TestCase) {
     flushNavigations()
 
-    this.finished += 1
     const result = testCase.result()
+
+    // Theme filters skip hundreds of tests, and the final summary counts them
+    if (result.state === 'skipped') {
+      return // stop here
+    }
+
+    this.finished += 1
     const duration = testCase.diagnostic()?.duration
     const counter = `[${this.finished}]`
 
@@ -137,10 +143,6 @@ export default class LiveReporter implements Reporter {
       )
       messages.forEach((m) => write(color('red', `  ${m}`)))
       this.failed.push(testCase.fullName)
-    } else if (result.state === 'skipped') {
-      write(
-        `${color('yellow', '○')} ${counter} ${testCase.fullName} ${color('dim', '(skipped)')}`
-      )
     }
   }
 
