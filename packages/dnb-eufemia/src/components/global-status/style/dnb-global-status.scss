@@ -67,8 +67,12 @@
 
       padding: 0 0 0.5rem 2.5rem;
       > .dnb-ul:first-child > li:first-child,
+      > .dnb-ol:first-child > li:first-child,
       > .dnb-global-status__message__text:first-child
         > .dnb-ul:first-child
+        > li:first-child,
+      > .dnb-global-status__message__text:first-child
+        > .dnb-ol:first-child
         > li:first-child,
       > .dnb-global-status__message__text:empty:first-child
         + .dnb-ul
@@ -119,6 +123,12 @@
       .dnb-anchor:last-of-type {
         margin-left: 0.5rem;
       }
+    }
+
+    .dnb-ol,
+    .dnb-spacing & .dnb-ol,
+    .dnb-spacing & .dnb-ol:not([class*='dnb-space']) {
+      margin: 0;
     }
   }
 
