@@ -1229,9 +1229,9 @@ html:not([data-whatinput=touch]) .dnb-button--tertiary:focus-visible:not([disabl
 }
 .dnb-button[type=button], .dnb-button[type=reset], .dnb-button[type=submit] {
   appearance: none;
-  /* stylelint-disable-next-line property-no-vendor-prefix -- Resets the native submit button style */
+  /* stylelint-disable-next-line property-no-vendor-prefix -- Resets the native button appearance */
   -moz-appearance: none;
-  /* stylelint-disable-next-line property-no-vendor-prefix -- Resets the native submit button style */
+  /* stylelint-disable-next-line property-no-vendor-prefix -- Resets the native button appearance */
   -webkit-appearance: none;
 }
 .dnb-button[disabled] {
