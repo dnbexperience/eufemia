@@ -52,16 +52,6 @@ export default [
     },
   },
 
-  {
-    files: ['src/e2e/**/*.spec.{ts,tsx}'],
-    settings: {
-      playwright: {
-        // Custom fixtures from src/e2e/shared/homeTest.ts
-        globalAliases: { test: ['testWithClock'] },
-      },
-    },
-  },
-
   // MDX linting — parse and lint .mdx files
   {
     ...mdxPlugin.flat,
@@ -91,6 +81,15 @@ export default [
       'import-x/no-unresolved': 'off',
       'workspaces/no-absolute-imports': 'off',
       'compat/compat': 'off',
+    },
+  },
+  {
+    files: ['src/e2e/**/*.spec.{ts,tsx}'],
+    settings: {
+      playwright: {
+        // Custom fixtures from src/e2e/shared/homeTest.ts
+        globalAliases: { test: ['testWithClock'] },
+      },
     },
   },
 ]
