@@ -145,6 +145,7 @@ test.describe('Chunk load recovery', () => {
       })
       await expect.poll(() => failures).toBeGreaterThanOrEqual(2)
       await expect.poll(documents).toBe(2)
+      // eslint-disable-next-line playwright/no-networkidle -- Proves that no further reload follows
       await page.waitForLoadState('networkidle')
 
       expect(documents()).toBe(2)

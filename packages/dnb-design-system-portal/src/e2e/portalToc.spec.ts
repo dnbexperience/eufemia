@@ -389,6 +389,7 @@ test.describe('Portal table of contents', () => {
       }
     }
   })
+
   test('visits every Forms heading when slowly scrolling down and up', async ({
     page,
   }) => {
@@ -439,6 +440,7 @@ test.describe('Portal table of contents', () => {
     expect(observed.up).toEqual([...expected].reverse())
     await expect(page).toHaveURL(/#validation$/)
   })
+
   test('uses a visible arrival hash only until manual scrolling starts', async ({
     page,
   }) => {
@@ -468,6 +470,7 @@ test.describe('Portal table of contents', () => {
       toc.getByRole('link', { name: 'Continue', exact: true })
     ).toHaveAttribute('aria-current', 'location')
   })
+
   test('keeps the selection outline aligned after page changes', async ({
     page,
   }) => {
@@ -622,6 +625,7 @@ test.describe('Portal table of contents', () => {
       )
     ).toBe('false')
   })
+
   for (const width of [390, 1440]) {
     test(
       'includes the page title and returns focus to H1 at width ' + width,
@@ -662,6 +666,7 @@ test.describe('Portal table of contents', () => {
       }
     )
   }
+
   test('keeps the latest page after rapid tab changes and skips a collapsed mobile list', async ({
     page,
   }) => {
@@ -695,6 +700,7 @@ test.describe('Portal table of contents', () => {
       toc.getByRole('link', { name: 'Relevant links', exact: true })
     ).toBeVisible()
   })
+
   test('does not animate heading replacements in the Portal', async ({
     page,
   }) => {
@@ -747,6 +753,7 @@ test.describe('Portal table of contents', () => {
         )
     ).toBe(0)
   })
+
   test('uses the same desktop TOC position with and without breadcrumbs', async ({
     page,
   }) => {
@@ -770,6 +777,7 @@ test.describe('Portal table of contents', () => {
       }
     }
   })
+
   test('keeps the title spacing above the first content heading on desktop', async ({
     page,
   }) => {
@@ -802,6 +810,7 @@ test.describe('Portal table of contents', () => {
       expect(firstContent.y - title.y - title.height).toBe(gap)
     }
   })
+
   test('renders the TOC in the first frame containing page headings', async ({
     page,
   }) => {
@@ -824,6 +833,7 @@ test.describe('Portal table of contents', () => {
       'true'
     )
   })
+
   for (const expanded of [true, false]) {
     test(
       'restores stored disclosure ' +
@@ -924,6 +934,7 @@ test.describe('Portal table of contents', () => {
       }
     )
   }
+
   test('keeps content in place while the TOC hydrates', async ({
     page,
   }) => {
@@ -982,6 +993,7 @@ test.describe('Portal table of contents', () => {
     }
     expect(hydrationErrors).toEqual([])
   })
+
   for (const path of [
     '/web/patterns-and-extensions/table-of-content/',
     '/web/releases-and-upgrades/',
@@ -1031,6 +1043,7 @@ test.describe('Portal table of contents', () => {
       }
     })
   }
+
   test('avoids destination tooltip flashes and preserves direct anchor focus', async ({
     page,
   }) => {
@@ -1083,6 +1096,7 @@ test.describe('Portal table of contents', () => {
       })
     ).toBeVisible()
   })
+
   for (const height of [1000, 2600]) {
     test(
       'keeps the clicked destination selected on a short page at height ' +
@@ -1145,6 +1159,7 @@ test.describe('Portal table of contents', () => {
       }
     )
   }
+
   test('keeps a clicked section selected throughout smooth scrolling and below the header', async ({
     page,
   }) => {
@@ -1188,6 +1203,7 @@ test.describe('Portal table of contents', () => {
       .toBeGreaterThan(1000)
     await expect(link).not.toHaveAttribute('aria-current', 'location')
   })
+
   test('keeps the desktop TOC position and matches the left sidebar gap', async ({
     page,
   }) => {
@@ -1209,6 +1225,7 @@ test.describe('Portal table of contents', () => {
       expect(gap).toBeCloseTo(content.x - contentArea.x, 0)
     }
   })
+
   test('shows breakout dividers at both page edges around centered content', async ({
     page,
   }) => {
@@ -1259,6 +1276,7 @@ test.describe('Portal table of contents', () => {
       )
     ).toBe(true)
   })
+
   test('keeps the desktop TOC at its starting position from the first scroll', async ({
     page,
   }) => {
@@ -1303,6 +1321,7 @@ test.describe('Portal table of contents', () => {
         .toBeCloseTo(initialTop, 0)
     }
   })
+
   test('follows headings with non-ASCII ids', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
     await page.goto('/web/forms/feature-fields/NationalIdentityNumber/')
@@ -1320,6 +1339,7 @@ test.describe('Portal table of contents', () => {
       })
     ).toBeFocused()
   })
+
   test('navigates to headings and updates after a tab route change', async ({
     page,
   }) => {

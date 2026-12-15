@@ -36,6 +36,7 @@ test('contains sidebar wheel scrolling only while its content overflows', async 
   const components = scroll.locator(
     '[data-sidebar-menu-id="web-components"] > .dnb-sidebar-menu__accordion__trigger'
   )
+
   await test.step('updates containment when a group opens and closes', async () => {
     await components.click()
     await expect.poll(overflow).toBeGreaterThan(0)

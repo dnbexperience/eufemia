@@ -100,7 +100,9 @@ test.describe('Reveal page boundaries with iOS scroll locking', () => {
         )
       ).toBe(0)
     }
+
     await test.step('keeps the page bounds while open', expectPageBounds)
+
     const expectEdgeBounds = async () => {
       const bounds = await dialog.boundingBox()
       const edge = await dialog
@@ -112,10 +114,12 @@ test.describe('Reveal page boundaries with iOS scroll locking', () => {
         bounds.y + bounds.height
       )
     }
+
     await test.step(
       'extends the page edge behind browser bars',
       expectEdgeBounds
     )
+
     await test.step('keeps the menu anchored after a viewport resize', async () => {
       await page.setViewportSize({ width: 400, height: 750 })
       const bounds = await dialog.boundingBox()
@@ -126,6 +130,7 @@ test.describe('Reveal page boundaries with iOS scroll locking', () => {
       await expectEdgeBounds()
       await page.setViewportSize({ width: 390, height: 844 })
     })
+
     await test.step('scrolls the menu while the page stays still', async () => {
       const drawer = dialog.locator('.dnb-drawer__reveal-scroll')
       await drawer.evaluate((element) => {
@@ -139,8 +144,10 @@ test.describe('Reveal page boundaries with iOS scroll locking', () => {
       ).toBeInViewport()
       await expectPageBounds()
     })
+
     await dialog.press('Escape')
     await expect(dialog).not.toBeVisible()
+
     await test.step('restores the page after closing', expectPageBounds)
   })
 })
@@ -432,6 +439,7 @@ test.describe('Portal sidebar reveal', () => {
     expect(moving.length).toBeGreaterThan(0)
     expect(moving.every(({ opacity }) => opacity === 1)).toBe(true)
     await expect(dialog).toBeFocused()
+
     await test.step('keeps Close right without duplicating the page logo', async () => {
       await page.evaluate(() => document.fonts.ready)
       await expect(
@@ -453,6 +461,7 @@ test.describe('Portal sidebar reveal', () => {
         )
       ).toBeLessThanOrEqual(1)
     })
+
     await expect(page.locator('.dnb-drawer__reveal-overlay')).toHaveCSS(
       'background-color',
       'rgba(0, 0, 0, 0)'

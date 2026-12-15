@@ -90,4 +90,13 @@ export default [
       'compat/compat': 'off',
     },
   },
+  {
+    files: ['src/e2e/**/*.spec.{ts,tsx}'],
+    settings: {
+      playwright: {
+        // Custom fixtures from src/e2e/shared/homeTest.ts
+        globalAliases: { test: ['testWithClock'] },
+      },
+    },
+  },
 ]
