@@ -344,6 +344,40 @@ describe('Form.Handler', () => {
     )
   })
 
+  it('should give "transformIn" the array of a mounted field when the "data" property changes, like on changes', () => {
+    const transformIn = vi.fn(({ value }) => value)
+    const paths = () => transformIn.mock.calls.map(([{ path }]) => path)
+    const options = [
+      { value: 'a', title: 'A' },
+      { value: 'b', title: 'B' },
+    ]
+
+    const { rerender } = render(
+      <Form.Handler data={{ items: ['a'] }} transformIn={transformIn}>
+        <Field.MultiSelection
+          path="/items"
+          variant="inline"
+          data={options}
+        />
+      </Form.Handler>
+    )
+
+    expect(paths()).toEqual(['/items/0'])
+
+    transformIn.mockClear()
+    rerender(
+      <Form.Handler data={{ items: ['b'] }} transformIn={transformIn}>
+        <Field.MultiSelection
+          path="/items"
+          variant="inline"
+          data={options}
+        />
+      </Form.Handler>
+    )
+
+    expect(paths()).toEqual(['/items', '/items/0'])
+  })
+
   it('should skip transformIn when onChange data is passed back unchanged', () => {
     const onSubmit = vi.fn()
     const onChange = vi.fn()
