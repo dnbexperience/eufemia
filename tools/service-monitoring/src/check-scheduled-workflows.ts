@@ -47,6 +47,11 @@ export const scheduledWorkflows = [
     maxAgeHours: 8 * 24,
   },
   {
+    file: 'maintenance-health.yml',
+    name: 'Maintenance branch health',
+    maxAgeHours: 8 * 24,
+  },
+  {
     file: 'country-flags-sync.yml',
     name: 'Country Flags',
     maxAgeHours: 32 * 24,

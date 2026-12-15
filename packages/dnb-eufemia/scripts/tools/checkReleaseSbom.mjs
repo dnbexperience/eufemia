@@ -144,7 +144,7 @@ async function main() {
 
   const summary =
     results.length === 0
-      ? `npm published no v${FIRST_MAJOR_WITH_SBOM} or later version in the last ${WINDOW_DAYS} days.`
+      ? `npm published no version in the last ${WINDOW_DAYS} days.`
       : results
           .map(({ version, problems }) =>
             problems.length === 0
