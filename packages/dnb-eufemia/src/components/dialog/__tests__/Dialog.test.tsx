@@ -160,6 +160,28 @@ describe('Dialog', () => {
     ).not.toBeInTheDocument()
   })
 
+  it('labels the dialog by its title when a custom contentId is given', () => {
+    render(
+      <Dialog
+        title="Dialog title"
+        contentId="custom-content"
+        open
+        noAnimation
+      >
+        Content
+      </Dialog>
+    )
+
+    const dialog = document.querySelector('.dnb-modal__content')
+    expect(dialog).toHaveAttribute(
+      'aria-labelledby',
+      'custom-content-title'
+    )
+    expect(
+      document.getElementById('custom-content-title')
+    ).toHaveTextContent('Dialog title')
+  })
+
   it('sends along closeButtonProps to close button', () => {
     render(
       <Dialog open noAnimation closeButtonProps={{ text: 'Custom text' }}>
