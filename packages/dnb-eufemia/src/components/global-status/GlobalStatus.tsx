@@ -690,7 +690,11 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
                 {typeof contentToRender === 'string' ? (
                   <p className="dnb-p">{contentToRender}</p>
                 ) : (
-                  contentToRender
+                  contentToRender && (
+                    <div className="dnb-global-status__message__text">
+                      {contentToRender}
+                    </div>
+                  )
                 )}
                 {renderedItems}
               </Space>

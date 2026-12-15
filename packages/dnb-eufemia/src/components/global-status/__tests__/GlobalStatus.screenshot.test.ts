@@ -37,6 +37,14 @@ describe.each(['ui', 'sbanken', 'coconut'])(
       })
     })
 
+    it('have to match the warning state with inline text content', async () => {
+      await makeScreenshot({
+        style,
+        selector:
+          '[data-visual-test="global-status-warning"] .dnb-global-status',
+      })
+    })
+
     it('have to match the custom icon', async () => {
       await makeScreenshot({
         style,
