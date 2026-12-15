@@ -3,13 +3,25 @@
  *
  */
 
-import type { SVGProps } from 'react'
+import { useSyncExternalStore, type SVGProps } from 'react'
+import { isChristmasSeason } from '../../home/play/homePlay'
 import styles from './logo.module.scss'
 
-export default function logo({
+const subscribe = () => () => undefined
+const getSeason = () => isChristmasSeason()
+const getServerSeason = () => false
+
+export default function Logo({
   className,
   ...props
 }: SVGProps<SVGSVGElement> = {}) {
+  // Use the visitor's date after hydration.
+  const festive = useSyncExternalStore(
+    subscribe,
+    getSeason,
+    getServerSeason
+  )
+
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -24,6 +36,28 @@ export default function logo({
       <g className={styles.i}>
         <path d="M91.326 4.872C90.055 4.872 89 3.83 89 2.574S90.055.245 91.326.245s2.358 1.073 2.358 2.329-1.086 2.298-2.358 2.298" />
         <path d="M89.505 6.142h3.505v7.922c-1.936 0-3.505-1.66-3.505-3.707zM93 21.986v-7.922c1.936 0 3.505 1.66 3.505 3.708v4.214z" />
+        {festive && (
+          <g className={styles.hat}>
+            <path
+              className={styles.hatCrown}
+              d="M87.89 1.3C88.41-3.77 92.96-6.76 97.51-5.07 95.56-3.77 94.91-1.3 94.78 1.3z"
+            />
+            <rect
+              className={styles.hatTrim}
+              x="87.11"
+              y=".39"
+              width="8.45"
+              height="2.34"
+              rx="1.17"
+            />
+            <circle
+              className={styles.hatTrim}
+              cx="97.64"
+              cy="-4.94"
+              r="1.49"
+            />
+          </g>
+        )}
       </g>
     </svg>
   )
