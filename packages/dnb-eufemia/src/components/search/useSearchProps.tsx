@@ -1,6 +1,8 @@
 import { useContext, useEffect, useSyncExternalStore } from 'react'
 import { clsx } from 'clsx'
 import Context from '../../shared/Context'
+import type { Translation } from '../../shared/Context'
+import defaultLocales from '../../shared/locales'
 import { extendPropsWithContext } from '../../shared/helpers/extendPropsWithContext'
 import { isMac } from '../../shared/helpers'
 import type { SearchProps } from './types'
@@ -30,6 +32,26 @@ const searchDefaultProps: Partial<SearchProps> = {
 const subscribeToPlatform = () => () => undefined
 const getServerPlatform = () => null
 
+const isDefaultNoOptions = (
+  component: 'Search' | 'Autocomplete',
+  text: unknown
+) =>
+  Object.values(defaultLocales).some(
+    (locale) => locale[component].noOptions === text
+  )
+
+// Search has its own default text, but a customized Autocomplete text is still used
+function getSearchTranslation({ Search, Autocomplete }: Translation) {
+  if (
+    isDefaultNoOptions('Search', Search?.noOptions) &&
+    !isDefaultNoOptions('Autocomplete', Autocomplete?.noOptions)
+  ) {
+    return { ...Search, noOptions: Autocomplete.noOptions }
+  }
+
+  return Search
+}
+
 // Autocomplete injects trigger props, so keep them off the native element.
 function ShortcutHint({ mac }: { mac: boolean | null }) {
   return mac !== null ? (
@@ -58,7 +80,7 @@ export default function useSearchProps<Props extends SearchProps>(
         )
       ) as Props & Pick<AutocompleteAllProps, 'noOptions'>,
       { ...searchDefaultProps, ...defaults },
-      context.getTranslation(localProps).Search,
+      getSearchTranslation(context.getTranslation(localProps)),
       autocompleteNoOptions === undefined
         ? undefined
         : { noOptions: autocompleteNoOptions },

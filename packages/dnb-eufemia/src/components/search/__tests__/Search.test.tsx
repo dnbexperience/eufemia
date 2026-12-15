@@ -627,6 +627,32 @@ describe.each([
     }
   )
 
+  it.each([
+    [{ Autocomplete: { noOptions: 'Nothing here' } }, 'Nothing here'],
+    [
+      {
+        Autocomplete: { noOptions: 'Nothing here' },
+        Search: { noOptions: 'No pages found' },
+      },
+      'No pages found',
+    ],
+  ])(
+    'uses a customized Autocomplete.noOptions translation, unless Search.noOptions is customized as well (%o)',
+    async (translation, message) => {
+      render(
+        <Provider locale="en-GB" translations={{ 'en-GB': translation }}>
+          <Component {...requiredProps} data={['Button']} />
+        </Provider>
+      )
+      await userEvent.type(document.querySelector('input'), 'xyz')
+
+      expect(
+        document.querySelector('.dnb-autocomplete__no-options')
+          ?.textContent
+      ).toBe(message)
+    }
+  )
+
   it('does not offer to show every item for a filtered query', async () => {
     render(
       <Component
