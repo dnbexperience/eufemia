@@ -144,7 +144,7 @@ export const ProgressIndicatorCircularDialogExample = () => (
       fullscreen={false}
       alignContent="centered"
       hideCloseButton
-      triggerAttributes={{ text: 'Show' }}
+      triggerProps={{ text: 'Show' }}
       preventClose={false}
     >
       <ProgressIndicator
