@@ -98,7 +98,7 @@ const svSE = {
     fieldLabel: 'Har du utgifter för fritids?',
     required: 'Du måste ange om du har utgifter för fritids.',
     helpText:
-      'Ange det totala beloppet per månad som du betalar för fritidsverksamhet.{br}{br}Förskole-/barnhageutgifter ska inte tas med här.',
+      'Ange det totala beloppet per månad som du betalar för fritidsverksamhet.{br}{br}Förskoleutgifter ska inte tas med här.',
   },
   dayCareExpenses: {
     fieldLabel: 'Ange utgifter för fritids per månad',
