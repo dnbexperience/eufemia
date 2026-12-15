@@ -530,7 +530,7 @@ prerender().catch((err) => {
 
 // ---------------------------------------------------------------------------
 // Inline utility functions (mirrored from prerender-utils.ts for testing).
-// Keep the behaviour in sync — the .ts versions are the source of truth. A
+// Keep the behavior in sync — the .ts versions are the source of truth. A
 // helper that needs no Vite-resolved imports belongs in its own .mts module
 // instead, as md-paths.mts does: imported both here and by the tests, so there
 // is only one copy that can be wrong.

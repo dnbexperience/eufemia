@@ -14,7 +14,7 @@ export let currentRoutes: Awaited<
 
 // When ?data-visual-test is in the URL, set globalThis.IS_TEST and
 // mark the document so visual-test CSS overrides and test-specific
-// component behaviour are activated.
+// component behavior are activated.
 if (
   typeof window !== 'undefined' &&
   window.location.href.includes('data-visual-test')

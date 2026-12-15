@@ -987,7 +987,7 @@ const makePageReady = async (
 
   // resetStrategy === 'none'
   if (targetUrl !== state.navigatedUrl) {
-    // The previous navigation tagged the page as initialised /
+    // The previous navigation tagged the page as initialized /
     // stylesheet-applied, but `page.goto()` discards the test
     // stylesheet we injected with `addStyleTag`. Drop the per-Page
     // memo so the bootstrap actually re-runs after the navigation.

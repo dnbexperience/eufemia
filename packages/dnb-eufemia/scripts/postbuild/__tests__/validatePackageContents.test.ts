@@ -122,7 +122,7 @@ describe('findPackageContentViolations', () => {
     expect(errors[0]).toContain('Suspiciously many files')
   })
 
-  it('normalises leading ./ and backslashes before matching', () => {
+  it('normalizes leading ./ and backslashes before matching', () => {
     const files = [
       './package.json',
       'components\\__tests__\\Button.test.js',
@@ -135,7 +135,7 @@ describe('findPackageContentViolations', () => {
 })
 
 describe('collectManifestEntryPoints', () => {
-  it('collects main, module and types, normalised and de-duplicated', () => {
+  it('collects main, module and types, normalized and de-duplicated', () => {
     const targets = collectManifestEntryPoints({
       main: './index.js',
       module: './index.js',
@@ -228,7 +228,7 @@ describe('findMissingEntryPoints', () => {
     )
   })
 
-  it('normalises leading ./ and backslashes before matching', () => {
+  it('normalizes leading ./ and backslashes before matching', () => {
     const files = ['./index.js', 'index.d.ts']
 
     expect(
@@ -413,7 +413,7 @@ describe('the validator runs when invoked through a symlinked path', () => {
     expect(result.stderr).toContain('Package content validation FAILED')
   })
 
-  // Control: identical behaviour through the real path, so the case above is
+  // Control: identical behavior through the real path, so the case above is
   // about the entry point rather than about the fixture.
   it('reports the same violations through the real path', () => {
     const result = runValidator(script)

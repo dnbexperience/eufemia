@@ -1,5 +1,5 @@
 /**
- * Vite plugin that normalises URLs /
+ * Vite plugin that normalizes URLs /
  * trailingSlash: 'always' behavior.
  *
  * Middleware layers:

@@ -846,7 +846,7 @@ function DrawerListProviderComponent(ownProps: DrawerListProviderProps) {
                 }
 
                 if (instantScroll) {
-                  // reset behaviour after scrolling
+                  // reset behavior after scrolling
                   ulElement.style.scrollBehavior = ''
                 }
 

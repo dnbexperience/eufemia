@@ -7,7 +7,7 @@ import { loadScss } from '../../../core/test-utils/testSetup'
 // Safari before 15.4 and Firefox before 121 do not support :has().
 // These browsers drop the rules that show the outline of an item on
 // keyboard focus, so the styles have a fallback for them. It must target
-// only the primary focus targets, not the whole item. The behaviour is
+// only the primary focus targets, not the whole item. The behavior is
 // tested in ListFocusFallback.e2e.spec.ts.
 function getFallbackRules() {
   const css = loadScss(require.resolve('../style/dnb-list.scss'))

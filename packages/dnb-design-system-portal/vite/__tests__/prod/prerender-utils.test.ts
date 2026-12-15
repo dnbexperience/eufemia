@@ -1283,7 +1283,7 @@ describe('prerender-utils', () => {
     })
 
     // Run the generated script against real <link>s, so assertions cover
-    // behaviour, not syntax.
+    // behavior, not syntax.
     function runHeadScript() {
       const html = injectHtml(
         template,

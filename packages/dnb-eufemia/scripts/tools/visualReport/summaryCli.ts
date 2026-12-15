@@ -20,7 +20,7 @@ const manifestPath = path.resolve(
 
 if (!fs.existsSync(manifestPath)) {
   console.error(
-    `No visual-diff report found at ${manifestPath}; nothing to summarise.`
+    `No visual-diff report found at ${manifestPath}; nothing to summarize.`
   )
   process.exit(0)
 }

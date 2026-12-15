@@ -101,7 +101,7 @@ describe('versioned CDN icons', () => {
     expect(probes).toHaveLength(2)
   })
 
-  it('preserves original SVG colours during fallback', () => {
+  it('preserves original SVG colors during fallback', () => {
     render(<Icon icon="bell" inheritColor={false} />)
     fireEvent.error(probes[0])
     expect(getIcon().style.backgroundImage).toBe(
