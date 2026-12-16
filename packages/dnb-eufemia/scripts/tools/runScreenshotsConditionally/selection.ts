@@ -2,6 +2,7 @@ import path from 'node:path'
 import {
   DEFAULT_IMPACTED_THRESHOLD,
   GLOBAL_VISUAL_FILES,
+  GLOBAL_VISUAL_FONT_PATTERN,
   GLOBAL_VISUAL_PATH_PREFIXES,
   GLOBAL_VISUAL_PORTAL_FILES,
   NON_VISUAL_SOURCE_FILES,
@@ -54,6 +55,10 @@ export function isGlobalVisualImpact(
     return true
   }
 
+  if (GLOBAL_VISUAL_FONT_PATTERN.test(packageRelativePath)) {
+    return true
+  }
+
   return GLOBAL_VISUAL_PATH_PREFIXES.some((prefix) => {
     return packageRelativePath.startsWith(prefix)
   })
@@ -87,6 +92,14 @@ export function getGlobalImpactCauses(
       causes.push({
         filePath: normalizedRepoPath,
         reason: 'Global visual configuration file changed',
+      })
+      return
+    }
+
+    if (GLOBAL_VISUAL_FONT_PATTERN.test(packagePath)) {
+      causes.push({
+        filePath: normalizedRepoPath,
+        reason: 'Font file changed',
       })
       return
     }
