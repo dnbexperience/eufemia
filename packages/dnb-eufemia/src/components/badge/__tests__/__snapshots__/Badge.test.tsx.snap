@@ -91,6 +91,7 @@ exports[`Badge scss > should match style dependencies css 1`] = `
 }
 .dnb-badge__icon {
   margin-inline-end: 0.5rem;
+  margin-block: clamp(-0.25rem, (var(--line-height-x-small) - 1em) / 2, 0rem);
 }
 .dnb-badge--subtle {
   background-color: var(--badge-information-subtle-bg);

@@ -126,6 +126,24 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
       it('have to match an icon, a country flag and a logo', async () => {
         await makeScreenshot({
           selector: '[data-visual-test="badge-icon"]',
+          executeBeforeSimulate: () => {
+            const badge = document.querySelector<HTMLElement>(
+              '[data-visual-test="badge-icon"] .dnb-badge'
+            )
+            const icon = badge.querySelector('.dnb-icon')
+            const height = badge.offsetHeight
+
+            // Same classes as icon="calendar_medium"
+            icon.classList.replace('dnb-icon--default', 'dnb-icon--medium')
+            const heightWithMediumIcon = badge.offsetHeight
+            icon.classList.replace('dnb-icon--medium', 'dnb-icon--default')
+
+            if (heightWithMediumIcon !== height) {
+              throw new Error(
+                `A medium icon must not change the badge height (${height}px), but it is ${heightWithMediumIcon}px`
+              )
+            }
+          },
         })
       })
     })
