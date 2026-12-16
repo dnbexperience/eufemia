@@ -72,7 +72,19 @@
 
   &__tr--clickable &__button {
     display: flex; // to ensure we inherit the correct size from its content
+    align-items: center;
     justify-content: center;
+
+    // The chevron cell has no text to align on the row baseline,
+    // so this character gives it one, also in limited-quirks mode (HTML v4)
+    &::before {
+      content: '\2060'; // zero-width word joiner
+      content: '\2060' / ''; // empty alternative text keeps the accessible name
+      width: 0;
+
+      // hide the character in case of ISO-8859-1 encoding or the skeleton font
+      visibility: hidden;
+    }
 
     .dnb-icon {
       color: var(--table-accordion-icon-color);

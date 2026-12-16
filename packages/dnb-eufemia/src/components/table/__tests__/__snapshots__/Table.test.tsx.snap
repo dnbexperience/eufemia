@@ -1,7 +1,8 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`Table scss > should match style dependencies css 1`] = `
-"/*
+"@charset "UTF-8";
+/*
 * Used for snapshot testing
 *
 */
@@ -1288,7 +1289,15 @@ caption:first-child + tbody) > tr:first-of-type {
 
 .dnb-table__tr--clickable .dnb-table__button {
   display: flex;
+  align-items: center;
   justify-content: center;
+}
+
+.dnb-table__tr--clickable .dnb-table__button::before {
+  content: "⁠";
+  content: "⁠"/"";
+  width: 0;
+  visibility: hidden;
 }
 
 .dnb-table__tr--clickable .dnb-table__button .dnb-icon {
