@@ -54,7 +54,7 @@ export const SectionProperties: PropertiesTableProps = {
   children: {
     doc: 'All the fields and values inside the section.',
     type: 'React.ReactNode',
-    status: 'optional',
+    status: 'required',
   },
 }
 

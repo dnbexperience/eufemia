@@ -58,7 +58,13 @@ export const StepIndicatorProperties: PropertiesTableProps = {
   },
   statusState: {
     doc: 'The type of status shown when the `status` property is set. Defaults to `warning`.',
-    type: ['"warning"', '"information"', '"error"'],
+    type: [
+      '"warning"',
+      '"information"',
+      '"error"',
+      '"success"',
+      '"marketing"',
+    ],
     status: 'optional',
   },
   skeleton: {

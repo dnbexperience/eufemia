@@ -17,11 +17,17 @@ export type SidebarMenuToggleProps = Omit<
   ButtonProps,
   'aria-expanded' | 'aria-haspopup' | 'aria-controls'
 > & {
-  /** scopeId of the ResponsiveProvider to control from outside its context. */
+  /**
+   * scopeId of the ResponsiveProvider to control. Allows the toggle to render outside the provider, including across separate React roots and independently bundled Eufemia copies in the same window. Without it, the surrounding provider is used. The toggle is disabled until its provider mounts, including during server rendering.
+   */
   scopeId?: string
-  /** Overrides the aria-controls Drawer id. Defaults to the ResponsiveDrawer id. */
+  /**
+   * Overrides the `aria-controls` value used at or below `drawerAt`, which tells assistive technology which Drawer the toggle opens. It does not change which Drawer opens. Defaults to the `ResponsiveDrawer` id of the connected provider, so you rarely need it.
+   */
   controls?: string
-  /** Id of the inline navigation. Defaults to the ResponsiveAside id. */
+  /**
+   * Id of the inline navigation. Defaults to the ResponsiveAside id in the same provider. The embedded toggle controls its own inline content.
+   */
   inlineControls?: string
 }
 

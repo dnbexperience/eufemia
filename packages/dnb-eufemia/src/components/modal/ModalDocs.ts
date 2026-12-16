@@ -217,17 +217,14 @@ export const ModalProperties: PropertiesTableProps = {
   },
   closeButtonProps: {
     doc: 'Props forwarded to the close button.',
-    type: 'Various',
+    type: 'object',
     status: 'optional',
   },
   closeButtonAttributes: {
     doc: 'Deprecated. Use `closeButtonProps` instead.',
-    type: 'Various',
+    type: 'object',
     status: 'deprecated',
   },
-
-  // Documented by Dialog and Drawer, which pass it on to the content.
-  preventCoreStyle: undefined,
 }
 
 export const ModalEvents: PropertiesTableProps = {

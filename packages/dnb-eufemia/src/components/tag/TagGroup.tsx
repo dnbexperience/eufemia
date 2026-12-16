@@ -18,26 +18,22 @@ import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 export type TagGroupProps = {
   /**
-   * Aria label to describe the tag group
-   * Default: `null`
+   * The label description of the group of tags.
    */
   label: ReactNode
 
   /**
-   * Custom className on the component root
-   * Default: `null`
+   * Custom `className` for the component root.
    */
   className?: string
 
   /**
-   * The tags to group.
-   * Default: `null`
+   * The Tag elements to group, e.g. `<Tag {...properties} />`.
    */
   children?: ReactNode
 
   /**
-   * Skeleton should be applied when loading content
-   * Default: `false`
+   * If set to `true`, an overlaying skeleton with animation will be shown.
    */
   skeleton?: SkeletonShow
 }

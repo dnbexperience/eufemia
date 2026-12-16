@@ -122,11 +122,6 @@ export const ToggleButtonGroupProperties: PropertiesTableProps = {
     type: 'boolean',
     status: 'optional',
   },
-  // Covered by the Space row.
-  top: undefined,
-  right: undefined,
-  bottom: undefined,
-  left: undefined,
   '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],

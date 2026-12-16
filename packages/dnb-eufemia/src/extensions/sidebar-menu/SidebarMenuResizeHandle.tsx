@@ -18,23 +18,47 @@ export type SidebarMenuResizeHandleProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
   'onDoubleClick' | 'onKeyDown' | 'onMouseDown' | 'onPointerDown'
 > & {
-  /** Element whose rendered width is used while resizing. */
+  /**
+   * Ref to the element being resized. The handle reads this element’s rendered width when dragging starts or an arrow key is pressed.
+   */
   targetRef: RefObject<HTMLElement | null>
-  /** CSS custom property updated with the new width. */
+  /**
+   * CSS custom property that receives the new width as a pixel value, for example `--sidebar-width: 336px`. Use this property in the CSS that sizes the sidebar.
+   * Default: `"--sidebar-menu-width"`
+   */
   cssProperty?: `--${string}`
-  /** Closest ancestor receiving cssProperty. Defaults to the target element. */
+  /**
+   * Selector passed to `targetRef.current.closest()` to find where `cssProperty` is set. Use a shared layout ancestor when the sidebar and adjacent content both depend on the width. When omitted, the property is set on the referenced sidebar element.
+   */
   scopeSelector?: string
-  /** Smallest allowed width in pixels. Default: 240. */
+  /**
+   * Smallest width the handle can write, in pixels. Use layout CSS for any additional responsive constraints.
+   * Default: `240`
+   */
   minWidth?: number
-  /** Largest allowed width in pixels. Default: 560. */
+  /**
+   * Largest width the handle can write, in pixels.
+   * Default: `560`
+   */
   maxWidth?: number
-  /** Width in pixels at which continued pointer dragging collapses the sidebar. Default: half of minWidth. */
+  /**
+   * Width in pixels at which continued pointer dragging calls onCollapse. Defaults to half of minWidth.
+   * Default: `minWidth / 2`
+   */
   collapseThreshold?: number
-  /** Called when pointer dragging reaches collapseThreshold. */
+  /**
+   * Called when pointer dragging reaches collapseThreshold. Below minWidth, the handle applies resistance to communicate that continued dragging can collapse the sidebar.
+   */
   onCollapse?: () => void
-  /** Keyboard resize step in pixels. Default: 16. */
+  /**
+   * Number of pixels added or removed when pressing ArrowRight or ArrowLeft.
+   * Default: `16`
+   */
   step?: number
-  /** Keyboard resize step in pixels when Shift is pressed. Default: 48. */
+  /**
+   * Number of pixels added or removed when pressing Shift together with ArrowRight or ArrowLeft.
+   * Default: `48`
+   */
   largeStep?: number
 }
 

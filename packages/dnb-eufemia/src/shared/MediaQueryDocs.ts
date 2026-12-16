@@ -22,12 +22,12 @@ export const MediaQueryProperties: PropertiesTableProps = {
     status: 'optional',
   },
   disabled: {
-    doc: 'If set to `true`, no media query is used, and the children are not rendered.',
+    doc: 'If set to `true`, no media query is evaluated and the children are not rendered.',
     type: 'boolean',
     status: 'optional',
   },
   correctRange: {
-    doc: 'Corrects the size of the media query ranges, so they do not overlap (e.g. `medium` will be from `40.00625em` to `60em`). Defaults to `true`.',
+    doc: 'Corrects the size of the media query ranges, e.g. `medium` will be from `40.00625em` to `60em`. Defaults to `true`.',
     type: 'boolean',
     status: 'optional',
   },
@@ -41,15 +41,4 @@ export const MediaQueryProperties: PropertiesTableProps = {
     type: 'React.ReactNode',
     status: 'optional',
   },
-
-  // Conditions given in `when` or `query`, not as properties.
-  min: undefined,
-  max: undefined,
-  screen: undefined,
-  minWidth: undefined,
-  maxWidth: undefined,
-  orientation: undefined,
-  all: undefined,
-  monochrome: undefined,
-  aspectRatio: undefined,
 }

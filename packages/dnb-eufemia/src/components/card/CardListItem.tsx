@@ -10,6 +10,9 @@ export type CardListItemProps = {
    * Use `true` to always center, or `"when-small"` to center only on small screens.
    */
   center?: boolean | 'when-small'
+  /**
+   * A Card or Card.Action element.
+   */
   children: ReactNode
 } & SpacingProps &
   Omit<HTMLProps<HTMLLIElement>, 'children'>

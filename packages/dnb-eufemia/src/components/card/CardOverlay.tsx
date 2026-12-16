@@ -6,16 +6,24 @@ import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 export type CardOverlayProps = Omit<StackProps, 'gap' | 'layoutEngine'> & {
   /**
-   * How much space between child items. Use `false` for no spacing. In vertical direction, `rowGap` is used instead when both are set. Defaults to `small`.
+   * How much space between child items. Use `false` for no spacing. In vertical direction, `rowGap` is used instead when both are set.
+   * Default: `'small'`
    */
   gap?: StackProps['gap']
   /**
-   * Select the internal Flex layout engine. Defaults to `css`.
+   * Select the internal Flex layout engine.
+   * Default: `'css'`
    */
   layoutEngine?: StackProps['layoutEngine']
-  /** Add a transparent-to-dark gradient behind the content. Defaults to true. */
+  /**
+   * Add a transparent-to-dark gradient behind the content.
+   * Default: `true`
+   */
   gradient?: boolean
-  /** Add progressive backdrop blur behind the content. Defaults to true. */
+  /**
+   * Add progressive backdrop blur behind the content. The gradient remains available in browsers without backdrop-filter support.
+   * Default: `true`
+   */
   blur?: boolean
 }
 

@@ -117,7 +117,7 @@ export const GlobalStatusAdvancedItemProperties: PropertiesTableProps = {
   text: {
     doc: 'The text appears as the status content. Besides plain text, you can send in a React component as well.',
     type: ['string', 'React.ReactNode'],
-    status: 'required',
+    status: 'optional',
   },
   itemId: {
     doc: 'Defines a unique ID for the item, so it can be updated individually: an item with the same `itemId` replaces the existing one. The go-to link of `statusAnchorUrl={true}` points to the element with this ID. Defaults to an ID made from the `text`.',
