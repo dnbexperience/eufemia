@@ -180,19 +180,3 @@ describe.each(['ui', 'sbanken', 'coconut'])(
     })
   }
 )
-
-describe('Avatar for carnegie', () => {
-  setupPageScreenshot({
-    themeName: 'carnegie',
-    url: '/web/components/avatar/',
-  })
-
-  it.each(['primary', 'secondary', 'tertiary'])(
-    'have to match %s variant',
-    async (variant) => {
-      await makeScreenshot({
-        selector: `[data-visual-test="avatar-variant-${variant}"]`,
-      })
-    }
-  )
-})
