@@ -10,10 +10,6 @@ export default defineConfig({
     ],
     environment: 'jsdom',
     setupFiles: ['vite/__tests__/setup.ts'],
-    css: {
-      // Vitest stubs stylesheets even when they are imported as raw text.
-      include: [/\.scss\?raw$/],
-    },
 
     // The llm-metadata tool imports portal TypeScript files with Node. Like
     // the portal scripts, hide the reparsing notice for the typeless package.
