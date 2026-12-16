@@ -1,6 +1,5 @@
 import type { PropertiesTableProps } from '../../shared/types'
 import {
-  fontSizeProperty,
   pickNumberFormatProps,
   skeletonProperty,
   spacingProperties,
@@ -13,7 +12,19 @@ export const TextProperties: PropertiesTableProps = {
     type: ['React.ReactNode'],
     status: 'optional',
   },
-  fontSize: fontSizeProperty,
+  fontSize: {
+    doc: 'Typography size for the text content. Defaults to `basis`.',
+    type: [
+      '"x-small"',
+      '"small"',
+      '"basis"',
+      '"medium"',
+      '"large"',
+      '"x-large"',
+      '"xx-large"',
+    ],
+    status: 'optional',
+  },
   fontWeight: {
     doc: 'Typography weight for the text content.',
     type: ['"regular"', '"medium"'],

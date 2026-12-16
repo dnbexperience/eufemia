@@ -22,6 +22,9 @@ type TextOwnProps = {
   /** @internal Not documented – used by internal sub-components only. */
   element?: ElementType
   srLabel?: ReactNode
+  /**
+   * Typography size for the text content. Defaults to `basis`.
+   */
   fontSize?: TypographySize
   /**
    * Typography weight for the text content.

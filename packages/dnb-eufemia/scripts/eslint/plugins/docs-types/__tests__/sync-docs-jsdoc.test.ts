@@ -939,6 +939,28 @@ tester.run('sync-docs-jsdoc', rule, {
 describe('extractDocsFromFile', () => {
   const { extractDocsFromFile } = ruleExports
 
+  it('reads shared entries only from files with Docs in the name', () => {
+    const docs = extractDocsFromFile(
+      path.join(fixturesDir, 'shared-entry/AlphaDocs.ts')
+    )
+
+    expect(docs.get('element')).toEqual({
+      doc: 'Shared element doc.',
+      defaultValue: null,
+    })
+    expect(docs.get('local')).toEqual({
+      doc: 'Local shared doc.',
+      defaultValue: null,
+    })
+    // Declared with `satisfies`
+    expect(docs.get('size')).toEqual({
+      doc: 'Shared size doc.',
+      defaultValue: null,
+    })
+    // Imported from notShared.ts, which the CI ESLint cache does not hash
+    expect(docs.has('other')).toBe(false)
+  })
+
   it('extracts doc strings from a basic Docs file', () => {
     const docsPath = path.join(fixturesDir, 'basic/BasicDocs.ts')
     const docs = extractDocsFromFile(docsPath)

@@ -95,6 +95,20 @@ function resolveObjectLiteral(identifier) {
   const sourceFile = identifier.getSourceFile()
   const name = identifier.text
 
+  // `{ … } satisfies X`, `{ … } as const` or `({ … })`
+  const unwrap = (node) => {
+    while (
+      node &&
+      (ts.isSatisfiesExpression?.(node) ||
+        ts.isAsExpression(node) ||
+        ts.isParenthesizedExpression(node))
+    ) {
+      node = node.expression
+    }
+
+    return node
+  }
+
   const findDeclared = (file, varName) => {
     let found = null
 
@@ -103,11 +117,13 @@ function resolveObjectLiteral(identifier) {
         !found &&
         ts.isVariableDeclaration(node) &&
         ts.isIdentifier(node.name) &&
-        node.name.text === varName &&
-        node.initializer &&
-        ts.isObjectLiteralExpression(node.initializer)
+        node.name.text === varName
       ) {
-        found = node.initializer
+        const initializer = unwrap(node.initializer)
+
+        if (initializer && ts.isObjectLiteralExpression(initializer)) {
+          found = initializer
+        }
       }
 
       ts.forEachChild(node, visit)
@@ -149,6 +165,14 @@ function resolveObjectLiteral(identifier) {
       .find((candidate) => fs.existsSync(candidate))
 
     if (!file) {
+      return null
+    }
+
+    // Only follow imports into files that the CI ESLint cache key hashes
+    // (`*Docs*.[jt]s(x)` in verify.yml), such as `StatDocsUtils.ts`.
+    // Otherwise a change to the shared entry would not re-check the
+    // components that use it.
+    if (!/Docs[^/]*\.[jt]sx?$/.test(path.basename(file))) {
       return null
     }
 
