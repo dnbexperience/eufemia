@@ -264,6 +264,27 @@ describe('Pagination bar', () => {
     expect(onChange).not.toHaveBeenCalled()
   })
 
+  it('does not call onChange or onLoad for events from the page content', () => {
+    const onChange = vi.fn()
+    const onLoad = vi.fn()
+    render(
+      <Pagination pageCount={5} onChange={onChange} onLoad={onLoad}>
+        {() => (
+          <>
+            <input type="checkbox" aria-label="Select" />
+            <img alt="" />
+          </>
+        )}
+      </Pagination>
+    )
+
+    fireEvent.click(document.querySelector('.dnb-pagination input'))
+    fireEvent.load(document.querySelector('.dnb-pagination img'))
+
+    expect(onChange).not.toHaveBeenCalled()
+    expect(onLoad).not.toHaveBeenCalled()
+  })
+
   it('keeps the selection when a late page arrives through onChange', () => {
     const requests: Record<number, () => void> = {}
     const { getByRole } = render(

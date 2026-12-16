@@ -117,6 +117,10 @@ const PaginationInstance = memo(function PaginationInstance(
     indicatorElement: _indicatorElement,
     placeMarkerBeforeContent: _placeMarkerBeforeContent,
     transformNavigationItem: _transformNavigationItem,
+    onChange: _onChange,
+    onStartup: _onStartup,
+    onLoad: _onLoad,
+    onEnd: _onEnd,
 
     ...attributes
   } = props as Record<string, unknown>
