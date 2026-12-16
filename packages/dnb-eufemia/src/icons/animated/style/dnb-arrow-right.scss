@@ -5,13 +5,6 @@ $extended: translateX(0.35em) scaleX(1.12)
   var(--icon-base-transform, scale(1));
 $interactive: 'dnb-icon--animated-arrow-right:not(.dnb-icon--animate)';
 
-:where(.dnb-anchor--icon-right:not(.dnb-anchor--no-style))
-  .dnb-icon--animated-arrow-right:last-child
-  svg {
-  // Keep the moving arrow inside the link's hover background and focus ring.
-  margin-right: 0.625em;
-}
-
 .dnb-icon--animated-arrow-right.dnb-icon--animate svg {
   transform-origin: var(--icon-base-transform-origin, right center);
   animation: dnb-icon-animated-arrow-right 650ms var(--easing-default) both;
@@ -22,6 +15,13 @@ $interactive: 'dnb-icon--animated-arrow-right:not(.dnb-icon--animate)';
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  :where(.dnb-anchor--icon-right:not(.dnb-anchor--no-style))
+    .dnb-icon--animated-arrow-right:last-child
+    svg {
+    // Keep the moving arrow inside the link's hover background and focus ring.
+    margin-right: 0.625em;
+  }
+
   .#{$interactive}.dnb-icon--animate-when-hover svg {
     transform-origin: var(--icon-base-transform-origin, right center);
     transition: transform 320ms var(--easing-default);
