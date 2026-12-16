@@ -26,6 +26,8 @@ function CloseButton(props: CloseButtonProps) {
     size = 'default',
     iconPosition = 'left',
     className = null,
+    // Closing does not change a value, so keep it available in disabled forms
+    disabled = false,
     ...buttonProps
   } = extendExistingPropsWithContext(
     props,
@@ -47,6 +49,7 @@ function CloseButton(props: CloseButtonProps) {
       size={size}
       iconPosition={iconPosition}
       className={clsx('dnb-modal__close-button', className)}
+      disabled={disabled}
       {...buttonProps}
     />
   )

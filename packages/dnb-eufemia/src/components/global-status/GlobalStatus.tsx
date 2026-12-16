@@ -706,6 +706,8 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
                 icon="close"
                 onClick={closeHandler}
                 iconPosition="left"
+                // Closing does not change a value, so keep it available in disabled forms
+                disabled={false}
               />
             )}
           </div>

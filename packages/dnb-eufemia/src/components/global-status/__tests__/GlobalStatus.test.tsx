@@ -72,6 +72,18 @@ describe('GlobalStatus component', () => {
     )
   })
 
+  it('keeps the close button enabled inside Form.Handler disabled', () => {
+    render(
+      <Form.Handler disabled>
+        <GlobalStatus show noAnimation text="Status" />
+      </Form.Handler>
+    )
+
+    expect(
+      document.querySelector('button.dnb-global-status__close-button')
+    ).toBeEnabled()
+  })
+
   it('title should have role of paragraph', () => {
     const { rerender } = render(
       <Provider locale="en-GB">
