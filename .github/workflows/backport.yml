@@ -27,10 +27,14 @@ permissions:
 jobs:
   backport:
     name: Open backport pull requests
+    # On the merge, only when the pull request has a label that starts with
+    # `backport `, so other merges start no runner.
     if: github.repository == 'dnbexperience/eufemia' &&
       github.event.pull_request.merged &&
-      (github.event.action == 'closed' ||
-      startsWith(github.event.label.name, 'backport '))
+      ((github.event.action == 'closed' &&
+      contains(toJSON(github.event.pull_request.labels.*.name), '"backport ')) ||
+      (github.event.action == 'labeled' &&
+      startsWith(github.event.label.name, 'backport ')))
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
