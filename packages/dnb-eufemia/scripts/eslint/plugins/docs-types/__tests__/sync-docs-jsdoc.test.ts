@@ -292,6 +292,21 @@ tester.run('sync-docs-jsdoc', rule, {
       `,
       filename: path.join(fixturesDir, 'multi-file/Gamma.tsx'),
     },
+
+    // ── A docs entry that refers to a shared object, such as
+    // `element: elementProperty`, is read from where it is declared ──
+    {
+      code: `
+        export type AlphaProps = {
+          /** Shared element doc. */
+          element?: string
+          /** Local shared doc. */
+          local?: string
+        }
+      `,
+      filename: path.join(fixturesDir, 'shared-entry/Alpha.tsx'),
+      options: [{ requireJsdoc: true }],
+    },
   ],
 
   invalid: [
@@ -883,6 +898,35 @@ tester.run('sync-docs-jsdoc', rule, {
           data: {
             docsFile: 'AlphaDocs.ts',
             expected: 'Font size of the alpha content.',
+          },
+        },
+      ],
+    },
+
+    // ── A shared docs entry is compared with its own text, not with a
+    // same-named entry in another docs file of the directory ──
+    {
+      code: `
+        export type AlphaProps = {
+          /** Beta element doc. */
+          element?: string
+        }
+      `,
+      output: `
+        export type AlphaProps = {
+          /**
+           * Shared element doc.
+           */
+          element?: string
+        }
+      `,
+      filename: path.join(fixturesDir, 'shared-entry/Alpha.tsx'),
+      errors: [
+        {
+          messageId: 'mismatchedJsdoc',
+          data: {
+            docsFile: 'AlphaDocs.ts',
+            expected: 'Shared element doc.',
           },
         },
       ],

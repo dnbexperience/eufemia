@@ -32,6 +32,9 @@ type TextOwnProps = {
    * Default: `false`
    */
   colorizeBySign?: boolean | number
+  /**
+   * Applies skeleton loading state.
+   */
   skeleton?: SkeletonShow
 }
 

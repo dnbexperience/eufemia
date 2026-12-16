@@ -21,6 +21,9 @@ type ContentOwnProps = {
    * Default: `"horizontal"`
    */
   direction?: 'horizontal' | 'vertical'
+  /**
+   * Applies skeleton loading state.
+   */
   skeleton?: SkeletonShow
 }
 

@@ -41,6 +41,9 @@ type LabelOwnProps = {
    * Default: `"plain"`
    */
   variant?: 'plain' | 'subtle'
+  /**
+   * Applies skeleton loading state.
+   */
   skeleton?: SkeletonShow
 }
 

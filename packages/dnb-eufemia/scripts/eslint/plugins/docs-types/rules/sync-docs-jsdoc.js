@@ -86,6 +86,85 @@ function extractGroupedDocsFromFile(filePath) {
   return groups
 }
 
+/**
+ * Returns the object literal that an identifier refers to, such as
+ * `elementProperty` in `element: elementProperty`. It can be declared in the
+ * same file or imported by name from a relative module.
+ */
+function resolveObjectLiteral(identifier) {
+  const sourceFile = identifier.getSourceFile()
+  const name = identifier.text
+
+  const findDeclared = (file, varName) => {
+    let found = null
+
+    const visit = (node) => {
+      if (
+        !found &&
+        ts.isVariableDeclaration(node) &&
+        ts.isIdentifier(node.name) &&
+        node.name.text === varName &&
+        node.initializer &&
+        ts.isObjectLiteralExpression(node.initializer)
+      ) {
+        found = node.initializer
+      }
+
+      ts.forEachChild(node, visit)
+    }
+
+    visit(file)
+    return found
+  }
+
+  const local = findDeclared(sourceFile, name)
+
+  if (local) {
+    return local
+  }
+
+  for (const statement of sourceFile.statements) {
+    if (
+      !ts.isImportDeclaration(statement) ||
+      !ts.isStringLiteral(statement.moduleSpecifier) ||
+      !statement.moduleSpecifier.text.startsWith('.')
+    ) {
+      continue
+    }
+
+    const elements = statement.importClause?.namedBindings?.elements ?? []
+    const element = elements.find((el) => el.name.text === name)
+
+    if (!element) {
+      continue
+    }
+
+    const importedName = (element.propertyName ?? element.name).text
+    const base = path.resolve(
+      path.dirname(sourceFile.fileName),
+      statement.moduleSpecifier.text
+    )
+    const file = ['.ts', '.tsx', '.js', '/index.ts', '/index.js']
+      .map((ext) => base + ext)
+      .find((candidate) => fs.existsSync(candidate))
+
+    if (!file) {
+      return null
+    }
+
+    const imported = ts.createSourceFile(
+      file,
+      fs.readFileSync(file, 'utf-8'),
+      ts.ScriptTarget.Latest,
+      true
+    )
+
+    return findDeclared(imported, importedName)
+  }
+
+  return null
+}
+
 function extractFromObjectLiteral(objLiteral, docs) {
   for (const prop of objLiteral.properties) {
     if (!ts.isPropertyAssignment(prop)) {
@@ -97,14 +176,19 @@ function extractFromObjectLiteral(objLiteral, docs) {
       continue
     }
 
-    if (!ts.isObjectLiteralExpression(prop.initializer)) {
+    // A shared entry, such as `element: elementProperty`
+    const entry = ts.isIdentifier(prop.initializer)
+      ? resolveObjectLiteral(prop.initializer)
+      : prop.initializer
+
+    if (!entry || !ts.isObjectLiteralExpression(entry)) {
       continue
     }
 
     let doc = null
     let defaultValue = null
 
-    for (const innerProp of prop.initializer.properties) {
+    for (const innerProp of entry.properties) {
       if (!ts.isPropertyAssignment(innerProp)) {
         continue
       }
