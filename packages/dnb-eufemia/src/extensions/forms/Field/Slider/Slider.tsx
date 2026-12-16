@@ -166,6 +166,7 @@ function SliderComponent(props: FieldSliderProps) {
     ...sharedFieldBlockProps,
     id: id,
     forId: `${id}-slider-thumb-0`,
+    className: props.className,
     width,
     ...pickSpacingProps(props),
   }
