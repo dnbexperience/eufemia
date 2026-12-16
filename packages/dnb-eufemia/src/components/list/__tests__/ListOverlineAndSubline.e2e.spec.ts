@@ -80,5 +80,18 @@ for (const width of [1024, 360]) {
         })
       }
     })
+
+    test('keeps the row height when a subline starts the end cell', async ({
+      page,
+    }) => {
+      const height = (testId: string) =>
+        page
+          .getByTestId(testId)
+          .evaluate((item) => item.getBoundingClientRect().height)
+
+      expect(await height('end-subline-first')).toBe(
+        await height('end-detail')
+      )
+    })
   })
 }
