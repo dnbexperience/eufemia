@@ -36,6 +36,38 @@ describe('DateFormat', () => {
     } as unknown as typeof Intl.DateTimeFormat)
   }
 
+  it.each([
+    ['date', '2024-01-01'],
+    ['duration', 'PT2H'],
+    ['invalid date', 'invalid'],
+  ])('sets the given attributes on the %s element', (_, value) => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => null)
+
+    render(
+      <DateFormat
+        value={value}
+        className="custom-class"
+        id="custom-id"
+        title="Custom title"
+        aria-label="Custom label"
+        aria-labelledby="custom-labelledby"
+        aria-describedby="custom-describedby"
+      />
+    )
+
+    const element = document.querySelector('.dnb-date-format')
+    expect(element).toHaveClass('custom-class')
+    expect(element).toHaveAttribute('id', 'custom-id')
+    expect(element).toHaveAttribute('title', 'Custom title')
+    expect(element).toHaveAttribute('aria-label', 'Custom label')
+    expect(element).toHaveAttribute('aria-labelledby', 'custom-labelledby')
+    expect(element.getAttribute('aria-describedby')).toContain(
+      'custom-describedby'
+    )
+
+    log.mockRestore()
+  })
+
   describe('animated updates', () => {
     it('isolates the complete date so numeric fields keep their order', () => {
       render(
