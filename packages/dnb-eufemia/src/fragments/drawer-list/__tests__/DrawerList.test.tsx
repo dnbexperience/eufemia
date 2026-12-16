@@ -114,6 +114,22 @@ describe('DrawerList component', () => {
     expect(element.hasAttribute('arrowPosition')).toBe(false)
   })
 
+  it('does not forward the minHeight and groups props to the DOM', () => {
+    render(
+      <DrawerList
+        {...props}
+        data={mockData}
+        skipPortal
+        minHeight={10}
+        groups={['Group']}
+      />
+    )
+
+    const element = document.querySelector('.dnb-drawer-list')
+    expect(element).not.toHaveAttribute('minheight')
+    expect(element).not.toHaveAttribute('groups')
+  })
+
   it('should skip portal when skipPortal is set', () => {
     render(<DrawerList {...props} data={mockData} skipPortal />)
     expect(
