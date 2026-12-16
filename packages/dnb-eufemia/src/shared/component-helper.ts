@@ -302,7 +302,11 @@ export function convertJsxToString(
             word = process(word)
           }
           if (typeof word === 'string') {
-            acc = separator ? (acc + separator + word).trim() : acc + word
+            if (separator) {
+              acc = (acc + separator + word).trim()
+            } else {
+              acc += /\s$/.test(acc) ? word.replace(/^\s+/, '') : word
+            }
           }
           return acc
         }, '')
