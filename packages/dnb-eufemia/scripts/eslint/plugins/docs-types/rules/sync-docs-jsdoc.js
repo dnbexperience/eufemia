@@ -758,21 +758,24 @@ module.exports = {
             isComponentProps: true,
           }
         }
+      }
 
-        // A props type named after the docs file, such as "NumberFormatProps"
-        // for "NumberFormatDocs.ts", when no export group has its name.
-        const shared = !group && docsData.prefixMap.get(base)
+      // A props type named after the docs file, such as "NumberFormatProps"
+      // for "NumberFormatDocs.ts", when no export group has its name.
+      const shared =
+        base &&
+        !docsData.groupMap.has(base) &&
+        docsData.prefixMap.get(base)
 
-        if (
-          shared &&
-          /(Props|Properties)$/.test(typeName) &&
-          shared.props.has(propName)
-        ) {
-          return {
-            entry: shared.props.get(propName),
-            docsFile: shared.file,
-            matchedType: isDirectMember(node),
-          }
+      if (
+        shared &&
+        /(Props|Properties)$/.test(typeName) &&
+        shared.props.has(propName)
+      ) {
+        return {
+          entry: shared.props.get(propName),
+          docsFile: shared.file,
+          isComponentProps: true,
         }
       }
 
