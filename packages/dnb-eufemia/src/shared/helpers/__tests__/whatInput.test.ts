@@ -358,6 +358,33 @@ describe('whatInput deferred setup', () => {
     )
   })
 
+  it('sets up even when the browser never becomes idle', async () => {
+    process.env.NODE_ENV = 'production'
+    vi.useFakeTimers()
+
+    // A busy page gets no idle periods, so only the timeout runs the callback
+    vi.stubGlobal(
+      'requestIdleCallback',
+      vi.fn((callback: () => void, options?: { timeout?: number }) => {
+        if (options?.timeout !== undefined) {
+          setTimeout(callback, options.timeout)
+        }
+      })
+    )
+
+    await import('../whatInput')
+
+    expect(
+      document.documentElement.getAttribute('data-whatinput')
+    ).toBeNull()
+
+    vi.advanceTimersByTime(1000)
+
+    expect(document.documentElement.getAttribute('data-whatinput')).toBe(
+      'initial'
+    )
+  })
+
   it('falls back to setTimeout when requestIdleCallback is unavailable', async () => {
     process.env.NODE_ENV = 'production'
 

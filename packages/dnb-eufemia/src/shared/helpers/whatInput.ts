@@ -209,14 +209,16 @@ function specificKeys(arr: string[]) {
 // data-whatintent attributes are not added during SSR hydration.
 // The attributes are set on <html> (outside React's hydration root)
 // but the event listeners should not fire until the page is
-// interactive. In test environments, set up synchronously so
-// assertions work immediately after dispatching events.
+// interactive. A busy page may not become idle for seconds, so the
+// timeout makes sure keyboard focus styles still work early on.
+// In test environments, set up synchronously so assertions work
+// immediately after dispatching events.
 if (typeof document !== 'undefined' && typeof window !== 'undefined') {
   if (process.env.NODE_ENV === 'test') {
     setUp()
   } else if (typeof requestIdleCallback === 'function') {
     // eslint-disable-next-line compat/compat
-    requestIdleCallback(setUp)
+    requestIdleCallback(setUp, { timeout: 200 })
   } else {
     setTimeout(setUp, 0)
   }
