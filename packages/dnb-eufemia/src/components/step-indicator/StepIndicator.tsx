@@ -5,6 +5,7 @@
 
 import { useContext } from 'react'
 import type { HTMLProps, MouseEvent, ReactNode } from 'react'
+import { clsx } from 'clsx'
 import { useSpacing } from '../space/SpacingUtils'
 import Card from '../Card'
 import CardContext from '../card/CardContext'
@@ -147,7 +148,7 @@ function StepIndicator({
         <Card
           align="stretch"
           {...useSpacing(restOfProps, {
-            className: 'dnb-step-indicator',
+            className: clsx('dnb-step-indicator', restOfProps.className),
           })}
           backgroundColor="var(--step-indicator-trigger-content-background)"
           outset={outset}
