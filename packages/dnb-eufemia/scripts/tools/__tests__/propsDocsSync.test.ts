@@ -162,6 +162,31 @@ describe('createRenderedCheck', () => {
     expect(unrendered('chat/ChatDocs#ChatProperties')).toBe(false)
   })
 
+  it('matches the original name of an aliased Portal import', () => {
+    const isRendered = createRenderedCheck(
+      [
+        "import { CardProperties as ListCardProperties } from '@dnb/eufemia/src/list/ListDocs'",
+      ],
+      docsSources
+    )
+
+    expect(isRendered('list/ListDocs#CardProperties')).toBe(true)
+    expect(isRendered('list/ListDocs#ListCardProperties')).toBe(false)
+  })
+
+  it('stops at a re-export cycle', () => {
+    const isRendered = createRenderedCheck(
+      [],
+      new Map([
+        ['a/ADocs.ts', "export * from '../b/BDocs'"],
+        ['b/BDocs.ts', "export { XProperties } from '../a/ADocs'"],
+      ])
+    )
+
+    expect(isRendered('a/ADocs#XProperties')).toBe(false)
+    expect(isRendered('b/BDocs#XProperties')).toBe(false)
+  })
+
   it('counts an import from another Docs file', () => {
     const isRendered = createRenderedCheck([], docsSources)
 
