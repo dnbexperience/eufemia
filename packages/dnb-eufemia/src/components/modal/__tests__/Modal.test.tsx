@@ -106,9 +106,9 @@ describe('Modal component', () => {
     expect(window.__modalStack).toHaveLength(0)
   })
 
-  it('disables the close button with closeButtonAttributes', () => {
+  it('disables the close button with closeButtonProps', () => {
     render(
-      <Modal open noAnimation closeButtonAttributes={{ disabled: true }}>
+      <Modal open noAnimation closeButtonProps={{ disabled: true }}>
         <DialogContent />
       </Modal>
     )
