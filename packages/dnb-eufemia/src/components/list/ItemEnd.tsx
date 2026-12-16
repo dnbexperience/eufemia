@@ -1,4 +1,4 @@
-import { useContext } from 'react'
+import { Children, isValidElement, useContext } from 'react'
 import { clsx } from 'clsx'
 import type { FlexItemAllProps as FlexItemProps } from '../flex/Item'
 import FlexItem from '../flex/Item'
@@ -9,6 +9,7 @@ import type { DynamicElement } from '../../shared/types'
 import Context from '../../shared/Context'
 import useSkeletonContext from './useSkeletonContext'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
+import ItemSubline from './ItemSubline'
 
 /**
  * Props for List.Cell.End (ItemEnd).
@@ -48,6 +49,9 @@ function ItemEnd(props: ItemEndProps) {
   const inheritedSkeleton = useContext(ListContext)?.skeleton
   const appliedSkeleton = skeleton ?? inheritedSkeleton
   const skeletonContext = useSkeletonContext(appliedSkeleton)
+  const firstChild = Children.toArray(children)[0]
+  const startsWithSubline =
+    isValidElement(firstChild) && firstChild.type === ItemSubline
 
   const content = (
     <FlexItem
@@ -55,6 +59,7 @@ function ItemEnd(props: ItemEndProps) {
         'dnb-list__item__end',
         fontSize && `dnb-t__size--${fontSize}`,
         fontWeight === 'medium' && 'dnb-t__weight--medium',
+        startsWithSubline && 'dnb-list__item__end--subline-first',
         appliedSkeleton && createSkeletonClass('font', true),
         className
       )}

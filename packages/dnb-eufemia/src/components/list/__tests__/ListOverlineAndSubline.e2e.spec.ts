@@ -24,6 +24,8 @@ for (const width of [1024, 360]) {
         'accordion',
         'center',
         'end-detail',
+        'end-subline-first',
+        'end-text-detail',
         'small-title',
       ]) {
         await test.step(`aligns the cells with the title line (${testId})`, async () => {
