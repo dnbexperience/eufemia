@@ -43,18 +43,33 @@ export type NumberFormatTooltip = string | (() => ReactNode) | ReactNode
 export type NumberFormatChildren = ReactNode | (() => ReactNode)
 
 export type NumberFormatProps = {
+  /**
+   * Used to create the `id` of the tooltip. Defaults to a random id.
+   */
   id?: string
-  /** The numeric or string value to format. */
+  /**
+   * A number or a string containing a number.
+   */
   value?: NumberFormatValue
-  /** BCP 47 locale string for formatting, e.g. `nb-NO`, `en-US`. Defaults to context locale. */
+  /**
+   * Use a [2 Letter Language Code](https://www.sitepoint.com/iso-2-letter-language-codes/) or an extended code such as `nb-NO`. Use `auto` to detect the locale from the browser (`navigator.language`). Defaults to the Norwegian locale: `nb-NO`.
+   */
   locale?: string
-  /** Content placed before the formatted value. Can be a string or React element. */
+  /**
+   * Add a string or React component before the number, including white space.
+   */
   prefix?: NumberFormatPrefix
-  /** Content placed after the formatted value. Can be a string or React element. */
+  /**
+   * Appends a string or React component after the number, including white space. When the suffix is a string starting with `/`, no space is added (e.g. `suffix="/mnd"` renders "123/mnd").
+   */
   suffix?: NumberFormatSuffix
-  /** Formats the value as a currency. Pass `true` for locale default or a currency code string (e.g. `NOK`, `USD`). */
+  /**
+   * Currency code (ISO 4217) or `true` to use the default `NOK`. Defaults to `true` when using `NumberFormat.Currency`. Uses two decimals by default.
+   */
   currency?: NumberFormatCurrency
-  /** How to display the currency: `code` (NOK), `name` (Norwegian krone), `symbol` (kr), or `narrowSymbol`. */
+  /**
+   * Use either empty/false to hide the sign/name or use `code` (NOK), `name` (kroner), `symbol` (kr) or `narrowSymbol` (for a shorter symbol variant). Defaults to `narrowSymbol` when the locale is `no` else we default to `code`.
+   */
   currencyDisplay?:
     | 'code'
     | 'name'
@@ -62,17 +77,29 @@ export type NumberFormatProps = {
     | 'narrowSymbol'
     | ''
     | false
-  /** Position of the currency symbol relative to the value: `auto`, `before`, or `after`. */
+  /**
+   * Use either `before` or `after` to change/define the position of the currency. Defaults to `auto` (Browser API defaults, but with an exception, if the locale is `nb-NO` or `no`, use after as the default position).
+   */
   currencyPosition?: NumberFormatCurrencyPosition
-  /** Compact number display. `short` (e.g., 1.2K), `long` (e.g., 1.2 thousand), or `true` for short. */
+  /**
+   * Shortens any number or currency including an abbreviation. Available on both `NumberFormat.Number` and `NumberFormat.Currency`. It gives you zero decimal by default `decimals={0}`. Use either `short` or `long`. Defaults to `short` if `true` is given.
+   */
   compact?: NumberFormatCompact
-  /** If `true`, renders the value in monospace font for tabular alignment. */
+  /**
+   * Sets the font to [DNB Mono Regular](/web/layout-and-typography/typography/design-guidance/#dnbmono-regular).
+   */
   monospace?: boolean
-  /** Cascades digits from left to right, 25 ms apart with a 160 ms slide per digit. New leading digits enter immediately. Reduced motion disables animation. Reserve width to avoid width changes. */
+  /**
+   * Cascades digits from left to right, 25 ms apart with a 160 ms slide per digit. New leading digits enter immediately. The direction follows the value. Currency and percent symbols slide horizontally when their position changes. Use `{ reserveWidth: "9ch" }` to reserve space for the largest expected number. Initial values, newly available data and formatting changes appear immediately. Respects reduced motion. Available on Number, Currency and Percent. Defaults to `false`.
+   */
   animate?: boolean | { reserveWidth?: string }
-  /** Additional `Intl.NumberFormat` options for custom formatting. */
+  /**
+   * Accepts all [Intl.NumberFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat) options as an object - can also be a JSON given as the parameter e.g. `options={{ 'minimumFractionDigits': 2 }}`.
+   */
   options?: NumberFormatOptions
-  /** Fixed number of decimal digits to display. */
+  /**
+   * Set a number to define the number of decimals. Like `decimals="0"` will ensure that decimals are simply not shown. The default decimals for currency usage are `2` (Browser API default).
+   */
   decimals?: NumberFormatDecimals
   /** Use `false` to disable the auto select all on the first click. Defaults to `true`. */
   selectAll?: boolean
@@ -82,23 +109,41 @@ export type NumberFormatProps = {
   copySelection?: boolean
   /** If set to `true` the copy&paste value will be provided without e.g. a currency sign or a percent sign. Defaults to `false`. */
   cleanCopyValue?: boolean
-  /** Rounding strategy: `omit` (truncate), `half-even` (banker's rounding), or `half-up`. */
+  /**
+   * If `omit` is given, the decimal will NOT be rounded. If set to `half-even`, the value will be rounded to the nearest even number. If set to `half-up`, the fractional part is 0.5 or greater, the number is rounded up. If the fractional part is less than 0.5, the number is rounded down. Defaults to `half-up`.
+   */
   rounding?: 'omit' | 'half-even' | 'half-up'
-  /** Controls display of positive/negative signs: `auto`, `always`, `exceptZero`, `negative`, `never`. */
+  /**
+   * When to display the sign for the number. Use `auto` (default) for negative numbers only, `always` to always display sign, `exceptZero` for positive and negative numbers but not zero, `negative` for negative numbers only, excluding negative zero, or `never` to never display sign.
+   */
   signDisplay?: NumberFormatSignDisplay
   /** If set to `true` a dirty string will be parsed to extract the number (`prefix -123.45 suffix` would result in e.g. `kr -123,45`). */
   clean?: boolean
-  /** Screen-reader-only label for the formatted value for accessibility. */
+  /**
+   * Will add a visually hidden label, to give screen reader users the missing context to more easily understand what the number represents.
+   */
   srLabel?: ReactNode
-  /** HTML element to render as. Defaults to `span`. */
+  /**
+   * Define what HTML element should be used. Defaults to `<span>`.
+   */
   element?: NumberFormatElement
-  /** Tooltip content shown on hover over the formatted value. */
+  /**
+   * Provide a string or a React Element to be shown as the tooltip content.
+   */
   tooltip?: NumberFormatTooltip
-  /** If `true`, renders a skeleton loading placeholder instead of the value. */
+  /**
+   * If set to `true`, an overlaying skeleton with animation will be shown.
+   */
   skeleton?: SkeletonShow
   className?: string
+  /**
+   * The number to format, used when `value` is not given.
+   */
   children?: NumberFormatChildren
   style?: CSSProperties
+  /**
+   * The `lang` attribute of the element. Defaults to the locale used for formatting. It also selects the translations, such as the copy message.
+   */
   lang?: string
 }
 

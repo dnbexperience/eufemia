@@ -335,8 +335,13 @@ function stripDocsSuffix(varName) {
 // deliberately differs from stripDocsSuffix: source types can be "...AllProps"
 // but never "...Events", whereas docs exports can be "...Events" but never
 // "...AllProps". Keep both in sync with their respective naming conventions.
+// "...BaseProps" is the shared part of a component's props, such as
+// "SidebarMenuGroupBaseProps" for SidebarMenu.Group.
 function stripTypeSuffix(typeName) {
-  return typeName.replace(/(AllProps|OwnProps|Props|Properties)$/, '')
+  return typeName.replace(
+    /(AllProps|BaseProps|OwnProps|Props|Properties)$/,
+    ''
+  )
 }
 
 function getDocsMap(dir, sourceBasename) {
@@ -361,6 +366,13 @@ function getDocsMap(dir, sourceBasename) {
   // Groups sharing a base (e.g. "MenuRootProperties" and "MenuRootEvents")
   // are merged together.
   const groupMap = new Map()
+
+  // The entries of each docs file that every export group in it agrees on,
+  // keyed by the file's component prefix, e.g. "NumberFormat" for
+  // "NumberFormatDocs.ts". They document a shared props type that has no
+  // export group of its own, such as "NumberFormatProps", which all the
+  // NumberFormat variants use.
+  const prefixMap = new Map()
 
   // Whether the source file name maps to a docs file in this directory,
   // either by sharing its prefix (e.g. "FilterSortButton" ↔ "FilterDocs")
@@ -398,6 +410,33 @@ function getDocsMap(dir, sourceBasename) {
       // Derive the component prefix from the docs filename,
       // e.g. "FilterDocs.ts" → "Filter"
       const docsPrefix = file.replace(/Docs\.[jt]sx?$/, '')
+
+      // An entry is shared only when every group that has the key gives
+      // the same doc and default value. A key that the groups describe
+      // differently is left out, because there is no single source of truth.
+      const sharedProps = new Map()
+      const conflicting = new Set()
+
+      for (const [, props] of groups) {
+        for (const [key, value] of props) {
+          const known = sharedProps.get(key)
+
+          if (!known) {
+            sharedProps.set(key, value)
+          } else if (
+            known.doc !== value.doc ||
+            known.defaultValue !== value.defaultValue
+          ) {
+            conflicting.add(key)
+          }
+        }
+      }
+
+      for (const key of conflicting) {
+        sharedProps.delete(key)
+      }
+
+      prefixMap.set(docsPrefix, { props: sharedProps, file })
 
       // Derive the sub-component name from the source filename,
       // e.g. sourceBasename "FilterSortButton" with prefix "Filter"
@@ -474,6 +513,7 @@ function getDocsMap(dir, sourceBasename) {
     docs,
     fileMap,
     groupMap,
+    prefixMap,
     fileCount: files.length,
     // A missing source basename is treated as "matched": there is nothing to
     // disambiguate by, so fall back to the merged map rather than skipping.
@@ -627,6 +667,22 @@ module.exports = {
           return {
             entry: group.props.get(propName),
             docsFile: group.file,
+            matchedType: isDirectMember(node),
+          }
+        }
+
+        // A props type named after the docs file, such as "NumberFormatProps"
+        // for "NumberFormatDocs.ts", when no export group has its name.
+        const shared = !group && docsData.prefixMap.get(base)
+
+        if (
+          shared &&
+          /(Props|Properties)$/.test(typeName) &&
+          shared.props.has(propName)
+        ) {
+          return {
+            entry: shared.props.get(propName),
+            docsFile: shared.file,
             matchedType: isDirectMember(node),
           }
         }

@@ -406,7 +406,7 @@ type SidebarMenuHeaderBaseProps = Omit<
   'title' | 'children'
 > & {
   /**
-   * Kept for backwards compatibility and has no effect.
+   * Deprecated compatibility property with no effect. Header is a visual menu label.
    * @deprecated SidebarMenu.Header is a visual menu label.
    */
   headingLevel?: number
