@@ -423,6 +423,12 @@ describe('path helpers', () => {
     ).toBe('src/components/button/Button.js')
   })
 
+  it('keeps package-relative asset paths, as listed for untracked files', () => {
+    expect(toPackageRelativePath('assets/flags/1x1/no.svg')).toBe(
+      'assets/flags/1x1/no.svg'
+    )
+  })
+
   it('does not treat portal visual docs as global visual impact', () => {
     expect(
       isGlobalVisualImpact(

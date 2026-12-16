@@ -1,5 +1,6 @@
 import path from 'node:path'
 import {
+  ASSETS_PATH_PREFIX,
   DEFAULT_IMPACTED_THRESHOLD,
   GLOBAL_VISUAL_FILES,
   GLOBAL_VISUAL_FONT_PATTERN,
@@ -30,6 +31,7 @@ export function toPackageRelativePath(
   if (
     normalizedPath.startsWith('src/') ||
     normalizedPath.startsWith('scripts/') ||
+    normalizedPath.startsWith(ASSETS_PATH_PREFIX) ||
     normalizedPath === 'package.json' ||
     normalizedPath === 'vitest.config.screenshots.mts'
   ) {
