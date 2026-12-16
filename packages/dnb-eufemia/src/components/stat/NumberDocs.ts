@@ -7,6 +7,7 @@ import {
   colorizeBySignProperty,
   currencyPositionProperty,
   currencyProperty,
+  decimalsProperty,
   mainSizeProperty,
   mainWeightProperty,
   pickNumberFormatProps,
@@ -34,6 +35,7 @@ export const NumberProperties: PropertiesTableProps = {
   ]),
   currency: currencyProperty,
   currencyPosition: currencyPositionProperty,
+  decimals: decimalsProperty,
   children: {
     doc: 'The value to format, as an alternative to `value`. Only used when `value` is not set.',
     type: ['string', 'number'],

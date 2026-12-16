@@ -28,6 +28,7 @@ type AmountOwnProps = Omit<
   | 'currency'
   | 'currencyDisplay'
   | 'currencyPosition'
+  | 'decimals'
   | 'element'
 > & {
   children?: string | number
@@ -38,9 +39,13 @@ type AmountOwnProps = Omit<
   currency?: NumberFormatProps['currency']
   currencyDisplay?: NumberFormatProps['currencyDisplay']
   /**
-   * Use either `before` or `after` to change/define the position of the currency. Defaults to `auto` (Browser API defaults, but with an exception: if the locale ends with `no`, `nb` or `nn`, such as `nb-NO`, use after as the default position).
+   * Use either `before` or `after` to change/define the position of the currency. Defaults to `auto` (Browser API defaults, but with an exception: if the locale ends with `no`, `nb` or `nn`, such as `nb-NO`, use after as the default position). When `currencyPosition` is not set, and `signDisplay` is `always` or `suffix` starts with `/`, the currency is placed after the amount.
    */
   currencyPosition?: NumberFormatProps['currencyPosition']
+  /**
+   * Set a number to define the number of decimals. Like `decimals={0}` will ensure that decimals are simply not shown. Defaults to `0`.
+   */
+  decimals?: NumberFormatProps['decimals']
   /**
    * Typography size fallback used for both main and auxiliary content. Use `inherit` to match the font size and line height of the parent element. `mainSize` and `auxiliarySize` override this value. If omitted, default is `large` (`basis` when nested inside `Stat.Trend` or `Stat.Info`, unless any size prop is set).
    */
