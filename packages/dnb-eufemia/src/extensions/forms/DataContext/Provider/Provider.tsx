@@ -1186,10 +1186,9 @@ export default function Provider<Data extends JsonObject>(
     ) {
       cacheRef.current.shared = sharedData.data
 
+      // Use the data set by clearData instead of merging in the previous data
       if (isEmptyDataRef.current) {
-        return (
-          Array.isArray(internalDataRef.current) ? [] : clearedData
-        ) as Data
+        return sharedData.data
       }
 
       return {
