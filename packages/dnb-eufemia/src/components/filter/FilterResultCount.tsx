@@ -15,10 +15,25 @@ import HeightAnimation from '../HeightAnimation'
 import Skeleton from '../skeleton/Skeleton'
 
 export type FilterResultCountProps = {
+  /**
+   * Links to a `Filter.Root` by its `id`. Reads `resultCount` from the shared filter state.
+   */
   connectedTo?: string
+  /**
+   * The number of results to display. When omitted, falls back to the `resultCount` from the linked `connectedTo` or nearest `Filter.Root`.
+   */
   resultCount?: number
+  /**
+   * When `true`, the result count is always visible even when no filters or search text are active. By default, the count is only shown when filters are active.
+   */
   alwaysVisible?: boolean
+  /**
+   * Custom message to display instead of the default translated text.
+   */
   children?: string
+  /**
+   * Custom CSS class name.
+   */
   className?: string
 } & SpacingProps
 

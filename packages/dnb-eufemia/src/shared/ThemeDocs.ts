@@ -46,4 +46,9 @@ export const ThemeProperties: PropertiesTableProps = {
     type: ['"native"', '"web"'],
     status: 'optional',
   },
+  element: {
+    doc: 'Define the type of element that wraps the content and gets the theme classes. Use `false` to render no wrapper element. Defaults to `div`.',
+    type: ['string', 'React.Element', 'false'],
+    status: 'optional',
+  },
 }

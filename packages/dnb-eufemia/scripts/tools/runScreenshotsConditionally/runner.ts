@@ -3,15 +3,21 @@ import { appendFileSync } from 'node:fs'
 import path from 'node:path'
 import { log } from '../../lib'
 import {
+  ASSETS_PATH_PREFIX,
   CI_ALWAYS_RUN_BRANCHES,
   NON_VISUAL_SOURCE_FILES,
   NON_VISUAL_SOURCE_PATH_PREFIXES,
+  PACKAGE_PREFIX,
   PORTAL_DOCS_REPO_PREFIX,
   RUN_ALL_COMMIT_FLAG,
   RUN_ALL_ENV_VAR,
 } from './config'
 import { createContext } from './context'
-import { loadScssDependencyMap } from './dependencyMaps'
+import {
+  findScssFilesReferencingAssets,
+  loadScssDependencyMap,
+  readScssFilesWithContent,
+} from './dependencyMaps'
 import { loadTsDependencyMap } from './tsDependencyGraph'
 import {
   findCompositionImpactedTests,
@@ -29,6 +35,7 @@ import {
   getGlobalImpactCauses,
   toPackageRelativePath,
 } from './selection'
+import type { RunnerContext } from './types'
 
 type CliOptions = {
   shouldExplain: boolean
@@ -43,6 +50,38 @@ const VISUAL_LOG_LABEL =
 
 function logWithLabel(message: string): string {
   return `${VISUAL_LOG_LABEL} ${message}`
+}
+
+// Style files that load a changed asset with url() count as changed, so their screenshot tests run
+function addScssFilesReferencingChangedAssets(
+  context: RunnerContext,
+  changedFiles: string[]
+): string[] {
+  const assetPaths = changedFiles
+    .map((repoPath) => toPackageRelativePath(repoPath))
+    .filter((packagePath) => packagePath?.startsWith(ASSETS_PATH_PREFIX))
+
+  if (assetPaths.length === 0) {
+    return changedFiles
+  }
+
+  const referencingFiles = findScssFilesReferencingAssets(
+    readScssFilesWithContent(context),
+    assetPaths
+  )
+
+  referencingFiles.forEach((scssFile) => {
+    log.info(logWithLabel(`Changed assets are loaded by ${scssFile}.`))
+  })
+
+  return Array.from(
+    new Set([
+      ...changedFiles,
+      ...referencingFiles.map(
+        (scssFile) => `${PACKAGE_PREFIX}${scssFile}`
+      ),
+    ])
+  )
 }
 
 function getCiBranchName(): string | null {
@@ -281,7 +320,10 @@ export async function runScreenshotsTests() {
     return
   }
 
-  const changedFiles = await getChangedFiles(context, changedFilesMode)
+  const changedFiles = addScssFilesReferencingChangedAssets(
+    context,
+    await getChangedFiles(context, changedFilesMode)
+  )
 
   if (changedFiles.length === 0) {
     log.info(

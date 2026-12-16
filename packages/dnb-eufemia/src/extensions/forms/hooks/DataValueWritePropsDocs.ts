@@ -16,6 +16,11 @@ export const DataValueWritePropsProperties: PropertiesTableProps = {
     type: 'string',
     status: 'optional',
   },
+  itemPath: {
+    doc: 'Path relative to the current Iterate element. Used when the field is inside an Iterate context.',
+    type: 'string',
+    status: 'optional',
+  },
   info: {
     doc: 'Info message shown below / after the field by default. Use `statusPosition="above"` to show status messages above the field. When provided as a function, the function will be called with the current value as argument. The second parameter is an object with `{ conditionally, getValueByPath, getFieldByPath }`. To show the message first after the user has interacted with the field, you can call and return `conditionally` function with a callback and with options: `conditionally(() => \'Your message\', { showInitially: true })`.',
     type: ['React.ReactNode', 'Array<React.ReactNode>', 'function'],
@@ -103,6 +108,27 @@ export const DataValueWritePropsProperties: PropertiesTableProps = {
     type: 'function',
     status: 'optional',
   },
+
+  // For building custom fields, documented with useFieldProps.
+  id: undefined,
+  readOnly: undefined,
+  htmlAttributes: undefined,
+  exportValidators: undefined,
+  validateRequired: undefined,
+  transformValue: undefined,
+  provideAdditionalArgs: undefined,
+  toInput: undefined,
+  toEvent: undefined,
+  fromInput: undefined,
+  fromExternal: undefined,
+
+  // Documented by the fields that support them, such as Field.String.
+  name: undefined,
+  placeholder: undefined,
+  autoComplete: undefined,
+
+  // Not documented yet.
+  props: undefined,
 }
 
 export const DataValueWritePropsEvents: PropertiesTableProps = {

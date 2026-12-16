@@ -16,6 +16,7 @@ import type { TabsProps } from '../Tabs'
 import Tabs from '../Tabs'
 import type { TabsTabElement } from '../types'
 import Input from '../../input/Input'
+import { Form } from '../../../extensions/forms'
 
 const props: TabsProps = { id: 'id' }
 
@@ -824,6 +825,35 @@ describe('Tabs disabled with tooltip', () => {
       expect.objectContaining({ focusKey: 'first' })
     )
     expect(getTab('fifth')).not.toHaveFocus()
+  })
+})
+
+describe('Tabs in a disabled form', () => {
+  it('keeps the scroll buttons available, like the tabs', () => {
+    const onChange = vi.fn()
+    render(
+      <Form.Handler disabled>
+        <Tabs
+          {...props}
+          data={tablistData}
+          selectedKey="second"
+          onChange={onChange}
+        />
+      </Form.Handler>
+    )
+
+    const [prevButton, nextButton] = Array.from(
+      document.querySelectorAll('.dnb-tabs__scroll-nav-button')
+    )
+
+    expect(prevButton).toBeEnabled()
+    expect(nextButton).toBeEnabled()
+    expect(document.querySelector('.dnb-tabs__button')).toBeEnabled()
+
+    fireEvent.mouseDown(nextButton)
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ key: 'third' })
+    )
   })
 })
 

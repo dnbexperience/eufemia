@@ -4,10 +4,9 @@ The Portal hydration workflow scans every published canonical Portal page on
 Tuesdays at 07:37 UTC and supports manual runs. Changes to the scanner or workflow
 also run a production scan on the pull request.
 
-The workflow starts in report-only mode. Review its first successful GitHub Actions
-run and the initial issue previews before setting the repository variable
-PORTAL_HYDRATION_ISSUES_ENABLED to true. Pull request runs always remain
-report-only. This variable does not affect scanning or artifact collection.
+Scheduled and manual runs on main update GitHub issues for the findings. Pull
+request runs are report-only: they scan and upload the report, but never change
+issues.
 
 ## Coverage and results
 
@@ -34,7 +33,7 @@ not hydration findings.
 
 ## Issue lifecycle
 
-With reporting enabled, the workflow maintains one issue per affected canonical
+The workflow maintains one issue per affected canonical
 URL. It combines repeated messages and both themes. The same underlying component
 bug may affect several URLs, so maintainers can link related issues during triage.
 

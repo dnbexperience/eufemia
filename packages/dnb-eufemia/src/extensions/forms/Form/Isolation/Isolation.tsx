@@ -68,6 +68,7 @@ export type IsolationProviderProps<Data extends JsonObject> = {
   path?: Path
   /**
    * Used internally by the Form.Isolation component
+   * @internal
    */
   isolate?: boolean
 }

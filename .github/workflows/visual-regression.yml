@@ -160,6 +160,10 @@ jobs:
       - name: Postbuild Library
         if: env.RUN_POST_BUILD == 'true'
         run: yarn workspace @dnb/eufemia postbuild:ci
+        env:
+          # The portal only needs the main bundle. The full build, with its
+          # docs and postbuild tests, runs in the verify workflow.
+          BUILD_MINI: 1
 
       - name: Build portal
         if: env.RUN_VISUAL_TEST == 'true' && steps.plan.outputs.skip != 'true'

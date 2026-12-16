@@ -30,6 +30,7 @@ import { createSkeletonClass } from '../skeleton/SkeletonHelper'
 import { warn } from '../../shared/component-helper'
 import Context from '../../shared/Context'
 import useSkeletonContext from './useSkeletonContext'
+import DisabledControls from './DisabledControls'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 export type ItemAccordionIconPosition = 'left' | 'right'
@@ -51,7 +52,7 @@ export type ItemAccordionProps = {
    */
   openOnFind?: boolean
   /**
-   * If set to `true`, the accordion is visually dimmed and interaction is prevented. Sets `aria-disabled`, removes tabbing, and disables click/keyboard handlers.
+   * If set to `true`, the accordion is visually dimmed and interaction is prevented. Sets `aria-disabled`, removes tabbing, and disables click/keyboard handlers. Eufemia form elements, buttons and links in the content are disabled.
    * Default: `false`
    */
   disabled?: boolean
@@ -64,7 +65,13 @@ export type ItemAccordionProps = {
    * Default: `"right"`
    */
   chevronPosition?: ItemAccordionIconPosition
+  /**
+   * Optional icon for the accordion header (e.g. `fish_medium`).
+   */
   icon?: IconIcon
+  /**
+   * Optional title for the accordion header.
+   */
   title?: ReactNode
   id?: string
 } & Omit<ItemContentProps, 'title' | 'onChange'>
@@ -312,7 +319,9 @@ function AccordionContent(props: ItemContentProps) {
           )}
           {...spacingProps}
         >
-          {children}
+          <DisabledControls disabled={accordionContext.disabled}>
+            {children}
+          </DisabledControls>
         </Space>
       </HeightAnimation>
     </FlexItem>

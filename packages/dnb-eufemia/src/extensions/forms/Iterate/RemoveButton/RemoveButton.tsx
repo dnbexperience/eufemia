@@ -14,6 +14,9 @@ import withComponentMarkers from '../../../../shared/helpers/withComponentMarker
 
 export type IterateRemoveButtonProps = ButtonProps &
   DataValueReadWriteComponentProps<unknown[]> & {
+    /**
+     * Use `true` to show a confirmation dialog before removing the item.
+     */
     showConfirmDialog?: boolean
   }
 

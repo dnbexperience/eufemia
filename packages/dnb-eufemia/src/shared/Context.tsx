@@ -170,6 +170,7 @@ export type ContextProps = ContextComponents & {
 
   /**
    * Internal translations used by the components and hooks
+   * @internal
    */
   translation?: Translation
 

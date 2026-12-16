@@ -88,6 +88,11 @@
       }
     }
 
+    &__text {
+      font-size: var(--font-size-basis);
+      line-height: var(--line-height-basis);
+    }
+
     &__text > .dnb-p,
     .dnb-spacing &__text > .dnb-p,
     .dnb-spacing &__text > .dnb-p:not([class*='dnb-space']) {

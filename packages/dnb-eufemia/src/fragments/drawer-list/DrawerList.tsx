@@ -190,6 +190,8 @@ const DrawerListComponent = memo(function DrawerListComponent(
     wrapperElement: _wrapperElement,
     direction: _direction,
     maxHeight: _maxHeight,
+    minHeight: _minHeight,
+    groups: _groups,
     id: _id,
     data: _data,
     open: _open,

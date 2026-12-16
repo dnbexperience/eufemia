@@ -82,6 +82,11 @@ export const BreadcrumbProperties: PropertiesTableProps = {
     type: 'boolean',
     status: 'optional',
   },
+  ref: {
+    doc: 'Ref forwarded to the root `nav` element.',
+    type: 'React.Ref<HTMLElement>',
+    status: 'optional',
+  },
   '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],

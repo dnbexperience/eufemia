@@ -38,7 +38,7 @@ export type DialogContentProps = Omit<DialogActionProps, 'children'> & {
   spacing?: boolean
 
   /**
-   * By default the dialog content gets added the core style class `dnb-core-style`. Use `false` to disable this behavior.
+   * By default the dialog content gets the core style class `dnb-core-style`. Set to `true` to leave it out.
    */
   preventCoreStyle?: boolean
 
@@ -103,7 +103,7 @@ export type DialogContentProps = Omit<DialogActionProps, 'children'> & {
   scrollbarGutter?: 'stable' | false
 
   /**
-   * The content of the modal.
+   * The content of the dialog. If a function is given, it receives an object with a `close` method, e.g. `({ close }) => ...`. Not used when `modalContent` is set.
    */
   children?: ReactNode | ((props: DialogContentProps) => ReactNode)
 }

@@ -41,7 +41,10 @@ export const BreadcrumbMultiple = ({
         <ol className="dnb-breadcrumb__list">
           {data?.map((breadcrumbItem, i) => {
             return (
-              <BreadcrumbItemContext key={i} value={{ itemNo: i }}>
+              <BreadcrumbItemContext
+                key={i}
+                value={{ itemNo: i, noAnimation }}
+              >
                 <BreadcrumbItem
                   variant={
                     (i === 0 && 'home') ||
@@ -58,7 +61,10 @@ export const BreadcrumbMultiple = ({
           {(Array.isArray(items) ? items : [items])
             .filter((item) => isValidElement(item))
             .map((item, i) => (
-              <BreadcrumbItemContext key={i} value={{ itemNo: i }}>
+              <BreadcrumbItemContext
+                key={i}
+                value={{ itemNo: i, noAnimation }}
+              >
                 {item}
               </BreadcrumbItemContext>
             ))}

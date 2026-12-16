@@ -1,0 +1,69 @@
+name: Workflow security lint
+
+on:
+  pull_request:
+    paths:
+      - '.github/**'
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+# Both tools are pinned and verified against these checksums before they run.
+env:
+  ACTIONLINT_VERSION: 1.7.12
+  ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8 # actionlint_1.7.12_linux_amd64.tar.gz
+  ZIZMOR_VERSION: 1.33.1
+  ZIZMOR_SHA256: 49eb92a95347e7da58c3123e4d5b297dbb6fe8ecc328e9db68df14c08e25e151 # zizmor-1.33.1-py3-none-manylinux_2_28_x86_64.whl
+
+jobs:
+  lint:
+    name: Lint workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Git checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Install actionlint
+        run: |
+          set -euo pipefail
+          archive="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/$archive"
+          echo "$ACTIONLINT_SHA256  $RUNNER_TEMP/$archive" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" actionlint
+
+      - name: Install zizmor
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/zizmor"
+          echo "zizmor==$ZIZMOR_VERSION --hash=sha256:$ZIZMOR_SHA256" > "$RUNNER_TEMP/zizmor-requirements.txt"
+          "$RUNNER_TEMP/zizmor/bin/pip" install --quiet --no-deps --only-binary :all: \
+            --require-hashes -r "$RUNNER_TEMP/zizmor-requirements.txt"
+
+      # Also checks `run:` scripts with the shellcheck that ships on the runner.
+      # actionlint skips those checks without shellcheck, so its absence fails
+      # the job. Configured in .github/actionlint.yaml.
+      - name: Run actionlint
+        run: |
+          set -euo pipefail
+          command -v shellcheck
+          "$RUNNER_TEMP/actionlint" -color
+
+      # Offline, so it needs no token. Informational findings are advisory, so
+      # only low severity and above fail the check. Configured in
+      # .github/zizmor.yml.
+      - name: Run zizmor
+        run: '"$RUNNER_TEMP/zizmor/bin/zizmor" --offline --min-severity low .github'

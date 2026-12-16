@@ -14,7 +14,7 @@ export type IconSVGProps = SVGProps<SVGSVGElement> & {
 export type IconFunction = ((props?: IconSVGProps) => JSX.Element) & {
   __iconTransitionStyle?: Record<string, string>
   __iconTransitionFallback?: boolean
-  __iconAnimation?: string
+  __iconAnimation?: string | ((state?: string) => string | undefined)
 }
 
 export type IconType =

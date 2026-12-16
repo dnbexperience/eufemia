@@ -507,6 +507,7 @@ interface UseFieldPropsInterface<
 
   /**
    * For internal use only.
+   * @internal
    */
   valueType?: string | number | boolean | Array<string | number | boolean>
 }

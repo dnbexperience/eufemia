@@ -34,6 +34,9 @@ export type ChipGroupProps = Omit<
     selectionMode?: 'single' | 'multiple'
     /** The selected values with `selectionMode="multiple"`. User interaction updates the selection, and a new array synchronizes it. Keep the array in state and update it in `onChange`, because an inline array replaces the selection on every render. Use an empty array to clear the selection. */
     values?: ChipValue[]
+    /**
+     * The selected chip value with `selectionMode="single"` (the default). Must match the value and type of a nested Chip. User interaction updates the selection, and a changed `value` property synchronizes it. Set it to `undefined` to clear the selection.
+     */
     value?: ChipValue
     /**
      * Shared size. Each Chip can override it. Omit `size` to use `default`
@@ -45,7 +48,13 @@ export type ChipGroupProps = Omit<
     variant?: ChipVariant
     /** Spacing between rows of chips. Use `false` for no row spacing. Defaults to `small` in a row layout and `x-small` in a column layout. */
     rowGap?: FlexGap
+    /**
+     * Preserves the selection while keeping the chips focusable and included in form submission. Each Chip can override it.
+     */
     readOnly?: boolean
+    /**
+     * Called once when the user changes the selection. Returns `{ value, values, checked, event }`. `value` identifies the changed chip; `values` contains all selected values. In single selection mode, `checked` is always true.
+     */
     onChange?: (event: ChipGroupChangeEvent) => void
   }
 
@@ -85,6 +94,9 @@ export type ChipProps = Omit<
      * The visible name of the chip. Takes precedence over `children`. Use text and decorative content only.
      */
     text?: ReactNode
+    /**
+     * The visible name when `text` is not provided.
+     */
     children?: ReactNode
     /**
      * Choose the appearance. Chip.Group controls single or multiple selection independently of the appearance. Defaults to `default`. Addable chips use native toggle buttons with `aria-pressed`, except in single selection groups, which retain radio inputs. The icon switches between add and remove; the chip stays visible.
@@ -96,5 +108,8 @@ export type ChipProps = Omit<
     icon?: IconIcon
     /** Additional information shown on hover or keyboard focus. Accepts text, React content, or a [Tooltip](/web/components/tooltip/) component for configuration. A tooltip that repeats the chip name is not announced twice. */
     tooltip?: ReactNode
+    /**
+     * Called once when the user changes the selection. Returns `{ checked, value, event }`. For single selection, use Chip.Group onChange to receive the selected value.
+     */
     onChange?: (event: ChipChangeEvent) => void
   }

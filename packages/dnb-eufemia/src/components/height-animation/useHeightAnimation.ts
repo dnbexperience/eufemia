@@ -21,7 +21,7 @@ export type UseHeightAnimationOptions = {
   compensateForGap?: string | 'auto'
 
   /**
-   * In order to let the Hook know when children has changed
+   * The content to animate. When the content changes while open, the height animates to the new content height.
    */
   children?: ReactNode | HTMLElement
 

@@ -13,6 +13,11 @@ export const ContentProperties: PropertiesTableProps = {
     defaultValue: '"horizontal"',
     status: 'optional',
   },
+  element: {
+    doc: 'Define the HTML element of the component. Defaults to `dd` inside `Stat.Root`, and to `span` otherwise.',
+    type: ['string', 'React.ElementType'],
+    status: 'optional',
+  },
   skeleton: skeletonProperty,
   '[Space](/web/layout-and-typography/layout/space/properties)':
     spacingProperties,

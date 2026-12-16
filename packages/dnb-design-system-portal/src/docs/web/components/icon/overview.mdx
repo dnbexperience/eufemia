@@ -164,12 +164,12 @@ See the [animated icon demos](#animated) for one-time, replayed, and looping exa
 
 Animated icons can be used in buttons when the trigger matches the purpose:
 
-- Animate once on hover to invite or preview an action.
+- Use hover or keyboard focus to preview an action.
 - Animate after a click only to acknowledge the interaction itself.
 - Animate after a state change to confirm the actual outcome, such as showing an animated check after saving succeeds.
 - Loop only while the icon represents genuine ongoing activity.
 
-Animated icons intentionally support direct default imports only. They are not available as named imports from `@dnb/eufemia/icons`. The direct import is the bundle boundary that keeps each icon's animation styles out of applications that do not use it. The icon remains static unless `animate` is enabled.
+Import animated icons directly using their default export to load the relevant animation styles. The icon remains static unless you set `animate` or `animateWhen`.
 
 ```jsx
 import bell from '@dnb/eufemia/icons/animated/bell'
@@ -193,12 +193,14 @@ Use `animate="loop"` only for genuine ongoing activity, and stop the loop when t
 ```jsx
 <Icon icon={bell} animate animationKey={notificationId} />
 <Icon icon={bell} animate={isActive ? 'loop' : false} />
-<Icon icon={arrowRight} animateWhen="hover" />
+<Icon icon={arrowRight} animateWhen="hover-or-focus" />
 ```
 
 The animation is disabled automatically when the user prefers reduced motion.
 
-Use `animateWhen="hover"` to animate an icon when the icon itself, or an interactive parent such as a button or link, is hovered.
+Use `animateWhen="hover"` to animate an icon when the icon itself, or an interactive parent such as a button or link, is hovered. Use `animateWhen="hover-or-focus"` to also animate it when that parent receives keyboard focus.
+
+The animated right arrow stretches and the chevrons slide in the direction they point, with a slight stretch in browsers that support SVG path animation. The home outline scales up, followed by the doorway. The icons hold while the interaction lasts and ease back to rest.
 
 ### Custom project icons
 
@@ -276,7 +278,7 @@ Use the `fill` prop on a single icon to fill it.
 
 ### Animated
 
-Animated icons are static by default and only move when you opt in. Import each animated icon directly using its default export. Named imports are intentionally unavailable so each icon's animation code is only included when it is used.
+Animated icons are static by default and only move when you opt in. Use direct default imports to load the ones you need.
 
 Use a single animation to reinforce an event. Change `animationKey` to replay it while `animate` remains enabled.
 
@@ -284,7 +286,7 @@ Use a single animation to reinforce an event. Change `animationKey` to replay it
 
 #### In a Button
 
-Use hover to invite or preview an action. Play the animation once and keep the button understandable without motion.
+Hover the Continue button to see the arrow extend. Move away to see it return to rest.
 
 <IconAnimatedButtonInvite />
 

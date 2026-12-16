@@ -1499,7 +1499,10 @@ test('panel keeps a visible edge in forced colors mode', async ({
   page,
   browserName,
 }) => {
-  test.skip(browserName !== 'chromium', 'Forced colors emulation')
+  test.skip(
+    browserName === 'webkit',
+    'WebKit does not support forced colors emulation.'
+  )
   await page.emulateMedia({
     forcedColors: 'active',
     reducedMotion: 'reduce',

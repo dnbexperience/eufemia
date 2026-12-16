@@ -8,7 +8,13 @@ import type { FilterState } from './FilterContext'
 import { FilterContext, FilterConnectedIdContext } from './FilterContext'
 
 export type FilterHighlightingProps = {
+  /**
+   * Text to highlight based on the current search value.
+   */
   children: string
+  /**
+   * Links to a `Filter.Root` by its `id`. When omitted, the id is inherited from the nearest `Filter.Root` or `Filter.Content`.
+   */
   connectedTo?: string
 }
 

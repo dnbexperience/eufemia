@@ -12,6 +12,9 @@ import SharedStateScope from '../../shared/helpers/SharedStateScope'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 export type InlineProps = Omit<FlexHorizontalProps, 'layoutEngine'> & {
+  /**
+   * The `id` of the inline container element.
+   */
   id?: string
   /**
    * Select the internal Flex layout engine. Defaults to `css`. Use `legacy` as a temporary compatibility fallback for custom integrations that depend on the previous wrapper-based layout.

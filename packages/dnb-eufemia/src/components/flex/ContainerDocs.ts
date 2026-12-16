@@ -67,6 +67,16 @@ export const FlexContainerProperties: PropertiesTableProps = {
     defaultValue: '12',
     status: 'optional',
   },
+  breakpoints: {
+    doc: 'Custom breakpoints used to resolve responsive `span` values of [Flex.Item](/web/layout-and-typography/layout/flex/item). Use together with `queries` to define custom media sizes.',
+    type: 'object',
+    status: 'optional',
+  },
+  queries: {
+    doc: 'Custom media queries used to resolve responsive `span` values of [Flex.Item](/web/layout-and-typography/layout/flex/item). The name of the matching query is set as the `data-media-key` attribute on the container.',
+    type: 'object',
+    status: 'optional',
+  },
   gap: {
     doc: 'How much space between child items. Use `false` for no spacing. If in vertical layout: if both `rowGap` and `gap` is set, `rowGap` will be used.',
     type: [

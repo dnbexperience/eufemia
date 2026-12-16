@@ -1,6 +1,11 @@
 import type { PropertiesTableProps } from '../../shared/types'
 
 export const InlineProperties: PropertiesTableProps = {
+  id: {
+    doc: 'The `id` of the inline container element.',
+    type: 'string',
+    status: 'optional',
+  },
   layoutEngine: {
     doc: 'Select the internal Flex layout engine. Defaults to `css`. Use `legacy` as a temporary compatibility fallback for custom integrations that depend on the previous wrapper-based layout.',
     type: ['"css"', '"legacy"'],

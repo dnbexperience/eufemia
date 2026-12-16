@@ -22,9 +22,22 @@ type TextOwnProps = {
   /** @internal Not documented – used by internal sub-components only. */
   element?: ElementType
   srLabel?: ReactNode
+  /**
+   * Typography size for the text content. Defaults to `basis`.
+   */
   fontSize?: TypographySize
+  /**
+   * Typography weight for the text content.
+   */
   fontWeight?: TypographyWeight
+  /**
+   * If `true`, text color follows a signed child value when possible. You can also pass a number directly to control the tone for custom content.
+   * Default: `false`
+   */
   colorizeBySign?: boolean | number
+  /**
+   * Applies skeleton loading state.
+   */
   skeleton?: SkeletonShow
 }
 

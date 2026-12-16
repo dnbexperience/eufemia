@@ -5,6 +5,9 @@ import Container from '../Container'
 import Context from '../../../shared/Context'
 import Provider from '../../../shared/Provider'
 import type { ComponentMarkers } from '../../../shared/helpers/withComponentMarkers'
+import Anchor from '../../anchor/Anchor'
+import Button from '../../button/Button'
+import Checkbox from '../../checkbox/Checkbox'
 
 describe('ItemAccordion', () => {
   it('renders with Header and Content', () => {
@@ -582,6 +585,50 @@ describe('ItemAccordion', () => {
 
     expect(header.getAttribute('aria-disabled')).toBe('true')
     expect(header.getAttribute('tabindex')).toBe('-1')
+  })
+
+  it.each([
+    ['its own disabled prop', { disabled: true }, {}],
+    ['a disabled Container', {}, { disabled: true }],
+  ])(
+    'disables Eufemia form elements, buttons and links in the open content with %s',
+    (_, itemProps, containerProps) => {
+      render(
+        <Container {...containerProps}>
+          <ItemAccordion {...itemProps} open title="Title">
+            <ItemAccordion.Content>
+              <Checkbox label="Select" />
+              <Button text="Edit" />
+              <Anchor href="#help">Help</Anchor>
+            </ItemAccordion.Content>
+          </ItemAccordion>
+        </Container>
+      )
+
+      const content = document.querySelector(
+        '.dnb-list__item__accordion__content'
+      )
+
+      expect(
+        content.querySelector('input[type="checkbox"]')
+      ).toBeDisabled()
+      expect(content.querySelector('button')).toBeDisabled()
+      expect(content.querySelector('a')).not.toHaveAttribute('href')
+    }
+  )
+
+  it('keeps content controls enabled when the accordion overrides a disabled Container', () => {
+    render(
+      <Container disabled>
+        <ItemAccordion disabled={false} open title="Title">
+          <ItemAccordion.Content>
+            <Checkbox label="Select" />
+          </ItemAccordion.Content>
+        </ItemAccordion>
+      </Container>
+    )
+
+    expect(document.querySelector('input[type="checkbox"]')).toBeEnabled()
   })
 
   it('does not toggle open state when disabled and header is clicked', () => {

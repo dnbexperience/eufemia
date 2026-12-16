@@ -6,4 +6,9 @@ export const FormAppearanceProperties: PropertiesTableProps = {
     type: ['"medium"', '"large"'],
     status: 'optional',
   },
+  children: {
+    doc: 'The nested form fields and content the `size` applies to.',
+    type: 'React.ReactNode',
+    status: 'required',
+  },
 }

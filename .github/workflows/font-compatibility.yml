@@ -44,6 +44,7 @@ on:
       - 'packages/dnb-eufemia/src/components/toggle-button/style/**'
       - 'packages/dnb-eufemia/src/components/upload/style/**'
       - 'packages/dnb-eufemia/src/extensions/forms/Value/Upload/style/**'
+      - 'packages/dnb-eufemia/src/icons/animated/style/**'
       - 'packages/dnb-eufemia/src/style/__tests__/Fonts*.spec.ts'
       - 'packages/dnb-eufemia/src/style/__tests__/FontMetrics.e2e.spec.ts'
       - 'packages/dnb-eufemia/src/style/__tests__/fontTestStyles.ts'

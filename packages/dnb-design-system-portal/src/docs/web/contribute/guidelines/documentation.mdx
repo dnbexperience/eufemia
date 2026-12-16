@@ -23,9 +23,22 @@ The documentation is written in enhanced Markdown, called MDX. It allows us to i
 
 When documenting a customization property, explain its intended use, the preferred default, and when DNB UX approval is needed. Follow the [intended use and customization guidance](/web/styling-and-themes/configuration/component-properties/#intended-use-and-customization).
 
-Keep the prop description and TypeScript JSDoc aligned so the same guidance appears in the Portal and editor. Identify technical customization examples clearly when they go beyond the component's intended patterns.
+Keep the prop description and TypeScript JSDoc aligned so the same guidance appears in the Portal and editor. The checks in [Property tables](#property-tables) enforce this. Identify technical customization examples clearly when they go beyond the component's intended patterns.
 
 Properties pages that only document API parameters or translations can set `hidePropertiesUsage: true` in their frontmatter to omit the component customization note from the Portal and generated Markdown.
+
+## Property tables
+
+The property tables come from the `*Docs.ts` file next to a component, such as `ButtonDocs.ts`. It is the source of truth for the property docs. When you add or change a prop, update the type and the `*Docs.ts` file, then run `yarn eslint --fix` on the component's source files to copy the docs into the JSDoc.
+
+Two checks keep the docs and the types in sync, and fail in CI when they drift:
+
+- The ESLint rule `docs-types/sync-docs-jsdoc` requires the JSDoc of each documented prop to match its `doc` and `defaultValue`. It requires the JSDoc on the props type that is named after the docs export, such as `ButtonProps` or `FieldStringProps` for `StringProperties`.
+- `yarn workspace @dnb/eufemia test:types:docs` requires every prop that the documented props type declares in the component's directory, or in the directory of a type given in `PROPS_TYPE_OVERRIDES`, to be documented, and every documented prop to exist on that type.
+
+A `ButtonProperties` or `ButtonEvents` export documents the `ButtonProps` or `ButtonAllProps` type in the same directory. When the type has another name, add it to `PROPS_TYPE_OVERRIDES` in `packages/dnb-eufemia/scripts/tools/checkPropertiesDocs.ts`.
+
+To leave a prop out of the docs, tag it `@internal` or `@private` in its JSDoc, or set its key to `undefined` in the `*Docs.ts` file, such as for a prop from a spread that the component does not support. The check also skips props that start with `_`, props typed `never`, `className`, `style`, and props named after a component, such as `Button` on the Provider. A link row, such as `'[Input](/web/components/input/properties)'`, covers the props that the linked docs document, when the component reuses their type.
 
 ## Sidebar navigation
 

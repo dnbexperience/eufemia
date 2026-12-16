@@ -9,7 +9,14 @@ import StatRootContext from './StatRootContext'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 type RootOwnProps = {
+  /**
+   * Visual order of label and content while keeping semantic `dt`/`dd` markup in DOM.
+   * Default: `"label-content"`
+   */
   visualOrder?: 'label-content' | 'content-label'
+  /**
+   * Applies skeleton loading state to all Stat sub-components.
+   */
   skeleton?: SkeletonShow
 }
 

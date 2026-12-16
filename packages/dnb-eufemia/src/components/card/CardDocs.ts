@@ -141,6 +141,11 @@ export const CardActionProperties: PropertiesTableProps = {
     type: 'React.ReactNode',
     status: 'required',
   },
+  ref: {
+    doc: 'Ref forwarded to the wrapper element.',
+    type: 'React.RefObject',
+    status: 'optional',
+  },
   'Card properties': {
     doc: '[Card](/web/components/card/properties) properties are supported. A whole-card action must not contain nested interactive controls.',
     type: 'Various',
@@ -157,6 +162,40 @@ export const CardActionEvents: PropertiesTableProps = {
 }
 
 export const CardInfoProperties: PropertiesTableProps = {
+  responsive: {
+    doc: 'Define if the card should behave responsive. Defaults to `false`.',
+    type: 'boolean',
+    status: 'optional',
+  },
+  dropShadow: {
+    doc: 'Define if the Card should have drop shadow. Uses Section `dropShadow`. Defaults to `true`.',
+    type: 'boolean',
+    status: 'optional',
+  },
+  stack: {
+    doc: 'True to stack the sub components with space between. Defaults to `true`.',
+    type: 'boolean',
+    status: 'optional',
+  },
+  gap: {
+    doc: 'How much space between the sub components. Use `false` for no space. Defaults to `small`.',
+    type: [
+      '"xx-small"',
+      '"x-small"',
+      '"small"',
+      '"medium"',
+      '"large"',
+      '"x-large"',
+      '"xx-large"',
+      'false',
+    ],
+    status: 'optional',
+  },
+  innerSpace: {
+    doc: 'The space inside the card. Defaults to `small` on small screens and `medium` on larger screens.',
+    type: ['object', 'string', 'number', 'boolean'],
+    status: 'optional',
+  },
   children: {
     doc: 'Freely composed content such as headings, text, graphics, or actions. Do not include interactive controls when the whole card is interactive.',
     type: 'React.ReactNode',
@@ -284,6 +323,27 @@ export const CardOverlayProperties: PropertiesTableProps = {
     doc: 'Add progressive backdrop blur behind the content. The gradient remains available in browsers without backdrop-filter support.',
     type: 'boolean',
     defaultValue: 'true',
+    status: 'optional',
+  },
+  gap: {
+    doc: 'How much space between child items. Use `false` for no spacing. In vertical direction, `rowGap` is used instead when both are set.',
+    type: [
+      '"xx-small"',
+      '"x-small"',
+      '"small"',
+      '"medium"',
+      '"large"',
+      '"x-large"',
+      '"xx-large"',
+      'false',
+    ],
+    defaultValue: `'small'`,
+    status: 'optional',
+  },
+  layoutEngine: {
+    doc: 'Select the internal Flex layout engine.',
+    type: ['"css"', '"legacy"'],
+    defaultValue: `'css'`,
     status: 'optional',
   },
   children: {

@@ -37,7 +37,7 @@ export const DrawerProperties: PropertiesTableProps = {
     status: 'optional',
   },
   preventCoreStyle: {
-    doc: 'By default the drawer content gets added the core style class `dnb-core-style`. Use `false` to disable this behavior.',
+    doc: 'By default the drawer content gets the core style class `dnb-core-style`. Set to `true` to leave it out.',
     type: 'boolean',
     status: 'optional',
   },
@@ -56,6 +56,11 @@ export const DrawerProperties: PropertiesTableProps = {
     type: 'React.ReactNode',
     status: 'optional',
   },
+  children: {
+    doc: 'The content of the drawer. If a function is given, it receives an object with a `close` method, e.g. `({ close }) => ...`. Not used when `modalContent` is set.',
+    type: ['React.ReactNode', 'function'],
+    status: 'optional',
+  },
   alignContent: {
     doc: 'Define the inner horizontal alignment of the content. Can be set to `left`, `center`, `centered` and `right`. If `centered`, then the content will also be centered vertically. Defaults to `left`.',
     type: ['"left"', '"center"', '"centered"', '"right"'],
@@ -64,6 +69,16 @@ export const DrawerProperties: PropertiesTableProps = {
   fullscreen: {
     doc: 'Use `true` for fullscreen or `false` to disable automatic fullscreen. With `auto`, Drawer fills the viewport below the `small` width breakpoint, or below `medium` when the viewport height is at most `30em`. Top and bottom Drawers keep their placement height on taller viewports. Defaults to `auto`.',
     type: ['boolean', 'string'],
+    status: 'optional',
+  },
+  noAnimation: {
+    doc: 'If set to `true`, no open/close animation will be shown. Defaults to `false`.',
+    type: 'boolean',
+    status: 'optional',
+  },
+  noAnimationOnMobile: {
+    doc: 'Same as `noAnimation`, but gets triggered only if the viewport width is less than `40em`. Defaults to `false`.',
+    type: 'boolean',
     status: 'optional',
   },
   scrollbarGutter: {

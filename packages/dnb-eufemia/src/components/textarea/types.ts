@@ -78,6 +78,9 @@ export type TextareaProps = Omit<
      * The content value of the Textarea.
      */
     value?: string
+    /**
+     * The `id` of the textarea element. Also used to connect the label, status and suffix to the textarea. If not given, a random ID is created.
+     */
     id?: string
     /**
      * Prepends the Form Label component. If no ID is provided, a random ID is created.
@@ -119,6 +122,9 @@ export type TextareaProps = Omit<
      * If set to `true`, then the Textarea field will be 100% in `width`.
      */
     stretch?: boolean
+    /**
+     * If set to `true`, the Textarea will be disabled, together with its label.
+     */
     disabled?: boolean
     /**
      * If set to `true`, an overlaying skeleton with animation will be shown.
@@ -140,23 +146,53 @@ export type TextareaProps = Omit<
      * Set a number to define how many rows the Textarea can auto grow.
      */
     autoResizeMaxRows?: TextareaAutoresizeMaxRows
+    /**
+     * In case we have to set a custom class on the textarea element.
+     */
     textareaClassName?: string
+    /**
+     * If set to `true`, the Textarea value cannot be changed by the user. Sets `readOnly` and `aria-readonly` on the textarea element. Defaults to `false`.
+     */
     readOnly?: boolean
+    /**
+     * The number of visible text lines. Set as the `rows` attribute on the textarea element.
+     */
     rows?: TextareaRows
+    /**
+     * The visible width in average character widths. Set as the `cols` attribute on the textarea element.
+     */
     cols?: TextareaCols
     className?: string
+    /**
+     * By providing a new element we can change the internally used textarea element. Can also be a function that receives the textarea attributes and the ref, and returns the element.
+     */
     textareaElement?: TextareaElement
+    /**
+     * Text content used as the Textarea value. Takes precedence over `value` when it contains text. Can also be a function that returns the text.
+     */
     children?: TextareaChildren
+    /**
+     * Will be called on value changes made by the user. Returns an object with a string value and the native event: `{ value, rows, event }`.
+     */
     onChange?: (event: TextareaChangeEvent) => void
+    /**
+     * Will be called on the focus set by the user. Returns `{ value, event }`.
+     */
     onFocus?: (
       event: TextareaEvent<FocusEvent<HTMLTextAreaElement>>
     ) => void
+    /**
+     * Will be called on blur set by the user. Returns `{ value, event }`.
+     */
     onBlur?: (
       event: TextareaEvent<FocusEvent<HTMLTextAreaElement>>
     ) => void
+    /**
+     * Will be called during every keystroke. Returns `{ value, rows, event }`.
+     */
     onKeyDown?: (event: TextareaKeyDownEvent) => void
     /**
-     * Locale to use for text counter. Inherited from context if not set.
+     * Locale used for the `characterCounter` messages. Inherited from the [Provider](/web/styling-and-themes/configuration/provider) if not set.
      */
     locale?: InternalLocale
     /**

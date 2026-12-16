@@ -55,7 +55,7 @@ export type DrawerContentProps = {
   spacing?: boolean
 
   /**
-   * By default the drawer content gets added the core style class `dnb-core-style`. Use `false` to disable this behavior.
+   * By default the drawer content gets the core style class `dnb-core-style`. Set to `true` to leave it out.
    */
   preventCoreStyle?: boolean
 
@@ -75,7 +75,7 @@ export type DrawerContentProps = {
   modalContent?: ReactNode | ((props: DrawerContentProps) => ReactNode)
 
   /**
-   * The content which will appear when triggering the modal/drawer.
+   * The content of the drawer. If a function is given, it receives an object with a `close` method, e.g. `({ close }) => ...`. Not used when `modalContent` is set.
    */
   children?: ReactNode | ((props: DrawerContentProps) => ReactNode)
 

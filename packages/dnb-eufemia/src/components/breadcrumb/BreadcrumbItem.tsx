@@ -2,7 +2,7 @@ import { useContext, useRef } from 'react'
 import { clsx } from 'clsx'
 import { useIsomorphicLayoutEffect as useLayoutEffect } from '../../shared/helpers/useIsomorphicLayoutEffect'
 import Icon from '../icon/Icon'
-import chevronRight from '../../icons/chevron_right'
+import chevronRight from '../../icons/animated/internal/chevron_right'
 import type { CSSProperties, MouseEventHandler, ReactNode } from 'react'
 
 // Components
@@ -17,7 +17,7 @@ import type { IconIcon } from '../icon/Icon'
 import P from '../../elements/P'
 
 // Icons
-import homeIcon from '../../icons/home'
+import homeIcon from '../../icons/animated/internal/home'
 
 // Shared
 import Context from '../../shared/Context'
@@ -63,7 +63,10 @@ export type BreadcrumbItemProps = {
    */
   skeleton?: SkeletonShow
 
-  /** Internal */
+  /**
+   * Internal
+   * @internal
+   */
   itemNo?: number
 } & (AnchorAllProps & Omit<ButtonProps, 'variant'>) &
   DataAttributes
@@ -117,12 +120,24 @@ const BreadcrumbItem = (localProps: BreadcrumbItemProps) => {
   const currentText = text || (variant === 'home' && homeText) || ''
   const isInteractive =
     (href || onClick || props.to) && variant !== 'current'
+  const hasDefaultChevron = !icon && currentIcon === 'chevron_right'
+  const animateWhen =
+    isInteractive &&
+    (variant === 'home' || hasDefaultChevron) &&
+    !breadcrumbItemContext?.noAnimation &&
+    !props.noAnimation &&
+    !props.disabled
+      ? 'hover-or-focus'
+      : null
+  const animateChevron = hasDefaultChevron && animateWhen
   const style = { '--delay': String(itemNo) } as CSSProperties
 
   const iconToUse =
     variant === 'home' || currentIcon === 'home-icon'
       ? homeIcon
-      : currentIcon
+      : animateChevron
+        ? chevronRight
+        : currentIcon
 
   useLayoutEffect(() => {
     if (!animate || !ref.current) {
@@ -210,6 +225,8 @@ const BreadcrumbItem = (localProps: BreadcrumbItemProps) => {
         <>
           <IconPrimary
             icon={!icon || variant === 'home' ? navigationIcon : iconToUse}
+            animate={false}
+            animateWhen={animateWhen}
             transitionState={variant === 'home' ? 'home' : 'previous'}
             className={clsx(
               'dnb-breadcrumb__item__span__icon',
@@ -223,6 +240,7 @@ const BreadcrumbItem = (localProps: BreadcrumbItemProps) => {
               href={href}
               onClick={onClick}
               skeleton={skeleton}
+              data-icon-animation-trigger={animateWhen ? true : undefined}
               {...props}
             >
               {currentText}
@@ -236,14 +254,25 @@ const BreadcrumbItem = (localProps: BreadcrumbItemProps) => {
           {variant !== 'home' && (
             <IconPrimary
               icon={iconToUse}
+              animate={animateChevron ? false : undefined}
+              animateWhen={animateChevron ? animateWhen : undefined}
               className="dnb-breadcrumb__item__span__icon"
             />
           )}
           <Anchor
             href={href}
             onClick={onClick}
-            icon={variant === 'home' ? iconToUse : null}
+            icon={
+              variant === 'home' ? (
+                <IconPrimary
+                  icon={homeIcon}
+                  animate={false}
+                  animateWhen={animateWhen}
+                />
+              ) : null
+            }
             skeleton={skeleton}
+            data-icon-animation-trigger={animateChevron ? true : undefined}
             {...props}
           >
             {currentText}

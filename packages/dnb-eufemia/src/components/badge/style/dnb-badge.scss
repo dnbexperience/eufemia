@@ -104,14 +104,23 @@
 
   &--variant-information {
     --badge-information-color: var(--token-color-text-neutral);
-    padding: 0.125rem 0.5rem;
+    padding: 0.25rem 0.5rem;
     border-radius: var(--token-radius-md);
     background-color: var(--badge-information-bg);
     color: var(--badge-information-color, inherit);
+    line-height: var(--line-height-x-small);
   }
 
   &__icon {
     margin-inline-end: 0.5rem;
+
+    // Let an icon that is taller than the text line, such as a medium
+    // icon, use the vertical padding, so the badge keeps its height.
+    margin-block: clamp(
+      -0.25rem,
+      calc((var(--line-height-x-small) - 1em) / 2),
+      0rem
+    );
   }
 
   &--subtle {

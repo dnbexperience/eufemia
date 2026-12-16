@@ -21,7 +21,7 @@ import chevron_down from '../../icons/chevron_down'
 import chevron_up from '../../icons/chevron_up'
 import FlexItem from '../flex/Item'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
-import Context from '../../shared/Context'
+import DisabledControls from './DisabledControls'
 
 export type ItemActionIconPosition = 'left' | 'right'
 
@@ -29,21 +29,42 @@ export type ItemActionProps<E extends ElementType = 'a'> = {
   id?: string
   variant?: ListVariant
   selected?: boolean
+  /**
+   * If set to `true`, the item is visually dimmed and interaction is prevented. Sets `aria-disabled`, removes tabbing, and disables click/keyboard handlers.
+   */
   disabled?: boolean
   /**
    * Placement of the chevron icon. Defaults to `right`. Use `left` to show the chevron on the left side.
    * Default: `"right"`
    */
   chevronPosition?: ItemActionIconPosition
+  /**
+   * Optional icon for the action item (e.g. `fish_medium`).
+   */
   icon?: IconIcon
+  /**
+   * Optional title for the action item.
+   */
   title?: ReactNode
   /**
-   * Use `List.Cell.Footer` to place secondary actions outside the primary button or link, within the same list item and border. Clicking or using the keyboard in the footer does not activate the primary action. Eufemia buttons and links inherit the item's disabled state. Footer controls remain available while pending; manage their loading and disabled states individually.
+   * Use `List.Cell.Footer` to place secondary actions outside the primary button or link, within the same list item and border. Clicking or using the keyboard in the footer does not activate the primary action. Eufemia form elements, buttons and links inherit the item's disabled state. Footer controls remain available while pending; manage their loading and disabled states individually.
    */
   footer?: ReactNode
+  /**
+   * When set, renders as a native link (`<a>`) so the item navigates to the URL. Use for external or internal navigation. When not set, the item behaves as a button (use `onClick` for custom handling).
+   */
   href?: string
+  /**
+   * Use this prop only if you are using a router Link component as the `element` that uses the `to` property to declare the navigation url.
+   */
   to?: string
+  /**
+   * Define what HTML or React element should be used for the link (e.g. `element={Link}` for React Router). Only applicable when `href` or `to` is set. Note that this is the link element – unlike `List.Item.Basic`, where `element` defines the row element.
+   */
   element?: E
+  /**
+   * Additional props forwarded to the `element` component (e.g. `{ replace: true, state: { from: "list" } }` for React Router Link).
+   */
   elementProps?: Omit<
     ComponentPropsWithoutRef<E>,
     | 'href'
@@ -54,7 +75,13 @@ export type ItemActionProps<E extends ElementType = 'a'> = {
     | 'tabIndex'
     | 'aria-disabled'
   >
+  /**
+   * Link target (e.g. `_blank` for new tab). Only applicable when `href` is set.
+   */
   target?: string
+  /**
+   * Link rel (e.g. `noopener noreferrer` for external links). Only applicable when `href` is set.
+   */
   rel?: string
 } & Omit<ItemContentProps, 'title' | 'element'>
 
@@ -166,7 +193,9 @@ function ItemAction<E extends ElementType = 'a'>(
   )
   const footerContent = hasFooter && (
     <FlexItem className="dnb-list__item__action__footer">
-      <ActionFooter disabled={appliedDisabled}>{footer}</ActionFooter>
+      <DisabledControls disabled={appliedDisabled}>
+        {footer}
+      </DisabledControls>
     </FlexItem>
   )
 
@@ -258,32 +287,6 @@ const listChevronIcon = Icon.transition({
 })
 
 export default ItemAction
-
-function ActionFooter({
-  disabled,
-  children,
-}: {
-  disabled?: boolean
-  children: ReactNode
-}) {
-  const context = useContext(Context)
-
-  return (
-    <Context
-      value={
-        disabled
-          ? {
-              ...context,
-              Button: { ...context.Button, disabled: true },
-              Anchor: { ...context.Anchor, disabled: true },
-            }
-          : context
-      }
-    >
-      {children}
-    </Context>
-  )
-}
 
 export function ChevronIcon({ expanded }: { expanded?: boolean }) {
   const isAccordion = expanded !== undefined

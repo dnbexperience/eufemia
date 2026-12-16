@@ -94,25 +94,70 @@ export type UploadProps = {
    * Custom text property. Replaces the default title. Can be disabled using `false`.
    */
   title?: ReactNode
+  /**
+   * Custom text property. Replaces the default text. Can be disabled using `false`.
+   */
   text?: ReactNode
+  /**
+   * Custom caption for the file type table used by screen readers. Overrides the default translation.
+   */
   fileTypeTableCaption?: ReactNode
+  /**
+   * Custom label for the file type description column. Overrides the default translation.
+   */
   fileTypeDescription?: ReactNode
+  /**
+   * Custom label for the file size description column. Overrides the default translation.
+   */
   fileSizeDescription?: ReactNode
+  /**
+   * Custom text for the file amount description. Overrides the default translation.
+   */
   fileAmountDescription?: ReactNode
+  /**
+   * Custom text for the file size content. Overrides the default translation.
+   */
   fileSizeContent?: ReactNode
+  /**
+   * Custom text for the upload button. Overrides the default translation.
+   */
   buttonText?: ReactNode
 
   /**
    * Custom text for the button that shows the accepted file types and sizes in the `compact` variant. Overrides the default translation. Use `false` to remove the button and the file limits.
    */
   fileLimitsButtonText?: ReactNode
+  /**
+   * Custom error message for files exceeding the size limit. Overrides the default translation.
+   */
   errorLargeFile?: ReactNode
+  /**
+   * Custom error message for unsupported file types. Overrides the default translation.
+   */
   errorUnsupportedFile?: ReactNode
+  /**
+   * Custom error message when the file amount limit is reached. Overrides the default translation.
+   */
   errorAmountLimit?: ReactNode
+  /**
+   * Custom error message for a file when an async `onFileDelete` throws or rejects without a message. Overrides the default translation.
+   */
   errorDeleteFailed?: ReactNode
+  /**
+   * Custom text displayed during file loading. Overrides the default translation.
+   */
   loadingText?: ReactNode
+  /**
+   * Custom text for the delete button. Overrides the default translation.
+   */
   deleteButton?: ReactNode
+  /**
+   * Custom `aria-label` for the file list. Overrides the default translation.
+   */
   listAriaLabel?: string
+  /**
+   * Content to display below the `title` and `text`. Can be used to add custom content.
+   */
   children?: ReactNode
 }
 

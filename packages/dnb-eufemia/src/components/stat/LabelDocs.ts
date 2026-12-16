@@ -39,6 +39,11 @@ export const LabelProperties: PropertiesTableProps = {
     defaultValue: '"plain"',
     status: 'optional',
   },
+  element: {
+    doc: 'Define the HTML element of the component. Defaults to `dt` inside `Stat.Root`, and to `span` otherwise.',
+    type: ['string', 'React.ElementType'],
+    status: 'optional',
+  },
   skeleton: skeletonProperty,
   '[Space](/web/layout-and-typography/layout/space/properties)':
     spacingProperties,

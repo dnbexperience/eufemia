@@ -71,6 +71,41 @@ export const InputMaskedProperties: PropertiesTableProps = {
     type: 'Various',
     status: 'optional',
   },
+
+  // Covered by the Input row. InputMasked passes them on to Input.
+  align: undefined,
+  autocomplete: undefined,
+  children: undefined,
+  clearButtonTitle: undefined,
+  icon: undefined,
+  iconPosition: undefined,
+  iconSize: undefined,
+  innerElement: undefined,
+  inputAttributes: undefined,
+  inputClassName: undefined,
+  inputElement: undefined,
+  inputState: undefined,
+  keepPlaceholder: undefined,
+  label: undefined,
+  labelDirection: undefined,
+  labelSrOnly: undefined,
+  onBlur: undefined,
+  onFocus: undefined,
+  onSubmit: undefined,
+  onSubmitBlur: undefined,
+  onSubmitFocus: undefined,
+  placeholder: undefined,
+  selectAll: undefined,
+  showClearButton: undefined,
+  size: undefined,
+  skeleton: undefined,
+  stretch: undefined,
+  submitButtonIcon: undefined,
+  submitButtonStatus: undefined,
+  submitButtonTitle: undefined,
+  submitButtonVariant: undefined,
+  submitElement: undefined,
+  suffix: undefined,
 }
 
 export const InputMaskedEvents: PropertiesTableProps = {
@@ -95,6 +130,16 @@ export const InputMaskedMaskOptionsProperties: PropertiesTableProps = {
   suffix: {
     doc: 'What to display after the amount. Defaults to an empty string.',
     type: 'string',
+    status: 'optional',
+  },
+  currency: {
+    doc: 'The currency label shown with the amount, such as `NOK`. Only used by currency masks. Defaults to `kr`. Ignored when `asCurrency` is set, which defines the currency.',
+    type: 'string',
+    status: 'optional',
+  },
+  currencyDisplay: {
+    doc: 'Use `code` to show the currency before the amount, or `false` to hide it. Only used by currency masks. With `asCurrency`, set it in `currencyMask` instead to define how the currency is formatted, like `code` (NOK), `name`, `symbol` or `narrowSymbol`.',
+    type: ['string', 'false'],
     status: 'optional',
   },
   thousandsSeparatorSymbol: {

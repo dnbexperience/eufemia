@@ -6,11 +6,21 @@ const valueProp: PropertiesTableProps = {
     type: ['number', 'string'],
     status: 'optional',
   },
+  children: {
+    doc: 'The number to format, used when `value` is not given.',
+    type: 'React.ReactNode',
+    status: 'optional',
+  },
 }
 
 const localeProp: PropertiesTableProps = {
   locale: {
     doc: 'Use a [2 Letter Language Code](https://www.sitepoint.com/iso-2-letter-language-codes/) or an extended code such as `nb-NO`. Use `auto` to detect the locale from the browser (`navigator.language`). Defaults to the Norwegian locale: `nb-NO`.',
+    type: 'string',
+    status: 'optional',
+  },
+  lang: {
+    doc: 'The `lang` attribute of the element. Defaults to the locale used for formatting. It also selects the translations, such as the copy message.',
     type: 'string',
     status: 'optional',
   },
@@ -88,6 +98,11 @@ const presentationProps: PropertiesTableProps = {
   },
   element: {
     doc: 'Define what HTML element should be used. Defaults to `<span>`.',
+    type: 'string',
+    status: 'optional',
+  },
+  id: {
+    doc: 'Used to create the `id` of the tooltip. Defaults to a random id.',
     type: 'string',
     status: 'optional',
   },

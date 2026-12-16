@@ -13,6 +13,12 @@ export const ContainerProperties: PropertiesTableProps = {
     defaultValue: `'ul'`,
     status: 'optional',
   },
+  variant: {
+    doc: 'Defines the appearance of the list items. Only `basic` is available. Defaults to `basic`.',
+    type: ['"basic"'],
+    defaultValue: `'basic'`,
+    status: 'optional',
+  },
   separated: {
     doc: 'When `true`, adds row gap between items so each row keeps its own outline and border radius instead of running edge-to-edge.',
     type: 'boolean',
@@ -45,6 +51,11 @@ export const ContainerProperties: PropertiesTableProps = {
     defaultValue: 'true',
     status: 'optional',
   },
+  id: {
+    doc: 'The `id` of the list element. When used with `visibleCount`, a `List.ShowMoreButton` with the same `id` expands and collapses the list.',
+    type: 'string',
+    status: 'optional',
+  },
   children: {
     doc: 'List items. Use `List.Item.Basic`, `List.Item.Action`, or `List.Item.Accordion` as direct children.',
     type: 'React.ReactNode',
@@ -69,7 +80,7 @@ export const ItemContentProperties: PropertiesTableProps = {
     status: 'optional',
   },
   disabled: {
-    doc: 'If set to `true`, the item is visually dimmed and interaction is prevented. Sets `aria-disabled`, removes tabbing, and disables click/keyboard handlers.',
+    doc: 'If set to `true`, the item is visually dimmed, and the Eufemia form elements, buttons and links inside it are disabled.',
     type: 'boolean',
     status: 'optional',
   },
@@ -92,6 +103,16 @@ export const ItemContentProperties: PropertiesTableProps = {
     doc: 'Define the HTML element used for the row. Defaults to `li` for correct list semantics. Use an element that is valid inside the surrounding markup when the row is rendered inside markup that already provides the list item. For example, use `span` for a `Dropdown` or `Autocomplete` option.',
     type: ['string', 'React.Element'],
     defaultValue: `'li'`,
+    status: 'optional',
+  },
+  variant: {
+    doc: 'Defines the appearance of the item. Only `basic` is available. Defaults to the `variant` of the surrounding `List.Container`.',
+    type: ['"basic"'],
+    status: 'optional',
+  },
+  id: {
+    doc: 'The `id` of the row element.',
+    type: 'string',
     status: 'optional',
   },
   layoutEngine: {
@@ -148,6 +169,12 @@ export const ItemTitleProperties: PropertiesTableProps = {
     doc: 'Font size of the title content. Defaults to `basis`. Use `small` for smaller text.',
     type: ['"small"', '"basis"'],
     defaultValue: '"basis"',
+    status: 'optional',
+  },
+  fontWeight: {
+    doc: 'Font weight of the title content. Defaults to `regular`.',
+    type: ['"regular"', '"medium"'],
+    defaultValue: '"regular"',
     status: 'optional',
   },
   element: {
@@ -332,7 +359,7 @@ export const ItemAccordionProperties: PropertiesTableProps = {
     status: 'optional',
   },
   disabled: {
-    doc: 'If set to `true`, the accordion is visually dimmed and interaction is prevented. Sets `aria-disabled`, removes tabbing, and disables click/keyboard handlers.',
+    doc: 'If set to `true`, the accordion is visually dimmed and interaction is prevented. Sets `aria-disabled`, removes tabbing, and disables click/keyboard handlers. Eufemia form elements, buttons and links in the content are disabled.',
     type: 'boolean',
     defaultValue: 'false',
     status: 'optional',
@@ -397,7 +424,7 @@ export const ItemActionProperties: PropertiesTableProps = {
     status: 'optional',
   },
   footer: {
-    doc: "Use `List.Cell.Footer` to place secondary actions outside the primary button or link, within the same list item and border. Clicking or using the keyboard in the footer does not activate the primary action. Eufemia buttons and links inherit the item's disabled state. Footer controls remain available while pending; manage their loading and disabled states individually.",
+    doc: "Use `List.Cell.Footer` to place secondary actions outside the primary button or link, within the same list item and border. Clicking or using the keyboard in the footer does not activate the primary action. Eufemia form elements, buttons and links inherit the item's disabled state. Footer controls remain available while pending; manage their loading and disabled states individually.",
     type: 'React.ReactNode',
     status: 'optional',
   },

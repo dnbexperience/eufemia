@@ -99,6 +99,12 @@ export type IterateArrayProps = Omit<
     countPathTransform?: (params: { value: any; index: number }) => any
 
     // internal
+    /**
+     * @internal
+     */
     validateValue?: () => void
+    /**
+     * @internal
+     */
     omitSectionPath?: boolean
   }

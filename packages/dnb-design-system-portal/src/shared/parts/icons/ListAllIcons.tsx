@@ -2,8 +2,9 @@
  * List all the Icons available
  */
 
-import { Fragment, useMemo, useState } from 'react'
+import { Fragment, useMemo, useState, useSyncExternalStore } from 'react'
 import type { HTMLAttributes } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import {
   Card,
   Flex,
@@ -28,18 +29,32 @@ import AnimatedArrowRight from '@dnb/eufemia/src/icons/animated/arrow_right'
 import AnimatedArrowRightMedium from '@dnb/eufemia/src/icons/animated/arrow_right_medium'
 import AnimatedCheck from '@dnb/eufemia/src/icons/animated/check'
 import AnimatedCheckMedium from '@dnb/eufemia/src/icons/animated/check_medium'
+import AnimatedChevronLeft from '@dnb/eufemia/src/icons/animated/chevron_left'
+import AnimatedChevronLeftMedium from '@dnb/eufemia/src/icons/animated/chevron_left_medium'
+import AnimatedChevronRight from '@dnb/eufemia/src/icons/animated/chevron_right'
+import AnimatedChevronRightMedium from '@dnb/eufemia/src/icons/animated/chevron_right_medium'
+import AnimatedHome from '@dnb/eufemia/src/icons/animated/home'
+import AnimatedHomeMedium from '@dnb/eufemia/src/icons/animated/home_medium'
 import iconsMetaData from '@dnb/eufemia/src/icons/dnb/icons-meta.json'
 import AutoLinkHeader from '../../tags/AutoLinkHeader'
+
+const subscribe = () => () => undefined
 
 const animatedIcons = {
   arrow_right: AnimatedArrowRight,
   bell: AnimatedBell,
   check: AnimatedCheck,
+  chevron_left: AnimatedChevronLeft,
+  chevron_right: AnimatedChevronRight,
+  home: AnimatedHome,
 }
 const animatedIconsMedium = {
   arrow_right_medium: AnimatedArrowRightMedium,
   bell_medium: AnimatedBellMedium,
   check_medium: AnimatedCheckMedium,
+  chevron_left_medium: AnimatedChevronLeftMedium,
+  chevron_right_medium: AnimatedChevronRightMedium,
+  home_medium: AnimatedHomeMedium,
 }
 
 export const getListOfIcons = (icons) => {
@@ -140,9 +155,33 @@ function IconPreviewItem({
 
 export default function ListAllIcons(props: Props) {
   const { groupBy, variant } = props
-  const [showFilled, setShowFilled] = useState(false)
-  const [showAnimated, setShowAnimated] = useState(false)
+  const { pathname, search, state } = useLocation()
+  const navigate = useNavigate()
+  const [filled, setShowFilled] = useState(false)
   const [query, setQuery] = useState('')
+
+  // Hydrate the prerendered library before applying the visitor's filter.
+  const isClient = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false
+  )
+  const showAnimated =
+    isClient && new URLSearchParams(search).get('animated') === '1'
+  const showFilled = filled && !showAnimated
+
+  const setShowAnimated = (checked: boolean) => {
+    const params = new URLSearchParams(search)
+    if (checked) {
+      params.set('animated', '1')
+    } else {
+      params.delete('animated')
+    }
+    void navigate(
+      { pathname, search: params.toString(), hash: window.location.hash },
+      { replace: true, state: { ...state, keepFocus: true } }
+    )
+  }
 
   const iconsToRender = useMemo(() => {
     let icons: typeof PrimaryIcons | typeof SecondaryIcons
@@ -241,7 +280,9 @@ export default function ListAllIcons(props: Props) {
           checked={showFilled}
           onChange={({ checked }) => {
             setShowFilled(checked)
-            setShowAnimated(false)
+            if (showAnimated) {
+              setShowAnimated(false)
+            }
           }}
         >
           Show filled

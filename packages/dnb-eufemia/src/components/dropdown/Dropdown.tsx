@@ -133,6 +133,9 @@ export type DropdownProps = {
    * If set to `true`, the Dropdown will be opened when the users enter the trigger button with a focus action.
    */
   openOnFocus?: boolean
+  /**
+   * If set to `true`, the trigger button is disabled and the user cannot select an option. The list still opens on mount when `open` is set.
+   */
   disabled?: boolean
   /**
    * If set to `true`, then the dropdown will be 100% in available `width`.
@@ -154,7 +157,13 @@ export type DropdownProps = {
    * Will be called once the user presses the dropdown again, or clicks somewhere else. Returns the data item `{ data, attributes }`.
    */
   onClose?: (event: DropdownCloseEvent) => void
+  /**
+   * Will be called when focus is set on an item inside the opened drawer list. Returns `{ element }` with the focused DOM element.
+   */
   onOpenFocus?: (args: { element: HTMLElement }) => void
+  /**
+   * Will be called when focus is moved back to the trigger button after the drawer list closes. Returns `{ element }` with the focused DOM element.
+   */
   onCloseFocus?: (args: { element: HTMLElement }) => void
 }
 

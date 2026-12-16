@@ -121,6 +121,11 @@ export const AccordionProperties: PropertiesTableProps = {
     type: 'React.RefObject',
     status: 'optional',
   },
+  children: {
+    doc: 'The accordion content. It is wrapped in `Accordion.Content` unless it already contains one, and a default `Accordion.Header` is rendered unless it contains one.',
+    type: 'React.ReactNode',
+    status: 'optional',
+  },
   space: {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],
@@ -164,6 +169,11 @@ export const AccordionContentProperties: PropertiesTableProps = {
     type: 'React.ReactNode',
     status: 'optional',
   },
+  instance: {
+    doc: 'A ref object that receives `{ setContainerHeight }`. Call `setContainerHeight()` to recalculate the height of the surrounding container in `singleContainer` mode, for example after the content changes.',
+    type: 'React.RefObject',
+    status: 'optional',
+  },
   '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],
@@ -195,6 +205,11 @@ export const AccordionProviderGroupProperties: PropertiesTableProps = {
   collapseAllHandleRef: {
     doc: 'Ref handle to collapse all expanded accordions. Send in a ref and use `.current()` to collapse all accordions. Defaults to `undefined`.',
     type: 'React.RefObject<(() => void) | null | undefined>',
+    status: 'optional',
+  },
+  children: {
+    doc: 'The accordions to group.',
+    type: 'React.ReactNode',
     status: 'optional',
   },
   space: {

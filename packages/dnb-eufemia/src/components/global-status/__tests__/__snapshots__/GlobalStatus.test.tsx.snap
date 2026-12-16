@@ -1506,6 +1506,10 @@ button.dnb-button::-moz-focus-inner {
   margin: 0;
   padding: 0;
 }
+.dnb-global-status__message__text {
+  font-size: var(--font-size-basis);
+  line-height: var(--line-height-basis);
+}
 .dnb-global-status__message__text > .dnb-p, .dnb-spacing .dnb-global-status__message__text > .dnb-p, .dnb-spacing .dnb-global-status__message__text > .dnb-p:not([class*=dnb-space]) {
   display: block;
 }

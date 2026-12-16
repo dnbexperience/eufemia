@@ -2200,7 +2200,7 @@ label + .dnb-dropdown[class*=__form-status] .dnb-dropdown__shell {
     --token-color-background-neutral-base
   );
   --progress-indicator-linear-bar-color: var(
-    --token-color-decorative-first-bold
+    --token-color-background-action
   );
   position: relative;
   display: inline-flex;

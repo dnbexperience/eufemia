@@ -24,6 +24,9 @@ import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 import useCombinedRef from '../../shared/helpers/useCombinedRef'
 
 export type ListContainerProps = {
+  /**
+   * The `id` of the list element. When used with `visibleCount`, a `List.ShowMoreButton` with the same `id` expands and collapses the list.
+   */
   id?: string
   /**
    * Select the internal Flex layout engine. Defaults to `css`. Use `legacy` only as a temporary compatibility fallback while migrating an existing custom list integration.
@@ -35,20 +38,36 @@ export type ListContainerProps = {
    * Default: `'ul'`
    */
   element?: FlexProps['element']
+  /**
+   * Limits the number of visible child items. When used without an `id`, the list is always capped at this count. When paired with `List.ShowMoreButton` via a shared `id`, the list starts collapsed and expands to show all items on toggle. Hidden items stay mounted in the DOM to preserve internal state (e.g. open accordions). The list is wrapped in a `HeightAnimation` so expand/collapse transitions are animated.
+   */
   visibleCount?: number
   /**
    * Makes items hidden by `visibleCount` findable with browser find-in-page. Matching content is revealed and expands a list connected to `List.ShowMoreButton`. Defaults to `true` when `visibleCount` is used.
    * Default: `true`
    */
   openOnFind?: boolean
+  /**
+   * Defines the appearance of the list items. Only `basic` is available. Defaults to `basic`.
+   * Default: `'basic'`
+   */
   variant?: ListVariant
+  /**
+   * When `true`, adds row gap between items so each row keeps its own outline and border radius instead of running edge-to-edge.
+   */
   separated?: boolean
   /**
    * Applies alternating row background colors to the list items. Use `true` or `odd` to color odd items, or `even` to color even items.
    * Default: `false`
    */
   striped?: boolean | 'odd' | 'even'
+  /**
+   * When `true`, applies skeleton font styling to all child items. Individual items can override this with their own `skeleton` prop.
+   */
   skeleton?: SkeletonShow
+  /**
+   * When `true`, all child items are visually dimmed and interaction is prevented. Individual items can override this with their own `disabled` prop.
+   */
   disabled?: boolean
 } & Omit<FlexProps, 'layoutEngine' | 'element'>
 

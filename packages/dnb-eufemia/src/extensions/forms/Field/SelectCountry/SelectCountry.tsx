@@ -50,6 +50,7 @@ export type FieldSelectCountryProps = FieldPropsWithExtraValue<
 
   /**
    * For internal testing purposes
+   * @internal
    */
   noAnimation?: boolean
 
