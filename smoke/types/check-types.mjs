@@ -70,6 +70,13 @@ writeImports('cjs-modules.generated.cts', commonJsModules, {
 
 const setups = [
   {
+    // The oldest version we support. Older versions fail on type definitions
+    // that need newer features, such as NoInfer in zod.
+    name: 'TypeScript 5.4',
+    compiler: 'typescript-5.4',
+    config: 'tsconfig.json',
+  },
+  {
     name: 'TypeScript 5.9',
     compiler: 'typescript',
     config: 'tsconfig.json',
