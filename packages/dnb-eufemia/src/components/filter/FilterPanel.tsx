@@ -16,11 +16,17 @@ import close from '../../icons/close'
 import Hr from '../../elements/Hr'
 
 export type FilterPanelProps = {
+  /**
+   * Custom CSS class name.
+   */
   className?: string
   /**
    * Keeps closed panel content findable by the browser's find-in-page feature. Matching content opens the panel. Defaults to `false`.
    */
   openOnFind?: boolean
+  /**
+   * Filter components rendered inside the panel, e.g. `Filter.Selection`, `Filter.Date`, or custom filters.
+   */
   children?: ReactNode
 }
 

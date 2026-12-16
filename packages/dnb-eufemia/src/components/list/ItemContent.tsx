@@ -29,7 +29,7 @@ export type ItemContentProps = {
    */
   pending?: boolean
   /**
-   * If set to `true`, the item is visually dimmed and interaction is prevented. Sets `aria-disabled`, removes tabbing, and disables click/keyboard handlers.
+   * If set to `true`, the item is visually dimmed, and the Eufemia form elements, buttons and links inside it are disabled.
    */
   disabled?: boolean
   /**

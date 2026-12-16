@@ -15,9 +15,21 @@ import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 import P from '../../elements/P'
 
 export type FilterNoResultsProps = {
+  /**
+   * Links to a `Filter.Root` by its `id`. Reads `resultCount` from the shared filter state. When used, the `resultCount` prop is not needed.
+   */
   connectedTo?: string
+  /**
+   * The number of results. When `0`, the no-results message is shown. When omitted, falls back to the `resultCount` from the linked `connectedTo` or the nearest `Filter.Root`.
+   */
   resultCount?: number
+  /**
+   * Custom message to display instead of the default translated text.
+   */
   children?: string
+  /**
+   * Custom CSS class name.
+   */
   className?: string
 } & SpacingProps
 

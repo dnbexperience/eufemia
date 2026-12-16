@@ -15,9 +15,15 @@ const trendContextValue = {
 } as const
 
 type TrendOwnProps = {
+  /**
+   * Numeric or string value used to resolve the trend sign and tone. When omitted, the value is extracted from `children`.
+   */
   value?: number | string
   element?: keyof JSX.IntrinsicElements
   srLabel?: ReactNode
+  /**
+   * Tone override for state styling.
+   */
   tone?: 'positive' | 'negative' | 'neutral'
   skeleton?: SkeletonShow
 }

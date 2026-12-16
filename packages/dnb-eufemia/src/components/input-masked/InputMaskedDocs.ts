@@ -133,12 +133,12 @@ export const InputMaskedMaskOptionsProperties: PropertiesTableProps = {
     status: 'optional',
   },
   currency: {
-    doc: 'The currency label shown with the amount, such as `NOK`. Only used by currency masks. Defaults to `kr`, or to the currency given by `asCurrency`.',
+    doc: 'The currency label shown with the amount, such as `NOK`. Only used by currency masks. Defaults to `kr`. Ignored when `asCurrency` is set, which defines the currency.',
     type: 'string',
     status: 'optional',
   },
   currencyDisplay: {
-    doc: 'Use `code` to show the currency before the amount, or `false` to hide it. With `asCurrency`, it also defines how the currency is formatted, like `code` (NOK), `name`, `symbol` or `narrowSymbol`. Only used by currency masks.',
+    doc: 'Use `code` to show the currency before the amount, or `false` to hide it. Only used by currency masks. With `asCurrency`, set it in `currencyMask` instead to define how the currency is formatted, like `code` (NOK), `name`, `symbol` or `narrowSymbol`.',
     type: ['string', 'false'],
     status: 'optional',
   },

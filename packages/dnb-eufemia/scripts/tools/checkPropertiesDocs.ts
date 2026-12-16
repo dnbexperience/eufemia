@@ -137,13 +137,15 @@ export async function findPropertiesDocsProblems({
     { ...ts.sys, onUnRecoverableConfigFileDiagnostic() {} }
   )
   const srcPrefix = srcDir + path.sep
-  const rootNames = config.fileNames.filter(
-    (file) =>
+  const rootNames = config.fileNames.filter((file) => {
+    const relativeFile = path.relative(srcDir, file)
+
+    return (
       file.startsWith(srcPrefix) &&
-      !/__tests__|\.(test|spec|stories)\.[jt]sx?$/.test(
-        path.relative(srcDir, file)
-      )
-  )
+      !relativeFile.split(path.sep).includes('__tests__') &&
+      !/\.(test|spec|stories)\.[jt]sx?$/.test(relativeFile)
+    )
+  })
   const program = ts.createProgram(rootNames, config.options)
   const checker = program.getTypeChecker()
   const sourceFiles = program

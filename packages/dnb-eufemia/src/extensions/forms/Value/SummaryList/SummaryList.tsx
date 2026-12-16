@@ -13,9 +13,18 @@ export type ValueSummaryListProps = Omit<
   DlAllProps,
   'label' | 'labelSrOnly' | 'children'
 > & {
+  /**
+   * Contents.
+   */
   children: ReactNode
   transformLabel?: ValueProps['transformLabel']
+  /**
+   * Use this property to propagate the `inheritVisibility` property to all nested values.
+   */
   inheritVisibility?: ValueProps['inheritVisibility']
+  /**
+   * Use this property to propagate the `inheritLabel` property to all nested values.
+   */
   inheritLabel?: ValueProps['inheritLabel']
 }
 

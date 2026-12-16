@@ -32,6 +32,9 @@ export type FormInfoOverlayProps = {
    * Can be `success`, `error` or a custom content.
    */
   content?: InfoOverlayContent
+  /**
+   * Will be called when the cancel button in the `error` content is clicked.
+   */
   onCancel?: () => void
 
   /**
@@ -55,7 +58,13 @@ export type FormInfoOverlayProps = {
   }
 
   // Various props
+  /**
+   * Unique id for connecting with `Form.InfoOverlay.setContent`. Defaults to the `id` of the surrounding Form.Handler.
+   */
   id?: SharedStateId
+  /**
+   * The content to show when `content` is not set.
+   */
   children: ReactNode
   className?: string
 }

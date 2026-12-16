@@ -78,7 +78,7 @@ tester.run('sync-docs-jsdoc', rule, {
     // ── An internal prop with the name of a documented prop ──
     {
       code: `
-        type BasicOwnProps = {
+        type HelperProps = {
           /** @internal Set by a parent component. */
           content?: string
         }
@@ -90,6 +90,9 @@ tester.run('sync-docs-jsdoc', rule, {
     {
       code: `
         export type BasicChangeEvent = {
+          content?: string
+        }
+        export type FieldBasic = {
           content?: string
         }
         export type BasicProps = {
@@ -448,6 +451,26 @@ tester.run('sync-docs-jsdoc', rule, {
       `,
       filename: path.join(fixturesDir, 'basic/types.ts'),
       errors: [{ messageId: 'mismatchedJsdoc' }],
+    },
+
+    // ── requireJsdoc: true — a props type named after the docs export ──
+    {
+      code: `
+        export type FieldBasicProps = {
+          content?: string
+        }
+      `,
+      output: `
+        export type FieldBasicProps = {
+          /**
+           * Content of the component.
+           */
+          content?: string
+        }
+      `,
+      filename: path.join(fixturesDir, 'basic/types.ts'),
+      options: [{ requireJsdoc: true }],
+      errors: [{ messageId: 'missingJsdoc' }],
     },
 
     // ── requireJsdoc: true — missing JSDoc reported ──

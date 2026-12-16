@@ -33,7 +33,7 @@ The property tables come from the `*Docs.ts` file next to a component, such as `
 
 Two checks keep the docs and the types in sync, and fail in CI when they drift:
 
-- The ESLint rule `docs-types/sync-docs-jsdoc` requires the JSDoc of each documented prop to match its `doc` and `defaultValue`.
+- The ESLint rule `docs-types/sync-docs-jsdoc` requires the JSDoc of each documented prop to match its `doc` and `defaultValue`. It requires the JSDoc on the props type that is named after the docs export, such as `ButtonProps` or `FieldStringProps` for `StringProperties`.
 - `yarn workspace @dnb/eufemia test:types:docs` requires every prop that the documented props type declares in the component's directory to be documented, and every documented prop to exist on that type.
 
 A `ButtonProperties` or `ButtonEvents` export documents the `ButtonProps` or `ButtonAllProps` type in the same directory. When the type has another name, add it to `PROPS_TYPE_OVERRIDES` in `packages/dnb-eufemia/scripts/tools/checkPropertiesDocs.ts`.

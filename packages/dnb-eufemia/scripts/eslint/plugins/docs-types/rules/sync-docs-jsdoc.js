@@ -228,7 +228,7 @@ function stripDocsSuffix(varName) {
 // but never "...Events", whereas docs exports can be "...Events" but never
 // "...AllProps". Keep both in sync with their respective naming conventions.
 function stripTypeSuffix(typeName) {
-  return typeName.replace(/(AllProps|Props|Properties)$/, '')
+  return typeName.replace(/(AllProps|OwnProps|Props|Properties)$/, '')
 }
 
 function getDocsMap(dir, sourceBasename) {
@@ -478,6 +478,25 @@ module.exports = {
       return null
     }
 
+    // Finds the docs export whose name ends the type name, such as
+    // "StringProperties" for "FieldStringProps", or "RootProperties" for
+    // "FilterRootProps". The longest name wins.
+    function findGroupBySuffix(base) {
+      let match = null
+
+      for (const [groupBase, group] of docsData.groupMap) {
+        if (
+          groupBase &&
+          base.endsWith(groupBase) &&
+          (!match || groupBase.length > match.groupBase.length)
+        ) {
+          match = { groupBase, group }
+        }
+      }
+
+      return match?.group
+    }
+
     // Resolves the doc entry for a property, preferring the export group that
     // matches the property's enclosing type (e.g. "MenuButtonProps" →
     // "MenuButtonProperties"), and falling back to the file-level docs map.
@@ -486,7 +505,11 @@ module.exports = {
 
       if (typeName) {
         const base = stripTypeSuffix(typeName)
-        const group = docsData.groupMap.get(base)
+        const group =
+          docsData.groupMap.get(base) ??
+          (/(Props|Properties)$/.test(typeName)
+            ? findGroupBySuffix(base)
+            : undefined)
 
         if (group && group.props.has(propName)) {
           return {
