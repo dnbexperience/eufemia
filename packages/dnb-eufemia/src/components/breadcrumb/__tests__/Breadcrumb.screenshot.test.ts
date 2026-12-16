@@ -148,3 +148,40 @@ describe.each(['ui', 'eiendom'])(
     )
   }
 )
+
+describe('Animated Breadcrumb', () => {
+  setupPageScreenshot({
+    themeName: 'ui',
+    url: '/web/components/breadcrumb/visual-tests/animation/?page=accounts',
+  })
+
+  it('wraps a long current label at 320px', async () => {
+    await makeScreenshot({
+      selector: '.dnb-breadcrumb',
+      pageViewport: { width: 320, height: 800 },
+      withWrapper: false,
+      executeBeforeSimulate: () => {
+        document.querySelector(
+          '.dnb-breadcrumb [aria-current="page"] p'
+        ).textContent =
+          'A long page name that should stay readable on narrow screens'
+      },
+    })
+  })
+
+  it('matches the pressed home link', async () => {
+    await makeScreenshot({
+      selector: '.dnb-breadcrumb',
+      simulateSelector: '.dnb-breadcrumb a',
+      simulate: 'active',
+    })
+  })
+
+  it('matches the Eiendom home link in forced colors', async () => {
+    await makeScreenshot({
+      selector: '.dnb-breadcrumb',
+      themeName: 'eiendom',
+      forcedColors: 'active',
+    })
+  })
+})
