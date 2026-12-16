@@ -1476,20 +1476,19 @@ button.dnb-button::-moz-focus-inner {
 }
 @media (prefers-reduced-motion: no-preference) {
   .dnb-icon--animated-home svg {
+    --icon-home-scale: 1.08;
+    --icon-home-delay: 0ms;
     overflow: visible;
   }
   .dnb-icon--animated-home svg path {
-    --icon-home-scale: 1.08;
-    --icon-home-delay: 0ms;
     transform-box: fill-box;
-    transform-origin: center bottom;
+    transform-origin: bottom;
   }
   .dnb-icon--animated-home svg path + path {
     --icon-home-scale: 1.18;
     --icon-home-delay: 110ms;
   }
   .dnb-icon--animated-home:not(.dnb-icon--animate).dnb-icon--animate-when-hover path {
-    stroke-width: 1.5;
     transition: scale 320ms var(--easing-default) var(--icon-home-delay), stroke-width 320ms var(--easing-default) var(--icon-home-delay);
   }
 }
