@@ -5,6 +5,15 @@ import { Field, Form, Iterate, Value } from '../..'
 import { renderWithFormatting } from '../../../../shared'
 import userEvent from '@testing-library/user-event'
 
+// Finish height animations right away, so results do not depend on machine speed
+beforeEach(() => {
+  globalThis.animationDuration = -1
+})
+
+afterEach(() => {
+  globalThis.animationDuration = undefined
+})
+
 describe('ValueBlock', () => {
   it('renders without crashing', () => {
     render(<ValueBlock placeholder="Placeholder" />)

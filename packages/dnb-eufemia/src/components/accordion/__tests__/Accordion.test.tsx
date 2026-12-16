@@ -21,6 +21,15 @@ import { useSharedState } from '../../../shared/helpers/useSharedState'
 import { Provider as SharedProvider } from '../../../shared'
 import '../../../core/vitest/mockMatchMediaSetup'
 
+// Finish height animations right away, so results do not depend on machine speed
+beforeEach(() => {
+  globalThis.animationDuration = -1
+})
+
+afterEach(() => {
+  globalThis.animationDuration = undefined
+})
+
 const props: AccordionProps = {
   noAnimation: true,
   title: 'title',
