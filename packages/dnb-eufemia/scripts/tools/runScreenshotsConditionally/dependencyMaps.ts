@@ -4,6 +4,7 @@ import {
   SCREENSHOT_FILE_PATTERN,
   SCSS_IMPORT_PATTERN,
   SCSS_REVERSE_DEPENDENCY_EXCLUDED_SOURCES,
+  SCSS_URL_PATTERN,
 } from './config'
 import { normalizePath } from './context'
 import { collectScssFiles } from './discovery'
@@ -152,8 +153,13 @@ export function buildScssDependencyMap(
 export function loadScssDependencyMap(
   context: RunnerContext
 ): Map<string, string[]> {
-  const scssFiles = collectScssFiles(context)
-  const filesWithContent = scssFiles
+  return buildScssDependencyMap(readScssFilesWithContent(context))
+}
+
+export function readScssFilesWithContent(
+  context: RunnerContext
+): Array<{ path: string; content: string }> {
+  return collectScssFiles(context)
     .map((scssFilePath) => {
       const absolutePath = path.join(context.packageRoot, scssFilePath)
 
@@ -167,6 +173,25 @@ export function loadScssDependencyMap(
       }
     })
     .filter(Boolean) as Array<{ path: string; content: string }>
+}
 
-  return buildScssDependencyMap(filesWithContent)
+// A changed asset shows wherever a style file loads it with url()
+export function findScssFilesReferencingAssets(
+  scssFilesWithContent: Array<{ path: string; content: string }>,
+  assetPaths: string[]
+): string[] {
+  const changedAssets = new Set(assetPaths.map(normalizePath))
+
+  return scssFilesWithContent
+    .filter((scssFile) => {
+      const directory = path.dirname(scssFile.path)
+      const urls = Array.from(scssFile.content.matchAll(SCSS_URL_PATTERN))
+
+      return urls.some((match) => {
+        return changedAssets.has(
+          normalizePath(path.join(directory, match[1].trim()))
+        )
+      })
+    })
+    .map((scssFile) => normalizePath(scssFile.path))
 }

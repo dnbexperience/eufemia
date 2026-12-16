@@ -16,6 +16,10 @@ export const GLOBAL_VISUAL_PATH_PREFIXES = [
   'src/core/vitest-screenshots/',
 ]
 
+// Theme fonts load on every page, so a changed font file can move any screenshot.
+export const GLOBAL_VISUAL_FONT_PATTERN =
+  /^assets\/fonts\/.+\.(woff2?|ttf|otf)$/
+
 // Portal files that style or wrap every demo, so a change can move any screenshot (repository paths).
 export const GLOBAL_VISUAL_PORTAL_FILES = new Set([
   'packages/dnb-design-system-portal/src/core/PortalLayout.module.scss',
@@ -110,3 +114,9 @@ export const SCREENSHOT_URL_PATTERN =
 
 // Parses both Sass syntaxes so dependency graph includes modern @use.
 export const SCSS_IMPORT_PATTERN = /@(import|use)\s+([^;]+);/g
+
+// Parses url() references, so a changed asset selects the styles that load it.
+export const SCSS_URL_PATTERN = /url\(\s*['"]?([^'")]+)['"]?\s*\)/g
+
+// Package-relative directory of the assets that styles can load with url().
+export const ASSETS_PATH_PREFIX = 'assets/'
