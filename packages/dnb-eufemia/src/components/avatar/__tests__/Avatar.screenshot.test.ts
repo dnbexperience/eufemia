@@ -94,6 +94,19 @@ describe.each(['ui', 'sbanken', 'coconut'])(
           selector: '[data-visual-test="avatar-variant-tertiary"]',
         })
       })
+
+      it.each(['primary', 'secondary', 'tertiary'])(
+        'have to match %s variant in dark mode',
+        async (variant) => {
+          await makeScreenshot({
+            selector: `[data-visual-test="avatar-variant-${variant}"]`,
+            colorScheme: 'dark',
+            wrapperStyle: {
+              background: 'var(--token-color-background-page-background)',
+            },
+          })
+        }
+      )
     })
 
     describe('src', () => {

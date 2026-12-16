@@ -6,7 +6,10 @@
 @use '../../../style/core/utilities.scss' as utilities;
 
 .dnb-avatar {
-  --avatar-text-color: var(--token-color-text-neutral-inverse);
+  --avatar-text-color: var(
+    --token-color-component-avatar-text-first,
+    var(--token-color-text-neutral-inverse)
+  );
   --avatar-font-size--small: var(--font-size-x-small);
   --avatar-font-size--medium: var(--font-size-basis);
   --avatar-font-size--large: var(--font-size-x-large);
@@ -64,17 +67,34 @@
     }
   }
 
+  // The fallbacks are for themes without avatar component tokens, such as Sbanken
   &--primary {
-    --avatar-background-color: var(--token-color-decorative-first-bold);
+    --avatar-background-color: var(
+      --token-color-component-avatar-background-first,
+      var(--token-color-decorative-first-bold)
+    );
   }
 
   &--secondary {
-    --avatar-background-color: var(--token-color-decorative-first-base);
+    --avatar-background-color: var(
+      --token-color-component-avatar-background-second,
+      var(--token-color-decorative-first-base)
+    );
+    --avatar-text-color: var(
+      --token-color-component-avatar-text-second,
+      var(--token-color-text-neutral-inverse)
+    );
   }
 
   &--tertiary {
-    --avatar-background-color: var(--token-color-decorative-first-subtle);
-    --avatar-text-color: var(--token-color-text-neutral);
+    --avatar-background-color: var(
+      --token-color-component-avatar-background-third,
+      var(--token-color-decorative-first-subtle)
+    );
+    --avatar-text-color: var(
+      --token-color-component-avatar-text-third,
+      var(--token-color-text-neutral)
+    );
   }
 
   &--size-small {
