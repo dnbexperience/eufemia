@@ -228,7 +228,7 @@ Use `List.Cell.Footer` to place actions such as [Button](/web/components/button)
 
 ### Action with independent footer
 
-Pass `List.Cell.Footer` through the `footer` prop on `List.Item.Action` when the footer contains buttons or links. It stays inside the item's border and rounded corners, outside the primary button or link. Each action has its own keyboard interaction. Eufemia buttons and links inherit the item's disabled state. Footer controls remain available while pending, so focus stays on the action that started the operation. Manage each footer control's loading and disabled state individually.
+Pass `List.Cell.Footer` through the `footer` prop on `List.Item.Action` when the footer contains buttons or links. It stays inside the item's border and rounded corners, outside the primary button or link. Each action has its own keyboard interaction. Eufemia form elements, buttons and links inherit the item's disabled state. Footer controls remain available while pending, so focus stays on the action that started the operation. Manage each footer control's loading and disabled state individually.
 
 Keep non-interactive footer content in `children` when it should activate the primary action along with the rest of the row.
 
@@ -300,7 +300,7 @@ Use the `pending` property on `List.Item.Basic` or `List.Item.Action` to show a 
 
 ### Disabled
 
-Use the `disabled` property on `List.Item.Action` to dim the row and prevent interaction. Set it on `List.Container` to disable every item at once.
+Use the `disabled` property on `List.Item.Basic`, `List.Item.Action` or `List.Item.Accordion` to dim the row and prevent interaction. Eufemia form elements, buttons and links inside the item are disabled too. Set it on `List.Container` to disable every item at once.
 
 <Examples.DisabledState />
 
