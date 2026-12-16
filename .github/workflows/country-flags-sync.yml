@@ -130,12 +130,12 @@ jobs:
           yarn workspace @dnb/eufemia build:prebuild
           yarn workspace dnb-design-system-portal build:visual-test
 
-      - name: Update CountryFlag and Avatar badge snapshots
+      - name: Update the snapshots that show country flags
         if: steps.changes.outputs.changed == 'true'
         run: >-
           yarn workspace dnb-design-system-portal exec start-server-and-test
           serve http://localhost:8000
-          'yarn workspace @dnb/eufemia test:screenshots CountryFlag Avatar --testNamePattern="CountryFlag|country flag as a badge" --update'
+          'yarn workspace @dnb/eufemia test:screenshots CountryFlag Avatar Badge Chip --testNamePattern="CountryFlag|country flag as a badge|a country flag and a logo|flags-and-logos|flags and logos" --update'
 
       - name: Store visual test artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -161,7 +161,9 @@ jobs:
           git add $SYNC_PATHS
           git add \
             ':(glob)packages/dnb-eufemia/src/components/country-flag/__tests__/__image_snapshots__/**' \
-            ':(glob)packages/dnb-eufemia/src/components/avatar/__tests__/__image_snapshots__/*country-flag-as-a-badge*.png'
+            ':(glob)packages/dnb-eufemia/src/components/avatar/__tests__/__image_snapshots__/*country-flag-as-a-badge*.png' \
+            ':(glob)packages/dnb-eufemia/src/components/badge/__tests__/__image_snapshots__/*a-country-flag-and-a-logo*.png' \
+            ':(glob)packages/dnb-eufemia/src/components/chip/__tests__/__image_snapshots__/*flags-and-logos*.png'
 
           git commit -m "Synchronize country flags from flag-icons"
           git push origin "HEAD:refs/heads/$BRANCH" \
