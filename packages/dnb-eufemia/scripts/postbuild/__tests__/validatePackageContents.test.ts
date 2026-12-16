@@ -369,7 +369,7 @@ describe('getPackedFiles', () => {
   })
 
   // The build ships this package's .npmignore (copy-build-artifacts.sh), and
-  // npm 11 only force-includes the root README, so an ignore rule would drop
+  // npm only force-includes the root README, so an ignore rule would drop
   // the MCP server's README from the release.
   it('keeps the nested READMEs with the shipped .npmignore', () => {
     writeFileSync(
