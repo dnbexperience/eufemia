@@ -36,6 +36,7 @@ export function injectContentSecurityPolicy(
 
   // Keep <meta charset> first, so it stays within the first 1024 bytes,
   // and place the policy before any script.
+  // eslint-disable-next-line security/detect-unsafe-regex -- Linear pattern, only runs at build time on the portal's own prerendered HTML
   const head = /<head\b[^>]*>(\s*<meta\s+charset=[^>]*>)?/i
   if (!head.test(html)) {
     throw new Error('Missing <head> in prerendered HTML')

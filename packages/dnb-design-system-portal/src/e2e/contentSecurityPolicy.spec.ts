@@ -93,5 +93,9 @@ test('sends search requests', async ({ page }) => {
     (request) => new URL(request.url()).pathname === searchPath
   )
   await page.locator('#portal-search').fill('button')
-  await request
+
+  const sent = await request
+  expect(sent.method()).toBe('GET')
+  expect(new URL(sent.url()).searchParams.get('q')).toBe('button')
+  expect((await sent.response())?.status()).toBe(200)
 })
