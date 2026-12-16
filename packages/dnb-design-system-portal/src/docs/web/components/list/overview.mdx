@@ -302,6 +302,8 @@ Use the `pending` property on `List.Item.Basic` or `List.Item.Action` to show a 
 
 Use the `disabled` property on `List.Item.Basic`, `List.Item.Action` or `List.Item.Accordion` to dim the row and prevent interaction. Eufemia form elements, buttons and links inside the item are disabled too. Set it on `List.Container` to disable every item at once.
 
+To keep a single control enabled, such as a [HelpButton](/web/components/help-button), set `disabled={false}` on it. Fields inside a disabled item are still validated, so a required field without a value still blocks submit. Set `disabled` on the field itself to skip its validation.
+
 <Examples.DisabledState />
 
 ### With ProgressIndicator

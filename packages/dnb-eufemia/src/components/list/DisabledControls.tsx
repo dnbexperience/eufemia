@@ -1,4 +1,4 @@
-import { useContext } from 'react'
+import { useContext, useMemo } from 'react'
 import type { ReactNode } from 'react'
 import Context from '../../shared/Context'
 
@@ -14,21 +14,18 @@ export default function DisabledControls({
   children: ReactNode
 }) {
   const context = useContext(Context)
-
-  return (
-    <Context
-      value={
-        disabled
-          ? {
-              ...context,
-              formElement: { ...context.formElement, disabled: true },
-              Button: { ...context.Button, disabled: true },
-              Anchor: { ...context.Anchor, disabled: true },
-            }
-          : context
-      }
-    >
-      {children}
-    </Context>
+  const value = useMemo(
+    () =>
+      disabled
+        ? {
+            ...context,
+            formElement: { ...context.formElement, disabled: true },
+            Button: { ...context.Button, disabled: true },
+            Anchor: { ...context.Anchor, disabled: true },
+          }
+        : context,
+    [context, disabled]
   )
+
+  return <Context value={value}>{children}</Context>
 }
