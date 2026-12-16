@@ -85,6 +85,12 @@
         overflow-wrap: anywhere;
       }
 
+      // The icon is centered on a line of this height, so the current
+      // page text must not inherit another line height
+      > .dnb-p {
+        line-height: var(--line-height-basis);
+      }
+
       .dnb-breadcrumb__item__home-icon {
         position: relative;
         z-index: 1;

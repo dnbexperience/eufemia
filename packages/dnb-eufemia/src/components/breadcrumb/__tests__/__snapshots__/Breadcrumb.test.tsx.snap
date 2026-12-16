@@ -1567,6 +1567,9 @@ button.dnb-button::-moz-focus-inner {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.dnb-breadcrumb__item--animated > .dnb-p {
+  line-height: var(--line-height-basis);
+}
 .dnb-breadcrumb__item--animated .dnb-breadcrumb__item__home-icon {
   position: relative;
   z-index: 1;
