@@ -24,11 +24,22 @@ import hasRtlText from '../../fragments/animated-digits/hasRtlText'
 
 type AmountOwnProps = Omit<
   NumberFormatProps,
-  'children' | 'currencyDisplay' | 'currencyPosition' | 'element'
+  | 'children'
+  | 'currency'
+  | 'currencyDisplay'
+  | 'currencyPosition'
+  | 'element'
 > & {
   children?: string | number
   element?: keyof JSX.IntrinsicElements
+  /**
+   * Currency code (ISO 4217) or `true` to use `NOK`. Defaults to `true` when using `Stat.Currency`.
+   */
+  currency?: NumberFormatProps['currency']
   currencyDisplay?: NumberFormatProps['currencyDisplay']
+  /**
+   * Use either `before` or `after` to change/define the position of the currency. Defaults to `auto` (Browser API defaults, but with an exception: if the locale ends with `no`, `nb` or `nn`, such as `nb-NO`, use after as the default position).
+   */
   currencyPosition?: NumberFormatProps['currencyPosition']
   /**
    * Typography size fallback used for both main and auxiliary content. Use `inherit` to match the font size and line height of the parent element. `mainSize` and `auxiliarySize` override this value. If omitted, default is `large` (`basis` when nested inside `Stat.Trend` or `Stat.Info`, unless any size prop is set).

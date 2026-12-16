@@ -5,6 +5,8 @@ import {
   auxiliarySizeProperty,
   auxiliaryWeightProperty,
   colorizeBySignProperty,
+  currencyPositionProperty,
+  currencyProperty,
   mainSizeProperty,
   mainWeightProperty,
   pickNumberFormatProps,
@@ -30,6 +32,8 @@ export const NumberProperties: PropertiesTableProps = {
     'skeleton',
     'options',
   ]),
+  currency: currencyProperty,
+  currencyPosition: currencyPositionProperty,
   children: {
     doc: 'The value to format, as an alternative to `value`. Only used when `value` is not set.',
     type: ['string', 'number'],

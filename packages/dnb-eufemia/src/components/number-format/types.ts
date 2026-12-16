@@ -78,11 +78,11 @@ export type NumberFormatProps = {
     | ''
     | false
   /**
-   * Use either `before` or `after` to change/define the position of the currency. Defaults to `auto` (Browser API defaults, but with an exception, if the locale is `nb-NO` or `no`, use after as the default position). When `currencyDisplay` is `code`, defaults to `before`.
+   * Use either `before` or `after` to change/define the position of the currency. Defaults to `auto` (Browser API defaults, but with an exception: if the locale ends with `no`, `nb` or `nn`, such as `nb-NO`, use after as the default position). When `currencyDisplay` is `code` and `currencyPosition` is not set, defaults to `before`.
    */
   currencyPosition?: NumberFormatCurrencyPosition
   /**
-   * Shortens any number or currency including an abbreviation. Available on both `NumberFormat.Number` and `NumberFormat.Currency`. It gives you zero decimal by default `decimals={0}`. Use either `short` or `long`. If `true` is given, locales that end with `no`, `nb` or `nn` (such as `nb-NO`) use `long` for values below 1 000 000 and `short` from 1 000 000. Other locales use `short`.
+   * Shortens any number or currency including an abbreviation. Available on both `NumberFormat.Number` and `NumberFormat.Currency`. It gives you zero decimal by default `decimals={0}`. Use either `short` or `long`. If `true` is given, locales that end with `no`, `nb` or `nn` (such as `nb-NO`) use `long` for values below 1 000 000 and `short` from 1 000 000. Other locales use `short`. For a currency, the long form only shows when `currencyDisplay` is `name`.
    */
   compact?: NumberFormatCompact
   /**
