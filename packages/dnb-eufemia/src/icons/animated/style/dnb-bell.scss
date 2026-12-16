@@ -1,11 +1,7 @@
 @use '../../../style/core/utilities.scss' as utilities;
+@use './interaction';
 
-.dnb-icon--animated-bell.dnb-icon--animate svg,
-.dnb-icon--animated-bell svg.dnb-icon--animation-active,
-:where(button, a, [role='button'], [data-icon-animation-trigger]):hover
-  .dnb-icon--animated-bell.dnb-icon--animate-when-hover
-  svg,
-.dnb-icon--animated-bell.dnb-icon--animate-when-hover:hover svg {
+@include interaction.animate(dnb-icon--animated-bell, svg) {
   transform-origin: 50% 12.5%;
   transform-box: view-box;
   animation-name: dnb-icon-animated-bell;

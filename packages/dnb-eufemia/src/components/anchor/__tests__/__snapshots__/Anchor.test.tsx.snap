@@ -344,8 +344,11 @@ sup :where(:not(.dnb-anchor--no-style)).dnb-anchor, sub :where(:not(.dnb-anchor-
   color: var(--anchor-icon-color);
 }
 :where(:not(.dnb-anchor--no-style)).dnb-anchor .dnb-icon svg {
+  --icon-base-transform: scale(2)
+    var(--anchor-icon-position);
+  --icon-base-transform-origin: center;
   vertical-align: baseline;
-  transform: scale(2) var(--anchor-icon-position);
+  transform: var(--icon-base-transform);
   font-size: 0.5em;
   width: 2em;
   height: 1em;
@@ -493,8 +496,11 @@ sup :where(:not(.dnb-anchor--no-style)).dnb-anchor, sub :where(:not(.dnb-anchor-
     color: var(--anchor-icon-color);
   }
   :not(.dnb-anchor--no-style).dnb-anchor .dnb-icon svg {
+    --icon-base-transform: scale(2)
+      var(--anchor-icon-position);
+    --icon-base-transform-origin: center;
     vertical-align: baseline;
-    transform: scale(2) var(--anchor-icon-position);
+    transform: var(--icon-base-transform);
     font-size: 0.5em;
     width: 2em;
     height: 1em;

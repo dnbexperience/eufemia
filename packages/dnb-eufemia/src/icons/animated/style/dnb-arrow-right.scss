@@ -1,12 +1,19 @@
 @use '../../../style/core/utilities.scss' as utilities;
+@use './interaction';
 
-.dnb-icon--animated-arrow-right.dnb-icon--animate svg,
-.dnb-icon--animated-arrow-right svg.dnb-icon--animation-active,
-:where(button, a, [role='button'], [data-icon-animation-trigger]):hover
-  .dnb-icon--animated-arrow-right.dnb-icon--animate-when-hover
-  svg,
-.dnb-icon--animated-arrow-right.dnb-icon--animate-when-hover:hover svg {
-  transform-origin: right center;
+$extended: translateX(0.35em) scaleX(1.12)
+  var(--icon-base-transform, scale(1));
+$interactive: 'dnb-icon--animated-arrow-right:not(.dnb-icon--animate)';
+
+:where(.dnb-anchor--icon-right:not(.dnb-anchor--no-style))
+  .dnb-icon--animated-arrow-right:last-child
+  svg {
+  // Keep the moving arrow inside the link's hover background and focus ring.
+  margin-right: 0.625em;
+}
+
+.dnb-icon--animated-arrow-right.dnb-icon--animate svg {
+  transform-origin: var(--icon-base-transform-origin, right center);
   animation: dnb-icon-animated-arrow-right 650ms var(--easing-default) both;
 
   @include utilities.reducedMotion() {
@@ -14,17 +21,29 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .#{$interactive}.dnb-icon--animate-when-hover svg {
+    transform-origin: var(--icon-base-transform-origin, right center);
+    transition: transform 320ms var(--easing-default);
+  }
+
+  @include interaction.on-interaction($interactive, svg) {
+    transform: $extended;
+  }
+}
+
 @keyframes dnb-icon-animated-arrow-right {
   0%,
   100% {
-    transform: translateX(0);
+    transform: translateX(0) scaleX(1) var(--icon-base-transform, scale(1));
   }
 
   18% {
-    transform: translateX(-0.06em) scaleX(0.82);
+    transform: translateX(-0.06em) scaleX(0.82)
+      var(--icon-base-transform, scale(1));
   }
 
   52% {
-    transform: translateX(0.35em) scaleX(1.12);
+    transform: $extended;
   }
 }

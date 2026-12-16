@@ -78,9 +78,9 @@ export type IconProps = {
   animate?: boolean | 'once' | 'loop'
 
   /**
-   * Plays an animated icon when the icon itself, or an interactive parent such as a button or link, is hovered.
+   * Plays an animated icon when the icon itself, or an interactive parent such as a button or link, is hovered. Use `hover-or-focus` to also play it when the parent receives keyboard focus.
    */
-  animateWhen?: 'hover'
+  animateWhen?: 'hover' | 'hover-or-focus'
 
   /**
    * Change this value to replay an animated icon while `animate` remains enabled.

@@ -212,8 +212,12 @@
     color: var(--anchor-icon-color);
 
     svg {
+      --icon-base-transform: scale(#{$icon-scale})
+        var(--anchor-icon-position);
+      --icon-base-transform-origin: center;
+
       vertical-align: baseline;
-      transform: scale($icon-scale) var(--anchor-icon-position);
+      transform: var(--icon-base-transform);
       font-size: #{math.div(1, $icon-scale)}em;
       width: #{$icon-scale}em;
       height: 1em;
