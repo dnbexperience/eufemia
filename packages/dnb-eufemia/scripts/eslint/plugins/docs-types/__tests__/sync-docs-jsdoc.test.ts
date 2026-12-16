@@ -1177,3 +1177,120 @@ describe('splitDefaultFromDoc', () => {
     })
   })
 })
+
+// ── Props types without an export group of their own ──
+
+tester.run('sync-docs-jsdoc (shared, own and base props types)', rule, {
+  valid: [
+    // A key that the export groups describe differently is not checked.
+    {
+      code: `
+        export type WidgetProps = {
+          /** The value to show. */
+          value?: string
+
+          /** Any text. */
+          mode?: string
+        }
+      `,
+      filename: path.join(fixturesDir, 'shared-type/types.ts'),
+    },
+
+    // A type that is not named after the docs file is not checked.
+    {
+      code: `
+        export type WidgetOtherProps = {
+          /** Any text. */
+          value?: string
+        }
+      `,
+      filename: path.join(fixturesDir, 'shared-type/types.ts'),
+    },
+  ],
+
+  invalid: [
+    // A props type named after the docs file gets the shared entries.
+    {
+      code: `
+        export type WidgetProps = {
+          /** Wrong description. */
+          value?: string
+        }
+      `,
+      output: `
+        export type WidgetProps = {
+          /**
+           * The value to show.
+           */
+          value?: string
+        }
+      `,
+      filename: path.join(fixturesDir, 'shared-type/types.ts'),
+      errors: [
+        {
+          messageId: 'mismatchedJsdoc',
+          data: {
+            docsFile: 'WidgetDocs.ts',
+            expected: 'The value to show.',
+          },
+        },
+      ],
+    },
+
+    // A "...OwnProps" type gets the docs of its component.
+    {
+      code: `
+        type WidgetPanelOwnProps = {
+          /** Wrong description. */
+          title?: string
+        }
+      `,
+      output: `
+        type WidgetPanelOwnProps = {
+          /**
+           * Title of the panel.
+           */
+          title?: string
+        }
+      `,
+      filename: path.join(fixturesDir, 'shared-type/types.ts'),
+      errors: [
+        {
+          messageId: 'mismatchedJsdoc',
+          data: {
+            docsFile: 'WidgetDocs.ts',
+            expected: 'Title of the panel.',
+          },
+        },
+      ],
+    },
+
+    // A "...BaseProps" type gets the docs of its component.
+    {
+      code: `
+        type WidgetPanelBaseProps = {
+          /** Wrong description. */
+          title?: string
+        }
+      `,
+      output: `
+        type WidgetPanelBaseProps = {
+          /**
+           * Title of the panel.
+           */
+          title?: string
+        }
+      `,
+      filename: path.join(fixturesDir, 'shared-type/types.ts'),
+      errors: [
+        {
+          messageId: 'mismatchedJsdoc',
+          data: {
+            docsFile: 'WidgetDocs.ts',
+            expected: 'Title of the panel.',
+          },
+        },
+      ],
+    },
+  ],
+})
