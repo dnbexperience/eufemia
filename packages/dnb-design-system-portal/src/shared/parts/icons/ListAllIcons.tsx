@@ -2,8 +2,9 @@
  * List all the Icons available
  */
 
-import { Fragment, useMemo, useState } from 'react'
+import { Fragment, useMemo, useState, useSyncExternalStore } from 'react'
 import type { HTMLAttributes } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import {
   Card,
   Flex,
@@ -30,6 +31,8 @@ import AnimatedCheck from '@dnb/eufemia/src/icons/animated/check'
 import AnimatedCheckMedium from '@dnb/eufemia/src/icons/animated/check_medium'
 import iconsMetaData from '@dnb/eufemia/src/icons/dnb/icons-meta.json'
 import AutoLinkHeader from '../../tags/AutoLinkHeader'
+
+const subscribe = () => () => undefined
 
 const animatedIcons = {
   arrow_right: AnimatedArrowRight,
@@ -140,9 +143,33 @@ function IconPreviewItem({
 
 export default function ListAllIcons(props: Props) {
   const { groupBy, variant } = props
-  const [showFilled, setShowFilled] = useState(false)
-  const [showAnimated, setShowAnimated] = useState(false)
+  const { pathname, search, state } = useLocation()
+  const navigate = useNavigate()
+  const [filled, setShowFilled] = useState(false)
   const [query, setQuery] = useState('')
+
+  // Hydrate the prerendered library before applying the visitor's filter.
+  const isClient = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false
+  )
+  const showAnimated =
+    isClient && new URLSearchParams(search).get('animated') === '1'
+  const showFilled = filled && !showAnimated
+
+  const setShowAnimated = (checked: boolean) => {
+    const params = new URLSearchParams(search)
+    if (checked) {
+      params.set('animated', '1')
+    } else {
+      params.delete('animated')
+    }
+    void navigate(
+      { pathname, search: params.toString(), hash: window.location.hash },
+      { replace: true, state: { ...state, keepFocus: true } }
+    )
+  }
 
   const iconsToRender = useMemo(() => {
     let icons: typeof PrimaryIcons | typeof SecondaryIcons
@@ -241,7 +268,9 @@ export default function ListAllIcons(props: Props) {
           checked={showFilled}
           onChange={({ checked }) => {
             setShowFilled(checked)
-            setShowAnimated(false)
+            if (showAnimated) {
+              setShowAnimated(false)
+            }
           }}
         >
           Show filled
