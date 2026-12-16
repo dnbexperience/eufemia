@@ -191,6 +191,9 @@ export type ModalContentProps = {
    * The content which will appear in the header of the modal/drawer.
    */
   headerContent?: ReactNode
+  /**
+   * @internal
+   */
   hide?: boolean
 
   /**
@@ -234,6 +237,7 @@ export type ModalContentProps = {
   closeButtonProps?: CloseButtonProps
 
   /**
+   * Deprecated. Use `closeButtonProps` instead.
    * @deprecated Use `closeButtonProps` instead.
    */
   closeButtonAttributes?: CloseButtonProps
@@ -244,7 +248,7 @@ export type ModalContentProps = {
   spacing?: boolean
 
   /**
-   * By default the modal/drawer content gets added the core style class `dnb-core-style`. Use `false` to disable this behavior.
+   * By default the modal/drawer content gets the core style class `dnb-core-style`. Set to `true` to leave it out.
    */
   preventCoreStyle?: boolean
   animationDuration?: string | number
@@ -312,6 +316,7 @@ export type ModalContentProps = {
   /**
    * For internal usage
    * Will close the modal
+   * @internal
    */
   close?: (
     event?: Event | SyntheticEvent,
@@ -335,6 +340,7 @@ export type ModalContentProps = {
 
   /**
    * Internal
+   * @internal
    */
   dialogRole?: 'dialog' | 'alertdialog'
   contentRef?: RefObject<HTMLElement>

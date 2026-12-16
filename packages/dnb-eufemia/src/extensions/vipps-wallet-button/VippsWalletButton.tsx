@@ -9,6 +9,9 @@ import useTranslation from '../../shared/useTranslation'
 import SubmitIndicator from '../forms/Form/SubmitIndicator'
 
 export type VippsWalletButtonProps = Omit<ButtonProps, 'variant'> & {
+  /**
+   * Set to `true` to show a pending state with a [SubmitIndicator](/web/forms/Form/SubmitIndicator/). The button is disabled while pending. Defaults to `false`.
+   */
   pending?: boolean
 }
 

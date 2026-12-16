@@ -26,6 +26,8 @@ export const SpaceGlobalProperties: PropertiesTableProps = {
     type: ['string', 'number', 'boolean'],
     status: 'optional',
   },
+  // Only for components that render a Space element, see the Space properties.
+  innerSpace: undefined,
 }
 
 export const SpaceProperties: PropertiesTableProps = {
@@ -57,6 +59,11 @@ export const SpaceProperties: PropertiesTableProps = {
   skeleton: {
     doc: 'If set to `true`, a loading skeleton will be shown. Defaults to `false`.',
     type: 'boolean',
+    status: 'optional',
+  },
+  ref: {
+    doc: 'Ref forwarded to the rendered element.',
+    type: 'React.Ref<HTMLElement>',
     status: 'optional',
   },
 }

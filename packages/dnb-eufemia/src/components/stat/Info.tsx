@@ -16,6 +16,10 @@ const infoContextValue = {
 
 type InfoOwnProps = {
   element?: keyof JSX.IntrinsicElements
+  /**
+   * Info color style variant.
+   * Default: `"subtle"`
+   */
   variant?: 'plain' | 'subtle' | 'prominent'
   skeleton?: SkeletonShow
 }

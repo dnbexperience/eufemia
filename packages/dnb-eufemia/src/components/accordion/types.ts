@@ -74,6 +74,9 @@ export type AccordionProps = Omit<
      * A title as a string or React element. It will be used as the button text.
      */
     title?: ReactNode
+    /**
+     * A description that appears below the title inside the accordion header.
+     */
     description?: ReactNode
     /**
      * Use `true` or `false` to control the expanded/collapsed state of the accordion.
@@ -165,6 +168,9 @@ export type AccordionProps = Omit<
      */
     iconSize?: IconSize
     className?: string
+    /**
+     * The accordion content. It is wrapped in `Accordion.Content` unless it already contains one, and a default `Accordion.Header` is rendered unless it contains one.
+     */
     children?: ReactNode
     /**
      * Will be called by user click interaction, or when expanded by a browser's find-in-page when `openOnFind` is set. Returns an object with a boolean state `expanded` inside `{ expanded, event }`.

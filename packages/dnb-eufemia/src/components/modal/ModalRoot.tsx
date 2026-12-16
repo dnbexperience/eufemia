@@ -22,7 +22,10 @@ export type ModalRootProps = {
    */
   children?: ReactNode | ((props: ModalContentProps) => ReactNode)
 
-  /** For internal use only */
+  /**
+   * For internal use only
+   * @internal
+   */
   modalContentCloseRef?: RefObject<
     ((event: Event, options: { triggeredBy?: string }) => void) | null
   >

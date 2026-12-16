@@ -48,6 +48,7 @@ export type FieldSelectCurrencyProps = FieldPropsWithExtraValue<
 
   /**
    * For internal testing purposes
+   * @internal
    */
   noAnimation?: boolean
 

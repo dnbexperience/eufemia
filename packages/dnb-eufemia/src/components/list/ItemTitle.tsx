@@ -23,7 +23,7 @@ export type ItemTitleProps = FlexItemProps & {
    */
   fontSize?: 'small' | 'basis'
   /**
-   * Font weight of the start content. Defaults to `regular`.
+   * Font weight of the title content. Defaults to `regular`.
    * Default: `"regular"`
    */
   fontWeight?: 'regular' | 'medium'

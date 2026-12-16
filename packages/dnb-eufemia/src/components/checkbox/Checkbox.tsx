@@ -96,7 +96,13 @@ export type CheckboxProps = {
    * Text describing the content of the Checkbox more than the label. You can also send in a React component, so it gets wrapped inside the Checkbox component.
    */
   suffix?: ReactNode
+  /**
+   * The `value` attribute of the input element. It is only set while the checkbox is checked.
+   */
   value?: string
+  /**
+   * Define the element used for the checkbox input, such as `span`. Defaults to `input`.
+   */
   element?: ElementType
   /**
    * If set to `true`, an overlaying skeleton with animation will be shown.

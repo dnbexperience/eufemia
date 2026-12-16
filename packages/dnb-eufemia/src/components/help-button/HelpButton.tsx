@@ -18,6 +18,9 @@ const helpButtonDefaultProps: Partial<HelpButtonProps> = {
 }
 
 export type HelpButtonProps = {
+  /**
+   * Accepts a function that returns a valid React Element. See example below.
+   */
   render?: (children: ReactNode, props: ButtonProps) => ReactElement
 } & ButtonProps
 

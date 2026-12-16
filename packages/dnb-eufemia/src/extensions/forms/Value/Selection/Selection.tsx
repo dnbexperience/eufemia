@@ -10,6 +10,9 @@ import type { Data } from '../../Field/Selection'
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
 
 export type ValueSelectionProps = ValueProps<string> & {
+  /**
+   * The path to the context data (Form.Handler). The context data object needs to have a `value` and a `title` property. The `title` of the item that matches the `value` will be displayed.
+   */
   dataPath?: Path
 }
 

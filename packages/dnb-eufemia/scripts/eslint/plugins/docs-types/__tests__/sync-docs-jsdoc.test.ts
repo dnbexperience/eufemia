@@ -75,6 +75,49 @@ tester.run('sync-docs-jsdoc', rule, {
       filename: path.join(fixturesDir, 'basic/types.ts'),
     },
 
+    // ── An internal prop with the name of a documented prop ──
+    {
+      code: `
+        type HelperProps = {
+          /** @internal Set by a parent component. */
+          content?: string
+        }
+      `,
+      filename: path.join(fixturesDir, 'basic/types.ts'),
+    },
+
+    // ── requireJsdoc: true — another component's type in a directory with several docs exports ──
+    {
+      code: `
+        export type MenuRootProps = {
+          children?: string
+        }
+      `,
+      filename: path.join(fixturesDir, 'compound/Menu.tsx'),
+      options: [{ requireJsdoc: true }],
+    },
+
+    // ── requireJsdoc: true — a prop with the same name in another type ──
+    {
+      code: `
+        export type BasicChangeEvent = {
+          content?: string
+        }
+        export type FieldBasic = {
+          content?: string
+        }
+        export type BasicProps = {
+          /**
+           * Content of the component.
+           */
+          content?: string
+          element?: ComponentType<{ label?: string }>
+        } & ({ label?: never } | { label?: undefined })
+      `,
+      filename: path.join(fixturesDir, 'basic/types.ts'),
+      options: [{ requireJsdoc: true }],
+    },
+
     // ── No Docs file in the directory — no error ──
     {
       code: `
@@ -419,6 +462,46 @@ tester.run('sync-docs-jsdoc', rule, {
       `,
       filename: path.join(fixturesDir, 'basic/types.ts'),
       errors: [{ messageId: 'mismatchedJsdoc' }],
+    },
+
+    // ── requireJsdoc: true — a compound props type named after the docs export ──
+    {
+      code: `
+        export type CompoundRootProps = {
+          children?: string
+        }
+      `,
+      output: `
+        export type CompoundRootProps = {
+          /**
+           * Root children content.
+           */
+          children?: string
+        }
+      `,
+      filename: path.join(fixturesDir, 'compound/CompoundRoot.tsx'),
+      options: [{ requireJsdoc: true }],
+      errors: [{ messageId: 'missingJsdoc' }],
+    },
+
+    // ── requireJsdoc: true — a props type named after the docs export ──
+    {
+      code: `
+        export type FieldBasicProps = {
+          content?: string
+        }
+      `,
+      output: `
+        export type FieldBasicProps = {
+          /**
+           * Content of the component.
+           */
+          content?: string
+        }
+      `,
+      filename: path.join(fixturesDir, 'basic/types.ts'),
+      options: [{ requireJsdoc: true }],
+      errors: [{ messageId: 'missingJsdoc' }],
     },
 
     // ── requireJsdoc: true — missing JSDoc reported ──

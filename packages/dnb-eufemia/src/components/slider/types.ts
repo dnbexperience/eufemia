@@ -53,6 +53,9 @@ export type SliderProps = {
    * Use an object to define additional FormStatus properties.
    */
   statusProps?: Record<string, unknown>
+  /**
+   * Set to `false` to animate the status message when it is shown or hidden. Otherwise, the status is not animated.
+   */
   statusNoAnimation?: boolean
 
   /**
@@ -150,7 +153,13 @@ export type SliderProps = {
    */
   skeleton?: SkeletonShow
 
+  /**
+   * Used as the base for the `id` of the thumbs (like `{id}-thumb-0`), label, status, and suffix. Defaults to a generated `id`.
+   */
   id?: string
+  /**
+   * If set to `true`, the slider, including its thumbs and buttons, is disabled.
+   */
   disabled?: boolean
   className?: string
 
@@ -165,6 +174,9 @@ export type SliderProps = {
   /** Will be called once the user stops dragging. Returns `{ event }`. */
   onDragEnd?: (props: { event: MouseEvent | TouchEvent }) => void
 
+  /**
+   * @internal
+   */
   children?: ReactNode
 }
 

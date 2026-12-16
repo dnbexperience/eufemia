@@ -33,15 +33,45 @@ import type {
 } from '../../shared/types'
 
 export type FormLabelProps = {
+  /**
+   * The same unique `id` like the linked HTML element has.
+   */
   forId?: string
+  /**
+   * Defines the HTML element used. Defaults to `label`.
+   */
   element?: DynamicElement<HTMLLabelElement>
+  /**
+   * The `text` of the label. You can use `children` as well.
+   */
   text?: ReactNode
+  /**
+   * Define one of the following [heading sizes](/web/layout-and-typography/elements/heading/): `basis`, `medium` or `large`.
+   */
   size?: 'basis' | 'medium' | 'large'
+  /**
+   * The `id` of the label element.
+   */
   id?: string
+  /**
+   * If set to `true`, an overlaying skeleton with animation will be shown.
+   */
   skeleton?: boolean
+  /**
+   * @internal
+   */
   label?: ReactNode
+  /**
+   * Defaults to `true`. If set to `false`, the label will be displayed horizontally (inline).
+   */
   vertical?: boolean
+  /**
+   * When `true`, the label will be invisible and only accessible for screen readers.
+   */
   srOnly?: boolean
+  /**
+   * Attach a `React.Ref` to the inner label `element`.
+   */
   ref?: Ref<HTMLElement>
 
   /**
@@ -51,6 +81,7 @@ export type FormLabelProps = {
 
   /**
    * For internal use only
+   * @internal
    */
   labelDirection?: FormElementProps['labelDirection']
 }

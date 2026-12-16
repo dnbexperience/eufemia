@@ -52,6 +52,11 @@ export const PaymentCardProperties: PropertiesTableProps = {
     type: 'boolean',
     status: 'optional',
   },
+  id: {
+    doc: 'The `id` of the card element inside the figure.',
+    type: 'string',
+    status: 'optional',
+  },
   '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],

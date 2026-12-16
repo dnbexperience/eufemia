@@ -65,6 +65,9 @@ export type DateProps = Omit<
   'onBlurValidator'
 > & {
   // Validation
+  /**
+   * Validation based on regex pattern. It is tested against the date value, such as `2024-09-01` (or `2024-09-01|2024-09-30` when `range` is `true`). Ignored when `schema` is given.
+   */
   pattern?: string
   /**
    * Defines if the Date field should support a value of two dates (starting and ending date).
@@ -90,6 +93,9 @@ export type DateProps = Omit<
    * If set to `true`, a reset button will be shown. You can change the default text by using `resetButtonText="Tilbakestill"`. When clicked, the field resets to the initial `value` or `defaultValue`. If no initial value was provided, the field is cleared. Defaults to `true`.
    */
   showResetButton?: DatePickerProps['showResetButton']
+  /**
+   * Custom validator function that is triggered when the user leaves a field (e.g., blurring a text input or closing a dropdown). The function can be either asynchronous or synchronous. The first parameter is the value, and the second parameter returns an object containing { errorMessages, connectWithPath, validators }. Defaults to validating invalid dates, and dates against `minDate` and `maxDate`, using `dateValidator`. Can be disabled using `false`.
+   */
   onBlurValidator?: DateValidator | false
 } & PickedDatePickerProps
 

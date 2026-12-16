@@ -65,6 +65,9 @@ export type TabsProps = Omit<
   | 'onMouseEnter'
 > &
   SpacingProps & {
+    /**
+     * Defines the data structure to load as an object. See the [data object](/web/components/tabs/properties/#data-object).
+     */
     data?: TabsData
     /**
      * The content to render. Can be a function, returning the current tab content `(key) => ('Current tab')`, a React Component or an object with the keys and content `{key1: 'Current tab'}`.
@@ -114,6 +117,9 @@ export type TabsProps = Omit<
      * If set to `true`, the navigation icons will have a straight border at their outside. This feature is meant to be used when the Tabs component goes all the way to the browser window. Defaults to `false`.
      */
     navButtonEdge?: boolean
+    /**
+     * Called with the `selectedKey` of the opened tab, for example to navigate to another page with a router.
+     */
     onOpenTabNavigationFn?: (selectedKey: TabsSelectedKey) => void
     /**
      * If set to `true`, the Tabs content will pre-render all contents. The visibility will be handled by using the `hidden` and `aria-hidden` HTML attributes. Defaults to `false`.
@@ -135,16 +141,34 @@ export type TabsProps = Omit<
      * If set to `true`, an overlaying skeleton with animation will be shown.
      */
     skeleton?: SkeletonShow
+    /**
+     * Used as the base for the `id` of the tab buttons and the content element. Set it to connect a `Tabs.Content` with the same `id` that is rendered outside of the Tabs.
+     */
     id?: string
     className?: string
     /**
      * The content to render. Can be a function, returning the current tab content `(key) => ('Current tab')`, a React Component or an object with the keys and content `{key1: 'Current tab'}`.
      */
     children?: TabsChildren
+    /**
+     * Customizes the layout. Receives `{ Wrapper, Content, TabsList, Tabs }` and returns the elements to render.
+     */
     render?: (components: TabsRenderComponents) => ReactNode
+    /**
+     * (Preferred) This event gets triggered once the tab changes its selected key. Returns `{ key, selectedKey, focusKey, title, event }`.
+     */
     onChange?: (event: TabsEvent) => void
+    /**
+     * This event gets triggered once the user's mouse enters a tab (hover). Returns `{ key, selectedKey, focusKey, title, event }`.
+     */
     onMouseEnter?: (event: TabsEvent) => void
+    /**
+     * This event gets triggered once the tab gets clicked. Returns `{ key, selectedKey, focusKey, title, event }`.
+     */
     onClick?: (event: TabsEvent) => void | boolean
+    /**
+     * This event gets triggered once the tab changes its focus key. Returns `{ key, selectedKey, focusKey, title, event }`.
+     */
     onFocus?: (event: TabsEvent) => void
   }
 

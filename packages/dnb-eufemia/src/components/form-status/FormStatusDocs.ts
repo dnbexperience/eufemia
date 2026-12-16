@@ -1,6 +1,11 @@
 import type { PropertiesTableProps } from '../../shared/types'
 
 export const FormStatusProperties: PropertiesTableProps = {
+  id: {
+    doc: 'The `id` of the root element. Defaults to a generated `id`.',
+    type: 'string',
+    status: 'optional',
+  },
   text: {
     doc: 'The status message. Prefer plain text that explains the status and how to resolve it. React content supports inline links and grouped messages. Custom content or actions beyond the documented patterns need a use case approved by DNB UX.',
     type: 'React.ReactNode',
@@ -9,6 +14,11 @@ export const FormStatusProperties: PropertiesTableProps = {
   children: {
     doc: 'Alternative to `text`, with the same usage guidance. Supports inline links and the grouped messages rendered by FieldBlock. Custom content or actions beyond the documented patterns need a use case approved by DNB UX.',
     type: 'React.ReactNode',
+    status: 'optional',
+  },
+  textId: {
+    doc: 'The `id` of the element containing the status message. Use it to link the message to a form element with `aria-describedby`.',
+    type: 'string',
     status: 'optional',
   },
   role: {
@@ -67,14 +77,34 @@ export const FormStatusProperties: PropertiesTableProps = {
     type: 'Various',
     status: 'optional',
   },
+  label: {
+    doc: 'The label of the link to this status in the GlobalStatus. Only used when `state` is `error`.',
+    type: 'React.ReactNode',
+    status: 'optional',
+  },
   shellSpace: {
     doc: 'Use it to set an inner margin. It supports the same properties as [Space](/web/layout-and-typography/layout/space/properties). Useful for animation.',
     type: ['string', 'object'],
     status: 'optional',
   },
+  widthSelector: {
+    doc: 'Comma-separated element ids or class selectors (starting with `.`). Their combined width, but at least `30rem`, is used as the `max-width` of the status.',
+    type: 'string',
+    status: 'optional',
+  },
+  widthElement: {
+    doc: 'A ref to an element whose width, but at least `30rem`, is used as the `max-width` of the status. Takes precedence over `widthSelector`.',
+    type: 'React.RefObject',
+    status: 'optional',
+  },
   skeleton: {
     doc: 'If set to `true`, an overlaying skeleton with animation will be shown.',
     type: 'boolean',
+    status: 'optional',
+  },
+  attributes: {
+    doc: 'An object with additional HTML attributes that are set on the root element.',
+    type: 'object',
     status: 'optional',
   },
   '[Space](/web/layout-and-typography/layout/space/properties)': {

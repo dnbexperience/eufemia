@@ -102,6 +102,9 @@ export type TableAllProps = TableProps &
   Omit<TableHTMLAttributes<HTMLTableElement>, 'border'> &
   LocaleProps &
   SpacingProps & {
+    /**
+     * Ref forwarded to the `table` element.
+     */
     ref?: Ref<HTMLElement>
   }
 

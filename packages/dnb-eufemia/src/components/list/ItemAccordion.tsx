@@ -65,7 +65,13 @@ export type ItemAccordionProps = {
    * Default: `"right"`
    */
   chevronPosition?: ItemAccordionIconPosition
+  /**
+   * Optional icon for the accordion header (e.g. `fish_medium`).
+   */
   icon?: IconIcon
+  /**
+   * Optional title for the accordion header.
+   */
   title?: ReactNode
   id?: string
 } & Omit<ItemContentProps, 'title' | 'onChange'>

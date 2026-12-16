@@ -3,7 +3,13 @@ import { clsx } from 'clsx'
 import Flex from '../flex/Flex'
 
 export type FilterToolbarProps = {
+  /**
+   * Custom CSS class name.
+   */
   className?: string
+  /**
+   * Toolbar content — typically `Filter.Search` on the left and `Filter.Toolbar.Actions` grouping action buttons on the right.
+   */
   children?: ReactNode
 }
 
@@ -16,7 +22,13 @@ function FilterToolbar({ className, children }: FilterToolbarProps) {
 }
 
 export type FilterToolbarActionsProps = {
+  /**
+   * Custom CSS class name.
+   */
   className?: string
+  /**
+   * Action buttons or controls to display on the right side of the toolbar.
+   */
   children?: ReactNode
 }
 

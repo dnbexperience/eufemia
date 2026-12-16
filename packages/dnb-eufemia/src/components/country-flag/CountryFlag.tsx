@@ -8,7 +8,13 @@ import Space from '../space/Space'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 type CountryFlagProps = {
+  /**
+   * [ISO 3166-1 alpha-2 code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) representing the country, such as `NO` for Norway. Defaults to `NO`.
+   */
   iso?: string
+  /**
+   * The size of the component. Can be `auto`, `xx-small`, `x-small`, `small`, `medium`, `large` or `x-large`. Defaults to `auto` (1em).
+   */
   size?:
     | 'auto'
     | 'xx-small'
@@ -17,6 +23,9 @@ type CountryFlagProps = {
     | 'medium'
     | 'large'
     | 'x-large'
+  /**
+   * The shape of the component. Can be `round` or `square`. Defaults to `round`.
+   */
   shape?: 'round' | 'square'
 } & Omit<SpaceAllProps, 'size'>
 

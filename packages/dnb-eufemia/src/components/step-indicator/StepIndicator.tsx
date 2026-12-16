@@ -114,8 +114,14 @@ export type StepIndicatorProps = Omit<
      * Whether or not to break out (using negative margins) on larger screens. Defaults to `false`. Same as `outset` in [Card](/web/components/card/properties).
      */
     outset?: boolean
+    /**
+     * If set to `true`, an overlaying skeleton with animation will be shown.
+     */
     skeleton?: SkeletonShow
     className?: string
+    /**
+     * @internal
+     */
     children?: ReactNode
   }
 

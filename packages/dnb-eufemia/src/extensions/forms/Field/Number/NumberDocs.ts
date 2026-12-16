@@ -116,6 +116,11 @@ export const NumberProperties: PropertiesTableProps = {
     type: 'string',
     status: 'optional',
   },
+  ref: {
+    doc: 'Ref to the underlying input element.',
+    type: 'React.RefObject',
+    status: 'optional',
+  },
 }
 
 export const NumberEvents: PropertiesTableProps = {

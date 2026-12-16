@@ -10,6 +10,11 @@ export const NumberProperties: PropertiesTableProps = {
     type: 'number',
     status: 'optional',
   },
+  defaultValue: {
+    doc: 'Default value for the value component. Will not take precedence over the path value given in the data context.',
+    type: ['number', 'string'],
+    status: 'optional',
+  },
   minimum: {
     doc: 'Defines the minimum value of the rendered number. Defaults to `Number.MIN_SAFE_INTEGER`.',
     type: 'number',

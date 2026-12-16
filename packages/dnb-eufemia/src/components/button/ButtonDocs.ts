@@ -6,8 +6,18 @@ export const ButtonProperties: PropertiesTableProps = {
     type: ['"button"', '"reset"', '"submit"'],
     status: 'optional',
   },
+  id: {
+    doc: 'The `id` of the button element. It is also used to link `status` and `tooltip` to the button.',
+    type: 'string',
+    status: 'optional',
+  },
   text: {
     doc: 'The content of the button can be a string or a React Element.',
+    type: ['string', 'React.ReactNode'],
+    status: 'optional',
+  },
+  children: {
+    doc: 'The content of the button, as an alternative to `text`. When both are set, `text` is used.',
     type: ['string', 'React.ReactNode'],
     status: 'optional',
   },
@@ -43,6 +53,11 @@ export const ButtonProperties: PropertiesTableProps = {
   },
   iconSize: {
     doc: 'Define icon width and height. Defaults to `16px`.',
+    type: 'string',
+    status: 'optional',
+  },
+  transitionState: {
+    doc: 'When using an icon created with `Icon.transition()`, set this to the active state name to drive the transition.',
     type: 'string',
     status: 'optional',
   },
@@ -106,6 +121,11 @@ export const ButtonProperties: PropertiesTableProps = {
     type: 'boolean',
     status: 'optional',
   },
+  disabled: {
+    doc: 'If set to `true`, the button is disabled. When it renders as a link, navigation is prevented and the `href` is removed.',
+    type: 'boolean',
+    status: 'optional',
+  },
   tooltip: {
     doc: 'Provide a string or a React Element to be shown as the tooltip content.',
     type: ['string', 'React.ReactNode'],
@@ -135,6 +155,11 @@ export const ButtonProperties: PropertiesTableProps = {
   globalStatus: {
     doc: 'The [configuration](/web/components/global-status/properties/#configuration-object) used for the target [GlobalStatus](/web/components/global-status).',
     type: 'object',
+    status: 'optional',
+  },
+  ref: {
+    doc: 'By providing a `React.Ref` we can get the internally used button or anchor element (DOM).',
+    type: 'React.RefObject',
     status: 'optional',
   },
   '[Space](/web/layout-and-typography/layout/space/properties)': {

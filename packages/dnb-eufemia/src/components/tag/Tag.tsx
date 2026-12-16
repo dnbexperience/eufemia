@@ -73,12 +73,14 @@ export type TagProps = {
   /**
    * Internal property
    * Has translation in context
+   * @internal
    */
   removeIconTitle?: string
 
   /**
    * Internal property
    * Has translation in context
+   * @internal
    */
   addIconTitle?: string
 }

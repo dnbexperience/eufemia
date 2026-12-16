@@ -12,7 +12,14 @@ import SharedStateScope from '../../shared/helpers/SharedStateScope'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 type ContentOwnProps = {
+  /**
+   * Define the HTML element of the component. Defaults to `dd` inside `Stat.Root`, and to `span` otherwise.
+   */
   element?: ElementType
+  /**
+   * Layout direction for the content items.
+   * Default: `"horizontal"`
+   */
   direction?: 'horizontal' | 'vertical'
   skeleton?: SkeletonShow
 }

@@ -4,6 +4,11 @@ import { ProviderProperties } from '../../DataContext/Provider/ProviderDocs'
 import { FieldProperties } from '../FieldDocs'
 
 export const FieldProviderProperties: PropertiesTableProps = {
+  children: {
+    doc: 'The nested fields and content the given properties apply to.',
+    type: 'React.ReactNode',
+    status: 'required',
+  },
   required: DataValueWritePropsProperties.required,
   disabled: DataValueWritePropsProperties.disabled,
   layout: FieldProperties.layout,

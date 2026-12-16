@@ -86,6 +86,11 @@ export const AnchorProperties: PropertiesTableProps = {
     type: 'boolean',
     status: 'optional',
   },
+  ref: {
+    doc: 'Ref forwarded to the rendered anchor element.',
+    type: 'React.Ref<HTMLAnchorElement>',
+    status: 'optional',
+  },
   '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `left` or `right` are supported.',
     type: ['string', 'object'],

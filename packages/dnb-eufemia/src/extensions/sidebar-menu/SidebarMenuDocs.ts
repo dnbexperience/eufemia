@@ -193,6 +193,11 @@ export const SidebarMenuResizeHandleEvents: PropertiesTableProps = {
 
 export const SidebarMenuResponsiveProviderProperties: PropertiesTableProps =
   {
+    children: {
+      doc: 'Content that uses the responsive navigation, such as `ResponsiveAside`, `ResponsiveDrawer`, and `Toggle`.',
+      type: 'React.ReactNode',
+      status: 'required',
+    },
     controllerId: {
       doc: 'Named controller shared with other applications in the same window.',
       type: 'string',
@@ -285,6 +290,11 @@ export const SidebarMenuResponsiveInlineProperties: PropertiesTableProps =
       defaultValue: '"4rem"',
       status: 'optional',
     },
+    children: {
+      doc: 'The inline navigation content. It is hidden when the Drawer is used.',
+      type: 'React.ReactNode',
+      status: 'required',
+    },
     '[HTML attributes]': {
       doc: 'Supports HTML attributes for the responsive inline wrapper.',
       type: 'Various',
@@ -341,6 +351,11 @@ export const SidebarMenuResponsiveAsideProperties: PropertiesTableProps = {
     doc: 'Called when the width reserved by the inline sidebar changes.',
     type: '(width: number) => void',
     status: 'optional',
+  },
+  children: {
+    doc: 'The navigation content, rendered inside the internal ScrollView.',
+    type: 'React.ReactNode',
+    status: 'required',
   },
   '[HTML attributes]': {
     doc: 'Supports HTML attributes for the aside element.',
@@ -433,6 +448,11 @@ export const SidebarMenuResponsiveDrawerProperties: PropertiesTableProps =
     dialogTitle: {
       doc: 'Accessible name of the Drawer. Defaults to the translated menu label.',
       type: 'string',
+      status: 'optional',
+    },
+    onClose: {
+      doc: 'Called when the Drawer closes. Receives the same event as the Drawer `onClose`.',
+      type: 'function',
       status: 'optional',
     },
     '[Drawer properties]': {

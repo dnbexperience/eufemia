@@ -58,6 +58,11 @@ export const ValueProperties: PropertiesTableProps = {
     type: 'string',
     status: 'optional',
   },
+  itemPath: {
+    doc: 'Path relative to the current Iterate element. Used when inside an Iterate context.',
+    type: 'string',
+    status: 'optional',
+  },
   inline: {
     doc: 'For showing the value inline (not as a block element).',
     type: 'boolean',
@@ -78,4 +83,8 @@ export const ValueProperties: PropertiesTableProps = {
     type: ['string', 'object'],
     status: 'optional',
   },
+
+  // For building custom values, documented with useValueProps.
+  toInput: undefined,
+  fromExternal: undefined,
 }

@@ -24,12 +24,19 @@ import type { DynamicElement, SpacingProps } from '../shared/types'
 export type ElementInternalProps = {
   /**
    * Defines the Element Type, like "div"
+   * @internal
    */
   as: DynamicElement<unknown>
 }
 
 export type ElementProps = {
+  /**
+   * If set to `true`, an overlaying skeleton with animation will be shown.
+   */
   skeleton?: SkeletonShow
+  /**
+   * Can be `shape`, `font` or `code`. Defaults to `font`.
+   */
   skeletonMethod?: SkeletonMethods
   /**
    * As a string: replaces the default tag class `dnb-{TAG_NAME}` with a different class. Empty string does the same as default `undefined`.
@@ -37,6 +44,7 @@ export type ElementProps = {
    * As a boolean: set it to `false` to disable the default tag class. `true` does the same as default `undefined`.
    *
    * Default: `undefined`
+   * @internal
    */
   internalClass?: string | boolean
   ref?: RefObject<HTMLElement> | Ref<unknown>

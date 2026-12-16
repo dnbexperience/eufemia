@@ -13,6 +13,12 @@ export const ContainerProperties: PropertiesTableProps = {
     defaultValue: `'ul'`,
     status: 'optional',
   },
+  variant: {
+    doc: 'Defines the appearance of the list items. Only `basic` is available. Defaults to `basic`.',
+    type: ['"basic"'],
+    defaultValue: `'basic'`,
+    status: 'optional',
+  },
   separated: {
     doc: 'When `true`, adds row gap between items so each row keeps its own outline and border radius instead of running edge-to-edge.',
     type: 'boolean',
@@ -43,6 +49,11 @@ export const ContainerProperties: PropertiesTableProps = {
     doc: 'Makes items hidden by `visibleCount` findable with browser find-in-page. Matching content is revealed and expands a list connected to `List.ShowMoreButton`. Defaults to `true` when `visibleCount` is used.',
     type: 'boolean',
     defaultValue: 'true',
+    status: 'optional',
+  },
+  id: {
+    doc: 'The `id` of the list element. When used with `visibleCount`, a `List.ShowMoreButton` with the same `id` expands and collapses the list.',
+    type: 'string',
     status: 'optional',
   },
   children: {
@@ -92,6 +103,16 @@ export const ItemContentProperties: PropertiesTableProps = {
     doc: 'Define the HTML element used for the row. Defaults to `li` for correct list semantics. Use an element that is valid inside the surrounding markup when the row is rendered inside markup that already provides the list item. For example, use `span` for a `Dropdown` or `Autocomplete` option.',
     type: ['string', 'React.Element'],
     defaultValue: `'li'`,
+    status: 'optional',
+  },
+  variant: {
+    doc: 'Defines the appearance of the item. Only `basic` is available. Defaults to the `variant` of the surrounding `List.Container`.',
+    type: ['"basic"'],
+    status: 'optional',
+  },
+  id: {
+    doc: 'The `id` of the row element.',
+    type: 'string',
     status: 'optional',
   },
   layoutEngine: {
@@ -148,6 +169,12 @@ export const ItemTitleProperties: PropertiesTableProps = {
     doc: 'Font size of the title content. Defaults to `basis`. Use `small` for smaller text.',
     type: ['"small"', '"basis"'],
     defaultValue: '"basis"',
+    status: 'optional',
+  },
+  fontWeight: {
+    doc: 'Font weight of the title content. Defaults to `regular`.',
+    type: ['"regular"', '"medium"'],
+    defaultValue: '"regular"',
     status: 'optional',
   },
   element: {

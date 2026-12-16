@@ -32,7 +32,7 @@ export const DialogProperties: PropertiesTableProps = {
     status: 'optional',
   },
   preventCoreStyle: {
-    doc: 'By default the dialog content gets added the core style class `dnb-core-style`. Use `false` to disable this behavior.',
+    doc: 'By default the dialog content gets the core style class `dnb-core-style`. Set to `true` to leave it out.',
     type: 'boolean',
     status: 'optional',
   },
@@ -49,6 +49,11 @@ export const DialogProperties: PropertiesTableProps = {
   modalContent: {
     doc: 'The content which will appear when triggering the dialog.',
     type: 'React.ReactNode',
+    status: 'optional',
+  },
+  children: {
+    doc: 'The content of the dialog. If a function is given, it receives an object with a `close` method, e.g. `({ close }) => ...`. Not used when `modalContent` is set.',
+    type: ['React.ReactNode', 'function'],
     status: 'optional',
   },
   description: {
@@ -74,6 +79,16 @@ export const DialogProperties: PropertiesTableProps = {
   fullscreen: {
     doc: 'Use `true` for fullscreen or `false` to disable automatic fullscreen. With `auto`, Dialog fills the viewport below the `small` width breakpoint, or below `medium` when the viewport height is at most `30em`. Defaults to `auto` for information dialogs and `false` for confirmation dialogs.',
     type: ['boolean', '"auto"'],
+    status: 'optional',
+  },
+  noAnimation: {
+    doc: 'If set to `true`, no open/close animation will be shown. Defaults to `false`.',
+    type: 'boolean',
+    status: 'optional',
+  },
+  noAnimationOnMobile: {
+    doc: 'Same as `noAnimation`, but gets triggered only if the viewport width is less than `40em`. Defaults to `false`.',
+    type: 'boolean',
     status: 'optional',
   },
   icon: {

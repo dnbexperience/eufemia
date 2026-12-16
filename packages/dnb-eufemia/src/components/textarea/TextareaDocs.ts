@@ -6,6 +6,16 @@ export const TextareaProperties: PropertiesTableProps = {
     type: 'string',
     status: 'optional',
   },
+  children: {
+    doc: 'Text content used as the Textarea value. Takes precedence over `value` when it contains text. Can also be a function that returns the text.',
+    type: ['string', 'function'],
+    status: 'optional',
+  },
+  id: {
+    doc: 'The `id` of the textarea element. Also used to connect the label, status and suffix to the textarea. If not given, a random ID is created.',
+    type: 'string',
+    status: 'optional',
+  },
   align: {
     doc: 'Defines the `text-align` of the Textarea. Can be `left`, `center`, `right`, or `justify`. Defaults to `left`.',
     type: ['"left"', '"center"', '"right"', '"justify"'],
@@ -13,6 +23,26 @@ export const TextareaProperties: PropertiesTableProps = {
   },
   stretch: {
     doc: 'If set to `true`, then the Textarea field will be 100% in `width`.',
+    type: 'boolean',
+    status: 'optional',
+  },
+  rows: {
+    doc: 'The number of visible text lines. Set as the `rows` attribute on the textarea element.',
+    type: ['number', 'string'],
+    status: 'optional',
+  },
+  cols: {
+    doc: 'The visible width in average character widths. Set as the `cols` attribute on the textarea element.',
+    type: ['number', 'string'],
+    status: 'optional',
+  },
+  disabled: {
+    doc: 'If set to `true`, the Textarea will be disabled, together with its label.',
+    type: 'boolean',
+    status: 'optional',
+  },
+  readOnly: {
+    doc: 'If set to `true`, the Textarea value cannot be changed by the user. Sets `readOnly` and `aria-readonly` on the textarea element. Defaults to `false`.',
     type: 'boolean',
     status: 'optional',
   },
@@ -61,6 +91,11 @@ export const TextareaProperties: PropertiesTableProps = {
     type: 'number',
     status: 'optional',
   },
+  locale: {
+    doc: 'Locale used for the `characterCounter` messages. Inherited from the [Provider](/web/styling-and-themes/configuration/provider) if not set.',
+    type: 'string',
+    status: 'optional',
+  },
   characterCounter: {
     doc: 'Use a number to define the displayed max length. You can also use an object defining the [TextCounter](/web/components/fragments/text-counter/) `variant` or properties. When the max length is exceeded, the Textarea shows the error state, together with the counter message. Only an error `status` takes precedence. A `status` of `false`, or a `status` with another `statusState`, like `warning` or `information`, does not hide it. Please avoid using `maxLength` for accessibility reasons.',
     type: ['number', 'object'],
@@ -95,6 +130,16 @@ export const TextareaProperties: PropertiesTableProps = {
   globalStatus: {
     doc: 'The [configuration](/web/components/global-status/properties/#configuration-object) used for the target [GlobalStatus](/web/components/global-status).',
     type: 'object',
+    status: 'optional',
+  },
+  textareaClassName: {
+    doc: 'In case we have to set a custom class on the textarea element.',
+    type: 'string',
+    status: 'optional',
+  },
+  textareaElement: {
+    doc: 'By providing a new element we can change the internally used textarea element. Can also be a function that receives the textarea attributes and the ref, and returns the element.',
+    type: ['React.ReactNode', 'function'],
     status: 'optional',
   },
   textareaState: {

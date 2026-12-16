@@ -23,7 +23,14 @@ type TextOwnProps = {
   element?: ElementType
   srLabel?: ReactNode
   fontSize?: TypographySize
+  /**
+   * Typography weight for the text content.
+   */
   fontWeight?: TypographyWeight
+  /**
+   * If `true`, text color follows a signed child value when possible. You can also pass a number directly to control the tone for custom content.
+   * Default: `false`
+   */
   colorizeBySign?: boolean | number
   skeleton?: SkeletonShow
 }

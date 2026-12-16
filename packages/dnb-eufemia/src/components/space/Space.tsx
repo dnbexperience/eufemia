@@ -56,11 +56,15 @@ export type SpaceProps = {
   skeleton?: SkeletonShow
 
   /**
-   * Send along a custom React Ref.
-   * Default: `null`
+   * Ref forwarded to the rendered element.
    */
   ref?: Ref<HTMLElement>
-} & Omit<SpacingProps, 'innerSpace'> & { innerSpace?: InnerSpaceType }
+} & Omit<SpacingProps, 'innerSpace'> & {
+    /**
+     * Will add a padding around the content. Also supports media query breakpoints like `{small: { top: 'medium' }}` and shorthand directions `inline`/`block`.
+     */
+    innerSpace?: InnerSpaceType
+  }
 
 export type SpaceAllProps = SpaceProps &
   Omit<HTMLProps<HTMLElement>, 'ref'>
