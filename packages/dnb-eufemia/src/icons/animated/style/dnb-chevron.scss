@@ -1,52 +1,19 @@
-@use './interaction';
+@use './chevron';
 
-$active-path: 'svg:where(:not([data-icon-state]), .dnb-icon__state--active) path';
+@include chevron.interaction-styles();
 
-// Move the tip of the path so the stroke keeps its original weight.
-@each $direction, $offset, $extended,
-  $extended-medium
-    in (
-      (left, -0.2em, 'M10 3 4.25 8l5.75 5', 'm15 5-8.05 7 8.05 7'),
-      (right, 0.2em, 'm6 13 5.75-5-5.75-5', 'm9 19 8.05-7-8.05-7')
-    )
-{
-  $icon: 'dnb-icon--animated-chevron-#{$direction}';
-  $interactive: '#{$icon}:not(.dnb-icon--animate)';
+@media (prefers-reduced-motion: no-preference) {
+  #{chevron.$icon}.dnb-icon--animate #{chevron.$active-path} {
+    animation: dnb-icon-animated-chevron 650ms var(--easing-default);
+  }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .#{$icon} {
-      --icon-chevron-offset: #{$offset};
-      --icon-chevron-path: path('#{$extended}');
-
-      svg[viewBox='0 0 24 24'] {
-        --icon-chevron-path: path('#{$extended-medium}');
-      }
-    }
-
-    .#{$icon}.dnb-icon--animate #{$active-path} {
-      animation: dnb-icon-animated-chevron 650ms var(--easing-default);
-    }
-
-    .#{$icon}.dnb-icon--animate-loop #{$active-path} {
-      animation-iteration-count: infinite;
-    }
-
-    .#{$interactive}.dnb-icon--animate-when-hover path {
-      transition:
-        translate 320ms var(--easing-default),
-        d 320ms var(--easing-default);
-    }
-
-    @include interaction.on-interaction($interactive, $active-path) {
-      translate: var(--icon-chevron-offset);
-      d: var(--icon-chevron-path);
-    }
+  #{chevron.$icon}.dnb-icon--animate-loop #{chevron.$active-path} {
+    animation-iteration-count: infinite;
   }
 }
 
 @keyframes dnb-icon-animated-chevron {
   50% {
-    translate: var(--icon-chevron-offset);
-    d: var(--icon-chevron-path);
+    @include chevron.extend-path();
   }
 }

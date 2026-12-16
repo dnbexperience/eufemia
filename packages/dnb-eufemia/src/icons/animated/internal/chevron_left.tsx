@@ -1,15 +1,4 @@
-import type {
-  IconFunction,
-  IconSVGProps,
-} from '../../../components/icon/Icon'
-import chevronLeftIcon from '../../dnb/chevron_left'
+import createAnimatedChevron from '../createAnimatedChevron'
+import chevron_left from '../../dnb/chevron_left'
 
-const chevron_left = ((props?: IconSVGProps) =>
-  chevronLeftIcon(props)) as IconFunction
-
-chevron_left.__iconAnimation = 'chevron-left'
-Object.defineProperty(chevron_left, 'name', {
-  value: chevronLeftIcon.name,
-})
-
-export default chevron_left
+export default createAnimatedChevron(chevron_left, 'left', 'M10 3 4.25 8l5.75 5')

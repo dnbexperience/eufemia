@@ -1452,25 +1452,12 @@ button.dnb-button::-moz-focus-inner {
 *
 */
 @media (prefers-reduced-motion: no-preference) {
-  .dnb-icon--animated-chevron-left {
-    --icon-chevron-offset: -0.2em;
-    --icon-chevron-path: path('M10 3 4.25 8l5.75 5');
-  }
-  .dnb-icon--animated-chevron-left svg[viewBox="0 0 24 24"] {
-    --icon-chevron-path: path('m15 5-8.05 7 8.05 7');
-  }
-  .dnb-icon--animated-chevron-left.dnb-icon--animate svg:where(:not([data-icon-state]), .dnb-icon__state--active) path {
-    animation: dnb-icon-animated-chevron 650ms var(--easing-default);
-  }
-  .dnb-icon--animated-chevron-left.dnb-icon--animate-loop svg:where(:not([data-icon-state]), .dnb-icon__state--active) path {
-    animation-iteration-count: infinite;
-  }
-  .dnb-icon--animated-chevron-left:not(.dnb-icon--animate).dnb-icon--animate-when-hover path {
+  :is(.dnb-icon--animated-chevron-left, .dnb-icon--animated-chevron-right):not(.dnb-icon--animate).dnb-icon--animate-when-hover path {
     transition: translate 320ms var(--easing-default), d 320ms var(--easing-default);
   }
 }
 @media (prefers-reduced-motion: no-preference) and (any-hover: hover) {
-  .dnb-icon--animated-chevron-left:not(.dnb-icon--animate).dnb-icon--animate-when-hover:where(:hover,
+  :is(.dnb-icon--animated-chevron-left, .dnb-icon--animated-chevron-right):not(.dnb-icon--animate).dnb-icon--animate-when-hover:where(:hover,
   :is(button, a, [role=button], [data-icon-animation-trigger]):hover *,
   :has(+ [data-icon-animation-trigger]:not(:where([disabled], [aria-disabled=true], .dnb-anchor--no-animation)):hover:not(.dnb-anchor--no-hover))):not(:where(:is([disabled], [aria-disabled=true], .dnb-anchor--no-animation) *,
   .dnb-anchor--no-hover *,
@@ -1481,50 +1468,8 @@ button.dnb-button::-moz-focus-inner {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .dnb-icon--animated-chevron-left:not(.dnb-icon--animate).dnb-icon--animate-when-focus:where(:is(button, a, [role=button], [data-icon-animation-trigger]):focus-visible *,
+  :is(.dnb-icon--animated-chevron-left, .dnb-icon--animated-chevron-right):not(.dnb-icon--animate).dnb-icon--animate-when-focus:where(:is(button, a, [role=button], [data-icon-animation-trigger]):focus-visible *,
   :has(+ [data-icon-animation-trigger]:not(:where([disabled], [aria-disabled=true], .dnb-anchor--no-animation)):focus-visible)):not(:where(:is([disabled], [aria-disabled=true], .dnb-anchor--no-animation) *, html[data-whatintent=touch] *)) svg:where(:not([data-icon-state]), .dnb-icon__state--active) path {
-    translate: var(--icon-chevron-offset);
-    d: var(--icon-chevron-path);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .dnb-icon--animated-chevron-right {
-    --icon-chevron-offset: 0.2em;
-    --icon-chevron-path: path('m6 13 5.75-5-5.75-5');
-  }
-  .dnb-icon--animated-chevron-right svg[viewBox="0 0 24 24"] {
-    --icon-chevron-path: path('m9 19 8.05-7-8.05-7');
-  }
-  .dnb-icon--animated-chevron-right.dnb-icon--animate svg:where(:not([data-icon-state]), .dnb-icon__state--active) path {
-    animation: dnb-icon-animated-chevron 650ms var(--easing-default);
-  }
-  .dnb-icon--animated-chevron-right.dnb-icon--animate-loop svg:where(:not([data-icon-state]), .dnb-icon__state--active) path {
-    animation-iteration-count: infinite;
-  }
-  .dnb-icon--animated-chevron-right:not(.dnb-icon--animate).dnb-icon--animate-when-hover path {
-    transition: translate 320ms var(--easing-default), d 320ms var(--easing-default);
-  }
-}
-@media (prefers-reduced-motion: no-preference) and (any-hover: hover) {
-  .dnb-icon--animated-chevron-right:not(.dnb-icon--animate).dnb-icon--animate-when-hover:where(:hover,
-  :is(button, a, [role=button], [data-icon-animation-trigger]):hover *,
-  :has(+ [data-icon-animation-trigger]:not(:where([disabled], [aria-disabled=true], .dnb-anchor--no-animation)):hover:not(.dnb-anchor--no-hover))):not(:where(:is([disabled], [aria-disabled=true], .dnb-anchor--no-animation) *,
-  .dnb-anchor--no-hover *,
-  html[data-whatintent=touch] *,
-  html[data-whatintent=keyboard] *)) svg:where(:not([data-icon-state]), .dnb-icon__state--active) path {
-    translate: var(--icon-chevron-offset);
-    d: var(--icon-chevron-path);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .dnb-icon--animated-chevron-right:not(.dnb-icon--animate).dnb-icon--animate-when-focus:where(:is(button, a, [role=button], [data-icon-animation-trigger]):focus-visible *,
-  :has(+ [data-icon-animation-trigger]:not(:where([disabled], [aria-disabled=true], .dnb-anchor--no-animation)):focus-visible)):not(:where(:is([disabled], [aria-disabled=true], .dnb-anchor--no-animation) *, html[data-whatintent=touch] *)) svg:where(:not([data-icon-state]), .dnb-icon__state--active) path {
-    translate: var(--icon-chevron-offset);
-    d: var(--icon-chevron-path);
-  }
-}
-@keyframes dnb-icon-animated-chevron {
-  50% {
     translate: var(--icon-chevron-offset);
     d: var(--icon-chevron-path);
   }
@@ -1542,19 +1487,6 @@ button.dnb-button::-moz-focus-inner {
   .dnb-icon--animated-home svg path + path {
     --icon-home-scale: 1.18;
     --icon-home-delay: 110ms;
-  }
-  .dnb-icon--animated-home:is(.dnb-icon--custom-size,
-  .dnb-icon--auto,
-  .dnb-icon--large,
-  .dnb-icon--x-large,
-  .dnb-icon--xx-large) svg[width="24"] path {
-    --icon-home-stroke-scale: 1;
-  }
-  .dnb-icon--animated-home.dnb-icon--animate svg:where(:not([data-icon-state]), .dnb-icon__state--active) path {
-    animation: dnb-icon-animated-home 650ms var(--easing-default) var(--icon-home-delay);
-  }
-  .dnb-icon--animated-home.dnb-icon--animate-loop svg:where(:not([data-icon-state]), .dnb-icon__state--active) path {
-    animation-iteration-count: infinite;
   }
   .dnb-icon--animated-home:not(.dnb-icon--animate).dnb-icon--animate-when-hover path {
     stroke-width: 1.5;
@@ -1575,12 +1507,6 @@ button.dnb-button::-moz-focus-inner {
 @media (prefers-reduced-motion: no-preference) {
   .dnb-icon--animated-home:not(.dnb-icon--animate).dnb-icon--animate-when-focus:where(:is(button, a, [role=button], [data-icon-animation-trigger]):focus-visible *,
   :has(+ [data-icon-animation-trigger]:not(:where([disabled], [aria-disabled=true], .dnb-anchor--no-animation)):focus-visible)):not(:where(:is([disabled], [aria-disabled=true], .dnb-anchor--no-animation) *, html[data-whatintent=touch] *)) svg:where(:not([data-icon-state]), .dnb-icon__state--active) path {
-    scale: var(--icon-home-scale);
-    stroke-width: calc(1.5 / var(--icon-home-stroke-scale, var(--icon-home-scale)));
-  }
-}
-@keyframes dnb-icon-animated-home {
-  50% {
     scale: var(--icon-home-scale);
     stroke-width: calc(1.5 / var(--icon-home-stroke-scale, var(--icon-home-scale)));
   }

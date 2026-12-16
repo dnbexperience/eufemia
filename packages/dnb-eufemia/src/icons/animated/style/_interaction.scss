@@ -12,14 +12,14 @@ $next-trigger: '+ [data-icon-animation-trigger]:not(:where(#{$disabled}))';
     @content;
   }
 
-  @include on-interaction($icon, $target) {
+  @include on-interaction('.#{$icon}', $target) {
     @content;
   }
 }
 
 @mixin on-interaction($icon, $target) {
   @media (any-hover: hover) {
-    .#{$icon}.dnb-icon--animate-when-hover:where(
+    #{$icon}.dnb-icon--animate-when-hover:where(
         :hover,
         #{$trigger}:hover *,
         :has(#{$next-trigger}:hover:not(.dnb-anchor--no-hover))
@@ -36,7 +36,7 @@ $next-trigger: '+ [data-icon-animation-trigger]:not(:where(#{$disabled}))';
     }
   }
 
-  .#{$icon}.dnb-icon--animate-when-focus:where(
+  #{$icon}.dnb-icon--animate-when-focus:where(
       #{$trigger}:focus-visible *,
       :has(#{$next-trigger}:focus-visible)
     ):not(:where(:is(#{$disabled}) *, html[data-whatintent='touch'] *))

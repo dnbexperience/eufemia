@@ -1,0 +1,46 @@
+@use './interaction';
+
+$icon: '.dnb-icon--animated-home';
+$interactive: '#{$icon}:not(.dnb-icon--animate)';
+$active-path: 'svg:where(:not([data-icon-state]), .dnb-icon__state--active) path';
+
+@mixin scale-home-path() {
+  scale: var(--icon-home-scale);
+
+  // Counter the path scale without affecting how the parent SVG is sized.
+  stroke-width: calc(
+    1.5 / var(--icon-home-stroke-scale, var(--icon-home-scale))
+  );
+}
+
+@mixin interaction-styles() {
+  @media (prefers-reduced-motion: no-preference) {
+    #{$icon} svg {
+      overflow: visible;
+
+      path {
+        --icon-home-scale: 1.08;
+        --icon-home-delay: 0ms;
+
+        transform-box: fill-box;
+        transform-origin: center bottom;
+      }
+
+      path + path {
+        --icon-home-scale: 1.18;
+        --icon-home-delay: 110ms;
+      }
+    }
+
+    #{$interactive}.dnb-icon--animate-when-hover path {
+      stroke-width: 1.5;
+      transition:
+        scale 320ms var(--easing-default) var(--icon-home-delay),
+        stroke-width 320ms var(--easing-default) var(--icon-home-delay);
+    }
+
+    @include interaction.on-interaction($interactive, $active-path) {
+      @include scale-home-path();
+    }
+  }
+}

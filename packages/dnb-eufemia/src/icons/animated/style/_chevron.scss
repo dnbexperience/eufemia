@@ -1,0 +1,25 @@
+@use './interaction';
+
+$active-path: 'svg:where(:not([data-icon-state]), .dnb-icon__state--active) path';
+$icon: ':is(.dnb-icon--animated-chevron-left, .dnb-icon--animated-chevron-right)';
+$interactive: '#{$icon}:not(.dnb-icon--animate)';
+
+@mixin extend-path() {
+  translate: var(--icon-chevron-offset);
+  // Move the tip of the path so the stroke keeps its original weight.
+  d: var(--icon-chevron-path);
+}
+
+@mixin interaction-styles() {
+  @media (prefers-reduced-motion: no-preference) {
+    #{$interactive}.dnb-icon--animate-when-hover path {
+      transition:
+        translate 320ms var(--easing-default),
+        d 320ms var(--easing-default);
+    }
+
+    @include interaction.on-interaction($interactive, $active-path) {
+      @include extend-path();
+    }
+  }
+}
