@@ -14,6 +14,26 @@ import nbNO from '../../../constants/locales/nb-NO'
 const nb = nbNO['nb-NO']
 
 describe('Field.Slider', () => {
+  it('should set a custom className', () => {
+    render(<Field.Slider label="Label" className="custom-class" />)
+
+    expect(document.querySelector('.dnb-forms-field-block')).toHaveClass(
+      'custom-class'
+    )
+  })
+
+  it('should set a className given to Field.Provider', () => {
+    render(
+      <Field.Provider className="provider-class">
+        <Field.Slider label="Label" />
+      </Field.Provider>
+    )
+
+    expect(document.querySelector('.dnb-forms-field-block')).toHaveClass(
+      'provider-class'
+    )
+  })
+
   it('should show error when required and value is empty', () => {
     render(
       <Form.Handler>
