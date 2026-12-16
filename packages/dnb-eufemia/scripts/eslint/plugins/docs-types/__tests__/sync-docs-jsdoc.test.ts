@@ -86,6 +86,17 @@ tester.run('sync-docs-jsdoc', rule, {
       filename: path.join(fixturesDir, 'basic/types.ts'),
     },
 
+    // ── requireJsdoc: true — another component's type in a directory with several docs exports ──
+    {
+      code: `
+        export type MenuRootProps = {
+          children?: string
+        }
+      `,
+      filename: path.join(fixturesDir, 'compound/Menu.tsx'),
+      options: [{ requireJsdoc: true }],
+    },
+
     // ── requireJsdoc: true — a prop with the same name in another type ──
     {
       code: `
@@ -451,6 +462,26 @@ tester.run('sync-docs-jsdoc', rule, {
       `,
       filename: path.join(fixturesDir, 'basic/types.ts'),
       errors: [{ messageId: 'mismatchedJsdoc' }],
+    },
+
+    // ── requireJsdoc: true — a compound props type named after the docs export ──
+    {
+      code: `
+        export type CompoundRootProps = {
+          children?: string
+        }
+      `,
+      output: `
+        export type CompoundRootProps = {
+          /**
+           * Root children content.
+           */
+          children?: string
+        }
+      `,
+      filename: path.join(fixturesDir, 'compound/CompoundRoot.tsx'),
+      options: [{ requireJsdoc: true }],
+      errors: [{ messageId: 'missingJsdoc' }],
     },
 
     // ── requireJsdoc: true — a props type named after the docs export ──

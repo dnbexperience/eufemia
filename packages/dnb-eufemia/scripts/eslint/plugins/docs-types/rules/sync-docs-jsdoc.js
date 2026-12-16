@@ -507,7 +507,11 @@ module.exports = {
         const base = stripTypeSuffix(typeName)
         const group =
           docsData.groupMap.get(base) ??
-          (/(Props|Properties)$/.test(typeName)
+          // Only when the file belongs to the docs in this directory, so a
+          // component's type does not get the docs of another component.
+          (/(Props|Properties)$/.test(typeName) &&
+          (docsData.fileMatched ||
+            (docsData.groupMap.size <= 1 && docsData.fileCount <= 1))
             ? findGroupBySuffix(base)
             : undefined)
 
