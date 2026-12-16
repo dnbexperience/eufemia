@@ -424,7 +424,7 @@ describe('Step', () => {
         </Form.Handler>
       )
 
-      expect(step0).toHaveBeenCalledTimes(0) // because its the current step
+      expect(step0).toHaveBeenCalledTimes(0) // because it's the current step
       expect(step1).toHaveBeenCalledTimes(0) // because of keepInDOM
       expect(step2).toHaveBeenCalledTimes(1)
       expect(step3).toHaveBeenCalledTimes(1)
