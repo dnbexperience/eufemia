@@ -45,7 +45,7 @@ To fetch new icons from the [Figma Icons Library](https://www.figma.com/file/2aN
 
 Country flags come from the pinned `flag-icons` development dependency. The [Country Flags workflow](https://github.com/dnbexperience/eufemia/actions/workflows/country-flags-sync.yml) checks for updates on the 2nd of each month at 06:23 UTC. It can also be run manually on `main`.
 
-The workflow respects Yarn's minimum package age, synchronizes the square SVGs and styles, and updates the CountryFlag and Avatar badge snapshots. It opens a draft pull request only when there are changes and reuses an existing update pull request, preserving reviewer commits. The run summary lists added, updated, and removed flags. Review the changes and visual snapshots before marking the pull request ready.
+The workflow respects Yarn's minimum package age, synchronizes the square SVGs and styles, and updates the snapshots that show country flags: CountryFlag, the Avatar badge, the Badge icon and the Chip flags and logos. It opens a draft pull request only when there are changes and reuses an existing update pull request, preserving reviewer commits. The run summary lists added, updated, and removed flags. Review the changes and visual snapshots before marking the pull request ready.
 
 To update locally, run `yarn up flag-icons --exact` followed by `yarn workspace @dnb/eufemia flags:sync`.
 
