@@ -111,7 +111,7 @@
       );
     }
 
-    &--current:not(:last-child) &__content {
+    &--current:where(:not(:last-child)) &__content {
       padding-bottom: 2.75rem;
     }
 
