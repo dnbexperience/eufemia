@@ -37,7 +37,7 @@ export const DrawerProperties: PropertiesTableProps = {
     status: 'optional',
   },
   preventCoreStyle: {
-    doc: 'By default the drawer content gets added the core style class `dnb-core-style`. Use `false` to disable this behavior.',
+    doc: 'By default the drawer content gets the core style class `dnb-core-style`. Set to `true` to leave it out.',
     type: 'boolean',
     status: 'optional',
   },

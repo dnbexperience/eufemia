@@ -55,7 +55,7 @@ export type DrawerContentProps = {
   spacing?: boolean
 
   /**
-   * By default the drawer content gets added the core style class `dnb-core-style`. Use `false` to disable this behavior.
+   * By default the drawer content gets the core style class `dnb-core-style`. Set to `true` to leave it out.
    */
   preventCoreStyle?: boolean
 
