@@ -47,6 +47,7 @@ function ItemOverline({
       className={clsx(
         'dnb-list__item__overline',
         fontSize && `dnb-t__size--${fontSize}`,
+        fontSize && `dnb-t__line-height--${fontSize}`,
         fontWeight === 'medium' && 'dnb-t__weight--medium',
         appliedSkeleton && createSkeletonClass('font', true),
         className

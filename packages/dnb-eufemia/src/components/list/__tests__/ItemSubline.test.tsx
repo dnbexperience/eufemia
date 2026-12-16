@@ -74,6 +74,7 @@ describe('ItemSubline', () => {
     const element = document.querySelector('.dnb-list__item__subline')
 
     expect(element.classList).toContain('dnb-t__size--small')
+    expect(element.classList).toContain('dnb-t__line-height--small')
   })
 
   it('supports fontSize prop', () => {
@@ -82,6 +83,7 @@ describe('ItemSubline', () => {
     const element = document.querySelector('.dnb-list__item__subline')
 
     expect(element.classList).toContain('dnb-t__size--basis')
+    expect(element.classList).toContain('dnb-t__line-height--basis')
   })
 
   it('supports fontWeight prop', () => {
