@@ -2,7 +2,7 @@ import { useContext, useRef } from 'react'
 import { clsx } from 'clsx'
 import { useIsomorphicLayoutEffect as useLayoutEffect } from '../../shared/helpers/useIsomorphicLayoutEffect'
 import Icon from '../icon/Icon'
-import chevronRight from '../../icons/animated/chevron_right'
+import chevronRight from '../../icons/animated/internal/chevron_right'
 import type { CSSProperties, MouseEventHandler, ReactNode } from 'react'
 
 // Components
@@ -17,7 +17,7 @@ import type { IconIcon } from '../icon/Icon'
 import P from '../../elements/P'
 
 // Icons
-import homeIcon from '../../icons/animated/home'
+import homeIcon from '../../icons/animated/internal/home'
 
 // Shared
 import Context from '../../shared/Context'

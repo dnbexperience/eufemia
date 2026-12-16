@@ -4,6 +4,8 @@
 */
 
 @use '../../../style/core/utilities.scss' as utilities;
+@use '../../../icons/animated/style/dnb-chevron.scss';
+@use '../../../icons/animated/style/dnb-home.scss';
 
 @mixin collapse-button {
   margin: 1rem;

@@ -1,4 +1,5 @@
 import createAnimatedHome from './createAnimatedHome'
+import './style/dnb-home.scss'
 
 export default createAnimatedHome(
   'home_medium',

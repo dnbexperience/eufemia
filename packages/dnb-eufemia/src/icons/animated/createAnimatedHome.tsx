@@ -1,5 +1,4 @@
 import type { IconFunction } from '../../components/icon/Icon'
-import './style/dnb-home.scss'
 
 export default function createAnimatedHome(
   name: string,

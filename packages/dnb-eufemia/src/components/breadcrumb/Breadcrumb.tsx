@@ -37,7 +37,7 @@ import type {
 } from '../../shared/types'
 import chevron_down from '../../icons/chevron_down'
 import chevron_up from '../../icons/chevron_up'
-import chevronLeft from '../../icons/animated/chevron_left'
+import chevronLeft from '../../icons/animated/internal/chevron_left'
 import type { SkeletonShow } from '../skeleton/Skeleton'
 
 const toggleIcon = Icon.transition({
