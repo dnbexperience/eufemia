@@ -23,6 +23,84 @@ describe('Breadcrumb animation', () => {
     vi.useRealTimers()
   })
 
+  it('animates the Back icon on hover and focus unless disabled', () => {
+    const { rerender } = render(<Breadcrumb variant="single" />)
+
+    expect(document.querySelector('.dnb-button__icon')).toHaveClass(
+      'dnb-icon--animated-chevron-left',
+      'dnb-icon--animate-when-hover',
+      'dnb-icon--animate-when-focus'
+    )
+
+    rerender(<Breadcrumb variant="single" noAnimation />)
+
+    const icon = document.querySelector('.dnb-button__icon')
+    expect(icon.querySelector('svg')).toBeInTheDocument()
+    expect(icon).not.toHaveClass('dnb-icon--animate-when-hover')
+    expect(icon).not.toHaveClass('dnb-icon--animate-when-focus')
+  })
+
+  it('animates the chevron next to a link and keeps the current page static', () => {
+    const data = [
+      { text: 'Overview', href: '#overview' },
+      { text: 'Accounts', href: '#accounts' },
+      { text: 'Details' },
+    ]
+    const { rerender } = render(
+      <Breadcrumb variant="multiple" data={data} />
+    )
+
+    const link = document.querySelector('a[href="#accounts"]')
+    expect(link).toHaveAttribute('data-icon-animation-trigger')
+    expect(link.previousElementSibling).toHaveClass(
+      'dnb-icon--animated-chevron-right',
+      'dnb-icon--animate-when-hover',
+      'dnb-icon--animate-when-focus'
+    )
+    expect(
+      document.querySelector('[aria-current="page"] .dnb-icon')
+    ).not.toHaveClass('dnb-icon--animate-when-hover')
+
+    rerender(<Breadcrumb variant="multiple" data={data} noAnimation />)
+
+    const staticLink = document.querySelector('a[href="#accounts"]')
+    expect(staticLink).not.toHaveAttribute('data-icon-animation-trigger')
+    expect(staticLink.previousElementSibling).not.toHaveClass(
+      'dnb-icon--animate-when-hover'
+    )
+  })
+
+  it.each(['multiple', 'collapse'] as const)(
+    'animates the home link in the %s variant unless disabled',
+    (variant) => {
+      const breadcrumb = (noAnimation = false) => (
+        <Breadcrumb
+          variant={variant}
+          collapsed={false}
+          data={pages('Accounts')}
+          noAnimation={noAnimation}
+        />
+      )
+      const { rerender } = render(breadcrumb())
+      const getHomeLink = () =>
+        document.querySelector('a[href="#overview"]')
+
+      expect(
+        getHomeLink().closest('li').querySelector('.dnb-icon')
+      ).toHaveClass(
+        'dnb-icon--animated-home',
+        'dnb-icon--animate-when-hover',
+        'dnb-icon--animate-when-focus'
+      )
+
+      rerender(breadcrumb(true))
+
+      const icon = getHomeLink().closest('li').querySelector('.dnb-icon')
+      expect(icon.querySelector('svg')).toBeInTheDocument()
+      expect(icon).not.toHaveClass('dnb-icon--animate-when-hover')
+    }
+  )
+
   it('settles transitions while the parent keeps rendering and uses the latest item props', () => {
     const { rerender } = render(
       <Breadcrumb variant="multiple" data={pages('Page')} />
