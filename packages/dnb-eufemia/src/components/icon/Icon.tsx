@@ -399,12 +399,17 @@ export function prepareIcon(
     className
   )
 
-  const hasAnimation =
-    typeof iconToRender === 'function' &&
-    Boolean(iconToRender.__iconAnimation)
+  const iconAnimation =
+    typeof iconToRender === 'function'
+      ? iconToRender.__iconAnimation
+      : null
+  const animationName =
+    typeof iconAnimation === 'function'
+      ? iconAnimation(_transitionState)
+      : iconAnimation
   const animationMode =
-    hasAnimation && animate ? (animate === true ? 'once' : animate) : null
-  const animationTrigger = hasAnimation ? animateWhen : null
+    animationName && animate ? (animate === true ? 'once' : animate) : null
+  const animationTrigger = animationName ? animateWhen : null
 
   if (typeof iconToRender === 'function') {
     if (animationMode || animationTrigger) {
@@ -415,7 +420,7 @@ export function prepareIcon(
         animationTrigger && 'dnb-icon--animate-when-hover',
         animationTrigger === 'hover-or-focus' &&
           'dnb-icon--animate-when-focus',
-        `dnb-icon--animated-${iconToRender.__iconAnimation}`
+        `dnb-icon--animated-${animationName}`
       )
     }
     if (iconToRender.__iconTransitionFallback) {

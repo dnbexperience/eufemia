@@ -64,6 +64,10 @@ export function transition(
   }
 
   iconFn.__iconTransitionFallback = true
+  iconFn.__iconAnimation = (state) => {
+    const animation = states[state || defaultName]?.__iconAnimation
+    return typeof animation === 'function' ? animation() : animation
+  }
 
   // When paths are compatible, also attach CSS d custom properties.
   // Browsers that support CSS `d` will morph the first SVG's path

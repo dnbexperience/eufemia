@@ -1,5 +1,6 @@
 $trigger: ':is(button, a, [role="button"], [data-icon-animation-trigger])';
-$disabled: '[disabled] *, [aria-disabled="true"] *, .dnb-anchor--no-animation *';
+$disabled: '[disabled], [aria-disabled="true"], .dnb-anchor--no-animation';
+$next-trigger: '+ [data-icon-animation-trigger]:not(:where(#{$disabled}))';
 
 @mixin animate(
   $icon,
@@ -11,19 +12,20 @@ $disabled: '[disabled] *, [aria-disabled="true"] *, .dnb-anchor--no-animation *'
     @content;
   }
 
-  @include on-interaction($icon, $target) {
+  @include on-interaction('.#{$icon}', $target) {
     @content;
   }
 }
 
 @mixin on-interaction($icon, $target) {
   @media (any-hover: hover) {
-    .#{$icon}.dnb-icon--animate-when-hover:where(
+    #{$icon}.dnb-icon--animate-when-hover:where(
         :hover,
-        #{$trigger}:hover *
+        #{$trigger}:hover *,
+        :has(#{$next-trigger}:hover:not(.dnb-anchor--no-hover))
       ):not(
         :where(
-          #{$disabled},
+          :is(#{$disabled}) *,
           .dnb-anchor--no-hover *,
           html[data-whatintent='touch'] *,
           html[data-whatintent='keyboard'] *
@@ -34,9 +36,10 @@ $disabled: '[disabled] *, [aria-disabled="true"] *, .dnb-anchor--no-animation *'
     }
   }
 
-  .#{$icon}.dnb-icon--animate-when-focus:where(
-      #{$trigger}:focus-visible *
-    ):not(:where(#{$disabled}, html[data-whatintent='touch'] *))
+  #{$icon}.dnb-icon--animate-when-focus:where(
+      #{$trigger}:focus-visible *,
+      :has(#{$next-trigger}:focus-visible)
+    ):not(:where(:is(#{$disabled}) *, html[data-whatintent='touch'] *))
     #{$target} {
     @content;
   }

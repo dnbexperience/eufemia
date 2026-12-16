@@ -29,6 +29,12 @@ import AnimatedArrowRight from '@dnb/eufemia/src/icons/animated/arrow_right'
 import AnimatedArrowRightMedium from '@dnb/eufemia/src/icons/animated/arrow_right_medium'
 import AnimatedCheck from '@dnb/eufemia/src/icons/animated/check'
 import AnimatedCheckMedium from '@dnb/eufemia/src/icons/animated/check_medium'
+import AnimatedChevronLeft from '@dnb/eufemia/src/icons/animated/chevron_left'
+import AnimatedChevronLeftMedium from '@dnb/eufemia/src/icons/animated/chevron_left_medium'
+import AnimatedChevronRight from '@dnb/eufemia/src/icons/animated/chevron_right'
+import AnimatedChevronRightMedium from '@dnb/eufemia/src/icons/animated/chevron_right_medium'
+import AnimatedHome from '@dnb/eufemia/src/icons/animated/home'
+import AnimatedHomeMedium from '@dnb/eufemia/src/icons/animated/home_medium'
 import iconsMetaData from '@dnb/eufemia/src/icons/dnb/icons-meta.json'
 import AutoLinkHeader from '../../tags/AutoLinkHeader'
 
@@ -38,11 +44,17 @@ const animatedIcons = {
   arrow_right: AnimatedArrowRight,
   bell: AnimatedBell,
   check: AnimatedCheck,
+  chevron_left: AnimatedChevronLeft,
+  chevron_right: AnimatedChevronRight,
+  home: AnimatedHome,
 }
 const animatedIconsMedium = {
   arrow_right_medium: AnimatedArrowRightMedium,
   bell_medium: AnimatedBellMedium,
   check_medium: AnimatedCheckMedium,
+  chevron_left_medium: AnimatedChevronLeftMedium,
+  chevron_right_medium: AnimatedChevronRightMedium,
+  home_medium: AnimatedHomeMedium,
 }
 
 export const getListOfIcons = (icons) => {

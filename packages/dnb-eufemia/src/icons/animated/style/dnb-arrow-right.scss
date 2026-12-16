@@ -27,7 +27,7 @@ $interactive: 'dnb-icon--animated-arrow-right:not(.dnb-icon--animate)';
     transition: transform 320ms var(--easing-default);
   }
 
-  @include interaction.on-interaction($interactive, svg) {
+  @include interaction.on-interaction('.#{$interactive}', svg) {
     transform: $extended;
   }
 }

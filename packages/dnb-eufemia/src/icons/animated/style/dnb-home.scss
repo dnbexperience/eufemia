@@ -1,0 +1,33 @@
+@use './home';
+
+@include home.interaction-styles();
+
+@media (prefers-reduced-motion: no-preference) {
+  // These medium SVGs already use a non-scaling stroke in Icon.
+  #{home.$icon}:is(
+      .dnb-icon--custom-size,
+      .dnb-icon--auto,
+      .dnb-icon--large,
+      .dnb-icon--x-large,
+      .dnb-icon--xx-large
+    )
+    svg[width='24']
+    path {
+    --icon-home-stroke-scale: 1;
+  }
+
+  #{home.$icon}.dnb-icon--animate #{home.$active-path} {
+    animation: dnb-icon-animated-home 650ms var(--easing-default)
+      var(--icon-home-delay);
+  }
+
+  #{home.$icon}.dnb-icon--animate-loop #{home.$active-path} {
+    animation-iteration-count: infinite;
+  }
+}
+
+@keyframes dnb-icon-animated-home {
+  50% {
+    @include home.scale-home-path();
+  }
+}

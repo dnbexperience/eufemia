@@ -1,4 +1,11 @@
-const animatedIconNames = ['arrow_right', 'bell', 'check'] as const
+const animatedIconNames = [
+  'arrow_right',
+  'bell',
+  'check',
+  'chevron_left',
+  'chevron_right',
+  'home',
+] as const
 
 export type AnimatedIconName = (typeof animatedIconNames)[number]
 

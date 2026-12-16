@@ -4,6 +4,11 @@
 */
 
 @use '../../../style/core/utilities.scss' as utilities;
+@use '../../../icons/animated/style/chevron';
+@use '../../../icons/animated/style/home';
+
+@include chevron.interaction-styles();
+@include home.interaction-styles();
 
 @mixin collapse-button {
   margin: 1rem;
