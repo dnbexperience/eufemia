@@ -187,7 +187,18 @@ export type SidebarMenuController = {
 }
 
 export type SidebarMenuDataProps = Omit<SidebarMenuRootProps, 'children'> &
-  (SidebarMenuContent | { data?: never; sections?: never })
+  (
+    | SidebarMenuContent
+    | {
+        /**
+         * Recursive items used to render a menu from data.
+         */
+        data?: never /**
+         * Top-level switchable sections and their recursive items.
+         */
+        sections?: never
+      }
+  )
 
 export type SidebarMenuItemProps = {
   /**
@@ -196,6 +207,9 @@ export type SidebarMenuItemProps = {
   id: string
   /** Visible item label. */
   text?: ReactNode
+  /**
+   * Alternative to text.
+   */
   children?: ReactNode
   /**
    * Icon displayed before the label.
@@ -211,7 +225,13 @@ export type SidebarMenuItemProps = {
    * Renders the item as a link with this destination.
    */
   href?: string
+  /**
+   * Router destination passed to element.
+   */
   to?: string
+  /**
+   * Custom link element, such as a router Link component.
+   */
   element?: AnchorProps['element']
   /** Link target attribute. */
   target?: string
@@ -227,6 +247,9 @@ export type SidebarMenuItemProps = {
    * Default: `false`
    */
   active?: boolean
+  /**
+   * Called when the item is activated after the Root selection state is updated.
+   */
   onClick?: MouseEventHandler<HTMLElement>
 } & Omit<HTMLAttributes<HTMLElement>, 'onClick' | 'children'>
 
@@ -237,6 +260,9 @@ export type SidebarMenuAccordionProps = {
   id: string
   /** Visible accordion label. */
   text?: ReactNode
+  /**
+   * Nested items and accordions.
+   */
   children?: ReactNode
   /** Icon displayed before the label. */
   icon?: IconIcon
@@ -288,7 +314,13 @@ export type SidebarMenuAccordionProps = {
 } & Omit<HTMLAttributes<HTMLLIElement>, 'children' | 'onClick'>
 
 export type SidebarMenuSectionProps = {
+  /**
+   * Unique section id.
+   */
   id: string
+  /**
+   * Label for the section toggle.
+   */
   text: ReactNode
   /** Icon shown before the section label. */
   icon?: IconIcon
@@ -300,6 +332,9 @@ export type SidebarMenuSectionProps = {
   triggerBadge?: BadgeProps['content']
   /** Additional properties passed to the selected dropdown trigger Badge component. The variant defaults to "notification". */
   triggerBadgeProps?: Omit<BadgeProps, 'content' | 'children'>
+  /**
+   * Menu content shown while the section is active.
+   */
   children?: ReactNode
 }
 
@@ -339,9 +374,42 @@ type SidebarMenuGroupBaseProps = {
 
 export type SidebarMenuGroupProps = SidebarMenuGroupBaseProps &
   (
-    | { id: string; href: string; to?: string }
-    | { id: string; to: string; href?: string }
-    | { id?: string; href?: undefined; to?: undefined }
+    | {
+        /**
+         * Unique id used for selection. Required for linked groups and generated for non-linked groups when omitted.
+         */
+        id: string /**
+         * Makes the group title a page link without making it collapsible.
+         */
+        href: string /**
+         * Router destination passed to element.
+         */
+        to?: string
+      }
+    | {
+        /**
+         * Unique id used for selection. Required for linked groups and generated for non-linked groups when omitted.
+         */
+        id: string /**
+         * Router destination passed to element.
+         */
+        to: string /**
+         * Makes the group title a page link without making it collapsible.
+         */
+        href?: string
+      }
+    | {
+        /**
+         * Unique id used for selection. Required for linked groups and generated for non-linked groups when omitted.
+         */
+        id?: string /**
+         * Makes the group title a page link without making it collapsible.
+         */
+        href?: undefined /**
+         * Router destination passed to element.
+         */
+        to?: undefined
+      }
   )
 
 type SidebarMenuHeaderBaseProps = Omit<

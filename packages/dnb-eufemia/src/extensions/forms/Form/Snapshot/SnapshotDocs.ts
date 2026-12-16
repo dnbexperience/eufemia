@@ -6,4 +6,9 @@ export const SnapshotProperties: PropertiesTableProps = {
     type: 'string',
     status: 'required',
   },
+  children: {
+    doc: 'The content with the fields that belong to the snapshot area.',
+    type: 'React.ReactNode',
+    status: 'required',
+  },
 }

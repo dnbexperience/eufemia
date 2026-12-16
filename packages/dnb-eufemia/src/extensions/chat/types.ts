@@ -219,7 +219,12 @@ export type ChatPromptInputProps = {
   /**
    * Called when the text changes. Receives `{ value }`.
    */
-  onChange?: (event: { value: string }) => void
+  onChange?: (event: {
+    /**
+     * The text value. Use it together with `onChange` to control the value. Without it, the text is cleared after submit.
+     */
+    value: string
+  }) => void
   /**
    * Called with the text when the user presses Enter on desktop or the send button. Receives `{ value, event }`. Empty text is not submitted. Shift+Enter and Enter on touch-primary devices add a new line.
    */

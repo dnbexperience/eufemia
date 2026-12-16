@@ -29,6 +29,11 @@ export const NumberProperties: PropertiesTableProps = {
     'skeleton',
     'options',
   ]),
+  children: {
+    doc: 'The value to format, as an alternative to `value`. Only used when `value` is not set.',
+    type: ['string', 'number'],
+    status: 'optional',
+  },
   percent: {
     doc: 'Formats the value as a percentage.',
     type: 'boolean',

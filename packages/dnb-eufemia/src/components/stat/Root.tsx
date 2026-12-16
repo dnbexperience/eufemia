@@ -9,7 +9,14 @@ import StatRootContext from './StatRootContext'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 type RootOwnProps = {
+  /**
+   * Visual order of label and content while keeping semantic `dt`/`dd` markup in DOM.
+   * Default: `"label-content"`
+   */
   visualOrder?: 'label-content' | 'content-label'
+  /**
+   * Applies skeleton loading state to all Stat sub-components.
+   */
   skeleton?: SkeletonShow
 }
 
@@ -77,7 +84,14 @@ function hasOnlySupportedChildren(children: ReactNode): boolean {
 }
 
 function isSupportedChild(child: ReactNode): boolean {
-  if (!isValidElement<{ children?: ReactNode }>(child)) {
+  if (
+    !isValidElement<{
+      /**
+       * Trend value content, e.g. `+12.4%` or `-2.1%`.
+       */
+      children?: ReactNode
+    }>(child)
+  ) {
     // allow null/boolean and whitespace-only text nodes
     if (typeof child === 'string') {
       return child.trim().length === 0
@@ -98,7 +112,14 @@ function hasRequiredLabel(children: ReactNode): boolean {
 }
 
 function hasLabelChild(child: ReactNode): boolean {
-  if (!isValidElement<{ children?: ReactNode }>(child)) {
+  if (
+    !isValidElement<{
+      /**
+       * Trend value content, e.g. `+12.4%` or `-2.1%`.
+       */
+      children?: ReactNode
+    }>(child)
+  ) {
     return false
   }
 
@@ -114,7 +135,14 @@ function flattenRoles(children: ReactNode): Array<'label' | 'content'> {
   const roles: Array<'label' | 'content'> = []
 
   for (const child of Children.toArray(children)) {
-    if (!isValidElement<{ children?: ReactNode }>(child)) {
+    if (
+      !isValidElement<{
+        /**
+         * Trend value content, e.g. `+12.4%` or `-2.1%`.
+         */
+        children?: ReactNode
+      }>(child)
+    ) {
       continue
     }
 

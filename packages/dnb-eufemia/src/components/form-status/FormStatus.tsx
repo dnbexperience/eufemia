@@ -233,6 +233,9 @@ function FormStatusComponent(
         context?.FormStatus?.globalStatus?.id ||
         (
           context?.formElement as FormElementProps & {
+            /**
+             * The [configuration](/web/components/global-status/properties/#configuration-object) used for the target [GlobalStatus](/web/components/global-status).
+             */
             globalStatus?: GlobalStatusConfigObject
           }
         )?.globalStatus?.id ||
@@ -606,8 +609,17 @@ export function setMaxWidthToElement({
   widthSelector = null,
 }: {
   element: HTMLElement
+  /**
+   * The `id` of the root element. Defaults to a generated `id`.
+   */
   id?: string | null
+  /**
+   * A ref to an element whose width, but at least `30rem`, is used as the `max-width` of the status. Takes precedence over `widthSelector`.
+   */
   widthElement?: HTMLElement | null
+  /**
+   * Comma-separated element ids or class selectors (starting with `.`). Their combined width, but at least `30rem`, is used as the `max-width` of the status.
+   */
   widthSelector?: string | null
 }) {
   if (!(element && typeof window !== 'undefined')) {
@@ -651,7 +663,13 @@ function sumElementWidth({
   widthElement,
   widthSelector,
 }: {
+  /**
+   * A ref to an element whose width, but at least `30rem`, is used as the `max-width` of the status. Takes precedence over `widthSelector`.
+   */
   widthElement: HTMLElement | null
+  /**
+   * Comma-separated element ids or class selectors (starting with `.`). Their combined width, but at least `30rem`, is used as the `max-width` of the status.
+   */
   widthSelector: string | null
 }) {
   let width = 0

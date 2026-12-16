@@ -18,10 +18,28 @@ import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 type LabelOwnProps = {
   element?: ElementType
+  /**
+   * If `true`, hides the label visually while keeping it available for screen readers.
+   * Default: `false`
+   */
   srOnly?: boolean
+  /**
+   * Typography size for the label. Line-height is derived from the shared heading/text scale.
+   * Default: `"basis"`
+   */
   fontSize?: TypographySize
+  /**
+   * Typography weight for the text content.
+   */
   fontWeight?: TypographyWeight
+  /**
+   * Visual variant.
+   * Default: `"stars"`
+   */
   variant?: 'plain' | 'subtle'
+  /**
+   * Applies skeleton loading state to all Stat sub-components.
+   */
   skeleton?: SkeletonShow
 }
 

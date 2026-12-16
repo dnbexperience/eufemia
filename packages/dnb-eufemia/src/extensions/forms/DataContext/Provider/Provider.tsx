@@ -177,6 +177,7 @@ export type DataContextProviderProps<Data extends JsonObject> =
     /**
      * Will be called when the form is committed.
      * For internal use only.
+     * @internal
      */
     onUpdateDataValue?: ContextState['updateDataValue']
     /**
@@ -567,6 +568,9 @@ export default function Provider<Data extends JsonObject>(
 
   type SectionSchemaEntry = {
     path: Path
+    /**
+     * JSON Schema for validation of the data set. IMPORTANT: When using JSON Schema validation, you MUST provide an `ajvInstance` property.
+     */
     schema: Schema
     validator: UnifiedValidator
   }
@@ -2279,7 +2283,13 @@ export default function Provider<Data extends JsonObject>(
 }
 
 type FormStatusBufferProps = {
+  /**
+   * Minimum time to display the submit indicator. Defaults to 1s.
+   */
   minimumAsyncBehaviorTime?: DataContextProviderProps<JsonObject>['minimumAsyncBehaviorTime']
+  /**
+   * The maximum time to display the submit indicator before it changes back to normal. In case something went wrong during submission. It also limits how long a field waits for an async `onChange` or validator before it clears its pending state. A submit waiting for that field is canceled and must be retried. Defaults to 30s.
+   */
   asyncSubmitTimeout?: DataContextProviderProps<JsonObject>['asyncSubmitTimeout']
   formState: ContextState['formState']
   waitFor: boolean

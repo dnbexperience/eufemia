@@ -253,7 +253,16 @@ function TabsComponent(ownProps: TabsProps) {
     return tabRefs.current.get(key)
   }
   const cacheRef = useRef<
-    Record<string, { content: ReactNode; [key: string]: unknown }>
+    Record<
+      string,
+      {
+        /**
+         * The content to render. Can be a function, returning the current tab content `(key) => ('Current tab')`, a React Component or an object with the keys and content `{key1: 'Current tab'}`.
+         */
+        content: ReactNode
+        [key: string]: unknown
+      }
+    >
   >({})
   const listenForPropChangesRef = useRef(true)
 
@@ -1496,8 +1505,14 @@ function CachedContent({
 }: {
   tabKey: string
   hidden: boolean
+  /**
+   * If set to `true`, all tab content is rendered and inactive content remains findable by the browser's find-in-page feature. Matching content selects its tab. Defaults to the value of `keepInDOM`.
+   */
   openOnFind?: boolean
   onBeforeMatch: (event: Event) => void
+  /**
+   * The content to render. Can be a function, returning the current tab content `(key) => ('Current tab')`, a React Component or an object with the keys and content `{key1: 'Current tab'}`.
+   */
   children: ReactNode
 }) {
   const elementRef = useRef<HTMLDivElement>(null)
@@ -1543,7 +1558,14 @@ function CachedContent({
   )
 }
 
-export const Dummy = ({ children }: { children: ReactNode }) => {
+export const Dummy = ({
+  children,
+}: {
+  /**
+   * The content to render. Can be a function, returning the current tab content `(key) => ('Current tab')`, a React Component or an object with the keys and content `{key1: 'Current tab'}`.
+   */
+  children: ReactNode
+}) => {
   /**
    * This is a dummy markup, to define a width of every tab
    * We use "aria-hidden" SPAN to simulate a wider width for each tab

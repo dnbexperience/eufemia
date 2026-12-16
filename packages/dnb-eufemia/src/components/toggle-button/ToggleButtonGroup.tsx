@@ -117,6 +117,9 @@ function ToggleButtonGroup(ownProps: ToggleButtonGroupProps) {
       value: newValue,
       event,
     }: {
+      /**
+       * Defines the pre-selected ToggleButton button. The value has to match the one provided in the ToggleButton button. Use a string value.
+       */
       value: ToggleButtonGroupValue
       event: SyntheticEvent
     }) => {

@@ -63,7 +63,10 @@ export type BreadcrumbItemProps = {
    */
   skeleton?: SkeletonShow
 
-  /** Internal */
+  /**
+   * Internal
+   * @internal
+   */
   itemNo?: number
 } & (AnchorAllProps & Omit<ButtonProps, 'variant'>) &
   DataAttributes

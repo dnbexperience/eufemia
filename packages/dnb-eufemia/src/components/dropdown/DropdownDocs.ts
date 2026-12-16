@@ -175,6 +175,11 @@ export const DropdownProperties: PropertiesTableProps = {
     type: 'React.RefObject',
     status: 'optional',
   },
+  disabled: {
+    doc: 'If set to `true`, the trigger button and the list are disabled, and the list cannot be opened.',
+    type: 'boolean',
+    status: 'optional',
+  },
   skeleton: {
     doc: 'If set to `true`, an overlaying skeleton with animation will be shown.',
     type: 'boolean',

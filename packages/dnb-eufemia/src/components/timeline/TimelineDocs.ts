@@ -16,6 +16,11 @@ export const TimelineProperties: PropertiesTableProps = {
     type: 'boolean',
     status: 'optional',
   },
+  ref: {
+    doc: 'Ref forwarded to the `ol` element.',
+    type: 'React.Ref<HTMLOListElement>',
+    status: 'optional',
+  },
   '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],

@@ -1,6 +1,11 @@
 import type { PropertiesTableProps } from '../../shared/types'
 
 export const TabsProperties: PropertiesTableProps = {
+  id: {
+    doc: 'Used as the base for the `id` of the tab buttons and the content element. Set it to connect a `Tabs.Content` with the same `id` that is rendered outside of the Tabs.',
+    type: 'string',
+    status: 'optional',
+  },
   selectedKey: {
     doc: 'In case one of the tabs should be opened by a `key`.',
     type: ['string', 'number'],
@@ -41,8 +46,8 @@ export const TabsProperties: PropertiesTableProps = {
     type: 'string',
     status: 'optional',
   },
-  '[data](/web/components/tabs/properties/#data-object)': {
-    doc: 'Defines the data structure to load as an object.',
+  data: {
+    doc: 'Defines the data structure to load as an object. See the [data object](/web/components/tabs/properties/#data-object).',
     type: 'object',
     status: 'optional',
   },
@@ -94,6 +99,11 @@ export const TabsProperties: PropertiesTableProps = {
   breakout: {
     doc: 'If set to `false`, the default horizontal border line under the tablist remains inside the parent boundaries. Defaults to `true`.',
     type: 'boolean',
+    status: 'optional',
+  },
+  render: {
+    doc: 'Customizes the layout. Receives `{ Wrapper, Content, TabsList, Tabs }` and returns the elements to render.',
+    type: 'function',
     status: 'optional',
   },
   '[Space](/web/layout-and-typography/layout/space/properties)': {
@@ -154,6 +164,11 @@ export const TabsEvents: PropertiesTableProps = {
   },
   onMouseEnter: {
     doc: "This event gets triggered once the user's mouse enters a tab (hover). Returns `{ key, selectedKey, focusKey, title, event }`.",
+    type: 'function',
+    status: 'optional',
+  },
+  onOpenTabNavigationFn: {
+    doc: 'Called with the `selectedKey` of the opened tab, for example to navigate to another page with a router.',
     type: 'function',
     status: 'optional',
   },

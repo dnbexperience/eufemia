@@ -44,7 +44,13 @@ export type HeadingLevel =
 export type InternalHeadingLevel = number
 
 export type HeadingProps = Pick<TypographyProps, 'family'> & {
+  /**
+   * The `id` of the heading element.
+   */
   id?: string
+  /**
+   * A name for the heading level counter, shown in the `debugCounter` output.
+   */
   group?: string
 
   /**
@@ -56,6 +62,9 @@ export type HeadingProps = Pick<TypographyProps, 'family'> & {
    * Define the typography [font-size](/web/layout-and-typography/typography/font-size) by a size _type_, e.g. `x-large`. Defaults to the predefined heading sizes.
    */
   size?: HeadingSize
+  /**
+   * Overwrite the automated level handling to use a specific value to ensure correct level hierarchy. Accepts `1` to `6` as a string or number.
+   */
   level?: HeadingLevel
 
   /**
@@ -97,6 +106,9 @@ export type HeadingProps = Pick<TypographyProps, 'family'> & {
    * If set to `true`, the content will have both a prefix and a JSON log attached to both headings and level contexts.
    */
   debugCounter?: HeadingDebugCounter
+  /**
+   * @internal
+   */
   counter?: HeadingCounter
 
   /**

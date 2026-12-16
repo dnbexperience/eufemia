@@ -1,5 +1,6 @@
 import type { PropertiesTableProps } from '../../shared/types'
 import { ButtonProperties } from '../button/ButtonDocs'
+import { SpaceGlobalProperties } from '../space/SpaceDocs'
 
 export const ToggleButtonProperties: PropertiesTableProps = {
   value: {
@@ -12,8 +13,23 @@ export const ToggleButtonProperties: PropertiesTableProps = {
     type: ['string', 'React.ReactNode'],
     status: 'optional',
   },
+  children: {
+    doc: 'The text shown in the ToggleButton when `text` is not set.',
+    type: 'string',
+    status: 'optional',
+  },
   checked: {
     doc: 'Determine whether the ToggleButton is checked or not. The default will be `false`.',
+    type: 'boolean',
+    status: 'optional',
+  },
+  disabled: {
+    doc: 'If set to `true`, the ToggleButton and its label will be disabled. Inherited from the ToggleButtonGroup if not set.',
+    type: 'boolean',
+    status: 'optional',
+  },
+  readOnly: {
+    doc: 'If set to `true`, clicking the ToggleButton does not change its checked state. Defaults to `false`.',
     type: 'boolean',
     status: 'optional',
   },
@@ -25,6 +41,11 @@ export const ToggleButtonProperties: PropertiesTableProps = {
   leftComponent: {
     doc: 'Custom content shown in front of the text, when `variant` is `default`.',
     type: 'React.ReactNode',
+    status: 'optional',
+  },
+  id: {
+    doc: 'The `id` of the button element. Also used to connect the label, status and suffix to the button. If not given, a random ID is created.',
+    type: 'string',
     status: 'optional',
   },
   title: {
@@ -104,6 +125,10 @@ export const ToggleButtonProperties: PropertiesTableProps = {
     type: 'boolean',
     status: 'optional',
   },
+  top: SpaceGlobalProperties.top,
+  right: SpaceGlobalProperties.right,
+  bottom: SpaceGlobalProperties.bottom,
+  left: SpaceGlobalProperties.left,
   '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],

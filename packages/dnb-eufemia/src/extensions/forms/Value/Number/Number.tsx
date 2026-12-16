@@ -21,8 +21,17 @@ export type ValueNumberProps = Omit<ValueProps<number>, 'defaultValue'> &
     // spacing props is handled by ValueBlock
   > &
   Partial<{
+    /**
+     * Default value for the value component. Will not take precedence over the path value given in the data context.
+     */
     defaultValue?: number | string
+    /**
+     * Defines the minimum value of the rendered number. Defaults to `Number.MIN_SAFE_INTEGER`.
+     */
     minimum?: number
+    /**
+     * Defines the maximum value of the rendered number. Defaults to `Number.MAX_SAFE_INTEGER`.
+     */
     maximum?: number
     /** Formats the value as a percentage. */
     percent?: boolean
@@ -44,6 +53,9 @@ function NumberValue(props: ValueNumberProps) {
   const { percent, ...numberFormatRest } = omitSpacingProps(
     rest
   ) as ValueNumberProps & {
+    /**
+     * Formats the value as a percentage.
+     */
     percent?: boolean
   }
 

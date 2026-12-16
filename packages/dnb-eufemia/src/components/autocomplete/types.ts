@@ -70,6 +70,9 @@ export type AutocompleteOptionsRender = DrawerListOptionsRender
 export type AutocompleteResultsRender = (props: {
   resultsRef: RefObject<HTMLSpanElement>
   results: ReactNode
+  /**
+   * If set to `true`, the Autocomplete will be rendered initially with a visible and accessible data list / options.
+   */
   open: boolean
   close: () => void
 }) => ReactNode
@@ -104,6 +107,9 @@ export type AutocompleteEventMethods = {
 export type AutocompleteOnTypeParams = {
   value: string
   event: ChangeEvent<HTMLInputElement>
+  /**
+   * The data to show in the list. Can be an array or an object. See [the `data` property](#the-data-property). Can also be given as `children`.
+   */
   data?: DrawerListDataArrayObject | string | null
 } & AutocompleteEventMethods
 
@@ -115,6 +121,9 @@ export type AutocompleteOnFocusParams = {
 export type AutocompleteOnBlurParams = {
   value?: string
   event?: FocusEvent<HTMLInputElement>
+  /**
+   * The data to show in the list. Can be an array or an object. See [the `data` property](#the-data-property). Can also be given as `children`.
+   */
   data?: DrawerListDataArrayObject | string | null
   selectedItem?: number | string
 } & AutocompleteEventMethods
@@ -122,6 +131,9 @@ export type AutocompleteOnBlurParams = {
 export type AutocompleteOnChangeParams = {
   value?: string
   event?: FocusEvent<HTMLInputElement>
+  /**
+   * The data to show in the list. Can be an array or an object. See [the `data` property](#the-data-property). Can also be given as `children`.
+   */
   data: DrawerListDataArrayObject | string | null
   selectedItem?: number | string
 } & AutocompleteEventMethods
@@ -135,6 +147,9 @@ export type AutocompleteOnSelectParams = {
   activeItem: number | string
   selectedItem?: number | string | null
   value: string | number
+  /**
+   * The data to show in the list. Can be an array or an object. See [the `data` property](#the-data-property). Can also be given as `children`.
+   */
   data: DrawerListDataArrayObject | string | null
   event: SyntheticEvent
 } & AutocompleteEventMethods
@@ -294,6 +309,9 @@ export type AutocompleteProps = {
    * Use `true` to auto open the list once the user is entering the input field with the keyboard.
    */
   openOnFocus?: boolean
+  /**
+   * If set to `true`, the input, the submit button and the list are disabled, and the list cannot be opened.
+   */
   disabled?: boolean
   /**
    * If set to `true`, then the autocomplete will be 100% in available `width`.
@@ -323,7 +341,13 @@ export type AutocompleteProps = {
    * Lets you define a custom input value. Setting it to an empty string `""` will reset the input value.
    */
   inputValue?: string
+  /**
+   * Define the height of the Autocomplete. Can be set to `small`, `default`, `medium` and `large`. Defaults to `default`.
+   */
   size?: DrawerListProps['size']
+  /**
+   * The data to show in the list. Can be an array or an object. See [the `data` property](#the-data-property). Can also be given as `children`.
+   */
   data?: DrawerListData
   /**
    * Will be called once the user presses the autocomplete. Returns the data item `{ data, attributes }`.
@@ -333,11 +357,29 @@ export type AutocompleteProps = {
    * Will be called once the user presses the autocomplete again, or clicks somewhere else. Returns the data item `{ data, attributes }`.
    */
   onClose?: (event: AutocompleteOnTypeParams) => void
+  /**
+   * Will be called for every key change the user makes. Returns an object with the input `value` inside `{ value, event, attributes }` including [these methods](/web/components/autocomplete/properties#dynamically-change-data).
+   */
   onType?: (event: AutocompleteOnTypeParams) => void
+  /**
+   * Will be called on user generated focus action. Returns an object with the input `value` inside `{ value, event, attributes }` including [these methods](/web/components/autocomplete/properties#dynamically-change-data).
+   */
   onFocus?: (event: AutocompleteOnFocusParams) => void
+  /**
+   * Will be called on user generated blur action. Returns an object with the input `value` inside `{ value, event, attributes }` including [these methods](/web/components/autocomplete/properties#dynamically-change-data).
+   */
   onBlur?: (event: AutocompleteOnBlurParams) => void
+  /**
+   * Will be called on state changes made by the user. Returns an object with the new selected `data` item `{ data, event, attributes, value }` including [these methods](/web/components/autocomplete/properties#dynamically-change-data).
+   */
   onChange?: (event: AutocompleteOnChangeParams) => void
+  /**
+   * Will be called once the user focuses or selects an item by a click or keyboard navigation. Returns an object with the new selected `data` item `{ data, event, attributes, value, activeItem, selectedItem }` including [these methods](/web/components/autocomplete/properties#dynamically-change-data). The "activeItem" property is the currently selected item by keyboard navigation.
+   */
   onSelect?: (event: AutocompleteOnSelectParams) => void
+  /**
+   * Will be called on a clear button click. Returns `{ value, previousValue, event }`.
+   */
   onClear?: (event: AutocompleteOnClearParams) => void
   /**
    * Will be called when the user presses Enter in the input field without selecting an item from the list. Useful for triggering custom actions like navigating to a search results page. Returns `{ value, event, attributes }` including [these methods](/web/components/autocomplete/properties#dynamically-change-data).

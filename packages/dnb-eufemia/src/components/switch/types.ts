@@ -21,11 +21,17 @@ export type SwitchSize = 'default' | 'medium' | 'large'
 export type SwitchAttributes = string | Record<string, unknown>
 
 export type SwitchOnChangeParams = {
+  /**
+   * Determine whether the switch is checked or not. The default will be `false`.
+   */
   checked: boolean
   event: MouseEvent | TouchEvent | KeyboardEvent
 }
 
 export type SwitchOnClickParams = MouseEvent<HTMLInputElement> & {
+  /**
+   * Determine whether the switch is checked or not. The default will be `false`.
+   */
   checked: boolean
   event: MouseEvent<HTMLInputElement>
 }
@@ -53,7 +59,13 @@ export type SwitchProps = {
    * Determine whether the switch is checked or not. The default will be `false`.
    */
   checked?: boolean
+  /**
+   * If set to `true`, the switch and its label are disabled.
+   */
   disabled?: boolean
+  /**
+   * The `id` of the `input` element, which is also used as its `name`. Defaults to a generated `id`.
+   */
   id?: string
   /**
    * The size of the switch. For now there are `medium` (default) and `large`.
@@ -63,14 +75,26 @@ export type SwitchProps = {
    * Text describing the content of the Switch more than the label. You can also send in a React component, so it gets wrapped inside the Switch component.
    */
   suffix?: ReactNode
+  /**
+   * The `value` of the `input` element when the switch is checked. When unchecked, the value is an empty string.
+   */
   value?: string
+  /**
+   * An object with additional HTML attributes that are set on the `input` element.
+   */
   attributes?: SwitchAttributes
+  /**
+   * If set to `true`, the user cannot change the switch, and `aria-readonly` is set on the `input` element.
+   */
   readOnly?: boolean
   /**
    * If set to `true`, an overlaying skeleton with animation will be shown.
    */
   skeleton?: SkeletonShow
   className?: string
+  /**
+   * @internal
+   */
   children?: ReactNode
   /**
    * Will be called on state changes made by the user.

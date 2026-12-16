@@ -1,6 +1,11 @@
 import type { PropertiesTableProps } from '../../shared/types'
 
 export const AutocompleteProperties: PropertiesTableProps = {
+  data: {
+    doc: 'The data to show in the list. Can be an array or an object. See [the `data` property](#the-data-property). Can also be given as `children`.',
+    type: 'DrawerListData',
+    status: 'optional',
+  },
   mode: {
     doc: 'If set to `async`, it prevents showing the "no options" message during typing / filtering. Defaults to `sync`.',
     type: ['"sync"', '"async"'],
@@ -240,6 +245,11 @@ export const AutocompleteProperties: PropertiesTableProps = {
   suffix: {
     doc: 'Text describing the content of the Autocomplete more than the label. You can also send in a React component, so it gets wrapped inside the Autocomplete component.',
     type: 'React.ReactNode',
+    status: 'optional',
+  },
+  disabled: {
+    doc: 'If set to `true`, the input, the submit button and the list are disabled, and the list cannot be opened.',
+    type: 'boolean',
     status: 'optional',
   },
   skeleton: {

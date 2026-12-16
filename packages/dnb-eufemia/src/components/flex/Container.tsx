@@ -37,18 +37,30 @@ import useCombinedRef from '../../shared/helpers/useCombinedRef'
 import Context from '../../shared/Context'
 
 export type FlexContainerProps = {
+  /**
+   * Direction of sub components. Can be: `horizontal` or `vertical`.
+   * Default: `'horizontal'`
+   */
   direction?: 'horizontal' | 'vertical'
   /**
    * Select the Flex layout engine. The legacy engine remains the default for backwards compatibility. Use `css` to opt in to native CSS gaps, or set `Flex={{ layoutEngine: "css" }}` on [Provider](/web/styling-and-themes/configuration/provider/) for all nested Flex containers. An explicit property overrides Provider.
    * Default: `'legacy'`
    */
   layoutEngine?: 'legacy' | 'css'
+  /**
+   * Define if we should wrap contents if there is not enough space.
+   * Default: `true`
+   */
   wrap?: boolean
   /**
    * Deprecated. Controls intrinsic-element wrapping only when `layoutEngine="legacy"` is used.
    * Default: `true`
    */
   wrapChildrenInSpace?: boolean
+  /**
+   * How much space between rows. Use `false` for no row gap. If in vertical layout: if both `rowGap` and `gap` is set, `rowGap` will be used.
+   * Default: `'small'`
+   */
   rowGap?: FlexGap
   /**
    * Define how many parts your layout should be divided in. Should be used in combination with a [Flex.Item](/web/layout-and-typography/layout/flex/item).
@@ -85,7 +97,13 @@ export type FlexContainerProps = {
    * Default: `'small'`
    */
   gap?: FlexGap
+  /**
+   * Custom breakpoints used to resolve responsive `span` values of [Flex.Item](/web/layout-and-typography/layout/flex/item). Use together with `queries` to define custom media sizes.
+   */
   breakpoints?: MediaQueryBreakpoints
+  /**
+   * Custom media queries used to resolve responsive `span` values of [Flex.Item](/web/layout-and-typography/layout/flex/item). The name of the matching query is set as the `data-media-key` attribute on the container.
+   */
   queries?: UseMediaQueries
 }
 

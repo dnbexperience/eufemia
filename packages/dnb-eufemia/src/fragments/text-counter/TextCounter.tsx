@@ -10,8 +10,17 @@ import type { LocaleProps, SpacingProps } from '../../shared/types'
 import P from '../../elements/P'
 
 export type TextCounterProps = {
+  /**
+   * The counting variant. Can be either `up` (counts up from zero) or `down` (counts down from max). Defaults to `down`.
+   */
   variant?: 'down' | 'up' | true
+  /**
+   * The text to count characters from.
+   */
   text: string
+  /**
+   * The maximum number of characters allowed.
+   */
   max: number
 } & HTMLAttributes<HTMLParagraphElement> &
   LocaleProps &

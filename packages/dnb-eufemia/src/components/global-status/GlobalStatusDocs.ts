@@ -6,9 +6,19 @@ export const GlobalStatusProperties: PropertiesTableProps = {
     type: 'string',
     status: 'optional',
   },
+  statusId: {
+    doc: 'The stack ID of the status defined by the properties of this component, so you can remove it with the same ID later on. Defaults to a generated ID.',
+    type: 'string',
+    status: 'optional',
+  },
   title: {
     doc: 'The title appears as a part of the status content. Besides plain text, you can send in inline content, such as bold text and links. Defaults to a title that matches the `state`, such as `En feil har skjedd` for `error` and `Informasjon` for `information`.',
     type: 'React.ReactNode',
+    status: 'optional',
+  },
+  defaultTitle: {
+    doc: 'The title used when `title` is not set. Replaces the default title that matches the `state`.',
+    type: 'string',
     status: 'optional',
   },
   text: {

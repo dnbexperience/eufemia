@@ -26,6 +26,11 @@ export const SpaceGlobalProperties: PropertiesTableProps = {
     type: ['string', 'number', 'boolean'],
     status: 'optional',
   },
+  innerSpace: {
+    doc: 'Will add a padding around the content. Only supported by components that render a Space element, such as [Flex.Container](/web/layout-and-typography/layout/flex/container). Also supports media query breakpoints like `{small: { top: "medium" }}`.',
+    type: ['object', 'string', 'number', 'boolean'],
+    status: 'optional',
+  },
 }
 
 export const SpaceProperties: PropertiesTableProps = {
@@ -57,6 +62,11 @@ export const SpaceProperties: PropertiesTableProps = {
   skeleton: {
     doc: 'If set to `true`, a loading skeleton will be shown. Defaults to `false`.',
     type: 'boolean',
+    status: 'optional',
+  },
+  ref: {
+    doc: 'Ref forwarded to the rendered element.',
+    type: 'React.Ref<HTMLElement>',
     status: 'optional',
   },
 }

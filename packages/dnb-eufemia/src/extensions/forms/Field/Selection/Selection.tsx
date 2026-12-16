@@ -54,11 +54,17 @@ import splitGroupNameAttributes from '../../utils/splitGroupNameAttributes'
 
 type IOption = {
   title: string | ReactNode
+  /**
+   * Defines the `value`. When using variant `radio`, `button` or `radio-button`, value has to be a `string`.
+   */
   value: number | string
   status: FormStatusText
 }
 export type Data = Array<
   {
+    /**
+     * Defines the `value`. When using variant `radio`, `button` or `radio-button`, value has to be a `string`.
+     */
     value: number | string
     title: ReactNode
     text?: ReactNode
@@ -69,16 +75,28 @@ export type Data = Array<
 >
 
 type RenderSelectionChildren = (params: {
+  /**
+   * Defines the `value`. When using variant `radio`, `button` or `radio-button`, value has to be a `string`.
+   */
   value: IOption['value']
   options: FieldSelectionProps['data']
 }) => ReactNode
 
 type DrawerListChangeParams = {
+  /**
+   * Data to be used for the component. The object needs to have a `value` and a `title` property. Provide the Dropdown or Autocomplete data in the format documented here: [Dropdown](/web/components/dropdown) and [Autocomplete](/web/components/autocomplete) documentation.
+   */
   data?: DrawerListDataArrayObjectStrict | string | null
+  /**
+   * Defines the `value`. When using variant `radio`, `button` or `radio-button`, value has to be a `string`.
+   */
   value?: IOption['value']
 }
 
 type DrawerListVisibilityParams = {
+  /**
+   * Data to be used for the component. The object needs to have a `value` and a `title` property. Provide the Dropdown or Autocomplete data in the format documented here: [Dropdown](/web/components/dropdown) and [Autocomplete](/web/components/autocomplete) documentation.
+   */
   data?: DrawerListDataArrayObjectStrict | string | null
 }
 
@@ -518,11 +536,20 @@ function resolveChildren(
 
 type OptionProps = ComponentProps<
   (props: {
+    /**
+     * Defines the `value`. When using variant `radio`, `button` or `radio-button`, value has to be a `string`.
+     */
     value: FieldSelectionProps['value']
     error: Error | FormError | undefined
     help: HelpProps
     title: ReactNode
+    /**
+     * For providing [Field.Option](/web/forms/base-fields/Option/) components and other children. Can also be a render function that receives `{ value, options }`, where `options` are from `data` or `dataPath` and may include additional custom properties.
+     */
     children: ReactNode
+    /**
+     * The size of the options, or of the Dropdown and Autocomplete. Can be `default`, `medium` or `large`. All variants except `radio` also support `small`. Consider rather setting field sizes with [Form.Appearance](/web/forms/Form/Appearance/).
+     */
     size?: ChipProps['size'] | RadioProps['size']
   }) => JSX.Element
 >
@@ -540,15 +567,27 @@ function renderRadioItems({
   iterateOverItems,
 }: {
   id: string
+  /**
+   * Defines the `value`. When using variant `radio`, `button` or `radio-button`, value has to be a `string`.
+   */
   value: FieldSelectionProps['value']
+  /**
+   * Choice of UI feature. Defaults to `dropdown`.
+   */
   variant: FieldSelectionProps['variant']
   info: FieldSelectionProps['info']
   warning: FieldSelectionProps['warning']
   htmlAttributes: FieldSelectionProps['htmlAttributes']
+  /**
+   * For providing [Field.Option](/web/forms/base-fields/Option/) components and other children. Can also be a render function that receives `{ value, options }`, where `options` are from `data` or `dataPath` and may include additional custom properties.
+   */
   children: ReactNode
   dataList?: Data
   hasError: ReturnAdditional<FieldSelectionProps['value']>['hasError']
   iterateOverItems?: (item: {
+    /**
+     * Defines the `value`. When using variant `radio`, `button` or `radio-button`, value has to be a `string`.
+     */
     value: FieldSelectionProps['value']
     label: ReactNode
   }) => void
@@ -606,9 +645,25 @@ export function countOptions(children: ReactNode): number {
     if (isValidElement(child)) {
       if (child.type === OptionField) {
         count++
-      } else if ((child.props as { children?: ReactNode }).children) {
+      } else if (
+        (
+          child.props as {
+            /**
+             * For providing [Field.Option](/web/forms/base-fields/Option/) components and other children. Can also be a render function that receives `{ value, options }`, where `options` are from `data` or `dataPath` and may include additional custom properties.
+             */
+            children?: ReactNode
+          }
+        ).children
+      ) {
         count += countOptions(
-          (child.props as { children?: ReactNode }).children
+          (
+            child.props as {
+              /**
+               * For providing [Field.Option](/web/forms/base-fields/Option/) components and other children. Can also be a render function that receives `{ value, options }`, where `options` are from `data` or `dataPath` and may include additional custom properties.
+               */
+              children?: ReactNode
+            }
+          ).children
         )
       }
     }

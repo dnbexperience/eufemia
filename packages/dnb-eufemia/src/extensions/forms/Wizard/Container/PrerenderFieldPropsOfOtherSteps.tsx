@@ -174,7 +174,14 @@ function usePreventSubmit() {
   }, [handleSubmit, setFieldEventListener])
 }
 
-function PrerenderPortal({ children }: { children: ReactNode }) {
+function PrerenderPortal({
+  children,
+}: {
+  /**
+   * Contents (Step components).
+   */
+  children: ReactNode
+}) {
   return createPortal(children, document.body)
 }
 

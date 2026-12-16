@@ -17,6 +17,9 @@ export function renderCdnIcon({
   inheritColor,
   iconParams,
 }: IconProps & {
+  /**
+   * Defines the icon name. Bundled [primary icons](/collections/icons) render inline; other names load from the asset CDN. See [dynamic CDN icons](/web/components/icon#loading-icons-by-name).
+   */
   icon: string
   iconParams: Record<string, unknown>
   iconBaseUrl?: ContextProps['iconBaseUrl']
@@ -97,6 +100,9 @@ function CdnIcon({
 }: {
   src: string
   fallbackSrc?: string
+  /**
+   * Defaults to `true`. Set to `false` if you do not want to inherit the color by `currentColor`.
+   */
   inheritColor?: boolean
   style: CSSProperties
 }) {

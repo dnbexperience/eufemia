@@ -27,8 +27,17 @@ import withComponentMarkers from '../../../../shared/helpers/withComponentMarker
 import splitGroupNameAttributes from '../../utils/splitGroupNameAttributes'
 
 export type ToggleProps = {
+  /**
+   * Source data value when the toggle is in the "on-state" (varies based on UI variant).
+   */
   valueOn: unknown
+  /**
+   * Source data value when the toggle is in the "off-state".
+   */
   valueOff: unknown
+  /**
+   * Choice of input feature. Defaults to `checkbox`.
+   */
   variant?:
     | 'checkbox'
     | 'radio'
@@ -37,7 +46,13 @@ export type ToggleProps = {
     | 'radio-button'
     | 'button'
     | 'buttons'
+  /**
+   * Text to show in the UI when in the "on-state".
+   */
   textOn?: string
+  /**
+   * Text to show in the UI when in the "off-state".
+   */
   textOff?: string
   /**
    * The size of the toggle. Can be `default`, `medium` or `large`. The button variants also support `small`.

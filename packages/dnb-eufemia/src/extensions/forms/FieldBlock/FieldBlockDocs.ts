@@ -127,6 +127,11 @@ export const FieldBlockProperties: PropertiesTableProps = {
     type: ['"center"', '"bottom"'],
     status: 'optional',
   },
+  children: {
+    doc: 'The field or fields to render inside the block, next to the label and the status messages.',
+    type: 'React.ReactNode',
+    status: 'optional',
+  },
   contentClassName: {
     doc: 'Class name for the element that wraps the content (`children`).',
     type: 'string',

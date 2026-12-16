@@ -54,7 +54,13 @@ export type FormStatusBaseProps = {
 }
 
 export type FormStatusProps = {
+  /**
+   * The `id` of the root element. Defaults to a generated `id`.
+   */
   id?: string
+  /**
+   * The label of the link to this status in the GlobalStatus. Only used when `state` is `error`.
+   */
   label?: ReactNode
   /**
    * Set to `false` to hide the status. The change is only animated when `noAnimation` is `false`. Defaults to `true`.
@@ -88,9 +94,21 @@ export type FormStatusProps = {
    * Defines the appearance size. Available sizes are `default` and `large`. The default size is `default`.
    */
   size?: FormStatusSize
+  /**
+   * An object with additional HTML attributes that are set on the root element.
+   */
   attributes?: FormStatusAttributes
+  /**
+   * The `id` of the element containing the status message. Use it to link the message to a form element with `aria-describedby`.
+   */
   textId?: string
+  /**
+   * Comma-separated element ids or class selectors (starting with `.`). Their combined width, but at least `30rem`, is used as the `max-width` of the status.
+   */
   widthSelector?: string
+  /**
+   * A ref to an element whose width, but at least `30rem`, is used as the `max-width` of the status. Takes precedence over `widthSelector`.
+   */
   widthElement?: { current: HTMLElement | null } | null
   /**
    * ~~Use `true` to omit the animation on content visibility. Defaults to `false`.~~ **NB:** Animation is disabled as of now.
@@ -128,6 +146,9 @@ export type ErrorIconProps = SVGProps<SVGSVGElement> & {
    * The `title` attribute in the status.
    */
   title?: string
+  /**
+   * Defines the visual appearance of the status. These are the statuses `error`, `warning`, `information`, `success` and `marketing`. The default status is `error`.
+   */
   state?: FormStatusState
 }
 
@@ -136,6 +157,9 @@ export type WarnIconProps = SVGProps<SVGSVGElement> & {
    * The `title` attribute in the status.
    */
   title?: string
+  /**
+   * Defines the visual appearance of the status. These are the statuses `error`, `warning`, `information`, `success` and `marketing`. The default status is `error`.
+   */
   state?: FormStatusState
 }
 
@@ -144,6 +168,9 @@ export type InfoIconProps = SVGProps<SVGSVGElement> & {
    * The `title` attribute in the status.
    */
   title?: string
+  /**
+   * Defines the visual appearance of the status. These are the statuses `error`, `warning`, `information`, `success` and `marketing`. The default status is `error`.
+   */
   state?: FormStatusState
 }
 
@@ -152,6 +179,9 @@ export type SuccessIconProps = SVGProps<SVGSVGElement> & {
    * The `title` attribute in the status.
    */
   title?: string
+  /**
+   * Defines the visual appearance of the status. These are the statuses `error`, `warning`, `information`, `success` and `marketing`. The default status is `error`.
+   */
   state?: FormStatusState
 }
 
@@ -160,5 +190,8 @@ export type MarketingIconProps = SVGProps<SVGSVGElement> & {
    * The `title` attribute in the status.
    */
   title?: string
+  /**
+   * Defines the visual appearance of the status. These are the statuses `error`, `warning`, `information`, `success` and `marketing`. The default status is `error`.
+   */
   state?: FormStatusState
 }

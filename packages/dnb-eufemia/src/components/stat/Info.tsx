@@ -16,7 +16,14 @@ const infoContextValue = {
 
 type InfoOwnProps = {
   element?: keyof JSX.IntrinsicElements
+  /**
+   * Visual variant.
+   * Default: `"stars"`
+   */
   variant?: 'plain' | 'subtle' | 'prominent'
+  /**
+   * Applies skeleton loading state to all Stat sub-components.
+   */
   skeleton?: SkeletonShow
 }
 

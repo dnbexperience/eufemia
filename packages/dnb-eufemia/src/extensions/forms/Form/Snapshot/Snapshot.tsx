@@ -11,7 +11,13 @@ export type SnapshotId = SharedStateId | number
 export type SnapshotName = string
 
 export type SnapshotProps = {
+  /**
+   * A unique name for the sliced snapshot area.
+   */
   name: SnapshotName
+  /**
+   * The content with the fields that belong to the snapshot area.
+   */
   children: ReactNode
 }
 

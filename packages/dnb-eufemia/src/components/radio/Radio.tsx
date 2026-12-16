@@ -141,7 +141,13 @@ function RadioComponent({ ref: externalRef, ...ownProps }: RadioProps) {
       checked: isChecked,
       event,
     }: {
+      /**
+       * Defines the `value` as a string. Use it to get the value during the `onChange` event listener callback in the **RadioGroup**.
+       */
       value: string
+      /**
+       * Determine whether the radio is checked or not. Default will be `false`.
+       */
       checked: boolean
       event: SyntheticEvent
     }) => {

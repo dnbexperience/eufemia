@@ -267,6 +267,9 @@ export function useHandleOddEven({
   children,
   tableRef,
 }: {
+  /**
+   * The content of the component.
+   */
   children: ReactNode
   tableRef: RefObject<HTMLTableElement | null>
 }) {
@@ -437,8 +440,14 @@ function getRows(
         hidden,
         children: nodeChildren,
       } = node.props as {
+        /**
+         * Override the automatic variant of the current row. The next row one will continue with the opposite.
+         */
         variant?: TableTrProps['variant']
         hidden?: boolean
+        /**
+         * The content of the component.
+         */
         children?: ReactNode
       }
 

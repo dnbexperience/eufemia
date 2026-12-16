@@ -37,6 +37,9 @@ export function getWizardStepElement(
 export function IterateOverSteps({
   children,
 }: {
+  /**
+   * Contents (Step components).
+   */
   children: ReactNode
 }): ReactNode {
   const {

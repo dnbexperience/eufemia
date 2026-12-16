@@ -6,6 +6,11 @@ export const IconProperties: PropertiesTableProps = {
     type: ['React.ReactNode', 'string'],
     status: 'optional',
   },
+  children: {
+    doc: 'The icon to render, as an alternative to `icon`. When both are set, `icon` is used.',
+    type: ['React.ReactNode', 'string'],
+    status: 'optional',
+  },
   title: {
     doc: 'Use a title to provide extra information about the icon used.',
     type: 'string',
@@ -41,6 +46,16 @@ export const IconProperties: PropertiesTableProps = {
     ],
     status: 'optional',
   },
+  width: {
+    doc: 'Sets the `width` of the SVG element in pixels. Overrides the width given by `size`.',
+    type: ['number', 'string'],
+    status: 'optional',
+  },
+  height: {
+    doc: 'Sets the `height` of the SVG element in pixels. Overrides the height given by `size`.',
+    type: ['number', 'string'],
+    status: 'optional',
+  },
   color: {
     doc: 'The color can be any valid color property, such as Hex, RGB or preferable – any CSS variable from the [colors table](/web/styling-and-themes/legacy-colors), e.g. `var(--color-ocean-green)`. Defaults to no color, which means `--color-black-80`.',
     type: 'Various',
@@ -69,6 +84,11 @@ export const IconProperties: PropertiesTableProps = {
   animationKey: {
     doc: 'Change this value to replay an animated icon while `animate` remains enabled.',
     type: ['string', 'number'],
+    status: 'optional',
+  },
+  transitionState: {
+    doc: 'Activates a named `Icon.transition()` state on the icon element.',
+    type: 'string',
     status: 'optional',
   },
   skeleton: {

@@ -71,6 +71,7 @@ export type SectionBaseProps<
    * Only for internal use and undocumented for now.
    * Prioritize error techniques for the section.
    * Can be `fieldSchema`, `sectionSchema` or `contextSchema.
+   * @internal
    */
   errorPrioritization?: SectionContextState['errorPrioritization']
 } & Pick<
@@ -93,6 +94,9 @@ export type SectionProps<
 
 export type LocalProps<overwriteProps = OverwritePropsDefaults> =
   SectionProps<overwriteProps> & {
+    /**
+     * All the fields and values inside the section.
+     */
     children: ReactNode
   }
 

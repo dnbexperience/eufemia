@@ -183,12 +183,18 @@ export type FieldBlockProps<Value = unknown> = SharedFieldBlockProps &
      * Use `true` to disable the error summary.
      */
     disableStatusSummary?: boolean
-    /** For internal use only */
+    /**
+     * For internal use only
+     * @internal
+     */
     required?: boolean
     /**
      * The `role` of the fieldset element, when a fieldset is used.
      */
     fieldsetRole?: string
+    /**
+     * The field or fields to render inside the block, next to the label and the status messages.
+     */
     children?: ReactNode
   } & HTMLAttributes<HTMLDivElement>
 
@@ -958,8 +964,12 @@ function isFragment(fragment: ReactNode) {
 
 function fragmentHasChildren(fragment: ReactNode) {
   return (
-    isValidElement<{ children?: ReactNode }>(fragment) &&
-    Children.count(fragment.props.children) > 0
+    isValidElement<{
+      /**
+       * The field or fields to render inside the block, next to the label and the status messages.
+       */
+      children?: ReactNode
+    }>(fragment) && Children.count(fragment.props.children) > 0
   )
 }
 
@@ -967,7 +977,12 @@ function fragmentHasOnlyUndefinedChildren(fragment: ReactNode) {
   const isUndefined = (child) => child === undefined
 
   return (
-    isValidElement<{ children?: ReactNode }>(fragment) &&
+    isValidElement<{
+      /**
+       * The field or fields to render inside the block, next to the label and the status messages.
+       */
+      children?: ReactNode
+    }>(fragment) &&
     Children.toArray(fragment.props.children).every(isUndefined)
   )
 }

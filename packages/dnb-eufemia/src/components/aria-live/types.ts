@@ -1,5 +1,8 @@
 import type { ElementType, HTMLAttributes, ReactNode } from 'react'
 export type AriaLiveProps = {
+  /**
+   * Define the type of element used for the live region wrapper. Defaults to `section`.
+   */
   element?: ElementType
 
   /**

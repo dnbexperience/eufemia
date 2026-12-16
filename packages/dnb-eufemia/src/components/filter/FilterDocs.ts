@@ -118,6 +118,11 @@ export const PanelButtonProperties: PropertiesTableProps = {
     type: 'React.ReactNode',
     status: 'optional',
   },
+  onClick: {
+    doc: 'Called when the button is clicked, in addition to toggling the panel. Receives the Button click event.',
+    type: '(event: ButtonClickEvent) => void',
+    status: 'optional',
+  },
   '[Button props]': {
     doc: 'All [Button](/web/components/button/properties) props are supported except `variant`, `icon`, `iconPosition`, `transitionState`, and `aria-expanded`.',
     type: 'Various',
@@ -193,6 +198,11 @@ export const ItemProperties: PropertiesTableProps = {
   defaultOpen: {
     doc: 'When `true`, the accordion starts expanded. The open/closed state is remembered across panel opens without a page refresh.',
     type: 'boolean',
+    status: 'optional',
+  },
+  onOpenChange: {
+    doc: 'Called when the user expands or collapses the item. Receives `true` when expanded and `false` when collapsed.',
+    type: '(open: boolean) => void',
     status: 'optional',
   },
   className: {

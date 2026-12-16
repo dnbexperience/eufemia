@@ -31,6 +31,11 @@ export const SkeletonProperties: PropertiesTableProps = {
     type: ['string', 'React.Element'],
     status: 'optional',
   },
+  children: {
+    doc: 'The content to wrap. Nested Eufemia components show their skeleton while `show` is `true`. When `figure` is set, the content is hidden while the skeleton figure is shown.',
+    type: 'React.ReactNode',
+    status: 'optional',
+  },
   '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],

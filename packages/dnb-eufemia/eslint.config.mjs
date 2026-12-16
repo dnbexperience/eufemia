@@ -585,7 +585,7 @@ export default [
       'docs-types': docsTypesPlugin,
     },
     rules: {
-      'docs-types/sync-docs-jsdoc': 'error',
+      'docs-types/sync-docs-jsdoc': ['error', { requireJsdoc: true }],
     },
   },
   {

@@ -148,7 +148,12 @@ export function calcSize(props: IconProps) {
   const { icon, size, width, height } = props as Omit<
     IconProps,
     'icon'
-  > & { icon: IconType }
+  > & {
+    /**
+     * Defines the icon name. Bundled [primary icons](/collections/icons) render inline; other names load from the asset CDN. See [dynamic CDN icons](/web/components/icon#loading-icons-by-name).
+     */
+    icon: IconType
+  }
 
   let sizeAsInt: ValidIconNumericSize | -1 = null
   let sizeAsString = null
@@ -286,8 +291,17 @@ function prepareIconParams({
 }) {
   const { size, width, height, sizeAsInt } = rest
   const params: {
+    /**
+     * Sets the `height` of the SVG element in pixels. Overrides the height given by `size`.
+     */
     height?: IconProps['height']
+    /**
+     * Sets the `width` of the SVG element in pixels. Overrides the width given by `size`.
+     */
     width?: IconProps['width']
+    /**
+     * The color can be any valid color property, such as Hex, RGB or preferable – any CSS variable from the [colors table](/web/styling-and-themes/legacy-colors), e.g. `var(--color-ocean-green)`. Defaults to no color, which means `--color-black-80`.
+     */
     color?: IconProps['color']
   } = {}
 
@@ -490,7 +504,12 @@ export function prerenderIcon(
   }
 ) {
   const { size = null, listOfIcons = null, alt = null } = props
-  let { icon } = props as Omit<IconProps, 'icon'> & { icon: IconType }
+  let { icon } = props as Omit<IconProps, 'icon'> & {
+    /**
+     * Defines the icon name. Bundled [primary icons](/collections/icons) render inline; other names load from the asset CDN. See [dynamic CDN icons](/web/components/icon#loading-icons-by-name).
+     */
+    icon: IconType
+  }
 
   if (typeof icon === 'string' && /^data:image\//.test(icon)) {
     return () => <img src={String(icon)} alt={alt || ''} />

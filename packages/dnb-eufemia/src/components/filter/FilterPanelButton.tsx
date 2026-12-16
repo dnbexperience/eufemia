@@ -26,6 +26,9 @@ export type FilterPanelButtonProps = Omit<
   | 'aria-expanded'
   | 'onClick'
 > & {
+  /**
+   * Called when the button is clicked, in addition to toggling the panel. Receives the Button click event.
+   */
   onClick?: (event: ButtonClickEvent) => void
 }
 

@@ -32,6 +32,7 @@ export type WizardStepProps = ComponentProps &
     /**
      * To determine if the step should be rendered.
      * Used internally by the WizardContainer.
+     * @internal
      */
     index?: number
 
@@ -58,6 +59,7 @@ export type WizardStepProps = ComponentProps &
     /**
      * If set to `true`, the step will always be rendered.
      * For internal use only.
+     * @internal
      */
     prerenderFieldProps?: boolean
   }

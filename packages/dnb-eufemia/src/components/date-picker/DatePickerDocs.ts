@@ -294,6 +294,16 @@ export const DatePickerProperties: PropertiesTableProps = {
     type: 'object',
     status: 'optional',
   },
+  tabIndex: {
+    doc: 'The `tabIndex` of the button that opens the calendar.',
+    type: 'number',
+    status: 'optional',
+  },
+  disabled: {
+    doc: 'If set to `true`, the input fields and the calendar button are disabled, the calendar cannot be opened, and date selection in an `inline` calendar is ignored.',
+    type: 'boolean',
+    status: 'optional',
+  },
   skeleton: {
     doc: 'If set to `true`, an overlaying skeleton with animation will be shown.',
     type: 'boolean',

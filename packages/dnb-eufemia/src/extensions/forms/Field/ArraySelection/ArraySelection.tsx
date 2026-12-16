@@ -33,8 +33,15 @@ type OptionProps = ComponentProps<
     title: ReactNode
     help: HelpProps
     className: string
+    /**
+     * For providing `<Field.Option>` components. Can also be a render function that receives `{ value, options }`, where `options` are from `data` or `dataPath` and may include additional custom properties.
+     */
     children: ReactNode
     handleSelect: () => void
+    /**
+     * The size of the options. Can be `default`, `medium` or `large`. The button variants also support `small`. Consider rather setting field sizes with [Form.Appearance](/web/forms/Form/Appearance/).
+     * Default: `"default"`
+     */
     size?: ChipProps['size'] | CheckboxProps['size']
   }) => JSX.Element
 >
@@ -48,8 +55,19 @@ type RenderArraySelectionChildren = (params: {
 export type FieldArraySelectionProps = FieldProps<
   Array<OptionValue> | undefined
 > & {
+  /**
+   * For providing `<Field.Option>` components. Can also be a render function that receives `{ value, options }`, where `options` are from `data` or `dataPath` and may include additional custom properties.
+   */
   children?: ReactNode | RenderArraySelectionChildren
+  /**
+   * Choice of UI feature.
+   * Default: `"checkbox"`
+   */
   variant?: 'checkbox' | 'button' | 'checkbox-button'
+  /**
+   * Layout for the list of options.
+   * Default: `"vertical"`
+   */
   optionsLayout?: 'horizontal' | 'vertical'
 
   /**
@@ -73,6 +91,9 @@ export type FieldArraySelectionProps = FieldProps<
    */
   size?: ChipProps['size'] | CheckboxProps['size']
 
+  /**
+   * Custom error messages for each type of error, overriding default messages. The messages can be a `React.ReactNode` or a string.
+   */
   errorMessages?: DefaultErrorMessages & {
     minItems?: string
     maxItems?: string
@@ -253,15 +274,26 @@ function useArraySelectionOptions({
 }: {
   id: FieldArraySelectionProps['id']
   path?: FieldArraySelectionProps['path']
+  /**
+   * Choice of UI feature.
+   * Default: `"checkbox"`
+   */
   variant?: FieldArraySelectionProps['variant']
   info?: FieldArraySelectionProps['info']
   warning?: FieldArraySelectionProps['warning']
   emptyValue?: FieldArraySelectionProps['emptyValue']
   htmlAttributes?: FieldArraySelectionProps['htmlAttributes']
   dataList?: FieldArraySelectionProps['data']
+  /**
+   * For providing `<Field.Option>` components. Can also be a render function that receives `{ value, options }`, where `options` are from `data` or `dataPath` and may include additional custom properties.
+   */
   children?: ReactNode
   value?: FieldArraySelectionProps['value']
   disabled?: FieldArraySelectionProps['disabled']
+  /**
+   * The size of the options. Can be `default`, `medium` or `large`. The button variants also support `small`. Consider rather setting field sizes with [Form.Appearance](/web/forms/Form/Appearance/).
+   * Default: `"default"`
+   */
   size?: FieldArraySelectionProps['size']
   hasError?: ReturnAdditional<
     FieldArraySelectionProps['value']

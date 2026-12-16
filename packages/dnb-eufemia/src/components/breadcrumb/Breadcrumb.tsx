@@ -152,8 +152,7 @@ export type BreadcrumbProps = {
   onToggle?: (collapsed: boolean) => void
 
   /**
-   * Send along a custom React Ref.
-   * Default: `null`
+   * Ref forwarded to the root `nav` element.
    */
   ref?: Ref<HTMLElement>
 }

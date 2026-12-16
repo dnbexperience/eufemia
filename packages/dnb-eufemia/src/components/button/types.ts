@@ -55,6 +55,9 @@ type ReactRouterLink = Omit<
   AnchorHTMLAttributes<HTMLAnchorElement>,
   'href'
 > & {
+  /**
+   * Use this property only if you are using a router Link component as the `element` that uses the `to` property to declare the navigation url.
+   */
   to:
     | string
     | {
@@ -66,7 +69,14 @@ type ReactRouterLink = Omit<
 
 export type ButtonElement =
   | DynamicElement<HTMLButtonElement | HTMLAnchorElement | AnchorProps>
-  | ComponentType<ReactRouterLink & { ref?: Ref<HTMLAnchorElement> }>
+  | ComponentType<
+      ReactRouterLink & {
+        /**
+         * By providing a `React.Ref` we can get the internally used button or anchor element (DOM).
+         */
+        ref?: Ref<HTMLAnchorElement>
+      }
+    >
   | ReactNode
 
 export type ButtonClickEvent = {
@@ -123,6 +133,9 @@ export type ButtonProps = {
    * Provide a string or a React Element to be shown as the tooltip content.
    */
   tooltip?: ButtonTooltip
+  /**
+   * The `id` of the button element. It is also used to link `status` and `tooltip` to the button.
+   */
   id?: string
   /**
    * If you want the button to behave as a link. Use with caution! A link should normally visually be a link and not a button.
@@ -164,14 +177,26 @@ export type ButtonProps = {
    * If set to `true`, an overlaying skeleton with animation will be shown.
    */
   skeleton?: ButtonSkeleton
+  /**
+   * If set to `true`, the button is disabled. When it renders as a link, navigation is prevented and the `href` is removed.
+   */
   disabled?: boolean
+  /**
+   * By providing a `React.Ref` we can get the internally used button or anchor element (DOM).
+   */
   ref?: Ref<HTMLElement>
   className?: string
+  /**
+   * The content of the button, as an alternative to `text`. When both are set, `text` is used.
+   */
   children?: ButtonChildren
   /**
    * Only meant to be used for special use cases. Defaults to `button` or `a` depending if href is set or not.
    */
   element?: ButtonElement
+  /**
+   * Will be called on a click event. Returns an object with the native event: `{ event }`.
+   */
   onClick?: ButtonOnClick
 } & FormStatusBaseProps &
   Partial<

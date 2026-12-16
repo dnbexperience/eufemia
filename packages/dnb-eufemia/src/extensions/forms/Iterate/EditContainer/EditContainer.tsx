@@ -86,6 +86,9 @@ export default function EditContainer(
 export function EditContainerWithoutToolbar(
   props: IterateEditContainerProps &
     Omit<FlexContainerProps, 'onAnimationEnd'> & {
+      /**
+       * An alternative toolbar to be shown in the container.
+       */
       toolbar?: ReactNode
     }
 ) {

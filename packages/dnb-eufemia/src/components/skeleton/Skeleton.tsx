@@ -60,6 +60,9 @@ export type SkeletonProps = {
    */
   skeleton?: boolean
   className?: string
+  /**
+   * The content to wrap. Nested Eufemia components show their skeleton while `show` is `true`. When `figure` is set, the content is hidden while the skeleton figure is shown.
+   */
   children?: SkeletonChildren
 } & Omit<HTMLProps<HTMLElement>, 'ref' | 'children'> &
   SpacingProps

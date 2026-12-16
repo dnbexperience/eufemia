@@ -39,6 +39,9 @@ export type FieldPhoneNumberProps = Omit<
   FieldPropsWithExtraValue<string, AdditionalArgs, undefined | string>,
   'layout' | 'layoutOptions' | 'labelSize' | 'onBlurValidator'
 > & {
+  /**
+   * Custom validator function that runs when the user leaves the field. Defaults to a validator that shows an error when a Norwegian (+47) number has more than 8 digits (skipped when `numberMask` is set). Use `false` to disable it. Ignored when `pattern` or `schema` is given. See the general `onBlurValidator` property for the supported return values.
+   */
   onBlurValidator?:
     | FieldPropsWithExtraValue<
         string,
@@ -46,18 +49,45 @@ export type FieldPhoneNumberProps = Omit<
         undefined | string
       >['onBlurValidator']
     | false
+  /**
+   * Class name for the country code component.
+   */
   countryCodeFieldClassName?: string
+  /**
+   * Class name for the number component.
+   */
   numberFieldClassName?: string
+  /**
+   * Placeholder for the country code field.
+   */
   countryCodePlaceholder?: string
+  /**
+   * Label to show above / before the country code field. Use `false` to only show the default label to screen readers.
+   */
   countryCodeLabel?: ReactNode | false
+  /**
+   * Label to show above / before the number field. Defaults to the translated label from `PhoneNumber.numberLabel`. Use `false` to only show the default label to screen readers.
+   */
   numberLabel?: ReactNode | false
+  /**
+   * See property `mask` of the [InputMasked](/web/components/input-masked/properties) component.
+   */
   numberMask?: InputMaskedProps['mask']
+  /**
+   * Validation based on regex pattern for the combined E.164 value e.g. `pattern="^\+47[49]\d{7}$"`.
+   */
   pattern?: StringFieldProps['pattern']
   /**
    * Use `stretch` to fill the available width, or `large` to make the number field wider when `omitCountryCodeField` is set.
    */
   width?: 'large' | 'stretch'
+  /**
+   * By providing a `React.Ref` we can get the internally used phone number input element (DOM).
+   */
   inputRef?: RefObject<HTMLInputElement>
+  /**
+   * If `true` is given, then everything related to country code is removed.
+   */
   omitCountryCodeField?: boolean
   onCountryCodeChange?: (value: string | undefined) => void
   onNumberChange?: (value: string | undefined) => void
@@ -74,6 +104,7 @@ export type FieldPhoneNumberProps = Omit<
 
   /**
    * For internal testing purposes
+   * @internal
    */
   noAnimation?: boolean
 

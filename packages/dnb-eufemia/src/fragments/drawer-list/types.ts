@@ -156,7 +156,13 @@ export type DrawerListItemMouseEnterEvent = {
 }
 
 export type DrawerListProps = {
+  /**
+   * Used as the base for the IDs of the list elements, such as `{id}-ul`. The list is labelled by the element with the ID `{id}-label`, or else `{id}`, if it exists. If not given, a random ID is created.
+   */
   id?: string
+  /**
+   * The `role` of the list (`ul`) element. With `menu`, the items get the `menuitem` role instead of `option`. Defaults to `listbox`.
+   */
   role?: string
   /**
    * Set a `cacheHash` as a string to enable internal memorizing of the list to enhance rerendering performance. Components like Autocomplete are using this because of the huge data changes due to search and reorder.
@@ -179,6 +185,9 @@ export type DrawerListProps = {
    * Defines the direction of how the drawer-list shows the options list. Can be `bottom` or `top`. Defaults to `auto`.
    */
   direction?: 'auto' | 'top' | 'bottom'
+  /**
+   * Should match the size of the element the DrawerList belongs to. Adjusts the open and close animation and the popup alignment. Can be `default`, `small`, `medium` or `large`. Defaults to `default`.
+   */
   size?: DrawerListSize
   /**
    * Defines the minimum height (in `rem`) of the options list.
@@ -200,6 +209,9 @@ export type DrawerListProps = {
    * If set to `true`, the DrawerList will then not make any permanent selection.
    */
   preventSelection?: boolean
+  /**
+   * @internal
+   */
   isPopup?: boolean
   /**
    * Use 'right' to change the options alignment direction. Only makes sense to use in combination with `preventSelection` - or if an independent width is used.
@@ -261,24 +273,38 @@ export type DrawerListProps = {
    * If set to `true`, the DrawerList will close on outside clicks, but not on selection.
    */
   keepOpen?: boolean
+  /**
+   * @internal
+   */
   preventFocus?: boolean
   /**
    * If set to `true`, typing will not search the items, neither by the first character nor by several characters typed in quick succession.
    */
   skipKeysearch?: boolean
   /**
-   * If set to `true`, the DrawerList will be open. Use together with onHide/onShow to control visibility.
+   * If set to `true`, the DrawerList opens, and `false` closes it. Use it together with `onOpen` and `onClose` to control the visibility.
    */
   open?: boolean
+  /**
+   * The data we want to fill the list with. [Details on the type of {DATA} can be found below](#the-data-property). The data can be provided as an array or object. Or as a function that returns the data (called when user opens the list).
+   */
   data?: DrawerListData
+  /**
+   * An array of group titles for the list items. Only the first group can be `undefined`.
+   */
   groups?: DrawerListGroupTitles
   /**
    * If set to `true`, all keyboard and mouse events will be ignored.
    */
   ignoreEvents?: boolean
   className?: string
-  /** Accepts the same values as the `data` prop. Will be ignored if `data` is used. Can also accept a single child for custom rendering. */
+  /**
+   * Accepts the same values as the `data` property. Will be ignored if `data` is used. Can also be a single React element, which is rendered instead of the options when there is no data.
+   */
   children?: DrawerListData | ReactElement
+  /**
+   * Is not rendered by the DrawerList. Use `suffixValue` on the data items to show content to the right in a list item.
+   */
   suffix?: DrawerListSuffix
   /**
    * If set to `true`, the HTML body will get locked from scrolling when the Dropdown is open.
@@ -292,15 +318,36 @@ export type DrawerListProps = {
    * Set an HTML element, either as a selector or a DOM element. Can be used to send in an element which will be used to make the direction calculation on.
    */
   observerElement?: string | ReactNode
+  /**
+   * Will be called once the user presses the drawer-list.
+   */
   onOpen?: (event: DrawerListEvent) => void
+  /**
+   * Will be called once the user presses the drawer-list again, or clicks somewhere else.
+   */
   onClose?: (event: DrawerListEvent) => void
+  /**
+   * @internal
+   */
   handleDismissFocus?: () => void
+  /**
+   * Will be called on state changes made by the user.
+   */
   onChange?: (event: DrawerListChangeEvent) => void
+  /**
+   * Will be called before `onChange`, this way you can return false to prevent selection and to prevent `onChange` execution.
+   */
   onPreChange?: (event: DrawerListChangeEvent) => boolean | void
+  /**
+   * Will be called when the direction and max height of the open list are calculated, such as on open, scroll and resize. Returns `{ direction, maxHeight }`.
+   */
   onResize?: (event: DrawerListResizeEvent) => void
+  /**
+   * Will be called once the user focuses or selects an item by a click or keyboard navigation.
+   */
   onSelect?: (event: DrawerListSelectEvent) => void
   /**
-   * Will be called when the mouse enters a dropdown item. Returns item data and index.
+   * Will be called when the mouse enters a list item. Returns `{ item, data, event }` where `item` is the item index and `data` is the item data.
    */
   onItemMouseEnter?: (event: DrawerListItemMouseEnterEvent) => void
 }

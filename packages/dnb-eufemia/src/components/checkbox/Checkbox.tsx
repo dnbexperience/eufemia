@@ -50,10 +50,16 @@ import CheckIcon from './CheckIcon'
 export type CheckboxLabelPosition = 'left' | 'right'
 export type CheckboxSize = 'default' | 'medium' | 'large'
 export type CheckboxOnChangeParams = {
+  /**
+   * Determine whether the checkbox is checked or not. The default is `false`.
+   */
   checked: boolean
   event: ChangeEvent<HTMLInputElement>
 }
 export type CheckboxOnClickParams = MouseEvent<HTMLInputElement> & {
+  /**
+   * Determine whether the checkbox is checked or not. The default is `false`.
+   */
   checked: boolean
   event: MouseEvent<HTMLInputElement>
 }
@@ -96,6 +102,9 @@ export type CheckboxProps = {
    * Text describing the content of the Checkbox more than the label. You can also send in a React component, so it gets wrapped inside the Checkbox component.
    */
   suffix?: ReactNode
+  /**
+   * The `value` attribute of the input element. It is only set while the checkbox is checked.
+   */
   value?: string
   element?: ElementType
   /**

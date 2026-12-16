@@ -77,11 +77,17 @@ export type ToggleButtonProps = Omit<
      * Custom content shown in front of the text, when `variant` is `default`.
      */
     leftComponent?: ReactNode
+    /**
+     * If set to `true`, the ToggleButton and its label will be disabled. Inherited from the ToggleButtonGroup if not set.
+     */
     disabled?: boolean
     /**
      * If set to `true`, an overlaying skeleton with animation will be shown.
      */
     skeleton?: SkeletonShow
+    /**
+     * The `id` of the button element. Also used to connect the label, status and suffix to the button. If not given, a random ID is created.
+     */
     id?: string
     /**
      * Text describing the content of the ToggleButton more than the label. You can also send in a React component, so it gets wrapped inside the ToggleButton component.
@@ -111,9 +117,18 @@ export type ToggleButtonProps = Omit<
      * Define icon width and height. Defaults to `16px`.
      */
     iconSize?: IconSize
+    /**
+     * If set to `true`, clicking the ToggleButton does not change its checked state. Defaults to `false`.
+     */
     readOnly?: boolean
     className?: string
+    /**
+     * The text shown in the ToggleButton when `text` is not set.
+     */
     children?: ToggleButtonChildren
+    /**
+     * Will be called on state changes made by the user. Returns a boolean and string `{ checked, value, event }`.
+     */
     onChange?: (event: ToggleButtonChangeEvent) => void
     // Additional properties that are used in tests
     top?: SpaceType

@@ -6,6 +6,11 @@ export const DateFormatProperties: PropertiesTableProps = {
     type: ['Date', 'string', 'number'],
     status: 'optional',
   },
+  children: {
+    doc: 'The date or ISO 8601 duration to format, given as text. Used when `value` is not set.',
+    type: 'React.ReactNode',
+    status: 'optional',
+  },
   dateStyle: {
     doc: 'Defines the style used to format the date. Also affects duration formatting when using ISO 8601 duration strings. Defaults to `long`.',
     type: ['"long"', '"medium"', '"short"', '"full"'],
@@ -64,6 +69,31 @@ export const DateFormatProperties: PropertiesTableProps = {
   skeleton: {
     doc: 'If set to `true`, an overlaying skeleton with animation will be shown.',
     type: 'boolean',
+    status: 'optional',
+  },
+  id: {
+    doc: 'The `id` of the root element, which is a `time` element for valid dates.',
+    type: 'string',
+    status: 'optional',
+  },
+  title: {
+    doc: 'The `title` attribute of the root element.',
+    type: 'string',
+    status: 'optional',
+  },
+  'aria-label': {
+    doc: 'The `aria-label` attribute of the root element.',
+    type: 'string',
+    status: 'optional',
+  },
+  'aria-labelledby': {
+    doc: 'The `aria-labelledby` attribute of the root element.',
+    type: 'string',
+    status: 'optional',
+  },
+  'aria-describedby': {
+    doc: 'The `aria-describedby` attribute of the root element.',
+    type: 'string',
     status: 'optional',
   },
   '[Space](/web/layout-and-typography/layout/space/properties)': {

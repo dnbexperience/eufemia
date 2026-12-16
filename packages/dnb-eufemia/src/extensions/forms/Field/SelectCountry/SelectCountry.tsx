@@ -50,6 +50,7 @@ export type FieldSelectCountryProps = FieldPropsWithExtraValue<
 
   /**
    * For internal testing purposes
+   * @internal
    */
   noAnimation?: boolean
 
@@ -292,6 +293,9 @@ function SelectCountry(props: FieldSelectCountryProps) {
 }
 
 type GetCountryData = {
+  /**
+   * List only a certain set of countries: `Scandinavia`, `Nordic`, `Europe` or `Prioritized` (all countries [sorted by priority](/web/forms/feature-fields/SelectCountry/#filter-or-prioritize-country-listing)). Defaults to `Prioritized`.
+   */
   countries: typeof listOfCountries
   lang?: CountryLang
   filter?: FieldSelectCountryProps['filterCountries']

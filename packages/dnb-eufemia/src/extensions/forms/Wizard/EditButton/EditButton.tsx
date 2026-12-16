@@ -17,7 +17,12 @@ import mergeProps from '../../../../shared/helpers/mergeProps'
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
 
 export type WizardEditButtonProps = ComponentProps &
-  ButtonProps & { toStep?: StepIndex }
+  ButtonProps & {
+    /**
+     * Lets you navigate to a specific step.
+     */
+    toStep?: StepIndex
+  }
 
 function EditButton(props: WizardEditButtonProps) {
   const translations = useTranslation().WizardEditButton

@@ -188,9 +188,21 @@ export type DatePickerProps = {
    * If set to `true`, a reset button will be shown. You can change the default text by using `resetButtonText="Tilbakestill"`. When clicked, the date picker reverts to the value it had when it was first rendered. If no initial value was provided, the date is cleared. Defaults to `false`.
    */
   showResetButton?: boolean
+  /**
+   * Custom text for the submit button. Defaults to `Ok`.
+   */
   submitButtonText?: string
+  /**
+   * Custom text for the cancel button. Defaults to `Avbryt`.
+   */
   cancelButtonText?: string
+  /**
+   * Custom text for the reset button. Defaults to `Tilbakestill`.
+   */
   resetButtonText?: string
+  /**
+   * In range mode, when a complete range is selected, selecting another date starts a new range. Set to `false` to move the nearest end of the range to the selected date instead. Defaults to `true`.
+   */
   resetDate?: boolean
   /**
    * To define the first day of the week. Defaults to `monday`.
@@ -243,6 +255,9 @@ export type DatePickerProps = {
    * Gives you the possibility to set predefined dates and date ranges so the user can select these by one click. Define either a JSON or an object with the defined shortcuts. More info is below.
    */
   shortcuts?: DatePickerAddonProps['shortcuts']
+  /**
+   * If set to `true`, the input fields and the calendar button are disabled, the calendar cannot be opened, and date selection in an `inline` calendar is ignored.
+   */
   disabled?: boolean
   /**
    * If set to `true`, then the date-picker input field will be 100% in `width`.
@@ -277,9 +292,21 @@ export type DatePickerProps = {
       'variant' | 'text' | 'icon' | 'iconPosition' | 'size'
     >
   >
+  /**
+   * The `tabIndex` of the button that opens the calendar.
+   */
   tabIndex?: number
+  /**
+   * If set to `true`, the date picker will not close after a date is selected. Defaults to `false`.
+   */
   preventClose?: boolean
+  /**
+   * If set to `true`, no open/close animation will be shown. Defaults to `false`.
+   */
   noAnimation?: boolean
+  /**
+   * Defines the direction of the date picker popup. Defaults to `auto`.
+   */
   direction?: 'auto' | 'top' | 'bottom'
   /**
    * Use `right` to change the preferred calendar alignment direction. Defaults to `left`. If the DatePicker is close to the edge of the screen, the alignment of the calendar will change automatically to fit in the viewport.

@@ -46,6 +46,16 @@ export const MenuRootProperties: PropertiesTableProps = {
     defaultValue: 'false',
     status: 'optional',
   },
+  id: {
+    doc: 'The `id` of the menu content element, which the trigger references with `aria-controls`. Defaults to a generated `id`.',
+    type: 'string',
+    status: 'optional',
+  },
+  children: {
+    doc: 'The first `Menu.Button` or `Menu.Action` is used as the trigger. The other children, such as `Menu.List`, are rendered inside the menu.',
+    type: 'React.ReactNode',
+    status: 'optional',
+  },
 }
 
 export const MenuRootEvents: PropertiesTableProps = {
@@ -141,6 +151,17 @@ export const MenuActionProperties: PropertiesTableProps = {
     defaultValue: 'false',
     status: 'optional',
   },
+  hasSubMenu: {
+    doc: 'Indicates this action has a sub-menu. Automatically set when used as a trigger for a nested `Menu.Root`.',
+    type: 'boolean',
+    defaultValue: 'false',
+    status: 'optional',
+  },
+  id: {
+    doc: 'The `id` of the menu item (`li`) element.',
+    type: 'string',
+    status: 'optional',
+  },
   children: {
     doc: 'Custom content rendered inside the action item.',
     type: 'React.ReactNode',
@@ -177,6 +198,11 @@ export const MenuAccordionProperties: PropertiesTableProps = {
     doc: "Keeps collapsed menu items findable by the browser's find-in-page feature. Matching content opens the accordion.",
     type: 'boolean',
     defaultValue: 'false',
+    status: 'optional',
+  },
+  id: {
+    doc: 'The `id` of the accordion trigger element.',
+    type: 'string',
     status: 'optional',
   },
   children: {

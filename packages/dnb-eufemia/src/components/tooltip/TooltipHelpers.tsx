@@ -38,6 +38,9 @@ export function getTargetElement(target: HTMLElement | string | null) {
 }
 
 export function getPropsFromTooltipProp(localProps: {
+  /**
+   * The tooltip content, as an alternative to `children`, which it takes precedence over. When it is a `Tooltip` element, its properties are used.
+   */
   tooltip?: TooltipAllProps['tooltip']
 }): Partial<TooltipAllProps> | null {
   const { tooltip } = localProps

@@ -133,6 +133,9 @@ export type DropdownProps = {
    * If set to `true`, the Dropdown will be opened when the users enter the trigger button with a focus action.
    */
   openOnFocus?: boolean
+  /**
+   * If set to `true`, the trigger button and the list are disabled, and the list cannot be opened.
+   */
   disabled?: boolean
   /**
    * If set to `true`, then the dropdown will be 100% in available `width`.
@@ -154,7 +157,13 @@ export type DropdownProps = {
    * Will be called once the user presses the dropdown again, or clicks somewhere else. Returns the data item `{ data, attributes }`.
    */
   onClose?: (event: DropdownCloseEvent) => void
+  /**
+   * Will be called when focus is set on an item inside the opened drawer list. Returns `{ element }` with the focused DOM element.
+   */
   onOpenFocus?: (args: { element: HTMLElement }) => void
+  /**
+   * Will be called when focus is moved back to the trigger button after the drawer list closes. Returns `{ element }` with the focused DOM element.
+   */
   onCloseFocus?: (args: { element: HTMLElement }) => void
 }
 
@@ -313,6 +322,9 @@ const DropdownComponent = memo(function DropdownComponent({
   const onTriggerKeyDownHandler = useCallback(
     (e: KeyboardEvent<HTMLButtonElement>) => {
       const { onKeyDown } = (attributesRef.current || {}) as {
+        /**
+         * Will be called when a key is pressed while the trigger button has focus. Call `event.preventDefault()` to skip the built-in key handling, such as opening the list.
+         */
         onKeyDown?: (event: KeyboardEvent<HTMLButtonElement>) => void
       }
       onKeyDown?.(e)

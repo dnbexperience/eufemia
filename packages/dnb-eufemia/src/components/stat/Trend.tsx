@@ -15,10 +15,19 @@ const trendContextValue = {
 } as const
 
 type TrendOwnProps = {
+  /**
+   * Numeric or string value used to resolve the trend sign and tone. When omitted, the value is extracted from `children`.
+   */
   value?: number | string
   element?: keyof JSX.IntrinsicElements
   srLabel?: ReactNode
+  /**
+   * Tone override for state styling.
+   */
   tone?: 'positive' | 'negative' | 'neutral'
+  /**
+   * Applies skeleton loading state to all Stat sub-components.
+   */
   skeleton?: SkeletonShow
 }
 
@@ -58,6 +67,9 @@ function Trend(props: TrendProps) {
     sign,
     displayValue,
   }: {
+    /**
+     * Tone override for state styling.
+     */
     tone: 'positive' | 'negative' | 'neutral'
     sign: '+' | typeof NUMBER_MINUS_SIGN | null
     displayValue: string
@@ -121,7 +133,13 @@ function getValueFromChildren(children: ReactNode): number | string {
 
   if (isValidElement(children)) {
     const childProps = children.props as {
+      /**
+       * Numeric or string value used to resolve the trend sign and tone. When omitted, the value is extracted from `children`.
+       */
       value?: number | string
+      /**
+       * Trend value content, e.g. `+12.4%` or `-2.1%`.
+       */
       children?: ReactNode
     }
 
@@ -151,6 +169,9 @@ function getValueFromChildren(children: ReactNode): number | string {
 }
 
 function resolveTrendValue(value: number | string): {
+  /**
+   * Tone override for state styling.
+   */
   tone: 'positive' | 'negative' | 'neutral'
   sign: '+' | typeof NUMBER_MINUS_SIGN | null
   displayValue: string

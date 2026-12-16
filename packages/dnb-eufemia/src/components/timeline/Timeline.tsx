@@ -42,6 +42,9 @@ export type TimelineProps = {
 export type TimelineAllProps = TimelineProps &
   Omit<AllHTMLAttributes<HTMLOListElement>, 'type' | 'data'> &
   SpacingProps & {
+    /**
+     * Ref forwarded to the `ol` element.
+     */
     ref?: Ref<HTMLOListElement>
   }
 

@@ -1,4 +1,7 @@
 export type CheckIconProps = {
+  /**
+   * The size of the checkbox. For now there are `medium` (default) and `large`.
+   */
   size: 'default' | 'medium' | 'large'
 }
 

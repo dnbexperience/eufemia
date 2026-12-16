@@ -10,6 +10,9 @@ import type { JsonObject } from '../../utils'
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
 
 export type FieldProviderProps = FieldProps & {
+  /**
+   * The nested fields and content the given properties apply to.
+   */
   children: ReactNode
 
   /**
@@ -34,15 +37,24 @@ export type FieldProviderProps = FieldProps & {
    */
   messageFormatter?: DataContextProps<JsonObject>['messageFormatter']
 
-  /** For internal use only */
+  /**
+   * For internal use only
+   * @internal
+   */
   overwriteProps?: {
     [key: Path]: FieldProps
   }
 
-  /** For internal use only */
+  /**
+   * For internal use only
+   * @internal
+   */
   forceDisabled?: boolean
 
-  /** For internal use only */
+  /**
+   * For internal use only
+   * @internal
+   */
   formElement?: ContextProps['formElement']
 
   /** For internal use only */

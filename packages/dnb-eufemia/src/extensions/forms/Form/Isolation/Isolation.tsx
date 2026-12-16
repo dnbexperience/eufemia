@@ -68,6 +68,7 @@ export type IsolationProviderProps<Data extends JsonObject> = {
   path?: Path
   /**
    * Used internally by the Form.Isolation component
+   * @internal
    */
   isolate?: boolean
 }
@@ -347,6 +348,9 @@ function IsolationDataContextBridge({
   children,
 }: {
   dataContextRef: RefObject<ContextState | null>
+  /**
+   * Provide a ref to a function that can be called from any location to commit the data to the form.
+   */
   commitHandleRef?: IsolationProps<JsonObject>['commitHandleRef']
   children: ReactNode
 }) {

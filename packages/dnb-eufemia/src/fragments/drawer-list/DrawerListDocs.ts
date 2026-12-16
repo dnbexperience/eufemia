@@ -1,10 +1,30 @@
 import type { PropertiesTableProps } from '../../shared/types'
 
 export const DrawerListProperties: PropertiesTableProps = {
-  '[data](#the-data-property)': {
+  data: {
     doc: 'The data we want to fill the list with. [Details on the type of {DATA} can be found below](#the-data-property). The data can be provided as an array or object. Or as a function that returns the data (called when user opens the list).',
     type: ['{DATA}', '() => {DATA}'],
     status: 'required',
+  },
+  children: {
+    doc: 'Accepts the same values as the `data` property. Will be ignored if `data` is used. Can also be a single React element, which is rendered instead of the options when there is no data.',
+    type: ['{DATA}', 'React.Element'],
+    status: 'optional',
+  },
+  id: {
+    doc: 'Used as the base for the IDs of the list elements, such as `{id}-ul`. The list is labelled by the element with the ID `{id}-label`, or else `{id}`, if it exists. If not given, a random ID is created.',
+    type: 'string',
+    status: 'optional',
+  },
+  role: {
+    doc: 'The `role` of the list (`ul`) element. With `menu`, the items get the `menuitem` role instead of `option`. Defaults to `listbox`.',
+    type: 'string',
+    status: 'optional',
+  },
+  open: {
+    doc: 'If set to `true`, the DrawerList opens, and `false` closes it. Use it together with `onOpen` and `onClose` to control the visibility.',
+    type: 'boolean',
+    status: 'optional',
   },
   groups: {
     doc: 'An array of group titles for the list items. Only the first group can be `undefined`.',
@@ -19,6 +39,11 @@ export const DrawerListProperties: PropertiesTableProps = {
   defaultValue: {
     doc: 'Define a startup value or handle a re-render without handling the state during the re-render by yourself. Defaults to `null`.',
     type: 'number',
+    status: 'optional',
+  },
+  size: {
+    doc: 'Should match the size of the element the DrawerList belongs to. Adjusts the open and close animation and the popup alignment. Can be `default`, `small`, `medium` or `large`. Defaults to `default`.',
+    type: ['"default"', '"small"', '"medium"', '"large"'],
     status: 'optional',
   },
   noDivider: {
@@ -156,6 +181,11 @@ export const DrawerListProperties: PropertiesTableProps = {
     type: 'DrawerListDriver',
     status: 'optional',
   },
+  suffix: {
+    doc: 'Is not rendered by the DrawerList. Use `suffixValue` on the data items to show content to the right in a list item.',
+    type: 'React.ReactNode',
+    status: 'optional',
+  },
   '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],
@@ -181,6 +211,16 @@ export const DrawerListEvents: PropertiesTableProps = {
   },
   onSelect: {
     doc: 'Will be called once the user focuses or selects an item by a click or keyboard navigation.',
+    type: 'function',
+    status: 'optional',
+  },
+  onItemMouseEnter: {
+    doc: 'Will be called when the mouse enters a list item. Returns `{ item, data, event }` where `item` is the item index and `data` is the item data.',
+    type: 'function',
+    status: 'optional',
+  },
+  onResize: {
+    doc: 'Will be called when the direction and max height of the open list are calculated, such as on open, scroll and resize. Returns `{ direction, maxHeight }`.',
     type: 'function',
     status: 'optional',
   },

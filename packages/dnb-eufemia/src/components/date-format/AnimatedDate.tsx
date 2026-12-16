@@ -3,6 +3,9 @@ import AnimatedDigits from '../../fragments/animated-digits/AnimatedDigits'
 import hasRtlText from '../../fragments/animated-digits/hasRtlText'
 
 type Props = {
+  /**
+   * The date that will be formatted. A number is read as a date (like `20250801`) or as a timestamp in milliseconds (like `Date.now()`). A number with up to 8 digits is only read as a date.
+   */
   value: string
   timestamp: number
 }

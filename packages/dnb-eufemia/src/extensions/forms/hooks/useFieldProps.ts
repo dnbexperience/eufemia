@@ -440,7 +440,17 @@ export default function useFieldProps<Value, EmptyValue, Props>(
   const changedRef = useRef<boolean>(undefined)
   const hasFocusRef = useRef<boolean>(undefined)
   const validatedValidatorValuesRef = useRef<
-    Partial<Record<ValidatorName, { value: Value }>>
+    Partial<
+      Record<
+        ValidatorName,
+        {
+          /**
+           * The transformed value ready for display, or `undefined` if the associated field is not visible.
+           */
+          value: Value
+        }
+      >
+    >
   >({})
 
   // ─── useFieldTransform ───────────────────────────────────────────────
@@ -1987,9 +1997,21 @@ export default function useFieldProps<Value, EmptyValue, Props>(
   // ─── Status change reporting ─────────────────────────────────────────
 
   const statusRef = useRef<{
+    /**
+     * Warning message shown below the field. Can be a function receiving the current value.
+     */
     warning?: FieldStatus['warning']
+    /**
+     * Info message shown below the field. Can be a function receiving the current value.
+     */
     info?: FieldStatus['info']
+    /**
+     * Error message or Error object to display. Can be a function receiving the current value.
+     */
     error?: FieldStatus['error']
+    /**
+     * Show validation errors on initial render before user interaction.
+     */
     validateInitially?: boolean
   }>(null)
 

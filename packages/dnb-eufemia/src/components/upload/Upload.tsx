@@ -212,8 +212,17 @@ const Upload = (localProps: UploadAllProps) => {
 }
 
 function CompactLabel(props: {
+  /**
+   * Unique id used together with the `useUpload` hook to manage the files. Needed when wanting to connect with the `useUpload` hook.
+   */
   id: string
+  /**
+   * Custom text property. Replaces the default title. Can be disabled using `false`.
+   */
   title?: UploadAllProps['title']
+  /**
+   * Custom text property. Replaces the default text. Can be disabled using `false`.
+   */
   text?: UploadAllProps['text']
 }) {
   const { id, title, text } = props

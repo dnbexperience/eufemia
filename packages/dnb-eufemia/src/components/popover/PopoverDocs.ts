@@ -1,6 +1,11 @@
 import type { PropertiesTableProps } from '../../shared/types'
 
 export const PopoverProperties: PropertiesTableProps = {
+  id: {
+    doc: 'The `id` of the popover content element, referenced by `aria-controls` on the trigger. Defaults to a generated ID.',
+    type: 'string',
+    status: 'optional',
+  },
   minHeight: {
     doc: 'Optional minimum surface height in rem. Reduced to fit the available space on the resolved side of the trigger. Omit it to keep the natural content height.',
     type: ['number', 'string'],
@@ -232,10 +237,15 @@ export const PopoverProperties: PropertiesTableProps = {
   },
 }
 
-export const PopoverEventProps: PropertiesTableProps = {
+export const PopoverEvents: PropertiesTableProps = {
   onOpenChange: {
     doc: 'Called whenever the open state changes (both controlled and uncontrolled).',
     type: '(open: boolean) => void',
+    status: 'optional',
+  },
+  onFocusComplete: {
+    doc: 'Called after the popover has completed its initial focus sequence when opened with `focusOnOpen`.',
+    type: '() => void',
     status: 'optional',
   },
 }
