@@ -340,6 +340,50 @@ describe('List', () => {
     }
   )
 
+  it.each([
+    [
+      'List.Item.Basic',
+      (c: ReactNode) => <List.Item.Basic>{c}</List.Item.Basic>,
+    ],
+    [
+      'List.Item.Action footer',
+      (c: ReactNode) => <List.Item.Action title="Action" footer={c} />,
+    ],
+    [
+      'List.Item.Accordion.Content',
+      (c: ReactNode) => (
+        <List.Item.Accordion open>
+          <List.Item.Accordion.Content>{c}</List.Item.Accordion.Content>
+        </List.Item.Accordion>
+      ),
+    ],
+  ])(
+    'does not re-render the content of a disabled %s when its parent re-renders',
+    (_name, renderPart) => {
+      let renders = 0
+      let formElementDisabled: boolean
+      const ReadContext = () => {
+        formElementDisabled = useContext(Context).formElement?.disabled
+        renders++
+        return null
+      }
+
+      const content = <ReadContext />
+      const renderList = (className: string) => (
+        <List.Container disabled className={className}>
+          {renderPart(content)}
+        </List.Container>
+      )
+
+      const { rerender } = render(renderList('first'))
+      expect(renders).toBe(1)
+      expect(formElementDisabled).toBe(true)
+
+      rerender(renderList('second'))
+      expect(renders).toBe(1)
+    }
+  )
+
   describe('Accessibility', () => {
     it('basic list has no axe violations', async () => {
       const { container } = render(
