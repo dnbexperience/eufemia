@@ -104,6 +104,8 @@ const PaginationInstance = memo(function PaginationInstance(
     resetContentHandler: _resetContentHandler,
     resetPaginationHandler: _resetPaginationHandler,
     endInfinityHandler: _endInfinityHandler,
+    store: _store,
+    rerender: _rerender,
     minWaitTime: _minWaitTime,
     pageElement: _pageElement,
     startupCount: _startupCount,
