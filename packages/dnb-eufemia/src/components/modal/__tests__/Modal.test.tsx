@@ -15,6 +15,8 @@ import DialogContent from '../../dialog/DialogContent'
 import * as helpers from '../../../shared/helpers'
 import userEvent from '@testing-library/user-event'
 import ModalHeaderBar from '../parts/ModalHeaderBar'
+import Provider from '../../../shared/Provider'
+import { Form } from '../../../extensions/forms'
 
 global.userAgent = vi.spyOn(navigator, 'userAgent', 'get')
 global.appVersion = vi.spyOn(navigator, 'appVersion', 'get')
@@ -73,6 +75,47 @@ describe('Modal component', () => {
     )
 
     expect(window.__modalStack).toHaveLength(0)
+  })
+
+  it.each([
+    [
+      'Form.Handler disabled',
+      (c: ReactNode) => <Form.Handler disabled>{c}</Form.Handler>,
+    ],
+    [
+      'a disabled Button context',
+      (c: ReactNode) => (
+        <Provider Button={{ disabled: true }}>{c}</Provider>
+      ),
+    ],
+  ])('keeps the close button enabled inside %s', (_, wrap) => {
+    render(
+      wrap(
+        <Modal open noAnimation>
+          <DialogContent />
+        </Modal>
+      )
+    )
+
+    const closeButton = document.querySelector(
+      'button.dnb-modal__close-button'
+    )
+    expect(closeButton).toBeEnabled()
+
+    fireEvent.click(closeButton)
+    expect(window.__modalStack).toHaveLength(0)
+  })
+
+  it('disables the close button with closeButtonAttributes', () => {
+    render(
+      <Modal open noAnimation closeButtonAttributes={{ disabled: true }}>
+        <DialogContent />
+      </Modal>
+    )
+
+    expect(
+      document.querySelector('button.dnb-modal__close-button')
+    ).toBeDisabled()
   })
 
   it('should have aria-hidden and tabindex on other elements', () => {
