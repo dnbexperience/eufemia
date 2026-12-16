@@ -27,10 +27,15 @@ test('keeps the home icon in the navigation link hit area', async ({
   page,
 }) => {
   await page.goto(demo + '?page=accounts')
-  const icon = page.locator('.dnb-breadcrumb__item__home-icon')
+  const breadcrumb = page.getByRole('navigation', { name: 'Example path' })
+  const icon = breadcrumb.locator('.dnb-breadcrumb__item__home-icon')
+  await expect(icon).toBeVisible()
+  await expect(
+    breadcrumb.locator('.dnb-breadcrumb__item--enter')
+  ).toHaveCount(0)
+
   const bounds = await icon.boundingBox()
-  const linkBounds = await page
-    .getByRole('navigation', { name: 'Example path' })
+  const linkBounds = await breadcrumb
     .getByRole('link', { name: 'Overview', exact: true })
     .boundingBox()
   expect(linkBounds.x).toBeLessThanOrEqual(bounds.x)
