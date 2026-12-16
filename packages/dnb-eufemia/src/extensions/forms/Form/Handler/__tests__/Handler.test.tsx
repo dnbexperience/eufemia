@@ -733,6 +733,29 @@ describe('Form.Handler', () => {
     )
   })
 
+  it('should use "emptyData" on "clearData" call', () => {
+    const onSubmit: OnSubmit = vi.fn((data, { clearData }) => {
+      clearData()
+    })
+
+    render(
+      <Form.Handler
+        defaultData={{ foo: 'existing' }}
+        emptyData={{ foo: 'empty' }}
+        onSubmit={onSubmit}
+      >
+        <Field.String path="/foo" />
+        <Form.SubmitButton>Submit</Form.SubmitButton>
+      </Form.Handler>
+    )
+
+    expect(document.querySelector('form')).not.toHaveAttribute('emptydata')
+
+    fireEvent.click(document.querySelector('button'))
+
+    expect(document.querySelector('input').value).toBe('empty')
+  })
+
   it('should store data to session storage when sessionStorageId is provided, but only after changes', async () => {
     const setItem = vi.spyOn(
       Object.getPrototypeOf(window.sessionStorage),
