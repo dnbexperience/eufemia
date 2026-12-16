@@ -10,7 +10,8 @@ import path from 'node:path'
 const fixtureDir = import.meta.dirname
 const packageDir = path.join(fixtureDir, 'node_modules/@dnb/eufemia')
 
-// Copies of the same declarations.
+// Copies of the same declarations. The CommonJS declarations in cjs/ differ
+// (`export =`, no file extensions), so they are checked on their own.
 const skippedDirs = new Set(['cjs', 'es', 'esm', 'node_modules'])
 // Modules that only run in Node.js. The plugins are checked on their own.
 const nodeOnly = /^(cli|mcp|plugins|scripts)(\/|\.)/
@@ -47,7 +48,14 @@ function writeImports(fileName, files, { extension }) {
 const allFiles = listModules(packageDir)
 const modules = allFiles.filter((file) => !nodeOnly.test(file))
 const pluginModules = allFiles.filter((file) => plugins.test(file))
-if (modules.length === 0 || pluginModules.length === 0) {
+const commonJsModules = listModules(path.join(packageDir, 'cjs'))
+  .filter((file) => !nodeOnly.test(file) || plugins.test(file))
+  .map((file) => `cjs/${file}`)
+if (
+  modules.length === 0 ||
+  pluginModules.length === 0 ||
+  commonJsModules.length === 0
+) {
   throw new Error(`No type declarations found in ${packageDir}`)
 }
 
@@ -56,6 +64,9 @@ writeImports('all-modules.nodenext.generated.ts', modules, {
   extension: true,
 })
 writeImports('plugins.generated.ts', pluginModules, { extension: true })
+writeImports('cjs-modules.generated.cts', commonJsModules, {
+  extension: false,
+})
 
 const setups = [
   {
@@ -97,6 +108,16 @@ const setups = [
     name: 'TypeScript 7, plugins',
     compiler: 'typescript-7',
     config: 'tsconfig.plugins.json',
+  },
+  {
+    name: 'TypeScript 5.9, CommonJS',
+    compiler: 'typescript',
+    config: 'tsconfig.commonjs.json',
+  },
+  {
+    name: 'TypeScript 7, CommonJS',
+    compiler: 'typescript-7',
+    config: 'tsconfig.commonjs.json',
   },
 ]
 
