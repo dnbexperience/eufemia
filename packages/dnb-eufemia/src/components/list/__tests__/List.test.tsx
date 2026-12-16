@@ -361,8 +361,9 @@ describe('List', () => {
     'does not re-render the content of a disabled %s when its parent re-renders',
     (_name, renderPart) => {
       let renders = 0
+      let formElementDisabled: boolean
       const ReadContext = () => {
-        useContext(Context)
+        formElementDisabled = useContext(Context).formElement?.disabled
         renders++
         return null
       }
@@ -376,6 +377,7 @@ describe('List', () => {
 
       const { rerender } = render(renderList('first'))
       expect(renders).toBe(1)
+      expect(formElementDisabled).toBe(true)
 
       rerender(renderList('second'))
       expect(renders).toBe(1)
