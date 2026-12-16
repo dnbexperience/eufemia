@@ -40,6 +40,17 @@ describe('Textarea component', () => {
     )
   })
 
+  it('does not forward textareaState to the DOM', () => {
+    render(<Textarea {...props} textareaState="focus" />)
+
+    expect(document.querySelector('textarea')).not.toHaveAttribute(
+      'textareastate'
+    )
+    expect(document.querySelector('.dnb-textarea')).toHaveClass(
+      'dnb-textarea--focus'
+    )
+  })
+
   it('has correct state after "change" trigger', () => {
     render(
       <Textarea {...props} value={null}>

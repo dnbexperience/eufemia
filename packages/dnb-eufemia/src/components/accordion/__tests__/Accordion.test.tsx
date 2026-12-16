@@ -35,6 +35,25 @@ afterEach(() => {
 })
 
 describe('Accordion component', () => {
+  it('does not forward standalone Accordion.Content props to the DOM', () => {
+    const consoleError = vi.spyOn(console, 'error')
+
+    render(
+      <Accordion {...props} expanded>
+        <Accordion.Content noAnimation connectedTo="other">
+          content
+        </Accordion.Content>
+      </Accordion>
+    )
+
+    expect(
+      document.querySelector('.dnb-accordion__content')
+    ).not.toHaveAttribute('connectedto')
+    expect(consoleError).not.toHaveBeenCalled()
+
+    consoleError.mockRestore()
+  })
+
   it('has correct state after "click" trigger', () => {
     const { rerender } = render(<Accordion {...props} />)
 
