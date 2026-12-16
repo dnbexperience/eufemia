@@ -54,6 +54,21 @@ describe('StepIndicator in general', () => {
     ).toBeInTheDocument()
   })
 
+  it('should set a custom className on the root element', () => {
+    render(
+      <StepIndicator
+        className="custom-class"
+        mode="loose"
+        data={stepIndicatorListData}
+      />
+    )
+
+    expect(document.querySelector('.dnb-step-indicator')).toHaveClass(
+      'custom-class'
+    )
+    expect(document.querySelectorAll('.custom-class')).toHaveLength(1)
+  })
+
   it('should support spacing props', () => {
     render(
       <>
