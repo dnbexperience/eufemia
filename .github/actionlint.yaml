@@ -1,0 +1,16 @@
+# Configuration for actionlint, run by .github/workflows/workflow-lint.yml.
+# https://github.com/rhysd/actionlint/blob/main/docs/config.md
+paths:
+  # The job never runs on purpose; see the comment in the workflow.
+  .github/workflows/noop.yml:
+    ignore:
+      - 'constant expression "false" in condition'
+
+  # Style findings in existing scripts.
+  .github/workflows/icons-lib.yml:
+    ignore:
+      - 'SC2028:'
+  .github/workflows/tokens-sync.yml:
+    ignore:
+      - 'SC2028:'
+      - 'SC2116:'
