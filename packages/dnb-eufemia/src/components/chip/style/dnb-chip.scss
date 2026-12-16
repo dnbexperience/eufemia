@@ -580,7 +580,7 @@
   &--checkbox {
     .dnb-radio__button,
     .dnb-checkbox__input ~ .dnb-checkbox__button {
-      border-radius: 0.25rem;
+      border-radius: var(--token-radius-sm);
     }
 
     .dnb-radio__input:checked ~ .dnb-radio__button {
