@@ -21,17 +21,11 @@ export type SwitchSize = 'default' | 'medium' | 'large'
 export type SwitchAttributes = string | Record<string, unknown>
 
 export type SwitchOnChangeParams = {
-  /**
-   * Determine whether the switch is checked or not. The default will be `false`.
-   */
   checked: boolean
   event: MouseEvent | TouchEvent | KeyboardEvent
 }
 
 export type SwitchOnClickParams = MouseEvent<HTMLInputElement> & {
-  /**
-   * Determine whether the switch is checked or not. The default will be `false`.
-   */
   checked: boolean
   event: MouseEvent<HTMLInputElement>
 }

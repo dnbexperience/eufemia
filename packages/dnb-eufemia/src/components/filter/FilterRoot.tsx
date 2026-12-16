@@ -25,49 +25,16 @@ import type { SpacingProps } from '../../shared/types'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 export type FilterRootProps = {
-  /**
-   * Unique identifier that links the filter UI to `Filter.useFilter(id)` consumers via shared state.
-   */
   id?: string
-  /**
-   * Accessible name for the search landmark. Give each Filter.Root a descriptive name when a page contains multiple search landmarks. Defaults to the translated Filter label.
-   */
   'aria-label'?: string
-  /**
-   * Controls when filter changes are emitted. `"realtime"` (default) emits on every change. `"manual"` buffers filter changes internally until the user clicks Apply in the panel. Search input is always emitted in real time.
-   */
   behavior?: 'realtime' | 'manual'
-  /**
-   * Pre-selected filters to apply on mount. The panel and relevant filter accordions open automatically. Keys should match the filter key format (e.g. `/type/card`).
-   */
   defaultFilters?: Record<string, FilterValue>
-  /**
-   * Controls whether the filter panel is open on mount. When `true`, the panel opens even without active filters. When `false`, the panel stays closed even with `defaultFilters` or URL-restored filters. Defaults to opening automatically when filters are present.
-   */
   defaultPanelOpen?: boolean
-  /**
-   * The number of matching results. Passed to child components that can display the count.
-   */
   resultCount?: number
-  /**
-   * When `true`, the result count shows a skeleton loading state. Use this while fetching result counts asynchronously.
-   */
   resultLoading?: boolean
-  /**
-   * Called whenever the applied filter state changes. Receives a `FilterChangeState` object with `search` and `filters`. When `behavior="manual"`, this is called immediately for search changes and applied filter removals, while draft panel filter changes are only emitted when the user applies them.
-   */
   onChange?: (state: FilterChangeState) => void
-  /**
-   * Custom CSS class name applied to the root element.
-   */
   className?: string
-  /**
-   * Inline styles applied to the root element. Use e.g. `maxWidth` to control the width of the filter.
-   */
   style?: CSSProperties
-  /**
-   * Filter sub-components like `Filter.Search`, `Filter.Panel`, `Filter.ActiveFilters`, etc.
-   */
   children?: ReactNode
 } & SpacingProps
 

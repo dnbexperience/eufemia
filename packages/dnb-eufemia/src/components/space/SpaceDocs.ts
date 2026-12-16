@@ -26,11 +26,8 @@ export const SpaceGlobalProperties: PropertiesTableProps = {
     type: ['string', 'number', 'boolean'],
     status: 'optional',
   },
-  innerSpace: {
-    doc: 'Will add a padding around the content. Only supported by components that render a Space element, such as [Flex.Container](/web/layout-and-typography/layout/flex/container). Also supports media query breakpoints like `{small: { top: "medium" }}`.',
-    type: ['object', 'string', 'number', 'boolean'],
-    status: 'optional',
-  },
+  // Only for components that render a Space element, see the Space properties.
+  innerSpace: undefined,
 }
 
 export const SpaceProperties: PropertiesTableProps = {

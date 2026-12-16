@@ -17,9 +17,6 @@ export function useVerifyChildren({
 }: {
   ignoreTypes?: Array<string>
   messageInfo?: unknown
-  /**
-   * Contents.
-   */
   children: ReactNode
   message: string
 }) {

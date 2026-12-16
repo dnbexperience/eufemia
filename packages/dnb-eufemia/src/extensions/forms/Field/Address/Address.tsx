@@ -7,13 +7,7 @@ import type { AutocompleteAllProps } from '../../../../components/autocomplete/A
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
 
 export type FieldAddressProps = StringFieldProps & {
-  /**
-   * Define the type of element. Defaults to `Field.String`.
-   */
   element?: ElementType<FieldAddressProps>
-  /**
-   * Properties forwarded to the given `element`, for use with an element that renders an [Autocomplete](/web/components/autocomplete/), such as the address suggestions from the [Bring connector](/web/forms/Connectors/Bring/). Not used by the default `Field.String`.
-   */
   autocompleteProps?: AutocompleteAllProps
 }
 

@@ -94,9 +94,6 @@ const autocompleteChevron = Icon.transition({
 })
 
 const autocompleteDefaultProps: Partial<AutocompleteAllProps> & {
-  /**
-   * If set to `async`, it prevents showing the "no options" message during typing / filtering. Defaults to `sync`.
-   */
   mode: AutocompleteMode
 } = {
   id: null,
@@ -717,9 +714,6 @@ function AutocompleteComponent({
         data = drawerList.originalData,
       }: {
         overwriteSearchIndex?: boolean
-        /**
-         * The data to show in the list. Can be an array or an object. See [the `data` property](#the-data-property). Can also be given as `children`.
-         */
         data?: DrawerListInternalData
       } = {},
       cb: (() => void) | null = null
@@ -923,16 +917,10 @@ function AutocompleteComponent({
         skipFilter = false,
         skipReorder = false,
       }: {
-        /**
-         * The data to show in the list. Can be an array or an object. See [the `data` property](#the-data-property). Can also be given as `children`.
-         */
         data?: DrawerListInternalData | null
         searchIndex?: SearchIndexItem[] | null
         numbers?: boolean
         matchInsideWordsFrom?: number
-        /**
-         * If set to `true`, word highlighting will be disabled, but the options will still get filtered. Defaults to `false`. **Deprecated**: Use `search={{ highlight: false }}` instead.
-         */
         disableHighlighting?: boolean
         skipFilter?: boolean
         skipReorder?: boolean
@@ -1112,16 +1100,10 @@ function AutocompleteComponent({
     (
       value: string | null,
       options: {
-        /**
-         * The data to show in the list. Can be an array or an object. See [the `data` property](#the-data-property). Can also be given as `children`.
-         */
         data?: DrawerListInternalData | null
         searchIndex?: SearchIndexItem[] | null
         numbers?: boolean
         matchInsideWordsFrom?: number
-        /**
-         * If set to `true`, word highlighting will be disabled, but the options will still get filtered. Defaults to `false`. **Deprecated**: Use `search={{ highlight: false }}` instead.
-         */
         disableHighlighting?: boolean
         skipFilter?: boolean
         skipReorder?: boolean
@@ -1791,13 +1773,7 @@ function AutocompleteComponent({
     ({
       data,
     }: {
-      /**
-       * The data to show in the list. Can be an array or an object. See [the `data` property](#the-data-property). Can also be given as `children`.
-       */
       data: DrawerListDataArrayObject & {
-        /**
-         * Text that lets a user unravel all the available options. Defaults to `Vis alt`. Use `false` to omit the item.
-         */
         showAll?: boolean
         lastActiveItem?: string | number
       }
@@ -1825,9 +1801,6 @@ function AutocompleteComponent({
   const onChangeHandler = useCallback(
     (args: {
       selectedItem: string | number
-      /**
-       * The data to show in the list. Can be an array or an object. See [the `data` property](#the-data-property). Can also be given as `children`.
-       */
       data?: DrawerListDataArrayObject
       [key: string]: unknown
     }) => {

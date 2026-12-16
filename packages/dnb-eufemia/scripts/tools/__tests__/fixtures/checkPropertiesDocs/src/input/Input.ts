@@ -1,8 +1,9 @@
 export type InputProps = {
   value?: string
+  skeleton?: boolean
 }
 
-export type InputSearchProps = {
-  value?: string
+export type InputSearchProps = Omit<InputProps, 'skeleton'> & {
   icon?: string
+  skeleton?: string
 }

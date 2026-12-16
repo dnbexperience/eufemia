@@ -75,7 +75,7 @@ export type DrawerContentProps = {
   modalContent?: ReactNode | ((props: DrawerContentProps) => ReactNode)
 
   /**
-   * The content of the drawer. If a function is given, it gets the drawer properties and a `close` method as arguments, e.g. `({ close }) => ...`. Not used when `modalContent` is set.
+   * The content of the drawer. If a function is given, it receives an object with a `close` method, e.g. `({ close }) => ...`. Not used when `modalContent` is set.
    */
   children?: ReactNode | ((props: DrawerContentProps) => ReactNode)
 

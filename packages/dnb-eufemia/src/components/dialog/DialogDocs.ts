@@ -52,7 +52,7 @@ export const DialogProperties: PropertiesTableProps = {
     status: 'optional',
   },
   children: {
-    doc: 'The content of the dialog. If a function is given, it gets the dialog properties and a `close` method as arguments, e.g. `({ close }) => ...`. Not used when `modalContent` is set.',
+    doc: 'The content of the dialog. If a function is given, it receives an object with a `close` method, e.g. `({ close }) => ...`. Not used when `modalContent` is set.',
     type: ['React.ReactNode', 'function'],
     status: 'optional',
   },

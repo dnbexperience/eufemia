@@ -225,6 +225,9 @@ export const ModalProperties: PropertiesTableProps = {
     type: 'Various',
     status: 'deprecated',
   },
+
+  // Documented by Dialog and Drawer, which pass it on to the content.
+  preventCoreStyle: undefined,
 }
 
 export const ModalEvents: PropertiesTableProps = {

@@ -22,9 +22,6 @@ export type FormSubmitButtonProps = {
   Partial<
     Omit<HTMLAttributes<HTMLButtonElement | HTMLAnchorElement>, 'title'>
   > & {
-    /**
-     * Use `send` to show the send icon, or `secondary` for secondary button styling.
-     */
     variant?: 'send' | 'secondary'
   }
 

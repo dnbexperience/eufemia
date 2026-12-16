@@ -437,9 +437,6 @@ function WizardContainer(props: WizardContainerProps) {
       mode,
     }: {
       index: StepIndex
-      /**
-       * How to show the wizard. Inherited from StepIndicator. Defaults to `strict`.
-       */
       mode: OnStepsChangeMode
     } & SetActiveIndexOptions) => {
       let didSubmit = false

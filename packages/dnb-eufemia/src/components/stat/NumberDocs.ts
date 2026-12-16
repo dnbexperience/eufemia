@@ -9,6 +9,7 @@ import {
   mainWeightProperty,
   pickNumberFormatProps,
   spacingProperties,
+  elementProperty,
 } from './StatDocsUtils'
 import { NumberFormatCurrencyProperties } from '../number-format/NumberFormatDocs'
 
@@ -46,6 +47,7 @@ export const NumberProperties: PropertiesTableProps = {
   auxiliarySize: auxiliarySizeProperty,
   colorizeBySign: colorizeBySignProperty,
   animate: animateProperty,
+  element: elementProperty,
   '[Space](/web/layout-and-typography/layout/space/properties)':
     spacingProperties,
 }

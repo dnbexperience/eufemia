@@ -9,9 +9,6 @@ import { globalSyncCounter, globalHeadingCounter } from './HeadingHelpers'
 export type HeadingCounter = Counter
 export type HeadingDebugCounter = boolean | (() => void)
 export type ContextCounter = {
-  /**
-   * Overwrite the automated level handling to use a specific value to ensure correct level hierarchy. Accepts `1` to `6` as a string or number.
-   */
   level: InternalHeadingLevel
   lastHeadingLevel: InternalHeadingLevel
   entry: InternalHeadingLevel
@@ -41,13 +38,7 @@ export type CounterChildren = HeadingAllProps['children']
 
 export type CounterProps = {
   isGlobal?: boolean
-  /**
-   * A name for the heading level counter, shown in the `debugCounter` output.
-   */
   group?: CounterGroup
-  /**
-   * A heading, can be text or `React.ReactNode`.
-   */
   children?: CounterChildren
   counter?: CounterProps
 }

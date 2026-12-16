@@ -5,9 +5,6 @@ import { DEFAULT_DATE_FORMAT } from '../../Field/DateOfBirth/DateOfBirth'
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
 
 export type ValueDateOfBirthProps = DateValueProps & {
-  /**
-   * Defines the date format for handling the internal date value. The default value is `yyyy-MM-dd`.
-   */
   dateFormat?: string
 }
 

@@ -389,7 +389,7 @@ module.exports = {
           requireJsdoc: {
             type: 'boolean',
             description:
-              'When true, also reports missing JSDoc for properties documented in the *Docs file.',
+              'When true, also reports missing JSDoc for properties documented in the *Docs file, on the props type that the docs export names, such as ButtonProps for ButtonProperties.',
           },
         },
         additionalProperties: false,
@@ -489,7 +489,11 @@ module.exports = {
         const group = docsData.groupMap.get(base)
 
         if (group && group.props.has(propName)) {
-          return { entry: group.props.get(propName), docsFile: group.file }
+          return {
+            entry: group.props.get(propName),
+            docsFile: group.file,
+            matchedType: isDirectMember(node),
+          }
         }
       }
 
@@ -521,6 +525,24 @@ module.exports = {
       return null
     }
 
+    // Whether the property belongs to the named type itself, such as `ref` in
+    // `type AnchorProps = { ref?: … }`, and not to a type nested in it, such
+    // as `ref` in `element?: ComponentType<{ ref?: … }>`.
+    function isDirectMember(node) {
+      let current = node.parent
+
+      while (
+        current.parent &&
+        ['TSIntersectionType', 'TSUnionType'].includes(current.parent.type)
+      ) {
+        current = current.parent
+      }
+
+      return ['TSTypeAliasDeclaration', 'TSInterfaceDeclaration'].includes(
+        current.parent?.type
+      )
+    }
+
     function checkProperty(node) {
       const propName = getEslintPropertyName(node)
 
@@ -548,7 +570,17 @@ module.exports = {
       }
 
       if (!jsdocComment) {
-        if (requireJsdoc) {
+        // Only require JSDoc on the props type that the docs export names,
+        // so a prop with the same name in another type, such as the `data`
+        // of an event, does not get the component docs.
+        if (
+          requireJsdoc &&
+          resolved.matchedType &&
+          // Such as `data?: never`, which stops a prop from being passed.
+          !['TSNeverKeyword', 'TSUndefinedKeyword'].includes(
+            node.typeAnnotation?.typeAnnotation?.type
+          )
+        ) {
           const expected = buildExpectedDoc(expectedDoc, expectedDefault)
           context.report({
             node: node.key,
@@ -573,6 +605,15 @@ module.exports = {
 
       const fullJsdocText = extractJsdocText(jsdocComment.value)
       const tags = extractJsdocTags(jsdocComment.value)
+
+      // An internal prop that only shares its name with a documented prop,
+      // such as a nested `element`, is not documented.
+      if (
+        !resolved.matchedType &&
+        tags.some((tag) => /^@internal\b/.test(tag))
+      ) {
+        return // stop here
+      }
       const { docText: existingDoc, defaultValue: existingDefault } =
         splitDefaultFromDoc(fullJsdocText)
 

@@ -93,14 +93,7 @@ export type ModalProps = ModalRootProps & {
   /**
    * This event gets triggered once the modal shows up. Returns the modal id: `{ id }`.
    */
-  onOpen?: ({
-    id,
-  }: {
-    /**
-     * The id used internal for the trigger button and Modal component.
-     */
-    id?: string
-  }) => void
+  onOpen?: ({ id }: { id?: string }) => void
 
   /**
    * This event gets triggered once the modal gets closed. Returns the modal id: `{ id, event, triggeredBy }`.
@@ -110,9 +103,6 @@ export type ModalProps = ModalRootProps & {
     event,
     triggeredBy,
   }: {
-    /**
-     * The id used internal for the trigger button and Modal component.
-     */
     id?: string
     event?: Event
     triggeredBy?: string
@@ -127,9 +117,6 @@ export type ModalProps = ModalRootProps & {
     triggeredBy,
     close,
   }: {
-    /**
-     * The id used internal for the trigger button and Modal component.
-     */
     id?: string
     event?: Event
     triggeredBy?: string
@@ -204,7 +191,6 @@ export type ModalContentProps = {
    * The content which will appear in the header of the modal/drawer.
    */
   headerContent?: ReactNode
-
   /**
    * @internal
    */
@@ -263,12 +249,8 @@ export type ModalContentProps = {
 
   /**
    * By default the modal/drawer content gets added the core style class `dnb-core-style`. Use `false` to disable this behavior.
-   * @internal
    */
   preventCoreStyle?: boolean
-  /**
-   * Duration of animation open/close in ms. Defaults to `300ms`.
-   */
   animationDuration?: string | number
 
   /**
@@ -361,17 +343,8 @@ export type ModalContentProps = {
    * @internal
    */
   dialogRole?: 'dialog' | 'alertdialog'
-  /**
-   * To get the inner content Element, pass in your own React ref.
-   */
   contentRef?: RefObject<HTMLElement>
-  /**
-   * To get the scroll Element, pass in your own React ref.
-   */
   scrollRef?: RefObject<HTMLElement>
-  /**
-   * Use this property to control the open/close state by setting `true` / `false`.
-   */
   open?: boolean
   modalContentCloseRef?: RefObject<
     ((event: Event, options: { triggeredBy?: string }) => void) | null

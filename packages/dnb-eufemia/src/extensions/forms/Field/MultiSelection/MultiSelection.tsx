@@ -199,17 +199,8 @@ export type FieldMultiSelectionProps = FieldProps<
    */
   maxItems?: number
 
-  /**
-   * Custom error messages for each type of error, overriding default messages. Use the `minItems` and `maxItems` keys to customize the messages shown when too few or too many items are selected.
-   */
   errorMessages?: DefaultErrorMessages & {
-    /**
-     * Minimum number of items required to be selected. Triggers a validation error if fewer items are selected.
-     */
     minItems?: string
-    /**
-     * Maximum number of items allowed to be selected. Triggers a validation error if more items are selected.
-     */
     maxItems?: string
   }
 }

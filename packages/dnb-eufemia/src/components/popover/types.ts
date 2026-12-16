@@ -41,9 +41,6 @@ export type PopoverResolvedTargetElement =
 export type PopoverTriggerRenderProps = HTMLAttributes<HTMLElement> & {
   ref: RefCallback<HTMLElement>
   active: boolean
-  /**
-   * Controls the open state when provided. Use together with `onOpenChange`.
-   */
   open: () => void
   close: () => void
   toggle: (next?: boolean) => void
@@ -51,15 +48,9 @@ export type PopoverTriggerRenderProps = HTMLAttributes<HTMLElement> & {
 
 export type PopoverContentRenderProps = {
   active: boolean
-  /**
-   * Controls the open state when provided. Use together with `onOpenChange`.
-   */
   open: () => void
   close: () => void
   toggle: (next?: boolean) => void
-  /**
-   * The `id` of the popover content element, referenced by `aria-controls` on the trigger. Defaults to a generated ID.
-   */
   id: string
 }
 
@@ -78,19 +69,8 @@ export type PopoverTriggerAttributes = HTMLAttributes<HTMLElement> & {
 }
 
 type PopoverPropsBase = {
-  /**
-   * The `id` of the popover content element, referenced by `aria-controls` on the trigger. Defaults to a generated ID.
-   */
   id?: string
-  /**
-   * Preferred placement of the popover relative to the trigger.
-   * Default: `"bottom"`
-   */
   placement?: PopoverPlacement
-  /**
-   * Align the arrow along the axis of the selected `placement` (e.g., left/right for `placement="right"`).
-   * Default: `"center"`
-   */
   arrowPosition?: PopoverArrow
   /**
    * CSS selector that points to the element the arrow should align with. When the popover points vertically it aligns horizontally, and vice versa for horizontal placements.
@@ -101,10 +81,6 @@ type PopoverPropsBase = {
    * Default: `false`
    */
   hideArrow?: boolean
-  /**
-   * Adjust horizontal alignment of the popover body when `placement` is `top`/`bottom`; ignored for other placements.
-   * Default: `"center"`
-   */
   alignOnTarget?: PopoverAlign
   /**
    * Horizontal offset in pixels to adjust the popover placement. Positive values move the popover to the right, negative values move it to the left. Useful for fine-tuning alignment when the default placement needs adjustment.
@@ -115,13 +91,7 @@ type PopoverPropsBase = {
    * Offset in pixels from the edge when the arrow is positioned at the edge. When set, this value replaces the default edge spacing (8px) and arrow boundary (8px). Useful for components like Tooltip that need the arrow closer to the edge.
    */
   arrowEdgeOffset?: number
-  /**
-   * Use fixed positioning so the popover follows the viewport instead of the page scroll.
-   */
   fixedPosition?: boolean
-  /**
-   * Ref forwarded to the popover content element.
-   */
   contentRef?: RefObject<HTMLSpanElement>
   /**
    * Render inline instead of inside the shared Popover portal.
@@ -131,43 +101,19 @@ type PopoverPropsBase = {
    * Forces the popover to recalculate its layout whenever this value changes. Useful when the trigger moves but the DOM tree stays mounted.
    */
   targetRefreshKey?: unknown
-  /**
-   * Disable show/hide animations.
-   */
   noAnimation?: boolean
-  /**
-   * Delay (ms) before the popover becomes active. Useful for hover-triggered popovers.
-   */
   showDelay?: number
-  /**
-   * Delay (ms) before the popover starts hiding. Defaults to `0`.
-   */
   hideDelay?: number
-  /**
-   * Extra `className` applied to the portal wrapper (only when not using `skipPortal`).
-   */
   portalRootClass?: string
-  /**
-   * CSS selector pointing to an element in the document to use as the trigger target.
-   */
   targetSelector?: string
-  /**
-   * Existing DOM element (or ref) used instead of a rendered trigger. Provide `{ horizontalRef, verticalRef }` when horizontal and vertical anchors differ.
-   */
   targetElement?: PopoverTargetElement
   className?: string
-  /**
-   * Alternative content property. Accepts nodes or a render function that receives the same helpers as `content`.
-   */
   children?: ReactNode
   style?: CSSProperties
   /**
    * Optional minimum surface height in rem. Reduced to fit the available space on the resolved side of the trigger. Omit it to keep the natural content height.
    */
   minHeight?: number | string
-  /**
-   * Skips adding `aria-describedby` on the trigger when you handle accessibility yourself.
-   */
   omitDescribedBy?: boolean
   /**
    * Control when the popover automatically flips its placement to fit within the viewport. `initial` (default): Flip placement only on initial open when there's limited space. `scroll`: Flip placement on initial open and during scroll events. `never`: Never automatically flip placement, always use the specified `placement` property.

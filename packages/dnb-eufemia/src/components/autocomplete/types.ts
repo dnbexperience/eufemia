@@ -70,9 +70,6 @@ export type AutocompleteOptionsRender = DrawerListOptionsRender
 export type AutocompleteResultsRender = (props: {
   resultsRef: RefObject<HTMLSpanElement>
   results: ReactNode
-  /**
-   * If set to `true`, the Autocomplete will be rendered initially with a visible and accessible data list / options.
-   */
   open: boolean
   close: () => void
 }) => ReactNode
@@ -107,9 +104,6 @@ export type AutocompleteEventMethods = {
 export type AutocompleteOnTypeParams = {
   value: string
   event: ChangeEvent<HTMLInputElement>
-  /**
-   * The data to show in the list. Can be an array or an object. See [the `data` property](#the-data-property). Can also be given as `children`.
-   */
   data?: DrawerListDataArrayObject | string | null
 } & AutocompleteEventMethods
 
@@ -121,9 +115,6 @@ export type AutocompleteOnFocusParams = {
 export type AutocompleteOnBlurParams = {
   value?: string
   event?: FocusEvent<HTMLInputElement>
-  /**
-   * The data to show in the list. Can be an array or an object. See [the `data` property](#the-data-property). Can also be given as `children`.
-   */
   data?: DrawerListDataArrayObject | string | null
   selectedItem?: number | string
 } & AutocompleteEventMethods
@@ -131,9 +122,6 @@ export type AutocompleteOnBlurParams = {
 export type AutocompleteOnChangeParams = {
   value?: string
   event?: FocusEvent<HTMLInputElement>
-  /**
-   * The data to show in the list. Can be an array or an object. See [the `data` property](#the-data-property). Can also be given as `children`.
-   */
   data: DrawerListDataArrayObject | string | null
   selectedItem?: number | string
 } & AutocompleteEventMethods
@@ -147,9 +135,6 @@ export type AutocompleteOnSelectParams = {
   activeItem: number | string
   selectedItem?: number | string | null
   value: string | number
-  /**
-   * The data to show in the list. Can be an array or an object. See [the `data` property](#the-data-property). Can also be given as `children`.
-   */
   data: DrawerListDataArrayObject | string | null
   event: SyntheticEvent
 } & AutocompleteEventMethods
@@ -346,7 +331,7 @@ export type AutocompleteProps = {
    */
   size?: DrawerListProps['size']
   /**
-   * The data to show in the list. Can be an array or an object. See [the `data` property](#the-data-property). Can also be given as `children`.
+   * The data to show in the list. Can be an array, an object or a function that returns one of them. See [the `data` property](#the-data-property). Can also be given as `children`.
    */
   data?: DrawerListData
   /**

@@ -22,9 +22,6 @@ import type { SpacingProps } from '../../shared/types'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 export type GlobalErrorLink = {
-  /**
-   * Overwrites the default text for the provided `statusCode`.
-   */
   text: string
   url: string
 }
@@ -90,13 +87,7 @@ export type GlobalErrorTranslationContent = {
 export type GlobalErrorTranslation = {
   404?: GlobalErrorTranslationContent
   500?: GlobalErrorTranslationContent
-  /**
-   * Overwrites the default error message code text `Feilmeldingskode: %statusCode`.
-   */
   errorMessageCode?: ReactNode
-  /**
-   * Overwrites the default additional help text `Her er noen lenker som kanskje kan hjelpe:`. This text is only rendered when `links` are provided.
-   */
   help?: ReactNode
 }
 

@@ -34,11 +34,11 @@ The property tables come from the `*Docs.ts` file next to a component, such as `
 Two checks keep the docs and the types in sync, and fail in CI when they drift:
 
 - The ESLint rule `docs-types/sync-docs-jsdoc` requires the JSDoc of each documented prop to match its `doc` and `defaultValue`.
-- `yarn workspace @dnb/eufemia test:types:docs` requires every prop declared in the component's directory to be documented, and every documented prop to exist on the type.
+- `yarn workspace @dnb/eufemia test:types:docs` requires every prop that the documented props type declares in the component's directory to be documented, and every documented prop to exist on that type.
 
 A `ButtonProperties` or `ButtonEvents` export documents the `ButtonProps` or `ButtonAllProps` type in the same directory. When the type has another name, add it to `PROPS_TYPE_OVERRIDES` in `packages/dnb-eufemia/scripts/tools/checkPropertiesDocs.ts`.
 
-To leave a prop out of the docs, tag it `@internal` in its JSDoc, or set its key to `undefined` in the `*Docs.ts` file, such as for a prop from a spread that the component does not support.
+To leave a prop out of the docs, tag it `@internal` or `@private` in its JSDoc, or set its key to `undefined` in the `*Docs.ts` file, such as for a prop from a spread that the component does not support. The check also skips props that start with `_`, props typed `never`, `className`, `style`, and props named after a component, such as `Button` on the Provider. A link row, such as `'[Input](/web/components/input/properties)'`, covers the props that the linked docs document, when the component reuses their type.
 
 ## Sidebar navigation
 

@@ -18,13 +18,7 @@ export type DataContextAtProps = ComponentProps & {
    * JSON Pointer path to where in the outer DataContext source to point at. Defaults to `/`.
    */
   path?: string
-  /**
-   * True to iterate elements at given path based on the source data, including the index in the outer path, instead of just rendering children once.
-   */
   iterate?: boolean
-  /**
-   * Features with given path as root for the DataContext.
-   */
   children?: ReactNode
 }
 
@@ -219,9 +213,6 @@ function ScopedContextProvider({
   children,
 }: {
   value: ContextState
-  /**
-   * Features with given path as root for the DataContext.
-   */
   children?: ReactNode
 }) {
   const dataContextRef = useRef<ContextState>(undefined)

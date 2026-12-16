@@ -103,7 +103,7 @@ export type DialogContentProps = Omit<DialogActionProps, 'children'> & {
   scrollbarGutter?: 'stable' | false
 
   /**
-   * The content of the dialog. If a function is given, it gets the dialog properties and a `close` method as arguments, e.g. `({ close }) => ...`. Not used when `modalContent` is set.
+   * The content of the dialog. If a function is given, it receives an object with a `close` method, e.g. `({ close }) => ...`. Not used when `modalContent` is set.
    */
   children?: ReactNode | ((props: DialogContentProps) => ReactNode)
 }

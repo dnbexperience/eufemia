@@ -149,19 +149,10 @@ function BadgeRoot({
   buttonSide,
   content,
 }: {
-  /**
-   * Content to display the badge on top of.
-   */
   children: ReactNode
-  /**
-   * Custom `className` for the component.
-   */
   className?: string
   style?: CSSProperties
   buttonSide?: BadgeProps['horizontal']
-  /**
-   * Content of the component. Without content, the `notification` variant is shown as a small dot, and requires a `label`.
-   */
   content?: ReactNode
 }) {
   const rootRef = useRef<HTMLSpanElement>(null)
@@ -343,13 +334,7 @@ function BadgeIcon({
   icon,
   skeleton,
 }: {
-  /**
-   * Icon shown before the `content` of the `"information"` variant. Primary Icons can be set as a string (e.g. `icon="calendar"`), other icons, a [CountryFlag](/web/components/country-flag) or a logo should be set as React elements. Has no effect on other variants.
-   */
   icon: IconIcon
-  /**
-   * Applies loading skeleton.
-   */
   skeleton: SkeletonShow
 }) {
   if (isIconElement(icon)) {

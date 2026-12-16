@@ -7,13 +7,7 @@ import useTranslation from '../../hooks/useTranslation'
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
 
 export type ValueBooleanProps = ValueProps<boolean> & {
-  /**
-   * The text to use when the value is true.
-   */
   trueText?: ReactNode
-  /**
-   * The text to use when the value is false.
-   */
   falseText?: ReactNode
 }
 

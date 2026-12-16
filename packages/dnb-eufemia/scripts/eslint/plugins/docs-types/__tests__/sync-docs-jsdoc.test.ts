@@ -75,6 +75,35 @@ tester.run('sync-docs-jsdoc', rule, {
       filename: path.join(fixturesDir, 'basic/types.ts'),
     },
 
+    // ── An internal prop with the name of a documented prop ──
+    {
+      code: `
+        type BasicOwnProps = {
+          /** @internal Set by a parent component. */
+          content?: string
+        }
+      `,
+      filename: path.join(fixturesDir, 'basic/types.ts'),
+    },
+
+    // ── requireJsdoc: true — a prop with the same name in another type ──
+    {
+      code: `
+        export type BasicChangeEvent = {
+          content?: string
+        }
+        export type BasicProps = {
+          /**
+           * Content of the component.
+           */
+          content?: string
+          element?: ComponentType<{ label?: string }>
+        } & ({ label?: never } | { label?: undefined })
+      `,
+      filename: path.join(fixturesDir, 'basic/types.ts'),
+      options: [{ requireJsdoc: true }],
+    },
+
     // ── No Docs file in the directory — no error ──
     {
       code: `

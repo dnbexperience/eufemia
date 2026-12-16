@@ -45,9 +45,6 @@ export type FormVisibilityProps = {
    * A unique identifier for the wrapper element. When set, the children are wrapped in an element with this `id`.
    */
   id?: string
-  /**
-   * Control visibility directly using the `visible` property. When used alongside other conditions, the `visible` property takes precedence.
-   */
   visible?: boolean
   /**
    * Given data context path must be defined to show children.
@@ -96,9 +93,6 @@ export type FormVisibilityProps = {
    * When visibility is hidden, and `keepInDOM` is `true`, pass these properties to the children.
    */
   fieldPropsWhenHidden?: UseFieldProps & DataAttributes & AriaAttributes
-  /**
-   * Contents.
-   */
   children: ReactNode
 
   /**

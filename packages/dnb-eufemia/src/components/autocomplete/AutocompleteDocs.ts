@@ -2,7 +2,7 @@ import type { PropertiesTableProps } from '../../shared/types'
 
 export const AutocompleteProperties: PropertiesTableProps = {
   data: {
-    doc: 'The data to show in the list. Can be an array or an object. See [the `data` property](#the-data-property). Can also be given as `children`.',
+    doc: 'The data to show in the list. Can be an array, an object or a function that returns one of them. See [the `data` property](#the-data-property). Can also be given as `children`.',
     type: 'DrawerListData',
     status: 'optional',
   },

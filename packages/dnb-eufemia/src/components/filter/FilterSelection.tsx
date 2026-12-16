@@ -10,21 +10,9 @@ export type FilterSelectionItem = {
 }
 
 export type FilterSelectionProps = {
-  /**
-   * Label for the selection filter.
-   */
   label: string
-  /**
-   * Unique key for this filter group. Individual selections are stored as `filterKey/value` entries in the filter state.
-   */
   filterKey: string
-  /**
-   * When `true`, the accordion starts expanded. The state is remembered across panel opens.
-   */
   defaultOpen?: boolean
-  /**
-   * Array of selectable items. Each item has a `value` (string) and `label` (string).
-   */
   data: FilterSelectionItem[]
 }
 

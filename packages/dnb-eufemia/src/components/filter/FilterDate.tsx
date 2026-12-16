@@ -8,17 +8,8 @@ import useMedia from '../../shared/useMedia'
 import formatDateRange from './utils/formatDateRange'
 
 export type FilterDateProps = {
-  /**
-   * Label for the date filter. Defaults to the locale translation (e.g. "Dato" in Norwegian, "Date" in English).
-   */
   label?: string
-  /**
-   * Unique key for this filter in the state. Defaults to `"date"`.
-   */
   filterKey?: string
-  /**
-   * When `true`, the accordion starts expanded. The state is remembered across panel opens.
-   */
   defaultOpen?: boolean
 } & Omit<DatePickerProps, 'onChange' | 'label'>
 

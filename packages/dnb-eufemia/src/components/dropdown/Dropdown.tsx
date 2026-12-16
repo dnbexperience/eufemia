@@ -322,9 +322,6 @@ const DropdownComponent = memo(function DropdownComponent({
   const onTriggerKeyDownHandler = useCallback(
     (e: KeyboardEvent<HTMLButtonElement>) => {
       const { onKeyDown } = (attributesRef.current || {}) as {
-        /**
-         * Will be called when a key is pressed while the trigger button has focus. Call `event.preventDefault()` to skip the built-in key handling, such as opening the list.
-         */
         onKeyDown?: (event: KeyboardEvent<HTMLButtonElement>) => void
       }
       onKeyDown?.(e)

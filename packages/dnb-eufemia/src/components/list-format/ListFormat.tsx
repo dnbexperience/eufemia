@@ -124,13 +124,7 @@ export function listFormat(
       type: 'conjunction',
     },
   }: {
-    /**
-     * Locale used to format the value when variant is `text`. Defaults to the shared Provider locale.
-     */
     locale?: InternalLocale
-    /**
-     * Formatting options for the value when variant is `text`. See the [Intl.ListFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/ListFormat/ListFormat) documentation.
-     */
     format?: ListFormatProps['format']
   } = {}
 ) {

@@ -5,9 +5,6 @@ import useReportError from './useReportError'
 
 export type UseHandleStatusProps = {
   outerContext: ContextState
-  /**
-   * Prevents uncommitted changes before the form is submitted. Will display an error message if user tries to submit without committing their changes.
-   */
   preventUncommittedChanges: boolean
   error: Error
   name?: string
@@ -46,9 +43,6 @@ export function useShowStatus({
 }: {
   outerContext: ContextState
   hasContentChanged: boolean
-  /**
-   * Prevents uncommitted changes before the form is submitted. Will display an error message if user tries to submit without committing their changes.
-   */
   preventUncommittedChanges: boolean
 }) {
   // We just use "showAllErrors" from the outerContext to determine if we should show the status.

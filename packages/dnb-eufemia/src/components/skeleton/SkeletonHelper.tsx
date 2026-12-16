@@ -19,9 +19,6 @@ export type SkeletonMethods = 'shape' | 'font' | 'code'
 export type SkeletonContextValue = ContextProps & {
   translation?: {
     Skeleton?: {
-      /**
-       * Is used for screen reader text translation, defined in the translation files. You can set a custom text if needed.
-       */
       ariaBusy?: string
     }
   }
@@ -109,9 +106,6 @@ export const createSkeletonClass = (
 
 export type SkeletonAutoSizeProps = {
   __element?: ElementType
-  /**
-   * The content to wrap. Nested Eufemia components show their skeleton while `show` is `true`. When `figure` is set, the content is hidden while the skeleton figure is shown.
-   */
   children?: ReactNode
   className?: string
   style?: CSSProperties

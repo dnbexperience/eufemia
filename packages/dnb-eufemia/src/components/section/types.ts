@@ -89,9 +89,6 @@ export type SectionProps = {
 }
 
 type SectionSpacingProps = Omit<SpacingProps, 'innerSpace'> & {
-  /**
-   * Will add a padding around the content. Also supports media query breakpoints like `{small: { top: 'medium' }}`.
-   */
   innerSpace?: InnerSpaceType
 }
 

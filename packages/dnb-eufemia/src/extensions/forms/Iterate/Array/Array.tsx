@@ -515,9 +515,6 @@ type ArrayElementProps = {
   elementRef: RefObject<HTMLDivElement>
   arrayItems: Array<IterateItemContextState>
   omitFlex?: boolean
-  /**
-   * `React.ReactNode` or a function so you can get the current value as the first function parameter, and the index as the second parameter as well as the array of internal items as the third parameter.
-   */
   children: ElementChild | Array<ElementChild>
 }
 

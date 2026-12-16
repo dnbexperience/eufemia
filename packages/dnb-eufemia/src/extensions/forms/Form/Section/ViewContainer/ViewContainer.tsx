@@ -13,13 +13,7 @@ import SectionContainerContext from '../containers/SectionContainerContext'
 import withComponentMarkers from '../../../../../shared/helpers/withComponentMarkers'
 
 export type FormSectionViewContainerProps = {
-  /**
-   * The title of the container.
-   */
   title?: ReactNode
-  /**
-   * Callback for the edit button.
-   */
   onEdit?: () => void
 }
 

@@ -5,29 +5,11 @@ import Accordion from '../accordion/Accordion'
 import { FilterContext } from './FilterContext'
 
 export type FilterItemProps = {
-  /**
-   * Label displayed for this filter section.
-   */
   label: string
-  /**
-   * Unique key identifying this filter in the state.
-   */
   filterKey: string
-  /**
-   * When `true`, the accordion starts expanded. The open/closed state is remembered across panel opens without a page refresh.
-   */
   defaultOpen?: boolean
-  /**
-   * Custom CSS class name.
-   */
   className?: string
-  /**
-   * Called when the user expands or collapses the item. Receives `true` when expanded and `false` when collapsed.
-   */
   onOpenChange?: (open: boolean) => void
-  /**
-   * Filter content rendered inside the item.
-   */
   children?: ReactNode
 }
 

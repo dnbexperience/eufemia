@@ -12,9 +12,6 @@ export type ListShowMoreButtonSharedState = {
 }
 
 export type ListShowMoreButtonProps = {
-  /**
-   * Shared identifier that links this button to a `List.Container` with the same `id`. Controls the expanded/collapsed state via `useSharedState`.
-   */
   id: string
   /**
    * Button label shown when the list is collapsed. Defaults to the localized `List.showMore` translation.

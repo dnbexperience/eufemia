@@ -79,34 +79,13 @@ export type ItemAccordionProps = {
 const ItemAccordionContext = createContext<{
   openState: boolean
   pending?: boolean
-  /**
-   * If set to `true`, the accordion is visually dimmed and interaction is prevented. Sets `aria-disabled`, removes tabbing, and disables click/keyboard handlers.
-   * Default: `false`
-   */
   disabled?: boolean
   skeleton?: boolean
-  /**
-   * When `true`, keeps the accordion content in the DOM when closed. Defaults to `false`.
-   * Default: `false`
-   */
   keepInDOM?: boolean
-  /**
-   * When `true`, keeps closed content findable by the browser's find-in-page feature. Defaults to the value of `keepInDOM`.
-   */
   openOnFind?: boolean
-  /**
-   * Placement of the chevron icon. Defaults to `right`. Use `left` to show the chevron on the left side.
-   * Default: `"right"`
-   */
   chevronPosition?: ItemAccordionIconPosition
   accordionId: string
-  /**
-   * Optional icon for the accordion header (e.g. `fish_medium`).
-   */
   icon?: IconIcon
-  /**
-   * Optional title for the accordion header.
-   */
   title?: ReactNode
   handleToggle: (
     event: ReactMouseEvent<HTMLDivElement, MouseEvent>
@@ -209,9 +188,6 @@ withComponentMarkers(ItemAccordion, {
 })
 
 export type AccordionHeaderProps = {
-  /**
-   * Fired when the user clicks or activates the accordion header (click or Enter/Space key). In controlled mode (when `open` is provided), use this to update the `open` prop. Receives the native event.
-   */
   onClick?: (event: ReactMouseEvent<HTMLDivElement, MouseEvent>) => void
 } & ItemContentProps
 

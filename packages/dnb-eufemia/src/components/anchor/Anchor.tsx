@@ -35,9 +35,6 @@ type ReactRouterLink = Omit<
   AnchorHTMLAttributes<HTMLAnchorElement>,
   'href'
 > & {
-  /**
-   * Use this property only if you are using a router Link component as the `element` that uses the `to` property to declare the navigation url. Values using a script-executing protocol (`javascript:` or `vbscript:`) are removed for security reasons.
-   */
   to: string | { pathname?: string; search?: string; has?: string }
 }
 
@@ -47,14 +44,7 @@ export type AnchorProps = {
    */
   element?:
     | DynamicElement<HTMLAnchorElement | AnchorAllProps>
-    | ComponentType<
-        ReactRouterLink & {
-          /**
-           * Ref forwarded to the rendered anchor element.
-           */
-          ref?: Ref<HTMLAnchorElement>
-        }
-      >
+    | ComponentType<ReactRouterLink & { ref?: Ref<HTMLAnchorElement> }>
   /**
    * Relative or absolute url. Values using a script-executing protocol (`javascript:` or `vbscript:`) are removed for security reasons.
    */
@@ -184,12 +174,7 @@ export function AnchorComponent(localProps: AnchorAllProps) {
     ...rest
   } = allProps
 
-  const attributes = rest as ElementAllProps & {
-    /**
-     * Use this property only if you are using a router Link component as the `element` that uses the `to` property to declare the navigation url. Values using a script-executing protocol (`javascript:` or `vbscript:`) are removed for security reasons.
-     */
-    to: string | undefined
-  }
+  const attributes = rest as ElementAllProps & { to: string | undefined }
   const internalId = useId(id)
   const as = element || 'a'
   const isDisabled = disabled

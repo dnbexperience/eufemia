@@ -964,12 +964,8 @@ function isFragment(fragment: ReactNode) {
 
 function fragmentHasChildren(fragment: ReactNode) {
   return (
-    isValidElement<{
-      /**
-       * The field or fields to render inside the block, next to the label and the status messages.
-       */
-      children?: ReactNode
-    }>(fragment) && Children.count(fragment.props.children) > 0
+    isValidElement<{ children?: ReactNode }>(fragment) &&
+    Children.count(fragment.props.children) > 0
   )
 }
 
@@ -977,12 +973,7 @@ function fragmentHasOnlyUndefinedChildren(fragment: ReactNode) {
   const isUndefined = (child) => child === undefined
 
   return (
-    isValidElement<{
-      /**
-       * The field or fields to render inside the block, next to the label and the status messages.
-       */
-      children?: ReactNode
-    }>(fragment) &&
+    isValidElement<{ children?: ReactNode }>(fragment) &&
     Children.toArray(fragment.props.children).every(isUndefined)
   )
 }

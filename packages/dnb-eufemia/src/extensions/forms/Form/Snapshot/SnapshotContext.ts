@@ -6,9 +6,6 @@ import type { SnapshotName } from './Snapshot'
 export type SnapshotMap = RefObject<Map<Path, unknown>>
 
 export type SnapshotContextState = {
-  /**
-   * A unique name for the sliced snapshot area.
-   */
   name: SnapshotName
   setMountedField: (
     path: Path,

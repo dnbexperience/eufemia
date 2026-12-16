@@ -93,6 +93,12 @@ export const animateProperty: PropertiesTableProps[string] = {
   status: 'optional',
 }
 
+export const elementProperty: PropertiesTableProps[string] = {
+  doc: 'Define the HTML element of the component. Defaults to `span`.',
+  type: 'string',
+  status: 'optional',
+}
+
 export const spacingProperties: PropertiesTableProps[string] = {
   doc: 'Spacing properties like `top` or `bottom` are supported.',
   type: ['string', 'object'],
@@ -120,6 +126,7 @@ export const SharedValueProperties: PropertiesTableProps = {
   auxiliarySize: auxiliarySizeProperty,
   colorizeBySign: colorizeBySignProperty,
   animate: animateProperty,
+  element: elementProperty,
   '[Space](/web/layout-and-typography/layout/space/properties)':
     spacingProperties,
 }

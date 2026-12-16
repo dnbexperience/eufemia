@@ -50,16 +50,10 @@ import CheckIcon from './CheckIcon'
 export type CheckboxLabelPosition = 'left' | 'right'
 export type CheckboxSize = 'default' | 'medium' | 'large'
 export type CheckboxOnChangeParams = {
-  /**
-   * Determine whether the checkbox is checked or not. The default is `false`.
-   */
   checked: boolean
   event: ChangeEvent<HTMLInputElement>
 }
 export type CheckboxOnClickParams = MouseEvent<HTMLInputElement> & {
-  /**
-   * Determine whether the checkbox is checked or not. The default is `false`.
-   */
   checked: boolean
   event: MouseEvent<HTMLInputElement>
 }
@@ -106,6 +100,9 @@ export type CheckboxProps = {
    * The `value` attribute of the input element. It is only set while the checkbox is checked.
    */
   value?: string
+  /**
+   * Define the element used for the checkbox input, such as `span`. Defaults to `input`.
+   */
   element?: ElementType
   /**
    * If set to `true`, an overlaying skeleton with animation will be shown.

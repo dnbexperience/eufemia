@@ -159,9 +159,6 @@ function ToggleButton(ownProps: ToggleButtonProps) {
       checked: isChecked,
       event,
     }: {
-      /**
-       * Determine whether the ToggleButton is checked or not. The default will be `false`.
-       */
       checked: boolean
       event: SyntheticEvent
     }) => {

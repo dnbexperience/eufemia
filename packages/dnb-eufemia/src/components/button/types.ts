@@ -55,9 +55,6 @@ type ReactRouterLink = Omit<
   AnchorHTMLAttributes<HTMLAnchorElement>,
   'href'
 > & {
-  /**
-   * Use this property only if you are using a router Link component as the `element` that uses the `to` property to declare the navigation url.
-   */
   to:
     | string
     | {
@@ -69,14 +66,7 @@ type ReactRouterLink = Omit<
 
 export type ButtonElement =
   | DynamicElement<HTMLButtonElement | HTMLAnchorElement | AnchorProps>
-  | ComponentType<
-      ReactRouterLink & {
-        /**
-         * By providing a `React.Ref` we can get the internally used button or anchor element (DOM).
-         */
-        ref?: Ref<HTMLAnchorElement>
-      }
-    >
+  | ComponentType<ReactRouterLink & { ref?: Ref<HTMLAnchorElement> }>
   | ReactNode
 
 export type ButtonClickEvent = {

@@ -6,17 +6,8 @@ import { extendPropsWithContext } from '../../shared/component-helper'
 
 const variantConfig: {
   [key: string]: {
-    /**
-     * Delay in milliseconds before the announcement is made. Defaults to `1000` for the `text` variant and `-1` (announced as content changes, without a delay) for the `content` variant.
-     */
     delay: AriaLiveAllProps['delay']
-    /**
-     * Whether to show the children or not. Defaults to `false` for the `text` variant and `true` for the `content` variant.
-     */
     showAnnouncement: AriaLiveAllProps['showAnnouncement']
-    /**
-     * If `true`, assistive technologies will present the entire region as a whole. If `false`, only additions will be announced. Defaults to `true` for the `text` variant and `false` for the `content` variant.
-     */
     atomic?: AriaLiveAllProps['atomic']
   }
 } = {
@@ -34,9 +25,6 @@ const variantConfig: {
 
 const priorityConfig: {
   [key: string]: {
-    /**
-     * The politeness level of the announcement. Can be `off`, `polite`, or `assertive`.
-     */
     politeness: AriaLiveAllProps['politeness']
   }
 } = {
@@ -68,9 +56,6 @@ type UseAriaLiveReturn = Omit<
   'aria-atomic': HTMLAttributes<HTMLElement>['aria-atomic']
   'aria-relevant': HTMLAttributes<HTMLElement>['aria-relevant']
   className: string
-  /**
-   * The content that will be announced to the user.
-   */
   children: ReactNode
 }
 

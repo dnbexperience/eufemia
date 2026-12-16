@@ -13,14 +13,7 @@ import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 type ContentOwnProps = {
   element?: ElementType
-  /**
-   * Layout direction for the content items.
-   * Default: `"horizontal"`
-   */
   direction?: 'horizontal' | 'vertical'
-  /**
-   * Applies skeleton loading state to all Stat sub-components.
-   */
   skeleton?: SkeletonShow
 }
 

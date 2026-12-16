@@ -37,9 +37,6 @@ declare global {
 }
 
 export type DateFormatOptions = {
-  /**
-   * A string in [Intl.DateTimeFormat locale](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl#locales_argument) format. Duration formatting supports all locales using the browser's built-in internationalization. Defaults to `nb-NO`.
-   */
   locale?: AnyLocale
   options?: Intl.DateTimeFormatOptions
   timeZone?: string

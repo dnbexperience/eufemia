@@ -51,20 +51,11 @@ export type FieldDateOfBirthProps = Omit<
   FieldPropsWithExtraValue<string, AdditionalArgs, undefined | string>,
   'layout' | 'layoutOptions'
 > & {
-  /**
-   * Using this prop you can disable the default validation.
-   */
   validate?: boolean
-  /**
-   * Defines the date format. The default value is `yyyy-MM-dd`.
-   */
   dateFormat?: string
   onDayChange?: (value: string | undefined) => void
   onMonthChange?: (value: string | undefined) => void
   onYearChange?: (value: string | undefined) => void
-  /**
-   * Custom validator function that is triggered when the user leaves a field (e.g., blurring a text input or closing a dropdown). The function can be either asynchronous or synchronous. The first parameter is the value, and the second parameter returns an object containing { errorMessages, connectWithPath, validators }. Defaults to date of birth validation, using `dateOfBirthValidator`. Can be disabled using `false`.
-   */
   onBlurValidator?: DateOfBirthValidator | false
 }
 

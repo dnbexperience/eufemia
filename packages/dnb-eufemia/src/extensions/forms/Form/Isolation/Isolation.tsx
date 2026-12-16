@@ -348,9 +348,6 @@ function IsolationDataContextBridge({
   children,
 }: {
   dataContextRef: RefObject<ContextState | null>
-  /**
-   * Provide a ref to a function that can be called from any location to commit the data to the form.
-   */
   commitHandleRef?: IsolationProps<JsonObject>['commitHandleRef']
   children: ReactNode
 }) {

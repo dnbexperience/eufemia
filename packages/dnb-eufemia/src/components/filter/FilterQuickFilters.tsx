@@ -4,13 +4,7 @@ import { useSpacing } from '../space/SpacingUtils'
 import type { SpacingProps } from '../../shared/types'
 
 export type FilterQuickFiltersProps = {
-  /**
-   * Custom CSS class name.
-   */
   className?: string
-  /**
-   * Quick filter toggle buttons or other controls.
-   */
   children?: ReactNode
 } & SpacingProps
 

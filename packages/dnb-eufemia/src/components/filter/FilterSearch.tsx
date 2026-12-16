@@ -12,21 +12,9 @@ import ProgressIndicator from '../progress-indicator/ProgressIndicator'
 import { FilterContext } from './FilterContext'
 
 export type FilterSearchProps = {
-  /**
-   * Label for the search input.
-   */
   label: string
-  /**
-   * When set to `"manual"`, the search state is only updated when the user presses Enter or clicks the submit button. Automatically applies `type="search"` and explicitly shows the submit button.
-   */
   submitBehavior?: 'manual'
-  /**
-   * Called when the search input value changes. Receives the new value string.
-   */
   onChange?: (value: string) => void
-  /**
-   * Custom CSS class name.
-   */
   className?: string
 } & Omit<
   InputProps,

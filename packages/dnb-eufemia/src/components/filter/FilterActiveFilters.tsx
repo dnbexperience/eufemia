@@ -11,29 +11,11 @@ import ScrollView from '../scroll-view/ScrollView'
 import Flex from '../flex/Flex'
 
 export type FilterActiveFiltersProps = {
-  /**
-   * Accessible label for the active filters group. Defaults to `"Aktive filtre"`.
-   */
   label?: string
-  /**
-   * When `true`, each tag is prefixed with the category name (e.g. "Betalingstype: Kort" instead of "Kort").
-   */
   showCategoryLabel?: boolean
-  /**
-   * When the number of active filters exceeds this threshold, tags are shown inside a collapsible accordion with a scrollable area and a "Clear all" button.
-   */
   collapsibleThreshold?: number
-  /**
-   * Keeps collapsed active filters findable by the browser's find-in-page feature. Matching content expands the active filters. Defaults to `false`.
-   */
   openOnFind?: boolean
-  /**
-   * Called when a filter tag is removed by the user. Receives the `filterKey` of the removed filter.
-   */
   onRemove?: (filterKey: string) => void
-  /**
-   * Custom CSS class name.
-   */
   className?: string
 }
 

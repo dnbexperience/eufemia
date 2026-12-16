@@ -31,17 +31,8 @@ import FieldPropsProvider from '../../../Field/Provider'
 import SectionContext from '../SectionContext'
 
 export type FormSectionEditContainerProps = {
-  /**
-   * The title of the container.
-   */
   title?: ReactNode
-  /**
-   * Callback for the done button. Return a Promise to keep the section in edit mode until it settles: it switches to view mode when the Promise resolves, and stays in edit mode when it rejects. Any other return value is ignored. If the Promise does not settle within `asyncSubmitTimeout` (30 seconds by default), the section re-enables itself and stays in edit mode.
-   */
   onDone?: () => void
-  /**
-   * Callback for the cancel button.
-   */
   onCancel?: () => void
   /**
    * Prevents form submission and Wizard navigation while the section is in edit mode, until the Done or Cancel button is selected. Requires Form.Section to have a path.

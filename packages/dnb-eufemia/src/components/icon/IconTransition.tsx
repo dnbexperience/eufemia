@@ -177,9 +177,6 @@ transition.isSupported =
 function extractPathD(iconFn: IconFunction): string {
   const svg = iconFn() as React.ReactElement<
     React.SVGProps<SVGSVGElement> & {
-      /**
-       * The icon to render, as an alternative to `icon`. When both are set, `icon` is used.
-       */
       children?: React.ReactElement<{ d?: string }>
     }
   >

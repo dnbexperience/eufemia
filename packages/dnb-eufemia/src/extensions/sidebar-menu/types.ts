@@ -187,18 +187,7 @@ export type SidebarMenuController = {
 }
 
 export type SidebarMenuDataProps = Omit<SidebarMenuRootProps, 'children'> &
-  (
-    | SidebarMenuContent
-    | {
-        /**
-         * Recursive items used to render a menu from data.
-         */
-        data?: never /**
-         * Top-level switchable sections and their recursive items.
-         */
-        sections?: never
-      }
-  )
+  (SidebarMenuContent | { data?: never; sections?: never })
 
 export type SidebarMenuItemProps = {
   /**
@@ -378,10 +367,12 @@ export type SidebarMenuGroupProps = SidebarMenuGroupBaseProps &
         /**
          * Unique id used for selection. Required for linked groups and generated for non-linked groups when omitted.
          */
-        id: string /**
+        id: string
+        /**
          * Makes the group title a page link without making it collapsible.
          */
-        href: string /**
+        href: string
+        /**
          * Router destination passed to element.
          */
         to?: string
@@ -390,10 +381,12 @@ export type SidebarMenuGroupProps = SidebarMenuGroupBaseProps &
         /**
          * Unique id used for selection. Required for linked groups and generated for non-linked groups when omitted.
          */
-        id: string /**
+        id: string
+        /**
          * Router destination passed to element.
          */
-        to: string /**
+        to: string
+        /**
          * Makes the group title a page link without making it collapsible.
          */
         href?: string
@@ -402,12 +395,8 @@ export type SidebarMenuGroupProps = SidebarMenuGroupBaseProps &
         /**
          * Unique id used for selection. Required for linked groups and generated for non-linked groups when omitted.
          */
-        id?: string /**
-         * Makes the group title a page link without making it collapsible.
-         */
-        href?: undefined /**
-         * Router destination passed to element.
-         */
+        id?: string
+        href?: undefined
         to?: undefined
       }
   )

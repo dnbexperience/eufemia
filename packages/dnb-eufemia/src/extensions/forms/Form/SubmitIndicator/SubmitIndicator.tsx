@@ -15,26 +15,11 @@ import withComponentMarkers from '../../../../shared/helpers/withComponentMarker
 import DotsIndicator from '../../../../shared/internal/DotsIndicator'
 
 export type FormSubmitIndicatorProps = {
-  /**
-   * Provide `pending` to make the dots visible.
-   */
   state: SubmitState
-  /**
-   * Unique id set on the root element.
-   */
   id?: string
-  /**
-   * Provide a label that will be shown next to the indicator.
-   */
   label?: ReactNode
-  /**
-   * If `true`, the label will be shown. Defaults to `false`.
-   */
   showLabel?: boolean
   className?: string
-  /**
-   * If content is provided, the component will try to find out if the indicator needs to be put on a new row or not. This way it will animate the height nicely.
-   */
   children?: ReactNode
 } & SpaceProps
 

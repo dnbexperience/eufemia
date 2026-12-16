@@ -19,17 +19,8 @@ import {
 import { format } from 'date-fns'
 
 export type ValueDateProps = StringValueProps & {
-  /**
-   * Defines the variant of the date. Can be `long`, `short` or `numeric`. Defaults to `long`.
-   */
   variant?: 'long' | 'short' | 'numeric'
-  /**
-   * Defines the locale of the date. Defaults to the locale from context, which is `nb-NO` unless set.
-   */
   locale?: AnyLocale
-  /**
-   * Defines the date format for handling the internal date value. The default value is `yyyy-MM-dd`.
-   */
   dateFormat?: string
 }
 

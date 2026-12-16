@@ -7,9 +7,6 @@ import SharedContext from '../../../../shared/Context'
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
 
 export type ValueTimeProps = StringValueProps & {
-  /**
-   * Defines the locale used for formatting the time value. Defaults to the locale from context.
-   */
   locale?: AnyLocale
 }
 

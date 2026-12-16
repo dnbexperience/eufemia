@@ -120,7 +120,9 @@ type DocsGroup = {
   exports: string
   keys: Map<string, { removed: boolean }>
   // Docs groups named by link rows, such as `FlexContainer` for
-  // `[Flex.Container](/uilib/layout/flex/container/properties)`.
+  // `[Flex.Container](/uilib/layout/flex/container/properties)`. A link row
+  // covers the props that the named group documents, when they are the same
+  // declarations, such as the spacing props for `[Space](…)`.
   links: Set<string>
 }
 
@@ -188,7 +190,9 @@ export async function findPropertiesDocsProblems({
       exports: string[]
     }
   >()
-  const keysByGroupName = new Map<string, Set<string>>()
+  // The documented declarations of each docs group, for the link rows that
+  // name it.
+  const declarationsByGroupName = new Map<string, Set<ts.Node>>()
 
   // A prop is documented once per directory, such as an Accordion prop that
   // Accordion.Group also accepts.
@@ -208,11 +212,9 @@ export async function findPropertiesDocsProblems({
     documentedDeclarations.set(dir, dirDeclarations)
 
     for (const [name, group] of await getDocsGroups(file, checker)) {
-      const groupKeys = keysByGroupName.get(name) ?? new Set<string>()
-      keysByGroupName.set(name, groupKeys)
-      for (const key of group.keys.keys()) {
-        groupKeys.add(key)
-      }
+      const groupDeclarations =
+        declarationsByGroupName.get(name) ?? new Set<ts.Node>()
+      declarationsByGroupName.set(name, groupDeclarations)
 
       const overrideKey = `${relativeFile}#${name}`
       let candidates: ts.DeclarationStatement[][]
@@ -310,6 +312,7 @@ export async function findPropertiesDocsProblems({
         for (const declaration of checked.props.get(key)?.declarations ??
           []) {
           dirDeclarations.add(declaration)
+          groupDeclarations.add(declaration)
         }
       }
     }
@@ -334,7 +337,11 @@ export async function findPropertiesDocsProblems({
         // Props named after a component, such as `Button` on the Provider,
         // pass props on to it and are documented together.
         /^[A-Z]/.test(key) ||
-        [...links].some((link) => keysByGroupName.get(link)?.has(key)) ||
+        symbol.declarations?.some((declaration) =>
+          [...links].some((link) =>
+            declarationsByGroupName.get(link)?.has(declaration)
+          )
+        ) ||
         !isDeclaredIn(symbol, dir) ||
         isInternal(symbol) ||
         isBlocked(symbol) ||
@@ -376,7 +383,11 @@ async function getDocsGroups(
   const ownExports = (
     moduleSymbol ? checker.getExportsOfModule(moduleSymbol) : []
   ).filter((symbol) =>
-    symbol.declarations?.some(
+    // Such as `export const X = {}` or `const X = {}; export { X }`.
+    (symbol.flags & ts.SymbolFlags.Alias
+      ? checker.getAliasedSymbol(symbol)
+      : symbol
+    ).declarations?.some(
       (declaration) =>
         ts.isVariableDeclaration(declaration) &&
         declaration.getSourceFile() === file

@@ -2,9 +2,6 @@ import { AmountBase, type AmountProps } from './Amount'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 export type CurrencyProps = Omit<AmountProps, 'percent'> & {
-  /**
-   * Formats the value as a percentage.
-   */
   percent?: never
 }
 

@@ -19,9 +19,6 @@ export type * from './types'
 
 type SectionReturnParams = Record<string, unknown> & {
   className: string
-  /**
-   * By providing a `React.Ref` we can get the internally used element (DOM), e.g. `ref={myRef}` by using `React.useRef(null)`.
-   */
   ref: RefObject<HTMLElement>
   children: ReactNode
   style: CSSProperties

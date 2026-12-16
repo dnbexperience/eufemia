@@ -94,9 +94,6 @@ export type SectionProps<
 
 export type LocalProps<overwriteProps = OverwritePropsDefaults> =
   SectionProps<overwriteProps> & {
-    /**
-     * All the fields and values inside the section.
-     */
     children: ReactNode
   }
 

@@ -295,7 +295,7 @@ export const DatePickerProperties: PropertiesTableProps = {
     status: 'optional',
   },
   tabIndex: {
-    doc: 'The `tabIndex` of the button that opens the calendar.',
+    doc: 'The `tabIndex` of the date input fields and the button that opens the calendar.',
     type: 'number',
     status: 'optional',
   },

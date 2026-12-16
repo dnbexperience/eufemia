@@ -11,6 +11,11 @@ export const CheckboxProperties: PropertiesTableProps = {
     type: 'string',
     status: 'optional',
   },
+  element: {
+    doc: 'Define the element used for the checkbox input, such as `span`. Defaults to `input`.',
+    type: ['string', 'React.ElementType'],
+    status: 'optional',
+  },
   title: {
     doc: 'The `title` of the input - describing it a bit further for accessibility reasons.',
     type: 'string',

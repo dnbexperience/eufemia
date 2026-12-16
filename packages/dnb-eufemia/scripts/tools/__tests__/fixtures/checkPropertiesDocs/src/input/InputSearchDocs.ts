@@ -1,4 +1,4 @@
-export const InputSearchProperties = {
+const InputSearchProperties = {
   '[Input](/web/components/input/properties)': {
     doc: 'All `Input` properties are supported.',
     type: 'Various',
@@ -6,3 +6,5 @@ export const InputSearchProperties = {
   },
   icon: { doc: 'Icon.', type: 'string', status: 'optional' },
 }
+
+export { InputSearchProperties }

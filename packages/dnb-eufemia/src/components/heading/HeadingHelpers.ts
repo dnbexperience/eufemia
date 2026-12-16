@@ -29,37 +29,16 @@ let counterCache = new WeakMap<
 
 type CorrectInternalHeadingLevel = {
   counter: HeadingCounter
-  /**
-   * The `id` of the heading element.
-   */
   id?: string
-  /**
-   * Overwrite the automated level handling to use a specific value to ensure correct level hierarchy. Accepts `1` to `6` as a string or number.
-   */
   level: InternalHeadingLevel
   ref?: HeadingAllProps
-  /**
-   * If set to `true`, the heading level will be reset to 2. You can give it a custom level if you need to, e.g. `reset(1)`.
-   */
   reset?: HeadingAllProps['reset']
-  /**
-   * If set to `true`, the heading last used level will be inherited. Also from inside a level context.
-   */
   inherit?: boolean
-  /**
-   * If set to `true`, the heading level will be incremented by 1.
-   */
   increase?: boolean
-  /**
-   * If set to `true`, the heading level will be decremented by 1.
-   */
   decrease?: boolean
   source?: HeadingAllProps['children']
   bypassChecks?: boolean
   isRerender?: boolean
-  /**
-   * If set to `true`, the content will have a prefix, showing the heading level.
-   */
   debug?: HeadingAllProps['debug']
 }
 
@@ -266,9 +245,6 @@ export function resetLevels(
   globalResetNextTime.current = { level, overwriteContext }
 }
 type GlobalNextLevel = {
-  /**
-   * Overwrite the automated level handling to use a specific value to ensure correct level hierarchy. Accepts `1` to `6` as a string or number.
-   */
   level: InternalHeadingLevel
   overwriteContext: boolean
 }

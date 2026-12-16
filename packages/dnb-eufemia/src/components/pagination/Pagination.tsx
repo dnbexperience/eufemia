@@ -201,9 +201,6 @@ function PaginationContent({
   className,
   ...props
 }: {
-  /**
-   * The given content can be either a function or a React node, depending on your needs. A function contains several helper functions. More details down below and have a look at the examples in the demos section.
-   */
   children?: ReactNode
   ref?: Ref<HTMLDivElement>
 } & HTMLAttributes<HTMLDivElement>) {

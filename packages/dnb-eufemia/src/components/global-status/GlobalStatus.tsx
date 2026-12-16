@@ -102,26 +102,12 @@ function getIcon({
   icon,
   iconSize,
 }: {
-  /**
-   * Defines the visual appearance of the status. There are four main statuses `error`, `warning`, `information` and `success`. The default status is `error`.
-   */
   state?: FormStatusState
-  /**
-   * The icon shown before the status title. Defaults to `exclamation`.
-   */
   icon?: IconIcon
-  /**
-   * The size of the title icon. Defaults to `medium`.
-   */
   iconSize?: IconSize
 }): ReactNode {
   if (typeof icon === 'string') {
-    let IconToLoad: ComponentType<{
-      /**
-       * Defines the visual appearance of the status. There are four main statuses `error`, `warning`, `information` and `success`. The default status is `error`.
-       */
-      state?: FormStatusState
-    }>
+    let IconToLoad: ComponentType<{ state?: FormStatusState }>
 
     switch (state) {
       case 'information':

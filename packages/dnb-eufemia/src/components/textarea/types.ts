@@ -43,9 +43,6 @@ export type TextareaChildren = ReactNode | (() => ReactNode)
 export type TextareaSize = 'small' | 'medium' | 'large'
 
 export type TextareaEvent<E = SyntheticEvent<HTMLTextAreaElement>> = {
-  /**
-   * The content value of the Textarea.
-   */
   value: string
   event: E
 }
@@ -53,18 +50,12 @@ export type TextareaEvent<E = SyntheticEvent<HTMLTextAreaElement>> = {
 export type TextareaChangeEvent = TextareaEvent<
   ChangeEvent<HTMLTextAreaElement>
 > & {
-  /**
-   * The number of visible text lines. Set as the `rows` attribute on the textarea element.
-   */
   rows: number
 }
 
 export type TextareaKeyDownEvent = TextareaEvent<
   KeyboardEvent<HTMLTextAreaElement>
 > & {
-  /**
-   * The number of visible text lines. Set as the `rows` attribute on the textarea element.
-   */
   rows: number
 }
 

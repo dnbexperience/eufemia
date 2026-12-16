@@ -42,7 +42,7 @@ export const DrawerListProperties: PropertiesTableProps = {
     status: 'optional',
   },
   size: {
-    doc: 'Should match the size of the element the DrawerList belongs to. Adjusts the open and close animation and the popup alignment. Can be `default`, `small`, `medium` or `large`. Defaults to `default`.',
+    doc: 'Should match the size of the element the DrawerList belongs to. Adjusts the offset of the list from the element and its alignment. Can be `default`, `small`, `medium` or `large`. Defaults to `default`.',
     type: ['"default"', '"small"', '"medium"', '"large"'],
     status: 'optional',
   },

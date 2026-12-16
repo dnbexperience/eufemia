@@ -12,21 +12,9 @@ import type { SpacingProps } from '../../shared/types'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 export type ListScrollViewProps = {
-  /**
-   * Scrollable content. Typically a `List.Container` with list items.
-   */
   children: ReactNode
-  /**
-   * Sets the maximum visible list items before the content scrolls. The component measures the rendered height of the first visible items. An explicit `style.maxHeight` overrides this.
-   */
   maxVisibleListItems?: number
-  /**
-   * When `true`, applies skeleton font styling to all child items inside the scroll view. Propagated via context so nested `List.Container` and items inherit it.
-   */
   skeleton?: SkeletonShow
-  /**
-   * When `true`, dims all child items and prevents interaction. Propagated via context so nested `List.Container` and items inherit it.
-   */
   disabled?: boolean
 } & Omit<HTMLAttributes<HTMLDivElement>, 'children'> &
   SpacingProps &

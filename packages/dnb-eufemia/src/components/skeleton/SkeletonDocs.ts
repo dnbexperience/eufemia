@@ -6,6 +6,11 @@ export const SkeletonProperties: PropertiesTableProps = {
     type: 'boolean',
     status: 'optional',
   },
+  skeleton: {
+    doc: 'Used instead of `show` when `show` is not set. Inherited from the `skeleton` property of the Provider.',
+    type: 'boolean',
+    status: 'optional',
+  },
   figure: {
     doc: 'Define a figure to use, like `article`. The wrapped content will be hidden while the skeleton figure is shown.',
     type: ['string', 'React.Element', 'function'],

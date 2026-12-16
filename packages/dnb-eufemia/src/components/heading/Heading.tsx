@@ -71,17 +71,11 @@ export default function Heading(props: HeadingAllProps) {
   } = useTypography(props)
 
   type State = {
-    /**
-     * Overwrite the automated level handling to use a specific value to ensure correct level hierarchy. Accepts `1` to `6` as a string or number.
-     */
     level: InternalHeadingLevel
     counter: HeadingCounter
     context: HeadingContextValue
     contextRevision?: number
     headingContext?: HeadingContextValue
-    /**
-     * The `id` of the heading element.
-     */
     id: string
     notifyScopeRevision?: number
     prevProps: HeadingAllProps

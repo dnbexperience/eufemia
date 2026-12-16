@@ -17,9 +17,6 @@ export type FormSubHeadingProps = ComponentProps & {
   level?: HeadingLevel
   /** Configuration for an inline help button shown next to the heading. */
   help?: HelpProps
-  /**
-   * Heading text / contents.
-   */
   children?: ReactNode
 } & Omit<HTMLProps<HTMLElement>, 'size'>
 

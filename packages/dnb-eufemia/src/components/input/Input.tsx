@@ -684,15 +684,9 @@ function InputSubmitButton({
   ref,
   ...ownProps
 }: InputSubmitButtonProps & {
-  /**
-   * The content value of the input.
-   */
   value?: string
   attributes?: Record<string, unknown>
   tooltip?: ReactNode
-  /**
-   * By providing a `React.Ref` we can get the internally used input element (DOM), e.g. `ref={myRef}` by using `React.useRef(null)`.
-   */
   ref?: Ref<HTMLElement>
 }) {
   const context = useContext(Context)

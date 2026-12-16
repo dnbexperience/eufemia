@@ -50,9 +50,6 @@ export default function HeadingProvider(props: HeadingProviderAllProps) {
   })
 
   type State = {
-    /**
-     * Overwrite the automated level handling to use a specific value to ensure correct level hierarchy. Accepts `1` to `6` as a string or number.
-     */
     level?: InternalHeadingLevel
     counter?: HeadingCounter
     contextRevision?: number
@@ -61,9 +58,6 @@ export default function HeadingProvider(props: HeadingProviderAllProps) {
     recalculate?: () => void
     revision: number
     scopeRevision: number
-    /**
-     * The `id` of the heading element.
-     */
     id?: string
     ref?: HeadingProviderAllProps
   }

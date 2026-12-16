@@ -42,38 +42,14 @@ export type InputInputAttributes = string | Record<string, unknown>
 export type InputElementRenderProps = {
   className: string
   autoComplete: string
-  /**
-   * Choose between `text`, `number`, `email`, `password`, `url`, `tel` and `search`. `search` shows a loupe icon by default when no submit button is shown.
-   */
   type: string
-  /**
-   * The `id` of the input element. Also used to connect the label, status and suffix to the input. If not given, a random ID is created.
-   */
   id: string
-  /**
-   * If set to `true`, the input will be disabled, together with its label, clear button and submit button.
-   */
   disabled: boolean
   name: string
-  /**
-   * The content value of the input.
-   */
   value: string | number | null
-  /**
-   * Will be called on value changes made by the user. Returns an object with the value as a string and the native event: `{ value, event }`.
-   */
   onChange: ChangeEventHandler<HTMLInputElement>
-  /**
-   * Will be called on key down by the user. Returns `{ value, event }`.
-   */
   onKeyDown: KeyboardEventHandler<HTMLInputElement>
-  /**
-   * Will be called on focus set by the user. Returns `{ value, event }`.
-   */
   onFocus: FocusEventHandler<HTMLInputElement>
-  /**
-   * Will be called on blur set by the user. Returns `{ value, event }`.
-   */
   onBlur: FocusEventHandler<HTMLInputElement>
   [key: string]: unknown
 }
@@ -93,9 +69,6 @@ export type InputSubmitButtonIcon = string | ReactNode
 export type InputChildren = ReactNode
 
 export type InputEvent<E = SyntheticEvent> = {
-  /**
-   * The content value of the input.
-   */
   value: string
   event: E
 }
@@ -109,9 +82,6 @@ export type InputFocusEvent = InputEvent<FocusEvent<HTMLInputElement>>
 export type InputKeyDownEvent = InputEvent<KeyboardEvent<HTMLInputElement>>
 
 export type InputClearEvent = {
-  /**
-   * The content value of the input.
-   */
   value: string
   previousValue: string | number | null
   event: MouseEvent
@@ -316,9 +286,6 @@ export type InputSubmitButtonProps = Omit<
   'ref' | 'size' | 'onSubmit'
 > &
   FormStatusBaseProps & {
-    /**
-     * The `id` of the input element. Also used to connect the label, status and suffix to the input. If not given, a random ID is created.
-     */
     id?: string
     /**
      * The content value of the input.
@@ -330,9 +297,6 @@ export type InputSubmitButtonProps = Omit<
      * The sizes you can choose are `small` (1.5rem), `default` (2rem), `medium` (2.5rem) and `large` (3rem). Defaults to `default` / `null`. Also, if you define a number like `size={2}` then it will be forwarded as the input element attribute.
      */
     size?: ButtonSize
-    /**
-     * If set to `true`, the input will be disabled, together with its label, clear button and submit button.
-     */
     disabled?: boolean
     /**
      * If set to `true`, an overlaying skeleton with animation will be shown.
@@ -346,16 +310,7 @@ export type InputSubmitButtonProps = Omit<
      * The size of the icon. Defaults to `default`.
      */
     iconSize?: IconSize
-    /**
-     * Will be called on enter key press, and on submit button click when a submit button is shown. Returns `{ value, event }`.
-     */
     onSubmit?: (event: InputEvent) => void
-    /**
-     * Will be called on submit button focus. Only relevant when a submit button is shown. Returns `{ value, event }`. Not called in Safari, which only focuses buttons on Tab or click when "Press Tab to highlight each item on a web page" is enabled in the Advanced settings in Safari.
-     */
     onSubmitFocus?: (event: InputEvent<FocusEvent>) => void
-    /**
-     * Will be called on submit button blur. Only relevant when a submit button is shown. Returns `{ value, event }`. Not called in Safari, which only focuses buttons on Tab or click when "Press Tab to highlight each item on a web page" is enabled in the Advanced settings in Safari.
-     */
     onSubmitBlur?: (event: InputEvent<FocusEvent>) => void
   }

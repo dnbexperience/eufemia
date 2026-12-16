@@ -109,12 +109,7 @@ export type SegmentedFieldProps<T extends string> = {
   /**
    * Receives internal options currently used by the field, such as the resolved `overwriteMode`.
    */
-  optionsEnhancer?: (options: {
-    /**
-     * Controls how typed characters overwrite existing content. Defaults to `shift`.
-     */
-    overwriteMode?: OverwriteMode
-  }) => unknown
+  optionsEnhancer?: (options: { overwriteMode?: OverwriteMode }) => unknown
 } & Omit<
   HTMLProps<HTMLInputElement>,
   | 'onChange'

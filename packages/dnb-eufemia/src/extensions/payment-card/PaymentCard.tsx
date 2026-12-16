@@ -216,29 +216,11 @@ function PaymentCardContent({
   props: PaymentCardProps
   params: Record<string, unknown>
   cardData: CardData
-  /**
-   * Use one of these: `active`, `notActive`, `newOrder`, `new`, `blocked`, `expired`, `renewed`, `replaced`, `orderInProcess`, `unknown`. Defaults to `active`.
-   */
   cardStatus: PaymentCardCardStatus
-  /**
-   * Masked card number.
-   */
   cardNumber: string
-  /**
-   * Will use 8 digits if none are specified.
-   */
   digits: string | number
-  /**
-   * The `id` of the card element inside the figure.
-   */
   id: string
-  /**
-   * If set to `true`, an overlaying skeleton with animation will be shown.
-   */
   skeleton: SkeletonShow
-  /**
-   * Defines the appearance. Use one of these: `normal` or `compact`. Defaults to `normal`.
-   */
   variant: PaymentCardVariant
 }) {
   const { translation } = useContext(Context)

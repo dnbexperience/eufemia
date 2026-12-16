@@ -249,3 +249,8 @@ export const PopoverEvents: PropertiesTableProps = {
     status: 'optional',
   },
 }
+
+/**
+ * @deprecated Use `PopoverEvents` instead.
+ */
+export const PopoverEventProps = PopoverEvents

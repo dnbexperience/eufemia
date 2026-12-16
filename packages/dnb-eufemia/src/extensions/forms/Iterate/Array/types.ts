@@ -96,13 +96,7 @@ export type IterateArrayProps = Omit<
     /**
      * Transforms each item value when the array is created from `countPath`. Receives an object with the item `value` and `index`, and the returned value is used as the item value.
      */
-    countPathTransform?: (params: {
-      /**
-       * The data to iterate over. Alternatively, you can use the `path` property.
-       */
-      value: any
-      index: number
-    }) => any
+    countPathTransform?: (params: { value: any; index: number }) => any
 
     // internal
     /**

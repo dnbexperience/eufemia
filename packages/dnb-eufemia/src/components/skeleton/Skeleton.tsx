@@ -56,7 +56,7 @@ export type SkeletonProps = {
    */
   element?: ReactNode
   /**
-   * If set to `true`, a loading skeleton will be shown.
+   * Used instead of `show` when `show` is not set. Inherited from the `skeleton` property of the Provider.
    */
   skeleton?: boolean
   className?: string

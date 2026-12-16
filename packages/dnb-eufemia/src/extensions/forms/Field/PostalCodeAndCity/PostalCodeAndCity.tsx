@@ -35,15 +35,9 @@ export type FieldPostalCodeAndCityProps = Pick<
   | 'help'
   | keyof SpacingProps
 > & {
-  /**
-   * Properties for the [Field.String](/web/forms/base-fields/String/) component for postal code.
-   */
   postalCode?: Omit<StringFieldProps, 'onBlurValidator'> & {
     onBlurValidator?: PostalCodeAndCityValidator | false
   }
-  /**
-   * Properties for the [Field.String](/web/forms/base-fields/String/) component for city.
-   */
   city?: StringFieldProps
 } & {
   /**

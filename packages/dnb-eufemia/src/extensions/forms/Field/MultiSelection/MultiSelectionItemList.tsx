@@ -36,9 +36,6 @@ export type MultiSelectionItemListProps = {
   checkingLabel?: string
   animateHeight?: boolean
   searchValue: string
-  /**
-   * Show a "Select all" checkbox at the top of the list.
-   */
   showSelectAll: boolean
   htmlAttributes?: FieldMultiSelectionProps['htmlAttributes']
   translation: {
@@ -54,13 +51,7 @@ export type MultiSelectionItemListProps = {
   onToggleSelectAll: () => void
   allFilteredSelected: boolean
   someFilteredSelected: boolean
-  /**
-   * Sets the maximum height of the scrollable item list for the `inline` variant. Numbers are interpreted as rem.
-   */
   maxHeight?: string | number
-  /**
-   * Opt in to a custom item-list renderer. Use `createMultiSelectionVirtualization` from `@dnb/eufemia/extensions/forms/Field/MultiSelection/Virtualization` for large data sets. Install the optional `@tanstack/react-virtual` peer dependency when using this driver. The inline variant defaults to a `32rem` maximum height when virtualized; use `maxHeight` to override it.
-   */
   listDriver?: MultiSelectionListDriver
   open: boolean
   registerListDriver: MultiSelectionListDriverProps['registerListDriver']

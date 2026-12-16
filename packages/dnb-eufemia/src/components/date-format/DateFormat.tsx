@@ -247,13 +247,7 @@ function DateFormat(props: DateFormatProps) {
       hideCurrentYear: hideCurrentYearOverride,
     }: {
       options?: Intl.DateTimeFormatOptions
-      /**
-       * When `true`, the year is always hidden from the formatted date, for any `dateStyle`. Defaults to `false`.
-       */
       hideYear?: boolean
-      /**
-       * When `true`, the year is hidden if the date is in the current year, for any `dateStyle` (e.g. "4. feb." instead of "4. feb. 2025"). Defaults to `false`.
-       */
       hideCurrentYear?: boolean
     } = {}) => {
       if (!date || isNaN(date.getTime())) {

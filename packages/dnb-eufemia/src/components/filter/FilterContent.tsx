@@ -16,17 +16,8 @@ import AriaLive from '../aria-live/AriaLive'
 import SharedContext from '../../shared/Context'
 
 export type FilterContentProps = {
-  /**
-   * Links to a `Filter.Root` by its `id`. When omitted and used inside a `Filter.Root`, the id is inherited from context.
-   */
   connectedTo?: string
-  /**
-   * Custom CSS class name.
-   */
   className?: string
-  /**
-   * Result content to render. Wrapped in a skeleton when the linked filter is loading.
-   */
   children?: ReactNode
 } & SpacingProps
 

@@ -293,7 +293,7 @@ export type DatePickerProps = {
     >
   >
   /**
-   * The `tabIndex` of the button that opens the calendar.
+   * The `tabIndex` of the date input fields and the button that opens the calendar.
    */
   tabIndex?: number
   /**
