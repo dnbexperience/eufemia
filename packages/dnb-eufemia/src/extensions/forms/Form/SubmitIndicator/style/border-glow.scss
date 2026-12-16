@@ -275,6 +275,16 @@
 
     > .dnb-indicator-border-glow__ring {
       display: block;
+
+      @supports not ((mask-composite: exclude) and (width: 1cqw)) {
+        border: var(--border-glow-padding) solid
+          var(--border-glow-color-start);
+        mask: none;
+
+        &::before {
+          content: none;
+        }
+      }
     }
 
     &.dnb-indicator-border-glow--active {

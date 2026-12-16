@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { simulateOlderBrowser } from '@dnb/eufemia/src/core/test-utils/simulateOlderBrowser'
 import waitForApp from './shared/waitForApp'
 
 const selectors = {
@@ -108,6 +109,25 @@ test('pending submit button displays its border glow', async ({
       element instanceof HTMLElement ? element.offsetParent?.tagName : null
     )
   ).toBe('BUTTON')
+})
+
+test('pending submit button shows a static ring in older Safari', async ({
+  page,
+}) => {
+  await page.goto('/web/forms/Form/SubmitIndicator/')
+  await waitForApp(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await simulateOlderBrowser(page, 'safari-before-15.4')
+
+  const button = page
+    .locator('[data-visual-test="submit-indicator-submit-button"]')
+    .getByRole('button', { name: 'Send' })
+  const ring = button.locator('.dnb-indicator-border-glow__ring')
+
+  await expect(ring).toHaveCSS('opacity', '0')
+  await button.click()
+  await expect(ring).toHaveCSS('opacity', '1')
+  await expect(ring).toHaveCSS('border-top-style', 'solid')
 })
 
 test('a custom field glows while pending', async ({ page }) => {
