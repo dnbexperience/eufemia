@@ -401,7 +401,8 @@ function DateFormat(props: DateFormatProps) {
   // Handle invalid dates
   if (!hasValidDate) {
     return (
-      <span {...attributes}>
+      // The message is translated with the locale of the context
+      <span {...attributes} lang={context.locale}>
         {invalidDate.replace(
           '{value}',
           getInvalidValue({ value, children })

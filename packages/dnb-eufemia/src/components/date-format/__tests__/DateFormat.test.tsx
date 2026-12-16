@@ -68,6 +68,22 @@ describe('DateFormat', () => {
     log.mockRestore()
   })
 
+  it('sets the language of the invalid date message', () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => null)
+
+    render(
+      <Provider locale="nb-NO">
+        <DateFormat value="invalid" locale="en-GB" />
+      </Provider>
+    )
+
+    const element = document.querySelector('.dnb-date-format')
+    expect(element).toHaveTextContent('Ugyldig dato: invalid')
+    expect(element).toHaveAttribute('lang', 'nb-NO')
+
+    log.mockRestore()
+  })
+
   describe('animated updates', () => {
     it('isolates the complete date so numeric fields keep their order', () => {
       render(
