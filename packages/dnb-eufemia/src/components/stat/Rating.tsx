@@ -26,8 +26,14 @@ type RatingOwnProps = {
    * Default: `"stars"`
    */
   variant?: 'stars' | 'progressive'
+  /**
+   * Define the HTML element of the component. Defaults to `span`.
+   */
   element?: keyof JSX.IntrinsicElements
   srLabel?: ReactNode
+  /**
+   * Applies skeleton loading state.
+   */
   skeleton?: SkeletonShow
 }
 

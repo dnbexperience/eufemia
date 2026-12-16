@@ -292,6 +292,21 @@ tester.run('sync-docs-jsdoc', rule, {
       `,
       filename: path.join(fixturesDir, 'multi-file/Gamma.tsx'),
     },
+
+    // ── A docs entry that refers to a shared object, such as
+    // `element: elementProperty`, is read from where it is declared ──
+    {
+      code: `
+        export type AlphaProps = {
+          /** Shared element doc. */
+          element?: string
+          /** Local shared doc. */
+          local?: string
+        }
+      `,
+      filename: path.join(fixturesDir, 'shared-entry/Alpha.tsx'),
+      options: [{ requireJsdoc: true }],
+    },
   ],
 
   invalid: [
@@ -887,6 +902,35 @@ tester.run('sync-docs-jsdoc', rule, {
         },
       ],
     },
+
+    // ── A shared docs entry is compared with its own text, not with a
+    // same-named entry in another docs file of the directory ──
+    {
+      code: `
+        export type AlphaProps = {
+          /** Beta element doc. */
+          element?: string
+        }
+      `,
+      output: `
+        export type AlphaProps = {
+          /**
+           * Shared element doc.
+           */
+          element?: string
+        }
+      `,
+      filename: path.join(fixturesDir, 'shared-entry/Alpha.tsx'),
+      errors: [
+        {
+          messageId: 'mismatchedJsdoc',
+          data: {
+            docsFile: 'AlphaDocs.ts',
+            expected: 'Shared element doc.',
+          },
+        },
+      ],
+    },
   ],
 })
 
@@ -894,6 +938,28 @@ tester.run('sync-docs-jsdoc', rule, {
 
 describe('extractDocsFromFile', () => {
   const { extractDocsFromFile } = ruleExports
+
+  it('reads shared entries only from files with Docs in the name', () => {
+    const docs = extractDocsFromFile(
+      path.join(fixturesDir, 'shared-entry/AlphaDocs.ts')
+    )
+
+    expect(docs.get('element')).toEqual({
+      doc: 'Shared element doc.',
+      defaultValue: null,
+    })
+    expect(docs.get('local')).toEqual({
+      doc: 'Local shared doc.',
+      defaultValue: null,
+    })
+    // Declared with `satisfies`
+    expect(docs.get('size')).toEqual({
+      doc: 'Shared size doc.',
+      defaultValue: null,
+    })
+    // Imported from notShared.ts, which the CI ESLint cache does not hash
+    expect(docs.has('other')).toBe(false)
+  })
 
   it('extracts doc strings from a basic Docs file', () => {
     const docsPath = path.join(fixturesDir, 'basic/BasicDocs.ts')

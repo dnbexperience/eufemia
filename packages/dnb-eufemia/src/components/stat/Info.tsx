@@ -15,12 +15,18 @@ const infoContextValue = {
 } as const
 
 type InfoOwnProps = {
+  /**
+   * Define the HTML element of the component. Defaults to `span`.
+   */
   element?: keyof JSX.IntrinsicElements
   /**
    * Info color style variant.
    * Default: `"subtle"`
    */
   variant?: 'plain' | 'subtle' | 'prominent'
+  /**
+   * Applies skeleton loading state.
+   */
   skeleton?: SkeletonShow
 }
 

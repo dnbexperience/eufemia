@@ -19,12 +19,18 @@ type TrendOwnProps = {
    * Numeric or string value used to resolve the trend sign and tone. When omitted, the value is extracted from `children`.
    */
   value?: number | string
+  /**
+   * Define the HTML element of the component. Defaults to `span`.
+   */
   element?: keyof JSX.IntrinsicElements
   srLabel?: ReactNode
   /**
    * Tone override for state styling.
    */
   tone?: 'positive' | 'negative' | 'neutral'
+  /**
+   * Applies skeleton loading state.
+   */
   skeleton?: SkeletonShow
 }
 
