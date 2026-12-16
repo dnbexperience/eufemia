@@ -49,6 +49,17 @@ export default defineConfig({
       use: { browserName: 'chromium' },
     },
     {
+      // Engines lay out and hit-test the text strut of the quirks styles differently
+      name: 'chromium-quirks',
+      testMatch: '**/style/__tests__/Quirks.e2e.spec.ts',
+      use: { browserName: 'chromium' },
+    },
+    {
+      name: 'webkit-quirks',
+      testMatch: '**/style/__tests__/Quirks.e2e.spec.ts',
+      use: { browserName: 'webkit' },
+    },
+    {
       name: 'webkit-animated-digits',
       testMatch: '*AnimatedDigits.e2e.spec.ts',
       use: { browserName: 'webkit' },

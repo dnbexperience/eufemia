@@ -322,7 +322,7 @@ test('keeps the size of Pagination step links when the page uses ISO-8859-1', as
   // Bundlers like Vite write the escaped alignment character as is
   const bundledQuirksCss = quirksCss.replaceAll('\\2060', '\u2060')
 
-  const linkSizes = async (charset: string, css: string) => {
+  const measure = async (charset: string, css: string) => {
     await page.route(`http://eufemia.test/${charset}`, (route) =>
       route.fulfill({
         contentType: `text/html; charset=${charset}`,
@@ -334,20 +334,34 @@ test('keeps the size of Pagination step links when the page uses ISO-8859-1', as
     )
     await page.goto(`http://eufemia.test/${charset}`)
 
-    return page
-      .getByRole('link', { name: /^(Previous|Next)$/ })
-      .evaluateAll((elements) =>
-        elements.map((element) => {
-          const { width, height } = element.getBoundingClientRect()
-          return { width, height }
-        })
-      )
+    const stepLinks = page.getByRole('link', { name: /^(Previous|Next)$/ })
+    await expect(stepLinks).toHaveCount(2)
+
+    const sizes = await stepLinks.evaluateAll((elements) =>
+      elements.map((element) => {
+        const { width, height } = element.getBoundingClientRect()
+        return { width, height }
+      })
+    )
+
+    // A click on the left edge of the page link next to the arrow reaches that link
+    const clickedLink = await page
+      .locator('[data-case="pagination"] a[href="#1"]')
+      .evaluate((element) => {
+        const { left, top, height } = element.getBoundingClientRect()
+        return document
+          .elementFromPoint(left + 1, top + height / 2)
+          ?.closest('a')
+          ?.getAttribute('href')
+      })
+
+    return { sizes, clickedLink }
   }
 
   // The alignment character is decoded as several characters
   for (const css of [quirksCss, bundledQuirksCss]) {
-    expect(await linkSizes('ISO-8859-1', css)).toEqual(
-      await linkSizes('UTF-8', css)
+    expect(await measure('ISO-8859-1', css)).toEqual(
+      await measure('UTF-8', css)
     )
   }
 })
