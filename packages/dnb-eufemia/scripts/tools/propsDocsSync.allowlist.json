@@ -295,64 +295,14 @@
     "reason": "Shared subset spread into other Docs objects, which are checked instead."
   },
   {
-    "check": "unrendered-docs",
-    "id": "extensions/ai/AiDocs.ts#AiActionProperties",
-    "reason": "Aliases of the Chat docs for the deprecated Ai extension. Remove together with the Ai extension."
-  },
-  {
     "check": "required-status",
     "id": "extensions/ai/AiDocs.ts#AiActionProperties.icon",
     "reason": "Chat.Action omits the Button text props, so the icon is its only visible content. It is optional in TypeScript only because it is inherited from Button."
   },
   {
-    "check": "unrendered-docs",
-    "id": "extensions/ai/AiDocs.ts#AiActionsProperties",
-    "reason": "Aliases of the Chat docs for the deprecated Ai extension. Remove together with the Ai extension."
-  },
-  {
-    "check": "unrendered-docs",
-    "id": "extensions/ai/AiDocs.ts#AiActivityTextProperties",
-    "reason": "Aliases of the Chat docs for the deprecated Ai extension. Remove together with the Ai extension."
-  },
-  {
-    "check": "unrendered-docs",
-    "id": "extensions/ai/AiDocs.ts#AiAgentActionEvents",
-    "reason": "Aliases of the Chat docs for the deprecated Ai extension. Remove together with the Ai extension."
-  },
-  {
-    "check": "unrendered-docs",
-    "id": "extensions/ai/AiDocs.ts#AiAgentActionProperties",
-    "reason": "Aliases of the Chat docs for the deprecated Ai extension. Remove together with the Ai extension."
-  },
-  {
-    "check": "unrendered-docs",
-    "id": "extensions/ai/AiDocs.ts#AiConfirmationEvents",
-    "reason": "Aliases of the Chat docs for the deprecated Ai extension. Remove together with the Ai extension."
-  },
-  {
-    "check": "unrendered-docs",
-    "id": "extensions/ai/AiDocs.ts#AiConfirmationProperties",
-    "reason": "Aliases of the Chat docs for the deprecated Ai extension. Remove together with the Ai extension."
-  },
-  {
-    "check": "unrendered-docs",
-    "id": "extensions/ai/AiDocs.ts#AiConversationControls",
-    "reason": "Aliases of the Chat docs for the deprecated Ai extension. Remove together with the Ai extension."
-  },
-  {
     "check": "unresolved",
     "id": "extensions/ai/AiDocs.ts#AiConversationControls",
     "reason": "Documents hook parameters or return values, not component props."
-  },
-  {
-    "check": "unrendered-docs",
-    "id": "extensions/ai/AiDocs.ts#AiConversationProperties",
-    "reason": "Aliases of the Chat docs for the deprecated Ai extension. Remove together with the Ai extension."
-  },
-  {
-    "check": "unrendered-docs",
-    "id": "extensions/ai/AiDocs.ts#AiConversationScrollState",
-    "reason": "Aliases of the Chat docs for the deprecated Ai extension. Remove together with the Ai extension."
   },
   {
     "check": "unresolved",
@@ -360,74 +310,9 @@
     "reason": "Documents hook parameters or return values, not component props."
   },
   {
-    "check": "unrendered-docs",
-    "id": "extensions/ai/AiDocs.ts#AiConversationVisibility",
-    "reason": "Aliases of the Chat docs for the deprecated Ai extension. Remove together with the Ai extension."
-  },
-  {
     "check": "unresolved",
     "id": "extensions/ai/AiDocs.ts#AiConversationVisibility",
     "reason": "Documents hook parameters or return values, not component props."
-  },
-  {
-    "check": "unrendered-docs",
-    "id": "extensions/ai/AiDocs.ts#AiDateMarkerProperties",
-    "reason": "Aliases of the Chat docs for the deprecated Ai extension. Remove together with the Ai extension."
-  },
-  {
-    "check": "unrendered-docs",
-    "id": "extensions/ai/AiDocs.ts#AiInfoProperties",
-    "reason": "Aliases of the Chat docs for the deprecated Ai extension. Remove together with the Ai extension."
-  },
-  {
-    "check": "unrendered-docs",
-    "id": "extensions/ai/AiDocs.ts#AiMessageIndicatorProperties",
-    "reason": "Aliases of the Chat docs for the deprecated Ai extension. Remove together with the Ai extension."
-  },
-  {
-    "check": "unrendered-docs",
-    "id": "extensions/ai/AiDocs.ts#AiMessageProperties",
-    "reason": "Aliases of the Chat docs for the deprecated Ai extension. Remove together with the Ai extension."
-  },
-  {
-    "check": "unrendered-docs",
-    "id": "extensions/ai/AiDocs.ts#AiPromptInputEvents",
-    "reason": "Aliases of the Chat docs for the deprecated Ai extension. Remove together with the Ai extension."
-  },
-  {
-    "check": "unrendered-docs",
-    "id": "extensions/ai/AiDocs.ts#AiPromptInputProperties",
-    "reason": "Aliases of the Chat docs for the deprecated Ai extension. Remove together with the Ai extension."
-  },
-  {
-    "check": "unrendered-docs",
-    "id": "extensions/ai/AiDocs.ts#AiResponseProperties",
-    "reason": "Aliases of the Chat docs for the deprecated Ai extension. Remove together with the Ai extension."
-  },
-  {
-    "check": "unrendered-docs",
-    "id": "extensions/ai/AiDocs.ts#AiSourcesProperties",
-    "reason": "Aliases of the Chat docs for the deprecated Ai extension. Remove together with the Ai extension."
-  },
-  {
-    "check": "unrendered-docs",
-    "id": "extensions/ai/AiDocs.ts#AiSuggestionEvents",
-    "reason": "Aliases of the Chat docs for the deprecated Ai extension. Remove together with the Ai extension."
-  },
-  {
-    "check": "unrendered-docs",
-    "id": "extensions/ai/AiDocs.ts#AiSuggestionProperties",
-    "reason": "Aliases of the Chat docs for the deprecated Ai extension. Remove together with the Ai extension."
-  },
-  {
-    "check": "unrendered-docs",
-    "id": "extensions/ai/AiDocs.ts#AiTaskProperties",
-    "reason": "Aliases of the Chat docs for the deprecated Ai extension. Remove together with the Ai extension."
-  },
-  {
-    "check": "unrendered-docs",
-    "id": "extensions/ai/AiDocs.ts#AiWelcomeProperties",
-    "reason": "Aliases of the Chat docs for the deprecated Ai extension. Remove together with the Ai extension."
   },
   {
     "check": "required-status",

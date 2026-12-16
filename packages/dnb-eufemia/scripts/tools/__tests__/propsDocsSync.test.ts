@@ -4,6 +4,7 @@ import {
   applyAllowlist,
   auditPropsDocs,
   collectDocsExports,
+  createRenderedCheck,
   type PropsDocsAllowlistEntry,
 } from '../propsDocsSync'
 import allowlist from '../propsDocsSync.allowlist.json'
@@ -56,8 +57,17 @@ async function auditFixture(
     srcDir: fixtureSrcDir,
     tsconfigPath: path.join(fixture, 'tsconfig.json'),
     portalSources: [
-      'ButtonProperties ButtonEvents InputProperties InputSearchProperties',
-      'CardProperties CardActionProperties FormCardProperties',
+      `import {
+        ButtonProperties,
+        ButtonEvents,
+      } from '@dnb/eufemia/src/button/ButtonDocs'
+      import { InputProperties } from '@dnb/eufemia/src/input/InputDocs'
+      import { InputSearchProperties } from '@dnb/eufemia/src/input/InputSearchDocs'`,
+      `import {
+        CardProperties,
+        CardActionProperties,
+      } from '@dnb/eufemia/src/card/CardDocs'
+      import { FormCardProperties } from '@dnb/eufemia/src/form/FormCardDocs'`,
     ],
     mappings,
   })
@@ -106,6 +116,57 @@ describe('auditPropsDocs', () => {
       findings.filter((finding) => finding.includes('form/'))
     ).toEqual([])
   }, 60_000)
+})
+
+describe('createRenderedCheck', () => {
+  const docsSources = new Map([
+    ['card/CardDocs.ts', 'export const CardProperties = {}'],
+    ['list/ListDocs.ts', 'export const CardProperties = {}'],
+    [
+      'ai/AiDocs.ts',
+      [
+        "export * from '../chat/ChatDocs'",
+        "export { ChatProperties as AiProperties } from '../chat/ChatDocs'",
+      ].join('\n'),
+    ],
+    ['chat/ChatDocs.ts', 'export const ChatProperties = {}'],
+    [
+      'field/FieldDocs.ts',
+      "import { SharedProperties } from '../shared/SharedDocs'",
+    ],
+    ['shared/SharedDocs.ts', 'export const SharedProperties = {}'],
+  ])
+
+  it('matches the module, not only the export name', () => {
+    const isRendered = createRenderedCheck(
+      ["import { CardProperties } from '@dnb/eufemia/src/card/CardDocs'"],
+      docsSources
+    )
+
+    expect(isRendered('card/CardDocs#CardProperties')).toBe(true)
+    expect(isRendered('list/ListDocs#CardProperties')).toBe(false)
+  })
+
+  it('counts a re-export when its original is rendered', () => {
+    const rendered = createRenderedCheck(
+      ["import { ChatProperties } from '@dnb/eufemia/src/chat/ChatDocs'"],
+      docsSources
+    )
+    const unrendered = createRenderedCheck([], docsSources)
+
+    expect(rendered('ai/AiDocs#ChatProperties')).toBe(true)
+    expect(rendered('ai/AiDocs#AiProperties')).toBe(true)
+    expect(unrendered('ai/AiDocs#ChatProperties')).toBe(false)
+    expect(unrendered('ai/AiDocs#AiProperties')).toBe(false)
+    // A re-export does not render its original
+    expect(unrendered('chat/ChatDocs#ChatProperties')).toBe(false)
+  })
+
+  it('counts an import from another Docs file', () => {
+    const isRendered = createRenderedCheck([], docsSources)
+
+    expect(isRendered('shared/SharedDocs#SharedProperties')).toBe(true)
+  })
 })
 
 describe('propsDocsSync', () => {

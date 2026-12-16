@@ -526,7 +526,6 @@ export function auditPropsDocs({
       })
     }
   }
-  const portal = portalSources.join('\n')
   const docsSources = new Map(
     [...new Set(docsExports.map((d) => d.file))].map((file) => [
       file,
@@ -534,18 +533,17 @@ export function auditPropsDocs({
     ])
   )
 
+  const isRendered = createRenderedCheck(portalSources, docsSources)
+
   for (const docs of docsExports) {
     const exportId = `${docs.file}#${docs.name}`
     const add = (check: PropsDocsCheck, key: string, message: string) => {
       findings.push({ check, id: `${exportId}.${key}`, message })
     }
 
-    const usage = new RegExp(`\\b${docs.name}\\b`)
-    const usedByOtherDocs = [...docsSources].some(
-      ([file, source]) => file !== docs.file && usage.test(source)
-    )
-
-    if (!usage.test(portal) && !usedByOtherDocs) {
+    if (
+      !isRendered(`${docs.file.replace(/\.[jt]sx?$/, '')}#${docs.name}`)
+    ) {
       findings.push({
         check: 'unrendered-docs',
         id: exportId,
@@ -739,6 +737,108 @@ export function auditPropsDocs({
   }
 
   return findings
+}
+
+/**
+ * Returns whether a Docs export, given as `file#Name` without the file
+ * extension, is rendered: a Portal page imports it from its own module, or
+ * another Docs file imports it. A re-export counts when its original does.
+ */
+// The patterns expect Prettier's import format: single spaces and quotes.
+export function createRenderedCheck(
+  portalSources: string[],
+  docsSources: Map<string, string>
+) {
+  // `file#Name` of each Docs export that a Portal page imports from its own
+  // module, or that another Docs file imports. Two Docs files can have
+  // exports with the same name, such as `CardProperties` in CardDocs.ts and
+  // ListDocs.ts, so the name alone is not enough.
+  const imported = new Set<string>()
+  // Re-exports, such as `export { ChatResponseProperties as
+  // AiResponseProperties } from '../chat/ChatDocs'`, point to the original.
+  const reexports = new Map<string, string>()
+  // `export * from '../chat/ChatDocs'`
+  const reexportAll = new Map<string, string[]>()
+  const resolveModule = (specifier: string, fromFile?: string) => {
+    if (specifier.startsWith('@dnb/eufemia/src/')) {
+      return path.normalize(specifier.slice('@dnb/eufemia/src/'.length))
+    }
+
+    return fromFile && specifier.startsWith('.')
+      ? path.join(path.dirname(fromFile), specifier)
+      : null
+  }
+  const addImports = (source: string, fromFile?: string) => {
+    const module = fromFile?.replace(/\.[jt]sx?$/, '')
+
+    for (const [, keyword, names, specifier] of source.matchAll(
+      /\b(import|export) (?:type )?\{([^}]*)\} from '([^']+)'/g
+    )) {
+      const target = resolveModule(specifier, fromFile)
+
+      if (!target) {
+        continue
+      }
+
+      for (const name of names.split(',')) {
+        const [original, alias = original] = name.trim().split(/\s+as\s+/)
+
+        if (!original) {
+          continue
+        }
+
+        if (keyword === 'import') {
+          imported.add(`${target}#${original}`)
+        } else if (module) {
+          reexports.set(`${module}#${alias}`, `${target}#${original}`)
+        }
+      }
+    }
+
+    for (const [, specifier] of source.matchAll(
+      /\bexport \* from '([^']+)'/g
+    )) {
+      const target = resolveModule(specifier, fromFile)
+
+      if (target && module) {
+        reexportAll.set(module, [
+          ...(reexportAll.get(module) ?? []),
+          target,
+        ])
+      }
+    }
+  }
+  const isRendered = (id: string, seen = new Set<string>()): boolean => {
+    if (imported.has(id)) {
+      return true
+    }
+
+    if (seen.has(id)) {
+      return false
+    }
+
+    seen.add(id)
+
+    const [module, name] = id.split('#')
+    const original = reexports.get(id)
+
+    return (
+      (original !== undefined && isRendered(original, seen)) ||
+      (reexportAll.get(module) ?? []).some((target) =>
+        isRendered(`${target}#${name}`, seen)
+      )
+    )
+  }
+
+  for (const source of portalSources) {
+    addImports(source)
+  }
+
+  for (const [file, source] of docsSources) {
+    addImports(source, file)
+  }
+
+  return (id: string) => isRendered(id)
 }
 
 /**
