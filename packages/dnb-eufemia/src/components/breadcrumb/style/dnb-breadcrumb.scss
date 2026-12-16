@@ -168,8 +168,12 @@
       align-items: center;
       line-height: var(--line-height-basis);
 
-      // To match the other tertiary buttons
       &__icon {
+        // Center the icon on the first text line, also when the text wraps
+        align-self: flex-start;
+        margin-top: calc((var(--line-height-basis) - 1em) / 2);
+
+        // To match the other tertiary buttons
         margin-right: 0.5rem;
       }
     }
