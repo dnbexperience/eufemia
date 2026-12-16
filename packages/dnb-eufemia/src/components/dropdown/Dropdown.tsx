@@ -134,7 +134,7 @@ export type DropdownProps = {
    */
   openOnFocus?: boolean
   /**
-   * If set to `true`, the trigger button and the list are disabled, and the list cannot be opened.
+   * If set to `true`, the trigger button is disabled and the user cannot select an option. The list still opens on mount when `open` is set.
    */
   disabled?: boolean
   /**

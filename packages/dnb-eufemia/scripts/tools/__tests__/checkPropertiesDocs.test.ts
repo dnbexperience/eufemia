@@ -32,6 +32,8 @@ describe('findPropertiesDocsProblems', () => {
       'PROPS_TYPE_OVERRIDES: "button/ButtonDocs.ts#Missing" matches no docs export.',
       'button/ButtonDocs.ts: "stale" is documented in ButtonProperties or ButtonEvents, but ButtonProps has no such prop. Remove it, or set it to undefined when it comes from a spread.',
       'button/ButtonDocs.ts: "undocumented" in ButtonProps is not documented in ButtonProperties or ButtonEvents. Document it, tag it @internal, or set it to undefined in the docs.',
+      'hook/hookDocs.ts: "icon" in InputSearchProps is not documented in UseThingProperties. Document it, tag it @internal, or set it to undefined in the docs.',
+      'hook/hookDocs.ts: "skeleton" in InputSearchProps is not documented in UseThingProperties. Document it, tag it @internal, or set it to undefined in the docs.',
       'input/InputSearchDocs.ts: "skeleton" in InputSearchProps is not documented in InputSearchProperties. Document it, tag it @internal, or set it to undefined in the docs.',
     ])
   })

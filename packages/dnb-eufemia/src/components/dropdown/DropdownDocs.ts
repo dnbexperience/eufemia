@@ -54,6 +54,11 @@ export const DropdownProperties: PropertiesTableProps = {
     type: ['string', 'number'],
     status: 'optional',
   },
+  children: {
+    doc: 'Accepts the same values as the DrawerList `data` property, and can be used instead of it. Will be ignored if `data` is used.',
+    type: '{DATA}',
+    status: 'optional',
+  },
   variant: {
     doc: 'Defines the kind of dropdown. Possible values are `primary`, `secondary` and `tertiary`. Defaults to `secondary`.',
     type: ['"primary"', '"secondary"', '"tertiary"', '"unstyled"'],
@@ -176,7 +181,7 @@ export const DropdownProperties: PropertiesTableProps = {
     status: 'optional',
   },
   disabled: {
-    doc: 'If set to `true`, the trigger button and the list are disabled, and the list cannot be opened.',
+    doc: 'If set to `true`, the trigger button is disabled and the user cannot select an option. The list still opens on mount when `open` is set.',
     type: 'boolean',
     status: 'optional',
   },

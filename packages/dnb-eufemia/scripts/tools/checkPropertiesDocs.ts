@@ -185,6 +185,9 @@ export async function findPropertiesDocsProblems({
     {
       file: string
       dir: string
+      // The directories of the docs file and of the documented types, which
+      // differ for overrides such as `extensions/forms/types.ts#ValueProps`.
+      dirs: Set<string>
       typeName: string
       props: Map<string, ts.Symbol>
       keys: Set<string>
@@ -296,6 +299,12 @@ export async function findPropertiesDocsProblems({
       const documented = documentedTypes.get(typeKey) ?? {
         file: relativeFile,
         dir,
+        dirs: new Set([
+          dir,
+          ...checked.declarations.map((declaration) =>
+            path.dirname(declaration.getSourceFile().fileName)
+          ),
+        ]),
         typeName,
         props: checked.props,
         keys: new Set<string>(),
@@ -323,6 +332,7 @@ export async function findPropertiesDocsProblems({
   for (const {
     file,
     dir,
+    dirs,
     typeName,
     props,
     keys,
@@ -344,7 +354,7 @@ export async function findPropertiesDocsProblems({
             declarationsByGroupName.get(link)?.has(declaration)
           )
         ) ||
-        !isDeclaredIn(symbol, dir) ||
+        !isDeclaredIn(symbol, dirs) ||
         isInternal(symbol) ||
         isBlocked(symbol) ||
         symbol.declarations?.some((declaration) =>
@@ -499,10 +509,9 @@ function getProps(
   return props
 }
 
-function isDeclaredIn(symbol: ts.Symbol, dir: string) {
-  return (symbol.declarations ?? []).some(
-    (declaration) =>
-      path.dirname(declaration.getSourceFile().fileName) === dir
+function isDeclaredIn(symbol: ts.Symbol, dirs: Set<string>) {
+  return (symbol.declarations ?? []).some((declaration) =>
+    dirs.has(path.dirname(declaration.getSourceFile().fileName))
   )
 }
 
