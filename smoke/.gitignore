@@ -4,6 +4,7 @@ dist/
 out/
 next-env.d.ts
 *.generated.ts
+*.generated.cts
 *.tgz
 
 # The root .gitignore ignores package-lock.json (the monorepo uses yarn), but the
