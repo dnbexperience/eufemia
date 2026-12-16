@@ -332,7 +332,7 @@
   }
 }
 
-.rootStyle[data-motion-hidden] {
+.rootStyle[data-motion-hidden] .sceneStyle {
   *,
   *::before,
   *::after {
@@ -648,32 +648,7 @@
     width: fit-content;
     margin-bottom: 1rem;
 
-    // Keeps the nudged arrow inside the hover background and focus ring
-    padding-right: 0.25rem;
-
-    // Sizing the anchor itself lets its icon scale and align with the label
     font-size: var(--font-size-x-large);
     line-height: var(--line-height-x-large);
-
-    :global(.dnb-icon) svg {
-      transition: translate 200ms var(--easing-fast-bounce);
-    }
-
-    @media (any-hover: hover) {
-      &:hover:not(
-          :where(
-            html[data-whatintent='touch'] *,
-            html[data-whatintent='keyboard'] *
-          )
-        )
-        :global(.dnb-icon)
-        svg {
-        translate: 0.25rem;
-      }
-    }
-
-    &:focus-visible :global(.dnb-icon) svg {
-      translate: 0.25rem;
-    }
   }
 }
