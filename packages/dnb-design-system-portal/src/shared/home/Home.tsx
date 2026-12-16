@@ -3,7 +3,8 @@
  */
 
 import Anchor, { Link } from '../tags/Anchor'
-import { Card, H2, IconPrimary, P } from '@dnb/eufemia/src'
+import { Card, H2, Icon, P } from '@dnb/eufemia/src'
+import arrowRight from '@dnb/eufemia/src/icons/animated/arrow_right_medium'
 import homeData from './HomeData.json'
 import HomeHero from './HomeHero'
 import HomeArtwork from './HomeArtwork'
@@ -77,7 +78,9 @@ export default function Home() {
             <Anchor
               key={title}
               href={url}
-              icon={<IconPrimary icon="arrow_right" size="medium" />}
+              icon={
+                <Icon icon={arrowRight} animateWhen="hover-or-focus" />
+              }
               iconPosition="right"
             >
               {title}
