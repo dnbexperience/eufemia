@@ -349,6 +349,43 @@ describe('StepIndicator in loose mode', () => {
     ).toHaveLength(1)
   })
 
+  it('does not call onClick or onChange when the trigger button is clicked', () => {
+    const onClick = vi.fn()
+    const onChange = vi.fn()
+    render(
+      <StepIndicator
+        mode="loose"
+        data={['Step A', 'Step B']}
+        onClick={onClick}
+        onChange={onChange}
+      />
+    )
+
+    fireEvent.click(
+      document.querySelector('.dnb-step-indicator__trigger__button')
+    )
+    fireEvent.click(document.querySelector('.dnb-step-indicator__label'))
+
+    expect(onClick).not.toHaveBeenCalled()
+    expect(onChange).not.toHaveBeenCalled()
+    expect(
+      document.querySelector('.dnb-step-indicator__trigger')
+    ).not.toHaveAttribute('mode')
+
+    fireEvent.click(
+      document.querySelectorAll('.dnb-step-indicator__item button')[1]
+    )
+
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(onClick).toHaveBeenCalledWith(
+      expect.objectContaining({
+        currentStep: 1,
+        item: expect.objectContaining({ title: 'Step B' }),
+      })
+    )
+    expect(onChange).toHaveBeenCalledTimes(1)
+  })
+
   it('should have only one "current" at a time', () => {
     renderComponent({
       currentStep: null,
