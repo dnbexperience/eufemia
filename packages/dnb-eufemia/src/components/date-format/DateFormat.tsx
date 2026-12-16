@@ -91,6 +91,12 @@ function DateFormat(props: DateFormatProps) {
     skeleton,
     relativeTime = false,
     relativeTimeReference,
+    className,
+    id,
+    title,
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledBy,
+    'aria-describedby': ariaDescribedBy,
   } = props
 
   const locale = localeProp || context.locale
@@ -143,9 +149,15 @@ function DateFormat(props: DateFormatProps) {
   }, [getDuration])
 
   const attributes = useSpacing(props, {
+    id,
+    title,
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledBy,
+    'aria-describedby': ariaDescribedBy,
     className: clsx(
       'dnb-date-format',
-      createSkeletonClass('font', skeleton, context)
+      createSkeletonClass('font', skeleton, context),
+      className
     ),
     lang: locale, // Makes sure that screen readers are reading the date correctly in the system language.
   })
@@ -389,7 +401,8 @@ function DateFormat(props: DateFormatProps) {
   // Handle invalid dates
   if (!hasValidDate) {
     return (
-      <span className="dnb-date-format">
+      // The message is translated with the locale of the context
+      <span {...attributes} lang={context.locale}>
         {invalidDate.replace(
           '{value}',
           getInvalidValue({ value, children })
