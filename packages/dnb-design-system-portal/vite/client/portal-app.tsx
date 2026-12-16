@@ -196,43 +196,23 @@ function useRouteFocus() {
   const navigationType = useNavigationType()
   const previousRouteRef = useRef<{
     pathname: string
-    route: string
     search: string
-    hash: string
     key: string
   } | null>(null)
-
-  // Focus mode owns its scroll position.
-  const params = new URLSearchParams(search)
-  params.delete('focusmode')
-  const routeSearch = params.size ? '?' + params.toString() : ''
 
   useEffect(() => {
     const hash =
       typeof window !== 'undefined' ? window.location.hash : routeHash
-    const currentRoute =
-      typeof window !== 'undefined'
-        ? window.location.pathname + routeSearch + window.location.hash
-        : pathname + routeHash
 
     const previousRoute = previousRouteRef.current
-    previousRouteRef.current = {
-      pathname,
-      route: currentRoute,
-      search,
-      hash,
-      key,
-    }
+    previousRouteRef.current = { pathname, search, key }
 
-    // Query changes within a page, like focus mode or a demo that stores its state in the URL, keep the reader in place.
+    // Query changes within a page, like focus mode or a demo that keeps
+    // its state in the URL, leave focus and scroll position in place.
     const isSearchOnlyChange =
       previousRoute?.pathname === pathname &&
-      previousRoute.hash === hash &&
       previousRoute.search !== search
-    if (
-      isSearchOnlyChange ||
-      (previousRoute?.route === currentRoute && previousRoute.key === key)
-    ) {
+    if (isSearchOnlyChange || previousRoute?.key === key) {
       return
     }
 
@@ -272,7 +252,7 @@ function useRouteFocus() {
       canceled = true
       window.clearTimeout(timer)
     }
-  }, [routeHash, pathname, routeSearch, search, key, navigationType])
+  }, [routeHash, pathname, search, key, navigationType])
 }
 
 /** Records an anonymous page view on initial load and each navigation. */
