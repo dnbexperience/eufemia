@@ -119,6 +119,7 @@ function SliderComponent(props: FieldSliderProps) {
     tooltip,
     alwaysShowTooltip,
     extensions,
+    className,
     htmlAttributes,
     handleChange,
     handleFocus,
@@ -166,7 +167,7 @@ function SliderComponent(props: FieldSliderProps) {
     ...sharedFieldBlockProps,
     id: id,
     forId: `${id}-slider-thumb-0`,
-    className: props.className,
+    className,
     width,
     ...pickSpacingProps(props),
   }

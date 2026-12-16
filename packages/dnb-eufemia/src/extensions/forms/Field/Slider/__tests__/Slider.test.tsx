@@ -22,6 +22,18 @@ describe('Field.Slider', () => {
     )
   })
 
+  it('should set a className given to Field.Provider', () => {
+    render(
+      <Field.Provider className="provider-class">
+        <Field.Slider label="Label" />
+      </Field.Provider>
+    )
+
+    expect(document.querySelector('.dnb-forms-field-block')).toHaveClass(
+      'provider-class'
+    )
+  })
+
   it('should show error when required and value is empty', () => {
     render(
       <Form.Handler>
