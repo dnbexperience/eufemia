@@ -3,6 +3,54 @@
 All notable changes to @dnb/eufemia will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.20.1](https://github.com/dnbexperience/eufemia/compare/v11.20.0...v11.20.1) (2026-12-16)
+
+### :bug: Bug Fixes
+
+* **Avatar:** use the avatar color tokens, so secondary avatars get readable text in dark mode and Carnegie ([#11677](https://github.com/dnbexperience/eufemia/issues/11677)) ([c39e177](https://github.com/dnbexperience/eufemia/commit/c39e177219d806576a0c803b8d78c7e7583630e2))
+* **Badge:** keep information badges 28px high with the Figma line height, regardless of the surrounding text ([#11738](https://github.com/dnbexperience/eufemia/issues/11738)) ([1d5e203](https://github.com/dnbexperience/eufemia/commit/1d5e203f874ff7477933a9c3d31e921a489f1e26))
+* **Badge:** keep the information badge 28px high with a medium icon ([#11749](https://github.com/dnbexperience/eufemia/issues/11749)) ([ce79ab4](https://github.com/dnbexperience/eufemia/commit/ce79ab4330b7106bfa8eb74f876b05b640b3fe71))
+* **Chip, Search:** use the sm radius token for the Chip checkbox and the Search shortcut, as in Figma ([#11724](https://github.com/dnbexperience/eufemia/issues/11724)) ([e4af3ef](https://github.com/dnbexperience/eufemia/commit/e4af3efc95fad9aada3b16e713a994b1f3d2d72e))
+* **DateFormat:** apply the className, id, title and aria-* properties ([#11712](https://github.com/dnbexperience/eufemia/issues/11712)) ([010e933](https://github.com/dnbexperience/eufemia/commit/010e9331f92fbf761540f3f899384f2fc7a560ba))
+* **Dropdown, Autocomplete:** keep DrawerList properties out of the DOM ([#11665](https://github.com/dnbexperience/eufemia/issues/11665)) ([33eb851](https://github.com/dnbexperience/eufemia/commit/33eb8512d60bce292cd0d72b0f7c357d138b72b0))
+* **Field.Slider:** apply the className property ([#11713](https://github.com/dnbexperience/eufemia/issues/11713)) ([ffae3be](https://github.com/dnbexperience/eufemia/commit/ffae3bee4639799d285f16e68fdb791922a5a0bf))
+* **Form.Handler:** support emptyData when clearing the data ([#11706](https://github.com/dnbexperience/eufemia/issues/11706)) ([f03a467](https://github.com/dnbexperience/eufemia/commit/f03a46714efac7619d2fa0d5f813fb0e30777f84))
+* **Forms:** keep emptyData when clearing a form that has an id ([#11709](https://github.com/dnbexperience/eufemia/issues/11709)) ([b00b7d0](https://github.com/dnbexperience/eufemia/commit/b00b7d0f0693116b732900fec6b0e27cd4166eed))
+* **GlobalStatus:** align ordered list spacing with unordered lists ([#11681](https://github.com/dnbexperience/eufemia/issues/11681)) ([a0073e3](https://github.com/dnbexperience/eufemia/commit/a0073e377d879d8b87b09c406a406f1a16a5572e))
+* **GlobalStatus:** show updated title and text props ([#11678](https://github.com/dnbexperience/eufemia/issues/11678)) ([47e5759](https://github.com/dnbexperience/eufemia/commit/47e57595b65b5999ed3ee45d78d2ccba08dd3b0c))
+* **GlobalStatus:** use the basis text size for text passed as elements ([#11736](https://github.com/dnbexperience/eufemia/issues/11736)) ([bac399c](https://github.com/dnbexperience/eufemia/commit/bac399cf75b1ad6c7a967dbf8a21b7a183ffc5f8))
+* **Icon:** hold the animated right arrow on hover ([#11718](https://github.com/dnbexperience/eufemia/issues/11718)) ([d1d600b](https://github.com/dnbexperience/eufemia/commit/d1d600bc62d57476f9ec192999e61a0358429dd3))
+* keep spaces between inline elements in generated text such as aria-labels ([#11694](https://github.com/dnbexperience/eufemia/issues/11694)) ([1d766f0](https://github.com/dnbexperience/eufemia/commit/1d766f0072aaac8a211c93102c278716c52f2a88))
+* keep the close button of Modal, Dialog, Drawer and GlobalStatus available inside a disabled form ([#11727](https://github.com/dnbexperience/eufemia/issues/11727)) ([5ad1854](https://github.com/dnbexperience/eufemia/commit/5ad18540f6352cae638e2caed58c7f37d12a34de))
+* **List:** disable the controls inside a disabled List.Item.Basic and List.Item.Accordion ([#11716](https://github.com/dnbexperience/eufemia/issues/11716)) ([78bf1fd](https://github.com/dnbexperience/eufemia/commit/78bf1fd6739ea36a34103237346357c4f13a5047))
+* **List:** keep inline content in the overline and subline together ([#11693](https://github.com/dnbexperience/eufemia/issues/11693)) ([e0d4523](https://github.com/dnbexperience/eufemia/commit/e0d4523280eb377fa419875ae2ae66485442551c))
+* **MCP:** answer HTTP request errors as JSON-RPC errors without stack traces ([#11627](https://github.com/dnbexperience/eufemia/issues/11627)) ([c034c34](https://github.com/dnbexperience/eufemia/commit/c034c349f66d4db3089ebed79f3bd7b4cde99777))
+* **Pagination:** keep the step link width with the quirks stylesheet on legacy-encoded pages ([#11731](https://github.com/dnbexperience/eufemia/issues/11731)) ([58df3e9](https://github.com/dnbexperience/eufemia/commit/58df3e9d3499d07ebc7a6b4d61f792c2d3ea224a))
+* **Pagination:** stop calling onChange and onLoad for events from the page content ([#11705](https://github.com/dnbexperience/eufemia/issues/11705)) ([6066ca7](https://github.com/dnbexperience/eufemia/commit/6066ca7a1d2b99e8a22888867b84af5f61a4c4f5))
+* **Pagination:** stop rendering store and rerender attributes from createPagination ([#11710](https://github.com/dnbexperience/eufemia/issues/11710)) ([b00f54d](https://github.com/dnbexperience/eufemia/commit/b00f54d7bd5cbbafeff7dfab9a784b928c3c604f))
+* **ProgressIndicator:** keep inline content in the label together ([#11692](https://github.com/dnbexperience/eufemia/issues/11692)) ([2b9d9f1](https://github.com/dnbexperience/eufemia/commit/2b9d9f1c273c62af1f54d59e44b9ae6028230580))
+* **ProgressIndicator:** use the action color for the linear bar, as in Figma ([#11663](https://github.com/dnbexperience/eufemia/issues/11663)) ([da9c8ef](https://github.com/dnbexperience/eufemia/commit/da9c8ef875555d80130f5b505ef957d3a8940bd0))
+* **SidebarMenu:** use the xl radius for button and accordion items, as for link items and in Figma ([#11735](https://github.com/dnbexperience/eufemia/issues/11735)) ([81241a2](https://github.com/dnbexperience/eufemia/commit/81241a24fa27653e5f61843e526987ad2b2279a6))
+* **StepIndicator:** apply the className property to the root element ([#11711](https://github.com/dnbexperience/eufemia/issues/11711)) ([b66a6d5](https://github.com/dnbexperience/eufemia/commit/b66a6d51ee9cddc3d8c76e50592567d491605300))
+* **StepIndicator:** stop calling onClick with a raw event when the list is expanded ([#11704](https://github.com/dnbexperience/eufemia/issues/11704)) ([61f32d6](https://github.com/dnbexperience/eufemia/commit/61f32d6229cc5d5116bf949c991a1fcf7b5adfea))
+* **Table:** center the accordion and navigation chevron in its row ([#11384](https://github.com/dnbexperience/eufemia/issues/11384)) ([b07059b](https://github.com/dnbexperience/eufemia/commit/b07059bbcb17684c9876945a3aba8c601318145c))
+* **Tabs:** keep the scroll buttons available inside a disabled form ([#11728](https://github.com/dnbexperience/eufemia/issues/11728)) ([6116f71](https://github.com/dnbexperience/eufemia/commit/6116f71588bd67783b30dba1504beea8956ea88e))
+* **Textarea, DrawerList, Accordion:** stop rendering documented properties as DOM attributes ([#11707](https://github.com/dnbexperience/eufemia/issues/11707)) ([8a90c9d](https://github.com/dnbexperience/eufemia/commit/8a90c9d5a23defecd2e14ec5bb27cd7f69139b82))
+* **Timeline:** use the Figma space below the current item and the line height of the completed timestamp ([#11662](https://github.com/dnbexperience/eufemia/issues/11662)) ([9567169](https://github.com/dnbexperience/eufemia/commit/95671698cb8986fda9a71865b5818191193e8538))
+* **Upload:** keep inline content in the loading text together ([#11690](https://github.com/dnbexperience/eufemia/issues/11690)) ([13cf815](https://github.com/dnbexperience/eufemia/commit/13cf815d641bdca44091b429fa75b28ff9565092))
+
+### :memo: Documentation
+
+* document every component prop and check that the docs match the types ([#11729](https://github.com/dnbexperience/eufemia/issues/11729)) ([0e436ee](https://github.com/dnbexperience/eufemia/commit/0e436ee636b6ad316419569bd74016a73abd0904))
+
+### :barber: Style Changes
+
+* **CountryFlag:** update flags to flag-icons v7.8.0 ([#11375](https://github.com/dnbexperience/eufemia/issues/11375)) ([9b72e82](https://github.com/dnbexperience/eufemia/commit/9b72e82d690d4c2e6455f31024d9a312a68ece79))
+
+### :zap: Refactoring
+
+* **Breadcrumb:** animate the home and chevron icons ([#11730](https://github.com/dnbexperience/eufemia/issues/11730)) ([e6407e2](https://github.com/dnbexperience/eufemia/commit/e6407e2ecd8f9c575e6bb59ddf17d518794fb1d7))
+
 ## [11.20.0](https://github.com/dnbexperience/eufemia/compare/v11.19.2...v11.20.0) (2026-12-15)
 
 ### :sparkles: Features
