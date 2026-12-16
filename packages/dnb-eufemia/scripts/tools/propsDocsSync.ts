@@ -4,8 +4,9 @@
  * and that every Docs export is rendered by the portal.
  *
  * The undocumented-prop check reports props that a component declares in its
- * own directory, unless they are tagged `@internal` or `@private`. Inherited
- * props, such as spacing and HTML attributes, are documented elsewhere.
+ * own directory, or in the directory of its props type, unless they are tagged
+ * `@internal` or `@private`. Inherited props, such as spacing and HTML
+ * attributes, are documented elsewhere.
  */
 
 import fs from 'node:fs'
@@ -83,6 +84,8 @@ export const PROPS_TYPE_MAPPINGS: Record<string, string | string[]> = {
     'components/number-format/OrganizationNumber.tsx#NumberFormatOrganizationNumberProps',
   'components/space/SpaceDocs.ts#SpaceGlobalProperties':
     'components/space/types.ts#SpacingProps',
+  'components/space/SpaceDocs.ts#SpaceResponsiveContextProperties':
+    'components/space/SpaceResponsiveContext.ts#SpaceResponsiveContextValue',
   'components/step-indicator/StepIndicatorDocs.ts#StepIndicatorStepEvents':
     'components/step-indicator/StepIndicator.tsx#StepIndicatorDataItem',
   'components/step-indicator/StepIndicatorDocs.ts#StepIndicatorStepProperties':
@@ -108,7 +111,12 @@ export const PROPS_TYPE_MAPPINGS: Record<string, string | string[]> = {
 // Passed on to the element by every component and documented once for all.
 const UNDOCUMENTED_PROPS = new Set(['className', 'style'])
 
-type ResolvedProps = { typeId: string; props: Map<string, PropInfo> }
+type ResolvedProps = {
+  typeId: string
+  props: Map<string, PropInfo>
+  /** Directories of the props types, which can differ from the Docs file's */
+  typeDirs: string[]
+}
 
 const TYPE_FLAGS = ts.SymbolFlags.TypeAlias | ts.SymbolFlags.Interface
 const VALUE_FLAGS = ts.SymbolFlags.Function | ts.SymbolFlags.Variable
@@ -236,7 +244,8 @@ function createTypeResolver(
         .some((tag) => tag.name === 'deprecated'),
       literals: [],
       openString: false,
-      declarations: symbol.declarations ?? [],
+      // A copy, so merging union members does not change the compiler's symbol
+      declarations: [...(symbol.declarations ?? [])],
       internal: symbol
         .getJsDocTags(checker)
         .some((tag) => tag.name === 'internal' || tag.name === 'private'),
@@ -329,7 +338,13 @@ function createTypeResolver(
       }
     }
 
-    return { typeId: references.join(' & '), props }
+    return {
+      typeId: references.join(' & '),
+      props,
+      typeDirs: references.map((reference) =>
+        path.dirname(path.join(srcDir, reference.split('#')[0]))
+      ),
+    }
   }
 
   /**
@@ -403,6 +418,7 @@ function createTypeResolver(
             return {
               typeId: `${candidate.file}#${candidate.name}`,
               props: getProps(type),
+              typeDirs: [path.dirname(candidate.file)],
             }
           }
         }
@@ -421,6 +437,7 @@ function createTypeResolver(
           return {
             typeId: `${candidate.file}#${candidate.name}`,
             props: getProps(type),
+            typeDirs: [path.dirname(candidate.file)],
           }
         }
       }
@@ -484,6 +501,7 @@ export function auditPropsDocs({
     {
       docs: DocsExport
       props: Map<string, PropInfo>
+      typeDirs: string[]
       keys: Set<string>
       links: Set<string>
     }
@@ -565,6 +583,7 @@ export function auditPropsDocs({
     const documented = documentedTypes.get(typeKey) ?? {
       docs,
       props,
+      typeDirs: resolved.typeDirs,
       keys: new Set<string>(),
       links: new Set<string>(),
     }
@@ -673,9 +692,15 @@ export function auditPropsDocs({
     }
   }
 
-  for (const { docs, props, keys, links } of documentedTypes.values()) {
+  for (const {
+    docs,
+    props,
+    typeDirs,
+    keys,
+    links,
+  } of documentedTypes.values()) {
     const dir = path.dirname(docs.file)
-    const absoluteDir = path.join(srcDir, dir)
+    const ownDirs = new Set([path.join(srcDir, dir), ...typeDirs])
     const inDir = documentedInDir.get(dir)
 
     for (const [name, info] of props) {
@@ -694,12 +719,10 @@ export function auditPropsDocs({
         /^[A-Z]/.test(name) ||
         info.internal ||
         info.blocked ||
-        // Only props the component declares itself, not inherited spacing or
-        // HTML attributes.
-        !info.declarations.some(
-          (declaration) =>
-            path.dirname(declaration.getSourceFile().fileName) ===
-            absoluteDir
+        // Only props declared next to the Docs file or the props type, not
+        // inherited spacing or HTML attributes.
+        !info.declarations.some((declaration) =>
+          ownDirs.has(path.dirname(declaration.getSourceFile().fileName))
         ) ||
         info.declarations.some(isDocumented)
       ) {

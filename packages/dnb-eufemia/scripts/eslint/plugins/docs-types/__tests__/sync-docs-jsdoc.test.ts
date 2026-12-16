@@ -121,6 +121,27 @@ tester.run('sync-docs-jsdoc', rule, {
       options: [{ requireJsdoc: true }],
     },
 
+    // ── An internal prop that only shares its name with a documented prop
+    // is not compared with the docs ──
+    {
+      code: `
+        type HelperProps = {
+          /** @internal Set by a parent component. */
+          content?: string
+        }
+        export type BasicProps = {
+          /** Content of the component. */
+          content?: string
+          element?: ComponentType<{
+            /** @internal Set by the component. */
+            label?: string
+          }>
+        }
+      `,
+      filename: path.join(fixturesDir, 'basic/types.ts'),
+      options: [{ requireJsdoc: true }],
+    },
+
     // ── A helper type in a file with several export groups is not compared
     // with the component docs ──
     {

@@ -5,16 +5,6 @@
     "reason": "Only connecting standalone content with `id` is deprecated. Inside an Accordion, `id` is still the HTML id of the content."
   },
   {
-    "check": "undocumented-prop",
-    "id": "components/breadcrumb/BreadcrumbDocs.ts#BreadcrumbProperties.backgroundColor",
-    "reason": "Deprecated and no longer supported after the Breadcrumb redesign, so it is left out of the docs."
-  },
-  {
-    "check": "undocumented-prop",
-    "id": "components/breadcrumb/BreadcrumbDocs.ts#BreadcrumbProperties.collapsedStyleType",
-    "reason": "Deprecated and no longer supported after the Breadcrumb redesign, so it is left out of the docs."
-  },
-  {
     "check": "unresolved",
     "id": "components/filter/FilterDocs.ts#UseFilterAsyncParams",
     "reason": "Documents hook parameters or return values, not component props."
@@ -255,21 +245,6 @@
     "reason": "Only applies to components that render a Space element, so it is documented in the Space properties, not as a global spacing property."
   },
   {
-    "check": "unknown-prop",
-    "id": "components/space/SpaceDocs.ts#SpaceResponsiveContextProperties.breakOn",
-    "reason": "Documents the SpaceResponsive context value, not component props."
-  },
-  {
-    "check": "unknown-prop",
-    "id": "components/space/SpaceDocs.ts#SpaceResponsiveContextProperties.density",
-    "reason": "Documents the SpaceResponsive context value, not component props."
-  },
-  {
-    "check": "unknown-prop",
-    "id": "components/space/SpaceDocs.ts#SpaceResponsiveContextProperties.off",
-    "reason": "Documents the SpaceResponsive context value, not component props."
-  },
-  {
     "check": "unresolved",
     "id": "components/tabs/TabsDocs.ts#TabsDataObject",
     "reason": "Documents the shape of an object passed to or returned by a component, not component props."
@@ -495,6 +470,81 @@
     "reason": "Documents hook parameters or return values, not component props."
   },
   {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.autoComplete",
+    "reason": "Documented by the fields that support it, such as Field.String."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.exportValidators",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.fromExternal",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.fromInput",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.htmlAttributes",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.id",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.name",
+    "reason": "Documented by the fields that support it, such as Field.String."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.placeholder",
+    "reason": "Documented by the fields that support it, such as Field.String."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.props",
+    "reason": "Not documented yet."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.provideAdditionalArgs",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.readOnly",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.toEvent",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.toInput",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.transformValue",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.validateRequired",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
     "check": "literal-values",
     "id": "extensions/forms/Field/Indeterminate/IndeterminateDocs.ts#IndeterminateProperties.size",
     "reason": "The size type is inherited from Field.Toggle, but the rendered Checkbox has no `small` size."
@@ -518,6 +568,91 @@
     "check": "literal-values",
     "id": "extensions/forms/Value/Currency/CurrencyDocs.ts#CurrencyValueProperties.currencyDisplay",
     "reason": "An empty string behaves like the documented `false`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Value/ValueDocs.ts#ValueProperties.fromExternal",
+    "reason": "For building custom values, so it is documented with `useValueProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Value/ValueDocs.ts#ValueProperties.toInput",
+    "reason": "For building custom values, so it is documented with `useValueProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.autoComplete",
+    "reason": "Documented by the fields that support it, such as Field.String."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.exportValidators",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.fromExternal",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.fromInput",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.htmlAttributes",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.id",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.name",
+    "reason": "Documented by the fields that support it, such as Field.String."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.placeholder",
+    "reason": "Documented by the fields that support it, such as Field.String."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.props",
+    "reason": "Not documented yet."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.provideAdditionalArgs",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.readOnly",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.toEvent",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.toInput",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.transformValue",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.validateRequired",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
   },
   {
     "check": "unresolved",

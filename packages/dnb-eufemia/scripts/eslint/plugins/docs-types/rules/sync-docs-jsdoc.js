@@ -913,6 +913,16 @@ module.exports = {
 
       const fullJsdocText = extractJsdocText(jsdocComment.value)
       const tags = extractJsdocTags(jsdocComment.value)
+
+      // An internal prop that only shares its name with a documented prop,
+      // such as a nested `element`, is not documented.
+      if (
+        !(resolved.isComponentProps && isTopLevelTypeMember(node)) &&
+        tags.some((tag) => /^@internal\b/.test(tag))
+      ) {
+        return // stop here
+      }
+
       const { docText: existingDoc, defaultValue: existingDefault } =
         splitDefaultFromDoc(fullJsdocText)
 

@@ -83,8 +83,4 @@ export const ValueProperties: PropertiesTableProps = {
     type: ['string', 'object'],
     status: 'optional',
   },
-
-  // For building custom values, documented with useValueProps.
-  toInput: undefined,
-  fromExternal: undefined,
 }

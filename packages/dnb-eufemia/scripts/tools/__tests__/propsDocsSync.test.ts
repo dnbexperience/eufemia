@@ -57,6 +57,7 @@ async function auditFixture(
     tsconfigPath: path.join(fixture, 'tsconfig.json'),
     portalSources: [
       'ButtonProperties ButtonEvents InputProperties InputSearchProperties',
+      'CardProperties CardActionProperties FormCardProperties',
     ],
     mappings,
   })
@@ -74,6 +75,7 @@ describe('auditPropsDocs', () => {
       'undocumented-prop input/InputSearchDocs.ts#InputSearchProperties.skeleton',
       'unknown-prop button/ButtonDocs.ts#ButtonProperties.stale',
       'unrendered-docs hook/hookDocs.ts#UseThingProperties',
+      'unresolved form/FormCardDocs.ts#FormCardProperties',
       'unresolved hook/hookDocs.ts#UseThingProperties',
     ])
   }, 60_000)
@@ -88,9 +90,21 @@ describe('auditPropsDocs', () => {
     expect(
       findings.filter((finding) => finding.includes('hook/'))
     ).toEqual([
+      'undocumented-prop hook/hookDocs.ts#UseThingProperties.icon',
+      'undocumented-prop hook/hookDocs.ts#UseThingProperties.skeleton',
       'unrendered-docs hook/hookDocs.ts#UseThingProperties',
       'unresolved hook/hookDocs.ts#Missing',
     ])
+  }, 60_000)
+
+  it('does not count props of other types in a union as declared by a mapped type', async () => {
+    const findings = await auditFixture({
+      'form/FormCardDocs.ts#FormCardProperties': 'card/Card.ts#CardProps',
+    })
+
+    expect(
+      findings.filter((finding) => finding.includes('form/'))
+    ).toEqual([])
   }, 60_000)
 })
 
