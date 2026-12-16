@@ -1330,6 +1330,16 @@ describe('Infinity scroller', () => {
     )
   })
 
+  it('does not forward the internal createPagination props to the DOM', () => {
+    const { Pagination } = createPagination()
+
+    render(<Pagination pageCount={3} />)
+
+    const element = document.querySelector('.dnb-pagination')
+    expect(element).not.toHaveAttribute('store')
+    expect(element).not.toHaveAttribute('rerender')
+  })
+
   it('should support setContent from createPagination', async () => {
     const { Pagination, setContent } = createPagination()
 
