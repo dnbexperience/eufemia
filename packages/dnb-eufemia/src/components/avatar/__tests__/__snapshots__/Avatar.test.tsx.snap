@@ -63,14 +63,34 @@ exports[`Avatar scss > should match style dependencies css 1`] = `
   }
 }
 .dnb-avatar--primary {
-  --avatar-background-color: var(--token-color-decorative-first-bold);
+  --avatar-background-color: var(
+    --token-color-component-avatar-background-first,
+    var(--token-color-decorative-first-bold)
+  );
+  --avatar-text-color: var(
+    --token-color-component-avatar-text-first,
+    var(--token-color-text-neutral-inverse)
+  );
 }
 .dnb-avatar--secondary {
-  --avatar-background-color: var(--token-color-decorative-first-base);
+  --avatar-background-color: var(
+    --token-color-component-avatar-background-second,
+    var(--token-color-decorative-first-base)
+  );
+  --avatar-text-color: var(
+    --token-color-component-avatar-text-second,
+    var(--token-color-text-neutral-inverse)
+  );
 }
 .dnb-avatar--tertiary {
-  --avatar-background-color: var(--token-color-decorative-first-subtle);
-  --avatar-text-color: var(--token-color-text-neutral);
+  --avatar-background-color: var(
+    --token-color-component-avatar-background-third,
+    var(--token-color-decorative-first-subtle)
+  );
+  --avatar-text-color: var(
+    --token-color-component-avatar-text-third,
+    var(--token-color-text-neutral)
+  );
 }
 .dnb-avatar--size-small {
   width: var(--avatar-width--small);
