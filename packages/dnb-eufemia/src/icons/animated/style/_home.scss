@@ -16,14 +16,13 @@ $active-path: 'svg:where(:not([data-icon-state]), .dnb-icon__state--active) path
 @mixin interaction-styles() {
   @media (prefers-reduced-motion: no-preference) {
     #{$icon} svg {
+      --icon-home-scale: 1.08;
+      --icon-home-delay: 0ms;
       overflow: visible;
 
       path {
-        --icon-home-scale: 1.08;
-        --icon-home-delay: 0ms;
-
         transform-box: fill-box;
-        transform-origin: center bottom;
+        transform-origin: bottom;
       }
 
       path + path {
@@ -33,7 +32,6 @@ $active-path: 'svg:where(:not([data-icon-state]), .dnb-icon__state--active) path
     }
 
     #{$interactive}.dnb-icon--animate-when-hover path {
-      stroke-width: 1.5;
       transition:
         scale 320ms var(--easing-default) var(--icon-home-delay),
         stroke-width 320ms var(--easing-default) var(--icon-home-delay);
