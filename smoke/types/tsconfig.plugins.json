@@ -1,0 +1,15 @@
+{
+  // The plugin modules and their documented usage, in a Node.js project that
+  // resolves modules like Node.js does.
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": false,
+    "target": "es2022",
+    "lib": ["es2022"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": ["node"]
+  },
+  "files": ["plugins.generated.ts", "plugin-usage.ts"]
+}
