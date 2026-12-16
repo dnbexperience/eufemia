@@ -355,13 +355,22 @@ test('keeps the size of Pagination step links when the page uses ISO-8859-1', as
           ?.getAttribute('href')
       })
 
-    return { sizes, clickedLink }
+    // The bar has the same scrollable overflow as on a UTF-8 page
+    const overflow = await page
+      .locator('[data-case="pagination"]')
+      .evaluate((element: HTMLElement) => {
+        element.style.width = 'max-content'
+        element.style.overflowX = 'auto'
+        return element.scrollWidth - element.clientWidth
+      })
+
+    return { sizes, clickedLink, overflow }
   }
 
   // The alignment character is decoded as several characters
   for (const css of [quirksCss, bundledQuirksCss]) {
-    expect(await measure('ISO-8859-1', css)).toEqual(
-      await measure('UTF-8', css)
-    )
+    const utf8 = await measure('UTF-8', css)
+    expect(utf8.clickedLink).toBe('#1')
+    expect(await measure('ISO-8859-1', css)).toEqual(utf8)
   }
 })
