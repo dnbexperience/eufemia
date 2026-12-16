@@ -31,6 +31,9 @@ runs:
         node-version-file: 'package.json'
         registry-url: ${{ inputs.registry-url }}
 
+    - name: Use Yarn
+      uses: ./.github/actions/setup-yarn
+
     - name: Use node_modules cache
       # This cache key is shared by every workflow. Caches are immutable — the
       # first job to save a key wins — so a workflow that writes it with a

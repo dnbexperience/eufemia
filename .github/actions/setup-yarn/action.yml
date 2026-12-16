@@ -1,0 +1,13 @@
+name: Setup Yarn
+description: Enable the Yarn version pinned in package.json using Corepack from Node.js 24.
+
+runs:
+  using: composite
+  steps:
+    - name: Enable the Yarn shim
+      shell: bash
+      run: corepack enable yarn
+
+    - name: Verify the pinned Yarn download
+      shell: bash
+      run: yarn --version

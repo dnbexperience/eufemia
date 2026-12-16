@@ -82,6 +82,9 @@ jobs:
           # semantic-release publishes to the default public registry and
           # handles Trusted Publishing itself.
 
+      - name: Use Yarn
+        uses: ./.github/actions/setup-yarn
+
       # Install from the lockfile on every release instead of restoring the
       # node_modules cache the other workflows share. On an exact hit that
       # cache skips the install, so nothing checks it against yarn.lock, and
@@ -321,6 +324,9 @@ jobs:
           node-version-file: 'package.json'
           package-manager-cache: false
 
+      - name: Use Yarn
+        uses: ./.github/actions/setup-yarn
+
       # Only the pinned release tooling runs in this job. Disabling lifecycle
       # scripts prevents dependency install hooks from using its OIDC authority.
       - name: Install release tooling
@@ -498,6 +504,9 @@ jobs:
           node-version-file: 'package.json'
           package-manager-cache: false
 
+      - name: Use Yarn
+        uses: ./.github/actions/setup-yarn
+
       - name: Install notification dependencies
         run: yarn install --immutable --mode=skip-build
 
@@ -585,8 +594,8 @@ jobs:
         with:
           persist-credentials: false
 
-      # Node.js only. The generator reads each package manifest through Yarn's
-      # fetcher, with its integrity check off, and `yarn npm audit` reads the
+      # The generator reads each package manifest through Yarn's fetcher, with
+      # its integrity check off, and `yarn npm audit` reads the
       # lockfile: both gave the same result without an install. The shared
       # setup action would restore the node_modules cache, which neither
       # reads, and on a miss the shared Yarn download cache, which the
@@ -598,7 +607,13 @@ jobs:
           node-version-file: 'package.json'
           package-manager-cache: false
 
+      - name: Use Yarn
+        id: setup-yarn
+        continue-on-error: true
+        uses: ./.github/actions/setup-yarn
+
       - name: Generate SBOM and vulnerability report
+        if: steps.setup-yarn.outcome == 'success'
         continue-on-error: true
         working-directory: packages/dnb-eufemia
         env:

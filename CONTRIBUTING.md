@@ -10,7 +10,13 @@ By submitting a contribution, you agree to the contributor grant in section 3 of
 
 ## Requirements
 
-Install [Node.js](https://nodejs.org) and [yarn](https://yarnpkg.com).
+Install the [Node.js](https://nodejs.org) version listed in `package.json`, then enable Yarn with the bundled Corepack. Corepack reads the pinned Yarn version from the same file.
+
+```bash
+corepack enable yarn
+```
+
+If you use Volta, follow the [Corepack setup for Volta](https://yarnpkg.com/corepack#volta) to give the Corepack shim precedence.
 
 ## Setup Instructions
 

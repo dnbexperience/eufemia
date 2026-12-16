@@ -41,6 +41,9 @@ jobs:
         with:
           node-version-file: package.json
           package-manager-cache: false
+      - name: Use Yarn
+        uses: ./.github/actions/setup-yarn
+
       # From the lockfile instead of the node_modules cache that the other
       # workflows share, because this job prepares the site it deploys.
       - name: Install dependencies

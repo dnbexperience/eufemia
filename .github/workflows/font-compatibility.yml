@@ -8,6 +8,7 @@ on:
       - '!**--visual-reports'
     paths:
       - '.github/workflows/font-compatibility.yml'
+      - '.github/actions/setup-yarn/**'
       - '.yarnrc.yml'
       - 'package.json'
       - 'yarn.lock'
@@ -74,18 +75,14 @@ jobs:
           node-version-file: 'package.json'
           package-manager-cache: false
 
-      - name: Resolve repository Yarn
-        shell: pwsh
-        run: |
-          $yarnPath = (Select-String -Path .yarnrc.yml -Pattern '^yarnPath: (.+)$').Matches.Groups[1].Value.Trim()
-          if (-not (Test-Path $yarnPath)) { throw "Repository Yarn not found: $yarnPath" }
-          "EUFEMIA_YARN_CLI=$yarnPath" >> $env:GITHUB_ENV
+      - name: Use Yarn
+        uses: ./.github/actions/setup-yarn
 
       - name: Install test dependencies
-        run: node $env:EUFEMIA_YARN_CLI install --immutable --mode=skip-build
+        run: yarn.cmd install --immutable --mode=skip-build
 
       - name: Install browsers
-        run: node $env:EUFEMIA_YARN_CLI workspace @dnb/eufemia playwright install chromium firefox
+        run: yarn.cmd workspace @dnb/eufemia playwright install chromium firefox
 
       - name: Check font loading, metrics and controls
-        run: node $env:EUFEMIA_YARN_CLI workspace @dnb/eufemia playwright test --config playwright.config.e2e.ts src/style/__tests__/Fonts.e2e.spec.ts src/style/__tests__/FontMetrics.e2e.spec.ts --project firefox --project chromium-fonts --workers 2
+        run: yarn.cmd workspace @dnb/eufemia playwright test --config playwright.config.e2e.ts src/style/__tests__/Fonts.e2e.spec.ts src/style/__tests__/FontMetrics.e2e.spec.ts --project firefox --project chromium-fonts --workers 2

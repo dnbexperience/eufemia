@@ -82,6 +82,9 @@ jobs:
         with:
           node-version-file: 'package.json'
 
+      - name: Use Yarn
+        uses: ./.github/actions/setup-yarn
+
       # Not the shared setup action: its node_modules cache would be saved with the updated flag-icons under the old yarn.lock key
       - name: Install dependencies
         run: yarn install --immutable
