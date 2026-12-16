@@ -15,7 +15,7 @@
   "main": "./index.js",
   "module": "./index.js",
   "scripts": {
-    "audit:ci": "audit-ci --config ./audit-ci.json --package-manager=yarn --report-type summary",
+    "audit:ci": "yarn npm audit --recursive --environment production --severity high",
     "build": "./scripts/prebuild/local-prebuild.sh",
     "prebuild:ci": "yarn build:prebuild && yarn verify:generated-entries:ci",
     "build:ci": "yarn prebuild:ci && yarn postbuild:ci && yarn publish:prepare",
@@ -64,20 +64,22 @@
     "prettier:package:write": "prettier-package-json --write ./package.json",
     "prettier:styles:write": "prettier --log-level warn --parser scss --write './src/**/*.scss'",
     "prettier:write": "yarn prettier:js:write && yarn prettier:styles:write",
-    "publish:ci": "yarn publish:prepare && ./scripts/postbuild/publish-release.sh",
     "publish:dry": "dotenv semantic-release --no-ci --dry-run",
     "publish:prepare": "./scripts/postbuild/publish-prepare.sh",
+    "publish:release": "./scripts/postbuild/publish-release.sh",
     "reset": "rm -rf ./node_modules ./build",
     "skeleton:font": "nodemon --exec 'babel-node --extensions .js,.ts,.tsx ./scripts/tools/createSkeletonFont.js'",
     "start": "storybook dev / -p 8002 --no-open --ci --no-version-updates --disable-telemetry",
     "test": "yarn jest",
     "test:auto-generated-types": "yarn jest ./scripts/prebuild/tasks/__tests__/postTypeGeneration.test.ts --ci --testPathIgnorePatterns=[]",
-    "test:ci": "yarn jest --ci",
+    "test:ci": "yarn jest --ci && yarn test:release",
     "test:deps": "depcruise -c .dependency-cruiser.js src",
     "test:e2e": "yarn playwright test",
     "test:e2e:ci": "start-server-and-test 'yarn workspace dnb-design-system-portal serve:8001' http://localhost:8001 test:e2e",
     "test:e2e:watch": "playwright test --ui",
     "test:postbuild": "yarn jest ./scripts/postbuild/__tests__/postbuild.test.ts --ci --testPathIgnorePatterns=[]",
+    "test:postbuild:publish": "yarn jest ./scripts/postbuild/__tests__/prepareForRelease.test.ts --ci --testPathIgnorePatterns=[]",
+    "test:release": "vitest run --config vitest.config.release.mts",
     "test:screenshots": "yarn jest --config=./jest.config.screenshots.js --maxWorkers=1",
     "test:screenshots:ci": "yarn jest --config=./jest.config.screenshots.js --ci --bail --maxWorkers=1",
     "test:screenshots:ci:conditional": "babel-node --extensions .js,.ts,.tsx ./scripts/tools/runScreenshotsConditionally/cli.ts",
@@ -90,6 +92,7 @@
     "test:types:watch": "tsc --noEmit --watch",
     "test:update": "yarn jest --updateSnapshot",
     "test:watch": "yarn jest --watchAll",
+    "validate:package": "node ./scripts/postbuild/validatePackageContents.mjs build",
     "verify:generated-entries:ci": "babel-node --extensions .js,.ts,.tsx ./scripts/prebuild/tasks/verifyGeneratedEntriesCommitted"
   },
   "sideEffects": [
@@ -115,7 +118,7 @@
     "postcss-selector-parser": "7.1.0",
     "prop-types": "15.8.1",
     "what-input": "5.2.12",
-    "zod": "4.1.8"
+    "zod": "4.6.7"
   },
   "peerDependencies": {
     "@types/react": "^17 || ^18",
@@ -159,12 +162,12 @@
     "@eslint/js": "9.39.2",
     "@modelcontextprotocol/sdk": "1.29.0",
     "@playwright/test": "1.49.1",
-    "@semantic-release/changelog": "6.0.2",
-    "@semantic-release/commit-analyzer": "9.0.2",
+    "@semantic-release/changelog": "6.0.3",
+    "@semantic-release/commit-analyzer": "13.0.1",
     "@semantic-release/git": "10.0.1",
-    "@semantic-release/github": "8.0.7",
-    "@semantic-release/npm": "12.0.2",
-    "@semantic-release/release-notes-generator": "10.0.3",
+    "@semantic-release/github": "12.0.10",
+    "@semantic-release/npm": "13.1.5",
+    "@semantic-release/release-notes-generator": "14.1.1",
     "@storybook/addon-essentials": "8.5.3",
     "@storybook/addon-interactions": "8.5.3",
     "@storybook/addon-webpack5-compiler-swc": "2.0.0",
@@ -186,7 +189,6 @@
     "@types/json-schema": "7.0.12",
     "@typescript-eslint/eslint-plugin": "8.52.0",
     "@typescript-eslint/parser": "8.52.0",
-    "audit-ci": "6.6.1",
     "babel-jest": "30.2.0",
     "babel-plugin-fully-specified": "1.3.1",
     "babel-plugin-optimize-clsx": "2.6.2",
@@ -198,7 +200,7 @@
     "camelcase": "6.2.0",
     "chalk": "4.1.2",
     "color": "4.0.1",
-    "conventional-changelog-conventionalcommits": "5.0.0",
+    "conventional-changelog-conventionalcommits": "9.3.1",
     "cross-env": "7.0.3",
     "css-loader": "6.8.1",
     "cssnano": "6.0.1",
@@ -225,6 +227,7 @@
     "gulp-clone": "2.0.1",
     "gulp-rename": "2.1.0",
     "gulp-transform": "3.0.5",
+    "issue-parser": "7.0.2",
     "jest": "30.0.5",
     "jest-axe": "10.0.0",
     "jest-environment-jsdom": "30.0.5",
@@ -253,7 +256,7 @@
     "repo-utils": "workspace:*",
     "sass": "1.97.2",
     "sass-loader": "13.3.2",
-    "semantic-release": "20.1.0",
+    "semantic-release": "25.0.9",
     "simple-git": "3.27.0",
     "start-server-and-test": "2.0.1",
     "storybook": "8.5.3",
@@ -267,7 +270,8 @@
     "traverse": "0.6.6",
     "tsdown": "0.14.2",
     "typescript": "5.9.3",
-    "vd-tool": "4.0.2"
+    "vd-tool": "4.0.2",
+    "vitest": "4.1.12"
   },
   "keywords": [
     "Accessibility",
@@ -277,7 +281,8 @@
     "UX"
   ],
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "provenance": true
   },
   "release": {
     "branches": [
@@ -296,6 +301,7 @@
         "prerelease": true
       }
     ],
+    "repositoryUrl": "https://github.com/dnbexperience/eufemia.git",
     "ci": true,
     "debug": false,
     "dryRun": false,
@@ -303,13 +309,25 @@
       [
         "@semantic-release/commit-analyzer",
         {
-          "preset": "conventionalcommits"
+          "preset": "conventionalcommits",
+          "parserOpts": {
+            "noteKeywords": [
+              "BREAKING CHANGE(?=:)",
+              "BREAKING-CHANGE(?=:)"
+            ]
+          }
         }
       ],
       [
         "@semantic-release/release-notes-generator",
         {
           "preset": "conventionalcommits",
+          "parserOpts": {
+            "noteKeywords": [
+              "BREAKING CHANGE(?=:)",
+              "BREAKING-CHANGE(?=:)"
+            ]
+          },
           "presetConfig": {
             "types": [
               {
@@ -338,6 +356,11 @@
                 "hidden": false
               },
               {
+                "type": "design",
+                "section": ":art: Design Changes",
+                "hidden": false
+              },
+              {
                 "type": "refactor",
                 "section": ":zap: Refactoring",
                 "hidden": false
@@ -348,13 +371,8 @@
                 "hidden": false
               },
               {
-                "type": "test",
-                "section": ":white_check_mark: Tests",
-                "hidden": false
-              },
-              {
-                "type": "ci",
-                "section": ":repeat: CI",
+                "type": "deps",
+                "section": ":package: Dependencies",
                 "hidden": false
               }
             ]
@@ -372,16 +390,18 @@
         {
           "tarballDir": "../dist",
           "npmPublish": true,
-          "pkgRoot": ".",
-          "provenance": true
+          "pkgRoot": "."
         }
       ],
+      "../scripts/postbuild/releasePublished.ts",
       [
         "@semantic-release/github",
         {
-          "assets": "../dist/*.tgz"
+          "assets": "../dist/*.tgz",
+          "successCommentCondition": false
         }
       ],
+      "../scripts/postbuild/releaseNotification.ts",
       [
         "@semantic-release/git",
         {

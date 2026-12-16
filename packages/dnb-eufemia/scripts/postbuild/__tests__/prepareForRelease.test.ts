@@ -291,9 +291,9 @@ describe('package.json', () => {
     })
   })
 
-  it('has publishConfig', () => {
+  it('has publishConfig with provenance', () => {
     expect(packageJson.publishConfig).toEqual(
-      expect.objectContaining({ access: 'public' })
+      expect.objectContaining({ access: 'public', provenance: true })
     )
   })
 })
@@ -317,56 +317,29 @@ describe('release config', () => {
     )
   })
 
-  it('has npm plugin provenance config', () => {
-    const plugins = packageJson.release?.plugins ?? []
-    const npmPlugin = plugins.find(
-      (plugin) =>
-        Array.isArray(plugin) && plugin[0] === '@semantic-release/npm'
-    )
-
-    expect(npmPlugin).toBeTruthy()
-
-    const npmConfig = Array.isArray(npmPlugin) ? npmPlugin[1] : undefined
-    expect(npmConfig).toMatchObject({
-      npmPublish: true,
-      pkgRoot: '.',
-      provenance: true,
-    })
-  })
-
-  it('creates .releaserc.json with provenance config in build directory', async () => {
+  it('creates build package.json with provenance in publishConfig', async () => {
     const buildDir = path.resolve(packpath.self(), 'build')
 
-    // Ensure build directory exists
     await fs.ensureDir(buildDir)
-
-    // Run prepareForRelease
     await prepareForRelease()
 
-    // Check if .releaserc.json was created
-    const releaseRcPath = path.join(buildDir, '.releaserc.json')
-    const exists = await fs.pathExists(releaseRcPath)
-    expect(exists).toBe(true)
+    const buildPkg = await fs.readJson(path.join(buildDir, 'package.json'))
 
-    // Read and verify the configuration
-    const releaseRc = await fs.readJson(releaseRcPath)
-
-    // Verify it has the plugins array
-    expect(releaseRc).toHaveProperty('plugins')
-    expect(Array.isArray(releaseRc.plugins)).toBe(true)
-
-    // Verify npm plugin has provenance config
-    const npmPlugin = releaseRc.plugins.find(
-      (plugin) =>
-        Array.isArray(plugin) && plugin[0] === '@semantic-release/npm'
+    expect(buildPkg.publishConfig).toEqual(
+      expect.objectContaining({ access: 'public', provenance: true })
     )
-    expect(npmPlugin).toBeTruthy()
+  })
 
-    const npmConfig = Array.isArray(npmPlugin) ? npmPlugin[1] : undefined
-    expect(npmConfig).toMatchObject({
-      npmPublish: true,
-      pkgRoot: '.',
-      provenance: true,
-    })
+  it('creates .releaserc.json in the build directory', async () => {
+    const buildDir = path.resolve(packpath.self(), 'build')
+
+    await fs.ensureDir(buildDir)
+    await prepareForRelease()
+
+    const releaseRc = await fs.readJson(
+      path.join(buildDir, '.releaserc.json')
+    )
+
+    expect(releaseRc).toEqual(packageJson.release)
   })
 })

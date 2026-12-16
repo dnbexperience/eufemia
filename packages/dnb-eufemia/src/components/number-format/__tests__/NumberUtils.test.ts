@@ -696,21 +696,21 @@ describe('Currency format with dirty number', () => {
         currency: 'CHF',
         locale: 'de-CH',
       })
-    ).toBe('CHF-123’456’789.50')
+    ).toBe("CHF-123'456'789.50")
     expect(
       format(number, {
         currency: 'CHF',
         currency_position: 'before',
         locale: 'de-CH',
       })
-    ).toBe('CHF-123’456’789.50')
+    ).toBe("CHF-123'456'789.50")
     expect(
       format(number, {
         currency: 'CHF',
         currency_position: 'after',
         locale: 'de-CH',
       })
-    ).toBe('-123’456’789.50 CHF')
+    ).toBe("-123'456'789.50 CHF")
     expect(
       format(number, {
         currency: true,
