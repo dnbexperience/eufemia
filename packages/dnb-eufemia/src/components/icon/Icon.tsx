@@ -119,7 +119,7 @@ export default function Icon(localProps: IconAllProps) {
         <IconContainer
           key={animationMode ? animationKey : undefined}
           {...iconParams}
-          {...(animationTrigger === 'hover' && {
+          {...(animationTrigger && {
             onAnimationStart: ({ currentTarget, target }) =>
               target === currentTarget &&
               currentTarget.classList.add('dnb-icon--animation-active'),
@@ -412,7 +412,9 @@ export function prepareIcon(
         wrapperParams.className,
         animationMode && 'dnb-icon--animate',
         animationMode && `dnb-icon--animate-${animationMode}`,
-        animationTrigger && `dnb-icon--animate-when-${animationTrigger}`,
+        animationTrigger && 'dnb-icon--animate-when-hover',
+        animationTrigger === 'hover-or-focus' &&
+          'dnb-icon--animate-when-focus',
         `dnb-icon--animated-${iconToRender.__iconAnimation}`
       )
     }

@@ -62,8 +62,8 @@ export const IconProperties: PropertiesTableProps = {
     status: 'optional',
   },
   animateWhen: {
-    doc: 'Plays an animated icon when the icon itself, or an interactive parent such as a button or link, is hovered.',
-    type: '"hover"',
+    doc: 'Plays an animated icon when the icon itself, or an interactive parent such as a button or link, is hovered. Use `hover-or-focus` to also play it when the parent receives keyboard focus.',
+    type: ['"hover"', '"hover-or-focus"'],
     status: 'optional',
   },
   animationKey: {

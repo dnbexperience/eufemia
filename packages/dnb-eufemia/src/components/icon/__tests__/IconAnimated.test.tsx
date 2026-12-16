@@ -65,13 +65,27 @@ describe('animated Icon', () => {
       'dnb-icon--animated-arrow-right'
     )
     expect(element).not.toHaveClass('dnb-icon--animate')
+    expect(element).not.toHaveClass('dnb-icon--animate-when-focus')
+    expect(element).not.toHaveAttribute('animateWhen')
+  })
+
+  it('opts into parent keyboard focus alongside hover', () => {
+    render(
+      <IconPrimary icon={animatedBell} animateWhen="hover-or-focus" />
+    )
+
+    const element = document.querySelector('.dnb-icon')
+    expect(element).toHaveClass(
+      'dnb-icon--animate-when-hover',
+      'dnb-icon--animate-when-focus'
+    )
     expect(element).not.toHaveAttribute('animateWhen')
   })
 
   it('continues the animation across a quick hover re-entry', () => {
     render(
       <button>
-        <Icon icon={animatedArrowRight} animateWhen="hover" />
+        <Icon icon={animatedBell} animateWhen="hover" />
       </button>
     )
 

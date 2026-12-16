@@ -1,0 +1,43 @@
+$trigger: ':is(button, a, [role="button"], [data-icon-animation-trigger])';
+$disabled: '[disabled] *, [aria-disabled="true"] *, .dnb-anchor--no-animation *';
+
+@mixin animate(
+  $icon,
+  $target,
+  $active-target: 'svg.dnb-icon--animation-active'
+) {
+  .#{$icon}.dnb-icon--animate #{$target},
+  .#{$icon} #{$active-target} {
+    @content;
+  }
+
+  @include on-interaction($icon, $target) {
+    @content;
+  }
+}
+
+@mixin on-interaction($icon, $target) {
+  @media (any-hover: hover) {
+    .#{$icon}.dnb-icon--animate-when-hover:where(
+        :hover,
+        #{$trigger}:hover *
+      ):not(
+        :where(
+          #{$disabled},
+          .dnb-anchor--no-hover *,
+          html[data-whatintent='touch'] *,
+          html[data-whatintent='keyboard'] *
+        )
+      )
+      #{$target} {
+      @content;
+    }
+  }
+
+  .#{$icon}.dnb-icon--animate-when-focus:where(
+      #{$trigger}:focus-visible *
+    ):not(:where(#{$disabled}, html[data-whatintent='touch'] *))
+    #{$target} {
+    @content;
+  }
+}

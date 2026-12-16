@@ -1,11 +1,7 @@
 @use '../../../style/core/utilities.scss' as utilities;
+@use './interaction';
 
-.dnb-icon--animated-check.dnb-icon--animate svg,
-.dnb-icon--animated-check svg.dnb-icon--animation-active,
-:where(button, a, [role='button'], [data-icon-animation-trigger]):hover
-  .dnb-icon--animated-check.dnb-icon--animate-when-hover
-  svg,
-.dnb-icon--animated-check.dnb-icon--animate-when-hover:hover svg {
+@include interaction.animate(dnb-icon--animated-check, svg) {
   transform-origin: center;
   transform-box: fill-box;
   animation: dnb-icon-animated-check-settle 650ms var(--easing-default)
@@ -16,12 +12,11 @@
   }
 }
 
-.dnb-icon--animated-check.dnb-icon--animate path,
-.dnb-icon--animated-check svg.dnb-icon--animation-active path,
-:where(button, a, [role='button'], [data-icon-animation-trigger]):hover
-  .dnb-icon--animated-check.dnb-icon--animate-when-hover
+@include interaction.animate(
+  dnb-icon--animated-check,
   path,
-.dnb-icon--animated-check.dnb-icon--animate-when-hover:hover path {
+  'svg.dnb-icon--animation-active path'
+) {
   animation: dnb-icon-animated-check-draw 650ms var(--easing-default) both;
 
   @include utilities.reducedMotion() {
