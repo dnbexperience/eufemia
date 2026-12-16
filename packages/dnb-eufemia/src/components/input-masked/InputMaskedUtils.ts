@@ -93,6 +93,9 @@ export type InputMaskParams = {
  * Extends the internal number-mask parameters with currency-specific fields.
  */
 export type InputMaskedMaskHandlerOptions = MaskParams & {
+  /**
+   * @internal
+   */
   showMask?: boolean
   currency?: string
   currencyDisplay?: string | false

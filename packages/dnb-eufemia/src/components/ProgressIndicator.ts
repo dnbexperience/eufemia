@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index progress-indicator to autogenerate all the components and extensions
- * Used by "prepareProgressIndicators"
- */
-
 import ProgressIndicator from './progress-indicator/ProgressIndicator'
 export * from './progress-indicator/ProgressIndicator'
 export default ProgressIndicator

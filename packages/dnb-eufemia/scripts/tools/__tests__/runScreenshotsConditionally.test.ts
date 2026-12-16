@@ -1,7 +1,10 @@
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { GLOBAL_VISUAL_PORTAL_FILES } from '../runScreenshotsConditionally/config'
-import { buildScssDependencyMap } from '../runScreenshotsConditionally/dependencyMaps'
+import {
+  buildScssDependencyMap,
+  findScssFilesReferencingAssets,
+} from '../runScreenshotsConditionally/dependencyMaps'
 import {
   analyzeSelection,
   isGlobalVisualImpact,
@@ -36,6 +39,7 @@ describe('runScreenshotsConditionally', () => {
       changedRepoFiles: [
         'README.md',
         'packages/dnb-design-system-portal/src/docs/web/contribute/faq.mdx',
+        'packages/dnb-eufemia/assets/fonts/dnb/LICENSE.txt',
       ],
     })
 
@@ -71,6 +75,17 @@ describe('runScreenshotsConditionally', () => {
 
     expect(selection.mode).toBe('all')
     expect(selection.reason).toMatch(/Global visual impact detected/i)
+  })
+
+  it('runs all tests when a font file changes', () => {
+    const selection = select({
+      changedRepoFiles: [
+        'packages/dnb-eufemia/assets/fonts/dnb/DNB-Regular.woff2',
+      ],
+    })
+
+    expect(selection.mode).toBe('all')
+    expect(selection.reason).toMatch(/Font file changed/)
   })
 
   it('runs all tests when theme selection changes', () => {
@@ -364,6 +379,41 @@ describe('runScreenshotsConditionally', () => {
   })
 })
 
+describe('findScssFilesReferencingAssets', () => {
+  it('finds the style files that load a changed asset with url()', () => {
+    const flagStyles =
+      'src/components/country-flag/style/dnb-country-flag-icons.scss'
+
+    const scssFiles = [
+      {
+        path: flagStyles,
+        content:
+          ".no { background-image: url('../../../../assets/flags/1x1/no.svg'); }",
+      },
+      {
+        path: 'src/components/other/style/dnb-other.scss',
+        content:
+          ".se { background-image: url(../../../../assets/flags/1x1/se.svg); }\n.check { mask-image: url('data:image/svg+xml;base64,PHN2Zz4='); }",
+      },
+      {
+        path: 'src/style/themes/ui/fonts.scss',
+        content: "src: url('#{$fonts-path}/DNB-Regular.woff2');",
+      },
+    ]
+
+    expect(
+      findScssFilesReferencingAssets(scssFiles, [
+        'assets/flags/1x1/no.svg',
+      ])
+    ).toEqual([flagStyles])
+    expect(
+      findScssFilesReferencingAssets(scssFiles, [
+        'assets/icons/dnb/add.svg',
+      ])
+    ).toEqual([])
+  })
+})
+
 describe('path helpers', () => {
   it('normalizes package-relative paths from repository paths', () => {
     expect(
@@ -371,6 +421,12 @@ describe('path helpers', () => {
         'packages/dnb-eufemia/src/components/button/Button.js'
       )
     ).toBe('src/components/button/Button.js')
+  })
+
+  it('keeps package-relative asset paths, as listed for untracked files', () => {
+    expect(toPackageRelativePath('assets/flags/1x1/no.svg')).toBe(
+      'assets/flags/1x1/no.svg'
+    )
   })
 
   it('does not treat portal visual docs as global visual impact', () => {

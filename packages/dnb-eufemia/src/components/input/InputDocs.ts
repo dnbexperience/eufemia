@@ -6,6 +6,16 @@ export const InputProperties: PropertiesTableProps = {
     type: ['string', 'number'],
     status: 'optional',
   },
+  children: {
+    doc: 'Text content used as the input value. Takes precedence over `value` when it contains text.',
+    type: ['string', 'number'],
+    status: 'optional',
+  },
+  id: {
+    doc: 'The `id` of the input element. Also used to connect the label, status and suffix to the input. If not given, a random ID is created.',
+    type: 'string',
+    status: 'optional',
+  },
   align: {
     doc: 'Defines the text alignment of the input. Can be `left`, `right` or `center`. Defaults to `left`.',
     type: ['"left"', '"center"', '"right"'],
@@ -98,6 +108,26 @@ export const InputProperties: PropertiesTableProps = {
     type: 'string',
     status: 'optional',
   },
+  submitButtonVariant: {
+    doc: 'The [Button](/web/components/button) variant of the submit button. Only relevant when `showSubmitButton` is used. Defaults to `secondary`.',
+    type: ['"primary"', '"secondary"', '"tertiary"', '"unstyled"'],
+    status: 'optional',
+  },
+  submitButtonIcon: {
+    doc: 'The icon of the submit button. Can be either a string defining a primary icon or a Component. Only relevant when `showSubmitButton` is used. Defaults to `loupe`.',
+    type: ['string', 'React.ReactNode'],
+    status: 'optional',
+  },
+  submitButtonStatus: {
+    doc: 'If set, the submit button gets the status color defined by `statusState`, also when no `status` is given. Only relevant when `showSubmitButton` is used.',
+    type: 'string',
+    status: 'optional',
+  },
+  clearButtonTitle: {
+    doc: 'The `aria-label` and tooltip of the clear button. Only relevant when `showClearButton` is used. Defaults to a translated text, like `Clear value`.',
+    type: 'string',
+    status: 'optional',
+  },
   suffix: {
     doc: 'Content displayed after the input, such as contextual help, a unit or currency. It is not label metadata such as optional or required status. You can also provide a React component.',
     type: ['string', 'React.ReactNode'],
@@ -125,6 +155,16 @@ export const InputProperties: PropertiesTableProps = {
   },
   stretch: {
     doc: 'If set to `true`, then the input field will be 100% in `width`.',
+    type: 'boolean',
+    status: 'optional',
+  },
+  disabled: {
+    doc: 'If set to `true`, the input will be disabled, together with its label, clear button and submit button.',
+    type: 'boolean',
+    status: 'optional',
+  },
+  readOnly: {
+    doc: 'If set to `true`, the input value cannot be changed by the user. Sets `readOnly` and `aria-readonly` on the input element. Defaults to `false`.',
     type: 'boolean',
     status: 'optional',
   },

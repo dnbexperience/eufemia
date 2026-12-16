@@ -53,6 +53,12 @@ export const TableProperties: PropertiesTableProps = {
     defaultValue: '"large"',
     status: 'optional',
   },
+  variant: {
+    doc: 'The style variant of the table. Only `generic` is available.',
+    type: '"generic"',
+    defaultValue: '"generic"',
+    status: 'optional',
+  },
   fixed: {
     doc: 'If set to `true`, the table will behave with a fixed table layout, using: `table-layout: fixed;`. Use e.g. CSS `width: 40%` on a table column to define the width.',
     type: 'boolean',
@@ -72,6 +78,11 @@ export const TableProperties: PropertiesTableProps = {
   skeleton: {
     doc: 'If set to `true`, an overlaying skeleton with animation will be shown.',
     type: 'boolean',
+    status: 'optional',
+  },
+  ref: {
+    doc: 'Ref forwarded to the `table` element.',
+    type: 'React.Ref<HTMLElement>',
     status: 'optional',
   },
   '[Space](/web/layout-and-typography/layout/space/properties)': {

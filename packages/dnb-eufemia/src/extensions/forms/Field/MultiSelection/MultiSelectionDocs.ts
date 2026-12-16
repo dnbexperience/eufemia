@@ -84,6 +84,11 @@ export const MultiSelectionProperties: PropertiesTableProps = {
     type: ['number'],
     status: 'optional',
   },
+  errorMessages: {
+    doc: 'Custom error messages for each type of error, overriding default messages. Use the `minItems` and `maxItems` keys to customize the messages shown when too few or too many items are selected.',
+    type: 'object',
+    status: 'optional',
+  },
   width: {
     doc: 'The width of the component. Supported values: `"medium"` and `"large"`. Defaults to `"large"`.',
     type: ['"medium"', '"large"'],

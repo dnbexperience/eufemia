@@ -9,7 +9,7 @@
     "./index": "./src/search-index.ts"
   },
   "scripts": {
-    "lint": "node ../../node_modules/.bin/eslint --quiet ."
+    "lint": "node ../../node_modules/.bin/eslint --quiet . && node ../../node_modules/.bin/prettier --check ."
   },
   "dependencies": {
     "minisearch": "7.2.0"

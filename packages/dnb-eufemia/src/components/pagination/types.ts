@@ -150,6 +150,9 @@ export type PaginationProps = {
    * If set to `true`, it will disable the automated infinity scrolling, but shows a load more button at the end of the content instead.
    */
   useLoadButton?: boolean
+  /**
+   * @internal
+   */
   items?: PaginationItems
   /**
    * If set to `true`, no indicator will be shown.
@@ -231,9 +234,21 @@ export type PaginationProps = {
    * The given content can be either a function or a React node, depending on your needs. A function contains several helper functions. More details down below and have a look at the examples in the demos section.
    */
   children?: PaginationChildren
+  /**
+   * Will be called for every page change, regardless if the mode is `mode="infinity"` or not. Returns an object with number of useful properties and methods. See below for more details.
+   */
   onChange?: (event: PaginationEvent) => void
+  /**
+   * Only on **infinity** mode. Will be called once the component is ready for interaction. Returns an object with number of useful properties and methods. See below for more details. **NB:** Will be called again as soon as we reset the content by calling `resetContent()`.
+   */
   onStartup?: (event: PaginationEvent) => void
+  /**
+   * Only on **infinity** mode. Will be called on every page interaction, also on the very first interaction. Returns an object with number of useful properties and methods. See below for more details.
+   */
   onLoad?: (event: PaginationEvent) => void
+  /**
+   * Only on **infinity** mode. Will be called once `pageCount` is reached or `endInfinity` was called.
+   */
   onEnd?: (event: PaginationEvent) => void
 } & Omit<
   HTMLProps<HTMLElement>,

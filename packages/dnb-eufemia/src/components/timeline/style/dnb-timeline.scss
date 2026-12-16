@@ -82,6 +82,7 @@
 
         font-size: var(--font-size-x-small);
         font-weight: var(--font-weight-basis);
+        line-height: var(--line-height-x-small);
         color: var(--token-color-text-neutral-alternative);
       }
 
@@ -94,6 +95,10 @@
       border-left: 1px solid var(--token-color-stroke-neutral-subtle);
     }
 
+    &--completed &__content__subtitle:first-child {
+      margin-top: 0.125rem;
+    }
+
     &--completed &__label__title {
       color: var(--token-color-text-neutral);
     }
@@ -104,6 +109,10 @@
         var(--timeline-icon-width--medium),
         var(--timeline-border-spacing)
       );
+    }
+
+    &--current:where(:not(:last-child)) &__content {
+      padding-bottom: 2.75rem;
     }
 
     &--current &__label__title {

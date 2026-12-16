@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index step-indicator to autogenerate all the components and extensions
- * Used by "prepareStepIndicators"
- */
-
 import StepIndicator from './step-indicator/StepIndicator'
 export * from './step-indicator/StepIndicator'
 export default StepIndicator

@@ -110,7 +110,9 @@ type PopoverPropsBase = {
   className?: string
   children?: ReactNode
   style?: CSSProperties
-  /** Minimum surface height in rem, reduced to fit the available viewport space. */
+  /**
+   * Optional minimum surface height in rem. Reduced to fit the available space on the resolved side of the trigger. Omit it to keep the natural content height.
+   */
   minHeight?: number | string
   omitDescribedBy?: boolean
   /**
@@ -182,7 +184,7 @@ export type PopoverProps = PopoverOverlayProps & {
    */
   focusOnOpenElement?: HTMLElement | null | (() => HTMLElement | null)
   /**
-   * Called after the popover has completed its initial focus sequence.
+   * Called after the popover has completed its initial focus sequence when opened with `focusOnOpen`.
    */
   onFocusComplete?: () => void
   /**

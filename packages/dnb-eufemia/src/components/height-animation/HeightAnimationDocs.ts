@@ -21,6 +21,11 @@ export const HeightAnimationProperties: PropertiesTableProps = {
     type: 'boolean',
     status: 'optional',
   },
+  untilFound: {
+    doc: 'Deprecated. Use `openOnFind` instead.',
+    type: 'boolean',
+    status: 'deprecated',
+  },
   compensateForGap: {
     doc: 'To compensate for CSS gap between the rows, so animation does not jump during the animation. Provide a CSS unit or `auto`. Defaults to `null`.',
     type: 'string',
@@ -49,6 +54,11 @@ export const HeightAnimationProperties: PropertiesTableProps = {
   ref: {
     doc: 'Send along a custom `React.Ref`.',
     type: 'React.RefObject',
+    status: 'optional',
+  },
+  children: {
+    doc: 'The content to animate. When the content changes while open, the height animates to the new content height.',
+    type: 'React.ReactNode',
     status: 'optional',
   },
   '[Space](/web/layout-and-typography/layout/space/properties)': {

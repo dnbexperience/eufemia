@@ -2724,7 +2724,7 @@ __metadata:
     cssnano: "npm:6.0.1"
     csstype: "npm:3.2.3"
     date-fns: "npm:4.4.0"
-    dependency-cruiser: "npm:18.7.0"
+    dependency-cruiser: "npm:18.7.2"
     dotenv-cli: "npm:4.1.0"
     eslint: "npm:10.14.0"
     eslint-plugin-compat: "npm:7.0.2"
@@ -2736,12 +2736,12 @@ __metadata:
     eslint-plugin-security: "npm:4.2.1"
     express: "npm:5.3.0"
     fflate: "npm:0.8.3"
-    flag-icons: "npm:7.7.0"
+    flag-icons: "npm:7.8.0"
     fonteditor-core: "npm:2.6.3"
     fs-extra: "npm:10.0.0"
     globals: "npm:17.13.0"
     globby: "npm:11.0.4"
-    hono: "npm:4.13.16"
+    hono: "npm:4.13.27"
     intl-messageformat: "npm:11.2.3"
     issue-parser: "npm:7.0.2"
     jest-axe: "npm:11.0.0"
@@ -8618,9 +8618,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"dependency-cruiser@npm:18.7.0":
-  version: 18.7.0
-  resolution: "dependency-cruiser@npm:18.7.0"
+"dependency-cruiser@npm:18.7.2":
+  version: 18.7.2
+  resolution: "dependency-cruiser@npm:18.7.2"
   dependencies:
     acorn: "npm:8.19.0"
     acorn-jsx: "npm:5.3.2"
@@ -8629,7 +8629,7 @@ __metadata:
     acorn-walk: "npm:8.3.5"
     commander: "npm:15.0.0"
     enhanced-resolve: "npm:5.26.0"
-    ignore: "npm:7.0.12"
+    ignore: "npm:7.0.14"
     interpret: "npm:3.1.1"
     is-installed-globally: "npm:1.0.1"
     json5: "npm:2.2.3"
@@ -8637,7 +8637,7 @@ __metadata:
     prompts: "npm:2.4.2"
     rechoir: "npm:0.8.0"
     safe-regex: "npm:2.1.1"
-    semver: "npm:7.8.5"
+    semver: "npm:7.8.6"
     tsconfig-paths-webpack-plugin: "npm:4.2.0"
     watskeburt: "npm:6.0.0"
   bin:
@@ -8647,7 +8647,7 @@ __metadata:
     depcruise-wrap-stream-in-html: bin/wrap-stream-in-html.mjs
     dependency-cruise: bin/dependency-cruiser.mjs
     dependency-cruiser: bin/dependency-cruiser.mjs
-  checksum: 10/c848b5d28de3e639374e9b5943d370c24914bfe9b03c718c15bdf50f31094431433541e99af5a860e032c76e0f8c81d76e9045132ca45e48cc967563d74c776f
+  checksum: 10/b37954c75d71dea341fac3a13fa2012ca1e59a8417c69f10217a5cb89ad402178c0d96249c53d705a97cba6f563c3ec823cfcacfeb96e090e80d9a8072618bad
   languageName: node
   linkType: hard
 
@@ -10504,10 +10504,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"flag-icons@npm:7.7.0":
-  version: 7.7.0
-  resolution: "flag-icons@npm:7.7.0"
-  checksum: 10/8cdceae816dc049971edc279cca7e24d75e87ff4ad32ccaf48ce96f915afbcadc679af6954e13c3ceabb43440f09b865a023f3bd5cef61db87afa2fe70f1f26e
+"flag-icons@npm:7.8.0":
+  version: 7.8.0
+  resolution: "flag-icons@npm:7.8.0"
+  checksum: 10/d6697406089a3e24329ea15dfbd6bff504705ab19d52995c8171216b9365e6d26272c82aa6bee0b8c70ab1d9a0efe4c2436a2f7079cc6b4bd06fc7c9876401e3
   languageName: node
   linkType: hard
 
@@ -11159,10 +11159,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"hono@npm:4.13.16, hono@npm:^4.11.4":
-  version: 4.13.16
-  resolution: "hono@npm:4.13.16"
-  checksum: 10/c688213a1ce5ecf4687fb9e592f92546fb977f247e5cc57c83ec50a72b2d59c51381bc0787398e4741b7c0b30c7d53061dfc94ee623d873357cf79d7dbab0009
+"hono@npm:4.13.27, hono@npm:^4.11.4":
+  version: 4.13.27
+  resolution: "hono@npm:4.13.27"
+  checksum: 10/189acb042d6d5330084ee3248498345a4931f22fc1b3614ede6f6d3c59bead36e001d4514cad9161f439dcf2609f80eee2a79452c0bb0310c402564d8d3e1577
   languageName: node
   linkType: hard
 
@@ -11358,10 +11358,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ignore@npm:7.0.12, ignore@npm:^7.0.5":
-  version: 7.0.12
-  resolution: "ignore@npm:7.0.12"
-  checksum: 10/9415f9f9ac68e361692a50922c2dc42eb4b996b8c242a781f00006e8348b9622dadc90246fb5ddc55bc579a33940e722f4ca08d02dff8349bc59646f486dd487
+"ignore@npm:7.0.14, ignore@npm:^7.0.5":
+  version: 7.0.14
+  resolution: "ignore@npm:7.0.14"
+  checksum: 10/47ed87f5943d538b5320a8aff31e09e5b7a87505fbddf254f86604f222486b0fa36993269acab5697d5b707d336d0c26b8fb24b0adb2ddbea0aa7ce225757458
   languageName: node
   linkType: hard
 
@@ -17291,30 +17291,30 @@ __metadata:
   languageName: node
   linkType: hard
 
-"semver@npm:7.8.5, semver@npm:^7.1.1, semver@npm:^7.1.2, semver@npm:^7.3.2, semver@npm:^7.3.5, semver@npm:^7.3.7, semver@npm:^7.5.2, semver@npm:^7.5.3, semver@npm:^7.6.2, semver@npm:^7.7.2, semver@npm:^7.7.3, semver@npm:^7.8.0, semver@npm:^7.8.5":
-  version: 7.8.5
-  resolution: "semver@npm:7.8.5"
+"semver@npm:7.8.6, semver@npm:^7.1.1, semver@npm:^7.1.2, semver@npm:^7.3.2, semver@npm:^7.3.5, semver@npm:^7.3.7, semver@npm:^7.5.2, semver@npm:^7.5.3, semver@npm:^7.6.2, semver@npm:^7.7.2, semver@npm:^7.7.3, semver@npm:^7.8.0, semver@npm:^7.8.5":
+  version: 7.8.6
+  resolution: "semver@npm:7.8.6"
   bin:
     semver: bin/semver.js
-  checksum: 10/9b01d2ff11e6e4a4539b7ca3c5f280c8704cb397a28504469f2ed4f00ad2194748d756647362a9712fff30984d15772ab7f083108c2fb508e2096ae9e708f22c
+  checksum: 10/76fd62a781a9c58464e4d4b1b9c99c404063d8133fff8a0753e66b1bd826bfb720d843664e7ab1268c0fb7134d04df9f3b8788eb2f1000c509648e0eeac03921
   languageName: node
   linkType: hard
 
 "semver@npm:^5.6.0, semver@npm:^5.7.0":
-  version: 5.7.2
-  resolution: "semver@npm:5.7.2"
+  version: 5.7.3
+  resolution: "semver@npm:5.7.3"
   bin:
     semver: bin/semver
-  checksum: 10/fca14418a174d4b4ef1fecb32c5941e3412d52a4d3d85165924ce3a47fbc7073372c26faf7484ceb4bbc2bde25880c6b97e492473dc7e9708fdfb1c6a02d546e
+  checksum: 10/a3df348ccd25ef3c54ca9c7915d3b9adab2cf02d333c242adcfd5817f26ee40a6dadeaddb129b5c85ae18bf0e4ab157f1d3e7fa9230b152214ba779cf371ef8e
   languageName: node
   linkType: hard
 
 "semver@npm:^6.0.0, semver@npm:^6.3.1":
-  version: 6.3.1
-  resolution: "semver@npm:6.3.1"
+  version: 6.3.2
+  resolution: "semver@npm:6.3.2"
   bin:
     semver: bin/semver.js
-  checksum: 10/1ef3a85bd02a760c6ef76a45b8c1ce18226de40831e02a00bad78485390b98b6ccaa31046245fc63bba4a47a6a592b6c7eedc65cc47126e60489f9cc1ce3ed7e
+  checksum: 10/57f6808743a77f209a9a53bd3eac1c4e83f4be00f83798bffd3af4d383511da3a9dd06cc29a0284c944136d5d90a7a25a175e8e587c75d62b2bb57794e98f8a0
   languageName: node
   linkType: hard
 

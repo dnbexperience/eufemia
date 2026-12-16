@@ -6,6 +6,16 @@ export const TooltipProperties: PropertiesTableProps = {
     type: 'React.ReactNode',
     status: 'optional',
   },
+  tooltip: {
+    doc: 'The tooltip content, as an alternative to `children`, which it takes precedence over. When it is a `Tooltip` element, its properties are used.',
+    type: 'React.ReactNode',
+    status: 'optional',
+  },
+  id: {
+    doc: 'The `id` of the tooltip content element. It is also the base for the `id` of the hidden description that the target references with `aria-describedby`. Defaults to a generated `id`.',
+    type: 'string',
+    status: 'optional',
+  },
   open: {
     doc: 'Controls visibility. When provided as a boolean, Tooltip is controlled and ignores DOM events (hover/focus/touch). `true` keeps it visible; `false` keeps it hidden. When not provided (undefined), the Tooltip uses default hover/focus behavior.',
     type: 'boolean',
@@ -71,6 +81,11 @@ export const TooltipProperties: PropertiesTableProps = {
     type: 'string',
     status: 'optional',
   },
+  targetRefreshKey: {
+    doc: 'Forces the tooltip to re-evaluate the target position when the provided key changes.',
+    type: 'unknown',
+    status: 'optional',
+  },
   triggerOffset: {
     doc: 'Adjust the pixel gap between the tooltip content and its trigger. Use positive values to place the tooltip further away (e.g., to match custom spacing). Defaults to `16`.',
     type: 'number',
@@ -84,6 +99,11 @@ export const TooltipProperties: PropertiesTableProps = {
   fixedPosition: {
     doc: 'If set to `true`, the Tooltip will be fixed in its scroll position by using CSS `position: fixed;`. Defaults to `false`.',
     type: 'boolean',
+    status: 'optional',
+  },
+  contentRef: {
+    doc: 'Ref forwarded to the outer `.dnb-tooltip` element.',
+    type: 'React.RefObject',
     status: 'optional',
   },
   '[Space](/web/layout-and-typography/layout/space/properties)': {

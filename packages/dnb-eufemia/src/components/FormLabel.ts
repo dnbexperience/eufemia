@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index form-label to autogenerate all the components and extensions
- * Used by "prepareFormLabels"
- */
-
 import FormLabel from './form-label/FormLabel'
 export * from './form-label/FormLabel'
 export default FormLabel

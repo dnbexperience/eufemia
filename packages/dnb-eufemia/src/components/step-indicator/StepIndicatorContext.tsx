@@ -32,6 +32,9 @@ const filterAttributes = Object.keys(stepIndicatorDefaultProps)
     return !['class', 'className'].includes(item)
   })
   .concat([
+    'mode',
+    'onClick',
+    'onChange',
     'internalId',
     'mainTitle',
     'stepsLabel',

@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index term-definition to autogenerate all the components and extensions
- * Used by "prepareTermDefinitions"
- */
-
 import TermDefinition from './term-definition/TermDefinition'
 export * from './term-definition/TermDefinition'
 export default TermDefinition

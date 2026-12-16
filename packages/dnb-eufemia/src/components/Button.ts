@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index button to autogenerate all the components and extensions
- * Used by "prepareButtons"
- */
-
 import Button from './button/Button'
 export * from './button/Button'
 export default Button

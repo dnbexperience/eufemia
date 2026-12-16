@@ -28,6 +28,7 @@ const allowedProviderContextProps: Array<
 > = [
   'id',
   'defaultData',
+  'emptyData',
   'data',
   'schema',
   'ajvInstance',

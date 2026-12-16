@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index div to autogenerate all the elements and extensions
- * Used by "prepareDivs"
- */
-
 import Div from './div/Div'
 export * from './div/Div'
 export default Div

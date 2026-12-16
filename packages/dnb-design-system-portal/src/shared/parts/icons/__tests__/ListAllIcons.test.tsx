@@ -1,6 +1,6 @@
-import { beforeEach, describe, it, expect } from 'vitest'
+import { afterEach, beforeEach, describe, it, expect } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { BrowserRouter, MemoryRouter } from 'react-router'
 import { resetLevels } from '@dnb/eufemia/src/components/Heading'
 import iconsMetaData from '@dnb/eufemia/src/icons/dnb/icons-meta.json'
 import ListAllIcons from '../ListAllIcons'
@@ -27,6 +27,64 @@ describe('ListAllIcons', () => {
     ).toBe('H2')
     expect(heading.getAttribute('role')).toBeNull()
     expect(document.querySelector('figcaption')).toBeNull()
+  })
+
+  describe('animated icon links', () => {
+    afterEach(() => window.history.replaceState(null, '', '/'))
+
+    const renderList = (url: string) => {
+      window.history.replaceState(null, '', url)
+      return render(
+        <BrowserRouter>
+          <ListAllIcons groupBy="category" />
+        </BrowserRouter>
+      )
+    }
+
+    it('opens the animated icon linked by its heading', () => {
+      renderList('/collections/icons/?animated=1#bell')
+
+      const showAnimated = screen.getByRole<HTMLInputElement>('checkbox', {
+        name: 'Show animated',
+      })
+      expect(showAnimated.checked).toBe(true)
+      expect(document.querySelector('#bell').getAttribute('href')).toBe(
+        '#bell'
+      )
+      expect(
+        document.querySelector('.dnb-icon--animated-bell')
+      ).not.toBeNull()
+      expect(document.querySelector('#heart')).toBeNull()
+    })
+
+    it('updates the animated URL and keeps other URL parameters and the icon anchor', () => {
+      renderList('/collections/icons/?eufemia-theme=carnegie#bell')
+
+      expect(document.querySelector('.dnb-icon--animated-bell')).toBeNull()
+      const showAnimated = screen.getByRole('checkbox', {
+        name: 'Show animated',
+      })
+      fireEvent.click(showAnimated)
+
+      expect(window.location.search + window.location.hash).toBe(
+        '?eufemia-theme=carnegie&animated=1#bell'
+      )
+      expect(
+        document.querySelector('.dnb-icon--animated-bell')
+      ).not.toBeNull()
+
+      // Heading links update the fragment in place when copied.
+      window.history.replaceState(window.history.state, '', '#check')
+      fireEvent.click(
+        screen.getByRole('checkbox', { name: 'Show filled' })
+      )
+
+      expect(window.location.search + window.location.hash).toBe(
+        '?eufemia-theme=carnegie#check'
+      )
+      expect(document.querySelector('.dnb-icon--animated-bell')).toBeNull()
+      expect(document.querySelector('#heart')).not.toBeNull()
+    })
   })
 
   describe('search', () => {

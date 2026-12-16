@@ -10,6 +10,9 @@ import DataContext from '../../DataContext/Context'
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
 
 export type WizardButtonsProps = ComponentProps & {
+  /**
+   * @internal
+   */
   children?: string
 }
 

@@ -61,7 +61,7 @@ function ItemSubline({
       )}
       {...rest}
     >
-      {children}
+      <span className="dnb-list__item__subline__text">{children}</span>
     </FlexItem>
   )
 

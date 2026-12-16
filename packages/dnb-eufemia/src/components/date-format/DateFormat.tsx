@@ -38,15 +38,33 @@ import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 import AnimatedDate from './AnimatedDate'
 
 type DateFormatProps = SpacingProps & {
+  /**
+   * The date that will be formatted. A number is read as a date (like `20250801`) or as a timestamp in milliseconds (like `Date.now()`). A number with up to 8 digits is only read as a date.
+   */
   value?: Date | string | number
+  /**
+   * The date or ISO 8601 duration to format, given as text. Used when `value` is not set.
+   */
   children?: ReactNode
+  /**
+   * A string in [Intl.DateTimeFormat locale](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl#locales_argument) format. Duration formatting supports all locales using the browser's built-in internationalization. Defaults to `nb-NO`.
+   */
   locale?: InternalLocale
+  /**
+   * Defines the style used to format the date. Also affects duration formatting when using ISO 8601 duration strings. Defaults to `long`.
+   */
   dateStyle?: Intl.DateTimeFormatOptions['dateStyle']
+  /**
+   * Defines the style used to format the time. If provided, time is included in the output.
+   */
   timeStyle?: Intl.DateTimeFormatOptions['timeStyle']
   /**
    * Cascades digits within each changing numeric date or time field from left to right, 25 ms apart with a 160 ms slide per digit. Text such as month names changes immediately. Initial values, formatting changes, and values revealed after a skeleton appear without motion. Respects reduced motion. Relative times and durations are not animated. Defaults to `false`.
    */
   animate?: boolean
+  /**
+   * Custom separator used between date and time when both are rendered (e.g. " - "). When not provided, uses the locale-appropriate separator (e.g. " kl. " for Norwegian, " at " for English).
+   */
   dateTimeSeparator?: string
   /**
    * When `true`, the year is hidden if the date is in the current year, for any `dateStyle` (e.g. "4. feb." instead of "4. feb. 2025"). Defaults to `false`.
@@ -60,15 +78,42 @@ type DateFormatProps = SpacingProps & {
    * Shows only the time for absolute dates. Defaults to `false`. Uses `timeStyle="short"` unless specified. Ignores `dateStyle`, `hideYear`, and `hideCurrentYear`. The tooltip still shows the full date and time. UTC strings keep UTC time. Pass a `Date` object for local time.
    */
   hideDate?: boolean
+  /**
+   * Defines the style used to format relative time. Defaults to `dateStyle` when not provided.
+   */
   relativeTimeStyle?: Intl.DateTimeFormatOptions['dateStyle']
+  /**
+   * If set to `true`, actual dates will be formatted as relative time (e.g., "2 hours ago"). ISO 8601 duration strings (e.g., "PT1H") are automatically detected and formatted without this property. Defaults to `false`.
+   */
   relativeTime?: boolean
+  /**
+   * A function that returns a Date object to use as the reference point for relative time calculations. If not provided, the current time is used.
+   */
   relativeTimeReference?: () => Date
+  /**
+   * If set to `true`, an overlaying skeleton with animation will be shown.
+   */
   skeleton?: SkeletonShow
   className?: string
+  /**
+   * The `id` of the root element, which is a `time` element for valid dates.
+   */
   id?: string
+  /**
+   * The `title` attribute of the root element.
+   */
   title?: string
+  /**
+   * The `aria-label` attribute of the root element.
+   */
   'aria-label'?: string
+  /**
+   * The `aria-labelledby` attribute of the root element.
+   */
   'aria-labelledby'?: string
+  /**
+   * The `aria-describedby` attribute of the root element.
+   */
   'aria-describedby'?: string
 }
 
@@ -91,6 +136,12 @@ function DateFormat(props: DateFormatProps) {
     skeleton,
     relativeTime = false,
     relativeTimeReference,
+    className,
+    id,
+    title,
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledBy,
+    'aria-describedby': ariaDescribedBy,
   } = props
 
   const locale = localeProp || context.locale
@@ -143,9 +194,15 @@ function DateFormat(props: DateFormatProps) {
   }, [getDuration])
 
   const attributes = useSpacing(props, {
+    id,
+    title,
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledBy,
+    'aria-describedby': ariaDescribedBy,
     className: clsx(
       'dnb-date-format',
-      createSkeletonClass('font', skeleton, context)
+      createSkeletonClass('font', skeleton, context),
+      className
     ),
     lang: locale, // Makes sure that screen readers are reading the date correctly in the system language.
   })
@@ -389,7 +446,8 @@ function DateFormat(props: DateFormatProps) {
   // Handle invalid dates
   if (!hasValidDate) {
     return (
-      <span className="dnb-date-format">
+      // The message is translated with the locale of the context
+      <span {...attributes} lang={context.locale}>
         {invalidDate.replace(
           '{value}',
           getInvalidValue({ value, children })

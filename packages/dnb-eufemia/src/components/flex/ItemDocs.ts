@@ -11,6 +11,17 @@ export const FlexItemProperties: PropertiesTableProps = {
     type: 'boolean',
     status: 'optional',
   },
+  alignSelf: {
+    doc: 'Align the item along the cross axis of the container (CSS `align-self`), overriding the `align` of the container.',
+    type: [
+      '"flex-start"',
+      '"flex-end"',
+      '"center"',
+      '"baseline"',
+      '"stretch"',
+    ],
+    status: 'optional',
+  },
   span: {
     doc: 'To set the span (parts) in percentage with numbers from 1 to 12 (`sizeCount`). You can also provide [Media Query](/web/layout-and-typography/breakpoints/) types in an object. You can also use the value `auto` to disable it on a specific screen size. Wrap your Flex.Items inside a [Flex.Container](/web/layout-and-typography/layout/flex/container).',
     type: ['number', 'object'],

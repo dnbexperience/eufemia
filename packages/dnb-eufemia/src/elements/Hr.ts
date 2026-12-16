@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index hr to autogenerate all the elements and extensions
- * Used by "prepareHrs"
- */
-
 import Hr from './hr/Hr'
 export * from './hr/Hr'
 export default Hr

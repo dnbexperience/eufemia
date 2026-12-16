@@ -12,11 +12,29 @@ import useSkeletonContext from './useSkeletonContext'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 export type ItemContentProps = {
+  /**
+   * The `id` of the row element.
+   */
   id?: string
+  /**
+   * Defines the appearance of the item. Only `basic` is available. Defaults to the `variant` of the surrounding `List.Container`.
+   */
   variant?: ListVariant
+  /**
+   * When provided, the row is treated as a selectable item for nested checkbox/radio controls. When `true`, it also applies the selected state styling (e.g. background).
+   */
   selected?: boolean
+  /**
+   * If set to `true`, an overlaying skeleton with animation will be shown (loading state). Disables pointer events on the item.
+   */
   pending?: boolean
+  /**
+   * If set to `true`, the item is visually dimmed, and the Eufemia form elements, buttons and links inside it are disabled.
+   */
   disabled?: boolean
+  /**
+   * If set to `true`, applies skeleton font styling to the item (text placeholder animation). Use for loading state without the full overlay from `pending`.
+   */
   skeleton?: SkeletonShow
   /**
    * Define the HTML element used for the row. Defaults to `li` for correct list semantics. Use an element that is valid inside the surrounding markup when the row is rendered inside markup that already provides the list item. For example, use `span` for a `Dropdown` or `Autocomplete` option.

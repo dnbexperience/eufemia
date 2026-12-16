@@ -13,6 +13,11 @@ export const HeadingProperties: PropertiesTableProps = {
     type: 'React.ReactNode',
     status: 'optional',
   },
+  id: {
+    doc: 'The `id` of the heading element.',
+    type: 'string',
+    status: 'optional',
+  },
   size: {
     doc: 'Define the typography [font-size](/web/layout-and-typography/typography/font-size) by a size _type_, e.g. `x-large`. Defaults to the predefined heading sizes.',
     type: [
@@ -79,6 +84,11 @@ export const HeadingProperties: PropertiesTableProps = {
   debugCounter: {
     doc: 'If set to `true`, the content will have both a prefix and a JSON log attached to both headings and level contexts.',
     type: ['boolean', 'function'],
+    status: 'optional',
+  },
+  group: {
+    doc: 'A name for the heading level counter, shown in the `debugCounter` output.',
+    type: 'string',
     status: 'optional',
   },
   element: {

@@ -91,6 +91,9 @@ export type PaymentCardProps = {
    * Useful if you want to create custom cards. See Card data properties.
    */
   rawData?: PaymentCardRawData
+  /**
+   * The `id` of the card element inside the figure.
+   */
   id?: string
   /**
    * Use `nb-NO` or `en-GB`. Defaults to the Eufemia provider.
@@ -101,6 +104,9 @@ export type PaymentCardProps = {
    */
   skeleton?: SkeletonShow
   className?: string
+  /**
+   * @internal
+   */
   children?: PaymentCardChildren
 } & Omit<HTMLProps<HTMLElement>, 'ref' | 'children'> &
   SpacingProps

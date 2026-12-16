@@ -5,7 +5,13 @@ import useValueProvider from './useValueProvider'
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
 
 export type ValueProviderProps = {
+  /**
+   * Contents.
+   */
   children: ReactNode
+  /**
+   * Overwrite properties of nested Value.* components. The keys are matched against the last segment of the `path` of each Value component, e.g. `{ firstName: { label: "Name" } }`.
+   */
   overwriteProps?: {
     [key: Path]: ValueProps
   }

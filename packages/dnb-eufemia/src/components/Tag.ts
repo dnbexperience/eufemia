@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index tag to autogenerate all the components and extensions
- * Used by "prepareTags"
- */
-
 import Tag from './tag/Tag'
 export * from './tag/Tag'
 export default Tag

@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index input-masked to autogenerate all the components and extensions
- * Used by "prepareInputMaskeds"
- */
-
 import InputMasked from './input-masked/InputMasked'
 export * from './input-masked/InputMasked'
 export default InputMasked

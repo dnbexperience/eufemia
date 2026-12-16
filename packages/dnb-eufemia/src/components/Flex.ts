@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index flex to autogenerate all the components and extensions
- * Used by "prepareFlexs"
- */
-
 import Flex from './flex/Flex'
 export * from './flex/Flex'
 export default Flex

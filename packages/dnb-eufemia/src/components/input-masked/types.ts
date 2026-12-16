@@ -128,6 +128,9 @@ export type InputMaskedProps = Omit<
     onSubmit?: InputMaskedEventHandler
     onFocus?: InputMaskedEventHandler
     onBlur?: InputMaskedEventHandler
+    /**
+     * Will be called on value changes made by the user. Returns an object with the value as a string and the native event: `{ value, numberValue, cleanedValue, event }`.
+     */
     onChange?: InputMaskedEventHandler
     onSubmitFocus?: InputMaskedEventHandler
     onSubmitBlur?: InputMaskedEventHandler

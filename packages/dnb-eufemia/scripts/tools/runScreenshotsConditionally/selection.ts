@@ -1,7 +1,9 @@
 import path from 'node:path'
 import {
+  ASSETS_PATH_PREFIX,
   DEFAULT_IMPACTED_THRESHOLD,
   GLOBAL_VISUAL_FILES,
+  GLOBAL_VISUAL_FONT_PATTERN,
   GLOBAL_VISUAL_PATH_PREFIXES,
   GLOBAL_VISUAL_PORTAL_FILES,
   NON_VISUAL_SOURCE_FILES,
@@ -29,6 +31,7 @@ export function toPackageRelativePath(
   if (
     normalizedPath.startsWith('src/') ||
     normalizedPath.startsWith('scripts/') ||
+    normalizedPath.startsWith(ASSETS_PATH_PREFIX) ||
     normalizedPath === 'package.json' ||
     normalizedPath === 'vitest.config.screenshots.mts'
   ) {
@@ -51,6 +54,10 @@ export function isGlobalVisualImpact(
   }
 
   if (GLOBAL_VISUAL_FILES.has(packageRelativePath)) {
+    return true
+  }
+
+  if (GLOBAL_VISUAL_FONT_PATTERN.test(packageRelativePath)) {
     return true
   }
 
@@ -87,6 +94,14 @@ export function getGlobalImpactCauses(
       causes.push({
         filePath: normalizedRepoPath,
         reason: 'Global visual configuration file changed',
+      })
+      return
+    }
+
+    if (GLOBAL_VISUAL_FONT_PATTERN.test(packagePath)) {
+      causes.push({
+        filePath: normalizedRepoPath,
+        reason: 'Font file changed',
       })
       return
     }

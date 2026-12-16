@@ -78,22 +78,34 @@ export type IconProps = {
   animate?: boolean | 'once' | 'loop'
 
   /**
-   * Plays an animated icon when the icon itself, or an interactive parent such as a button or link, is hovered.
+   * Plays an animated icon when the icon itself, or an interactive parent such as a button or link, is hovered. Use `hover-or-focus` to also play it when the parent receives keyboard focus.
    */
-  animateWhen?: 'hover'
+  animateWhen?: 'hover' | 'hover-or-focus'
 
   /**
    * Change this value to replay an animated icon while `animate` remains enabled.
    */
   animationKey?: string | number
 
+  /**
+   * Use `true` to display a rounded border with an inherited color. Keep in mind that the icon will have a larger total width and height of `+0.5em`.
+   */
   border?: boolean
+  /**
+   * Sets the `width` of the SVG element in pixels. Overrides the width given by `size`.
+   */
   width?: `${IconSize}` | `${number}%` | number
+  /**
+   * Sets the `height` of the SVG element in pixels. Overrides the height given by `size`.
+   */
   height?: `${IconSize}` | `${number}%` | number
+  /**
+   * The icon to render, as an alternative to `icon`. When both are set, `icon` is used.
+   */
   children?: IconIcon
 
   /**
-   * Activates a named Icon.transition() state on the icon element.
+   * Activates a named `Icon.transition()` state on the icon element.
    */
   transitionState?: string
 }

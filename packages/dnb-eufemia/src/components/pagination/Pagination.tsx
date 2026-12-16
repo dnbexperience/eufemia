@@ -104,6 +104,8 @@ const PaginationInstance = memo(function PaginationInstance(
     resetContentHandler: _resetContentHandler,
     resetPaginationHandler: _resetPaginationHandler,
     endInfinityHandler: _endInfinityHandler,
+    store: _store,
+    rerender: _rerender,
     minWaitTime: _minWaitTime,
     pageElement: _pageElement,
     startupCount: _startupCount,
@@ -117,6 +119,10 @@ const PaginationInstance = memo(function PaginationInstance(
     indicatorElement: _indicatorElement,
     placeMarkerBeforeContent: _placeMarkerBeforeContent,
     transformNavigationItem: _transformNavigationItem,
+    onChange: _onChange,
+    onStartup: _onStartup,
+    onLoad: _onLoad,
+    onEnd: _onEnd,
 
     ...attributes
   } = props as Record<string, unknown>

@@ -1,6 +1,11 @@
 import type { PropertiesTableProps } from '../../shared/types'
 
 export const SliderProperties: PropertiesTableProps = {
+  id: {
+    doc: 'Used as the base for the `id` of the thumbs (like `{id}-thumb-0`), label, status, and suffix. Defaults to a generated `id`.',
+    type: 'string',
+    status: 'optional',
+  },
   value: {
     doc: 'The `value` of the slider as a number or an array. Defaults to `min`. If an array with numbers is provided, each number will represent a thumb button (the `+` and `-` button will be hidden on multiple thumbs).',
     type: ['number', 'Array<number>'],
@@ -106,6 +111,11 @@ export const SliderProperties: PropertiesTableProps = {
     type: 'object',
     status: 'optional',
   },
+  statusNoAnimation: {
+    doc: 'Set to `false` to animate the status message when it is shown or hidden. Otherwise, the status is not animated.',
+    type: 'boolean',
+    status: 'optional',
+  },
   globalStatus: {
     doc: 'The [configuration](/web/components/global-status/properties/#configuration-object) used for the target [GlobalStatus](/web/components/global-status).',
     type: 'object',
@@ -114,6 +124,11 @@ export const SliderProperties: PropertiesTableProps = {
   suffix: {
     doc: 'Text describing the content of the Slider more than the label. You can also send in a React component, so it gets wrapped inside the Slider component.',
     type: 'React.ReactNode',
+    status: 'optional',
+  },
+  disabled: {
+    doc: 'If set to `true`, the slider, including its thumbs and buttons, is disabled.',
+    type: 'boolean',
     status: 'optional',
   },
   skeleton: {

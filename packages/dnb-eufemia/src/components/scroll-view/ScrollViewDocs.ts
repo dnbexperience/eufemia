@@ -11,6 +11,11 @@ export const ScrollViewProperties: PropertiesTableProps = {
     type: '"stable"',
     status: 'optional',
   },
+  ref: {
+    doc: 'Ref forwarded to the scrollable `div` element.',
+    type: 'React.Ref<HTMLDivElement>',
+    status: 'optional',
+  },
   '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],

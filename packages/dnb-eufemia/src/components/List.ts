@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index list to autogenerate all the components and extensions
- * Used by "prepareLists"
- */
-
 import List from './list/List'
 export * from './list/List'
 export default List

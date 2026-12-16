@@ -1,5 +1,9 @@
 import type { PropertiesTableProps } from '../../shared/types'
-import { skeletonProperty, spacingProperties } from './StatDocsUtils'
+import {
+  skeletonProperty,
+  spacingProperties,
+  elementProperty,
+} from './StatDocsUtils'
 
 export const InfoProperties: PropertiesTableProps = {
   children: {
@@ -14,6 +18,7 @@ export const InfoProperties: PropertiesTableProps = {
     status: 'optional',
   },
   skeleton: skeletonProperty,
+  element: elementProperty,
   '[Space](/web/layout-and-typography/layout/space/properties)':
     spacingProperties,
 }

@@ -1,6 +1,10 @@
 import type { PropertiesTableProps } from '../../shared/types'
 import { NumberFormatNumberProperties } from '../number-format/NumberFormatDocs'
-import { skeletonProperty, spacingProperties } from './StatDocsUtils'
+import {
+  skeletonProperty,
+  spacingProperties,
+  elementProperty,
+} from './StatDocsUtils'
 
 export const RatingProperties: PropertiesTableProps = {
   value: {
@@ -23,6 +27,7 @@ export const RatingProperties: PropertiesTableProps = {
   },
   srLabel: NumberFormatNumberProperties.srLabel,
   skeleton: skeletonProperty,
+  element: elementProperty,
   '[Space](/web/layout-and-typography/layout/space/properties)':
     spacingProperties,
 }

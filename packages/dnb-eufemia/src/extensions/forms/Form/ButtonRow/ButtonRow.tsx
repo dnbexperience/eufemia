@@ -6,6 +6,9 @@ import withComponentMarkers from '../../../../shared/helpers/withComponentMarker
 
 /** Props for the Form.ButtonRow component which provides consistent spacing for form action buttons. */
 export type FormButtonRowProps = ComponentProps & {
+  /**
+   * Buttons.
+   */
   children?: ReactNode
 }
 

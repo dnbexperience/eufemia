@@ -1,6 +1,11 @@
 import type { PropertiesTableProps } from '../../shared/types'
 
 export const AriaLiveProperties: PropertiesTableProps = {
+  element: {
+    doc: 'Define the type of element used for the live region wrapper. Defaults to `section`.',
+    type: ['string', 'React.Element'],
+    status: 'optional',
+  },
   variant: {
     doc: 'Can be `text` for text messages or `content` for whole application content. Defaults to `text`.',
     type: ['"text"', '"content"'],

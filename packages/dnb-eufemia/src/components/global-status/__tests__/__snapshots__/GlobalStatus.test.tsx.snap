@@ -43,8 +43,7 @@ exports[`GlobalStatus scss > should match style dependencies css 1`] = `
   mask-repeat: no-repeat;
   mask-size: contain;
   mask-mode: alpha;
-  /* Safari 14.1 requires prefixed mask properties. */
-  /* stylelint-disable property-no-vendor-prefix */
+  /* stylelint-disable property-no-vendor-prefix -- Safari 14.1 requires prefixed mask properties */
   -webkit-mask-position: center;
   -webkit-mask-repeat: no-repeat;
   -webkit-mask-size: contain;
@@ -1496,7 +1495,9 @@ button.dnb-button::-moz-focus-inner {
   padding: 0 0 0.5rem 2.5rem;
 }
 .dnb-global-status__message__content > .dnb-ul:first-child > li:first-child,
+.dnb-global-status__message__content > .dnb-ol:first-child > li:first-child,
 .dnb-global-status__message__content > .dnb-global-status__message__text:first-child > .dnb-ul:first-child > li:first-child,
+.dnb-global-status__message__content > .dnb-global-status__message__text:first-child > .dnb-ol:first-child > li:first-child,
 .dnb-global-status__message__content > .dnb-global-status__message__text:empty:first-child + .dnb-ul > li:first-child {
   margin-top: 0;
 }
@@ -1504,6 +1505,10 @@ button.dnb-button::-moz-focus-inner {
   display: inline-block;
   margin: 0;
   padding: 0;
+}
+.dnb-global-status__message__text {
+  font-size: var(--font-size-basis);
+  line-height: var(--line-height-basis);
 }
 .dnb-global-status__message__text > .dnb-p, .dnb-spacing .dnb-global-status__message__text > .dnb-p, .dnb-spacing .dnb-global-status__message__text > .dnb-p:not([class*=dnb-space]) {
   display: block;
@@ -1529,6 +1534,9 @@ button.dnb-button::-moz-focus-inner {
 }
 .dnb-global-status__content .dnb-ul .dnb-anchor:last-of-type, .dnb-spacing .dnb-global-status__content .dnb-ul .dnb-anchor:last-of-type, .dnb-spacing .dnb-global-status__content .dnb-ul:not([class*=dnb-space]) .dnb-anchor:last-of-type {
   margin-left: 0.5rem;
+}
+.dnb-global-status__content .dnb-ol, .dnb-spacing .dnb-global-status__content .dnb-ol, .dnb-spacing .dnb-global-status__content .dnb-ol:not([class*=dnb-space]) {
+  margin: 0;
 }
 .dnb-global-status--information .dnb-global-status__shell {
   --global-status-underline-color: var(--token-color-stroke-info);

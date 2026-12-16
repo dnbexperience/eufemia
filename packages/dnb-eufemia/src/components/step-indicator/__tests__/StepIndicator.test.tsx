@@ -54,6 +54,21 @@ describe('StepIndicator in general', () => {
     ).toBeInTheDocument()
   })
 
+  it('should set a custom className on the root element', () => {
+    render(
+      <StepIndicator
+        className="custom-class"
+        mode="loose"
+        data={stepIndicatorListData}
+      />
+    )
+
+    expect(document.querySelector('.dnb-step-indicator')).toHaveClass(
+      'custom-class'
+    )
+    expect(document.querySelectorAll('.custom-class')).toHaveLength(1)
+  })
+
   it('should support spacing props', () => {
     render(
       <>
@@ -347,6 +362,43 @@ describe('StepIndicator in loose mode', () => {
     expect(
       document.querySelectorAll('li.dnb-step-indicator__item--current')
     ).toHaveLength(1)
+  })
+
+  it('does not call onClick or onChange when the trigger button is clicked', () => {
+    const onClick = vi.fn()
+    const onChange = vi.fn()
+    render(
+      <StepIndicator
+        mode="loose"
+        data={['Step A', 'Step B']}
+        onClick={onClick}
+        onChange={onChange}
+      />
+    )
+
+    fireEvent.click(
+      document.querySelector('.dnb-step-indicator__trigger__button')
+    )
+    fireEvent.click(document.querySelector('.dnb-step-indicator__label'))
+
+    expect(onClick).not.toHaveBeenCalled()
+    expect(onChange).not.toHaveBeenCalled()
+    expect(
+      document.querySelector('.dnb-step-indicator__trigger')
+    ).not.toHaveAttribute('mode')
+
+    fireEvent.click(
+      document.querySelectorAll('.dnb-step-indicator__item button')[1]
+    )
+
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(onClick).toHaveBeenCalledWith(
+      expect.objectContaining({
+        currentStep: 1,
+        item: expect.objectContaining({ title: 'Step B' }),
+      })
+    )
+    expect(onChange).toHaveBeenCalledTimes(1)
   })
 
   it('should have only one "current" at a time', () => {

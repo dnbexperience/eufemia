@@ -120,6 +120,7 @@ export function TextareaComponent({ ref, ...ownProps }: TextareaProps) {
     children: _children,
     value: _value,
     textareaElement: _textareaElement,
+    textareaState: _textareaState,
     ref: _ref,
     ...attributes
   } = props

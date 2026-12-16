@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index tooltip to autogenerate all the components and extensions
- * Used by "prepareTooltips"
- */
-
 import Tooltip from './tooltip/Tooltip'
 export * from './tooltip/Tooltip'
 export default Tooltip

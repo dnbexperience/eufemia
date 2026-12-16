@@ -39,18 +39,51 @@ type ReactRouterLink = Omit<
 }
 
 export type AnchorProps = {
+  /**
+   * Define what HTML or React element should be used (e.g. `element={Link}`). Defaults to semantic `a` element.
+   */
   element?:
     | DynamicElement<HTMLAnchorElement | AnchorAllProps>
     | ComponentType<ReactRouterLink & { ref?: Ref<HTMLAnchorElement> }>
+  /**
+   * Relative or absolute url. Values using a script-executing protocol (`javascript:` or `vbscript:`) are removed for security reasons.
+   */
   href?: string
+  /**
+   * Use this property only if you are using a router Link component as the `element` that uses the `to` property to declare the navigation url. Values using a script-executing protocol (`javascript:` or `vbscript:`) are removed for security reasons.
+   */
   to?: string
+  /**
+   * The title shown as a tooltip when target is set to `_blank`.
+   */
   targetBlankTitle?: string
+  /**
+   * Defines the opening method. Use `_blank` to open a new browser window/tab.
+   */
   target?: string
+  /**
+   * Provide a string or a React Element to be shown as the tooltip content.
+   */
   tooltip?: ReactNode
+  /**
+   * [Primary Icons](/collections/icons) can be set as a string (e.g. `icon="chevron_right"`), other icons should be set as React elements.
+   */
   icon?: IconIcon
+  /**
+   * `left` (default) or `right`. Places icon to the left or to the right of the text.
+   */
   iconPosition?: 'left' | 'right'
+  /**
+   * If set to `true`, an overlaying skeleton with animation will be shown.
+   */
   skeleton?: SkeletonShow
+  /**
+   * @internal
+   */
   omitClass?: boolean
+  /**
+   * Ref forwarded to the rendered anchor element.
+   */
   ref?: Ref<HTMLAnchorElement>
 
   /**

@@ -69,12 +69,11 @@ export const ProgressIndicatorProperties: PropertiesTableProps = {
     type: 'string',
     status: 'optional',
   },
-  '[customColors](/web/components/progress-indicator/properties/#data-object-customcolors)':
-    {
-      doc: 'Send in custom CSS colors that override any CSS. See below for data structure.',
-      type: 'object',
-      status: 'optional',
-    },
+  customColors: {
+    doc: 'Send in custom CSS colors that override any CSS. See the [data object `customColors`](/web/components/progress-indicator/properties/#data-object-customcolors) for the data structure.',
+    type: 'object',
+    status: 'optional',
+  },
   customCircleWidth: {
     doc: 'Send in custom CSS width for circle progress line. (`undefined` defaults to one eighth of the size).',
     type: 'string',

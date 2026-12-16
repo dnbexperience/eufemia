@@ -4,6 +4,7 @@
     "stylelint-config-standard-scss"
   ],
   "plugins": ["stylelint-scss", "./src/plugins/stylelint/index.js"],
+  "reportDescriptionlessDisables": true,
   "reportNeedlessDisables": true,
   "reportInvalidScopeDisables": true,
   "reportUnscopedDisables": true,

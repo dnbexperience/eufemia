@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index animated-digits to autogenerate all the fragments and extensions
- * Used by "prepareAnimatedDigitss"
- */
-
 import AnimatedDigits from './animated-digits/AnimatedDigits'
 export * from './animated-digits/AnimatedDigits'
 export default AnimatedDigits

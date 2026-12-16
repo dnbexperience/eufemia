@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index table to autogenerate all the components and extensions
- * Used by "prepareTables"
- */
-
 import Table from './table/Table'
 export * from './table/Table'
 export default Table

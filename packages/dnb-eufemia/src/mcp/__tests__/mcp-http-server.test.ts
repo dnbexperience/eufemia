@@ -194,6 +194,98 @@ describe('mcp-http-server', () => {
     ).toContain('docs_entry')
   })
 
+  it.each(['/mcp', '/messages?sessionId=unknown'])(
+    'answers invalid JSON sent to %s with a JSON-RPC parse error',
+    async (route) => {
+      const res = await fetch(`${server.url}${route}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{not json',
+      })
+      const text = await res.text()
+
+      expect(res.status).toBe(400)
+      expect(res.headers.get('content-type')).toContain('application/json')
+      expect(JSON.parse(text)).toEqual({
+        jsonrpc: '2.0',
+        error: { code: -32700, message: 'Parse error' },
+        id: null,
+      })
+    }
+  )
+
+  it('answers a body over the size limit with a JSON-RPC error', async () => {
+    const res = await fetch(`${server.url}/mcp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: 'x'.repeat(4 * 1024 * 1024) }),
+    })
+    const text = await res.text()
+
+    expect(res.status).toBe(413)
+    expect(res.headers.get('content-type')).toContain('application/json')
+    expect(JSON.parse(text)).toEqual({
+      jsonrpc: '2.0',
+      error: { code: -32000, message: 'request entity too large' },
+      id: null,
+    })
+  })
+
+  it('keeps the status of a client error that is not exposed', async () => {
+    const res = await fetch(`${server.url}/mcp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: 'x'.repeat(4 * 1024 * 1024 + 1),
+    })
+
+    expect(res.status).toBe(413)
+    expect(await res.json()).toEqual({
+      jsonrpc: '2.0',
+      error: { code: -32000, message: 'Payload Too Large' },
+      id: null,
+    })
+  })
+
+  it('answers an unexpected error with a JSON-RPC error without details', async () => {
+    const { status, contentType, text } = await new Promise<{
+      status?: number
+      contentType?: string
+      text: string
+    }>((resolve, reject) => {
+      const { port } = new URL(server.url)
+      const req = http.request(
+        {
+          host: '127.0.0.1',
+          port,
+          path: '/mcp',
+          method: 'POST',
+          headers: { Host: 'a b', 'Content-Type': 'application/json' },
+        },
+        (res) => {
+          let data = ''
+          res.on('data', (chunk) => (data += chunk))
+          res.on('end', () =>
+            resolve({
+              status: res.statusCode,
+              contentType: res.headers['content-type'],
+              text: data,
+            })
+          )
+        }
+      )
+      req.on('error', reject)
+      req.end('{}')
+    })
+
+    expect(status).toBe(500)
+    expect(contentType).toContain('application/json')
+    expect(JSON.parse(text)).toEqual({
+      jsonrpc: '2.0',
+      error: { code: -32603, message: 'Internal server error' },
+      id: null,
+    })
+  })
+
   describe('streamable HTTP transport', () => {
     it('rejects non-initialize requests without a session id', async () => {
       const res = await postJson(`${server.url}/mcp`, {

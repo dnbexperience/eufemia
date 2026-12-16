@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index dropdown to autogenerate all the components and extensions
- * Used by "prepareDropdowns"
- */
-
 import Dropdown from './dropdown/Dropdown'
 export * from './dropdown/Dropdown'
 export default Dropdown

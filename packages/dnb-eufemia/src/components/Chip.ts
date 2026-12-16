@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index chip to autogenerate all the components and extensions
- * Used by "prepareChips"
- */
-
 import Chip from './chip/Chip'
 export * from './chip/Chip'
 export default Chip

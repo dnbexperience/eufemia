@@ -30,6 +30,9 @@ export type AccordionGroupProps = Omit<
   'onChange' | 'title'
 > &
   AccordionGroupBaseProps & {
+    /**
+     * @internal
+     */
     onInit?: (accordion: AccordionInstance) => void
   }
 

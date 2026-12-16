@@ -14,7 +14,7 @@
   },
   "scripts": {
     "test": "vitest run",
-    "lint": "node ../../node_modules/.bin/eslint --quiet ."
+    "lint": "node ../../node_modules/.bin/eslint --quiet . && node ../../node_modules/.bin/prettier --check ."
   },
   "devDependencies": {
     "vitest": "4.1.12"

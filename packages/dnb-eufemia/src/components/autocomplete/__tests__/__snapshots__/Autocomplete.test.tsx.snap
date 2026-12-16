@@ -47,8 +47,7 @@ exports[`Autocomplete scss > has to match style dependencies css 1`] = `
   mask-repeat: no-repeat;
   mask-size: contain;
   mask-mode: alpha;
-  /* Safari 14.1 requires prefixed mask properties. */
-  /* stylelint-disable property-no-vendor-prefix */
+  /* stylelint-disable property-no-vendor-prefix -- Safari 14.1 requires prefixed mask properties */
   -webkit-mask-position: center;
   -webkit-mask-repeat: no-repeat;
   -webkit-mask-size: contain;
@@ -2201,7 +2200,7 @@ label + .dnb-dropdown[class*=__form-status] .dnb-dropdown__shell {
     --token-color-background-neutral-base
   );
   --progress-indicator-linear-bar-color: var(
-    --token-color-decorative-first-bold
+    --token-color-background-action
   );
   position: relative;
   display: inline-flex;

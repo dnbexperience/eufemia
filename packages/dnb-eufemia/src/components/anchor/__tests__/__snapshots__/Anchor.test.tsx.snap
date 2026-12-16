@@ -39,8 +39,7 @@ exports[`Anchor scss > should match style dependencies css 1`] = `
   mask-repeat: no-repeat;
   mask-size: contain;
   mask-mode: alpha;
-  /* Safari 14.1 requires prefixed mask properties. */
-  /* stylelint-disable property-no-vendor-prefix */
+  /* stylelint-disable property-no-vendor-prefix -- Safari 14.1 requires prefixed mask properties */
   -webkit-mask-position: center;
   -webkit-mask-repeat: no-repeat;
   -webkit-mask-size: contain;
@@ -319,7 +318,7 @@ sup :where(:not(.dnb-anchor--no-style)).dnb-anchor, sub :where(:not(.dnb-anchor-
   }
   :where(:not(.dnb-anchor--no-style)).dnb-anchor:hover:not(:where(html[data-whatintent=touch] *,
   html[data-whatintent=keyboard] *)):not(.dnb-anchor--no-hover) {
-    /* stylelint-disable-next-line scss/operator-no-unspaced */
+    /* stylelint-disable-next-line scss/operator-no-unspaced -- The rule reads the * in selector() as an operator */
   }
   @supports not (selector(*:where(*))) {
     :where(:not(.dnb-anchor--no-style)).dnb-anchor:hover:not(:where(html[data-whatintent=touch] *,
@@ -345,8 +344,11 @@ sup :where(:not(.dnb-anchor--no-style)).dnb-anchor, sub :where(:not(.dnb-anchor-
   color: var(--anchor-icon-color);
 }
 :where(:not(.dnb-anchor--no-style)).dnb-anchor .dnb-icon svg {
+  --icon-base-transform: scale(2)
+    var(--anchor-icon-position);
+  --icon-base-transform-origin: center;
   vertical-align: baseline;
-  transform: scale(2) var(--anchor-icon-position);
+  transform: var(--icon-base-transform);
   font-size: 0.5em;
   width: 2em;
   height: 1em;
@@ -404,7 +406,7 @@ sup :where(:not(.dnb-anchor--no-style)).dnb-anchor, sub :where(:not(.dnb-anchor-
 }
 
 :not(.dnb-anchor--no-style) {
-  /* stylelint-disable-next-line scss/operator-no-unspaced */
+  /* stylelint-disable-next-line scss/operator-no-unspaced -- The rule reads the * in selector() as an operator */
 }
 @supports not (selector(*:where(*))) {
   :not(.dnb-anchor--no-style).dnb-anchor {
@@ -468,7 +470,7 @@ sup :where(:not(.dnb-anchor--no-style)).dnb-anchor, sub :where(:not(.dnb-anchor-
     }
     :not(.dnb-anchor--no-style).dnb-anchor:hover:not(:where(html[data-whatintent=touch] *,
     html[data-whatintent=keyboard] *)):not(.dnb-anchor--no-hover) {
-      /* stylelint-disable-next-line scss/operator-no-unspaced */
+      /* stylelint-disable-next-line scss/operator-no-unspaced -- The rule reads the * in selector() as an operator */
     }
     @supports not (selector(*:where(*))) {
       :not(.dnb-anchor--no-style).dnb-anchor:hover:not(:where(html[data-whatintent=touch] *,
@@ -494,8 +496,11 @@ sup :where(:not(.dnb-anchor--no-style)).dnb-anchor, sub :where(:not(.dnb-anchor-
     color: var(--anchor-icon-color);
   }
   :not(.dnb-anchor--no-style).dnb-anchor .dnb-icon svg {
+    --icon-base-transform: scale(2)
+      var(--anchor-icon-position);
+    --icon-base-transform-origin: center;
     vertical-align: baseline;
-    transform: scale(2) var(--anchor-icon-position);
+    transform: var(--icon-base-transform);
     font-size: 0.5em;
     width: 2em;
     height: 1em;

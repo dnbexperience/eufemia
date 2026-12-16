@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index heading to autogenerate all the components and extensions
- * Used by "prepareHeadings"
- */
-
 import Heading from './heading/Heading'
 export * from './heading/Heading'
 export default Heading

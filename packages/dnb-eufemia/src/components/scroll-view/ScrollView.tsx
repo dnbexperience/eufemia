@@ -33,6 +33,9 @@ export type ScrollViewProps = {
 export type ScrollViewAllProps = ScrollViewProps &
   SpacingProps &
   Partial<Omit<HTMLAttributes<HTMLDivElement>, 'title'>> & {
+    /**
+     * Ref forwarded to the scrollable `div` element.
+     */
     ref?: Ref<unknown>
   }
 

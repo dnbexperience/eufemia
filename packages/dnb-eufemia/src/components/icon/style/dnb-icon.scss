@@ -35,8 +35,7 @@
       mask-size: contain;
       mask-mode: alpha;
 
-      /* Safari 14.1 requires prefixed mask properties. */
-      /* stylelint-disable property-no-vendor-prefix */
+      /* stylelint-disable property-no-vendor-prefix -- Safari 14.1 requires prefixed mask properties */
       -webkit-mask-position: center;
       -webkit-mask-repeat: no-repeat;
       -webkit-mask-size: contain;

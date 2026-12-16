@@ -161,7 +161,9 @@ const UploadFileListCell = ({
           'dnb-upload__file-cell__text-container--loading'
         )}
       >
-        {loadingText}
+        <span className="dnb-upload__file-cell__loading-text">
+          {loadingText}
+        </span>
       </div>
     ) : (
       <div className="dnb-upload__file-cell__text-container">

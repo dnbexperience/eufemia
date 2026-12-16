@@ -18,8 +18,14 @@ import type {
 export type MenuTriggerRenderProps = PopoverTriggerRenderProps
 
 export type MenuRootProps = {
+  /**
+   * The `id` of the menu content element, which the trigger references with `aria-controls`. Defaults to a generated `id`.
+   */
   id?: string
   className?: string
+  /**
+   * The first `Menu.Button` or `Menu.Action` is used as the trigger. The other children, such as `Menu.List`, are rendered inside the menu.
+   */
   children?: ReactNode
   /**
    * Preferred placement of the menu relative to the trigger.
@@ -90,6 +96,9 @@ export type MenuButtonProps = Omit<
 }
 
 export type MenuListProps = {
+  /**
+   * Menu items. Use `Menu.Action` and `Menu.Divider` as direct children.
+   */
   children?: ReactNode
   className?: string
   /**
@@ -99,8 +108,14 @@ export type MenuListProps = {
 } & Omit<HTMLAttributes<HTMLUListElement>, 'children'>
 
 export type MenuActionProps = {
+  /**
+   * The `id` of the menu item (`li`) element.
+   */
   id?: string
   className?: string
+  /**
+   * Custom content rendered inside the action item.
+   */
   children?: ReactNode
   /**
    * Icon displayed before the text.
@@ -143,16 +158,21 @@ export type MenuActionProps = {
    */
   disabled?: boolean
   /**
-   * Indicates this action has a sub-menu.
-   * Automatically set when used as a trigger for a nested Menu.Root.
+   * Indicates this action has a sub-menu. Automatically set when used as a trigger for a nested `Menu.Root`.
    * Default: `false`
    */
   hasSubMenu?: boolean
 } & Omit<HTMLAttributes<HTMLLIElement>, 'title' | 'onClick'>
 
 export type MenuAccordionProps = {
+  /**
+   * The `id` of the accordion trigger element.
+   */
   id?: string
   className?: string
+  /**
+   * Menu items rendered inside the accordion when open. Use `Menu.Action` and `Menu.Divider` as children.
+   */
   children?: ReactNode
   /**
    * Icon displayed before the text.

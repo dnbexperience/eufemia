@@ -55,6 +55,9 @@ import { useIsomorphicLayoutEffect as useLayoutEffect } from '../../../../shared
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
 
 export type WizardContainerProps = ComponentProps & {
+  /**
+   * A unique id to connect [Wizard.useStep](/web/forms/Wizard/useStep/) or the [location hooks](/web/forms/Wizard/location-hooks/) when used outside of the `Wizard.Container`.
+   */
   id?: string
 
   /**

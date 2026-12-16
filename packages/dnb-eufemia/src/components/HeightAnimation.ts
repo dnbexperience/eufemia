@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index height-animation to autogenerate all the components and extensions
- * Used by "prepareHeightAnimations"
- */
-
 import HeightAnimation from './height-animation/HeightAnimation'
 export * from './height-animation/HeightAnimation'
 export default HeightAnimation

@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index search to autogenerate all the components and extensions
- * Used by "prepareSearchs"
- */
-
 import Search from './search/Search'
 export * from './search/Search'
 export default Search

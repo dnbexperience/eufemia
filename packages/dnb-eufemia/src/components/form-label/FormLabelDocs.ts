@@ -6,6 +6,11 @@ export const FormLabelProperties: PropertiesTableProps = {
     type: 'string',
     status: 'optional',
   },
+  id: {
+    doc: 'The `id` of the label element.',
+    type: 'string',
+    status: 'optional',
+  },
   text: {
     doc: 'The `text` of the label. You can use `children` as well.',
     type: 'React.ReactNode',

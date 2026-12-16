@@ -1,0 +1,19 @@
+@use './chevron';
+
+@include chevron.interaction-styles();
+
+@media (prefers-reduced-motion: no-preference) {
+  #{chevron.$icon}.dnb-icon--animate #{chevron.$active-path} {
+    animation: dnb-icon-animated-chevron 650ms var(--easing-default);
+  }
+
+  #{chevron.$icon}.dnb-icon--animate-loop #{chevron.$active-path} {
+    animation-iteration-count: infinite;
+  }
+}
+
+@keyframes dnb-icon-animated-chevron {
+  50% {
+    @include chevron.extend-path();
+  }
+}

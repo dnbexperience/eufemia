@@ -19,12 +19,22 @@ import mergeProps from '../../../../shared/helpers/mergeProps'
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
 
 export type IteratePushButtonProps = ButtonProps & {
+  /**
+   * The path to the array to add the new item to.
+   */
   path?: Path
+  /**
+   * The path to the item in a nested array, to add the new item to.
+   */
   itemPath?: Path
+  /**
+   * The element to add to the array when the button is clicked. Can be a function that returns the push value.
+   */
   pushValue: unknown | ((value: unknown) => void)
 
   /**
    * Used internally
+   * @internal
    */
   value?: unknown
 }

@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index form-status to autogenerate all the components and extensions
- * Used by "prepareFormStatuss"
- */
-
 import FormStatus from './form-status/FormStatus'
 export * from './form-status/FormStatus'
 export default FormStatus

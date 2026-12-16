@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index skip-content to autogenerate all the components and extensions
- * Used by "prepareSkipContents"
- */
-
 import SkipContent from './skip-content/SkipContent'
 export * from './skip-content/SkipContent'
 export default SkipContent

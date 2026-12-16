@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index logo to autogenerate all the components and extensions
- * Used by "prepareLogos"
- */
-
 import Logo from './logo/Logo'
 export * from './logo/Logo'
 export default Logo

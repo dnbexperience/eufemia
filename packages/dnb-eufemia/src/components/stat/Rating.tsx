@@ -11,11 +11,29 @@ import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 const MAX_ALLOWED = 20
 
 type RatingOwnProps = {
+  /**
+   * Rating value used to colorize stars.
+   * Default: `0`
+   */
   value?: number
+  /**
+   * Total number of items to render. Defaults to `5` for `stars` and `7` for `progressive`. Values above `20` are clamped and a warning is emitted.
+   * Default: `5 (stars), 7 (progressive)`
+   */
   max?: number
+  /**
+   * Visual variant.
+   * Default: `"stars"`
+   */
   variant?: 'stars' | 'progressive'
+  /**
+   * Define the HTML element of the component. Defaults to `span`.
+   */
   element?: keyof JSX.IntrinsicElements
   srLabel?: ReactNode
+  /**
+   * Applies skeleton loading state.
+   */
   skeleton?: SkeletonShow
 }
 

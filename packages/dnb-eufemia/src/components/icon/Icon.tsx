@@ -119,7 +119,7 @@ export default function Icon(localProps: IconAllProps) {
         <IconContainer
           key={animationMode ? animationKey : undefined}
           {...iconParams}
-          {...(animationTrigger === 'hover' && {
+          {...(animationTrigger && {
             onAnimationStart: ({ currentTarget, target }) =>
               target === currentTarget &&
               currentTarget.classList.add('dnb-icon--animation-active'),
@@ -399,12 +399,17 @@ export function prepareIcon(
     className
   )
 
-  const hasAnimation =
-    typeof iconToRender === 'function' &&
-    Boolean(iconToRender.__iconAnimation)
+  const iconAnimation =
+    typeof iconToRender === 'function'
+      ? iconToRender.__iconAnimation
+      : null
+  const animationName =
+    typeof iconAnimation === 'function'
+      ? iconAnimation(_transitionState)
+      : iconAnimation
   const animationMode =
-    hasAnimation && animate ? (animate === true ? 'once' : animate) : null
-  const animationTrigger = hasAnimation ? animateWhen : null
+    animationName && animate ? (animate === true ? 'once' : animate) : null
+  const animationTrigger = animationName ? animateWhen : null
 
   if (typeof iconToRender === 'function') {
     if (animationMode || animationTrigger) {
@@ -412,8 +417,10 @@ export function prepareIcon(
         wrapperParams.className,
         animationMode && 'dnb-icon--animate',
         animationMode && `dnb-icon--animate-${animationMode}`,
-        animationTrigger && `dnb-icon--animate-when-${animationTrigger}`,
-        `dnb-icon--animated-${iconToRender.__iconAnimation}`
+        animationTrigger && 'dnb-icon--animate-when-hover',
+        animationTrigger === 'hover-or-focus' &&
+          'dnb-icon--animate-when-focus',
+        `dnb-icon--animated-${animationName}`
       )
     }
     if (iconToRender.__iconTransitionFallback) {

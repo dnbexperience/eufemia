@@ -177,6 +177,7 @@ export type DataContextProviderProps<Data extends JsonObject> =
     /**
      * Will be called when the form is committed.
      * For internal use only.
+     * @internal
      */
     onUpdateDataValue?: ContextState['updateDataValue']
     /**
@@ -1186,10 +1187,9 @@ export default function Provider<Data extends JsonObject>(
     ) {
       cacheRef.current.shared = sharedData.data
 
+      // Use the data set by clearData instead of merging in the previous data
       if (isEmptyDataRef.current) {
-        return (
-          Array.isArray(internalDataRef.current) ? [] : clearedData
-        ) as Data
+        return sharedData.data
       }
 
       return {
@@ -1220,6 +1220,40 @@ export default function Provider<Data extends JsonObject>(
       ? pointer.get(internalData, props.path)
       : internalData
 
+  const storeInSession = useMemo(() => {
+    return debounce(
+      () => {
+        const data = internalDataRef.current
+        const credentialPaths = credentialPathsRef.current
+
+        let dataToStore = data
+        if (credentialPaths.size > 0 && data && typeof data === 'object') {
+          dataToStore = JSON.parse(JSON.stringify(data))
+          const paths = Array.from(credentialPaths).flatMap((path) =>
+            resolveWildcardPath(dataToStore, path)
+          )
+          paths.forEach((path) => {
+            if (pointer.has(dataToStore, path)) {
+              const tokens = pointer.parse(path)
+              const parent = pointer.get(dataToStore, tokens.slice(0, -1))
+              if (Array.isArray(parent)) {
+                pointer.set(dataToStore, path, null)
+              } else {
+                pointer.remove(dataToStore, path)
+              }
+            }
+          })
+        }
+
+        getWebStorage('session')?.setItem(
+          sessionStorageId,
+          JSON.stringify(dataToStore)
+        )
+      },
+      process.env.NODE_ENV === 'test' ? 1 : 800
+    )
+  }, [sessionStorageId])
+
   const clearData = useCallback(() => {
     isEmptyDataRef.current = true
     internalDataRef.current = ((typeof emptyData === 'function'
@@ -1233,13 +1267,25 @@ export default function Provider<Data extends JsonObject>(
       setSharedData(internalDataRef.current)
     }
 
+    if (sessionStorageId) {
+      storeInSession()
+    }
+
     forceUpdate()
     onClear?.()
 
     requestAnimationFrame?.(() => {
       isEmptyDataRef.current = false
     }) // Delay so the field validation error message are not shown
-  }, [emptyData, id, notifyDataValueSubscribers, onClear, setSharedData])
+  }, [
+    emptyData,
+    id,
+    notifyDataValueSubscribers,
+    onClear,
+    sessionStorageId,
+    setSharedData,
+    storeInSession,
+  ])
 
   // Use layout effect to run validation when internal data has changed,
   // This makes it possible for Iterate.Array to set a new data value before the validation is run.
@@ -1296,40 +1342,6 @@ export default function Provider<Data extends JsonObject>(
     },
     [createUnifiedValidator, validateData]
   )
-
-  const storeInSession = useMemo(() => {
-    return debounce(
-      () => {
-        const data = internalDataRef.current
-        const credentialPaths = credentialPathsRef.current
-
-        let dataToStore = data
-        if (credentialPaths.size > 0 && data && typeof data === 'object') {
-          dataToStore = JSON.parse(JSON.stringify(data))
-          const paths = Array.from(credentialPaths).flatMap((path) =>
-            resolveWildcardPath(dataToStore, path)
-          )
-          paths.forEach((path) => {
-            if (pointer.has(dataToStore, path)) {
-              const tokens = pointer.parse(path)
-              const parent = pointer.get(dataToStore, tokens.slice(0, -1))
-              if (Array.isArray(parent)) {
-                pointer.set(dataToStore, path, null)
-              } else {
-                pointer.remove(dataToStore, path)
-              }
-            }
-          })
-        }
-
-        getWebStorage('session')?.setItem(
-          sessionStorageId,
-          JSON.stringify(dataToStore)
-        )
-      },
-      process.env.NODE_ENV === 'test' ? 1 : 800
-    )
-  }, [sessionStorageId])
 
   const setData: ContextState['setData'] = useCallback(
     (newData: Data, { preventUpdate = false } = {}) => {

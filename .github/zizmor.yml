@@ -1,0 +1,28 @@
+# Configuration for zizmor, run by .github/workflows/workflow-lint.yml.
+# https://docs.zizmor.sh/configuration/
+rules:
+  # Checks out the default branch read-only and runs no code from the run that
+  # triggered it.
+  dangerous-triggers:
+    ignore:
+      - release-sbom-check.yml
+
+  # Runs the end-to-end tests and publishes nothing built in the run.
+  cache-poisoning:
+    ignore:
+      - e2e.yml
+
+  # The two npm entries: their scheduled version updates are disabled, and the
+  # cooldown never delays security updates. The cooldown that applies once they
+  # are enabled is documented in dependabot.yml. The github-actions entry is
+  # still checked.
+  dependabot-cooldown:
+    ignore:
+      - dependabot.yml:33
+      - dependabot.yml:75
+
+  # Cosmetic.
+  ref-version-mismatch:
+    disable: true
+  self-repository:
+    disable: true

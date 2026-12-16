@@ -5,7 +5,7 @@
   --content-max-width: 60rem;
   --content-gutter-size: 2rem;
   --content-sidebar-gap: var(--content-gutter-size);
-  /* stylelint-disable-next-line eufemia/no-undefined-custom-property */
+  /* stylelint-disable-next-line eufemia/no-undefined-custom-property -- Optional override that falls back to 3.5rem */
   --content-sidebar-top: calc(var(--portal-sidebar-top, 3.5rem) + 3rem);
 
   display: flex;

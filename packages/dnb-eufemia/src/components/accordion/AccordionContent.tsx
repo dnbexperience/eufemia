@@ -152,7 +152,14 @@ function AccordionContentComponent(props: AccordionContentProps) {
     contentRef,
   } = context
 
-  const { className, children, instance, ...rest } = props
+  const {
+    className,
+    children,
+    instance,
+    noAnimation: _noAnimation,
+    connectedTo: _connectedTo,
+    ...rest
+  } = props
 
   let elementRef = useRef<HTMLElement>(null)
   const cacheRef = useRef<ReactNode | null>(null)

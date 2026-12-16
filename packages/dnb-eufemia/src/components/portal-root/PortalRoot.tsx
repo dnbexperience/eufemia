@@ -41,6 +41,9 @@ type SelectorOptions = {
 }
 
 export type PortalRootProps = {
+  /**
+   * The ref of the element that will be used.
+   */
   ref?:
     | Ref<HTMLElement>
     | RefObject<HTMLElement>

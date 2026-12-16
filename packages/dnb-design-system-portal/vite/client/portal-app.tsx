@@ -192,8 +192,10 @@ function RouteEffects({ children }: { children: React.ReactNode }) {
 }
 
 function useRouteFocus() {
-  const { pathname, search, hash: routeHash, key } = useLocation()
+  const { pathname, search, hash: routeHash, key, state } = useLocation()
   const navigationType = useNavigationType()
+  const keepFocus =
+    navigationType === 'REPLACE' && state?.keepFocus === true
   const previousRouteRef = useRef<{
     pathname: string
     route: string
@@ -222,8 +224,9 @@ function useRouteFocus() {
       key,
     }
     if (
-      previousRoute?.route === currentRoute &&
-      (previousRoute.key === key || previousRoute.search !== search)
+      keepFocus ||
+      (previousRoute?.route === currentRoute &&
+        (previousRoute.key === key || previousRoute.search !== search))
     ) {
       return
     }
@@ -264,7 +267,15 @@ function useRouteFocus() {
       canceled = true
       window.clearTimeout(timer)
     }
-  }, [routeHash, pathname, routeSearch, search, key, navigationType])
+  }, [
+    routeHash,
+    pathname,
+    routeSearch,
+    search,
+    key,
+    navigationType,
+    keepFocus,
+  ])
 }
 
 /** Records an anonymous page view on initial load and each navigation. */

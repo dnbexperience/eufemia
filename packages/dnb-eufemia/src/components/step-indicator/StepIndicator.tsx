@@ -5,6 +5,7 @@
 
 import { useContext } from 'react'
 import type { HTMLProps, MouseEvent, ReactNode } from 'react'
+import { clsx } from 'clsx'
 import { useSpacing } from '../space/SpacingUtils'
 import Card from '../Card'
 import CardContext from '../card/CardContext'
@@ -113,8 +114,14 @@ export type StepIndicatorProps = Omit<
      * Whether or not to break out (using negative margins) on larger screens. Defaults to `false`. Same as `outset` in [Card](/web/components/card/properties).
      */
     outset?: boolean
+    /**
+     * If set to `true`, an overlaying skeleton with animation will be shown.
+     */
     skeleton?: SkeletonShow
     className?: string
+    /**
+     * @internal
+     */
     children?: ReactNode
   }
 
@@ -147,7 +154,7 @@ function StepIndicator({
         <Card
           align="stretch"
           {...useSpacing(restOfProps, {
-            className: 'dnb-step-indicator',
+            className: clsx('dnb-step-indicator', restOfProps.className),
           })}
           backgroundColor="var(--step-indicator-trigger-content-background)"
           outset={outset}

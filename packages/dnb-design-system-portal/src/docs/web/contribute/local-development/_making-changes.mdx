@@ -62,9 +62,9 @@ In order to test related style dependencies of components, we add style imports 
 
 Styles that belong to a "theming footprint" – like colors or individual variants – can be put inside the `/themes` directory:
 
-- `./packages/dnb-eufemia/src/components/button/style/themes/dnb-button-theme-ui.scss`
+- `./packages/dnb-eufemia/src/components/button/style/themes/dnb-button-theme-eiendom.scss`
 
-Theming file names ending with `-ui` will be packed into the global theming package during release. More details in the [theming section](/web/styling-and-themes/brands-and-dark-mode).
+Theming file names end with the theme they belong to, such as `-ui` or `-eiendom`, and are collected into the matching theme package, like `eiendom-theme-components.scss`, during the build. More details in the [theming section](/web/styling-and-themes/brands-and-dark-mode).
 
 ### SCSS utilities
 

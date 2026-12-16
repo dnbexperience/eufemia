@@ -37,6 +37,7 @@ import type {
 } from '../../shared/types'
 import chevron_down from '../../icons/chevron_down'
 import chevron_up from '../../icons/chevron_up'
+import chevronLeft from '../../icons/animated/internal/chevron_left'
 import type { SkeletonShow } from '../skeleton/Skeleton'
 
 const toggleIcon = Icon.transition({
@@ -152,8 +153,7 @@ export type BreadcrumbProps = {
   onToggle?: (collapsed: boolean) => void
 
   /**
-   * Send along a custom React Ref.
-   * Default: `null`
+   * Ref forwarded to the root `nav` element.
    */
   ref?: Ref<HTMLElement>
 }
@@ -271,7 +271,13 @@ const Breadcrumb = (localProps: BreadcrumbAllProps) => {
             <Button
               text={goBackText}
               variant="tertiary"
-              icon="chevron_left"
+              icon={
+                <Icon
+                  icon={chevronLeft}
+                  animate={false}
+                  animateWhen={noAnimation ? null : 'hover-or-focus'}
+                />
+              }
               iconPosition="left"
               onClick={onClick}
               href={href}

@@ -43,8 +43,7 @@ exports[`Breadcrumb scss > should match style dependencies css 1`] = `
   mask-repeat: no-repeat;
   mask-size: contain;
   mask-mode: alpha;
-  /* Safari 14.1 requires prefixed mask properties. */
-  /* stylelint-disable property-no-vendor-prefix */
+  /* stylelint-disable property-no-vendor-prefix -- Safari 14.1 requires prefixed mask properties */
   -webkit-mask-position: center;
   -webkit-mask-repeat: no-repeat;
   -webkit-mask-size: contain;
@@ -1452,6 +1451,65 @@ button.dnb-button::-moz-focus-inner {
 * Breadcrumb component
 *
 */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.dnb-icon--animated-chevron-left, .dnb-icon--animated-chevron-right):not(.dnb-icon--animate).dnb-icon--animate-when-hover path {
+    transition: translate 320ms var(--easing-default), d 320ms var(--easing-default);
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (any-hover: hover) {
+  :is(.dnb-icon--animated-chevron-left, .dnb-icon--animated-chevron-right):not(.dnb-icon--animate).dnb-icon--animate-when-hover:where(:hover,
+  :is(button, a, [role=button], [data-icon-animation-trigger]):hover *,
+  :has(+ [data-icon-animation-trigger]:not(:where([disabled], [aria-disabled=true], .dnb-anchor--no-animation)):hover:not(.dnb-anchor--no-hover))):not(:where(:is([disabled], [aria-disabled=true], .dnb-anchor--no-animation) *,
+  .dnb-anchor--no-hover *,
+  html[data-whatintent=touch] *,
+  html[data-whatintent=keyboard] *)) svg:where(:not([data-icon-state]), .dnb-icon__state--active) path {
+    translate: var(--icon-chevron-offset);
+    d: var(--icon-chevron-path);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.dnb-icon--animated-chevron-left, .dnb-icon--animated-chevron-right):not(.dnb-icon--animate).dnb-icon--animate-when-focus:where(:is(button, a, [role=button], [data-icon-animation-trigger]):focus-visible *,
+  :has(+ [data-icon-animation-trigger]:not(:where([disabled], [aria-disabled=true], .dnb-anchor--no-animation)):focus-visible)):not(:where(:is([disabled], [aria-disabled=true], .dnb-anchor--no-animation) *, html[data-whatintent=touch] *)) svg:where(:not([data-icon-state]), .dnb-icon__state--active) path {
+    translate: var(--icon-chevron-offset);
+    d: var(--icon-chevron-path);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dnb-icon--animated-home svg {
+    --icon-home-scale: 1.08;
+    --icon-home-delay: 0ms;
+    overflow: visible;
+  }
+  .dnb-icon--animated-home svg path {
+    transform-box: fill-box;
+    transform-origin: bottom;
+  }
+  .dnb-icon--animated-home svg path + path {
+    --icon-home-scale: 1.18;
+    --icon-home-delay: 110ms;
+  }
+  .dnb-icon--animated-home:not(.dnb-icon--animate).dnb-icon--animate-when-hover path {
+    transition: scale 320ms var(--easing-default) var(--icon-home-delay), stroke-width 320ms var(--easing-default) var(--icon-home-delay);
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (any-hover: hover) {
+  .dnb-icon--animated-home:not(.dnb-icon--animate).dnb-icon--animate-when-hover:where(:hover,
+  :is(button, a, [role=button], [data-icon-animation-trigger]):hover *,
+  :has(+ [data-icon-animation-trigger]:not(:where([disabled], [aria-disabled=true], .dnb-anchor--no-animation)):hover:not(.dnb-anchor--no-hover))):not(:where(:is([disabled], [aria-disabled=true], .dnb-anchor--no-animation) *,
+  .dnb-anchor--no-hover *,
+  html[data-whatintent=touch] *,
+  html[data-whatintent=keyboard] *)) svg:where(:not([data-icon-state]), .dnb-icon__state--active) path {
+    scale: var(--icon-home-scale);
+    stroke-width: calc(1.5 / var(--icon-home-stroke-scale, var(--icon-home-scale)));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dnb-icon--animated-home:not(.dnb-icon--animate).dnb-icon--animate-when-focus:where(:is(button, a, [role=button], [data-icon-animation-trigger]):focus-visible *,
+  :has(+ [data-icon-animation-trigger]:not(:where([disabled], [aria-disabled=true], .dnb-anchor--no-animation)):focus-visible)):not(:where(:is([disabled], [aria-disabled=true], .dnb-anchor--no-animation) *, html[data-whatintent=touch] *)) svg:where(:not([data-icon-state]), .dnb-icon__state--active) path {
+    scale: var(--icon-home-scale);
+    stroke-width: calc(1.5 / var(--icon-home-stroke-scale, var(--icon-home-scale)));
+  }
+}
 .dnb-breadcrumb {
   margin: 0;
   padding: 0;

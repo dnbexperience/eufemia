@@ -26,6 +26,19 @@ describe('ItemSubline', () => {
     expect(element.textContent).toContain('Content')
   })
 
+  it('keeps inline content together in one element', () => {
+    render(
+      <ItemSubline>
+        Read <strong>this</strong> and the <a href="/">terms</a>.
+      </ItemSubline>
+    )
+
+    const element = document.querySelector('.dnb-list__item__subline')
+
+    expect(element.childNodes).toHaveLength(1)
+    expect(element.textContent).toBe('Read this and the terms.')
+  })
+
   it('merges custom className', () => {
     render(<ItemSubline className="my-subline">Content</ItemSubline>)
 

@@ -114,6 +114,9 @@ export type InputProps = Omit<
      * The content value of the input.
      */
     value?: InputValue
+    /**
+     * The `id` of the input element. Also used to connect the label, status and suffix to the input. If not given, a random ID is created.
+     */
     id?: string
     /**
      * Prepends the Form Label component. If no ID is provided, a random ID is created.
@@ -139,6 +142,9 @@ export type InputProps = Omit<
      * Title attribute for the submit button. Only relevant when `showSubmitButton` is used.
      */
     submitButtonTitle?: string
+    /**
+     * The `aria-label` and tooltip of the clear button. Only relevant when `showClearButton` is used. Defaults to a translated text, like `Clear value`.
+     */
     clearButtonTitle?: string
     /**
      * The placeholder which shows up once the input value is empty.
@@ -168,6 +174,9 @@ export type InputProps = Omit<
      * If set to `true`, then the input field will be 100% in `width`.
      */
     stretch?: boolean
+    /**
+     * If set to `true`, the input will be disabled, together with its label, clear button and submit button.
+     */
     disabled?: boolean
     /**
      * If set to `true`, an overlaying skeleton with animation will be shown.
@@ -206,6 +215,9 @@ export type InputProps = Omit<
      * By providing a `React.Ref` we can get the internally used input element (DOM), e.g. `ref={myRef}` by using `React.useRef(null)`.
      */
     ref?: Ref<HTMLInputElement>
+    /**
+     * If set to `true`, the input value cannot be changed by the user. Sets `readOnly` and `aria-readonly` on the input element. Defaults to `false`.
+     */
     readOnly?: boolean
     /**
      * By providing a new component to be rendered inside the "shell" – we can add a freely customizable internal element. Used by the Autocomplete component.
@@ -219,17 +231,53 @@ export type InputProps = Omit<
      * Accepts a React element which will show up where the "submit button" would do.
      */
     submitElement?: InputSubmitElement
+    /**
+     * The [Button](/web/components/button) variant of the submit button. Only relevant when `showSubmitButton` is used. Defaults to `secondary`.
+     */
     submitButtonVariant?: ButtonVariant
+    /**
+     * The icon of the submit button. Can be either a string defining a primary icon or a Component. Only relevant when `showSubmitButton` is used. Defaults to `loupe`.
+     */
     submitButtonIcon?: InputSubmitButtonIcon
+    /**
+     * If set, the submit button gets the status color defined by `statusState`, also when no `status` is given. Only relevant when `showSubmitButton` is used.
+     */
     submitButtonStatus?: string
+    /**
+     * Text content used as the input value. Takes precedence over `value` when it contains text.
+     */
     children?: InputChildren
+    /**
+     * Will be called on value changes made by the user. Returns an object with the value as a string and the native event: `{ value, event }`.
+     */
     onChange?: (event: InputChangeEvent) => void
+    /**
+     * Will be called on key down by the user. Returns `{ value, event }`.
+     */
     onKeyDown?: (event: InputKeyDownEvent) => void
+    /**
+     * Will be called on enter key press, and on submit button click when a submit button is shown. Returns `{ value, event }`.
+     */
     onSubmit?: (event: InputEvent) => void
+    /**
+     * Will be called on focus set by the user. Returns `{ value, event }`.
+     */
     onFocus?: (event: InputFocusEvent) => void
+    /**
+     * Will be called on blur set by the user. Returns `{ value, event }`.
+     */
     onBlur?: (event: InputFocusEvent) => void
+    /**
+     * Will be called on submit button focus. Only relevant when a submit button is shown. Returns `{ value, event }`. Not called in Safari, which only focuses buttons on Tab or click when "Press Tab to highlight each item on a web page" is enabled in the Advanced settings in Safari.
+     */
     onSubmitFocus?: (event: InputEvent<FocusEvent>) => void
+    /**
+     * Will be called on submit button blur. Only relevant when a submit button is shown. Returns `{ value, event }`. Not called in Safari, which only focuses buttons on Tab or click when "Press Tab to highlight each item on a web page" is enabled in the Advanced settings in Safari.
+     */
     onSubmitBlur?: (event: InputEvent<FocusEvent>) => void
+    /**
+     * Will be called on a clear button click. Returns `{ value, previousValue, event }`.
+     */
     onClear?: (event: InputClearEvent) => void
   }
 

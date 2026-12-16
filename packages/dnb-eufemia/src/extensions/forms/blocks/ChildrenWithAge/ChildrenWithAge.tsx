@@ -14,8 +14,17 @@ type Mode = 'edit' | 'summary'
 type Variant = Array<'joint-responsibility' | 'daycare'>
 
 export type ChildrenWithAgeProps = SectionProps & {
+  /**
+   * `summary` for a `Value.*` version, `edit` for an editable field version. Defaults to `edit`.
+   */
   mode?: Mode
+  /**
+   * Enables additional questions. Can contain `joint-responsibility` and `daycare`.
+   */
   enableAdditionalQuestions?: Variant
+  /**
+   * If defined, a `Wizard.EditButton` will be shown.
+   */
   toWizardStep?: number
 } & SpacingProps
 

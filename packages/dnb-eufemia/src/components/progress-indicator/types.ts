@@ -69,7 +69,7 @@ export type ProgressIndicatorProps = {
    */
   onComplete?: () => void
   /**
-   * Send in custom CSS colors that override any CSS. Default: `undefined`.
+   * Send in custom CSS colors that override any CSS. See the [data object `customColors`](/web/components/progress-indicator/properties/#data-object-customcolors) for the data structure.
    */
   customColors?: {
     /**

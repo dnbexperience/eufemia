@@ -83,13 +83,15 @@ exports[`Badge scss > should match style dependencies css 1`] = `
 }
 .dnb-badge--variant-information {
   --badge-information-color: var(--token-color-text-neutral);
-  padding: 0.125rem 0.5rem;
+  padding: 0.25rem 0.5rem;
   border-radius: var(--token-radius-md);
   background-color: var(--badge-information-bg);
   color: var(--badge-information-color, inherit);
+  line-height: var(--line-height-x-small);
 }
 .dnb-badge__icon {
   margin-inline-end: 0.5rem;
+  margin-block: clamp(-0.25rem, (var(--line-height-x-small) - 1em) / 2, 0rem);
 }
 .dnb-badge--subtle {
   background-color: var(--badge-information-subtle-bg);

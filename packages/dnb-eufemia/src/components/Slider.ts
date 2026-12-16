@@ -4,11 +4,6 @@
  *
  */
 
-/**
- * Library Index slider to autogenerate all the components and extensions
- * Used by "prepareSliders"
- */
-
 import Slider from './slider/Slider'
 export * from './slider/Slider'
 export default Slider

@@ -16,9 +16,29 @@ export const ToggleButtonGroupProperties: PropertiesTableProps = {
     type: 'boolean',
     status: 'optional',
   },
+  disabled: {
+    doc: 'If set to `true`, all ToggleButton buttons in the group will be disabled. A ToggleButton can override it with its own `disabled` property.',
+    type: 'boolean',
+    status: 'optional',
+  },
+  readOnly: {
+    doc: 'Is not passed on to the ToggleButton buttons. Set `readOnly` on each ToggleButton to keep its checked state from changing.',
+    type: 'boolean',
+    status: 'optional',
+  },
   layoutDirection: {
     doc: 'Define the layout direction of the ToggleButton buttons. Can be either `column` or `row`. Defaults to `row`.',
     type: ['"column"', '"row"'],
+    status: 'optional',
+  },
+  id: {
+    doc: 'The `id` of the element that wraps the ToggleButton buttons. Also used to connect the label, status and suffix to the group. If not given, a random ID is created.',
+    type: 'string',
+    status: 'optional',
+  },
+  name: {
+    doc: 'The name of the group. It is not set as a `name` attribute on the buttons. Defaults to a random name.',
+    type: 'string',
     status: 'optional',
   },
   title: {
@@ -92,11 +112,21 @@ export const ToggleButtonGroupProperties: PropertiesTableProps = {
     type: 'string',
     status: 'optional',
   },
+  children: {
+    doc: 'The ToggleButton buttons of the group.',
+    type: 'React.ReactNode',
+    status: 'optional',
+  },
   skeleton: {
     doc: 'If set to `true`, an overlaying skeleton with animation will be shown on the label and all buttons. Set it to `false` to show them as normal, also when a surrounding `Provider` or `Skeleton` turns on the skeleton.',
     type: 'boolean',
     status: 'optional',
   },
+  // Covered by the Space row.
+  top: undefined,
+  right: undefined,
+  bottom: undefined,
+  left: undefined,
   '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],

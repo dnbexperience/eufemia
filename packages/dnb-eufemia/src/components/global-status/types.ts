@@ -51,11 +51,17 @@ export type GlobalStatusProps = {
    * The main ID. Defaults to `main`.
    */
   id?: string
+  /**
+   * The stack ID of the status defined by the properties of this component, so you can remove it with the same ID later on. Defaults to a generated ID.
+   */
   statusId?: string
   /**
    * The title appears as a part of the status content. Besides plain text, you can send in inline content, such as bold text and links. Defaults to a title that matches the `state`, such as `En feil har skjedd` for `error` and `Informasjon` for `information`.
    */
   title?: GlobalStatusTitle
+  /**
+   * The title used when `title` is not set. Replaces the default title that matches the `state`.
+   */
   defaultTitle?: string
   /**
    * The text appears as the status content. Besides plain text, you can send in a React component as well. Defaults to `null`.
@@ -126,10 +132,25 @@ export type GlobalStatusProps = {
    * The text appears as the status content. Besides plain text, you can send in a React component as well. Defaults to `null`.
    */
   children?: GlobalStatusChildren
+  /**
+   * Gets triggered once the GlobalStatus is getting new content by the user. Returns `{ id, statusId, ...properties }`.
+   */
   onAdjust?: (globalStatus: GlobalStatusResult) => void
+  /**
+   * Gets triggered the first time the GlobalStatus appears on the screen. In other words, it has to have been hidden before. Returns `{ id, statusId, ...properties }`.
+   */
   onOpen?: (globalStatus: GlobalStatusResult) => void
+  /**
+   * Gets triggered for the first time and for every new content update the GlobalStatus gets. Returns `{ id, statusId, ...properties }`.
+   */
   onShow?: (globalStatus: GlobalStatusResult) => void
+  /**
+   * Gets triggered once the GlobalStatus disappears from the screen. Works only if `noAnimation` is not `true`. Returns `{ id, statusId, ...properties }`.
+   */
   onClose?: (globalStatus: GlobalStatusResult) => void
+  /**
+   * Gets triggered once the GlobalStatus is getting closed/hidden by the user. Returns `{ id, statusId, ...properties }`.
+   */
   onHide?: (globalStatus: GlobalStatusResult) => void
 } & Omit<
   HTMLProps<HTMLElement>,

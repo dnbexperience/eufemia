@@ -1,8 +1,28 @@
 import type { PropertiesTableProps } from '../../shared/types'
 
 export const SwitchProperties: PropertiesTableProps = {
+  id: {
+    doc: 'The `id` of the `input` element, which is also used as its `name`. Defaults to a generated `id`.',
+    type: 'string',
+    status: 'optional',
+  },
   checked: {
     doc: 'Determine whether the switch is checked or not. The default will be `false`.',
+    type: 'boolean',
+    status: 'optional',
+  },
+  value: {
+    doc: 'The `value` of the `input` element when the switch is checked. When unchecked, the value is an empty string.',
+    type: 'string',
+    status: 'optional',
+  },
+  disabled: {
+    doc: 'If set to `true`, the switch and its label are disabled.',
+    type: 'boolean',
+    status: 'optional',
+  },
+  readOnly: {
+    doc: 'If set to `true`, the user cannot change the switch, and `aria-readonly` is set on the `input` element.',
     type: 'boolean',
     status: 'optional',
   },
@@ -65,6 +85,11 @@ export const SwitchProperties: PropertiesTableProps = {
   skeleton: {
     doc: 'If set to `true`, an overlaying skeleton with animation will be shown.',
     type: 'boolean',
+    status: 'optional',
+  },
+  attributes: {
+    doc: 'An object with additional HTML attributes that are set on the `input` element.',
+    type: 'object',
     status: 'optional',
   },
   ref: {

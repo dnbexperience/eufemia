@@ -319,23 +319,58 @@ test('keeps the accessible name of links with an icon in a paragraph', async ({
 test('keeps the size of Pagination step links when the page uses ISO-8859-1', async ({
   page,
 }) => {
-  const linkHeight = async (charset: string) => {
+  // Bundlers like Vite write the escaped alignment character as is
+  const bundledQuirksCss = quirksCss.replaceAll('\\2060', '\u2060')
+
+  const measure = async (charset: string, css: string) => {
     await page.route(`http://eufemia.test/${charset}`, (route) =>
       route.fulfill({
         contentType: `text/html; charset=${charset}`,
         body: Buffer.from(`${doctypes.limitedQuirks}
           <meta charset="${charset}" />
-          <style>${baseCss + quirksCss}</style>
+          <style>${baseCss + css}</style>
           <div class="dnb-core-style">${fixtures}</div>`),
       })
     )
     await page.goto(`http://eufemia.test/${charset}`)
 
-    return page
-      .getByRole('link', { name: 'Previous', exact: true })
-      .evaluate((element) => element.getBoundingClientRect().height)
+    const stepLinks = page.getByRole('link', { name: /^(Previous|Next)$/ })
+    await expect(stepLinks).toHaveCount(2)
+
+    const sizes = await stepLinks.evaluateAll((elements) =>
+      elements.map((element) => {
+        const { width, height } = element.getBoundingClientRect()
+        return { width, height }
+      })
+    )
+
+    // A click on the left edge of the page link next to the arrow reaches that link
+    const clickedLink = await page
+      .locator('[data-case="pagination"] a[href="#1"]')
+      .evaluate((element) => {
+        const { left, top, height } = element.getBoundingClientRect()
+        return document
+          .elementFromPoint(left + 1, top + height / 2)
+          ?.closest('a')
+          ?.getAttribute('href')
+      })
+
+    // The bar has the same scrollable overflow as on a UTF-8 page
+    const overflow = await page
+      .locator('[data-case="pagination"]')
+      .evaluate((element: HTMLElement) => {
+        element.style.width = 'max-content'
+        element.style.overflowX = 'auto'
+        return element.scrollWidth - element.clientWidth
+      })
+
+    return { sizes, clickedLink, overflow }
   }
 
   // The alignment character is decoded as several characters
-  expect(await linkHeight('ISO-8859-1')).toBe(await linkHeight('UTF-8'))
+  for (const css of [quirksCss, bundledQuirksCss]) {
+    const utf8 = await measure('UTF-8', css)
+    expect(utf8.clickedLink).toBe('#1')
+    expect(await measure('ISO-8859-1', css)).toEqual(utf8)
+  }
 })

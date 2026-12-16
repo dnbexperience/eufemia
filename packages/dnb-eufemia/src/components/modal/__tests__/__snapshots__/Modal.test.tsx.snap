@@ -47,8 +47,7 @@ exports[`Modal scss > should match style dependencies css 1`] = `
   mask-repeat: no-repeat;
   mask-size: contain;
   mask-mode: alpha;
-  /* Safari 14.1 requires prefixed mask properties. */
-  /* stylelint-disable property-no-vendor-prefix */
+  /* stylelint-disable property-no-vendor-prefix -- Safari 14.1 requires prefixed mask properties */
   -webkit-mask-position: center;
   -webkit-mask-repeat: no-repeat;
   -webkit-mask-size: contain;
