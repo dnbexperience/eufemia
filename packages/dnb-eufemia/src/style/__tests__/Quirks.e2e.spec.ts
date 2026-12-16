@@ -319,23 +319,35 @@ test('keeps the accessible name of links with an icon in a paragraph', async ({
 test('keeps the size of Pagination step links when the page uses ISO-8859-1', async ({
   page,
 }) => {
-  const linkHeight = async (charset: string) => {
+  // Bundlers like Vite write the escaped alignment character as is
+  const bundledQuirksCss = quirksCss.replaceAll('\\2060', '\u2060')
+
+  const linkSizes = async (charset: string, css: string) => {
     await page.route(`http://eufemia.test/${charset}`, (route) =>
       route.fulfill({
         contentType: `text/html; charset=${charset}`,
         body: Buffer.from(`${doctypes.limitedQuirks}
           <meta charset="${charset}" />
-          <style>${baseCss + quirksCss}</style>
+          <style>${baseCss + css}</style>
           <div class="dnb-core-style">${fixtures}</div>`),
       })
     )
     await page.goto(`http://eufemia.test/${charset}`)
 
     return page
-      .getByRole('link', { name: 'Previous', exact: true })
-      .evaluate((element) => element.getBoundingClientRect().height)
+      .getByRole('link', { name: /^(Previous|Next)$/ })
+      .evaluateAll((elements) =>
+        elements.map((element) => {
+          const { width, height } = element.getBoundingClientRect()
+          return { width, height }
+        })
+      )
   }
 
   // The alignment character is decoded as several characters
-  expect(await linkHeight('ISO-8859-1')).toBe(await linkHeight('UTF-8'))
+  for (const css of [quirksCss, bundledQuirksCss]) {
+    expect(await linkSizes('ISO-8859-1', css)).toEqual(
+      await linkSizes('UTF-8', css)
+    )
+  }
 })

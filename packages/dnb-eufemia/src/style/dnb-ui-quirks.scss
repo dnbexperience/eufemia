@@ -57,8 +57,14 @@ p > .dnb-icon {
     &::before {
       // Emit a CSS escape that also works with legacy page encodings.
       content: #{'"\\2060"'} / '';
+
+      // Bundlers can write the character as is. A page with a legacy
+      // encoding then decodes it as several characters, which take no space here.
+      display: inline-block;
+      width: 0;
       font-size: var(--font-size-basis);
       line-height: var(--line-height-basis);
+      white-space: nowrap;
       opacity: 0;
     }
   }
