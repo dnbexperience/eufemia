@@ -1,5 +1,5 @@
 import { StrictMode, act } from 'react'
-import { render } from '@testing-library/react'
+import { render, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { DataContext, Field, Form, Iterate } from '../../..'
 
@@ -78,6 +78,51 @@ describe('Form.clearData', () => {
       expect.anything()
     )
   })
+
+  it.each([
+    ['with', 'session-storage-form'],
+    ['without', undefined],
+  ])(
+    'should store the emptyData in session storage when clearing a form %s an id',
+    async (variant, id) => {
+      const sessionStorageId = `clear-data-${variant}-id`
+      window.sessionStorage.removeItem(sessionStorageId)
+      let clearData: () => void
+
+      render(
+        <DataContext.Provider
+          id={id}
+          sessionStorageId={sessionStorageId}
+          emptyData={{ myString: 'empty' }}
+        >
+          <Field.String path="/myString" />
+          <DataContext.Context.Consumer>
+            {(context) => {
+              clearData = context.clearData
+              return null
+            }}
+          </DataContext.Context.Consumer>
+        </DataContext.Provider>
+      )
+
+      await userEvent.type(document.querySelector('input'), 'typed')
+      await waitFor(() => {
+        expect(window.sessionStorage.getItem(sessionStorageId)).toBe(
+          JSON.stringify({ myString: 'typed' })
+        )
+      })
+
+      act(() => clearData())
+
+      await waitFor(() => {
+        expect(window.sessionStorage.getItem(sessionStorageId)).toBe(
+          JSON.stringify({ myString: 'empty' })
+        )
+      })
+
+      window.sessionStorage.removeItem(sessionStorageId)
+    }
+  )
 
   it('should call onClear', () => {
     const onClear = vi.fn()
