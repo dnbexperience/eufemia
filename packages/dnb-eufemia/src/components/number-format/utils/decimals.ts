@@ -4,15 +4,15 @@
 
 import type {
   NumberFormatValue,
-  InternalNumberFormatOptions,
+  NumberFormatInternalOptions,
 } from './types'
 import { parseDecimal, roundDecimal } from './decimalValue'
-import type { DecimalRounding } from './decimalValue'
+import type { NumberFormatDecimalRounding } from './decimalValue'
 
 function roundValue(
   value: NumberFormatValue,
   places: number,
-  mode: DecimalRounding
+  mode: NumberFormatDecimalRounding
 ): NumberFormatValue {
   if (!Number.isInteger(places)) {
     return value
@@ -41,7 +41,7 @@ export const formatDecimals = (
   value: NumberFormatValue,
   decimals: number | string | null,
   rounding: string | boolean | null | undefined,
-  opts: InternalNumberFormatOptions = {}
+  opts: NumberFormatInternalOptions = {}
 ): NumberFormatValue => {
   decimals = parseFloat(String(decimals))
 

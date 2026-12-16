@@ -10,7 +10,7 @@ import Context from '../../shared/Context'
 import useSkeletonContext from './useSkeletonContext'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
-export type ItemFooterProps = FlexItemProps & {
+export type ListItemFooterProps = FlexItemProps & {
   /**
    * When `true`, applies skeleton font styling to all child items inside the scroll view. Propagated via context so nested `List.Container` and items inherit it.
    */
@@ -22,7 +22,7 @@ function ItemFooter({
   skeleton,
   children,
   ...rest
-}: ItemFooterProps) {
+}: ListItemFooterProps) {
   const inheritedSkeleton = useContext(ListContext)?.skeleton
   const appliedSkeleton = skeleton ?? inheritedSkeleton
   const skeletonContext = useSkeletonContext(appliedSkeleton)
