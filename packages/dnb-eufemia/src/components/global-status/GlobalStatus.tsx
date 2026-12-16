@@ -271,6 +271,24 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
     }
   }, [ownProps.show])
 
+  // Keep the own content in the provider stack up to date
+  useUpdateEffect(() => {
+    const provider = providerRef.current
+    provider.stack = provider.stack.map((item) =>
+      item.statusId === fallbackStatusId
+        ? {
+            ...item,
+            title: ownProps.title,
+            text: ownProps.children || ownProps.text,
+            items: ownProps.items,
+          }
+        : item
+    )
+    setProviderGlobalStatus(
+      GlobalStatusProvider.combineMessages(provider.stack)
+    )
+  }, [ownProps.title, ownProps.text, ownProps.children])
+
   const setFocus = useCallback(() => {
     if (
       typeof document !== 'undefined' &&

@@ -7,7 +7,11 @@ import { useState } from 'react'
 import type { PropsWithChildren, ReactNode, Ref } from 'react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
-import { axeComponent, loadScss } from '../../../core/test-utils/testSetup'
+import {
+  axeComponent,
+  loadScss,
+  wait,
+} from '../../../core/test-utils/testSetup'
 import { clickLink } from '../../../core/test-utils/clickLink'
 import type { GlobalStatusProps } from '../GlobalStatus'
 import GlobalStatus from '../GlobalStatus'
@@ -15,6 +19,7 @@ import { GlobalStatusInterceptor } from '../GlobalStatusController'
 import Switch from '../../switch/Switch'
 import Autocomplete from '../../autocomplete/Autocomplete'
 import Button from '../../button/Button'
+import Input from '../../input/Input'
 import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import { Provider } from '../../../shared'
 import { P } from '../../../elements'
@@ -99,6 +104,166 @@ describe('GlobalStatus component', () => {
 
     expect(element.textContent).toContain('Custom title')
     expect(element).not.toHaveAttribute('role', 'paragraph')
+  })
+
+  it('should update the title and text when the props change', async () => {
+    const { rerender } = render(
+      <GlobalStatus
+        id="prop-updates"
+        show
+        noAnimation
+        autoScroll={false}
+        title="Initial title"
+        text="Initial text"
+      />
+    )
+
+    const title = () =>
+      document.querySelector('.dnb-global-status__title').textContent
+    const message = () =>
+      document.querySelector('.dnb-global-status__message').textContent
+
+    expect(title()).toContain('Initial title')
+    expect(message()).toContain('Initial text')
+
+    rerender(
+      <GlobalStatus
+        id="prop-updates"
+        show
+        noAnimation
+        autoScroll={false}
+        title="New title"
+        text="New text"
+      />
+    )
+
+    await waitFor(() => {
+      expect(title()).toContain('New title')
+      expect(message()).toContain('New text')
+    })
+    expect(title()).not.toContain('Initial title')
+    expect(
+      document.querySelector('.dnb-global-status__shell')
+    ).toBeInTheDocument()
+  })
+
+  it('should keep changed items when the title changes', async () => {
+    const { rerender } = render(
+      <GlobalStatus
+        id="prop-updates-items"
+        show
+        noAnimation
+        autoScroll={false}
+        title="1 error"
+        items={['First error']}
+      />
+    )
+
+    rerender(
+      <GlobalStatus
+        id="prop-updates-items"
+        show
+        noAnimation
+        autoScroll={false}
+        title="2 errors"
+        items={['First error', 'Second error']}
+      />
+    )
+
+    await waitFor(() => {
+      expect(
+        document.querySelector('.dnb-global-status__title').textContent
+      ).toContain('2 errors')
+    })
+    expect(
+      Array.from(document.querySelectorAll('.dnb-ul li')).map(
+        (li) => li.textContent
+      )
+    ).toEqual(['First error', 'Second error'])
+  })
+
+  it('should move an updated form field message to the end of the list', async () => {
+    const Fields = ({ statusA }: { statusA: string }) => (
+      <>
+        <GlobalStatus
+          id="field-order"
+          show
+          noAnimation
+          autoScroll={false}
+        />
+        <Input
+          id="field-a"
+          label="A"
+          status={statusA}
+          globalStatus={{ id: 'field-order' }}
+        />
+        <Input
+          id="field-b"
+          label="B"
+          status="Error B"
+          globalStatus={{ id: 'field-order' }}
+        />
+      </>
+    )
+
+    const { rerender } = render(<Fields statusA="Error A" />)
+
+    const items = () =>
+      Array.from(
+        document.querySelectorAll('#field-order .dnb-ul li .dnb-p')
+      ).map((element) => element.textContent)
+
+    await waitFor(() => {
+      expect(items()).toEqual(['Error A', 'Error B'])
+    })
+
+    rerender(<Fields statusA="Error A changed" />)
+
+    await waitFor(() => {
+      expect(items()).toEqual(['Error B', 'Error A changed'])
+    })
+  })
+
+  it('should keep a title added with GlobalStatus.Add when the own title changes', async () => {
+    const { rerender } = render(
+      <GlobalStatus
+        id="prop-updates-add"
+        show
+        noAnimation
+        autoScroll={false}
+        title="Own title"
+      />
+    )
+
+    render(
+      <GlobalStatus.Add
+        id="prop-updates-add"
+        statusId="added-status"
+        title="Added title"
+        text="Added text"
+      />
+    )
+
+    const title = () =>
+      document.querySelector('.dnb-global-status__title').textContent
+
+    await waitFor(() => {
+      expect(title()).toContain('Added title')
+    })
+
+    rerender(
+      <GlobalStatus
+        id="prop-updates-add"
+        show
+        noAnimation
+        autoScroll={false}
+        title="Changed own title"
+      />
+    )
+
+    await wait(10)
+
+    expect(title()).toContain('Added title')
   })
 
   it('should keep inline title content together in one element', () => {
