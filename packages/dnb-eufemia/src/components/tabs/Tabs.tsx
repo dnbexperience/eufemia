@@ -1568,6 +1568,8 @@ const ScrollNavButton = (
       tabIndex={-1}
       bounding
       aria-hidden
+      // Like the tabs, keep the scroll buttons available in disabled forms
+      disabled={false}
       {...props}
       className={clsx('dnb-tabs__scroll-nav-button', props.className)}
     />

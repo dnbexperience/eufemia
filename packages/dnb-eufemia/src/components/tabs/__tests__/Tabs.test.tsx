@@ -787,6 +787,24 @@ describe('Tabs disabled with tooltip', () => {
     )
   })
 
+  it('keeps the scroll buttons enabled inside a disabled form, like the tabs', () => {
+    render(
+      <Provider formElement={{ disabled: true }}>
+        <Tabs {...props} data={tablistData} />
+      </Provider>
+    )
+
+    const buttons = Array.from(
+      document.querySelectorAll('.dnb-tabs__scroll-nav-button')
+    )
+
+    expect(buttons).toHaveLength(2)
+    buttons.forEach((button) => {
+      expect(button).toBeEnabled()
+    })
+    expect(document.querySelector('.dnb-tabs__button')).toBeEnabled()
+  })
+
   it('focuses a disabled tab with a tooltip without selecting it', async () => {
     const onFocus = vi.fn()
     render(
