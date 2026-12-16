@@ -5,6 +5,9 @@ import { useSpacing } from '../space/SpacingUtils'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 export type CardListProps = {
+  /**
+   * Card.ListItem elements.
+   */
   children: ReactNode
 } & SpacingProps &
   Omit<HTMLProps<HTMLUListElement>, 'children'>

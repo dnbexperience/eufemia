@@ -4,13 +4,25 @@ import useLayoutEffect from '../../shared/helpers/useIsomorphicLayoutEffect'
 import hasRtlText from './hasRtlText'
 
 export type AnimatedDigitsProps = {
-  /** Already formatted text. Formatting and update timing belong to the consumer. */
+  /**
+   * Already formatted text to display. Formatting and update timing belong to the consumer.
+   */
   value: string
-  /** Omit to show the value without motion, for example after a locale change. */
+  /**
+   * Previous formatted text. Omit to display the value without motion, for example after a locale change. Defaults to `value`.
+   */
   previousValue?: string
+  /**
+   * Direction in which the digits slide during the cascade. Defaults to `up`.
+   */
   direction?: 'up' | 'down'
+  /**
+   * Minimum inline size, for example `'6ch'`. Reserves space for the largest expected value and follows the surrounding text alignment.
+   */
   reserveWidth?: string
-  /** Use generated text when a parent already provides the accessible value. */
+  /**
+   * Generates decorative text when a parent already provides the complete accessible value. Defaults to `false`.
+   */
   decorative?: boolean
 }
 

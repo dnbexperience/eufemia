@@ -32,7 +32,7 @@ export const DialogProperties: PropertiesTableProps = {
     status: 'optional',
   },
   preventCoreStyle: {
-    doc: 'By default the dialog content gets the core style class `dnb-core-style`. Set to `true` to leave it out.',
+    doc: 'By default, the dialog content gets the core style class `dnb-core-style`. Set to `true` to omit it.',
     type: 'boolean',
     status: 'optional',
   },

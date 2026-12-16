@@ -27,7 +27,7 @@ export const TextProperties: PropertiesTableProps = {
   },
   fontWeight: {
     doc: 'Typography weight for the text content.',
-    type: ['"regular"', '"medium"'],
+    type: ['"light"', '"regular"', '"medium"', '"bold"'],
     status: 'optional',
   },
   colorizeBySign: {

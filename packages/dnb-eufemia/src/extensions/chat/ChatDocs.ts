@@ -115,6 +115,7 @@ export const ChatMessageIndicatorProperties: PropertiesTableProps = {
   variant: ChatMessageProperties.variant,
   name: ChatMessageProperties.name,
   avatar: ChatMessageProperties.avatar,
+  grouped: ChatMessageProperties.grouped,
   timestamp: ChatMessageProperties.timestamp,
 }
 

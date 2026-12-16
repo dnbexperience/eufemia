@@ -24,20 +24,39 @@ export type SidebarMenuResponsiveAsideProps = Omit<
   ComponentPropsWithRef<'aside'>,
   'children'
 > & {
+  /**
+   * The navigation content, rendered inside the internal ScrollView.
+   */
   children: ReactNode
-  /** Width of the full inline sidebar. Default: 18rem. */
+  /**
+   * Width of the full inline sidebar.
+   * Default: `"18rem"`
+   */
   expandedWidth?: SidebarMenuResponsiveInlineProps['expandedWidth']
-  /** Width reserved while the inline sidebar is compact. Minimum and default: 4rem. */
+  /**
+   * Width reserved while the inline sidebar is compact. Values below 4rem use the 4rem minimum.
+   * Default: `"4rem"`
+   */
   compactWidth?: SidebarMenuResponsiveInlineProps['compactWidth']
-  /** Show the embedded full-width toggle. Default: true. Keep an external restore control available. */
+  /**
+   * Shows the embedded full-width toggle. Keep an external Toggle or ResponsiveTrigger available to restore dismissed navigation. Compact mode retains its toggle independently.
+   * Default: `true`
+   */
   showToggle?: SidebarMenuResponsiveInlineProps['showToggle']
-  /** Enables the inline ResizeHandle. Default: false. */
+  /**
+   * Enables ResizeHandle for the full inline sidebar. Below minWidth, the content retains that minimum width and ScrollView provides horizontal overflow instead of rewrapping labels. Dragging past the collapse threshold dismisses the sidebar.
+   * Default: `false`
+   */
   resizable?: boolean
-  /** Properties forwarded to the ScrollView. */
+  /**
+   * Properties forwarded to the internal ScrollView.
+   */
   scrollViewProps?: Omit<ScrollViewAllProps, 'children'>
   /** Properties forwarded to the content wrapper inside ScrollView. */
   contentProps?: HTMLAttributes<HTMLDivElement>
-  /** Properties forwarded to ResizeHandle. */
+  /**
+   * Properties forwarded to ResizeHandle except targetRef, scopeSelector, and cssProperty.
+   */
   resizeHandleProps?: Omit<
     SidebarMenuResizeHandleProps,
     'cssProperty' | 'scopeSelector' | 'targetRef'

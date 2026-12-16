@@ -54,13 +54,12 @@ export type MediaQueryProperties = {
 
 export type MediaQueryOptions = {
   /**
-   * If set to true, no MediaQuery will be used.
+   * If set to `true`, no media query is evaluated and the children are not rendered.
    */
   disabled?: boolean
 
   /**
-   * Will correct the size of the media query ranges (e.g. medium will be from 40.0625em to 60em)
-   * Default: `true`
+   * Corrects the size of the media query ranges, e.g. `medium` will be from `40.00625em` to `60em`. Defaults to `true`.
    */
   correctRange?: boolean
 

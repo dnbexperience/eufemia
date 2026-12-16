@@ -75,7 +75,7 @@ export const MenuButtonProperties: PropertiesTableProps = {
   },
   variant: {
     doc: 'Button variant.',
-    type: ['"primary"', '"secondary"', '"tertiary"'],
+    type: ['"primary"', '"secondary"', '"tertiary"', '"unstyled"'],
     defaultValue: '"secondary"',
     status: 'optional',
   },
@@ -100,7 +100,7 @@ export const MenuListProperties: PropertiesTableProps = {
   children: {
     doc: 'Menu items. Use `Menu.Action` and `Menu.Divider` as direct children.',
     type: 'React.ReactNode',
-    status: 'required',
+    status: 'optional',
   },
   maxVisibleListItems: {
     doc: 'Sets the maximum visible list items before the content scrolls. The component measures the rendered height of the first visible items. An explicit `style.maxHeight` overrides this.',
@@ -208,7 +208,7 @@ export const MenuAccordionProperties: PropertiesTableProps = {
   children: {
     doc: 'Menu items rendered inside the accordion when open. Use `Menu.Action` and `Menu.Divider` as children.',
     type: 'React.ReactNode',
-    status: 'required',
+    status: 'optional',
   },
 }
 
