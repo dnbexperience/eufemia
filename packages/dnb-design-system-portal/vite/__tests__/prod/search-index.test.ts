@@ -49,6 +49,40 @@ it('filters to the selected platform and includes shared routes', () => {
   }
 })
 
+it('puts Color guidance first for Expressive searches', () => {
+  const guidance = 'web/styling-and-themes/color-guidance'
+  const publishing = 'web/contribute/deploy/tokens'
+  const expressiveIndex = loadSearchIndex(
+    serializeSearchIndex([
+      ...buildSearchRecords({
+        slug: publishing,
+        title: 'Publish design tokens',
+        markdown:
+          '## Expressive colors\nPublish the Expressive colors collection.',
+      }),
+      ...buildSearchRecords({
+        slug: guidance,
+        title: 'Color guidance',
+        markdown:
+          '## Expressive colors\nUse Expressive colors for brand illustrations.',
+      }),
+    ])
+  )
+  const guidanceUrl = `/${guidance}/#expressive-colors`
+  const publishingUrl = `/${publishing}/#expressive-colors`
+
+  for (const query of ['express', 'Expressive', 'expressive colors']) {
+    expect(
+      searchIndex(expressiveIndex, query, 'web').map(({ url }) => url)
+    ).toEqual([guidanceUrl, publishingUrl])
+  }
+  expect(searchIndex(expressiveIndex, 'expressive', 'ios')).toEqual([])
+  expect(
+    searchIndex(expressiveIndex, 'expressive colors collection', 'web')[0]
+      ?.url
+  ).toBe(publishingUrl)
+})
+
 it('deduplicates passages by URL and shows the matching excerpt with its heading context', () => {
   const url = '/web/components/button/#primary-action'
   expect(

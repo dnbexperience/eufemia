@@ -23,6 +23,14 @@ const options = {
   processTerm: normalize,
 }
 
+const expressiveQueries = new Set([
+  'express',
+  'expressive',
+  'expressive colors',
+])
+const expressiveGuidanceUrl =
+  '/web/styling-and-themes/color-guidance/#expressive-colors'
+
 function normalize(value: string) {
   return value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
 }
@@ -73,6 +81,16 @@ export function searchIndex(
     fuzzy: (term) => (term.length >= 4 ? 0.2 : false),
     maxFuzzy: 2,
   })
+
+  if (platform === 'web' && expressiveQueries.has(normalizedQuery)) {
+    const position = matches.findIndex(
+      ({ url }) => url === expressiveGuidanceUrl
+    )
+    if (position > 0) {
+      matches.unshift(...matches.splice(position, 1))
+    }
+  }
+
   const hits: SearchHit[] = []
   const destinations = new Set<string>()
   for (const {
