@@ -389,3 +389,53 @@ it.each([
     ])
   }
 )
+
+it('reports a workflow created after the check time', async () => {
+  const report = await check(
+    respondWithoutRuns({ created_at: '2026-11-27T09:00:00Z' })
+  )
+  expect(report.checks.find(({ ok }) => !ok)?.detail).toBe(
+    workflowUrl +
+      newWorkflow +
+      ': No recent scheduled run within 192 hours'
+  )
+})
+
+it('retries the workflow lookup before it waits for the first scheduled run', async () => {
+  const request = respondWithoutRuns({
+    created_at: '2026-11-25T08:00:00Z',
+  })
+  const respondWithWorkflow = request.getMockImplementation()!
+  request.mockImplementation(async (input, init) =>
+    String(input).endsWith('/' + newWorkflow) &&
+    request.mock.calls.filter(([url]) =>
+      String(url).endsWith('/' + newWorkflow)
+    ).length === 1
+      ? new Response('', { status: 503 })
+      : respondWithWorkflow(input, init)
+  )
+  const report = await check(request)
+  expect(report.status).toBe('healthy')
+  expect(
+    request.mock.calls.filter(([url]) =>
+      String(url).endsWith('/' + newWorkflow)
+    )
+  ).toHaveLength(2)
+})
+
+it('reports a GitHub error when the workflow lookup keeps failing', async () => {
+  const request = respondWithoutRuns(503)
+  const report = await check(request)
+  expect(
+    request.mock.calls.filter(([url]) =>
+      String(url).endsWith('/' + newWorkflow)
+    )
+  ).toHaveLength(3)
+  expect(report.checks.filter(({ ok }) => !ok)).toEqual([
+    {
+      name: 'Visual regression for transitional brands',
+      ok: false,
+      detail: workflowUrl + newWorkflow + ': HTTP 503 from GitHub',
+    },
+  ])
+})

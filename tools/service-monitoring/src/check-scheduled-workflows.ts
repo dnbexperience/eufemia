@@ -103,33 +103,33 @@ async function isNewWorkflow(
   request: typeof fetch,
   token?: string
 ) {
-  try {
-    const response = await request(
-      'https://api.github.com/repos/dnbexperience/eufemia/actions/workflows/' +
-        file,
-      {
-        headers: {
-          Accept: 'application/vnd.github+json',
-          ...(token ? { Authorization: 'Bearer ' + token } : {}),
-        },
-        redirect: 'error',
-        signal: AbortSignal.timeout(20_000),
-      }
-    )
-    if (response.status !== 200) {
-      await response.body?.cancel()
-      return false
+  const response = await request(
+    'https://api.github.com/repos/dnbexperience/eufemia/actions/workflows/' +
+      file,
+    {
+      headers: {
+        Accept: 'application/vnd.github+json',
+        ...(token ? { Authorization: 'Bearer ' + token } : {}),
+      },
+      redirect: 'error',
+      signal: AbortSignal.timeout(20_000),
     }
-    const { created_at } = await response.json()
-    const createdAt = Date.parse(created_at ?? '')
-    return (
-      Number.isFinite(createdAt) &&
-      createdAt <= now &&
-      now - createdAt <= maxAgeHours * 3_600_000
-    )
-  } catch {
+  )
+  if (response.status === 404) {
+    await response.body?.cancel()
     return false
   }
+  if (response.status !== 200) {
+    await response.body?.cancel()
+    throw new Error('HTTP ' + response.status + ' from GitHub')
+  }
+  const { created_at } = await response.json()
+  const createdAt = Date.parse(created_at ?? '')
+  return (
+    Number.isFinite(createdAt) &&
+    createdAt <= now &&
+    now - createdAt <= maxAgeHours * 3_600_000
+  )
 }
 
 export async function checkScheduledWorkflows(
@@ -158,20 +158,29 @@ export async function checkScheduledWorkflows(
       }
       // A newly added workflow has no scheduled run until its first
       // schedule fires, so it is fine for one freshness window.
-      if (
-        !run &&
-        (await isNewWorkflow(
-          file,
-          now,
-          maxAgeHours,
-          options.fetch ?? fetch,
-          options.githubToken
-        ))
-      ) {
-        return {
+      if (!run) {
+        const lookup: Check[] = []
+        const isNew = await createProbe(lookup, options.sleep)(
           name,
-          ok: true,
-          detail: url + ': Waiting for the first scheduled run',
+          () =>
+            isNewWorkflow(
+              file,
+              now,
+              maxAgeHours,
+              options.fetch ?? fetch,
+              options.githubToken
+            ),
+          url
+        )
+        if (!lookup[0].ok) {
+          return lookup[0]
+        }
+        if (isNew) {
+          return {
+            name,
+            ok: true,
+            detail: url + ': Waiting for the first scheduled run',
+          }
         }
       }
       const startedAt = Date.parse(run?.run_started_at ?? '')
