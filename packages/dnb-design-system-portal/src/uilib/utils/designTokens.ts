@@ -1,8 +1,4 @@
-import birdhouseLightTokens from '@dnb/eufemia/src/style/themes/figma/brand/birdhouse-light.tokens.json'
-import birdhouseDarkTokens from '@dnb/eufemia/src/style/themes/figma/brand/birdhouse-dark.tokens.json'
 import carnegieTokens from '@dnb/eufemia/src/style/themes/figma/brand/dnbcarnegie-light.tokens.json'
-import coconutLightTokens from '@dnb/eufemia/src/style/themes/figma/brand/coconut-light.tokens.json'
-import coconutDarkTokens from '@dnb/eufemia/src/style/themes/figma/brand/coconut-dark.tokens.json'
 import uiDarkTokens from '@dnb/eufemia/src/style/themes/figma/brand/dnb-dark.tokens.json'
 import sbankenLightTokens from '@dnb/eufemia/src/style/themes/figma/brand/sbanken-light.tokens.json'
 import sbankenDarkTokens from '@dnb/eufemia/src/style/themes/figma/brand/sbanken-dark.tokens.json'
@@ -40,7 +36,11 @@ export const tokenSectionOrder = [
 ] as const
 
 export type TokenSectionId = (typeof tokenSectionOrder)[number]
-type ThemeName = keyof typeof themeSources
+type PreviewBrand = keyof typeof previewThemeLoaders
+
+type ThemeName =
+  | keyof typeof themeSources
+  | `${PreviewBrand}${'Light' | 'Dark'}`
 export type TokenModifier =
   | 'hover'
   | 'pressed'
@@ -146,10 +146,6 @@ const themeSources = {
   sbankenLight: sbankenLightTokens,
   sbankenDark: sbankenDarkTokens,
   carnegie: carnegieTokens,
-  birdhouseLight: birdhouseLightTokens,
-  birdhouseDark: birdhouseDarkTokens,
-  coconutLight: coconutLightTokens,
-  coconutDark: coconutDarkTokens,
 }
 
 const themeLabels: Record<ThemeName, string> = {
@@ -371,45 +367,47 @@ export const buildTokenSections = (
   })
 }
 
-const standardThemes: ThemeName[] = [
-  'uiLight',
-  'uiDark',
-  'sbankenLight',
-  'sbankenDark',
-  'carnegie',
-]
+const previewThemeLoaders = {
+  birdhouse: async () => {
+    const [light, dark] = await Promise.all([
+      import('@dnb/eufemia/src/style/themes/figma/brand/birdhouse-light.tokens.json'),
+      import('@dnb/eufemia/src/style/themes/figma/brand/birdhouse-dark.tokens.json'),
+    ])
 
-const previewThemes = {
-  birdhouse: ['birdhouseLight', 'birdhouseDark'],
-  coconut: ['coconutLight', 'coconutDark'],
-} satisfies Record<string, ThemeName[]>
+    return { birdhouseLight: light.default, birdhouseDark: dark.default }
+  },
+  coconut: async () => {
+    const [light, dark] = await Promise.all([
+      import('@dnb/eufemia/src/style/themes/figma/brand/coconut-light.tokens.json'),
+      import('@dnb/eufemia/src/style/themes/figma/brand/coconut-dark.tokens.json'),
+    ])
 
-function buildTokenCatalog(themes: ThemeName[]) {
+    return { coconutLight: light.default, coconutDark: dark.default }
+  },
+}
+
+function buildTokenCatalog(sources: Partial<Record<ThemeName, unknown>>) {
+  const themes = Object.keys(sources) as ThemeName[]
+
   return {
     columns: themes.map((id) => ({ id, label: themeLabels[id] })),
     sections: buildTokenSections(
-      Object.fromEntries(
-        themes.map((id) => [
-          id,
-          themeSources[id] as unknown as FigmaTokenGroup,
-        ])
-      )
+      sources as Partial<Record<ThemeName, FigmaTokenGroup>>
     ),
   }
 }
 
-const standardCatalog = buildTokenCatalog(standardThemes)
+export const tokenCatalog = buildTokenCatalog(themeSources)
+
 const previewCatalogs: Partial<
-  Record<keyof typeof previewThemes, typeof standardCatalog>
+  Record<PreviewBrand, Promise<typeof tokenCatalog>>
 > = {}
 
-export function getTokenCatalog(brand?: string) {
-  if (brand === 'birdhouse' || brand === 'coconut') {
-    return (previewCatalogs[brand] ??= buildTokenCatalog([
-      ...standardThemes,
-      ...previewThemes[brand],
-    ]))
-  }
-
-  return standardCatalog
+export function loadPreviewTokenCatalog(brand: PreviewBrand) {
+  return (previewCatalogs[brand] ??= previewThemeLoaders[brand]()
+    .then((sources) => buildTokenCatalog({ ...themeSources, ...sources }))
+    .catch((error) => {
+      delete previewCatalogs[brand]
+      throw error
+    }))
 }

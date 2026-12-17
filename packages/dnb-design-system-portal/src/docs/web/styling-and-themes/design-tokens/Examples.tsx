@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { basicComponents } from '../../../../shared/tags'
 import Table from '../../../../shared/tags/Table'
@@ -10,7 +10,8 @@ import useHandleSortState from '@dnb/eufemia/src/components/table/useHandleSortS
 import { Field } from '@dnb/eufemia/src/extensions/forms'
 import {
   collator,
-  getTokenCatalog,
+  loadPreviewTokenCatalog,
+  tokenCatalog,
   tokenModifierOrder,
   tokenNamingPolicy,
   type TokenModifier,
@@ -456,8 +457,40 @@ const getAvailableModifiers = (tokens: TokenRow[]): TokenModifier[] => {
   return tokenModifierOrder.filter((modifier) => available.has(modifier))
 }
 
+function useTokenCatalog() {
+  const brand = useTheme()?.brand
+  const [preview, setPreview] = useState<{
+    brand: Parameters<typeof loadPreviewTokenCatalog>[0]
+    catalog: typeof tokenCatalog
+  }>()
+
+  useEffect(() => {
+    if (brand !== 'birdhouse' && brand !== 'coconut') {
+      return
+    }
+
+    let active = true
+    void loadPreviewTokenCatalog(brand).then(
+      (catalog) => {
+        if (active) {
+          setPreview({ brand, catalog })
+        }
+      },
+      () => undefined
+    )
+
+    return () => {
+      active = false
+    }
+  }, [brand])
+
+  return preview && preview.brand === brand
+    ? preview.catalog
+    : tokenCatalog
+}
+
 export function TokenSectionOverview() {
-  const { sections } = getTokenCatalog(useTheme()?.brand)
+  const { sections } = useTokenCatalog()
   const colorSections = sections.filter(
     (section) => section.id !== 'radius'
   )
@@ -549,7 +582,7 @@ export function TokenSectionTable({
 }: {
   section: TokenSectionId
 }) {
-  const { columns, sections } = getTokenCatalog(useTheme()?.brand)
+  const { columns, sections } = useTokenCatalog()
   const sectionData = sections.find((item) => item.id === section)
   const sectionGroups = sectionData?.groups || []
   const sectionTokens = sectionData?.tokens || []
@@ -836,7 +869,7 @@ const renderRadiusValue = (value: string) => {
 }
 
 export function RadiusTokenTable() {
-  const { columns, sections } = getTokenCatalog(useTheme()?.brand)
+  const { columns, sections } = useTokenCatalog()
   const sectionData = sections.find((item) => item.id === 'radius')
   const tokens = sectionData?.tokens || []
 

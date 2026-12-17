@@ -1,11 +1,38 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import {
   buildThemeTokenEntries,
   buildTokenSections,
   extractTokenModifiers,
+  loadPreviewTokenCatalog,
+  tokenCatalog,
 } from '../designTokens'
 
+const loadBirdhouseTokens = vi.hoisted(() => vi.fn())
+
+vi.mock(
+  '@dnb/eufemia/src/style/themes/figma/brand/birdhouse-light.tokens.json',
+  (importOriginal) => {
+    loadBirdhouseTokens()
+    return importOriginal()
+  }
+)
+
 describe('design token docs data', () => {
+  it('does not load preview token data for standard tables', () => {
+    expect(tokenCatalog.columns).toHaveLength(5)
+    expect(loadBirdhouseTokens).not.toHaveBeenCalled()
+  })
+
+  it('loads the preview columns on demand', async () => {
+    const catalog = await loadPreviewTokenCatalog('birdhouse')
+
+    expect(loadBirdhouseTokens).toHaveBeenCalledOnce()
+    expect(catalog.columns.map(({ label }) => label).slice(-2)).toEqual([
+      'Birdhouse Light',
+      'Birdhouse Dark',
+    ])
+  })
+
   it('excludes typography from the separate token catalog', () => {
     expect(
       buildThemeTokenEntries({
