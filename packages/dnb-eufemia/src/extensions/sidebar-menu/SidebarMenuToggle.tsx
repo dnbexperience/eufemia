@@ -34,7 +34,7 @@ export default function SidebarMenuToggle({
   icon,
   iconSize,
   size,
-  variant = 'tertiary',
+  variant = 'secondary',
   className,
   onClick,
   ref,
@@ -71,7 +71,9 @@ export default function SidebarMenuToggle({
   const sidebarIconSize =
     iconSize ??
     buttonDefaults?.iconSize ??
-    ((!hasLabel && (buttonSize === 'default' || buttonSize === 'large')) ||
+    (buttonSize === 'medium' ||
+    buttonSize === 'large' ||
+    (buttonSize === 'default' && !hasLabel) ||
     (variant === 'tertiary' && iconPosition === 'top')
       ? 'medium'
       : 'default')

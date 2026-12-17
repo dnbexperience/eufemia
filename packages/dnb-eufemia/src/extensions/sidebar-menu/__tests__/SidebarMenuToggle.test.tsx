@@ -22,6 +22,7 @@ describe('SidebarMenu.Toggle icon sizing', () => {
       '.dnb-sidebar-menu-toggle'
     )
     expect(implicit.className).toBe(explicit.className)
+    expect(implicit).toHaveClass('dnb-button--secondary')
     expect(implicit.querySelector('.dnb-icon')).toHaveClass(
       'dnb-icon--medium'
     )
@@ -42,15 +43,20 @@ describe('SidebarMenu.Toggle icon sizing', () => {
     )
     expect(implicit).toHaveClass('dnb-button--size-small')
     expect(explicit).toHaveClass('dnb-button--size-medium')
-    for (const toggle of [implicit, explicit]) {
-      expect(toggle.querySelector('.dnb-icon')).toHaveClass(
-        'dnb-icon--default'
-      )
-      expect(toggle.querySelector('svg')).toHaveAttribute(
-        'viewBox',
-        '0 0 16 16'
-      )
-    }
+    expect(implicit.querySelector('.dnb-icon')).toHaveClass(
+      'dnb-icon--default'
+    )
+    expect(implicit.querySelector('svg')).toHaveAttribute(
+      'viewBox',
+      '0 0 16 16'
+    )
+    expect(explicit.querySelector('.dnb-icon')).toHaveClass(
+      'dnb-icon--medium'
+    )
+    expect(explicit.querySelector('svg')).toHaveAttribute(
+      'viewBox',
+      '0 0 24 24'
+    )
   })
 
   it.each<{
@@ -71,11 +77,11 @@ describe('SidebarMenu.Toggle icon sizing', () => {
     },
     {
       props: { size: 'large', children: 'Menu' },
-      viewBox: '0 0 16 16',
-      sizeClass: 'default',
+      viewBox: '0 0 24 24',
+      sizeClass: 'medium',
     },
     {
-      props: { text: 'Menu', iconPosition: 'top' },
+      props: { text: 'Menu', variant: 'tertiary', iconPosition: 'top' },
       viewBox: '0 0 24 24',
       sizeClass: 'medium',
     },

@@ -392,7 +392,7 @@ export const SidebarMenuToggleProperties: PropertiesTableProps = {
     status: 'optional',
   },
   iconSize: {
-    doc: 'Sets the icon size. By default, the built-in icon is 24px in icon-only `default` and `large` buttons, or in tertiary buttons with the icon on top. It is 16px otherwise. Custom icons follow Button sizing.',
+    doc: 'Sets the icon size. The built-in icon defaults to 24px in `medium` and `large` buttons, in icon-only `default` buttons, and in tertiary buttons with the icon on top. It defaults to 16px otherwise. Custom icons follow Button sizing.',
     type: 'IconSize',
     status: 'optional',
   },
@@ -412,7 +412,7 @@ export const SidebarMenuToggleProperties: PropertiesTableProps = {
     status: 'optional',
   },
   '[Button properties]': {
-    doc: 'Supports Button properties except aria-expanded, aria-haspopup, and aria-controls, which are managed automatically. The default icon is sidebar. Icon-only buttons use a localized accessible label. Calling event.preventDefault() in onClick cancels toggling. Place the toggle inside ResponsiveProvider or connect it using scopeId.',
+    doc: 'Supports Button properties except aria-expanded, aria-haspopup, and aria-controls, which are managed automatically. The default variant is secondary and the default icon is sidebar. Icon-only buttons use a localized accessible label. Calling event.preventDefault() in onClick cancels toggling. Place the toggle inside ResponsiveProvider or connect it using scopeId.',
     type: 'Various',
     status: 'optional',
   },

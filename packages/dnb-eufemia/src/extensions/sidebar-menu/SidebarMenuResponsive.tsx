@@ -1029,6 +1029,8 @@ export function SidebarMenuResponsiveInline({
                 <SidebarMenuToggle
                   ref={compactToggleRef}
                   className="dnb-sidebar-menu-responsive-inline__toggle"
+                  variant="tertiary"
+                  iconSize="default"
                 />
                 {isCompact && !compactOpen && compactToggleRef.current && (
                   <Tooltip

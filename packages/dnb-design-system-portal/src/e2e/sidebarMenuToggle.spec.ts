@@ -1125,11 +1125,14 @@ test.describe('SidebarMenu toggle', () => {
     )
     await expect(content).toHaveCSS('padding-inline-start', '8px')
     await expect(content).toHaveCSS('padding-inline-end', '8px')
-    const toggleIcon = inline.locator(
-      '.dnb-sidebar-menu-responsive-inline__toggle svg'
+    const embeddedToggle = inline.locator(
+      '.dnb-sidebar-menu-responsive-inline__toggle'
     )
-    await expect(toggleIcon).toHaveCSS('width', '24px')
-    await expect(toggleIcon).toHaveCSS('height', '24px')
+    const toggleIcon = embeddedToggle.locator('svg')
+    await expect(embeddedToggle).toHaveCSS('width', '48px')
+    await expect(embeddedToggle).toHaveCSS('height', '48px')
+    await expect(toggleIcon).toHaveCSS('width', '16px')
+    await expect(toggleIcon).toHaveCSS('height', '16px')
 
     const labeledToggleIcon = example
       .getByRole('button', { name: 'Menu', exact: true })
@@ -1177,18 +1180,16 @@ test.describe('SidebarMenu toggle', () => {
     await page.setViewportSize({ width: 900, height: 1000 })
     await page.mouse.move(850, 950)
     await expect(inline).toHaveCSS('width', '64px')
+    await expect(toggleIcon).toHaveCSS('width', '16px')
+    await expect(toggleIcon).toHaveCSS('height', '16px')
     await expect
       .poll(async () => {
         const compact = await measure()
         return Math.abs(compact.toggleX - compact.homeX)
       })
       .toBeLessThan(0.1)
-    await inline
-      .locator('.dnb-sidebar-menu-responsive-inline__toggle')
-      .focus()
-    await inline
-      .locator('.dnb-sidebar-menu-responsive-inline__toggle')
-      .press('Enter')
+    await embeddedToggle.focus()
+    await embeddedToggle.press('Enter')
     await expect(inline).toHaveAttribute(
       'data-sidebar-menu-responsive-expanded',
       'true'
