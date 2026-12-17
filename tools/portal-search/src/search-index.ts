@@ -56,16 +56,21 @@ export function searchIndex(
       }
       const title = normalize(record.title)
       const pageBoost = record.url.includes('#') ? 1 : 1.25
+      // Prefer general docs when both results are similarly relevant.
+      const sectionWeight = record.url.startsWith('/web/contribute/')
+        ? 0.95
+        : 1
+      const documentBoost = pageBoost * sectionWeight
       if (title === normalizedQuery) {
-        return 3 * pageBoost
+        return 3 * documentBoost
       }
       if (
         normalizedQuery.length >= 2 &&
         title.startsWith(normalizedQuery)
       ) {
-        return 1.75 * pageBoost
+        return 1.75 * documentBoost
       }
-      return pageBoost
+      return documentBoost
     },
     combineWith: 'AND',
     prefix: (term, position, terms) =>
@@ -73,6 +78,7 @@ export function searchIndex(
     fuzzy: (term) => (term.length >= 4 ? 0.2 : false),
     maxFuzzy: 2,
   })
+
   const hits: SearchHit[] = []
   const destinations = new Set<string>()
   for (const {
