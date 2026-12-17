@@ -14,7 +14,7 @@ const swatchStyle: CSSProperties = {
   width: '1rem',
   height: '1rem',
   marginInlineEnd: '0.5rem',
-  border: '1px solid var(--token-color-stroke-neutral-subtle)',
+  border: '1px solid var(--token-color-stroke-neutral)',
   borderRadius: 'var(--token-radius-sm)',
   verticalAlign: 'middle',
 }
