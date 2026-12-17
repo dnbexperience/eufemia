@@ -1061,7 +1061,9 @@ test.describe('SidebarMenu toggle', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1600, height: 1000 })
-    await page.goto('/uilib/extensions/sidebar-menu/#toggle-navigation')
+    await page.goto(
+      '/web/patterns-and-extensions/sidebar-menu/#toggle-navigation'
+    )
     await waitForApp(page)
     const example = page.locator('[data-sidebar-menu-toggle-example]')
     const inline = example.locator('.dnb-sidebar-menu-responsive-inline')
@@ -1108,7 +1110,9 @@ test.describe('SidebarMenu toggle', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1600, height: 1000 })
-    await page.goto('/uilib/extensions/sidebar-menu/#toggle-navigation')
+    await page.goto(
+      '/web/patterns-and-extensions/sidebar-menu/#toggle-navigation'
+    )
     await waitForApp(page)
     const example = page.locator('[data-sidebar-menu-toggle-example]')
     const inline = example.locator('.dnb-sidebar-menu-responsive-inline')
@@ -1121,6 +1125,12 @@ test.describe('SidebarMenu toggle', () => {
     )
     await expect(content).toHaveCSS('padding-inline-start', '8px')
     await expect(content).toHaveCSS('padding-inline-end', '8px')
+    const toggleIcon = inline.locator(
+      '.dnb-sidebar-menu-responsive-inline__toggle svg'
+    )
+    await expect(toggleIcon).toHaveCSS('width', '24px')
+    await expect(toggleIcon).toHaveCSS('height', '24px')
+
     const measure = () =>
       inline.evaluate((element) => {
         const toggle = element
@@ -1189,7 +1199,9 @@ test.describe('SidebarMenu toggle', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1600, height: 1000 })
-    await page.goto('/uilib/extensions/sidebar-menu/#toggle-navigation')
+    await page.goto(
+      '/web/patterns-and-extensions/sidebar-menu/#toggle-navigation'
+    )
     await waitForApp(page)
     const example = page.locator('[data-sidebar-menu-toggle-example]')
     const inline = example.locator('.dnb-sidebar-menu-responsive-inline')
@@ -1220,7 +1232,9 @@ test.describe('SidebarMenu toggle', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 900, height: 1000 })
-    await page.goto('/uilib/extensions/sidebar-menu/#toggle-navigation')
+    await page.goto(
+      '/web/patterns-and-extensions/sidebar-menu/#toggle-navigation'
+    )
     await waitForApp(page)
     const example = page.locator('[data-sidebar-menu-toggle-example]')
     const inline = example.locator('.dnb-sidebar-menu-responsive-inline')
@@ -1244,7 +1258,9 @@ test.describe('SidebarMenu toggle', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 500, height: 900 })
-    await page.goto('/uilib/extensions/sidebar-menu/#toggle-navigation')
+    await page.goto(
+      '/web/patterns-and-extensions/sidebar-menu/#toggle-navigation'
+    )
     await waitForApp(page)
     const example = page.locator('[data-sidebar-menu-toggle-example]')
     const toggle = example.locator('.dnb-sidebar-menu-toggle')
@@ -1262,7 +1278,9 @@ test.describe('SidebarMenu toggle', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1600, height: 1000 })
-    await page.goto('/uilib/extensions/sidebar-menu/#toggle-navigation')
+    await page.goto(
+      '/web/patterns-and-extensions/sidebar-menu/#toggle-navigation'
+    )
     await waitForApp(page)
 
     const example = page.locator('[data-sidebar-menu-toggle-example]')
