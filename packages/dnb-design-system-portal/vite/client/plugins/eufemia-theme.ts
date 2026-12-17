@@ -20,6 +20,7 @@ import micromatch from 'micromatch'
 import { hasPrebuild } from './eufemia-prebuild.ts'
 import type * as TextScaleScriptUtils from '@dnb/eufemia/src/shared/TextScaleScriptUtils.ts'
 import type * as ColorSchemeScriptUtils from '@dnb/eufemia/src/shared/ColorSchemeScriptUtils.ts'
+import type * as ThemeCapabilities from '@dnb/eufemia/src/style/themes/capabilities.ts'
 
 const require = createRequire(import.meta.url)
 
@@ -28,6 +29,11 @@ const { getTextScaleScript } =
   require('@dnb/eufemia/src/shared/TextScaleScriptUtils.ts') as typeof TextScaleScriptUtils
 const { getHeadScript, getBodyScript } =
   require('@dnb/eufemia/src/shared/ColorSchemeScriptUtils.ts') as typeof ColorSchemeScriptUtils
+const { themeCapabilities } =
+  require('@dnb/eufemia/src/style/themes/capabilities.ts') as typeof ThemeCapabilities
+const LIGHT_ONLY_BRANDS = Object.keys(themeCapabilities).filter(
+  (brand) => !themeCapabilities[brand].colorSchemes.includes('dark')
+)
 
 // The portal scopes its styles to itself rather than to an Eufemia version.
 const SCOPE_HASH = 'eufemia-scope--portal'
@@ -440,7 +446,7 @@ if (typeof window !== 'undefined') {
       // Keeps the portal light when the visitor picked "Light", also when
       // the browser offers to darken light pages (Safari's Adaptive Dark Mode)
       const lightOnlyScript = `(function(){try{if(JSON.parse(localStorage.getItem('eufemia-theme')||'{}').colorScheme==='light'){document.documentElement.style.setProperty('color-scheme','light only')}}catch(e){}})()`
-      const headScript = `<script>${getHeadScript(SCOPE_HASH)}</script>
+      const headScript = `<script>${getHeadScript(SCOPE_HASH, LIGHT_ONLY_BRANDS)}</script>
 <script>${lightOnlyScript}</script>
 <script>${getTextScaleScript()}</script>`
       const bodyScript = `<script>${getBodyScript()}</script>`

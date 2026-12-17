@@ -107,6 +107,30 @@ describe('ColorSchemeScript', () => {
       }
     )
 
+    it.each([
+      ['carnegie', ''],
+      ['ui', 'light dark'],
+    ])(
+      'head script declares dark support only for brands with dark mode (%s)',
+      (brand, expected) => {
+        const storageMock = vi
+          .spyOn(Storage.prototype, 'getItem')
+          .mockReturnValue(JSON.stringify({ brand, colorScheme: 'auto' }))
+        const matchMediaOriginal = window.matchMedia
+        window.matchMedia = vi.fn().mockReturnValue({ matches: true })
+
+        eval(getHeadScript('test-scope'))
+
+        expect(
+          document.documentElement.style.getPropertyValue('color-scheme')
+        ).toBe(expected)
+        expect(globalThis.__eufemiaColorScheme).toBe('dark')
+
+        window.matchMedia = matchMediaOriginal
+        storageMock.mockRestore()
+      }
+    )
+
     it('head script treats the scope hash as a plain string', () => {
       const storageMock = vi
         .spyOn(Storage.prototype, 'getItem')
