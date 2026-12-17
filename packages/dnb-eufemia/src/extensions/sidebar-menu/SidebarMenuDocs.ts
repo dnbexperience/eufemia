@@ -386,6 +386,16 @@ export const SidebarMenuResponsiveProviderEvents: PropertiesTableProps = {
 }
 
 export const SidebarMenuToggleProperties: PropertiesTableProps = {
+  size: {
+    doc: 'Sets the button size. When omitted, an icon-only toggle uses `medium` and a toggle with text uses `default`. Icon-only secondary toggles have the same dimensions at `default` and `large`.',
+    type: 'ButtonSize',
+    status: 'optional',
+  },
+  iconSize: {
+    doc: 'Sets the icon size. The built-in icon defaults to 24px in `large` buttons, in icon-only `default` buttons, and in tertiary buttons with the icon on top. It defaults to 16px otherwise. Custom icons follow Button sizing.',
+    type: 'IconSize',
+    status: 'optional',
+  },
   scopeId: {
     doc: 'scopeId of the ResponsiveProvider to control. Allows the toggle to render outside the provider, including across separate React roots and independently bundled Eufemia copies in the same window. Without it, the surrounding provider is used. The toggle is disabled until its provider mounts, including during server rendering.',
     type: 'string',
@@ -402,7 +412,7 @@ export const SidebarMenuToggleProperties: PropertiesTableProps = {
     status: 'optional',
   },
   '[Button properties]': {
-    doc: 'Supports Button properties except aria-expanded, aria-haspopup, and aria-controls, which are managed automatically. The default icon is sidebar. Icon-only buttons use a localized accessible label. Calling event.preventDefault() in onClick cancels toggling. Place the toggle inside ResponsiveProvider or connect it using scopeId.',
+    doc: 'Supports Button properties except aria-expanded, aria-haspopup, and aria-controls, which are managed automatically. The default variant is secondary and the default icon is sidebar. Icon-only buttons use a localized accessible label. Calling event.preventDefault() in onClick cancels toggling. Place the toggle inside ResponsiveProvider or connect it using scopeId.',
     type: 'Various',
     status: 'optional',
   },

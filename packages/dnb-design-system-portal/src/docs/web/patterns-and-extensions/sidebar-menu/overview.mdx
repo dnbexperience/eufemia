@@ -463,6 +463,8 @@ Resize your browser to try narrow and wide layouts. See [reveal setup](/web/patt
 
 `SidebarMenu.Toggle` hides and restores the full inline menu with the same width animation as dragging the divider to dismiss it. The embedded sidebar toggle uses the same component. At or below `drawerAt`, the external toggle opens and closes the Drawer.
 
+An icon-only toggle follows [secondary Button sizing](/web/components/button/#sizes-icon-only). Omitting `size` gives the same 32 px button and 16 px icon as `size="medium"`. Set `size="default"` or `size="large"` for a 40 px button with a 24 px icon. Use `iconSize` to set the icon size separately.
+
 This example remembers inline dismissal in session storage using `inlineCollapsedStorageKey`. Reload the page to try it.
 
 <Examples.SidebarMenuToggle />
