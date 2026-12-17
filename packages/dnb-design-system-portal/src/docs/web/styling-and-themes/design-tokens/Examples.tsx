@@ -10,9 +10,9 @@ import useHandleSortState from '@dnb/eufemia/src/components/table/useHandleSortS
 import { Field } from '@dnb/eufemia/src/extensions/forms'
 import {
   collator,
+  getTokenCatalog,
   tokenModifierOrder,
   tokenNamingPolicy,
-  tokenSections,
   type TokenModifier,
   type TokenRow,
   type TokenSectionId,
@@ -457,7 +457,8 @@ const getAvailableModifiers = (tokens: TokenRow[]): TokenModifier[] => {
 }
 
 export function TokenSectionOverview() {
-  const colorSections = tokenSections.filter(
+  const { sections } = getTokenCatalog(useTheme()?.brand)
+  const colorSections = sections.filter(
     (section) => section.id !== 'radius'
   )
 
@@ -548,7 +549,8 @@ export function TokenSectionTable({
 }: {
   section: TokenSectionId
 }) {
-  const sectionData = tokenSections.find((item) => item.id === section)
+  const { columns, sections } = getTokenCatalog(useTheme()?.brand)
+  const sectionData = sections.find((item) => item.id === section)
   const sectionGroups = sectionData?.groups || []
   const sectionTokens = sectionData?.tokens || []
   const sectionTitle = sectionData?.title || section
@@ -769,11 +771,11 @@ export function TokenSectionTable({
                 </>
               )}
               <Th noWrap>Token</Th>
-              <Th noWrap>DNB Light</Th>
-              <Th noWrap>DNB Dark</Th>
-              <Th noWrap>Sbanken Light</Th>
-              <Th noWrap>Sbanken Dark</Th>
-              <Th noWrap>Carnegie</Th>
+              {columns.map(({ id, label }) => (
+                <Th key={id} noWrap>
+                  {label}
+                </Th>
+              ))}
             </Tr>
           </thead>
           <tbody>
@@ -792,36 +794,14 @@ export function TokenSectionTable({
                 <Td>
                   <MDXCode>{token.name}</MDXCode>
                 </Td>
-                <Td>
-                  {renderColorValueWithTooltip(
-                    token.references.uiLight,
-                    token.foundationReferences.uiLight
-                  )}
-                </Td>
-                <Td>
-                  {renderColorValueWithTooltip(
-                    token.references.uiDark,
-                    token.foundationReferences.uiDark
-                  )}
-                </Td>
-                <Td>
-                  {renderColorValueWithTooltip(
-                    token.references.sbankenLight,
-                    token.foundationReferences.sbankenLight
-                  )}
-                </Td>
-                <Td>
-                  {renderColorValueWithTooltip(
-                    token.references.sbankenDark,
-                    token.foundationReferences.sbankenDark
-                  )}
-                </Td>
-                <Td>
-                  {renderColorValueWithTooltip(
-                    token.references.carnegie,
-                    token.foundationReferences.carnegie
-                  )}
-                </Td>
+                {columns.map(({ id }) => (
+                  <Td key={id}>
+                    {renderColorValueWithTooltip(
+                      token.references[id] ?? 'n/a',
+                      token.foundationReferences[id] ?? null
+                    )}
+                  </Td>
+                ))}
               </Tr>
             ))}
           </tbody>
@@ -856,7 +836,8 @@ const renderRadiusValue = (value: string) => {
 }
 
 export function RadiusTokenTable() {
-  const sectionData = tokenSections.find((item) => item.id === 'radius')
+  const { columns, sections } = getTokenCatalog(useTheme()?.brand)
+  const sectionData = sections.find((item) => item.id === 'radius')
   const tokens = sectionData?.tokens || []
 
   if (tokens.length === 0) {
@@ -872,11 +853,11 @@ export function RadiusTokenTable() {
       <thead>
         <Tr>
           <Th noWrap>Token</Th>
-          <Th noWrap>DNB Light</Th>
-          <Th noWrap>DNB Dark</Th>
-          <Th noWrap>Sbanken Light</Th>
-          <Th noWrap>Sbanken Dark</Th>
-          <Th noWrap>Carnegie</Th>
+          {columns.map(({ id, label }) => (
+            <Th key={id} noWrap>
+              {label}
+            </Th>
+          ))}
         </Tr>
       </thead>
       <tbody>
@@ -885,11 +866,11 @@ export function RadiusTokenTable() {
             <Td style={cellVerticalMiddle}>
               <MDXCode>{token.name}</MDXCode>
             </Td>
-            <Td>{renderRadiusValue(token.references.uiLight)}</Td>
-            <Td>{renderRadiusValue(token.references.uiDark)}</Td>
-            <Td>{renderRadiusValue(token.references.sbankenLight)}</Td>
-            <Td>{renderRadiusValue(token.references.sbankenDark)}</Td>
-            <Td>{renderRadiusValue(token.references.carnegie)}</Td>
+            {columns.map(({ id }) => (
+              <Td key={id}>
+                {renderRadiusValue(token.references[id] ?? 'n/a')}
+              </Td>
+            ))}
           </Tr>
         ))}
       </tbody>

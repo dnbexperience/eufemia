@@ -1,4 +1,8 @@
+import birdhouseLightTokens from '@dnb/eufemia/src/style/themes/figma/brand/birdhouse-light.tokens.json'
+import birdhouseDarkTokens from '@dnb/eufemia/src/style/themes/figma/brand/birdhouse-dark.tokens.json'
 import carnegieTokens from '@dnb/eufemia/src/style/themes/figma/brand/dnbcarnegie-light.tokens.json'
+import coconutLightTokens from '@dnb/eufemia/src/style/themes/figma/brand/coconut-light.tokens.json'
+import coconutDarkTokens from '@dnb/eufemia/src/style/themes/figma/brand/coconut-dark.tokens.json'
 import uiDarkTokens from '@dnb/eufemia/src/style/themes/figma/brand/dnb-dark.tokens.json'
 import sbankenLightTokens from '@dnb/eufemia/src/style/themes/figma/brand/sbanken-light.tokens.json'
 import sbankenDarkTokens from '@dnb/eufemia/src/style/themes/figma/brand/sbanken-dark.tokens.json'
@@ -36,12 +40,7 @@ export const tokenSectionOrder = [
 ] as const
 
 export type TokenSectionId = (typeof tokenSectionOrder)[number]
-export type ThemeName =
-  | 'uiLight'
-  | 'uiDark'
-  | 'sbankenLight'
-  | 'sbankenDark'
-  | 'carnegie'
+type ThemeName = keyof typeof themeSources
 export type TokenModifier =
   | 'hover'
   | 'pressed'
@@ -113,8 +112,8 @@ export type TokenRow = {
   section: TokenSectionId
   group: string
   modifiers: TokenModifier[]
-  references: Record<ThemeName, string>
-  foundationReferences: Record<ThemeName, string | null>
+  references: Partial<Record<ThemeName, string>>
+  foundationReferences: Partial<Record<ThemeName, string | null>>
 }
 
 export type TokenSectionGroup = {
@@ -140,12 +139,19 @@ type TokenEntry = {
   foundationReference: string | null
 }
 
-const themeSources: Record<ThemeName, FigmaTokenGroup> = {
-  uiLight: uiLightTokens as unknown as FigmaTokenGroup,
-  uiDark: uiDarkTokens as unknown as FigmaTokenGroup,
-  sbankenLight: sbankenLightTokens as unknown as FigmaTokenGroup,
-  sbankenDark: sbankenDarkTokens as unknown as FigmaTokenGroup,
-  carnegie: carnegieTokens as unknown as FigmaTokenGroup,
+const themeSources = {
+  uiLight: { label: 'DNB Light', source: uiLightTokens },
+  uiDark: { label: 'DNB Dark', source: uiDarkTokens },
+  sbankenLight: { label: 'Sbanken Light', source: sbankenLightTokens },
+  sbankenDark: { label: 'Sbanken Dark', source: sbankenDarkTokens },
+  carnegie: { label: 'Carnegie', source: carnegieTokens },
+  birdhouseLight: {
+    label: 'Birdhouse Light',
+    source: birdhouseLightTokens,
+  },
+  birdhouseDark: { label: 'Birdhouse Dark', source: birdhouseDarkTokens },
+  coconutLight: { label: 'Coconut Light', source: coconutLightTokens },
+  coconutDark: { label: 'Coconut Dark', source: coconutDarkTokens },
 }
 
 export const collator = new Intl.Collator('en', {
@@ -298,26 +304,14 @@ export const buildThemeTokenEntries = (
 }
 
 export const buildTokenSections = (
-  themes: Record<ThemeName, FigmaTokenGroup> = themeSources
+  themes: Partial<Record<ThemeName, FigmaTokenGroup>>
 ): TokenSection[] => {
-  const entriesByTheme = Object.fromEntries(
-    Object.entries(themes).map(([theme, source]) => {
-      return [theme, buildThemeTokenEntries(source)]
-    })
-  ) as Record<ThemeName, TokenEntry[]>
-
   const tokenMap = new Map<string, TokenRow>()
 
-  ;(
-    [
-      'uiLight',
-      'uiDark',
-      'sbankenLight',
-      'sbankenDark',
-      'carnegie',
-    ] as ThemeName[]
-  ).forEach((theme) => {
-    entriesByTheme[theme].forEach((entry) => {
+  Object.entries(themes).forEach(([name, source]) => {
+    const theme = name as ThemeName
+
+    buildThemeTokenEntries(source).forEach((entry) => {
       const existing = tokenMap.get(entry.name)
 
       if (existing) {
@@ -332,23 +326,8 @@ export const buildTokenSections = (
         section: entry.section,
         group: entry.group,
         modifiers: entry.modifiers,
-        references: {
-          uiLight: theme === 'uiLight' ? entry.reference : 'n/a',
-          uiDark: theme === 'uiDark' ? entry.reference : 'n/a',
-          sbankenLight: theme === 'sbankenLight' ? entry.reference : 'n/a',
-          sbankenDark: theme === 'sbankenDark' ? entry.reference : 'n/a',
-          carnegie: theme === 'carnegie' ? entry.reference : 'n/a',
-        },
-        foundationReferences: {
-          uiLight: theme === 'uiLight' ? entry.foundationReference : null,
-          uiDark: theme === 'uiDark' ? entry.foundationReference : null,
-          sbankenLight:
-            theme === 'sbankenLight' ? entry.foundationReference : null,
-          sbankenDark:
-            theme === 'sbankenDark' ? entry.foundationReference : null,
-          carnegie:
-            theme === 'carnegie' ? entry.foundationReference : null,
-        },
+        references: { [theme]: entry.reference },
+        foundationReferences: { [theme]: entry.foundationReference },
       })
     })
   })
@@ -382,4 +361,45 @@ export const buildTokenSections = (
   })
 }
 
-export const tokenSections = buildTokenSections()
+const standardThemes: ThemeName[] = [
+  'uiLight',
+  'uiDark',
+  'sbankenLight',
+  'sbankenDark',
+  'carnegie',
+]
+
+const previewThemes = {
+  birdhouse: ['birdhouseLight', 'birdhouseDark'],
+  coconut: ['coconutLight', 'coconutDark'],
+} satisfies Record<string, ThemeName[]>
+
+function buildTokenCatalog(themes: ThemeName[]) {
+  return {
+    columns: themes.map((id) => ({ id, label: themeSources[id].label })),
+    sections: buildTokenSections(
+      Object.fromEntries(
+        themes.map((id) => [
+          id,
+          themeSources[id].source as unknown as FigmaTokenGroup,
+        ])
+      )
+    ),
+  }
+}
+
+const standardCatalog = buildTokenCatalog(standardThemes)
+const previewCatalogs: Partial<
+  Record<keyof typeof previewThemes, typeof standardCatalog>
+> = {}
+
+export function getTokenCatalog(brand?: string) {
+  if (brand === 'birdhouse' || brand === 'coconut') {
+    return (previewCatalogs[brand] ??= buildTokenCatalog([
+      ...standardThemes,
+      ...previewThemes[brand],
+    ]))
+  }
+
+  return standardCatalog
+}
