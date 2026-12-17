@@ -3,7 +3,7 @@
     <msapplication>
         <tile>
             <square150x150logo src="/sbanken/mstile-150x150.png"/>
-            <TileColor>#1c1b4e</TileColor>
+            <TileColor>#f3f4ef</TileColor>
         </tile>
     </msapplication>
 </browserconfig>
