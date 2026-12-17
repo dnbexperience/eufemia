@@ -8,15 +8,6 @@ import FilterPanel from '../FilterPanel'
 import FilterPanelButton from '../FilterPanelButton'
 import { useFilterContext } from '../hooks/useFilter'
 
-// Finish the panel animation right away, so results do not depend on machine speed
-beforeEach(() => {
-  globalThis.animationDuration = -1
-})
-
-afterEach(() => {
-  globalThis.animationDuration = undefined
-})
-
 describe('Filter.ActiveFilters', () => {
   it('is hidden when no filters are active', () => {
     render(

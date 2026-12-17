@@ -20,15 +20,6 @@ import useUpload from '../useUpload'
 import Provider from '../../../shared/Provider'
 import IconPrimary from '../../IconPrimary'
 
-// Finish height animations right away, so results do not depend on machine speed
-beforeEach(() => {
-  globalThis.animationDuration = -1
-})
-
-afterEach(() => {
-  globalThis.animationDuration = undefined
-})
-
 const nb = nbNO['nb-NO'].Upload
 const en = enGB['en-GB'].Upload
 

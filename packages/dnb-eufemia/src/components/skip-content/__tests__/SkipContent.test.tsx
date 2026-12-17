@@ -5,15 +5,6 @@ import SkipContent from '../SkipContent'
 import Section from '../../Section'
 import { axeComponent, loadScss } from '../../../core/test-utils/testSetup'
 
-// Finish height animations right away, so results do not depend on machine speed
-beforeEach(() => {
-  globalThis.animationDuration = -1
-})
-
-afterEach(() => {
-  globalThis.animationDuration = undefined
-})
-
 describe('SkipContent', () => {
   it('renders with properties as object', () => {
     const props: SkipContentAllProps = { selector: '#unique-id' }

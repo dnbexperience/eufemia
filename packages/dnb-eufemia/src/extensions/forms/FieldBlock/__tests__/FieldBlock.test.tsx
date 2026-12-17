@@ -1427,8 +1427,15 @@ describe('FieldBlock', () => {
     describe('FormStatus with animation', () => {
       initializeTestSetup()
 
+      const nodeEnv = process.env.NODE_ENV
+
       beforeEach(() => {
         process.env.NODE_ENV = 'development'
+      })
+
+      // Restore it, so later tests in this file still run in test mode
+      afterEach(() => {
+        process.env.NODE_ENV = nodeEnv
       })
 
       it('should have enabled animation', () => {
