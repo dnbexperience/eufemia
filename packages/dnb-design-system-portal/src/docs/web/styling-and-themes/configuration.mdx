@@ -135,4 +135,4 @@ You can also link the files from the CDN. This example uses Sbanken:
 />
 ```
 
-The `site.webmanifest` and `browserconfig.xml` files point to their icons with relative paths, like `android-chrome-192x192.png`. So they work as long as they are in the same folder as the icons, on your own server or on the CDN.
+The `site.webmanifest` and `browserconfig.xml` files point to their icons with relative paths, like `android-chrome-192x192.png`. So the icon paths work as long as the files are in the same folder as the icons. The manifest still has the Eufemia `name` and `short_name`, and browsers ignore its `start_url` when you link it from another origin, such as the CDN. So copy `site.webmanifest` to your own server and set your own values.
