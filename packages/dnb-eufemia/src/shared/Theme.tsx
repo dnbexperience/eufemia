@@ -314,17 +314,28 @@ function useSyncRootColorScheme(
 
     const style = document.documentElement.style
     const value = getRootColorScheme(colorScheme)
+    const current = style.getPropertyValue('color-scheme')
 
     if (value) {
       style.setProperty('color-scheme', value)
-    } else {
+    } else if (isOwnRootColorScheme(current)) {
+      // Remove a value from the head script, but keep one the application set
       style.removeProperty('color-scheme')
     }
 
     return () => {
-      style.removeProperty('color-scheme')
+      if (value && style.getPropertyValue('color-scheme') === value) {
+        style.removeProperty('color-scheme')
+      }
     }
   }, [colorScheme, isNestedColorScheme])
+}
+
+function isOwnRootColorScheme(value: string) {
+  return (
+    value === getRootColorScheme('auto') ||
+    value === getRootColorScheme('dark')
+  )
 }
 
 const STORAGE_KEY = 'eufemia-theme'
