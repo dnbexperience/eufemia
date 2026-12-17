@@ -51,11 +51,11 @@ describe('SidebarMenu.Toggle icon sizing', () => {
       '0 0 16 16'
     )
     expect(explicit.querySelector('.dnb-icon')).toHaveClass(
-      'dnb-icon--medium'
+      'dnb-icon--default'
     )
     expect(explicit.querySelector('svg')).toHaveAttribute(
       'viewBox',
-      '0 0 24 24'
+      '0 0 16 16'
     )
   })
 
@@ -65,6 +65,11 @@ describe('SidebarMenu.Toggle icon sizing', () => {
     sizeClass: string
   }>([
     { props: {}, viewBox: '0 0 24 24', sizeClass: 'medium' },
+    {
+      props: { size: 'medium' },
+      viewBox: '0 0 16 16',
+      sizeClass: 'default',
+    },
     {
       props: { size: 'large' },
       viewBox: '0 0 24 24',
@@ -96,7 +101,7 @@ describe('SidebarMenu.Toggle icon sizing', () => {
       sizeClass: 'small',
     },
     {
-      props: { size: 'small', iconSize: 'medium' },
+      props: { size: 'medium', iconSize: 'medium' },
       viewBox: '0 0 24 24',
       sizeClass: 'medium',
     },
