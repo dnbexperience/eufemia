@@ -803,6 +803,21 @@ describe('Portals', () => {
       expect(getRootColorScheme()).toBe('')
     })
 
+    it('keeps a value the application set for colorScheme="light"', () => {
+      document.documentElement.style.setProperty(
+        'color-scheme',
+        'light only'
+      )
+
+      const { unmount } = render(
+        <Theme colorScheme="light">content</Theme>
+      )
+      expect(getRootColorScheme()).toBe('light only')
+
+      unmount()
+      expect(getRootColorScheme()).toBe('light only')
+    })
+
     it('updates when the color scheme changes', () => {
       const { rerender } = render(
         <Theme colorScheme="dark">content</Theme>
