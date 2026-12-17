@@ -338,3 +338,45 @@ export function getAxeOptions() {
     },
   }
 }
+
+// WCAG 1.4.3 does not apply to the text of an inactive component. A disabled
+// List item is only disabled by a class, so axe can't tell and reports its
+// dimmed text. Drop those color-contrast nodes, but keep the ones inside an
+// enabled control, because a user can still reach that control.
+export async function dropInactiveColorContrastNodes(page, violations) {
+  const kept = []
+
+  for (const violation of violations) {
+    if (violation.id !== 'color-contrast') {
+      kept.push(violation)
+      continue
+    }
+
+    const inactive = await page.evaluate(
+      (targets) =>
+        targets.map((target) => {
+          if (target.length !== 1) {
+            return false
+          }
+          const element = document.querySelector(target[0])
+          const enabledControl = element?.closest(
+            'a[href]:not([aria-disabled="true"]), button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"]):not([aria-disabled="true"])'
+          )
+          return Boolean(
+            element?.closest('.dnb-list__item--disabled') &&
+            !enabledControl
+          )
+        }),
+      violation.nodes.map(({ target }) => target)
+    )
+    const nodes = violation.nodes.filter(
+      (node, index) => inactive?.[index] !== true
+    )
+
+    if (nodes.length > 0) {
+      kept.push({ ...violation, nodes })
+    }
+  }
+
+  return kept
+}

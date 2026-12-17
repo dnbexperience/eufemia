@@ -6,6 +6,7 @@ import {
   createPortalAccessibilityReport,
   findDuplicateIds,
   formatPortalAccessibilityChanges,
+  dropInactiveColorContrastNodes,
   formatPortalAccessibilityReport,
   getAxeOptions,
   splitIssueBody,
@@ -95,7 +96,11 @@ async function main() {
             .sort((a, b) => nodeKey(a).localeCompare(nodeKey(b))),
         })
 
-        for (const violation of result.violations) {
+        const violations = await dropInactiveColorContrastNodes(
+          page,
+          result.violations
+        )
+        for (const violation of violations) {
           pageFindings.push(toFinding('axe', violation))
         }
         for (const incomplete of result.incomplete) {
