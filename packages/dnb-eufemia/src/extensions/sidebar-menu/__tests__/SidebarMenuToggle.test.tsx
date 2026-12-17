@@ -4,7 +4,113 @@ import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { setMedia } from 'mock-match-media'
 import '../../../core/vitest/mockMatchMediaSetup'
+import bell from '../../../icons/bell'
+import Provider from '../../../shared/Provider'
 import SidebarMenu from '../SidebarMenu'
+import type { SidebarMenuToggleProps } from '../SidebarMenuToggle'
+
+describe('SidebarMenu.Toggle icon sizing', () => {
+  it('uses the same default button size and medium icon with and without size', () => {
+    render(
+      <SidebarMenu.ResponsiveProvider>
+        <SidebarMenu.Toggle />
+        <SidebarMenu.Toggle size="default" />
+      </SidebarMenu.ResponsiveProvider>
+    )
+
+    const [implicit, explicit] = document.querySelectorAll(
+      '.dnb-sidebar-menu-toggle'
+    )
+    expect(implicit.className).toBe(explicit.className)
+    expect(implicit.querySelector('.dnb-icon')).toHaveClass(
+      'dnb-icon--medium'
+    )
+  })
+
+  it('honors the Button size from Provider when omitted', () => {
+    render(
+      <Provider Button={{ size: 'small' }}>
+        <SidebarMenu.ResponsiveProvider>
+          <SidebarMenu.Toggle />
+          <SidebarMenu.Toggle size="medium" />
+        </SidebarMenu.ResponsiveProvider>
+      </Provider>
+    )
+
+    const [implicit, explicit] = document.querySelectorAll(
+      '.dnb-sidebar-menu-toggle'
+    )
+    expect(implicit).toHaveClass('dnb-button--size-small')
+    expect(explicit).toHaveClass('dnb-button--size-medium')
+  })
+
+  it.each<{
+    iconSize?: SidebarMenuToggleProps['iconSize']
+    viewBox: string
+    sizeClass: string
+  }>([
+    { viewBox: '0 0 24 24', sizeClass: 'medium' },
+    { iconSize: 'default', viewBox: '0 0 16 16', sizeClass: 'default' },
+    { iconSize: 'small', viewBox: '0 0 16 16', sizeClass: 'small' },
+    { iconSize: 'medium', viewBox: '0 0 24 24', sizeClass: 'medium' },
+    { iconSize: 'large', viewBox: '0 0 24 24', sizeClass: 'large' },
+    { iconSize: 'x-large', viewBox: '0 0 24 24', sizeClass: 'x-large' },
+    { iconSize: 'xx-large', viewBox: '0 0 24 24', sizeClass: 'xx-large' },
+    { iconSize: 24, viewBox: '0 0 24 24', sizeClass: 'medium' },
+    { iconSize: '20', viewBox: '0 0 16 16', sizeClass: 'custom-size' },
+  ])(
+    'uses the matching sidebar glyph for iconSize=$iconSize',
+    ({ iconSize, viewBox, sizeClass }) => {
+      render(
+        <SidebarMenu.ResponsiveProvider>
+          <SidebarMenu.Toggle iconSize={iconSize} />
+        </SidebarMenu.ResponsiveProvider>
+      )
+
+      const icon = document.querySelector(
+        '.dnb-sidebar-menu-toggle .dnb-icon'
+      )
+      expect(icon).toHaveClass('dnb-icon--' + sizeClass)
+      expect(icon.querySelector('svg')).toHaveAttribute('viewBox', viewBox)
+    }
+  )
+
+  it('honors the Button iconSize from Provider when omitted', () => {
+    render(
+      <Provider Button={{ iconSize: 'small' }}>
+        <SidebarMenu.ResponsiveProvider>
+          <SidebarMenu.Toggle />
+        </SidebarMenu.ResponsiveProvider>
+      </Provider>
+    )
+
+    const icon = document.querySelector(
+      '.dnb-sidebar-menu-toggle .dnb-icon'
+    )
+    expect(icon).toHaveClass('dnb-icon--small')
+    expect(icon.querySelector('svg')).toHaveAttribute(
+      'viewBox',
+      '0 0 16 16'
+    )
+  })
+
+  it('lets Button size a custom icon when iconSize is omitted', () => {
+    render(
+      <SidebarMenu.ResponsiveProvider>
+        <SidebarMenu.Toggle icon={bell} />
+      </SidebarMenu.ResponsiveProvider>
+    )
+
+    const icon = document.querySelector(
+      '.dnb-sidebar-menu-toggle .dnb-icon'
+    )
+    expect(icon).toHaveClass('dnb-icon--medium')
+    expect(icon.querySelector('svg')).toHaveAttribute(
+      'viewBox',
+      '0 0 16 16'
+    )
+  })
+})
 
 describe('SidebarMenu.Toggle outside ResponsiveProvider', () => {
   it('shares responsive state across independently loaded Eufemia copies', async () => {

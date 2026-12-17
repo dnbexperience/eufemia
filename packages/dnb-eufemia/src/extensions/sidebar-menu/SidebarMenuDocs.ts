@@ -386,6 +386,16 @@ export const SidebarMenuResponsiveProviderEvents: PropertiesTableProps = {
 }
 
 export const SidebarMenuToggleProperties: PropertiesTableProps = {
+  size: {
+    doc: 'Sets the button size. Defaults to `default`.',
+    type: 'ButtonSize',
+    status: 'optional',
+  },
+  iconSize: {
+    doc: 'Sets the icon size. The built-in sidebar icon defaults to `medium` (24px). Use `default` for 16px. Custom icons follow Button sizing.',
+    type: 'IconSize',
+    status: 'optional',
+  },
   scopeId: {
     doc: 'scopeId of the ResponsiveProvider to control. Allows the toggle to render outside the provider, including across separate React roots and independently bundled Eufemia copies in the same window. Without it, the surrounding provider is used. The toggle is disabled until its provider mounts, including during server rendering.',
     type: 'string',
