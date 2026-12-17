@@ -329,3 +329,63 @@ it('reports a stuck run once its freshness window expires', async () => {
   expect(report.status).toBe('unhealthy')
   expect(report.checks.find(({ ok }) => !ok)?.pending).not.toBe(true)
 })
+
+const newWorkflow = 'visual-regression-transitional-brands.yml'
+
+function respondWithoutRuns(workflow: object | number) {
+  return vi.fn<typeof fetch>(async (input) => {
+    const path = new URL(String(input)).pathname
+    const file = path.split('/workflows/')[1].split('/')[0]
+    if (file !== newWorkflow) {
+      return Response.json({ workflow_runs: [success] })
+    }
+    if (path.endsWith('/runs')) {
+      return Response.json({ workflow_runs: [] })
+    }
+    return typeof workflow === 'number'
+      ? new Response('', { status: workflow })
+      : Response.json(workflow)
+  })
+}
+
+it('accepts a new workflow without a scheduled run yet', async () => {
+  const report = await check(
+    respondWithoutRuns({ created_at: '2026-11-25T08:00:00Z' })
+  )
+  expect(report.status).toBe('healthy')
+  expect(
+    report.checks.find(
+      ({ name }) => name === 'Visual regression for transitional brands'
+    )
+  ).toEqual({
+    name: 'Visual regression for transitional brands',
+    ok: true,
+    detail:
+      workflowUrl + newWorkflow + ': Waiting for the first scheduled run',
+  })
+})
+
+it.each([
+  [
+    'created before the freshness window',
+    { created_at: '2026-11-18T08:00:00Z' },
+  ],
+  ['without a creation time', {}],
+  ['when GitHub cannot read the workflow', 404],
+])(
+  'reports a workflow without a scheduled run %s',
+  async (_, workflow) => {
+    const report = await check(respondWithoutRuns(workflow))
+    expect(report.status).toBe('unhealthy')
+    expect(report.checks.filter(({ ok }) => !ok)).toEqual([
+      {
+        name: 'Visual regression for transitional brands',
+        ok: false,
+        detail:
+          workflowUrl +
+          newWorkflow +
+          ': No recent scheduled run within 192 hours',
+      },
+    ])
+  }
+)

@@ -96,6 +96,42 @@ async function readLatestRun(
   return data.workflow_runs?.[0] as Run | undefined
 }
 
+async function isNewWorkflow(
+  file: string,
+  now: number,
+  maxAgeHours: number,
+  request: typeof fetch,
+  token?: string
+) {
+  try {
+    const response = await request(
+      'https://api.github.com/repos/dnbexperience/eufemia/actions/workflows/' +
+        file,
+      {
+        headers: {
+          Accept: 'application/vnd.github+json',
+          ...(token ? { Authorization: 'Bearer ' + token } : {}),
+        },
+        redirect: 'error',
+        signal: AbortSignal.timeout(20_000),
+      }
+    )
+    if (response.status !== 200) {
+      await response.body?.cancel()
+      return false
+    }
+    const { created_at } = await response.json()
+    const createdAt = Date.parse(created_at ?? '')
+    return (
+      Number.isFinite(createdAt) &&
+      createdAt <= now &&
+      now - createdAt <= maxAgeHours * 3_600_000
+    )
+  } catch {
+    return false
+  }
+}
+
 export async function checkScheduledWorkflows(
   options: Options = {}
 ): Promise<Report> {
@@ -119,6 +155,24 @@ export async function checkScheduledWorkflows(
       const check = checks[0]
       if (!check.ok) {
         return check
+      }
+      // A newly added workflow has no scheduled run until its first
+      // schedule fires, so it is fine for one freshness window.
+      if (
+        !run &&
+        (await isNewWorkflow(
+          file,
+          now,
+          maxAgeHours,
+          options.fetch ?? fetch,
+          options.githubToken
+        ))
+      ) {
+        return {
+          name,
+          ok: true,
+          detail: url + ': Waiting for the first scheduled run',
+        }
       }
       const startedAt = Date.parse(run?.run_started_at ?? '')
       if (
