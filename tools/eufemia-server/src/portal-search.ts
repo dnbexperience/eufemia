@@ -56,17 +56,25 @@ function errorCode(error: unknown) {
 }
 
 async function readObject(key: string, maxBytes: number) {
+  const start = performance.now()
   const { Body, ContentLength } = await s3.send(
     new GetObjectCommand({ Bucket: process.env.SEARCH_BUCKET, Key: key }),
     { abortSignal: AbortSignal.timeout(2500) }
   )
+  const headersAt = performance.now()
   if (!Body || !ContentLength || ContentLength > maxBytes) {
     if (Body && 'destroy' in Body) {
       Body.destroy()
     }
     throw new SearchIndexError('InvalidObjectSize')
   }
-  return Body.transformToString()
+  const text = await Body.transformToString()
+  return {
+    text,
+    bytes: ContentLength,
+    s3HeadersMs: Math.round(headersAt - start),
+    s3BodyMs: Math.round(performance.now() - headersAt),
+  }
 }
 
 async function readIndex(key: string, pinned: boolean) {
@@ -102,11 +110,19 @@ async function getIndex(id: string) {
   if (!pinned) {
     pointer = latest
     if (!pointer || pointer.expiresAt <= Date.now()) {
-      const digest = (await readObject('v1/latest', 64)).trim()
+      const { text, s3HeadersMs, s3BodyMs } = await readObject(
+        'v1/latest',
+        64
+      )
+      const digest = text.trim()
       if (!searchIndexDigest.test(digest)) {
         throw new SearchIndexError('InvalidIndexPointer')
       }
       pointer = { digest, expiresAt: Date.now() + 60_000 }
+      console.info('[portal search] Loaded latest pointer', {
+        s3HeadersMs,
+        s3BodyMs,
+      })
     }
     id = pointer.digest
   }
@@ -117,14 +133,24 @@ async function getIndex(id: string) {
   } else {
     const preview = id.match(searchPreviewIndex)
     const prefix = preview ? 'v1/previews/' : 'v1/indexes/'
-    const json = await readIndex(prefix + id + '.json', pinned)
+    const { text: json, ...s3Timing } = await readIndex(
+      prefix + id + '.json',
+      pinned
+    )
+    const verifyAt = performance.now()
     if (
       createHash('sha256').update(json).digest('hex') !==
       (preview?.[1] ?? id)
     ) {
       throw new SearchIndexError('InvalidIndexDigest')
     }
+    const hydrateAt = performance.now()
     index = loadSearchIndex(json)
+    console.info('[portal search] Loaded index', {
+      ...s3Timing,
+      verifyMs: Math.round(hydrateAt - verifyAt),
+      hydrateMs: Math.round(performance.now() - hydrateAt),
+    })
     if (indexes.size >= 2) {
       const oldest = indexes.keys().next().value
       if (oldest) {
