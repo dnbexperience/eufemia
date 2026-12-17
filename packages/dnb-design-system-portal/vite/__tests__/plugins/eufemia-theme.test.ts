@@ -317,7 +317,10 @@ describe('eufemia-theme plugin', () => {
         '<html><head></head><body class="dnb-page-background"></body></html>'
       )
 
-      expect(html).toContain(getHeadScript('eufemia-scope--portal'))
+      expect(html).toContain(
+        getHeadScript('eufemia-scope--portal', ['carnegie'])
+      )
+      expect(html).toContain("setProperty('color-scheme','light only')")
       expect(html).toContain(getBodyScript())
     })
   })
