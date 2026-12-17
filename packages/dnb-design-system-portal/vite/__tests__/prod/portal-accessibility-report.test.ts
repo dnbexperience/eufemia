@@ -5,6 +5,7 @@ import {
   createPortalAccessibilityReport,
   findDuplicateIds,
   formatPortalAccessibilityChanges,
+  dropInactiveColorContrastNodes,
   formatPortalAccessibilityReport,
   getAxeOptions,
   splitIssueBody,
@@ -34,6 +35,52 @@ describe('Portal accessibility report', () => {
         nodes.map(({ target }) => target.join(' '))
       )
     ).toEqual(['#other-portal'])
+  })
+
+  it('drops color-contrast nodes in disabled List items, but not in enabled controls', async () => {
+    document.body.innerHTML = `
+      <ul>
+        <li class="dnb-list__item--disabled">
+          <div id="disabled-footer">Footer details</div>
+          <a id="disabled-link" aria-disabled="true">Unavailable</a>
+          <a id="enabled-link" href="/">Still enabled</a>
+        </li>
+        <li><div id="enabled-footer">Footer details</div></li>
+      </ul>
+    `
+    const page = {
+      evaluate: async (fn: (arg: unknown) => unknown, arg: unknown) =>
+        fn(arg),
+    }
+    const nodes = (...ids: string[]) =>
+      ids.map((id) => ({ target: [`#${id}`] }))
+
+    const violations = await dropInactiveColorContrastNodes(page, [
+      {
+        id: 'color-contrast',
+        nodes: nodes(
+          'disabled-footer',
+          'disabled-link',
+          'enabled-link',
+          'enabled-footer'
+        ),
+      },
+      // Only disabled footers: the whole finding goes away
+      { id: 'color-contrast', nodes: nodes('disabled-footer') },
+      // Other rules still apply to disabled List items
+      { id: 'link-name', nodes: nodes('disabled-link') },
+    ])
+
+    expect(violations).toEqual([
+      {
+        id: 'color-contrast',
+        nodes: [
+          { target: ['#enabled-link'] },
+          { target: ['#enabled-footer'] },
+        ],
+      },
+      { id: 'link-name', nodes: [{ target: ['#disabled-link'] }] },
+    ])
   })
 
   it('combines hydrated duplicate IDs and axe findings', () => {
