@@ -22,6 +22,7 @@ import {
   getNpmCli,
   getPackedFiles,
   MIN_FILE_COUNT,
+  parsePackOutput,
 } from '../validatePackageContents.mjs'
 
 const PKG_ROOT = path.resolve(__dirname, '../../..')
@@ -263,6 +264,47 @@ describe('findSizeViolations', () => {
   })
 })
 
+describe('parsePackOutput', () => {
+  const entry = {
+    id: 'pkg@1.0.0',
+    unpackedSize: 33,
+    files: [{ path: 'lib/a.js' }, { path: 'package.json' }],
+  }
+  const expected = {
+    files: ['lib/a.js', 'package.json'],
+    unpackedSize: 33,
+  }
+
+  it('reads the array that npm 11 prints', () => {
+    expect(parsePackOutput(JSON.stringify([entry], null, 2))).toEqual(
+      expected
+    )
+  })
+
+  it('reads the object keyed by package name that npm 12 prints', () => {
+    expect(
+      parsePackOutput(JSON.stringify({ pkg: entry }, null, 2))
+    ).toEqual(expected)
+  })
+
+  it('skips output before the JSON', () => {
+    expect(
+      parsePackOutput(
+        `> pkg@1.0.0 notice\n${JSON.stringify({ pkg: entry })}`
+      )
+    ).toEqual(expected)
+  })
+
+  it('fails on output without a package', () => {
+    expect(() => parsePackOutput('npm notice nothing')).toThrow(
+      'Could not parse `npm pack --json` output'
+    )
+    expect(() => parsePackOutput('{}')).toThrow(
+      'Unexpected `npm pack --json` output shape'
+    )
+  })
+})
+
 // The credentialed publish job runs this validation against the restored build
 // artifact, so reading the package's contents must not execute anything the
 // artifact carries. `npm pack` runs a package's `prepack` script even under
@@ -327,7 +369,7 @@ describe('getPackedFiles', () => {
   })
 
   // The build ships this package's .npmignore (copy-build-artifacts.sh), and
-  // npm 11 only force-includes the root README, so an ignore rule would drop
+  // npm only force-includes the root README, so an ignore rule would drop
   // the MCP server's README from the release.
   it('keeps the nested READMEs with the shipped .npmignore', () => {
     writeFileSync(
