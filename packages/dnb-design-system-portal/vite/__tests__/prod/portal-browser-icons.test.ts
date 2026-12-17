@@ -16,9 +16,10 @@ const portalOnly = ['README.md', 'og-image.png']
 describe('Portal DNB browser icons', () => {
   // The Portal serves its own copy of the DNB favicon set at /dnb/.
   // It must stay equal to the set in @dnb/eufemia, or it drifts when the
-  // logo changes (as it did after #11636).
+  // logo changes (as it did when #11770 updated the package set).
+  // Dotfiles (like .DS_Store from macOS Finder) are not icons.
   const files = readdirSync(portalIcons).filter(
-    (file) => !portalOnly.includes(file)
+    (file) => !file.startsWith('.') && !portalOnly.includes(file)
   )
 
   it('has a copy of each icon the Portal uses', () => {
