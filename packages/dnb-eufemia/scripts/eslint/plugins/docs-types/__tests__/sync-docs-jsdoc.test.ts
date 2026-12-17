@@ -1196,6 +1196,43 @@ tester.run('sync-docs-jsdoc (shared, own and base props types)', rule, {
       filename: path.join(fixturesDir, 'shared-type/types.ts'),
     },
 
+    // A key that the helpers give different default values is not checked.
+    {
+      code: `
+        export type WidgetProps = {
+          /** Any text. */
+          size?: string
+        }
+      `,
+      filename: path.join(fixturesDir, 'shared-type/types.ts'),
+    },
+
+    // A docs file with several exports that have their own entries, such as
+    // one export per sub-component, is not used for the shared lookup.
+    {
+      code: `
+        export type ManyProps = {
+          /** Any text. */
+          value?: string
+          placeholder?: string
+        }
+      `,
+      filename: path.join(fixturesDir, 'shared-many/types.ts'),
+      options: [{ requireJsdoc: true }],
+    },
+
+    // When an export group has the type's name, such as "GuardEvents" for
+    // "GuardProps", the shared lookup is not used.
+    {
+      code: `
+        export type GuardProps = {
+          /** Any text. */
+          value?: string
+        }
+      `,
+      filename: path.join(fixturesDir, 'shared-guard/types.ts'),
+    },
+
     // A type that is not named after the docs file is not checked.
     {
       code: `
@@ -1229,6 +1266,34 @@ tester.run('sync-docs-jsdoc (shared, own and base props types)', rule, {
       errors: [
         {
           messageId: 'mismatchedJsdoc',
+          data: {
+            docsFile: 'WidgetDocs.ts',
+            expected: 'The value to show.',
+          },
+        },
+      ],
+    },
+
+    // The shared lookup also makes JSDoc required.
+    {
+      code: `
+        export type WidgetProps = {
+          value?: string
+        }
+      `,
+      output: `
+        export type WidgetProps = {
+          /**
+           * The value to show.
+           */
+          value?: string
+        }
+      `,
+      filename: path.join(fixturesDir, 'shared-type/types.ts'),
+      options: [{ requireJsdoc: true }],
+      errors: [
+        {
+          messageId: 'missingJsdoc',
           data: {
             docsFile: 'WidgetDocs.ts',
             expected: 'The value to show.',
