@@ -13,6 +13,8 @@ import { extendPropsWithContext } from './component-helper'
 import withComponentMarkers from './helpers/withComponentMarkers'
 import useMediaQuery from './useMediaQuery'
 import useIsomorphicLayoutEffect from './helpers/useIsomorphicLayoutEffect'
+import { getRootColorScheme } from './ColorSchemeScriptUtils'
+import { themeCapabilities } from '../style/themes/capabilities'
 import type { ThemeName } from '../style/themes/capabilities'
 
 export type ThemeNames = ThemeName
@@ -131,6 +133,14 @@ export default function Theme(themeProps: ThemeAllProps) {
 
   // Detect if this Theme is nested inside another Theme with colorScheme
   const isNestedColorScheme = Boolean(context?.theme?.colorScheme)
+
+  // A light-only brand, such as Carnegie, stays light in every color scheme
+  const supportsDark =
+    themeCapabilities[resolvedBrand]?.colorSchemes.includes('dark') ?? true
+  useSyncRootColorScheme(
+    supportsDark || !colorScheme ? colorScheme : 'light',
+    isNestedColorScheme
+  )
 
   return (
     <Provider theme={theme}>
@@ -282,6 +292,38 @@ function useSyncBodyColorScheme(
     document.body.classList.add(
       `eufemia-theme__color-scheme--${colorScheme}`
     )
+  }, [colorScheme, isNestedColorScheme])
+}
+
+/**
+ * Declares the supported color schemes on <html>, so the browser
+ * does not treat a page with dark mode as a light-only page.
+ */
+function useSyncRootColorScheme(
+  colorScheme: ThemeColorScheme | undefined,
+  isNestedColorScheme: boolean
+) {
+  useIsomorphicLayoutEffect(() => {
+    if (
+      typeof document === 'undefined' ||
+      !colorScheme ||
+      isNestedColorScheme
+    ) {
+      return undefined // stop here
+    }
+
+    const style = document.documentElement.style
+    const value = getRootColorScheme(colorScheme)
+
+    if (value) {
+      style.setProperty('color-scheme', value)
+    } else {
+      style.removeProperty('color-scheme')
+    }
+
+    return () => {
+      style.removeProperty('color-scheme')
+    }
   }, [colorScheme, isNestedColorScheme])
 }
 

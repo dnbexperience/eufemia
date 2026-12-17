@@ -7,10 +7,28 @@ const CLASS_PREFIX = 'eufemia-theme__color-scheme--'
 /**
  * Returns the inline script that resolves the color scheme
  * from localStorage and adds the scope hash to <html>.
+ * It also sets `color-scheme` on <html> (see `getRootColorScheme`).
  * Place this in <head>.
  */
 export function getHeadScript(scopeHash: string) {
-  return `(function(){try{var t=JSON.parse(localStorage.getItem('${STORAGE_KEY}')||'{}');var s=t.colorScheme;if(s==='auto'||!s){s=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}document.documentElement.classList.add('${escapeForScriptString(scopeHash)}');if(s){globalThis.${GLOBAL_KEY}=s}}catch(e){}})()`
+  return `(function(){try{var t=JSON.parse(localStorage.getItem('${STORAGE_KEY}')||'{}');var p=t.colorScheme;var s=p;if(s==='auto'||!s){s=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}var r=document.documentElement;r.classList.add('${escapeForScriptString(scopeHash)}');if(p==='dark'||p==='auto'||!p){r.style.setProperty('color-scheme',p==='dark'?'dark':'light dark')}if(s){globalThis.${GLOBAL_KEY}=s}}catch(e){}})()`
+}
+
+/**
+ * Returns the `color-scheme` value for <html> that tells the browser
+ * which color schemes the page supports, or `null` to keep the
+ * stylesheet value (`light`).
+ * Browser features that darken light pages, such as Safari's
+ * Adaptive Dark Mode, leave pages that support dark mode alone.
+ */
+export function getRootColorScheme(colorScheme: string | undefined) {
+  if (colorScheme === 'dark') {
+    return 'dark'
+  }
+  if (colorScheme === 'auto') {
+    return 'light dark'
+  }
+  return null
 }
 
 // Keeps a value inside a single-quoted string and the surrounding <script>

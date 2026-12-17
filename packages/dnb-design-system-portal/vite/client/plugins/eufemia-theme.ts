@@ -437,7 +437,11 @@ if (typeof window !== 'undefined') {
      * module into the HTML template.
      */
     transformIndexHtml(html) {
+      // Keeps the portal light when the visitor picked "Light", also when
+      // the browser offers to darken light pages (Safari's Adaptive Dark Mode)
+      const lightOnlyScript = `(function(){try{if(JSON.parse(localStorage.getItem('eufemia-theme')||'{}').colorScheme==='light'){document.documentElement.style.setProperty('color-scheme','light only')}}catch(e){}})()`
       const headScript = `<script>${getHeadScript(SCOPE_HASH)}</script>
+<script>${lightOnlyScript}</script>
 <script>${getTextScaleScript()}</script>`
       const bodyScript = `<script>${getBodyScript()}</script>`
 
