@@ -9,7 +9,7 @@
  */
 
 import { format } from 'node:util'
-import { expect, beforeEach, beforeAll, afterAll } from 'vitest'
+import { expect, beforeEach, afterEach, beforeAll, afterAll } from 'vitest'
 import '@testing-library/jest-dom/vitest'
 import { waitFor } from '@testing-library/react'
 
@@ -114,6 +114,20 @@ beforeAll(() => {
     }
     originalLog.call(console, ...args)
   }
+})
+
+// In jsdom, HeightAnimation (Accordion, Table rows, Form sections and more)
+// skips its animation only when content toggles within 100 ms of the first
+// render (`bypassTime`). On a busy machine more time passes, so a test can
+// assert while content is still opening or closing, or the animation timer
+// can update state outside act(). Let height animations finish at once in
+// every test. A file or test can still set its own value.
+beforeEach(() => {
+  globalThis.animationDuration = -1
+})
+
+afterEach(() => {
+  globalThis.animationDuration = undefined
 })
 
 // Runs after all afterEach hooks, so a failure does not skip cleanup

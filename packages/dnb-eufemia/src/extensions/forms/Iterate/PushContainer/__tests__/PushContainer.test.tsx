@@ -2961,6 +2961,10 @@ describe('PushContainer', () => {
   })
 
   it('should support {nextItemNo}', async () => {
+    // Use the real animation duration, so the removed item is still
+    // animating out when we check that the number has not changed yet
+    globalThis.animationDuration = undefined
+
     render(
       <Form.Handler data={{ myList: undefined }}>
         <Iterate.Array path="/myList">

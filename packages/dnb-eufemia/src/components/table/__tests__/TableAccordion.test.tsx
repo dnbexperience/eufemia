@@ -14,15 +14,6 @@ import nbNO from '../../../shared/locales/nb-NO'
 import enGB from '../../../shared/locales/en-GB'
 import Provider from '../../../shared/Provider'
 
-// Finish height animations right away, so results do not depend on machine speed
-beforeEach(() => {
-  globalThis.animationDuration = -1
-})
-
-afterEach(() => {
-  globalThis.animationDuration = undefined
-})
-
 const nb = nbNO['nb-NO'].Table
 const en = enGB['en-GB'].Table
 

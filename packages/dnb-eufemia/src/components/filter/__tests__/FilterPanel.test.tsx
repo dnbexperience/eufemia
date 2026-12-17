@@ -8,15 +8,6 @@ import FilterSelection from '../FilterSelection'
 import FilterSearch from '../FilterSearch'
 import FilterToolbar from '../FilterToolbar'
 
-// Finish the panel animation right away, so results do not depend on machine speed
-beforeEach(() => {
-  globalThis.animationDuration = -1
-})
-
-afterEach(() => {
-  globalThis.animationDuration = undefined
-})
-
 describe('Filter.Panel', () => {
   let contentHeight = 100
 

@@ -5,15 +5,6 @@ import { Field, Form, Wizard } from '../../../..'
 import userEvent from '@testing-library/user-event'
 import nbNO from '../../../../constants/locales/nb-NO'
 
-// Finish height animations right away, so results do not depend on machine speed
-beforeEach(() => {
-  globalThis.animationDuration = -1
-})
-
-afterEach(() => {
-  globalThis.animationDuration = undefined
-})
-
 const nb = nbNO['nb-NO']
 
 describe('EditContainer and ViewContainer', () => {
