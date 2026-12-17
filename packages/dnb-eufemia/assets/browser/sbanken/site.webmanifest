@@ -1,0 +1,20 @@
+{
+  "name": "Eufemia - Sbanken Design System",
+  "short_name": "Eufemia",
+  "start_url": "/",
+  "icons": [
+    {
+      "src": "/sbanken/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/sbanken/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#1c1b4e",
+  "background_color": "#1c1b4e",
+  "display": "standalone"
+}

@@ -36,16 +36,26 @@ For details, have a look at the submenu for all the customizations topics:
 
 ## Favicon and manifest
 
-To make a good-looking browser icon, you need more than just one `favicon.ico` file. To get the default DNB brand look, you can use the following setup.
+To make a good-looking browser icon, you need more than just one `favicon.ico` file. Eufemia provides a ready-to-use icon set for each of these brands:
+
+| Brand    | Folder             | Brand color |
+| -------- | ------------------ | ----------- |
+| DNB      | `browser/dnb`      | `#006c6c`   |
+| Sbanken  | `browser/sbanken`  | `#1c1b4e`   |
+| Carnegie | `browser/carnegie` | `#5c0022`   |
+
+Each folder has the same file names, so you only change the folder name to switch brand.
 
 You can find the optimized files in the
-[`@dnb/eufemia` source on <Icon icon={GithubLogo} size="default" /> GitHub](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/assets/browser/dnb)
+[`@dnb/eufemia` source on <Icon icon={GithubLogo} size="default" /> GitHub](https://github.com/dnbexperience/eufemia/tree/main/packages/dnb-eufemia/assets/browser)
 or use their public [stable and versioned CDN URLs](/web/ai-tools-and-resources/asset-cdn/). For
 example:
 
 ```text
 https://assets.eufemia.dnb.no/browser/dnb/favicon-32x32.png
-https://assets.eufemia.dnb.no/v11.14.1/browser/dnb/favicon-32x32.png
+https://assets.eufemia.dnb.no/browser/sbanken/favicon-32x32.png
+https://assets.eufemia.dnb.no/browser/carnegie/favicon-32x32.png
+https://assets.eufemia.dnb.no/v<eufemia-version>/browser/sbanken/favicon-32x32.png
 ```
 
 The `favicon.ico` file you do not need to specify, as long as it is placed in the server root.
@@ -84,13 +94,45 @@ The other tags you place inside the head tag. Make sure to customize it dependin
 
 ### Nice to have
 
+Use the brand color from the table above. For DNB:
+
 ```html
 <!-- Safari feature -->
-<link rel="mask-icon" href="/safari-pinned-tab.svg" color="#007272" />
+<link rel="mask-icon" href="/safari-pinned-tab.svg" color="#006c6c" />
 
 <!-- Microsoft feature -->
-<meta name="msapplication-TileColor" content="#007272" />
+<meta name="msapplication-TileColor" content="#006c6c" />
 
 <!-- Chrome feature -->
-<meta name="theme-color" content="#007272" />
+<meta name="theme-color" content="#006c6c" />
 ```
+
+### Use the CDN directly
+
+You can also link the files from the CDN. This example uses Sbanken:
+
+```html
+<link
+  rel="icon"
+  type="image/x-icon"
+  href="https://assets.eufemia.dnb.no/browser/sbanken/favicon.ico"
+/>
+<link
+  rel="icon"
+  type="image/png"
+  sizes="32x32"
+  href="https://assets.eufemia.dnb.no/browser/sbanken/favicon-32x32.png"
+/>
+<link
+  rel="apple-touch-icon"
+  sizes="180x180"
+  href="https://assets.eufemia.dnb.no/browser/sbanken/apple-touch-icon.png"
+/>
+<link
+  rel="mask-icon"
+  href="https://assets.eufemia.dnb.no/browser/sbanken/safari-pinned-tab.svg"
+  color="#1c1b4e"
+/>
+```
+
+The `site.webmanifest` and `browserconfig.xml` files point to their icons with paths like `/sbanken/android-chrome-192x192.png`. Copy these two files to your own server and adjust the paths to where you host the icons.
