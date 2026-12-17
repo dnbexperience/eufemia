@@ -27,6 +27,7 @@
 
 import type { ScriptHTMLAttributes } from 'react'
 import { getStyleScopeHash } from '../plugins/postcss-isolated-style-scope/plugin-scope-hash.js'
+import { themeCapabilities } from '../style/themes/capabilities'
 import {
   getHeadScript as buildHeadScript,
   getBodyScript,
@@ -53,9 +54,13 @@ export type ColorSchemeHeadScriptProps = ColorSchemeScriptProps & {
  * from localStorage and adds the scope hash to <html>.
  * Place this in <head>.
  */
+const lightOnlyBrands = Object.keys(themeCapabilities).filter(
+  (brand) => !themeCapabilities[brand].colorSchemes.includes('dark')
+)
+
 export function getHeadScript(scopeHash: string = getStyleScopeHash()) {
-  // The default is resolved here so ColorSchemeScriptUtils stays import-free.
-  return buildHeadScript(scopeHash)
+  // The defaults are resolved here so ColorSchemeScriptUtils stays import-free.
+  return buildHeadScript(scopeHash, lightOnlyBrands)
 }
 
 /**
