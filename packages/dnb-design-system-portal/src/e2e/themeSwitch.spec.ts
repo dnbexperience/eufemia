@@ -11,16 +11,17 @@ test.afterEach(async ({ page }) => {
   await clearStorage(page)
 })
 
-const tokenDocs = '/web/styling-and-themes/design-tokens'
+const colorTokensPage = '/web/styling-and-themes/design-tokens/colors/'
+const radiusTokensPage = '/web/styling-and-themes/design-tokens/radius/'
 
 test('should hide preview columns on the default token pages', async ({
   page,
 }) => {
-  for (const [section, anchor] of [
-    ['colors', 'text'],
-    ['radius', 'radius'],
+  for (const [url, anchor] of [
+    [colorTokensPage, 'text'],
+    [radiusTokensPage, 'radius'],
   ]) {
-    await page.goto(`${tokenDocs}/${section}/#${anchor}`)
+    await page.goto(`${url}#${anchor}`)
     await waitForApp(page)
 
     await expect(
@@ -49,7 +50,7 @@ for (const { brand, label, colors, radius } of [
   test(`should show ${label} token values when activated by URL`, async ({
     page,
   }) => {
-    await page.goto(`${tokenDocs}/colors/?eufemia-theme=${brand}#text`)
+    await page.goto(`${colorTokensPage}?eufemia-theme=${brand}#text`)
     await waitForApp(page)
 
     const colorRow = page.getByRole('row').filter({
@@ -75,7 +76,7 @@ for (const { brand, label, colors, radius } of [
       page.getByRole('columnheader', { name: /Birdhouse|Coconut/ })
     ).toHaveCount(0)
 
-    await page.goto(`${tokenDocs}/radius/?eufemia-theme=${brand}#radius`)
+    await page.goto(`${radiusTokensPage}?eufemia-theme=${brand}#radius`)
     await waitForApp(page)
 
     await expect(

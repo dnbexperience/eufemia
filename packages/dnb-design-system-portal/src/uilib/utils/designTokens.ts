@@ -139,19 +139,29 @@ type TokenEntry = {
   foundationReference: string | null
 }
 
+// The Markdown generator reads the theme imports from this map.
 const themeSources = {
-  uiLight: { label: 'DNB Light', source: uiLightTokens },
-  uiDark: { label: 'DNB Dark', source: uiDarkTokens },
-  sbankenLight: { label: 'Sbanken Light', source: sbankenLightTokens },
-  sbankenDark: { label: 'Sbanken Dark', source: sbankenDarkTokens },
-  carnegie: { label: 'Carnegie', source: carnegieTokens },
-  birdhouseLight: {
-    label: 'Birdhouse Light',
-    source: birdhouseLightTokens,
-  },
-  birdhouseDark: { label: 'Birdhouse Dark', source: birdhouseDarkTokens },
-  coconutLight: { label: 'Coconut Light', source: coconutLightTokens },
-  coconutDark: { label: 'Coconut Dark', source: coconutDarkTokens },
+  uiLight: uiLightTokens,
+  uiDark: uiDarkTokens,
+  sbankenLight: sbankenLightTokens,
+  sbankenDark: sbankenDarkTokens,
+  carnegie: carnegieTokens,
+  birdhouseLight: birdhouseLightTokens,
+  birdhouseDark: birdhouseDarkTokens,
+  coconutLight: coconutLightTokens,
+  coconutDark: coconutDarkTokens,
+}
+
+const themeLabels: Record<ThemeName, string> = {
+  uiLight: 'DNB Light',
+  uiDark: 'DNB Dark',
+  sbankenLight: 'Sbanken Light',
+  sbankenDark: 'Sbanken Dark',
+  carnegie: 'Carnegie',
+  birdhouseLight: 'Birdhouse Light',
+  birdhouseDark: 'Birdhouse Dark',
+  coconutLight: 'Coconut Light',
+  coconutDark: 'Coconut Dark',
 }
 
 export const collator = new Intl.Collator('en', {
@@ -376,12 +386,12 @@ const previewThemes = {
 
 function buildTokenCatalog(themes: ThemeName[]) {
   return {
-    columns: themes.map((id) => ({ id, label: themeSources[id].label })),
+    columns: themes.map((id) => ({ id, label: themeLabels[id] })),
     sections: buildTokenSections(
       Object.fromEntries(
         themes.map((id) => [
           id,
-          themeSources[id].source as unknown as FigmaTokenGroup,
+          themeSources[id] as unknown as FigmaTokenGroup,
         ])
       )
     ),
