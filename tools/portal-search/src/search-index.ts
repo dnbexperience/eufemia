@@ -8,6 +8,9 @@ type SearchDocument = Omit<SearchHit, 'snippet'> & {
   platform: SearchPlatform[]
 }
 
+// Prefer general docs when both results are similarly relevant.
+const deprioritizedUrlPrefixes = ['/web/contribute/']
+
 const options = {
   fields: ['title', 'pageTitle', 'keywords', 'headings', 'content'],
   storeFields: [
@@ -54,12 +57,13 @@ export function searchIndex(
       ) {
         return 1
       }
+      const { url } = record
       const title = normalize(record.title)
-      const pageBoost = record.url.includes('#') ? 1 : 1.25
-      // Prefer general docs when both results are similarly relevant.
-      const sectionWeight = record.url.startsWith('/web/contribute/')
-        ? 0.95
-        : 1
+      const pageBoost = url.includes('#') ? 1 : 1.25
+      const isDeprioritized = deprioritizedUrlPrefixes.some((prefix) =>
+        url.startsWith(prefix)
+      )
+      const sectionWeight = isDeprioritized ? 0.95 : 1
       const documentBoost = pageBoost * sectionWeight
       if (title === normalizedQuery) {
         return 3 * documentBoost
