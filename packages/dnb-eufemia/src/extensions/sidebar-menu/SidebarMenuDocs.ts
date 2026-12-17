@@ -392,7 +392,7 @@ export const SidebarMenuToggleProperties: PropertiesTableProps = {
     status: 'optional',
   },
   iconSize: {
-    doc: 'Sets the icon size. The built-in sidebar icon defaults to `medium` (24px). Use `default` for 16px. Custom icons follow Button sizing.',
+    doc: 'Sets the icon size. By default, the built-in icon is 24px in icon-only `default` and `large` buttons, or in tertiary buttons with the icon on top. It is 16px otherwise. Custom icons follow Button sizing.',
     type: 'IconSize',
     status: 'optional',
   },

@@ -1131,6 +1131,12 @@ test.describe('SidebarMenu toggle', () => {
     await expect(toggleIcon).toHaveCSS('width', '24px')
     await expect(toggleIcon).toHaveCSS('height', '24px')
 
+    const labeledToggleIcon = example
+      .getByRole('button', { name: 'Menu', exact: true })
+      .locator('svg')
+    await expect(labeledToggleIcon).toHaveCSS('width', '16px')
+    await expect(labeledToggleIcon).toHaveCSS('height', '16px')
+
     const measure = () =>
       inline.evaluate((element) => {
         const toggle = element

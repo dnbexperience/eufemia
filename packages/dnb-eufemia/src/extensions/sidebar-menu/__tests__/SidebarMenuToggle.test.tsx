@@ -42,28 +42,85 @@ describe('SidebarMenu.Toggle icon sizing', () => {
     )
     expect(implicit).toHaveClass('dnb-button--size-small')
     expect(explicit).toHaveClass('dnb-button--size-medium')
+    for (const toggle of [implicit, explicit]) {
+      expect(toggle.querySelector('.dnb-icon')).toHaveClass(
+        'dnb-icon--default'
+      )
+      expect(toggle.querySelector('svg')).toHaveAttribute(
+        'viewBox',
+        '0 0 16 16'
+      )
+    }
   })
 
   it.each<{
-    iconSize?: SidebarMenuToggleProps['iconSize']
+    props: SidebarMenuToggleProps
     viewBox: string
     sizeClass: string
   }>([
-    { viewBox: '0 0 24 24', sizeClass: 'medium' },
-    { iconSize: 'default', viewBox: '0 0 16 16', sizeClass: 'default' },
-    { iconSize: 'small', viewBox: '0 0 16 16', sizeClass: 'small' },
-    { iconSize: 'medium', viewBox: '0 0 24 24', sizeClass: 'medium' },
-    { iconSize: 'large', viewBox: '0 0 24 24', sizeClass: 'large' },
-    { iconSize: 'x-large', viewBox: '0 0 24 24', sizeClass: 'x-large' },
-    { iconSize: 'xx-large', viewBox: '0 0 24 24', sizeClass: 'xx-large' },
-    { iconSize: 24, viewBox: '0 0 24 24', sizeClass: 'medium' },
-    { iconSize: '20', viewBox: '0 0 16 16', sizeClass: 'custom-size' },
+    { props: {}, viewBox: '0 0 24 24', sizeClass: 'medium' },
+    {
+      props: { size: 'large' },
+      viewBox: '0 0 24 24',
+      sizeClass: 'medium',
+    },
+    {
+      props: { text: 'Menu' },
+      viewBox: '0 0 16 16',
+      sizeClass: 'default',
+    },
+    {
+      props: { size: 'large', children: 'Menu' },
+      viewBox: '0 0 16 16',
+      sizeClass: 'default',
+    },
+    {
+      props: { text: 'Menu', iconPosition: 'top' },
+      viewBox: '0 0 24 24',
+      sizeClass: 'medium',
+    },
+    {
+      props: { iconSize: 'default' },
+      viewBox: '0 0 16 16',
+      sizeClass: 'default',
+    },
+    {
+      props: { iconSize: 'small' },
+      viewBox: '0 0 16 16',
+      sizeClass: 'small',
+    },
+    {
+      props: { size: 'small', iconSize: 'medium' },
+      viewBox: '0 0 24 24',
+      sizeClass: 'medium',
+    },
+    {
+      props: { iconSize: 'large' },
+      viewBox: '0 0 24 24',
+      sizeClass: 'large',
+    },
+    {
+      props: { iconSize: 'x-large' },
+      viewBox: '0 0 24 24',
+      sizeClass: 'x-large',
+    },
+    {
+      props: { iconSize: 'xx-large' },
+      viewBox: '0 0 24 24',
+      sizeClass: 'xx-large',
+    },
+    { props: { iconSize: 24 }, viewBox: '0 0 24 24', sizeClass: 'medium' },
+    {
+      props: { iconSize: '20' },
+      viewBox: '0 0 16 16',
+      sizeClass: 'custom-size',
+    },
   ])(
-    'uses the matching sidebar glyph for iconSize=$iconSize',
-    ({ iconSize, viewBox, sizeClass }) => {
+    'uses the matching sidebar glyph for $props',
+    ({ props, viewBox, sizeClass }) => {
       render(
         <SidebarMenu.ResponsiveProvider>
-          <SidebarMenu.Toggle iconSize={iconSize} />
+          <SidebarMenu.Toggle {...props} />
         </SidebarMenu.ResponsiveProvider>
       )
 

@@ -64,8 +64,17 @@ export default function SidebarMenuToggle({
     : undefined
   const translation = useTranslation().SidebarMenu
   const { Button: buttonDefaults } = useContext(Context)
+  const buttonSize = size ?? buttonDefaults?.size ?? 'default'
+  const iconPosition = props.iconPosition ?? buttonDefaults?.iconPosition
+  const hasLabel = (props.text ?? buttonDefaults?.text) || props.children
   const usesSidebarIcon = icon === undefined
-  const sidebarIconSize = iconSize ?? buttonDefaults?.iconSize ?? 'medium'
+  const sidebarIconSize =
+    iconSize ??
+    buttonDefaults?.iconSize ??
+    ((!hasLabel && (buttonSize === 'default' || buttonSize === 'large')) ||
+    (variant === 'tertiary' && iconPosition === 'top')
+      ? 'medium'
+      : 'default')
   const sidebarIcon =
     sidebarIconSize === 'medium' ||
     sidebarIconSize === 'large' ||
@@ -93,7 +102,7 @@ export default function SidebarMenuToggle({
       )}
       icon={usesSidebarIcon ? sidebarIcon : icon}
       iconSize={usesSidebarIcon ? sidebarIconSize : iconSize}
-      size={size ?? buttonDefaults?.size ?? 'default'}
+      size={buttonSize}
       variant={variant}
       aria-label={
         props['aria-label'] ??
