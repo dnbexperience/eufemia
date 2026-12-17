@@ -47,6 +47,11 @@ export const scheduledWorkflows = [
     maxAgeHours: 8 * 24,
   },
   {
+    file: 'visual-regression-transitional-brands.yml',
+    name: 'Visual regression for transitional brands',
+    maxAgeHours: 8 * 24,
+  },
+  {
     file: 'country-flags-sync.yml',
     name: 'Country Flags',
     maxAgeHours: 32 * 24,

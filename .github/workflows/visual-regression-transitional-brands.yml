@@ -1,0 +1,57 @@
+name: Visual Regression Tests (transitional brands)
+
+# visual-regression.yml skips the transitional "coconut" and "birdhouse" brands
+# on every push to save time (#11020). This weekly run checks their screenshots
+# on main, so a change that affects them is reported within a week instead of
+# going unnoticed until the next screenshot update.
+
+on:
+  schedule:
+    - cron: '47 4 * * 3'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  visual-regression:
+    name: Run transitional brand visual-regression tests
+
+    runs-on: macos-26
+
+    timeout-minutes: 60
+
+    steps:
+      - name: Git checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Setup dependencies
+        uses: ./.github/actions/setup
+        with:
+          cache-version: ${{ secrets.CACHE_VERSION }}
+
+      - name: Setup Playwright
+        uses: ./.github/actions/setup-playwright
+        with:
+          browsers: firefox
+          cache-version: ${{ secrets.CACHE_VERSION }}
+
+      - name: Build portal
+        run: yarn workspace dnb-design-system-portal build:visual-test
+
+      - name: Run visual tests
+        run: yarn workspace dnb-design-system-portal test:screenshots:ci theme=coconut,birdhouse
+
+      - name: Store visual test artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: failure()
+        with:
+          name: visual-test-artifact
+          path: |
+            ./packages/dnb-eufemia/visual-diff-report/**
