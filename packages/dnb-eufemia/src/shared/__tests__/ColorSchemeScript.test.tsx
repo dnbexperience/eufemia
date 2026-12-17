@@ -77,8 +77,35 @@ describe('ColorSchemeScript', () => {
     afterEach(() => {
       delete globalThis.__eufemiaColorScheme
       document.documentElement.className = ''
+      document.documentElement.removeAttribute('style')
       document.body.className = ''
     })
+
+    it.each([
+      [JSON.stringify({ colorScheme: 'dark' }), 'dark'],
+      [JSON.stringify({ colorScheme: 'auto' }), 'light dark'],
+      [JSON.stringify({}), 'light dark'],
+      [null, 'light dark'],
+      [JSON.stringify({ colorScheme: 'light' }), ''],
+    ])(
+      'head script sets color-scheme on <html> for the stored value %s',
+      (stored, expected) => {
+        const storageMock = vi
+          .spyOn(Storage.prototype, 'getItem')
+          .mockReturnValue(stored)
+        const matchMediaOriginal = window.matchMedia
+        window.matchMedia = vi.fn().mockReturnValue({ matches: false })
+
+        eval(getHeadScript('test-scope'))
+
+        expect(
+          document.documentElement.style.getPropertyValue('color-scheme')
+        ).toBe(expected)
+
+        window.matchMedia = matchMediaOriginal
+        storageMock.mockRestore()
+      }
+    )
 
     it('head script treats the scope hash as a plain string', () => {
       const storageMock = vi

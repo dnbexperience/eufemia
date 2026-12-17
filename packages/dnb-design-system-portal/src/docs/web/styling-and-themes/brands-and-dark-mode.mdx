@@ -189,3 +189,19 @@ When the `eufemia-theme__color-scheme--dark` class is active, the dark tokens ov
 Read more about the [colorScheme](/web/styling-and-themes/brands-and-dark-mode/theme/) property, including [preventing dark mode flash (FOUC)](/web/styling-and-themes/brands-and-dark-mode/theme/#preventing-dark-mode-flash-fouc) for SSR considerations.
 
 For guidance on choosing between base, `inverse`, and `ondark` token variants in dark mode, see the [Design Tokens dark mode guide](/web/styling-and-themes/design-tokens/dark-mode).
+
+### Browsers that darken light pages
+
+Some browsers can darken light pages for users who prefer dark mode, such as Safari's [Adaptive Dark Mode](https://webkit.org/blog/18541/introducing-adaptive-dark-mode/). Such a feature leaves a page alone when the page declares that it supports dark mode.
+
+When the root `Theme` has `colorScheme="auto"` or `colorScheme="dark"`, and the theme has a dark color scheme, Eufemia sets `color-scheme` on the `<html>` element to `light dark` or `dark`. The [color scheme scripts](/web/styling-and-themes/brands-and-dark-mode/theme/#preventing-dark-mode-flash-fouc) do the same before the first paint. Applications without a `colorScheme`, and light-only themes such as Carnegie, keep the `light` value from the Eufemia stylesheet, so the browser may darken them.
+
+To keep a light-only application light, add this rule after the Eufemia styles:
+
+```css
+:root {
+  color-scheme: light only;
+}
+```
+
+Use the `:root` selector. The Eufemia stylesheet sets `color-scheme` on `:root`, so it overrides both an `html` selector and a `<meta name="color-scheme">` tag.

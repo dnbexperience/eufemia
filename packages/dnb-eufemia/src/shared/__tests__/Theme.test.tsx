@@ -755,6 +755,106 @@ describe('Portals', () => {
     })
   })
 
+  describe('root color scheme sync', () => {
+    afterEach(() => {
+      document.documentElement.removeAttribute('style')
+      document.body.className = ''
+      delete globalThis.__eufemiaColorScheme
+    })
+
+    const getRootColorScheme = () =>
+      document.documentElement.style.getPropertyValue('color-scheme')
+
+    it('declares light and dark support for colorScheme="auto"', () => {
+      render(<Theme colorScheme="auto">content</Theme>)
+
+      expect(getRootColorScheme()).toBe('light dark')
+    })
+
+    it('declares dark for colorScheme="dark"', () => {
+      render(<Theme colorScheme="dark">content</Theme>)
+
+      expect(getRootColorScheme()).toBe('dark')
+    })
+
+    it('keeps the stylesheet value for colorScheme="light"', () => {
+      document.documentElement.style.setProperty(
+        'color-scheme',
+        'light dark'
+      )
+
+      render(<Theme colorScheme="light">content</Theme>)
+
+      expect(getRootColorScheme()).toBe('')
+    })
+
+    it('keeps the stylesheet value for a light-only brand', () => {
+      document.documentElement.style.setProperty(
+        'color-scheme',
+        'light dark'
+      )
+
+      render(
+        <Theme brand="carnegie" colorScheme="auto">
+          content
+        </Theme>
+      )
+
+      expect(getRootColorScheme()).toBe('')
+    })
+
+    it('updates when the color scheme changes', () => {
+      const { rerender } = render(
+        <Theme colorScheme="dark">content</Theme>
+      )
+      expect(getRootColorScheme()).toBe('dark')
+
+      rerender(<Theme colorScheme="auto">content</Theme>)
+      expect(getRootColorScheme()).toBe('light dark')
+
+      rerender(<Theme colorScheme="light">content</Theme>)
+      expect(getRootColorScheme()).toBe('')
+    })
+
+    it('does not touch <html> without colorScheme', () => {
+      document.documentElement.style.setProperty(
+        'color-scheme',
+        'light only'
+      )
+
+      render(<Theme brand="sbanken">content</Theme>)
+
+      expect(getRootColorScheme()).toBe('light only')
+    })
+
+    it('does not sync <html> for nested Theme', () => {
+      const { rerender } = render(
+        <Theme colorScheme="auto">
+          <Theme colorScheme="light">nested content</Theme>
+        </Theme>
+      )
+      expect(getRootColorScheme()).toBe('light dark')
+
+      // Only the nested Theme updates, so its effect runs last
+      rerender(
+        <Theme colorScheme="auto">
+          <Theme colorScheme="dark">nested content</Theme>
+        </Theme>
+      )
+
+      expect(getRootColorScheme()).toBe('light dark')
+    })
+
+    it('removes the value on unmount', () => {
+      const { unmount } = render(<Theme colorScheme="dark">content</Theme>)
+      expect(getRootColorScheme()).toBe('dark')
+
+      unmount()
+
+      expect(getRootColorScheme()).toBe('')
+    })
+  })
+
   describe('globalThis.__eufemiaColorScheme', () => {
     afterEach(() => {
       delete globalThis.__eufemiaColorScheme
