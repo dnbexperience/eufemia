@@ -49,15 +49,15 @@ export type ColorSchemeHeadScriptProps = ColorSchemeScriptProps & {
   scopeHash?: string
 }
 
+const lightOnlyBrands = Object.keys(themeCapabilities).filter(
+  (brand) => !themeCapabilities[brand].colorSchemes.includes('dark')
+)
+
 /**
  * Returns the inline script that resolves the color scheme
  * from localStorage and adds the scope hash to <html>.
  * Place this in <head>.
  */
-const lightOnlyBrands = Object.keys(themeCapabilities).filter(
-  (brand) => !themeCapabilities[brand].colorSchemes.includes('dark')
-)
-
 export function getHeadScript(scopeHash: string = getStyleScopeHash()) {
   // The defaults are resolved here so ColorSchemeScriptUtils stays import-free.
   return buildHeadScript(scopeHash, lightOnlyBrands)
