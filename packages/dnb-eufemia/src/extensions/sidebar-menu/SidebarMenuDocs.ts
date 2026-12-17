@@ -387,7 +387,7 @@ export const SidebarMenuResponsiveProviderEvents: PropertiesTableProps = {
 
 export const SidebarMenuToggleProperties: PropertiesTableProps = {
   size: {
-    doc: 'Sets the button size. Defaults to `default`.',
+    doc: 'Sets the button size. When omitted, an icon-only toggle uses `medium` and a toggle with text uses `default`. Icon-only secondary toggles have the same dimensions at `default` and `large`.',
     type: 'ButtonSize',
     status: 'optional',
   },

@@ -10,11 +10,11 @@ import SidebarMenu from '../SidebarMenu'
 import type { SidebarMenuToggleProps } from '../SidebarMenuToggle'
 
 describe('SidebarMenu.Toggle icon sizing', () => {
-  it('uses the same default button size and medium icon with and without size', () => {
+  it('matches the medium button size when size is omitted for an icon-only toggle', () => {
     render(
       <SidebarMenu.ResponsiveProvider>
         <SidebarMenu.Toggle />
-        <SidebarMenu.Toggle size="default" />
+        <SidebarMenu.Toggle size="medium" />
       </SidebarMenu.ResponsiveProvider>
     )
 
@@ -22,9 +22,10 @@ describe('SidebarMenu.Toggle icon sizing', () => {
       '.dnb-sidebar-menu-toggle'
     )
     expect(implicit.className).toBe(explicit.className)
-    expect(implicit).toHaveClass('dnb-button--secondary')
-    expect(implicit.querySelector('.dnb-icon')).toHaveClass(
-      'dnb-icon--medium'
+    expect(implicit).toHaveClass(
+      'dnb-button--secondary',
+      'dnb-button--size-medium',
+      'dnb-button--icon-only'
     )
   })
 
@@ -64,7 +65,12 @@ describe('SidebarMenu.Toggle icon sizing', () => {
     viewBox: string
     sizeClass: string
   }>([
-    { props: {}, viewBox: '0 0 24 24', sizeClass: 'medium' },
+    { props: {}, viewBox: '0 0 16 16', sizeClass: 'default' },
+    {
+      props: { size: 'default' },
+      viewBox: '0 0 24 24',
+      sizeClass: 'medium',
+    },
     {
       props: { size: 'medium' },
       viewBox: '0 0 16 16',
@@ -172,7 +178,7 @@ describe('SidebarMenu.Toggle icon sizing', () => {
     const icon = document.querySelector(
       '.dnb-sidebar-menu-toggle .dnb-icon'
     )
-    expect(icon).toHaveClass('dnb-icon--medium')
+    expect(icon).toHaveClass('dnb-icon--default')
     expect(icon.querySelector('svg')).toHaveAttribute(
       'viewBox',
       '0 0 16 16'
