@@ -205,3 +205,5 @@ To keep a light-only application light, add this rule after the Eufemia styles:
 ```
 
 Use the `:root` selector. The Eufemia stylesheet sets `color-scheme` on the root element, so it overrides both an `html` selector and a `<meta name="color-scheme">` tag.
+
+The same rule keeps an application with a light and dark mode switch light when the user picks light. When the root `Theme` declares dark support, its value on `<html>` overrides this rule.
