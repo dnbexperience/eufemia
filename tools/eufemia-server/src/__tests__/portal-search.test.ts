@@ -120,6 +120,7 @@ it('ranks and filters hits on the server and caches a verified index by digest',
   expect(log).toHaveBeenCalledExactlyOnceWith(
     '[portal search] Loaded index',
     {
+      selector: 'digest',
       s3HeadersMs: expect.any(Number),
       s3BodyMs: expect.any(Number),
       bytes: Buffer.byteLength(json),
@@ -158,12 +159,16 @@ it('refreshes the latest pointer while keeping the immutable index cached', asyn
   ]
   expect(log.mock.calls).toEqual([
     pointerTiming,
-    ['[portal search] Loaded index', expect.any(Object)],
+    [
+      '[portal search] Loaded index',
+      expect.objectContaining({ selector: 'latest' }),
+    ],
     pointerTiming,
   ])
 })
 
 it('loads a manual preview from its own key and verifies its digest', async () => {
+  const log = vi.spyOn(console, 'info').mockImplementation(() => undefined)
   vi.spyOn(console, 'error').mockImplementation(() => undefined)
   send
     .mockResolvedValueOnce(object(json + ' '))
@@ -181,6 +186,10 @@ it('loads a manual preview from its own key and verifies its digest', async () =
     previewKey,
     previewKey,
   ])
+  expect(log).toHaveBeenCalledExactlyOnceWith(
+    '[portal search] Loaded index',
+    expect.objectContaining({ selector: 'preview' })
+  )
 })
 
 it('checks edge authorization and validates requests before reading S3', async () => {

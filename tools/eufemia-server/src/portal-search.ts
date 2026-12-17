@@ -147,6 +147,7 @@ async function getIndex(id: string) {
     const hydrateAt = performance.now()
     index = loadSearchIndex(json)
     console.info('[portal search] Loaded index', {
+      selector: preview ? 'preview' : pinned ? 'digest' : 'latest',
       ...s3Timing,
       verifyMs: Math.round(hydrateAt - verifyAt),
       hydrateMs: Math.round(performance.now() - hydrateAt),
