@@ -1683,6 +1683,109 @@ describe('Wizard.Container', () => {
       expect(titles()).toEqual(['Step 1', 'Step 3 loaded'])
     })
 
+    it('should keep the active wrapped step when its title changes from its own hook', async () => {
+      let value = 'Loading'
+      const listeners = new Set<() => void>()
+      const store = {
+        get: () => value,
+        set: (next: string) => {
+          value = next
+          listeners.forEach((listener) => listener())
+        },
+        subscribe: (listener: () => void) => {
+          listeners.add(listener)
+          return () => listeners.delete(listener)
+        },
+      }
+
+      const Address = () => {
+        const name = useSyncExternalStore(
+          store.subscribe,
+          store.get,
+          store.get
+        )
+        return (
+          <Wizard.Step title={'Address ' + name}>
+            <output>Address</output>
+          </Wizard.Step>
+        )
+      }
+
+      render(
+        <Form.Handler>
+          <Wizard.Container initialActiveIndex={1}>
+            <Wizard.Step title="Start">
+              <output>Start</output>
+            </Wizard.Step>
+            <Address />
+          </Wizard.Container>
+        </Form.Handler>
+      )
+
+      expect(output()).toHaveTextContent('Address')
+
+      await act(async () => {
+        store.set('Oslo')
+      })
+
+      expect(output()).toHaveTextContent('Address')
+      expect(document.querySelectorAll('output')).toHaveLength(1)
+    })
+
+    it('should give each wrapped step of the same component its own state', async () => {
+      const Person = ({ name }: { name: string }) => {
+        const [title] = useState('Person ' + name)
+        return <Wizard.Step title={title}>{title}</Wizard.Step>
+      }
+
+      let toggle: () => void
+      const MyWizard = () => {
+        const [show, setShow] = useState(false)
+        toggle = () => setShow((show) => !show)
+        return (
+          <Wizard.Container mode="loose">
+            <Wizard.Step title="Step 1">Step 1</Wizard.Step>
+            {show && <Person name="co-applicant" />}
+            <Person name="applicant" />
+            {[<Person key="a" name="first list" />]}
+            {[<Person key="a" name="second list" />]}
+          </Wizard.Container>
+        )
+      }
+
+      render(
+        <Form.Handler>
+          <MyWizard />
+        </Form.Handler>
+      )
+
+      await expandStepIndicator()
+
+      const titles = () =>
+        Array.from(
+          document.querySelectorAll(
+            '.dnb-step-indicator__item-content__wrapper'
+          )
+        ).map((element) => element.textContent)
+
+      expect(titles()).toEqual([
+        'Step 1',
+        'Person applicant',
+        'Person first list',
+        'Person second list',
+      ])
+
+      act(() => toggle())
+
+      expect(titles()).toEqual([
+        'Step 1',
+        'Person co-applicant',
+        'Person applicant',
+        'Person first list',
+        'Person second list',
+      ])
+    })
+
     it('should provide "id" prop and "same" mode in "onStepChange"', async () => {
       const onStepChange = vi.fn(async () => null)
 
