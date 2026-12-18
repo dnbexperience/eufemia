@@ -271,35 +271,31 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
     }
   }, [ownProps.show])
 
-  // Keep the own content in the provider stack up to date
+  // Keep the own props in the provider stack up to date.
+  // The component is memoized, so ownProps only changes when a prop changes.
+  // Rebuild the entry, so a removed prop is removed from the stack too.
   useUpdateEffect(() => {
     const provider = providerRef.current
+    const {
+      statusId: _statusId,
+      show: _show,
+      children,
+      ...restOwnProps
+    } = ownProps
     provider.stack = provider.stack.map((item) =>
       item.statusId === fallbackStatusId
         ? {
-            ...item,
-            title: ownProps.title,
-            text: ownProps.children || ownProps.text,
-            items: ownProps.items,
-            hideCloseButton: ownProps.hideCloseButton,
-            closeText: ownProps.closeText,
-            icon: ownProps.icon,
-            className: ownProps.className,
+            ...restOwnProps,
+            statusId: item.statusId,
+            show: item.show,
+            text: children || ownProps.text,
           }
         : item
     )
     setProviderGlobalStatus(
       GlobalStatusProvider.combineMessages(provider.stack)
     )
-  }, [
-    ownProps.title,
-    ownProps.text,
-    ownProps.children,
-    ownProps.hideCloseButton,
-    ownProps.closeText,
-    ownProps.icon,
-    ownProps.className,
-  ])
+  }, [ownProps])
 
   const setFocus = useCallback(() => {
     if (

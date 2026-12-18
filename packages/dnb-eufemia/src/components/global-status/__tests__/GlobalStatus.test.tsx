@@ -218,6 +218,60 @@ describe('GlobalStatus component', () => {
     await waitFor(() => {
       expect(closeButton()).not.toBeInTheDocument()
     })
+
+    // A removed prop falls back to its default again
+    rerender(<GlobalStatus {...props} />)
+
+    await waitFor(() => {
+      expect(closeButton()).toBeInTheDocument()
+    })
+    expect(closeButton().textContent).toBe('Lukk')
+    expect(wrapper()).not.toHaveClass('new-class')
+  })
+
+  it('should update statusAnchorText and attributes when the props change', async () => {
+    const props = {
+      id: 'prop-updates-other',
+      show: true,
+      noAnimation: true,
+      autoScroll: false,
+      state: 'information' as const,
+      items: [
+        {
+          text: 'Item',
+          statusAnchorUrl: '#item',
+          statusAnchorLabel: 'field',
+        },
+      ],
+    }
+    const { rerender } = render(
+      <GlobalStatus
+        {...props}
+        statusAnchorText="Initial %s"
+        data-testid="initial"
+      />
+    )
+
+    const anchor = () =>
+      document.querySelector('.dnb-global-status a').textContent
+
+    expect(anchor()).toBe('Initial field')
+
+    rerender(
+      <GlobalStatus
+        {...props}
+        statusAnchorText="New %s"
+        data-testid="new"
+      />
+    )
+
+    await waitFor(() => {
+      expect(anchor()).toBe('New field')
+    })
+    expect(document.querySelector('.dnb-global-status')).toHaveAttribute(
+      'data-testid',
+      'new'
+    )
   })
 
   it('should keep changed items when the title changes', async () => {
