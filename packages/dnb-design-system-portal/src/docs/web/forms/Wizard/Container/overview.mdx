@@ -199,6 +199,35 @@ const MyForm = () => {
 }
 ```
 
+### Track step views
+
+Use the `onStepEnter` event to know when a step becomes active, for example to send analytics events. It is called once for the initial step, and each time a different step is shown – also when the user goes back. Unlike `onStepChange`, it is not called when the navigation is prevented or stopped by an error, and not when the form gets submitted.
+
+```tsx
+import { Form, Wizard } from '@dnb/eufemia/extensions/forms'
+
+const MyForm = () => {
+  return (
+    <Form.Handler>
+      <Wizard.Container
+        onStepEnter={(index, { id }) => {
+          // Send an analytics event for the step
+        }}
+      >
+        <Wizard.Step title="Step 1" id="personal-details">
+          ...
+        </Wizard.Step>
+        <Wizard.Step title="Step 2" id="summary">
+          ...
+        </Wizard.Step>
+      </Wizard.Container>
+    </Form.Handler>
+  )
+}
+```
+
+Give each step an `id`, so the event tells which step was shown, also when steps are added or removed with `includeWhen`. When you use one of the [location hooks](/web/forms/Wizard/location-hooks/), set `initialActiveIndex` with `getIndex`, so the event is called only for the step given in the URL.
+
 ### Modes
 
 - The `strict` mode is the default. The user can only navigate forward using the [Wizard.NextButton](/web/forms/Wizard/NextButton/), not via the menu. However, the previous step remains active, allowing the user to go back at any time—even if there are errors in the current step.
