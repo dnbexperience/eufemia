@@ -147,9 +147,7 @@ describe('behavior="manual"', () => {
     expect(checkboxes[1]).toBeChecked()
     expect(onChange).not.toHaveBeenCalled()
 
-    const removeButton = document.querySelector(
-      '.dnb-tag.dnb-tag--removable'
-    )
+    const removeButton = document.querySelector('.dnb-chip__button')
 
     fireEvent.click(removeButton)
 
@@ -160,7 +158,9 @@ describe('behavior="manual"', () => {
     })
     expect(checkboxes[0]).not.toBeChecked()
     expect(checkboxes[1]).toBeChecked()
-    expect(document.querySelector('.dnb-tag')).not.toBeInTheDocument()
+    expect(
+      document.querySelector('.dnb-chip__button')
+    ).not.toBeInTheDocument()
   })
 
   it('propagates search to shared state in realtime', () => {
@@ -468,13 +468,13 @@ describe('behavior="manual"', () => {
 
     fireEvent.click(document.querySelector('[data-testid="set"]'))
 
-    const tags = document.querySelectorAll('.dnb-tag')
+    const tags = document.querySelectorAll('.dnb-chip__button')
 
     expect(tags).toHaveLength(0)
 
     fireEvent.click(document.querySelector('[data-testid="commit"]'))
 
-    const tagsAfterCommit = document.querySelectorAll('.dnb-tag')
+    const tagsAfterCommit = document.querySelectorAll('.dnb-chip__button')
 
     expect(tagsAfterCommit).toHaveLength(1)
     expect(tagsAfterCommit[0].textContent).toContain('A')
@@ -555,9 +555,7 @@ describe('behavior="manual"', () => {
       </FilterRoot>
     )
 
-    const removeButton = document.querySelector(
-      '.dnb-tag.dnb-tag--removable'
-    )
+    const removeButton = document.querySelector('.dnb-chip__button')
 
     fireEvent.click(removeButton)
 
@@ -566,7 +564,9 @@ describe('behavior="manual"', () => {
       search: '',
       filters: {},
     })
-    expect(document.querySelector('.dnb-tag')).not.toBeInTheDocument()
+    expect(
+      document.querySelector('.dnb-chip__button')
+    ).not.toBeInTheDocument()
   })
 
   it('submits remaining filters and preserves search when an applied filter tag is removed', () => {
@@ -593,7 +593,7 @@ describe('behavior="manual"', () => {
     })
     onChange.mockClear()
 
-    const tags = document.querySelectorAll('.dnb-tag.dnb-tag--removable')
+    const tags = document.querySelectorAll('.dnb-chip__button')
     const removeButton = Array.from(tags).find((tag) =>
       tag.textContent.includes('Card')
     )
@@ -613,9 +613,9 @@ describe('behavior="manual"', () => {
     })
     expect(onChange.mock.calls[0][0]).not.toHaveProperty('resultCount')
     expect(input).toHaveValue('salary')
-    expect(document.querySelector('.dnb-tag').textContent).toContain(
-      'Transfer'
-    )
+    expect(
+      document.querySelector('.dnb-chip__button').textContent
+    ).toContain('Transfer')
   })
 
   it('submits filters and preserves search when applied filters are cleared', () => {
@@ -661,7 +661,9 @@ describe('behavior="manual"', () => {
     })
     expect(onChange.mock.calls[0][0]).not.toHaveProperty('resultCount')
     expect(input).toHaveValue('card')
-    expect(document.querySelector('.dnb-tag')).not.toBeInTheDocument()
+    expect(
+      document.querySelector('.dnb-chip__button')
+    ).not.toBeInTheDocument()
     expect(
       document.querySelector('.dnb-filter__panel')
     ).not.toBeInTheDocument()
@@ -728,7 +730,7 @@ describe('behavior="manual"', () => {
 
     expect(onChange).not.toHaveBeenCalled()
     expect(checkbox).not.toBeChecked()
-    expect(document.querySelector('.dnb-tag')).toBeInTheDocument()
+    expect(document.querySelector('.dnb-chip__button')).toBeInTheDocument()
   })
 
   it('does not submit filters when an unapplied selection is unchecked', () => {

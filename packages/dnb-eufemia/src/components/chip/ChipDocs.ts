@@ -14,8 +14,14 @@ export const ChipProperties: PropertiesTableProps = {
     status: 'optional',
   },
   variant: {
-    doc: 'Choose the appearance. Chip.Group controls single or multiple selection independently of the appearance. Defaults to `default`. Addable chips use native toggle buttons with `aria-pressed`, except in single selection groups, which retain radio inputs. The icon switches between add and remove; the chip stays visible.',
-    type: ['"default"', '"addable"', '"radio"', '"checkbox"'],
+    doc: 'Choose the appearance. Chip.Group controls single or multiple selection independently of the appearance. Defaults to `default`. Addable chips use native toggle buttons with `aria-pressed`, except in single selection groups, which retain radio inputs. The icon switches between add and remove; the chip stays visible. Removable chips are plain buttons for selected items that the user can remove; handle `onRemove` and remove the chip.',
+    type: [
+      '"default"',
+      '"addable"',
+      '"removable"',
+      '"radio"',
+      '"checkbox"',
+    ],
     status: 'optional',
   },
   size: {
@@ -83,6 +89,11 @@ export const ChipEvents: PropertiesTableProps = {
   onChange: {
     doc: 'Called once when the user changes the selection. Returns `{ checked, value, event }`. For single selection, use Chip.Group onChange to receive the selected value.',
     type: '({ checked: boolean; value: string | number; event: React.SyntheticEvent<HTMLInputElement | HTMLButtonElement> }) => void',
+    status: 'optional',
+  },
+  onRemove: {
+    doc: 'Called when the user removes a chip with `variant="removable"`, by click, `Enter`, `Space`, `Delete`, or `Backspace`. Returns `{ value, event }`.',
+    type: '({ value: string | number; event: React.SyntheticEvent<HTMLInputElement | HTMLButtonElement> }) => void',
     status: 'optional',
   },
 }

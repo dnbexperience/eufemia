@@ -10,13 +10,23 @@ import type { RadioGroupProps } from '../radio/group-types'
 import type { IconIcon } from '../icon/Icon'
 import type { FlexGap } from '../flex/types'
 
-export type ChipVariant = 'default' | 'addable' | 'radio' | 'checkbox'
+export type ChipVariant =
+  | 'default'
+  | 'addable'
+  | 'removable'
+  | 'radio'
+  | 'checkbox'
 export type ChipSize = 'default' | 'small' | 'medium' | 'large'
 export type ChipValue = string | number
 export type ChipElement = HTMLInputElement | HTMLButtonElement
 
 export type ChipChangeEvent = {
   checked: boolean
+  value: ChipValue
+  event: SyntheticEvent<ChipElement>
+}
+
+export type ChipRemoveEvent = {
   value: ChipValue
   event: SyntheticEvent<ChipElement>
 }
@@ -99,7 +109,7 @@ export type ChipProps = Omit<
      */
     children?: ReactNode
     /**
-     * Choose the appearance. Chip.Group controls single or multiple selection independently of the appearance. Defaults to `default`. Addable chips use native toggle buttons with `aria-pressed`, except in single selection groups, which retain radio inputs. The icon switches between add and remove; the chip stays visible.
+     * Choose the appearance. Chip.Group controls single or multiple selection independently of the appearance. Defaults to `default`. Addable chips use native toggle buttons with `aria-pressed`, except in single selection groups, which retain radio inputs. The icon switches between add and remove; the chip stays visible. Removable chips are plain buttons for selected items that the user can remove; handle `onRemove` and remove the chip.
      */
     variant?: ChipVariant
     /**
@@ -112,4 +122,8 @@ export type ChipProps = Omit<
      * Called once when the user changes the selection. Returns `{ checked, value, event }`. For single selection, use Chip.Group onChange to receive the selected value.
      */
     onChange?: (event: ChipChangeEvent) => void
+    /**
+     * Called when the user removes a chip with `variant="removable"`, by click, `Enter`, `Space`, `Delete`, or `Backspace`. Returns `{ value, event }`.
+     */
+    onRemove?: (event: ChipRemoveEvent) => void
   }

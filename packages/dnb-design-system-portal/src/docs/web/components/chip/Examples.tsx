@@ -80,6 +80,48 @@ export const Variants = () => (
   </ComponentBox>
 )
 
+export const Removable = () => (
+  <ComponentBox data-visual-test="chip-removable">
+    {() => {
+      const RemovableChips = () => {
+        const [items, setItems] = useState(['Savings', 'Funds', 'Loans'])
+
+        return (
+          <Chip.Group
+            label="Active filters"
+            variant="removable"
+            selectionMode="multiple"
+          >
+            {items.map((item) => (
+              <Chip
+                key={item}
+                value={item}
+                onRemove={({ value, event }) => {
+                  // Keep the keyboard position: focus the next chip,
+                  // or the previous one when the last chip is removed.
+                  const chips = Array.from(
+                    event.currentTarget
+                      .closest('.dnb-chip-group')
+                      .querySelectorAll('button')
+                  )
+                  const index = chips.indexOf(event.currentTarget)
+                  const nextChip = chips[index + 1] ?? chips[index - 1]
+                  setItems((items) => items.filter((i) => i !== value))
+                  nextChip?.focus()
+                }}
+              >
+                {item}
+              </Chip>
+            ))}
+          </Chip.Group>
+        )
+      }
+
+      return <RemovableChips />
+    }}
+  </ComponentBox>
+)
+
 export const Groups = () => (
   <ComponentBox data-visual-test="chip-groups">
     <Flex.Stack>
@@ -251,33 +293,33 @@ export const GroupAppearances = () => (
 export const States = () => (
   <ComponentBox hideCode data-visual-test="chip-states">
     <Flex.Stack gap="small">
-      {(['default', 'addable', 'radio', 'checkbox'] as const).map(
-        (variant) => (
-          <Flex.Container
-            key={variant}
-            gap="x-small"
-            role="group"
-            aria-label={`${variant} states`}
-          >
-            <Chip variant={variant}>Chip</Chip>
-            <Chip variant={variant} checked>
-              Chip
-            </Chip>
-            <Chip variant={variant} disabled>
-              Chip
-            </Chip>
-            <Chip variant={variant} disabled checked>
-              Chip
-            </Chip>
-            <Chip variant={variant} readOnly>
-              Read-only
-            </Chip>
-            <Chip variant={variant} readOnly checked>
-              Read-only
-            </Chip>
-          </Flex.Container>
-        )
-      )}
+      {(
+        ['default', 'addable', 'removable', 'radio', 'checkbox'] as const
+      ).map((variant) => (
+        <Flex.Container
+          key={variant}
+          gap="x-small"
+          role="group"
+          aria-label={`${variant} states`}
+        >
+          <Chip variant={variant}>Chip</Chip>
+          <Chip variant={variant} checked>
+            Chip
+          </Chip>
+          <Chip variant={variant} disabled>
+            Chip
+          </Chip>
+          <Chip variant={variant} disabled checked>
+            Chip
+          </Chip>
+          <Chip variant={variant} readOnly>
+            Read-only
+          </Chip>
+          <Chip variant={variant} readOnly checked>
+            Read-only
+          </Chip>
+        </Flex.Container>
+      ))}
     </Flex.Stack>
   </ComponentBox>
 )
