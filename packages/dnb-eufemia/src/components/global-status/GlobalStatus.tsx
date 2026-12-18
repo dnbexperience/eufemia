@@ -282,6 +282,7 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
       children,
       ...restOwnProps
     } = ownProps
+    const prevOwnOnClose = provider.get(fallbackStatusId)?.onClose
     provider.stack = provider.stack.map((item) =>
       item.statusId === fallbackStatusId
         ? {
@@ -294,8 +295,13 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
     )
     const status = GlobalStatusProvider.combineMessages(provider.stack)
 
-    // Keep the event callbacks (onShow, onOpen, onHide, onClose) up to date
-    globalStatusRef.current = status
+    // Keep the event callbacks (onShow, onOpen, onHide, onClose) up to date,
+    // but keep the onClose of a message that was removed from the stack
+    const keptOnClose = globalStatusRef.current?.onClose
+    globalStatusRef.current =
+      status.onClose || keptOnClose === prevOwnOnClose
+        ? status
+        : { ...status, onClose: keptOnClose }
 
     setProviderGlobalStatus(status)
   }, [ownProps])
