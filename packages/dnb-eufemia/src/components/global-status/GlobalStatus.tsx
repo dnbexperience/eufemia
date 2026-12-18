@@ -292,9 +292,12 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
           }
         : item
     )
-    setProviderGlobalStatus(
-      GlobalStatusProvider.combineMessages(provider.stack)
-    )
+    const status = GlobalStatusProvider.combineMessages(provider.stack)
+
+    // Keep the event callbacks (onShow, onOpen, onHide, onClose) up to date
+    globalStatusRef.current = status
+
+    setProviderGlobalStatus(status)
   }, [ownProps])
 
   const setFocus = useCallback(() => {

@@ -274,6 +274,54 @@ describe('GlobalStatus component', () => {
     )
   })
 
+  it('should call the current event callbacks after they change', async () => {
+    const calls: string[] = []
+    const callbacks = (version: string) => ({
+      onShow: () => calls.push(`onShow ${version}`),
+      onOpen: () => calls.push(`onOpen ${version}`),
+      onHide: () => calls.push(`onHide ${version}`),
+      onClose: () => calls.push(`onClose ${version}`),
+    })
+    const props = {
+      id: 'current-callbacks',
+      autoScroll: false,
+      title: 'Title',
+      text: 'Text',
+    }
+
+    const { rerender } = render(
+      <GlobalStatus {...props} show={false} {...callbacks('first')} />
+    )
+    rerender(
+      <GlobalStatus {...props} show={false} {...callbacks('second')} />
+    )
+    rerender(<GlobalStatus {...props} show {...callbacks('second')} />)
+
+    const element = document.querySelector(
+      '.dnb-global-status .dnb-height-animation'
+    )
+    simulateAnimationEnd(element)
+
+    await waitFor(() => {
+      expect(calls).toEqual(['onShow second', 'onOpen second'])
+    })
+
+    rerender(<GlobalStatus {...props} show {...callbacks('third')} />)
+    fireEvent.click(
+      document.querySelector('.dnb-global-status__close-button')
+    )
+    simulateAnimationEnd(element)
+
+    await waitFor(() => {
+      expect(calls).toEqual([
+        'onShow second',
+        'onOpen second',
+        'onHide third',
+        'onClose third',
+      ])
+    })
+  })
+
   it('should keep changed items when the title changes', async () => {
     const { rerender } = render(
       <GlobalStatus
