@@ -412,3 +412,93 @@ test('shows the clear search tooltip above the popover on keyboard focus', async
     )
     .toBe(true)
 })
+
+test('keeps long trigger text inside a narrow container', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 900 })
+  await page.goto('/web/forms/base-fields/MultiSelection/')
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-portal-ready',
+    'true'
+  )
+  const example = page.locator(
+    '[data-visual-test="multi-selection-basic"]'
+  )
+  const trigger = example.locator('.dnb-dropdown__trigger')
+  await example.evaluate((element) => {
+    element.style.width = '343px'
+    element.querySelector('.dnb-dropdown__text__inner').textContent =
+      'A very long text that should be truncated with an ellipsis and stay within the available space'
+  })
+  await page.evaluate(() => document.fonts.ready)
+
+  for (const layout of ['vertical', 'horizontal']) {
+    await test.step(`${layout} layout`, async () => {
+      if (layout === 'horizontal') {
+        await example.evaluate((element) => {
+          element
+            .querySelector('.dnb-forms-field-block__grid')
+            .classList.replace(
+              'dnb-forms-field-block--layout-vertical',
+              'dnb-forms-field-block--layout-horizontal'
+            )
+        })
+      }
+      const width = await trigger.evaluate((button) => {
+        const text = button.querySelector(
+          '.dnb-dropdown__text__inner'
+        ) as HTMLElement
+        return {
+          button: button.getBoundingClientRect().right,
+          container: button
+            .closest('[data-visual-test]')
+            .getBoundingClientRect().right,
+          text: text.clientWidth,
+          fullText: text.scrollWidth,
+          overflow: getComputedStyle(text).textOverflow,
+        }
+      })
+      expect(width.button).toBeLessThanOrEqual(width.container + 1)
+      expect(width.text).toBeLessThan(width.fullText)
+      expect(width.overflow).toBe('ellipsis')
+    })
+  }
+})
+
+test('keeps the predefined width in the horizontal layout when the label wraps', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 700, height: 900 })
+  await page.goto('/web/forms/base-fields/MultiSelection/')
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-portal-ready',
+    'true'
+  )
+  const example = page.locator(
+    '[data-visual-test="multi-selection-basic"]'
+  )
+  await example.evaluate((element) => {
+    element
+      .querySelector('.dnb-forms-field-block__grid')
+      .classList.replace(
+        'dnb-forms-field-block--layout-vertical',
+        'dnb-forms-field-block--layout-horizontal'
+      )
+    element.querySelector(
+      '.dnb-forms-field-block__label__content'
+    ).textContent =
+      'A long field label that needs to wrap beside the multi selection field'
+    element.querySelector('.dnb-dropdown__text__inner').textContent =
+      'A very long text that should be truncated with an ellipsis'
+  })
+  await page.evaluate(() => document.fonts.ready)
+
+  // The large width, the same as in the vertical layout
+  await expect(async () => {
+    const width = await example
+      .locator('.dnb-dropdown__trigger')
+      .evaluate((button) => button.getBoundingClientRect().width)
+    expect(width).toBe(336)
+  }).toPass()
+})
