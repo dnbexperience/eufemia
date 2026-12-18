@@ -226,7 +226,7 @@ const MyForm = () => {
 }
 ```
 
-Give each step an `id`, so the event tells which step was shown, also when steps are added or removed with `includeWhen`. When you use one of the [location hooks](/web/forms/Wizard/location-hooks/), set `initialActiveIndex` with `getIndex() || 0`, so the event is called only for the step given in the URL. `getIndex` returns `NaN` when the URL has no step.
+Give each step an `id`, so the event tells which step was shown, also when steps are added or removed with `includeWhen`. When you use one of the [location hooks](/web/forms/Wizard/location-hooks/), set `initialActiveIndex` with `getIndex() || 0`, so the event is called only for the step given in the URL. `getIndex` returns `NaN` when the URL has no step. The wizard then opens on the step in the URL, also when the user has not completed the steps before it. See [Controlling the wizard steps](#controlling-the-wizard-steps) for how their validation runs on submit.
 
 ### Modes
 

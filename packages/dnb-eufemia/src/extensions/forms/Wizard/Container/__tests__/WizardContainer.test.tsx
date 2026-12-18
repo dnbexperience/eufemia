@@ -2020,6 +2020,86 @@ describe('Wizard.Container', () => {
       })
     })
 
+    it('should be called when the active step gets replaced by a step with another id at the same position', async () => {
+      const onStepEnter = vi.fn()
+      const MyForm = () => {
+        const { data } = Form.useData<{ isCompany?: boolean }>(
+          'replace-in-place'
+        )
+        return (
+          <Wizard.Container
+            onStepEnter={onStepEnter}
+            initialActiveIndex={1}
+          >
+            <Wizard.Step title="Step 1" id="step-1">
+              <output>Step 1</output>
+            </Wizard.Step>
+            {data?.isCompany ? (
+              <Wizard.Step title="Company" id="company">
+                <output>Company</output>
+                <Field.Boolean path="/isCompany" label="Company" />
+              </Wizard.Step>
+            ) : (
+              <Wizard.Step title="Person" id="person">
+                <output>Person</output>
+                <Field.Boolean path="/isCompany" label="Company" />
+              </Wizard.Step>
+            )}
+          </Wizard.Container>
+        )
+      }
+
+      render(
+        <Form.Handler id="replace-in-place">
+          <MyForm />
+        </Form.Handler>
+      )
+
+      expect(onStepEnter).toHaveBeenCalledTimes(1)
+      expect(onStepEnter).toHaveBeenLastCalledWith(1, {
+        id: 'person',
+        totalSteps: 2,
+      })
+
+      await userEvent.click(
+        document.querySelector('input[type="checkbox"]')
+      )
+
+      expect(output()).toHaveTextContent('Company')
+      expect(onStepEnter).toHaveBeenCalledTimes(2)
+      expect(onStepEnter).toHaveBeenLastCalledWith(1, {
+        id: 'company',
+        totalSteps: 2,
+      })
+    })
+
+    it('should be called after the new step is shown when the user navigates', async () => {
+      const shownSteps: Array<string> = []
+      const onStepEnter = vi.fn(() => {
+        shownSteps.push(output()?.textContent)
+      })
+
+      render(
+        <Form.Handler>
+          <Wizard.Container onStepEnter={onStepEnter}>
+            <Wizard.Step title="Step 1">
+              <output>Step 1</output>
+              <Wizard.Buttons />
+            </Wizard.Step>
+            <Wizard.Step title="Step 2">
+              <output>Step 2</output>
+              <Wizard.Buttons />
+            </Wizard.Step>
+          </Wizard.Container>
+        </Form.Handler>
+      )
+
+      await userEvent.click(nextButton())
+      await userEvent.click(previousButton())
+
+      expect(shownSteps).toEqual(['Step 1', 'Step 2', 'Step 1'])
+    })
+
     it('should not be called when a step after the active step gets included or removed', async () => {
       const onStepEnter = vi.fn()
 
