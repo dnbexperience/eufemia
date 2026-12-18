@@ -102,7 +102,7 @@ export const Removable = () => (
                   const chips = Array.from(
                     event.currentTarget
                       .closest('.dnb-chip-group')
-                      .querySelectorAll('button')
+                      .querySelectorAll<HTMLElement>('button')
                   )
                   const index = chips.indexOf(event.currentTarget)
                   const nextChip = chips[index + 1] ?? chips[index - 1]
