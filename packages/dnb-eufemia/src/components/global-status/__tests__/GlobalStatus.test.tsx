@@ -159,6 +159,67 @@ describe('GlobalStatus component', () => {
     ).toBeInTheDocument()
   })
 
+  it('should update the close button, icon and className when the props change', async () => {
+    const props = {
+      id: 'prop-updates-close-button',
+      show: true,
+      noAnimation: true,
+      autoScroll: false,
+      title: 'Title',
+    }
+    const { rerender } = render(
+      <GlobalStatus
+        {...props}
+        hideCloseButton
+        icon={null}
+        className="initial-class"
+      />
+    )
+
+    const closeButton = () =>
+      document.querySelector('.dnb-global-status__close-button')
+    const icon = () =>
+      document.querySelector('.dnb-global-status__icon .dnb-icon')
+    const wrapper = () =>
+      document.querySelector('.dnb-global-status__wrapper')
+
+    expect(closeButton()).not.toBeInTheDocument()
+    expect(icon()).not.toBeInTheDocument()
+    expect(wrapper()).toHaveClass('initial-class')
+
+    rerender(
+      <GlobalStatus
+        {...props}
+        hideCloseButton={false}
+        closeText="Close now"
+        icon="info"
+        className="new-class"
+      />
+    )
+
+    await waitFor(() => {
+      expect(closeButton()).toBeInTheDocument()
+    })
+    expect(closeButton().textContent).toBe('Close now')
+    expect(icon()).toBeInTheDocument()
+    expect(wrapper()).toHaveClass('new-class')
+    expect(wrapper()).not.toHaveClass('initial-class')
+
+    rerender(
+      <GlobalStatus
+        {...props}
+        hideCloseButton
+        closeText="Close now"
+        icon="info"
+        className="new-class"
+      />
+    )
+
+    await waitFor(() => {
+      expect(closeButton()).not.toBeInTheDocument()
+    })
+  })
+
   it('should keep changed items when the title changes', async () => {
     const { rerender } = render(
       <GlobalStatus
