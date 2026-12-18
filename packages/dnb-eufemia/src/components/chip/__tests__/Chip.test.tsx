@@ -710,6 +710,18 @@ describe('Chip', () => {
       expect(onRemove).toHaveBeenCalledTimes(1)
     })
 
+    it('blocks the native click of a repeated Enter when Enter is held down', () => {
+      render(<Chip variant="removable">Savings</Chip>)
+
+      const button = document.querySelector('button')
+
+      // fireEvent returns false when the default action was prevented
+      expect(fireEvent.keyDown(button, { key: 'Enter' })).toBe(true)
+      expect(
+        fireEvent.keyDown(button, { key: 'Enter', repeat: true })
+      ).toBe(false)
+    })
+
     it('does not call onRemove when disabled or read-only', async () => {
       const user = userEvent.setup()
       const onRemove = vi.fn()

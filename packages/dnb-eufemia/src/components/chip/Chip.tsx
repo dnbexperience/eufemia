@@ -215,6 +215,12 @@ function Chip(localProps: ChipProps) {
           onRemove?.({ value, event })
         }
 
+        // Focus moves to the next chip after a removal, so a held Enter
+        // would otherwise remove that chip too
+        if (isRemovable && event.key === 'Enter' && event.repeat) {
+          event.preventDefault()
+        }
+
         if (
           !isButton &&
           event.key === 'Enter' &&
