@@ -22,6 +22,7 @@ import {
   GlobalStatusWarning,
   GlobalInfoOverlaySuccess,
   GlobalInfoMessageOnly,
+  GlobalInfoMessageOnlyWithoutCloseButton,
   GlobalStatusUpdate,
   GlobalStatusCoupling,
   GlobalStatusAddRemoveItems,
@@ -132,6 +133,10 @@ If you need an additional `GlobalStatus`, define a custom ID (custom-status):
 When you only have one message to show, such as a notice below the header, pass it as the `title`. The `text` and `items` are optional and appear below the title. The `title` can contain inline content, such as bold text and links.
 
 <GlobalInfoMessageOnly />
+
+When the user should not close the message, use `hideCloseButton`. The title then uses the full width.
+
+<GlobalInfoMessageOnlyWithoutCloseButton />
 
 ### Custom icon
 

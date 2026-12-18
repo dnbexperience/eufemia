@@ -1507,6 +1507,26 @@ describe('GlobalStatus component', () => {
     ).toHaveClass('dnb-button--tertiary')
   })
 
+  it('should let the title use the space of a hidden close button', () => {
+    const { rerender } = render(
+      <GlobalStatus title="Title" show noAnimation />
+    )
+
+    const title = document.querySelector('.dnb-global-status__title')
+    expect(title).not.toHaveClass(
+      'dnb-global-status__title--no-close-button'
+    )
+
+    rerender(
+      <GlobalStatus title="Title" show noAnimation hideCloseButton />
+    )
+
+    expect(
+      document.querySelector('.dnb-global-status__close-button')
+    ).not.toBeInTheDocument()
+    expect(title).toHaveClass('dnb-global-status__title--no-close-button')
+  })
+
   it('should render the close button in the default size', () => {
     render(<GlobalStatus title="Title" show noAnimation />)
 
