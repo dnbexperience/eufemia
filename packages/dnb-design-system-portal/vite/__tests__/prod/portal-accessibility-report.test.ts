@@ -93,6 +93,7 @@ describe('Portal accessibility report', () => {
     expect(report.summary).toEqual({
       pages: 2,
       colorSchemes: ['light'],
+      brands: ['ui'],
       duplicateIdGroups: 1,
       axeGroups: 1,
       axeReviewGroups: 0,
@@ -172,6 +173,55 @@ describe('Portal accessibility report', () => {
     )
     expect(formatPortalAccessibilityChanges(changes)).toContain(
       '3 occurrences on /code/ in dark mode'
+    )
+  })
+
+  it('keeps brand findings apart from the same rule in the first brand', () => {
+    const previous = report([
+      { ...axe('/code/', 'color-contrast', 2), colorScheme: 'dark' },
+    ])
+    const current = createPortalAccessibilityReport({
+      duplicateIdFindings: [],
+      axeFindings: [
+        { ...axe('/code/', 'color-contrast', 2), colorScheme: 'dark' },
+        {
+          ...axe('/code/', 'color-contrast', 5),
+          brand: 'eiendom',
+          colorScheme: 'dark',
+        },
+        { ...axe('/code/', 'color-contrast', 1), brand: 'eiendom' },
+      ],
+      scannedPages: 1,
+      colorSchemes: ['light', 'dark'],
+      brands: ['ui', 'sbanken', 'eiendom'],
+    })
+
+    const changes = comparePortalAccessibilityReports(previous, current)
+    const markdown = formatPortalAccessibilityReport(current)
+
+    expect(changes.new).toEqual([
+      expect.objectContaining({ brand: 'eiendom', occurrences: 1 }),
+      expect.objectContaining({
+        brand: 'eiendom',
+        colorScheme: 'dark',
+        occurrences: 5,
+      }),
+    ])
+    expect(changes.resolved).toEqual([])
+    expect(markdown).toContain(
+      'Scanned 1 canonical pages in light and dark mode, and checked the colors of the Sbanken and Eiendom brands too.'
+    )
+    expect(markdown).toContain(
+      '2 nodes on [/code/](https://eufemia.dnb.no/code/) in dark mode\n'
+    )
+    expect(markdown).toContain(
+      '5 nodes on [/code/](https://eufemia.dnb.no/code/) in Eiendom dark mode'
+    )
+    expect(markdown).toContain(
+      '1 nodes on [/code/](https://eufemia.dnb.no/code/) in Eiendom light mode'
+    )
+    expect(formatPortalAccessibilityChanges(changes)).toContain(
+      '5 occurrences on /code/ in Eiendom dark mode'
     )
   })
 

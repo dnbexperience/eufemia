@@ -5,13 +5,14 @@ const mocks = vi.hoisted(() => ({
   writeFile: vi.fn<(path: string, data: string) => Promise<void>>(
     async () => {}
   ),
-  goto: vi.fn<() => Promise<{ ok(): boolean; status?(): number }>>(
-    async () => ({ ok: () => true })
-  ),
+  goto: vi.fn<
+    (url?: string) => Promise<{ ok(): boolean; status?(): number }>
+  >(async () => ({ ok: () => true })),
   waitFor: vi.fn(async () => {}),
   waitForTimeout: vi.fn(async () => {}),
   addInitScript: vi.fn(async (script) => script()),
   emulateMedia: vi.fn(async () => {}),
+  evaluate: vi.fn(async () => {}),
   locator: vi.fn((selector: string) => ({
     waitFor: mocks.waitFor,
     evaluateAll: async () => [],
@@ -73,7 +74,7 @@ vi.mock('@playwright/test', () => ({
           goto: mocks.goto,
           waitForTimeout: mocks.waitForTimeout,
           emulateMedia: mocks.emulateMedia,
-          evaluate: async () => {},
+          evaluate: mocks.evaluate,
           locator: mocks.locator,
         }),
         close: async () => {},
@@ -355,5 +356,95 @@ it('reports aria-prohibited-attr results that need review, and no other incomple
     mocks.analyze
       .mockReset()
       .mockResolvedValue({ violations: [], incomplete: [] })
+  }
+})
+
+it('checks only the colors of the other brands, in each color scheme', async () => {
+  const originalArgs = process.argv
+  mocks.writeFile.mockClear()
+  mocks.goto.mockClear()
+  mocks.emulateMedia.mockClear()
+  mocks.locator.mockClear()
+  mocks.evaluate.mockClear()
+  mocks.analyze.mockClear().mockImplementation(async (rules) => ({
+    incomplete: [],
+    violations: rules
+      ? [
+          {
+            id: 'color-contrast',
+            impact: 'serious',
+            help: 'Elements must meet minimum color contrast ratio thresholds',
+            helpUrl:
+              'https://dequeuniversity.com/rules/axe/color-contrast',
+            nodes: [{ target: ['.link'], failureSummary: 'Fix it' }],
+          },
+        ]
+      : [],
+  }))
+  process.argv = [
+    ...scanArgs,
+    '--color-schemes',
+    'light,dark',
+    '--brands',
+    'ui,eiendom',
+  ]
+  const stdout = vi.spyOn(process.stdout, 'write').mockReturnValue(true)
+
+  try {
+    vi.resetModules()
+    await import('../../../scripts/scan-portal-accessibility.mjs')
+    await vi.waitFor(() =>
+      expect(mocks.writeFile).toHaveBeenCalledTimes(2)
+    )
+    expect(mocks.goto.mock.calls.map(([url]) => url)).toEqual([
+      'https://eufemia.dnb.no/',
+      'https://eufemia.dnb.no/?eufemia-theme=eiendom',
+    ])
+    expect(mocks.locator).toHaveBeenCalledWith(
+      'body.eufemia-theme__eiendom'
+    )
+    expect(mocks.emulateMedia.mock.calls).toEqual([
+      [{ colorScheme: 'light' }],
+      [{ colorScheme: 'dark' }],
+      [{ colorScheme: 'light' }],
+      [{ colorScheme: 'dark' }],
+    ])
+    expect(mocks.analyze.mock.calls).toEqual([
+      [undefined],
+      [['color-contrast', 'link-in-text-block']],
+      [['color-contrast', 'link-in-text-block']],
+      [['color-contrast', 'link-in-text-block']],
+    ])
+
+    const report = JSON.parse(mocks.writeFile.mock.calls[0][1])
+    // Fading tooltips would else be measured halfway, so finish the
+    // animations after each page load, before axe runs
+    for (const [
+      index,
+      gotoOrder,
+    ] of mocks.goto.mock.invocationCallOrder.entries()) {
+      const nextAnalyze = mocks.analyze.mock.invocationCallOrder[index * 2]
+      expect(
+        mocks.evaluate.mock.invocationCallOrder.some(
+          (order) => order > gotoOrder && order < nextAnalyze
+        )
+      ).toBe(true)
+    }
+
+    expect(report.summary.brands).toEqual(['ui', 'eiendom'])
+    expect(
+      report.findings.map(({ brand, colorScheme }) => ({
+        brand,
+        colorScheme,
+      }))
+    ).toEqual([
+      { brand: undefined, colorScheme: 'dark' },
+      { brand: 'eiendom', colorScheme: undefined },
+      { brand: 'eiendom', colorScheme: 'dark' },
+    ])
+  } finally {
+    process.argv = originalArgs
+    stdout.mockRestore()
+    mocks.analyze.mockReset()
   }
 })
