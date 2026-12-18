@@ -3,11 +3,37 @@ const isCICheck = () => {
   return ci === 'true' || ci === '1'
 }
 
+// Vitest options that require a value. Written without "=", such as
+// `-t "my test"`, their value is the next argument, not a file filter.
+const flagsWithValue = new Set([
+  '-t',
+  '--testNamePattern',
+  '-c',
+  '--config',
+  '-r',
+  '--root',
+  '--project',
+  '--dir',
+  '--reporter',
+  '--outputFile',
+  '--exclude',
+  '--environment',
+  '--pool',
+  '--maxWorkers',
+  '--testTimeout',
+  '--hookTimeout',
+  '--bail',
+  '--retry',
+  '--shard',
+  '--mode',
+])
+
 const splitVitestArgs = (args) => {
   const filters = []
   const vitestArgs = []
 
-  for (const arg of args) {
+  for (let index = 0; index < args.length; index++) {
+    const arg = args[index]
     if (arg.startsWith('-')) {
       // Normalize bare --update/-u to --update=true so the flag
       // does not consume the next positional file argument.
@@ -15,6 +41,9 @@ const splitVitestArgs = (args) => {
         vitestArgs.push('--update=true')
       } else {
         vitestArgs.push(arg)
+        if (flagsWithValue.has(arg) && index + 1 < args.length) {
+          vitestArgs.push(args[++index])
+        }
       }
     } else {
       filters.push(arg)
