@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { parseCLI } from 'vitest/node'
 
-import { prepareVitestRun, splitVitestArgs } from '../runVitestLib'
+import {
+  buildVitestCliArgs,
+  prepareVitestRun,
+  splitVitestArgs,
+} from '../runVitestLib'
 
 describe('runVitestLib', () => {
   it('separates Vitest args from positional file filters', () => {
@@ -46,4 +51,23 @@ describe('runVitestLib', () => {
       missingFilters: [],
     })
   })
+})
+
+describe('buildVitestCliArgs', () => {
+  const testFile = 'src/components/button/__tests__/Button.test.tsx'
+
+  // These options take an optional value, so Vitest reads a test file
+  // that follows them as their value instead of as a file filter.
+  it.each(['--silent', '--changed', '--inspect', '--api'])(
+    'keeps the test file as a filter with %s',
+    (flag) => {
+      const { filter } = parseCLI([
+        'vitest',
+        'run',
+        ...buildVitestCliArgs([testFile], ['--reporter', 'verbose', flag]),
+      ])
+
+      expect(filter).toEqual([testFile])
+    }
+  )
 })

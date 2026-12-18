@@ -1,5 +1,6 @@
 const assert = require('assert')
 const {
+  buildVitestCliArgs,
   isCI,
   matchFiltersToFiles,
   prepareVitestRun,
@@ -102,6 +103,13 @@ assert.deepStrictEqual(
   }
 )
 
+// test files come before the Vitest args, so an option with an optional
+// value, such as --silent, cannot take a test file as its value
+assert.deepStrictEqual(
+  buildVitestCliArgs(['src/a.test.ts', 'src/b.test.ts'], ['--silent']),
+  ['src/a.test.ts', 'src/b.test.ts', '--silent']
+)
+
 // The ES module copy is what the test runners import, so it must split
 // arguments the same way
 import('./node-utils.mjs').then((esm) => {
@@ -117,4 +125,9 @@ import('./node-utils.mjs').then((esm) => {
       splitVitestArgs(args)
     )
   }
+
+  assert.deepStrictEqual(
+    esm.buildVitestCliArgs(['src/a.test.ts'], ['--silent']),
+    buildVitestCliArgs(['src/a.test.ts'], ['--silent'])
+  )
 })
