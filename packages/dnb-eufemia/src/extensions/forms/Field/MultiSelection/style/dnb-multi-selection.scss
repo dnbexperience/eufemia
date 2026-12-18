@@ -3,8 +3,11 @@
 .dnb-forms-field-multi-selection {
   // Let the trigger shrink with its container, so long text gets an
   // ellipsis instead of pushing the field outside the screen.
+  // Use 0% and not 0: while a table or another content-sized parent
+  // measures the field, a percentage counts as auto, so short text keeps
+  // its full width there.
   &:not(.dnb-forms-field-multi-selection--inline) {
-    --field-block-grid-min-width: 0;
+    --field-block-grid-min-width: 0%;
 
     // A fixed width keeps long text inside its own box, so the label wraps
     // first, the same as for other fields.

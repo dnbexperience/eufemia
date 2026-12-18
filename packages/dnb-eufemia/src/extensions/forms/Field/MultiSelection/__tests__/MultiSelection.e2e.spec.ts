@@ -502,3 +502,44 @@ test('keeps the predefined width in the horizontal layout when the label wraps',
     expect(width).toBe(336)
   }).toPass()
 })
+
+test('keeps short trigger text visible in a table cell', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 900 })
+  await page.goto('/web/forms/base-fields/MultiSelection/')
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-portal-ready',
+    'true'
+  )
+  const example = page.locator(
+    '[data-visual-test="multi-selection-basic"]'
+  )
+
+  // A table sizes its cells to their content, so the field must keep the
+  // width of its text there.
+  await example.evaluate((element) => {
+    const table = document.createElement('table')
+    table.className = 'dnb-table'
+    table.innerHTML =
+      '<tbody><tr><td>Account</td><td></td><td>1 234,00</td><td>18.12.2026</td></tr></tbody>'
+    table
+      .querySelectorAll('td')[1]
+      .appendChild(
+        element.querySelector('.dnb-forms-field-multi-selection')
+      )
+    element.appendChild(table)
+  })
+  await page.evaluate(() => document.fonts.ready)
+
+  const text = await example
+    .locator('.dnb-dropdown__text__inner')
+    .evaluate((element) => ({
+      text: element.textContent,
+      width: element.clientWidth,
+      fullWidth: element.scrollWidth,
+    }))
+  expect(text.text).toBe('0 av 5 valgt')
+  expect(text.width).toBeGreaterThan(0)
+  expect(text.width).toBe(text.fullWidth)
+})
