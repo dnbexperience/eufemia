@@ -55,12 +55,15 @@
       color: var(--token-color-text-neutral-alternative);
     }
 
-    [class*='dnb-h--'],
-    .dnb-spacing & [class*='dnb-h--'] {
+    :is(h1, h2, h3, h4, h5, h6, [class*='dnb-h--']),
+    .dnb-spacing & :is(h1, h2, h3, h4, h5, h6, [class*='dnb-h--']) {
       @include utilities.spaceReset();
 
+      font-family: inherit;
       font-size: inherit;
+      line-height: inherit;
       font-weight: inherit;
+      color: inherit;
     }
   }
 
