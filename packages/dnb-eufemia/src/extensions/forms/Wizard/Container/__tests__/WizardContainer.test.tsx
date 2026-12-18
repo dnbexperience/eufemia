@@ -1461,6 +1461,66 @@ describe('Wizard.Container', () => {
       ).toHaveLength(2)
     })
 
+    it('should show and hide a wrapped step that uses hooks', async () => {
+      const Step2 = () => {
+        const { totalSteps } = Wizard.useStep()
+        return (
+          <Wizard.Step title="Step 2">
+            <output>Step 2 of {totalSteps}</output>
+            <Wizard.Buttons />
+          </Wizard.Step>
+        )
+      }
+
+      const MyWizard = () => {
+        const { data } = Form.useData<{ showStep2?: boolean }>()
+        return (
+          <Wizard.Container mode="loose">
+            <Wizard.Step title="Step 1">
+              <Field.Boolean path="/showStep2" label="Show step 2" />
+              <Wizard.Buttons />
+            </Wizard.Step>
+
+            {data?.showStep2 && <Step2 />}
+
+            <Wizard.Step title="Step 3">
+              <output>Step 3</output>
+              <Wizard.Buttons />
+            </Wizard.Step>
+          </Wizard.Container>
+        )
+      }
+
+      render(
+        <Form.Handler>
+          <MyWizard />
+        </Form.Handler>
+      )
+
+      await expandStepIndicator()
+      expect(
+        document.querySelectorAll('.dnb-step-indicator__item')
+      ).toHaveLength(2)
+
+      const checkbox = document.querySelector('input[type="checkbox"]')
+
+      await userEvent.click(checkbox)
+      expect(
+        document.querySelectorAll('.dnb-step-indicator__item')
+      ).toHaveLength(3)
+
+      await userEvent.click(checkbox)
+      expect(
+        document.querySelectorAll('.dnb-step-indicator__item')
+      ).toHaveLength(2)
+
+      // The active step is not mounted again, so the field keeps its focus
+      expect(document.querySelector('input[type="checkbox"]')).toBe(
+        checkbox
+      )
+      expect(checkbox).toHaveFocus()
+    })
+
     it('should provide "id" prop and "same" mode in "onStepChange"', async () => {
       const onStepChange = vi.fn(async () => null)
 

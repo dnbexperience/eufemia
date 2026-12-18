@@ -1,9 +1,16 @@
-import { Children, createElement, isValidElement, useContext } from 'react'
+import {
+  Children,
+  createElement,
+  isValidElement,
+  useContext,
+  useRef,
+} from 'react'
 import type {
   Attributes,
   ComponentType,
   ReactElement,
   ReactNode,
+  RefObject,
 } from 'react'
 import { useIsomorphicLayoutEffect as useLayoutEffect } from '../../../../shared/helpers/useIsomorphicLayoutEffect'
 import WizardContext from '../Context/WizardContext'
@@ -34,10 +41,85 @@ export function getWizardStepElement(
   return undefined
 }
 
+const calledComponentIds = new WeakMap<object, number>()
+let calledComponentCount = 0
+
+/**
+ * Child components are called during the step collection to find wrapped steps,
+ * so their hooks run in the collector. A new key when they change gives the
+ * collector a fresh hook list, without mounting the steps again.
+ */
+function getCalledComponentsKey(children: ReactNode) {
+  const ids: Array<number> = []
+
+  Children.forEach(children, (child) => {
+    if (
+      isValidElement(child) &&
+      child.type !== Step &&
+      typeof child.type === 'function'
+    ) {
+      if (!calledComponentIds.has(child.type)) {
+        calledComponentIds.set(child.type, calledComponentCount++)
+      }
+      ids.push(calledComponentIds.get(child.type))
+    }
+  })
+
+  return ids.join('-')
+}
+
 export function IterateOverSteps({
   children,
 }: {
   children: ReactNode
+}): ReactNode {
+  const childrenArrayRef = useRef<ReactNode[]>(undefined)
+
+  return (
+    <>
+      <CollectSteps
+        key={getCalledComponentsKey(children)}
+        childrenArrayRef={childrenArrayRef}
+      >
+        {children}
+      </CollectSteps>
+
+      <RenderSteps childrenArrayRef={childrenArrayRef}>
+        {children}
+      </RenderSteps>
+    </>
+  )
+}
+
+// Renders after CollectSteps, so it gets the children it collected in the same render
+function RenderSteps({
+  children,
+  childrenArrayRef,
+}: {
+  children: ReactNode
+  childrenArrayRef: RefObject<ReactNode[]>
+}): ReactNode {
+  const { mapOverChildrenRef } = useContext(WizardContext)
+
+  if (mapOverChildrenRef.current) {
+    return childrenArrayRef.current.map((child, index) => {
+      return (
+        <WizardStepContext key={index} value={{ index }}>
+          {child}
+        </WizardStepContext>
+      )
+    })
+  }
+
+  return children
+}
+
+function CollectSteps({
+  children,
+  childrenArrayRef,
+}: {
+  children: ReactNode
+  childrenArrayRef: RefObject<ReactNode[]>
 }): ReactNode {
   const {
     check,
@@ -49,7 +131,6 @@ export function IterateOverSteps({
     prerenderFieldProps,
     prerenderFieldPropsRef,
     hasErrorInOtherStepRef,
-    mapOverChildrenRef,
   } = useContext(WizardContext)
 
   const { collectStepsData } = useCollectStepsData()
@@ -143,15 +224,7 @@ export function IterateOverSteps({
     updateTitlesRef.current?.()
   }, [totalSteps, updateTitlesRef])
 
-  if (mapOverChildrenRef.current) {
-    return childrenArray.map((child, index) => {
-      return (
-        <WizardStepContext key={index} value={{ index }}>
-          {child}
-        </WizardStepContext>
-      )
-    })
-  }
+  childrenArrayRef.current = childrenArray
 
-  return children
+  return null
 }
