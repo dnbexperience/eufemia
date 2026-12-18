@@ -26,7 +26,7 @@
     "@dnb/eufemia": "workspace:*",
     "@modelcontextprotocol/client": "2.4.0",
     "@types/aws-lambda": "8.10.164",
-    "esbuild": "0.25.5",
+    "esbuild": "0.28.1",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
     "vitest": "4.1.12"

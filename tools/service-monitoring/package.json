@@ -16,7 +16,7 @@
     "@aws-sdk/client-sns": "3.1161.0"
   },
   "devDependencies": {
-    "esbuild": "0.25.5",
+    "esbuild": "0.28.1",
     "typescript": "6.0.3",
     "vitest": "4.1.12"
   },
