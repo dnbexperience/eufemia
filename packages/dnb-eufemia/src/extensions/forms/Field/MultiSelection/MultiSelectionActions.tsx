@@ -35,6 +35,15 @@ export function MultiSelectionActions({
   return (
     <div className="dnb-forms-field-multi-selection__actions">
       <Button
+        variant="tertiary"
+        onClick={onCancel}
+        disabled={disabled}
+        icon={close}
+        iconPosition="left"
+      >
+        {translation.cancelButton}
+      </Button>
+      <Button
         id={id}
         variant="primary"
         onClick={onConfirm}
@@ -44,14 +53,6 @@ export function MultiSelectionActions({
         {formatMessage(translation.confirmButton, {
           count: tempValueLength,
         })}
-      </Button>
-      <Button
-        variant="tertiary"
-        onClick={onCancel}
-        disabled={disabled}
-        icon={close}
-      >
-        {translation.cancelButton}
       </Button>
     </div>
   )

@@ -692,6 +692,37 @@ describe('MultiSelection', () => {
       expect(document.querySelectorAll('.dnb-hr')).toHaveLength(0)
     })
 
+    it('places Cancel before Confirm, in visual and tab order', async () => {
+      render(
+        <Provider locale="en-GB">
+          <Field.MultiSelection
+            data={[{ value: 'a', title: 'A' }]}
+            showConfirmButton
+          />
+        </Provider>
+      )
+
+      fireEvent.click(document.querySelector('button'))
+
+      await waitFor(() =>
+        expect(
+          document.querySelector(
+            '.dnb-forms-field-multi-selection__actions'
+          )
+        ).toBeInTheDocument()
+      )
+
+      const buttons = Array.from(
+        document.querySelectorAll(
+          '.dnb-forms-field-multi-selection__actions button'
+        )
+      )
+      expect(buttons.map((button) => button.textContent)).toEqual([
+        'Cancel',
+        'Confirm (0 selected)',
+      ])
+    })
+
     it('does not update trigger count until confirm button is clicked', async () => {
       const data = [
         { value: 'option1', title: 'Option 1' },
