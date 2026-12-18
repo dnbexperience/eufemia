@@ -20,38 +20,18 @@ import type { WizardStepProps as StepProps } from '../Step/Step'
 import Step from '../Step/Step'
 import { useCollectStepsData } from './useCollectStepsData'
 
-export function getWizardStepElement(
-  child: unknown
-): ReactElement<StepProps> | undefined {
-  if (isValidElement<StepProps>(child)) {
-    if (child.type === Step) {
-      return child
-    }
-
-    if (typeof child.type === 'function') {
-      const result = (child.type as (props: unknown) => ReactElement)(
-        child.props
-      )
-
-      if (result?.type === Step) {
-        return result as ReactElement<StepProps>
-      }
-    }
-  }
-
-  return undefined
-}
-
-const calledComponentIds = new WeakMap<object, number>()
-let calledComponentCount = 0
+const componentIds = new WeakMap<object, number>()
+let componentCount = 0
 
 /**
- * Child components are called during the step collection to find wrapped steps,
- * so their hooks run in the collector. A new key when they change gives the
- * collector a fresh hook list, without mounting the steps again.
+ * Gives each child component that is not a Step a key from its type and key,
+ * so CallChild keeps the hooks of the same child when other children are
+ * shown or hidden.
  */
-function getCalledComponentsKey(children: ReactNode) {
-  const ids: Array<number> = []
+function getCalledChildKeys(children: ReactNode) {
+  const keys: Array<string | undefined> = []
+  const elements: Array<ReactElement> = []
+  const occurrences: Record<number, number> = {}
 
   Children.forEach(children, (child) => {
     if (
@@ -59,14 +39,25 @@ function getCalledComponentsKey(children: ReactNode) {
       child.type !== Step &&
       typeof child.type === 'function'
     ) {
-      if (!calledComponentIds.has(child.type)) {
-        calledComponentIds.set(child.type, calledComponentCount++)
+      if (!componentIds.has(child.type)) {
+        componentIds.set(child.type, componentCount++)
       }
-      ids.push(calledComponentIds.get(child.type))
+      const typeId = componentIds.get(child.type)
+
+      if (child.key !== null) {
+        keys.push(`${typeId}-key-${child.key}`)
+      } else {
+        occurrences[typeId] = (occurrences[typeId] ?? 0) + 1
+        keys.push(`${typeId}-${occurrences[typeId]}`)
+      }
+      elements.push(child)
+    } else {
+      keys.push(undefined)
+      elements.push(undefined)
     }
   })
 
-  return ids.join('-')
+  return { keys, elements }
 }
 
 export function IterateOverSteps({
@@ -74,13 +65,29 @@ export function IterateOverSteps({
 }: {
   children: ReactNode
 }): ReactNode {
-  const stepsDataRef = useRef<StepsData>({})
+  const stepsDataRef = useRef<StepsData>({ called: {}, consumed: {} })
+  const { keys: calledChildKeys, elements } = getCalledChildKeys(children)
 
   return (
     <>
+      {calledChildKeys.map((key, index) => {
+        if (key === undefined) {
+          return null
+        }
+
+        return (
+          <CallChild
+            key={key}
+            calledKey={key}
+            element={elements[index]}
+            stepsDataRef={stepsDataRef}
+          />
+        )
+      })}
+
       <CollectSteps
-        key={getCalledComponentsKey(children)}
         stepsDataRef={stepsDataRef}
+        calledChildKeys={calledChildKeys}
       >
         {children}
       </CollectSteps>
@@ -91,13 +98,51 @@ export function IterateOverSteps({
 }
 
 type StepsData = {
+  /** What each called child returned, by its key */
+  called: Record<string, ReactNode>
+
+  /** What CollectSteps used of each called child, by its key */
+  consumed: Record<string, ReactNode>
+
   /** The children collected by CollectSteps */
   collected?: ReactNode[]
 
   /** The children RenderSteps rendered last */
   rendered?: ReactNode[]
 
+  forceCollect?: () => void
   forceUpdate?: () => void
+}
+
+/**
+ * Calls a child component to find out if it returns a Step.
+ * The hooks of the child run here, in a component of their own,
+ * so the hooks of the other children are not affected.
+ */
+function CallChild({
+  calledKey,
+  element,
+  stepsDataRef,
+}: {
+  calledKey: string
+  element: ReactElement
+  stepsDataRef: RefObject<StepsData>
+}): ReactNode {
+  const result = (element.type as (props: unknown) => ReactNode)(
+    element.props
+  )
+  stepsDataRef.current.called[calledKey] = result
+
+  // When a hook in the child renders only this component,
+  // the steps have to be collected again
+  useLayoutEffect(() => {
+    const stepsData = stepsDataRef.current
+    if (stepsData.consumed[calledKey] !== result) {
+      stepsData.forceCollect?.()
+    }
+  })
+
+  return null
 }
 
 // Renders after CollectSteps, so it gets the children it collected in the same render
@@ -131,10 +176,16 @@ function RenderSteps({
 function CollectSteps({
   children,
   stepsDataRef,
+  calledChildKeys,
 }: {
   children: ReactNode
   stepsDataRef: RefObject<StepsData>
+  calledChildKeys: Array<string | undefined>
 }): ReactNode {
+  const [, forceCollect] = useReducer(() => ({}), {})
+  const stepsData = stepsDataRef.current
+  stepsData.forceCollect = forceCollect
+
   const {
     check,
     stepsRef,
@@ -158,7 +209,17 @@ function CollectSteps({
 
   const childrenArray = Children.map(children, (child, childIndex) => {
     if (isValidElement<StepProps>(child)) {
-      const stepElement = getWizardStepElement(child)
+      const calledKey = calledChildKeys[childIndex]
+      let stepElement: ReactElement<StepProps> | undefined = undefined
+      if (child.type === Step) {
+        stepElement = child
+      } else if (calledKey !== undefined) {
+        const result = stepsData.called[calledKey]
+        stepsData.consumed[calledKey] = result
+        if (isValidElement<StepProps>(result) && result.type === Step) {
+          stepElement = result
+        }
+      }
 
       if (stepElement) {
         const stepKey = child.key ?? childIndex
@@ -239,12 +300,11 @@ function CollectSteps({
     updateTitlesRef.current?.()
   }, [totalSteps, updateTitlesRef])
 
-  stepsDataRef.current.collected = childrenArray
+  stepsData.collected = childrenArray
 
-  // A hook in a called child can render only this collector,
+  // A hook in a called child can make only the steps collect again,
   // then the mapped steps have to render the new children too
   useLayoutEffect(() => {
-    const stepsData = stepsDataRef.current
     if (
       mapOverChildrenRef.current &&
       stepsData.rendered !== stepsData.collected
