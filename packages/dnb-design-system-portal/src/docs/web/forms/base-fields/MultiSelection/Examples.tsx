@@ -556,7 +556,7 @@ export const WithSearchOptions = () => (
 export const WithPlaceholder = () => (
   <ComponentBox>
     <Field.MultiSelection
-      label="Accounts"
+      label="Account filter"
       placeholder="All accounts"
       data={[
         { value: 'current', title: 'Current account' },

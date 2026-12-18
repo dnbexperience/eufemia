@@ -624,6 +624,18 @@ function MultiSelection(props: FieldMultiSelectionProps) {
   const displayCount = (showConfirmButton ? confirmedItems : selectedItems)
     .length
 
+  // Show the placeholder only when no value is selected at all. A selected
+  // value that is missing from the list still counts as a selection.
+  const triggerPlaceholder =
+    placeholder &&
+    (showConfirmButton ? valueSet : selectedValueSet).size === 0
+      ? placeholder
+      : undefined
+  const tagsPlaceholder =
+    placeholder && selectedValueSet.size === 0
+      ? placeholder
+      : translation.placeholder
+
   useEffect(() => {
     const previousValue = previousTempValueRef.current
     const hasChanged =
@@ -1157,7 +1169,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
       formatSelectionCount={formatSelectionCount}
       translation={{
         clearAll: translation.clearAll,
-        placeholder: placeholder ?? translation.placeholder,
+        placeholder: tagsPlaceholder,
       }}
       onRemoveTag={handleRemoveTag}
       onClearAll={() => {
@@ -1289,7 +1301,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
               displayCount={displayCount}
               totalCount={triggerTotalCount}
               formatSelectionCount={formatSelectionCount}
-              placeholder={placeholder}
+              placeholder={triggerPlaceholder}
               onKeyDown={handleTriggerKeyDown}
               triggerProps={triggerProps}
             />

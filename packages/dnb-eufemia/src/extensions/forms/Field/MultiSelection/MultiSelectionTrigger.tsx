@@ -29,9 +29,7 @@ export function MultiSelectionTrigger({
 }: MultiSelectionTriggerProps) {
   const selectionCountId = `${id}-selection-count`
   const triggerText =
-    displayCount === 0 && placeholder
-      ? placeholder
-      : formatSelectionCount(displayCount, totalCount)
+    placeholder ?? formatSelectionCount(displayCount, totalCount)
   const {
     className: triggerClassName,
     onKeyDown: triggerKeyDown,
