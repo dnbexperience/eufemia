@@ -794,6 +794,11 @@ function WizardContainer(props: WizardContainerProps) {
   onStepEnterRef.current = onStepEnter
   const enteredStepRef = useRef<unknown>(undefined)
   useEffect(() => {
+    // Wait for the render that shows the active step, e.g. after the last step got removed
+    if (activeIndex !== activeIndexRef.current) {
+      return // stop here
+    }
+
     const step = stepsRef.current.get(activeIndexRef.current)
     if (!step) {
       return // stop here

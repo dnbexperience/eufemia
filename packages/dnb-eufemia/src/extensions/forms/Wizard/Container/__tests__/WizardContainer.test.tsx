@@ -2020,6 +2020,84 @@ describe('Wizard.Container', () => {
       })
     })
 
+    it('should not be called when a step after the active step gets included or removed', async () => {
+      const onStepEnter = vi.fn()
+
+      render(
+        <Form.Handler>
+          <Wizard.Container onStepEnter={onStepEnter}>
+            <Wizard.Step title="Step 1" id="step-1">
+              <Field.Boolean path="/showExtra" label="Show extra step" />
+              <Wizard.Buttons />
+            </Wizard.Step>
+            <Wizard.Step
+              title="Extra"
+              id="extra"
+              includeWhen={{ path: '/showExtra', hasValue: true }}
+            >
+              <Wizard.Buttons />
+            </Wizard.Step>
+            <Wizard.Step title="Step 2" id="step-2">
+              <Wizard.Buttons />
+            </Wizard.Step>
+          </Wizard.Container>
+        </Form.Handler>
+      )
+
+      expect(onStepEnter).toHaveBeenCalledTimes(1)
+
+      const checkbox = document.querySelector('input[type="checkbox"]')
+      await userEvent.click(checkbox)
+      await userEvent.click(checkbox)
+
+      expect(onStepEnter).toHaveBeenCalledTimes(1)
+    })
+
+    it('should be called when the new active step is shown, after the last step got removed', async () => {
+      const shownSteps: Array<string> = []
+      const onStepEnter = vi.fn(() => {
+        shownSteps.push(output()?.textContent)
+      })
+
+      render(
+        <Form.Handler defaultData={{ showExtra: true }}>
+          <Wizard.Container
+            initialActiveIndex={2}
+            onStepEnter={onStepEnter}
+          >
+            <Wizard.Step title="Step 1" id="step-1">
+              <output>Step 1</output>
+            </Wizard.Step>
+            <Wizard.Step title="Summary" id="summary">
+              <output>Summary</output>
+            </Wizard.Step>
+            <Wizard.Step
+              title="Extra"
+              id="extra"
+              includeWhen={{ path: '/showExtra', hasValue: true }}
+            >
+              <output>Extra</output>
+              <Field.Boolean path="/showExtra" label="Show extra step" />
+            </Wizard.Step>
+          </Wizard.Container>
+        </Form.Handler>
+      )
+
+      expect(output()).toHaveTextContent('Extra')
+
+      await userEvent.click(
+        document.querySelector('input[type="checkbox"]')
+      )
+
+      expect(output()).toHaveTextContent('Summary')
+      expect(onStepEnter).toHaveBeenCalledTimes(2)
+      expect(onStepEnter).toHaveBeenLastCalledWith(1, {
+        id: 'summary',
+        totalSteps: 2,
+      })
+      expect(shownSteps).toEqual(['Extra', 'Summary'])
+    })
+
     it('should not be called again when the form gets submitted', async () => {
       const onStepEnter = vi.fn()
       const onSubmit = vi.fn()
