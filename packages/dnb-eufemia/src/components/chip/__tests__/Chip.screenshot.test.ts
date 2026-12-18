@@ -40,6 +40,7 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
       'tooltips',
       'sizes',
       'option-help',
+      'removable',
     ])('matches %s', async (fixture) => {
       await makeScreenshot({
         selector: '[data-visual-test="chip-' + fixture + '"]',

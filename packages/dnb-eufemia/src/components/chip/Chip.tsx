@@ -19,6 +19,7 @@ import {
   getStatusState,
 } from '../../shared/component-helper'
 import useId from '../../shared/helpers/useId'
+import useTranslation from '../../shared/useTranslation'
 import useCombinedRef from '../../shared/helpers/useCombinedRef'
 import { pickFormElementProps } from '../../shared/helpers/filterValidProps'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
@@ -52,6 +53,7 @@ function Chip(localProps: ChipProps) {
     innerSpace,
     value = '',
     onChange,
+    onRemove,
     onKeyDown,
     ...props
   } = extendPropsWithContext(
@@ -67,10 +69,16 @@ function Chip(localProps: ChipProps) {
     localProps.skeleton ?? groupContext?.skeleton ?? props.skeleton
   const iconSkeleton = skeleton === false ? false : undefined
 
+  const disabled = props.disabled ?? groupContext?.disabled
+  const readOnly = props.readOnly ?? groupContext?.readOnly
+
+  const { removeLabel } = useTranslation().Chip
+  const isRemovable = variant === 'removable'
   const singleSelection =
     groupContext && groupContext.selectionMode === 'single'
-  const isRadio = groupContext ? singleSelection : variant === 'radio'
-  const isButton = variant === 'addable' && !isRadio
+  const isRadio =
+    !isRemovable && (groupContext ? singleSelection : variant === 'radio')
+  const isButton = (variant === 'addable' && !isRadio) || isRemovable
   const Control = isButton ? ChipButton : isRadio ? Radio : Checkbox
   const id = useId(props.id)
   const controlRef = useRef<ChipElement>(null)
@@ -100,8 +108,8 @@ function Chip(localProps: ChipProps) {
       id={id}
       checked={checked}
       name={groupContext?.name ?? props.name}
-      disabled={props.disabled ?? groupContext?.disabled}
-      readOnly={props.readOnly ?? groupContext?.readOnly}
+      disabled={disabled}
+      readOnly={readOnly}
       skeleton={skeleton}
       aria-invalid={
         props['aria-invalid'] ??
@@ -127,9 +135,15 @@ function Chip(localProps: ChipProps) {
         className
       )}
       value={String(value)}
+      removable={isRemovable || undefined}
       labelPosition="right"
       label={
         <>
+          {isRemovable && (
+            <>
+              <span className="dnb-sr-only">{removeLabel}</span>{' '}
+            </>
+          )}
           {isRadio && variant === 'checkbox' && (
             <span className="dnb-chip__check" aria-hidden>
               <CheckIcon size="default" />
@@ -151,7 +165,7 @@ function Chip(localProps: ChipProps) {
           >
             {text ?? children}
           </span>
-          {variant === 'addable' && (
+          {(variant === 'addable' || isRemovable) && (
             <span className="dnb-chip__action" aria-hidden>
               <Icon
                 className="dnb-chip__add"
@@ -168,6 +182,11 @@ function Chip(localProps: ChipProps) {
         </>
       }
       onChange={({ checked, event }) => {
+        if (isRemovable) {
+          onRemove?.({ value, event })
+          return // stop here
+        }
+
         const change = {
           checked: singleSelection ? true : checked,
           value,
@@ -183,6 +202,24 @@ function Chip(localProps: ChipProps) {
       ) => {
         const event = keyEvent.event ?? keyEvent
         onKeyDown?.(event)
+
+        if (
+          isRemovable &&
+          (event.key === 'Delete' || event.key === 'Backspace') &&
+          !event.repeat &&
+          !event.defaultPrevented &&
+          !disabled &&
+          !readOnly
+        ) {
+          event.preventDefault()
+          onRemove?.({ value, event })
+        }
+
+        // Focus moves to the next chip after a removal, so a held Enter
+        // would otherwise remove that chip too
+        if (isRemovable && event.key === 'Enter' && event.repeat) {
+          event.preventDefault()
+        }
 
         if (
           !isButton &&

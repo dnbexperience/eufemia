@@ -10,6 +10,7 @@ import {
   SingleSelection,
   Variants,
   FlagsAndLogos,
+  Removable,
   Groups,
   Tooltips,
   Sizes,
@@ -46,9 +47,9 @@ import { Chip } from '@dnb/eufemia'
 
 ### Chips for filters and choices
 
-Use Chip.Group to manage related choices, their label, and shared name. The group selects one option by default using `value`. Set `selectionMode="multiple"` and use `values` when several options can be selected. Set a shared `variant` on the group to choose the appearance independently of the selection mode. The `addable` variant changes its icon between add and remove as the selection changes. It keeps the chip visible so the user can select it again.
+Use Chip.Group to manage related choices, their label, and shared name. The group selects one option by default using `value`. Set `selectionMode="multiple"` and use `values` when several options can be selected. Set a shared `variant` on the group to choose the appearance independently of the selection mode. The `addable` variant changes its icon between add and remove as the selection changes. It keeps the chip visible so the user can select it again. Use `variant="removable"` for selected values the user can remove, such as active filters. It is a plain button: handle `onRemove` and remove the chip.
 
-Use [Tag](/web/components/tag/) for compact labels or removable values, [Badge](/web/components/badge/) for counts and statuses, and [Button](/web/components/button/) for actions.
+Use [Tag](/web/components/tag/) for compact labels, [Badge](/web/components/badge/) for counts and statuses, and [Button](/web/components/button/) for actions.
 
 ### Toggle buttons
 
@@ -92,6 +93,12 @@ Choose the visual cue that fits the task. In Chip.Group, the selection mode is c
 Use `icon` for a CountryFlag or an Avatar with a logo. Keep the image decorative and give the chip a visible text label. The DNB logo in the Figma design is a circular avatar, shown here at 16 × 16 pixels.
 
 <FlagsAndLogos />
+
+### Removable
+
+Show selected values that the user can remove, such as active filters. A click, `Enter`, `Space`, `Delete` or `Backspace` calls `onRemove` with the chip `value`. Remove the chip from your state, and move focus to a sensible place, such as the next chip.
+
+<Removable />
 
 ### Groups
 

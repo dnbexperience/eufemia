@@ -183,6 +183,9 @@ export default {
       textNew: 'New',
       textUnknown: 'Unknown',
     },
+    Chip: {
+      removeLabel: 'Remove',
+    },
     Tag: {
       removeIconTitle: 'Remove',
       addIconTitle: 'Add',

@@ -184,6 +184,9 @@ export default {
       textNew: 'Nyt',
       textUnknown: 'Ukendt',
     },
+    Chip: {
+      removeLabel: 'Fjern',
+    },
     Tag: {
       removeIconTitle: 'Fjern',
       addIconTitle: 'Tilføj',

@@ -155,7 +155,7 @@ describe('Filter.Date clearing', () => {
 
     // Remove the active filter tag
     const removeButton = document.querySelector(
-      '.dnb-filter__active-filters .dnb-tag'
+      '.dnb-filter__active-filters .dnb-chip__button'
     )
     fireEvent.click(removeButton)
 

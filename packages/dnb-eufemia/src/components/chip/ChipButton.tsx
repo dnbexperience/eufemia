@@ -19,6 +19,8 @@ type ChipButtonProps = Omit<ChipProps, 'value' | 'onChange' | 'size'> & {
   value: string
   label: ReactNode
   labelPosition: 'right'
+  /** A plain button that removes the item, instead of a toggle. */
+  removable?: boolean
   onChange: (change: {
     checked: boolean
     event: MouseEvent<HTMLButtonElement>
@@ -43,6 +45,7 @@ function ChipButton(props: ChipButtonProps) {
     style,
     label,
     labelPosition: _labelPosition,
+    removable,
     onChange,
     ...rest
   } = props
@@ -78,11 +81,18 @@ function ChipButton(props: ChipButtonProps) {
         ref={buttonRef}
         id={id}
         type="button"
-        className="dnb-chip__button"
-        aria-pressed={isChecked}
+        className={clsx(
+          'dnb-chip__button',
+          removable && 'dnb-chip__button--removable'
+        )}
+        aria-pressed={removable ? undefined : isChecked}
         onClick={(event) => {
           if (readOnly || buttonParams.disabled) {
             return
+          }
+          if (removable) {
+            onChange({ checked: false, event })
+            return // stop here
           }
           const checked = !isChecked
           setChecked(checked)
@@ -98,13 +108,15 @@ function ChipButton(props: ChipButtonProps) {
           {label}
         </span>
       </button>
-      <input
-        type="hidden"
-        name={buttonParams.name}
-        form={buttonParams.form}
-        value={buttonParams.value}
-        disabled={!isChecked || buttonParams.disabled}
-      />
+      {!removable && (
+        <input
+          type="hidden"
+          name={buttonParams.name}
+          form={buttonParams.form}
+          value={buttonParams.value}
+          disabled={!isChecked || buttonParams.disabled}
+        />
+      )}
       <FormStatus
         show={getStatusState(status)}
         id={`${id}-form-status`}
