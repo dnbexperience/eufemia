@@ -53,6 +53,15 @@ const splitVitestArgs = (args) => {
   return { filters, vitestArgs }
 }
 
+// Some Vitest options take an optional value, such as `--silent [value]`,
+// `--changed [since]` and `--inspect [[host:]port]`. Vitest then reads a
+// test file that follows them as their value: `--silent <file>` stops with
+// "Unexpected value", and `--changed <file>` runs without the file filter.
+// Put the test files first, so these options never come before a file.
+const buildVitestCliArgs = (testFiles, vitestArgs) => {
+  return [...testFiles, ...vitestArgs]
+}
+
 const matchFiltersToFiles = (filters, candidateFiles) => {
   return new Map(
     filters.map((filter) => {
@@ -92,6 +101,7 @@ const prepareVitestRun = (args, matchingFilesByFilter) => {
 }
 
 exports.isCI = isCICheck()
+exports.buildVitestCliArgs = buildVitestCliArgs
 exports.isCICheck = isCICheck
 exports.matchFiltersToFiles = matchFiltersToFiles
 exports.prepareVitestRun = prepareVitestRun

@@ -1,6 +1,7 @@
 import { spawnSync } from 'child_process'
 import { sync as globbySync } from 'globby'
 import {
+  buildVitestCliArgs,
   matchFiltersToFiles,
   prepareVitestRun,
   splitVitestArgs,
@@ -42,8 +43,7 @@ const result = spawnSync(
     ...(watch ? [] : ['run']),
     '--config',
     config,
-    ...vitestArgs,
-    ...testFiles,
+    ...buildVitestCliArgs(testFiles, vitestArgs),
   ],
   {
     stdio: 'inherit',

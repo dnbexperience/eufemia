@@ -10,7 +10,11 @@ type ResolveVitestRunOptions = {
   ignoreGlobs?: string[]
 }
 
-export { prepareVitestRun, splitVitestArgs } from 'repo-utils'
+export {
+  buildVitestCliArgs,
+  prepareVitestRun,
+  splitVitestArgs,
+} from 'repo-utils'
 
 export function collectMatchingFilesByFilter(
   filters: string[],
