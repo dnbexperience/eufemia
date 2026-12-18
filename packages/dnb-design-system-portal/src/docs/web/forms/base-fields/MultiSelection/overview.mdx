@@ -197,6 +197,12 @@ Use the `search` prop to configure search behavior. This example uses `numbers: 
 
 <Examples.WithSearchOptions />
 
+### With a text when nothing is selected
+
+By default, the field shows how many items are selected, such as "0 of 3 selected". Use `placeholder` to show another text when nothing is selected. For example, a filter can show "All accounts" when no account is selected, because an empty filter includes all accounts.
+
+<Examples.WithPlaceholder />
+
 ### With custom items
 
 Set `resolveCustomItem` to let users add an item when a search has no results. The function receives the trimmed query and returns a unique `value` and a display `title` and optional `description`, or `undefined` to show a hint to keep typing. Enable `showSearchField` and leave search filtering on.

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { clsx } from 'clsx'
 import { Button, IconPrimary } from '../../../../components'
 import { combineDescribedBy } from '../../../../shared/component-helper'
@@ -10,6 +11,7 @@ export type MultiSelectionTriggerProps = {
   displayCount: number
   totalCount: number
   formatSelectionCount: (count: number, total: number) => string
+  placeholder?: ReactNode
   onKeyDown?: (event: React.KeyboardEvent<HTMLElement>) => void
   triggerProps?: Omit<PopoverTriggerRenderProps, 'active'>
 }
@@ -21,10 +23,15 @@ export function MultiSelectionTrigger({
   displayCount,
   totalCount,
   formatSelectionCount,
+  placeholder,
   onKeyDown,
   triggerProps = {} as Omit<PopoverTriggerRenderProps, 'active'>,
 }: MultiSelectionTriggerProps) {
   const selectionCountId = `${id}-selection-count`
+  const triggerText =
+    displayCount === 0 && placeholder
+      ? placeholder
+      : formatSelectionCount(displayCount, totalCount)
   const {
     className: triggerClassName,
     onKeyDown: triggerKeyDown,
@@ -62,11 +69,11 @@ export function MultiSelectionTrigger({
                     className="dnb-dropdown__text dnb-button__text"
                   >
                     <span className="dnb-dropdown__text__inner">
-                      {formatSelectionCount(displayCount, totalCount)}
+                      {triggerText}
                     </span>
                   </span>
                   <span id={selectionCountId} className="dnb-sr-only">
-                    {formatSelectionCount(displayCount, totalCount)}
+                    {triggerText}
                   </span>
                   <span aria-hidden className="dnb-dropdown__icon">
                     <IconPrimary icon="chevron_down" />

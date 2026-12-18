@@ -553,6 +553,20 @@ export const WithSearchOptions = () => (
   </ComponentBox>
 )
 
+export const WithPlaceholder = () => (
+  <ComponentBox>
+    <Field.MultiSelection
+      label="Accounts"
+      placeholder="All accounts"
+      data={[
+        { value: 'current', title: 'Current account' },
+        { value: 'savings', title: 'Savings account' },
+        { value: 'tax', title: 'Tax account' },
+      ]}
+    />
+  </ComponentBox>
+)
+
 export const WithCustomItems = () => (
   <ComponentBox scope={{ useTranslation }}>
     {() => {

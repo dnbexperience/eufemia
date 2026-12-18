@@ -1856,6 +1856,124 @@ describe('MultiSelection', () => {
     })
   })
 
+  describe('placeholder', () => {
+    const data = [
+      { value: 'option1', title: 'Option 1' },
+      { value: 'option2', title: 'Option 2' },
+    ]
+
+    it('shows the placeholder instead of the selection count until an item is selected', async () => {
+      render(
+        <Provider locale="en-GB">
+          <Field.MultiSelection
+            label="Accounts"
+            placeholder="All accounts"
+            data={data}
+          />
+        </Provider>
+      )
+
+      const trigger = document.querySelector('.dnb-dropdown__trigger')
+      const visibleText = () =>
+        document.querySelector('.dnb-dropdown__text__inner')
+
+      expect(visibleText()).toHaveTextContent('All accounts')
+      expect(trigger).toHaveAccessibleDescription(
+        expect.stringContaining('All accounts')
+      )
+      expect(trigger).not.toHaveAccessibleDescription(
+        expect.stringContaining('0 of 2 selected')
+      )
+
+      fireEvent.click(trigger)
+      fireEvent.click(
+        await screen.findByRole('checkbox', { name: 'Option 1' })
+      )
+
+      await waitFor(() => {
+        expect(visibleText()).toHaveTextContent('1 of 2 selected')
+      })
+      expect(trigger).toHaveAccessibleDescription(
+        expect.stringContaining('1 of 2 selected')
+      )
+
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Option 1' }))
+
+      await waitFor(() => {
+        expect(visibleText()).toHaveTextContent('All accounts')
+      })
+    })
+
+    it('shows the placeholder when the list is empty', () => {
+      render(
+        <Provider locale="nb-NO">
+          <Field.MultiSelection
+            label="Kontoer"
+            placeholder="Alle kontoer"
+            data={[]}
+          />
+        </Provider>
+      )
+
+      expect(
+        document.querySelector('.dnb-dropdown__text__inner')
+      ).toHaveTextContent('Alle kontoer')
+    })
+
+    it('keeps the placeholder until the selection is confirmed', async () => {
+      render(
+        <Provider locale="en-GB">
+          <Field.MultiSelection
+            label="Accounts"
+            placeholder="All accounts"
+            data={data}
+            showConfirmButton
+          />
+        </Provider>
+      )
+
+      const visibleText = () =>
+        document.querySelector('.dnb-dropdown__text__inner')
+
+      fireEvent.click(document.querySelector('.dnb-dropdown__trigger'))
+      fireEvent.click(
+        await screen.findByRole('checkbox', { name: 'Option 1' })
+      )
+      expect(visibleText()).toHaveTextContent('All accounts')
+
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Confirm (1 selected)' })
+      )
+
+      await waitFor(() => {
+        expect(visibleText()).toHaveTextContent('1 of 2 selected')
+      })
+    })
+
+    it('shows the placeholder in place of the selected tags', async () => {
+      render(
+        <Provider locale="en-GB">
+          <Field.MultiSelection
+            label="Accounts"
+            placeholder="All accounts"
+            data={data}
+            showSelectedTags
+          />
+        </Provider>
+      )
+
+      fireEvent.click(document.querySelector('.dnb-dropdown__trigger'))
+
+      await waitFor(() => {
+        expect(
+          document.querySelector(
+            '.dnb-forms-field-multi-selection__placeholder'
+          )
+        ).toHaveTextContent('All accounts')
+      })
+    })
+  })
+
   describe('minItems', () => {
     it('shows error when minItems is not met', async () => {
       const data = [
