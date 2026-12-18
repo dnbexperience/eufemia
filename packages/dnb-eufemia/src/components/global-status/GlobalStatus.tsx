@@ -281,13 +281,25 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
             title: ownProps.title,
             text: ownProps.children || ownProps.text,
             items: ownProps.items,
+            hideCloseButton: ownProps.hideCloseButton,
+            closeText: ownProps.closeText,
+            icon: ownProps.icon,
+            className: ownProps.className,
           }
         : item
     )
     setProviderGlobalStatus(
       GlobalStatusProvider.combineMessages(provider.stack)
     )
-  }, [ownProps.title, ownProps.text, ownProps.children])
+  }, [
+    ownProps.title,
+    ownProps.text,
+    ownProps.children,
+    ownProps.hideCloseButton,
+    ownProps.closeText,
+    ownProps.icon,
+    ownProps.className,
+  ])
 
   const setFocus = useCallback(() => {
     if (
