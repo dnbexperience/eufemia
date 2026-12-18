@@ -274,74 +274,6 @@ describe('GlobalStatus component', () => {
     )
   })
 
-  it('should render frozen items without changing them', async () => {
-    const items = Object.freeze([
-      Object.freeze({ text: 'Item A' }),
-      Object.freeze({ text: 'Item B' }),
-    ])
-
-    render(
-      <GlobalStatus
-        id="frozen-items"
-        show
-        noAnimation
-        autoScroll={false}
-        title="Title"
-        items={items as unknown as GlobalStatusProps['items']}
-      />
-    )
-
-    expect(
-      Array.from(document.querySelectorAll('.dnb-global-status li')).map(
-        (element) => element.textContent
-      )
-    ).toEqual(['Item A', 'Item B'])
-
-    render(
-      <GlobalStatus.Add
-        id="frozen-items"
-        statusId="frozen-add"
-        title="Added"
-        items={
-          Object.freeze([
-            Object.freeze({ text: 'Item C' }),
-          ]) as unknown as GlobalStatusProps['items']
-        }
-      />
-    )
-
-    await waitFor(() => {
-      expect(
-        document.querySelectorAll('.dnb-global-status li')
-      ).toHaveLength(3)
-    })
-  })
-
-  it('should not change the given items when item is also given', async () => {
-    const items = [{ text: 'Item A' }]
-    const props = {
-      id: 'item-and-items',
-      show: true,
-      noAnimation: true,
-      autoScroll: false,
-      items,
-      item: { text: 'Item B' },
-    }
-    const { rerender } = render(<GlobalStatus {...props} title="Title" />)
-
-    rerender(<GlobalStatus {...props} title="New title" />)
-
-    await waitFor(() => {
-      expect(
-        document.querySelector('.dnb-global-status__title').textContent
-      ).toContain('New title')
-    })
-    expect(
-      document.querySelectorAll('.dnb-global-status li')
-    ).toHaveLength(2)
-    expect(items).toEqual([{ text: 'Item A' }])
-  })
-
   it('should keep changed items when the title changes', async () => {
     const { rerender } = render(
       <GlobalStatus
@@ -1219,6 +1151,74 @@ describe('GlobalStatus component', () => {
         document.querySelector('.dnb-global-status__shell')
       ).toBeNull()
     })
+  })
+
+  it('should render frozen items without changing them', async () => {
+    const items = Object.freeze([
+      Object.freeze({ text: 'Item A' }),
+      Object.freeze({ text: 'Item B' }),
+    ])
+
+    render(
+      <GlobalStatus
+        id="frozen-items"
+        show
+        noAnimation
+        autoScroll={false}
+        title="Title"
+        items={items as unknown as GlobalStatusProps['items']}
+      />
+    )
+
+    expect(
+      Array.from(document.querySelectorAll('.dnb-global-status li')).map(
+        (element) => element.textContent
+      )
+    ).toEqual(['Item A', 'Item B'])
+
+    render(
+      <GlobalStatus.Add
+        id="frozen-items"
+        statusId="frozen-add"
+        title="Added"
+        items={
+          Object.freeze([
+            Object.freeze({ text: 'Item C' }),
+          ]) as unknown as GlobalStatusProps['items']
+        }
+      />
+    )
+
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll('.dnb-global-status li')
+      ).toHaveLength(3)
+    })
+  })
+
+  it('should not change the given items when item is also given', async () => {
+    const items = [{ text: 'Item A' }]
+    const props = {
+      id: 'item-and-items',
+      show: true,
+      noAnimation: true,
+      autoScroll: false,
+      items,
+      item: { text: 'Item B' },
+    }
+    const { rerender } = render(<GlobalStatus {...props} title="Title" />)
+
+    rerender(<GlobalStatus {...props} title="New title" />)
+
+    await waitFor(() => {
+      expect(
+        document.querySelector('.dnb-global-status__title').textContent
+      ).toContain('New title')
+    })
+    expect(
+      document.querySelectorAll('.dnb-global-status li')
+    ).toHaveLength(2)
+    expect(items).toEqual([{ text: 'Item A' }])
   })
 
   it('should generate itemId form React Element', async () => {
