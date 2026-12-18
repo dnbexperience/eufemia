@@ -1,4 +1,4 @@
-import { act, render, fireEvent } from '@testing-library/react'
+import { act, render, fireEvent, waitFor } from '@testing-library/react'
 import { axeComponent } from '../../../core/test-utils/testSetup'
 import FilterRoot from '../FilterRoot'
 import FilterActiveFilters from '../FilterActiveFilters'
@@ -164,6 +164,59 @@ describe('Filter.ActiveFilters', () => {
     expect(document.activeElement).toBe(
       document.querySelector('button[aria-expanded]')
     )
+  })
+
+  it('keeps focus on the next chip when a removal reaches the collapsible threshold', async () => {
+    function SetFilters() {
+      const ctx = useFilterContext()
+      return (
+        <button
+          data-testid="set"
+          onClick={() => {
+            ctx.setFilter('a', { value: 'a', label: 'A' })
+            ctx.setFilter('b', { value: 'b', label: 'B' })
+            ctx.setFilter('c', { value: 'c', label: 'C' })
+            ctx.setFilter('d', { value: 'd', label: 'D' })
+          }}
+        >
+          Set
+        </button>
+      )
+    }
+
+    render(
+      <FilterRoot>
+        <SetFilters />
+        <FilterPanelButton />
+        <FilterActiveFilters collapsibleThreshold={2} />
+      </FilterRoot>
+    )
+
+    fireEvent.click(document.querySelector('[data-testid="set"]'))
+    fireEvent.click(
+      document.querySelector('.dnb-accordion__tertiary-button')
+    )
+
+    const chip = (name: string) =>
+      Array.from(
+        document.querySelectorAll<HTMLButtonElement>('.dnb-chip__button')
+      ).find((button) => button.textContent.endsWith(name))
+
+    await waitFor(() => expect(chip('B')).toBeInTheDocument())
+
+    // 4 to 3 filters: still above the threshold
+    chip('B').focus()
+    fireEvent.keyDown(chip('B'), { key: 'Delete' })
+    await waitFor(() => expect(chip('B')).toBeUndefined())
+    expect(document.activeElement).toBe(chip('C'))
+
+    // 3 to 2 filters: the list stops being collapsible and mounts the chips again
+    fireEvent.keyDown(chip('C'), { key: 'Delete' })
+    await waitFor(() => expect(chip('C')).toBeUndefined())
+    expect(
+      document.querySelector('.dnb-accordion__tertiary-button')
+    ).not.toBeInTheDocument()
+    expect(document.activeElement).toBe(chip('D'))
   })
 
   it('removes filter when tag is clicked', () => {

@@ -4083,6 +4083,39 @@ describe('MultiSelection', () => {
       )
     })
 
+    it('moves focus to the search field when the last chip is removed in the inline variant', async () => {
+      render(
+        <Provider locale="en-GB">
+          <Field.MultiSelection
+            variant="inline"
+            data={[
+              { value: 'a', title: 'A' },
+              { value: 'b', title: 'B' },
+            ]}
+            value={['a']}
+            showSelectedTags
+            showSearchField
+          />
+        </Provider>
+      )
+
+      const chip = () =>
+        document.querySelector<HTMLButtonElement>(
+          '.dnb-forms-field-multi-selection__selected-items .dnb-chip__button'
+        )
+
+      await waitFor(() => expect(chip()).toBeInTheDocument())
+
+      chip().focus()
+      fireEvent.keyDown(chip(), { key: 'Delete' })
+      await waitFor(() => expect(chip()).not.toBeInTheDocument())
+      expect(document.activeElement).toBe(
+        document.querySelector(
+          '.dnb-forms-field-multi-selection__search input'
+        )
+      )
+    })
+
     it('renders disabled items as disabled chips and enabled items as removable chips', async () => {
       const data = [
         { value: 'option1', title: 'Option 1' },

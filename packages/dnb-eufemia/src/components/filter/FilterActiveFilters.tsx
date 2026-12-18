@@ -1,7 +1,8 @@
-import { useContext } from 'react'
+import { useContext, useRef } from 'react'
 import type { SyntheticEvent } from 'react'
 import { clsx } from 'clsx'
 import useId from '../../shared/helpers/useId'
+import useIsomorphicLayoutEffect from '../../shared/helpers/useIsomorphicLayoutEffect'
 import SharedContext from '../../shared/Context'
 import { FilterContext } from './FilterContext'
 import Chip from '../chip/Chip'
@@ -68,6 +69,31 @@ function FilterActiveFilters({
   const isCollapsible =
     collapsibleThreshold != null && entries.length > collapsibleThreshold
 
+  const containerRef = useRef<HTMLDivElement>(null)
+  const focusAfterRemoveRef = useRef<{ filterKey?: string } | null>(null)
+
+  // Crossing the collapsible threshold mounts the chips again, so the chip
+  // that got focus can be gone after the render: focus it again by its key.
+  useIsomorphicLayoutEffect(() => {
+    const pending = focusAfterRemoveRef.current
+    focusAfterRemoveRef.current = null
+
+    const active = document.activeElement
+    if (
+      !pending ||
+      (active && active !== document.body && active.isConnected)
+    ) {
+      return
+    }
+
+    const chip = Array.from(
+      containerRef.current?.querySelectorAll<HTMLButtonElement>(
+        '.dnb-chip__button'
+      ) ?? []
+    ).find((button) => button.value === pending.filterKey)
+    ;(chip ?? context.panelButtonRef.current)?.focus()
+  })
+
   const handleRemove = (filterKey: string, event: SyntheticEvent) => {
     // Keep the keyboard position: the next chip, the previous chip, or the panel button.
     const chip = event.currentTarget as HTMLButtonElement
@@ -89,6 +115,12 @@ function FilterActiveFilters({
     }
     onRemove?.(filterKey)
     nextFocus?.focus()
+    focusAfterRemoveRef.current = {
+      filterKey:
+        nextFocus instanceof HTMLButtonElement && nextFocus !== chip
+          ? nextFocus.value
+          : undefined,
+    }
   }
 
   const handleClearAll = () => {
@@ -127,7 +159,10 @@ function FilterActiveFilters({
   return (
     <HeightAnimation>
       {hasEntries && (
-        <div className={clsx('dnb-filter__active-filters', className)}>
+        <div
+          ref={containerRef}
+          className={clsx('dnb-filter__active-filters', className)}
+        >
           {isCollapsible ? (
             <>
               <Flex.Horizontal
