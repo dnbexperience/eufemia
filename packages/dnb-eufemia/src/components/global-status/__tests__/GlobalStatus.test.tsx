@@ -274,6 +274,64 @@ describe('GlobalStatus component', () => {
     )
   })
 
+  it('should use the default value for props set to undefined', async () => {
+    const props = {
+      id: 'prop-updates-undefined',
+      show: true,
+      noAnimation: true,
+      autoScroll: false,
+      title: 'Title',
+      items: [
+        {
+          text: 'Item',
+          statusAnchorUrl: '#item',
+          statusAnchorLabel: 'field',
+        },
+      ],
+    }
+    const anchor = () =>
+      document.querySelector('.dnb-global-status a').textContent
+    const closeButton = () =>
+      document.querySelector('.dnb-global-status__close-button')
+
+    const { rerender, unmount } = render(
+      <GlobalStatus
+        {...props}
+        statusAnchorText="Custom %s"
+        closeText="Custom close"
+      />
+    )
+
+    expect(anchor()).toBe('Custom field')
+    expect(closeButton().textContent).toBe('Custom close')
+
+    rerender(
+      <GlobalStatus
+        {...props}
+        statusAnchorText={undefined}
+        closeText={undefined}
+      />
+    )
+
+    await waitFor(() => {
+      expect(anchor()).toBe('Gå til field')
+    })
+    expect(closeButton().textContent).toBe('Lukk')
+
+    unmount()
+
+    render(
+      <GlobalStatus
+        {...props}
+        statusAnchorText={undefined}
+        closeText={undefined}
+      />
+    )
+
+    expect(anchor()).toBe('Gå til field')
+    expect(closeButton().textContent).toBe('Lukk')
+  })
+
   it('should keep changed items when the title changes', async () => {
     const { rerender } = render(
       <GlobalStatus
