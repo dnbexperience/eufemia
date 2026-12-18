@@ -8,7 +8,7 @@ import {
   DateFormat,
   Flex,
   Grid,
-  H3,
+  H2,
   Icon,
   IconPrimary,
 } from '@dnb/eufemia/src'
@@ -35,7 +35,7 @@ export const RootAndLabel = () => (
   <ComponentBox data-visual-test="stat-root-and-label">
     <Stat.Root>
       <Stat.Label>
-        <H3>Revenue growth</H3>
+        <H2>Revenue growth</H2>
       </Stat.Label>
       <Stat.Content direction="vertical">
         <Stat.Currency
