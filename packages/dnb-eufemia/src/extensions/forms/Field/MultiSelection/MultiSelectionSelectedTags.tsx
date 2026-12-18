@@ -122,7 +122,10 @@ export function MultiSelectionSelectedTags({
 /** Keep the keyboard position: the next chip, the previous chip, or the search field. */
 function getFocusAfterRemove(event: SyntheticEvent) {
   const chip = event.currentTarget as HTMLElement
-  const popover = chip.closest('.dnb-forms-field-multi-selection__popover')
+  // The popover holds the search field; the inline variant has it in the field itself
+  const container =
+    chip.closest('.dnb-forms-field-multi-selection__popover') ??
+    chip.closest('.dnb-forms-field-multi-selection')
   const chips = Array.from(
     chip
       .closest('.dnb-forms-field-multi-selection__selected-items__inner')
@@ -135,7 +138,7 @@ function getFocusAfterRemove(event: SyntheticEvent) {
   return (
     chips[index + 1] ??
     chips[index - 1] ??
-    popover?.querySelector<HTMLInputElement>(
+    container?.querySelector<HTMLInputElement>(
       '.dnb-forms-field-multi-selection__search input'
     )
   )

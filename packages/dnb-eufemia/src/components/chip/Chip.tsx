@@ -69,6 +69,9 @@ function Chip(localProps: ChipProps) {
     localProps.skeleton ?? groupContext?.skeleton ?? props.skeleton
   const iconSkeleton = skeleton === false ? false : undefined
 
+  const disabled = props.disabled ?? groupContext?.disabled
+  const readOnly = props.readOnly ?? groupContext?.readOnly
+
   const { removeLabel } = useTranslation().Chip
   const isRemovable = variant === 'removable'
   const singleSelection =
@@ -105,8 +108,8 @@ function Chip(localProps: ChipProps) {
       id={id}
       checked={checked}
       name={groupContext?.name ?? props.name}
-      disabled={props.disabled ?? groupContext?.disabled}
-      readOnly={props.readOnly ?? groupContext?.readOnly}
+      disabled={disabled}
+      readOnly={readOnly}
       skeleton={skeleton}
       aria-invalid={
         props['aria-invalid'] ??
@@ -205,8 +208,8 @@ function Chip(localProps: ChipProps) {
           (event.key === 'Delete' || event.key === 'Backspace') &&
           !event.repeat &&
           !event.defaultPrevented &&
-          !props.disabled &&
-          !props.readOnly
+          !disabled &&
+          !readOnly
         ) {
           event.preventDefault()
           onRemove?.({ value, event })

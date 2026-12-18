@@ -734,6 +734,46 @@ describe('Chip', () => {
       expect(onRemove).not.toHaveBeenCalled()
     })
 
+    it('does not call onRemove when the Chip.Group is disabled or read-only', async () => {
+      const user = userEvent.setup()
+      const onRemove = vi.fn()
+      render(
+        <>
+          <Chip.Group
+            label="Disabled group"
+            disabled
+            variant="removable"
+            selectionMode="multiple"
+          >
+            <Chip value="disabled" onRemove={onRemove}>
+              Disabled
+            </Chip>
+          </Chip.Group>
+          <Chip.Group
+            label="Read-only group"
+            readOnly
+            variant="removable"
+            selectionMode="multiple"
+          >
+            <Chip value="read-only" onRemove={onRemove}>
+              Read-only
+            </Chip>
+          </Chip.Group>
+        </>
+      )
+
+      const [disabled, readOnly] = Array.from(
+        document.querySelectorAll('button')
+      )
+      await user.click(disabled)
+      await user.click(readOnly)
+      for (const key of ['Delete', 'Backspace']) {
+        fireEvent.keyDown(disabled, { key })
+        fireEvent.keyDown(readOnly, { key })
+      }
+      expect(onRemove).not.toHaveBeenCalled()
+    })
+
     it('stays a button and does not change the selection in Chip.Group', async () => {
       const user = userEvent.setup()
       const onRemove = vi.fn()
