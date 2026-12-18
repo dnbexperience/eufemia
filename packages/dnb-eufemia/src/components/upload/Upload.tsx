@@ -25,6 +25,7 @@ import type { UploadFile, UploadAllProps } from './types'
 import UploadFileList from './UploadFileList'
 import UploadInfo, { UploadFileLimits } from './UploadInfo'
 import FormLabel from '../FormLabel'
+import Span from '../../elements/Span'
 
 export type * from './types'
 export { uploadDefaultProps }
@@ -225,9 +226,14 @@ function CompactLabel(props: {
     >
       <span>
         {title && (
-          <span id={`${id}-title`} className="dnb-lead">
+          <Span
+            id={`${id}-title`}
+            className="dnb-upload__title"
+            size="basis"
+            weight="medium"
+          >
             {title}
-          </span>
+          </Span>
         )}
         {title && text && <br />}
         {text && (

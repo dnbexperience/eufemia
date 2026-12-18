@@ -1,7 +1,6 @@
 import { useContext } from 'react'
 import type { ReactNode } from 'react'
 import { uploadDefaultProps, UploadContext } from './UploadContext'
-import Lead from '../../elements/Lead'
 import P from '../../elements/P'
 import Dl from '../../elements/Dl'
 import Dt from '../../elements/Dt'
@@ -109,9 +108,13 @@ const UploadInfo = () => {
       {(title || text) && (
         <Flex.Stack layoutEngine="css" gap="xx-small">
           {title && (
-            <Lead space="0" id={`${id}-title`} family="heading">
+            <P
+              id={`${id}-title`}
+              className="dnb-upload__title"
+              weight="medium"
+            >
               {title}
-            </Lead>
+            </P>
           )}
 
           {text && (
