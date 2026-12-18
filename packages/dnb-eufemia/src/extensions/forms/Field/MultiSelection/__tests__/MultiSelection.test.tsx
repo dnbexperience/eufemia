@@ -1989,6 +1989,32 @@ describe('MultiSelection', () => {
       ).toHaveTextContent('0 av 2 valgt')
     })
 
+    it('uses the default text in place of the selected tags when a selected value is missing from the list', async () => {
+      render(
+        <Provider locale="en-GB">
+          <Form.Handler defaultData={{ accounts: ['missing'] }}>
+            <Field.MultiSelection
+              path="/accounts"
+              label="Accounts"
+              placeholder="All accounts"
+              data={data}
+              showSelectedTags
+            />
+          </Form.Handler>
+        </Provider>
+      )
+
+      fireEvent.click(document.querySelector('.dnb-dropdown__trigger'))
+
+      await waitFor(() => {
+        expect(
+          document.querySelector(
+            '.dnb-forms-field-multi-selection__placeholder'
+          )
+        ).toHaveTextContent('Select one or more')
+      })
+    })
+
     it('uses the default text in place of the selected tags when the placeholder is empty', async () => {
       render(
         <Provider locale="en-GB">
