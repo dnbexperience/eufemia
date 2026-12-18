@@ -3,6 +3,7 @@ import {
   createElement,
   isValidElement,
   useContext,
+  useReducer,
   useRef,
 } from 'react'
 import type {
@@ -73,36 +74,49 @@ export function IterateOverSteps({
 }: {
   children: ReactNode
 }): ReactNode {
-  const childrenArrayRef = useRef<ReactNode[]>(undefined)
+  const stepsDataRef = useRef<StepsData>({})
 
   return (
     <>
       <CollectSteps
         key={getCalledComponentsKey(children)}
-        childrenArrayRef={childrenArrayRef}
+        stepsDataRef={stepsDataRef}
       >
         {children}
       </CollectSteps>
 
-      <RenderSteps childrenArrayRef={childrenArrayRef}>
-        {children}
-      </RenderSteps>
+      <RenderSteps stepsDataRef={stepsDataRef}>{children}</RenderSteps>
     </>
   )
+}
+
+type StepsData = {
+  /** The children collected by CollectSteps */
+  collected?: ReactNode[]
+
+  /** The children RenderSteps rendered last */
+  rendered?: ReactNode[]
+
+  forceUpdate?: () => void
 }
 
 // Renders after CollectSteps, so it gets the children it collected in the same render
 function RenderSteps({
   children,
-  childrenArrayRef,
+  stepsDataRef,
 }: {
   children: ReactNode
-  childrenArrayRef: RefObject<ReactNode[]>
+  stepsDataRef: RefObject<StepsData>
 }): ReactNode {
   const { mapOverChildrenRef } = useContext(WizardContext)
+  const [, forceUpdate] = useReducer(() => ({}), {})
+
+  const stepsData = stepsDataRef.current
+  stepsData.forceUpdate = forceUpdate
+  stepsData.rendered = stepsData.collected
 
   if (mapOverChildrenRef.current) {
-    return childrenArrayRef.current.map((child, index) => {
+    return stepsData.collected.map((child, index) => {
       return (
         <WizardStepContext key={index} value={{ index }}>
           {child}
@@ -116,10 +130,10 @@ function RenderSteps({
 
 function CollectSteps({
   children,
-  childrenArrayRef,
+  stepsDataRef,
 }: {
   children: ReactNode
-  childrenArrayRef: RefObject<ReactNode[]>
+  stepsDataRef: RefObject<StepsData>
 }): ReactNode {
   const {
     check,
@@ -131,6 +145,7 @@ function CollectSteps({
     prerenderFieldProps,
     prerenderFieldPropsRef,
     hasErrorInOtherStepRef,
+    mapOverChildrenRef,
   } = useContext(WizardContext)
 
   const { collectStepsData } = useCollectStepsData()
@@ -224,7 +239,19 @@ function CollectSteps({
     updateTitlesRef.current?.()
   }, [totalSteps, updateTitlesRef])
 
-  childrenArrayRef.current = childrenArray
+  stepsDataRef.current.collected = childrenArray
+
+  // A hook in a called child can render only this collector,
+  // then the mapped steps have to render the new children too
+  useLayoutEffect(() => {
+    const stepsData = stepsDataRef.current
+    if (
+      mapOverChildrenRef.current &&
+      stepsData.rendered !== stepsData.collected
+    ) {
+      stepsData.forceUpdate?.()
+    }
+  })
 
   return null
 }

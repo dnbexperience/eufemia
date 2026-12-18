@@ -1,4 +1,9 @@
-import { StrictMode, useContext, useEffect } from 'react'
+import {
+  StrictMode,
+  useContext,
+  useEffect,
+  useSyncExternalStore,
+} from 'react'
 import {
   act,
   fireEvent,
@@ -346,6 +351,56 @@ describe('Wizard.Container', () => {
   })
 
   describe('StrictMode', () => {
+    it('should update a wrapped step without id and title when its own hook changes', async () => {
+      let value = 0
+      const listeners = new Set<() => void>()
+      const store = {
+        get: () => value,
+        set: (next: number) => {
+          value = next
+          listeners.forEach((listener) => listener())
+        },
+        subscribe: (listener: () => void) => {
+          listeners.add(listener)
+          return () => listeners.delete(listener)
+        },
+      }
+
+      const Step2 = () => {
+        const storeValue = useSyncExternalStore(
+          store.subscribe,
+          store.get,
+          store.get
+        )
+        return (
+          <Wizard.Step>
+            <output>Value {storeValue}</output>
+          </Wizard.Step>
+        )
+      }
+
+      render(
+        <StrictMode>
+          <Form.Handler>
+            <Wizard.Container initialActiveIndex={1}>
+              <Wizard.Step>
+                <output>Step 1</output>
+              </Wizard.Step>
+              <Step2 />
+            </Wizard.Container>
+          </Form.Handler>
+        </StrictMode>
+      )
+
+      expect(output()).toHaveTextContent('Value 0')
+
+      await act(async () => {
+        store.set(7)
+      })
+
+      expect(output()).toHaveTextContent('Value 7')
+    })
+
     it('should support rendering without id and title', async () => {
       const Step1 = () => (
         <Wizard.Step>
