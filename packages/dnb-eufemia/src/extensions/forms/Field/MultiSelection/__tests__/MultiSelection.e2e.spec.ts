@@ -412,3 +412,42 @@ test('shows the clear search tooltip above the popover on keyboard focus', async
     )
     .toBe(true)
 })
+
+test('keeps the confirm and cancel buttons inside the popover on a narrow phone', async ({
+  page,
+}) => {
+  // 360px is below the x-small breakpoint, where the popover width follows the viewport
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto(
+    '/web/forms/base-fields/MultiSelection/#with-confirm-and-cancel'
+  )
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-portal-ready',
+    'true'
+  )
+
+  await page
+    .locator('[data-visual-test="multi-selection-confirm-cancel"]')
+    .getByRole('button', { name: 'Select cities' })
+    .click()
+  const popover = page.locator(
+    '.dnb-forms-field-multi-selection__popover.dnb-popover--active'
+  )
+  const actions = popover.locator(
+    '.dnb-forms-field-multi-selection__actions button'
+  )
+  await expect(actions).toHaveCount(2)
+
+  const overflow = await popover.evaluate((element) => {
+    const { left, right } = element.getBoundingClientRect()
+    return Array.from(
+      element.querySelectorAll(
+        '.dnb-forms-field-multi-selection__actions button'
+      )
+    ).map((button) => {
+      const rect = button.getBoundingClientRect()
+      return Math.max(left - rect.left, rect.right - right, 0)
+    })
+  })
+  expect(overflow).toEqual([0, 0])
+})
