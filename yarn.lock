@@ -2755,7 +2755,7 @@ __metadata:
     ora: "npm:5.4.1"
     playwright: "npm:1.65.0-alpha-2026-10-24"
     pngjs: "npm:7.0.0"
-    postcss: "npm:8.5.32"
+    postcss: "npm:8.5.35"
     postcss-preset-env: "npm:11.2.1"
     postcss-selector-parser: "npm:7.1.8"
     prettier: "npm:3.8.1"
@@ -2773,7 +2773,7 @@ __metadata:
     stylelint-config-standard-scss: "npm:15.0.1"
     stylelint-scss: "npm:6.14.0"
     svgo: "npm:3.3.5"
-    tar: "npm:8.1.6"
+    tar: "npm:8.1.9"
     tsdown: "npm:0.23.10"
     typescript: "npm:6.0.3"
     vd-tool: "npm:4.0.2"
@@ -8813,7 +8813,7 @@ __metadata:
     react-live: "npm:5.0.1"
     react-live-ssr-adapter: "workspace:*"
     react-markdown: "npm:9.1.0"
-    react-router: "npm:8.5.2"
+    react-router: "npm:8.5.5"
     remark-frontmatter: "npm:5.0.0"
     remark-gfm: "npm:4.0.1"
     repo-utils: "workspace:*"
@@ -16076,14 +16076,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"postcss@npm:8.5.32, postcss@npm:^8.4.47, postcss@npm:^8.5.32, postcss@npm:^8.5.6":
-  version: 8.5.32
-  resolution: "postcss@npm:8.5.32"
+"postcss@npm:8.5.35, postcss@npm:^8.4.47, postcss@npm:^8.5.32, postcss@npm:^8.5.6":
+  version: 8.5.35
+  resolution: "postcss@npm:8.5.35"
   dependencies:
     nanoid: "npm:^3.3.20"
     picocolors: "npm:^1.1.1"
-    source-map-js: "npm:^1.2.2"
-  checksum: 10/c86fd279d9f29d34bbec6482e01f54effe00eaf8f4dadbe17f8345d11eac68439da45d642b04bfb5d704886f665d2c31f9a0904f2a3f1b9f8098ee0894f76cea
+    source-map-js: "npm:^1.3.0"
+  checksum: 10/805eb45fd74ef3382441bf5a527072126178fd3350c512c24da271b72fb29b862e2b96fd58fa06effd6c85726bdc96a2103b8830d4aecad0e9efd3277e18a722
   languageName: node
   linkType: hard
 
@@ -16532,9 +16532,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-router@npm:8.5.2":
-  version: 8.5.2
-  resolution: "react-router@npm:8.5.2"
+"react-router@npm:8.5.5":
+  version: 8.5.5
+  resolution: "react-router@npm:8.5.5"
   dependencies:
     "@remix-run/route-pattern": "npm:^0.22.1"
     cookie-es: "npm:^3.1.1"
@@ -16550,7 +16550,7 @@ __metadata:
       optional: true
     react-dom:
       optional: true
-  checksum: 10/b3fb514b2690ed03458cec39735f3afae1f3a5d8ef3ce0b05d61d79a5da653e352b265cbad596b201810105b865a1cdfa8841e5bb9fd9a34f8560c635269210e
+  checksum: 10/1ad711d2da4c80676fb066063c271f09c451f020be52d7318d9057af331faa43a6d9181a7fa5af1f727ac3b6d11ccca9918e1449f29b312e3e771804faa216f7
   languageName: node
   linkType: hard
 
@@ -17832,10 +17832,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"source-map-js@npm:>=0.6.2 <2.0.0, source-map-js@npm:^1.0.1, source-map-js@npm:^1.2.1, source-map-js@npm:^1.2.2":
-  version: 1.2.2
-  resolution: "source-map-js@npm:1.2.2"
-  checksum: 10/4807c894bb6280c8b84886159b96080e3996f42c6e8015e647881edfd4f955f6024ceebb8bb40d33ce8b106e24b2e29c133575e1c60c01c8aae57a05fdf17761
+"source-map-js@npm:>=0.6.2 <2.0.0, source-map-js@npm:^1.0.1, source-map-js@npm:^1.2.1, source-map-js@npm:^1.3.0":
+  version: 1.3.0
+  resolution: "source-map-js@npm:1.3.0"
+  checksum: 10/69446094b672c6f6117282462f8b4c97d6cc4a03ef376b14cc1ce7f35e10931bb4cc5e03dffcc6477692653bf88e1597d613bf714683e6815f492ed6aed062f2
   languageName: node
   linkType: hard
 
@@ -18535,10 +18535,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tar@npm:8.1.6":
-  version: 8.1.6
-  resolution: "tar@npm:8.1.6"
-  checksum: 10/0d34bab6e5fa1aa7f3191362251fbda88fa36bf2317754922ba12e66bfe51352ec81c84af8a04cdcecb7ccb8504d6b96284442c132e35bd6c58b1921d43a2e1f
+"tar@npm:8.1.9":
+  version: 8.1.9
+  resolution: "tar@npm:8.1.9"
+  checksum: 10/79a84535f1b7d84bcae0575194b04d24e46529fc002488c95b347e996929d1c23cca76995382c3f001652327ed48a9bb90bb0bf5527dfb382da89a9ff69185a7
   languageName: node
   linkType: hard
 
