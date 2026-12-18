@@ -1,9 +1,10 @@
 import { useContext } from 'react'
+import type { SyntheticEvent } from 'react'
 import { clsx } from 'clsx'
 import useId from '../../shared/helpers/useId'
 import SharedContext from '../../shared/Context'
 import { FilterContext } from './FilterContext'
-import Tag from '../tag/Tag'
+import Chip from '../chip/Chip'
 import HeightAnimation from '../height-animation/HeightAnimation'
 import Accordion from '../accordion/Accordion'
 import Button from '../button/Button'
@@ -16,11 +17,11 @@ export type FilterActiveFiltersProps = {
    */
   label?: string
   /**
-   * When `true`, each tag is prefixed with the category name (e.g. "Betalingstype: Kort" instead of "Kort").
+   * When `true`, each chip is prefixed with the category name (e.g. "Betalingstype: Kort" instead of "Kort").
    */
   showCategoryLabel?: boolean
   /**
-   * When the number of active filters exceeds this threshold, tags are shown inside a collapsible accordion with a scrollable area and a "Clear all" button.
+   * When the number of active filters exceeds this threshold, chips are shown inside a collapsible accordion with a scrollable area and a "Clear all" button.
    */
   collapsibleThreshold?: number
   /**
@@ -28,7 +29,7 @@ export type FilterActiveFiltersProps = {
    */
   openOnFind?: boolean
   /**
-   * Called when a filter tag is removed by the user. Receives the `filterKey` of the removed filter.
+   * Called when a filter chip is removed by the user. Receives the `filterKey` of the removed filter.
    */
   onRemove?: (filterKey: string) => void
   /**
@@ -67,13 +68,27 @@ function FilterActiveFilters({
   const isCollapsible =
     collapsibleThreshold != null && entries.length > collapsibleThreshold
 
-  const handleRemove = (filterKey: string) => {
+  const handleRemove = (filterKey: string, event: SyntheticEvent) => {
+    // Keep the keyboard position: the next chip, the previous chip, or the panel button.
+    const chip = event.currentTarget as HTMLButtonElement
+    const chips = Array.from(
+      chip
+        .closest('.dnb-chip-group')
+        ?.querySelectorAll<HTMLButtonElement>('.dnb-chip__button') ?? []
+    )
+    const index = chips.indexOf(chip)
+    const nextFocus =
+      chips[index + 1] ??
+      chips[index - 1] ??
+      context.panelButtonRef.current
+
     if (context.behavior === 'manual') {
       context.removeAppliedFilter(filterKey)
     } else {
       context.removeFilter(filterKey)
     }
     onRemove?.(filterKey)
+    nextFocus?.focus()
   }
 
   const handleClearAll = () => {
@@ -83,7 +98,13 @@ function FilterActiveFilters({
   }
 
   const tags = (
-    <Tag.Group label={resolvedLabel}>
+    <Chip.Group
+      label={resolvedLabel}
+      labelSrOnly
+      variant="removable"
+      selectionMode="multiple"
+      rowGap="x-small"
+    >
       {entries.map(([filterKey, filterValue]) => {
         const tagLabel =
           showCategoryLabel && filterValue.categoryLabel
@@ -91,16 +112,16 @@ function FilterActiveFilters({
             : filterValue.label
 
         return (
-          <Tag
+          <Chip
             key={filterKey}
-            variant="removable"
-            onClick={() => handleRemove(filterKey)}
+            value={filterKey}
+            onRemove={({ event }) => handleRemove(filterKey, event)}
           >
             {tagLabel}
-          </Tag>
+          </Chip>
         )
       })}
-    </Tag.Group>
+    </Chip.Group>
   )
 
   return (

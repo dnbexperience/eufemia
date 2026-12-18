@@ -47,7 +47,7 @@ describe('Filter.ActiveFilters', () => {
 
     fireEvent.click(document.querySelector('button'))
 
-    const tag = document.querySelector('.dnb-tag')
+    const tag = document.querySelector('.dnb-chip__button')
 
     expect(tag).toBeInTheDocument()
     expect(tag.textContent).toContain('Innkommende')
@@ -80,7 +80,7 @@ describe('Filter.ActiveFilters', () => {
 
     fireEvent.click(document.querySelector('button'))
 
-    const tag = document.querySelector('.dnb-tag')
+    const tag = document.querySelector('.dnb-chip__button')
 
     expect(tag.textContent).toContain('Betalingstype: Innkommende')
   })
@@ -112,10 +112,58 @@ describe('Filter.ActiveFilters', () => {
 
     fireEvent.click(document.querySelector('button'))
 
-    const tag = document.querySelector('.dnb-tag')
+    const tag = document.querySelector('.dnb-chip__button')
 
     expect(tag.textContent).toContain('Innkommende')
     expect(tag.textContent).not.toContain('Betalingstype')
+  })
+
+  it('moves focus to the next chip, the previous chip, and then the panel button when filters are removed', () => {
+    function SetFilters() {
+      const ctx = useFilterContext()
+      return (
+        <button
+          data-testid="set"
+          onClick={() => {
+            ctx.setFilter('a', { value: 'a', label: 'A' })
+            ctx.setFilter('b', { value: 'b', label: 'B' })
+            ctx.setFilter('c', { value: 'c', label: 'C' })
+          }}
+        >
+          Set
+        </button>
+      )
+    }
+
+    render(
+      <FilterRoot>
+        <SetFilters />
+        <FilterPanelButton />
+        <FilterActiveFilters />
+      </FilterRoot>
+    )
+
+    fireEvent.click(document.querySelector('[data-testid="set"]'))
+
+    const chip = (name: string) =>
+      Array.from(
+        document.querySelectorAll<HTMLButtonElement>('.dnb-chip__button')
+      ).find((button) => button.textContent.endsWith(name))
+
+    chip('B').focus()
+    fireEvent.keyDown(chip('B'), { key: 'Delete' })
+    expect(chip('B')).toBeUndefined()
+    expect(document.activeElement).toBe(chip('C'))
+
+    fireEvent.click(chip('C'))
+    expect(chip('C')).toBeUndefined()
+    expect(document.activeElement).toBe(chip('A'))
+
+    fireEvent.click(chip('A'))
+    expect(chip('A')).toBeUndefined()
+    expect(document.activeElement).toBe(
+      document.querySelector('button[aria-expanded]')
+    )
   })
 
   it('removes filter when tag is clicked', () => {
@@ -152,9 +200,7 @@ describe('Filter.ActiveFilters', () => {
       document.querySelector('[data-testid="count"]').textContent
     ).toBe('1')
 
-    const removeButton = document.querySelector(
-      '.dnb-tag.dnb-tag--removable'
-    )
+    const removeButton = document.querySelector('.dnb-chip__button')
     fireEvent.click(removeButton)
 
     expect(
@@ -186,7 +232,7 @@ describe('Filter.ActiveFilters', () => {
     const checkbox = document.querySelector('.dnb-checkbox__input')
     fireEvent.click(checkbox)
 
-    const tag = document.querySelector('.dnb-tag')
+    const tag = document.querySelector('.dnb-chip__button')
 
     expect(tag).toBeInTheDocument()
     expect(tag.textContent).toContain('Card')
@@ -219,9 +265,7 @@ describe('Filter.ActiveFilters events', () => {
 
     fireEvent.click(document.querySelector('button'))
 
-    const removeButton = document.querySelector(
-      '.dnb-tag.dnb-tag--removable'
-    )
+    const removeButton = document.querySelector('.dnb-chip__button')
     fireEvent.click(removeButton)
 
     expect(onRemove).toHaveBeenCalledTimes(1)
@@ -604,7 +648,7 @@ describe('Filter.ActiveFilters collapsible', () => {
     )
     fireEvent.click(accordionButton)
 
-    const tags = document.querySelectorAll('.dnb-tag')
+    const tags = document.querySelectorAll('.dnb-chip__button')
 
     expect(tags.length).toBe(6)
   })

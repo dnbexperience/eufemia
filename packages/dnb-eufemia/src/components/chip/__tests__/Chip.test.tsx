@@ -641,6 +641,153 @@ describe('Chip', () => {
       )
     ).toBeChecked()
   })
+
+  describe('variant="removable"', () => {
+    it('is a plain button named "Remove …" that is not a toggle or a form value', () => {
+      render(
+        <form>
+          <Chip variant="removable" name="filters" value="savings">
+            Savings
+          </Chip>
+        </form>
+      )
+
+      const button = document.querySelector('button')
+      expect(button).toHaveAttribute('type', 'button')
+      expect(button).not.toHaveAttribute('aria-pressed')
+      expect(button).toHaveAccessibleName('Fjern Savings')
+      expect(document.querySelector('input')).toBeNull()
+      expect(document.querySelector('.dnb-chip__action')).toHaveAttribute(
+        'aria-hidden'
+      )
+    })
+
+    it('calls onRemove with the value on click, Enter, Space, Delete and Backspace', async () => {
+      const user = userEvent.setup()
+      const onRemove = vi.fn()
+      const onChange = vi.fn()
+      render(
+        <Chip
+          variant="removable"
+          value={1}
+          onRemove={onRemove}
+          onChange={onChange}
+        >
+          Savings
+        </Chip>
+      )
+
+      const button = document.querySelector('button')
+      await user.click(button)
+      expect(onRemove).toHaveBeenCalledTimes(1)
+      expect(onRemove).toHaveBeenLastCalledWith({
+        value: 1,
+        event: expect.objectContaining({ type: 'click' }),
+      })
+
+      for (const key of ['{Enter}', ' ', '{Delete}', '{Backspace}']) {
+        await user.keyboard(key)
+      }
+      expect(onRemove).toHaveBeenCalledTimes(5)
+      expect(onRemove).toHaveBeenLastCalledWith({
+        value: 1,
+        event: expect.objectContaining({ key: 'Backspace' }),
+      })
+      expect(onChange).not.toHaveBeenCalled()
+    })
+
+    it('calls onRemove once when Delete is held down', () => {
+      const onRemove = vi.fn()
+      render(
+        <Chip variant="removable" onRemove={onRemove}>
+          Savings
+        </Chip>
+      )
+
+      const button = document.querySelector('button')
+      fireEvent.keyDown(button, { key: 'Delete' })
+      fireEvent.keyDown(button, { key: 'Delete', repeat: true })
+      expect(onRemove).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not call onRemove when disabled or read-only', async () => {
+      const user = userEvent.setup()
+      const onRemove = vi.fn()
+      render(
+        <>
+          <Chip variant="removable" disabled onRemove={onRemove}>
+            Disabled
+          </Chip>
+          <Chip variant="removable" readOnly onRemove={onRemove}>
+            Read-only
+          </Chip>
+        </>
+      )
+
+      const [disabled, readOnly] = Array.from(
+        document.querySelectorAll('button')
+      )
+      await user.click(disabled)
+      await user.click(readOnly)
+      fireEvent.keyDown(disabled, { key: 'Delete' })
+      fireEvent.keyDown(readOnly, { key: 'Delete' })
+      expect(onRemove).not.toHaveBeenCalled()
+    })
+
+    it('stays a button and does not change the selection in Chip.Group', async () => {
+      const user = userEvent.setup()
+      const onRemove = vi.fn()
+      const onGroupChange = vi.fn()
+      render(
+        <Chip.Group
+          label="Active filters"
+          variant="removable"
+          onChange={onGroupChange}
+        >
+          <Chip value="a" onRemove={onRemove}>
+            A
+          </Chip>
+          <Chip value="b" onRemove={onRemove}>
+            B
+          </Chip>
+        </Chip.Group>
+      )
+
+      expect(document.querySelectorAll('input')).toHaveLength(0)
+      expect(document.querySelectorAll('button')).toHaveLength(2)
+
+      await user.click(document.querySelectorAll('button')[1])
+      expect(onRemove).toHaveBeenCalledWith(
+        expect.objectContaining({ value: 'b' })
+      )
+      expect(onGroupChange).not.toHaveBeenCalled()
+    })
+
+    it('uses the translated remove label', () => {
+      render(
+        <Provider locale="en-GB">
+          <Chip variant="removable">Savings</Chip>
+        </Provider>
+      )
+
+      expect(document.querySelector('button')).toHaveAccessibleName(
+        'Remove Savings'
+      )
+    })
+
+    it('should validate with ARIA rules', async () => {
+      const result = render(
+        <Chip.Group label="Active filters" variant="removable">
+          <Chip value="a">A</Chip>
+          <Chip value="b" disabled>
+            B
+          </Chip>
+        </Chip.Group>
+      )
+
+      expect(await axeComponent(result)).toHaveNoViolations()
+    })
+  })
 })
 
 function expectSelected(control: ChipElement, checked: boolean) {

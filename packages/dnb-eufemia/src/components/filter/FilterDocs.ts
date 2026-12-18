@@ -137,12 +137,12 @@ export const ActiveFiltersProperties: PropertiesTableProps = {
     status: 'optional',
   },
   showCategoryLabel: {
-    doc: 'When `true`, each tag is prefixed with the category name (e.g. "Betalingstype: Kort" instead of "Kort").',
+    doc: 'When `true`, each chip is prefixed with the category name (e.g. "Betalingstype: Kort" instead of "Kort").',
     type: 'boolean',
     status: 'optional',
   },
   collapsibleThreshold: {
-    doc: 'When the number of active filters exceeds this threshold, tags are shown inside a collapsible accordion with a scrollable area and a "Clear all" button.',
+    doc: 'When the number of active filters exceeds this threshold, chips are shown inside a collapsible accordion with a scrollable area and a "Clear all" button.',
     type: 'number',
     status: 'optional',
   },
@@ -514,7 +514,7 @@ export const SearchEvents: PropertiesTableProps = {
 
 export const ActiveFiltersEvents: PropertiesTableProps = {
   onRemove: {
-    doc: 'Called when a filter tag is removed by the user. Receives the `filterKey` of the removed filter.',
+    doc: 'Called when a filter chip is removed by the user. Receives the `filterKey` of the removed filter.',
     type: '(filterKey: string) => void',
     status: 'optional',
   },

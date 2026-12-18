@@ -1,10 +1,11 @@
 import { Fragment } from 'react'
+import type { SyntheticEvent } from 'react'
 import {
   Accordion,
   Button,
+  Chip,
   Flex,
   HeightAnimation,
-  Tag,
 } from '../../../../components'
 import { P } from '../../../../elements'
 import ScrollView from '../../../../components/scroll-view/ScrollView'
@@ -49,16 +50,19 @@ export function MultiSelectionSelectedTags({
     <ScrollView className="dnb-forms-field-multi-selection__selected-items__inner">
       {selectedItems.length > 0 ? (
         selectedItems.map((item) => (
-          <Tag
+          <Chip
             key={item.value}
-            variant={item.disabled ? 'default' : 'removable'}
-            hasLabel
-            onClick={
-              item.disabled ? undefined : () => onRemoveTag(item.value)
-            }
+            variant="removable"
+            value={item.value}
+            disabled={disabled || item.disabled}
+            onRemove={({ value, event }) => {
+              const nextFocus = getFocusAfterRemove(event)
+              onRemoveTag(value)
+              nextFocus?.focus()
+            }}
           >
             {item.title}
-          </Tag>
+          </Chip>
         ))
       ) : (
         <P className="dnb-forms-field-multi-selection__placeholder">
@@ -112,5 +116,27 @@ export function MultiSelectionSelectedTags({
         </HeightAnimation>
       )}
     </Fragment>
+  )
+}
+
+/** Keep the keyboard position: the next chip, the previous chip, or the search field. */
+function getFocusAfterRemove(event: SyntheticEvent) {
+  const chip = event.currentTarget as HTMLElement
+  const popover = chip.closest('.dnb-forms-field-multi-selection__popover')
+  const chips = Array.from(
+    chip
+      .closest('.dnb-forms-field-multi-selection__selected-items__inner')
+      ?.querySelectorAll<HTMLButtonElement>(
+        '.dnb-chip__button:not(:disabled)'
+      ) ?? []
+  )
+  const index = chips.indexOf(chip as HTMLButtonElement)
+
+  return (
+    chips[index + 1] ??
+    chips[index - 1] ??
+    popover?.querySelector<HTMLInputElement>(
+      '.dnb-forms-field-multi-selection__search input'
+    )
   )
 }
