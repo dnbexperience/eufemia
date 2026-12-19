@@ -58,7 +58,7 @@ it('checks scheduled runs first', async () => {
   const request = respond()
   const report = await check(request)
   expect(report.status).toBe('healthy')
-  expect(report.checks).toHaveLength(8)
+  expect(report.checks).toHaveLength(9)
   for (const [url, init] of request.mock.calls) {
     expect(new URL(String(url)).searchParams.toString()).toBe(
       'event=schedule&per_page=1'
@@ -66,7 +66,7 @@ it('checks scheduled runs first', async () => {
     expect(new Headers(init?.headers).has('Authorization')).toBe(false)
     expect(init?.redirect).toBe('error')
   }
-  expect(request).toHaveBeenCalledTimes(8)
+  expect(request).toHaveBeenCalledTimes(9)
 })
 
 it.each(['dependency-audit.yml', 'codeql-analysis.yml'])(
@@ -198,7 +198,7 @@ it('retries recovery requests and reports a GitHub error if recovery cannot be c
       ([url]) => new URL(String(url)).searchParams.get('event') === 'push'
     )
   ).toHaveLength(3)
-  expect(report.checks.filter(({ ok }) => ok)).toHaveLength(7)
+  expect(report.checks.filter(({ ok }) => ok)).toHaveLength(8)
   expect(report.checks.find(({ ok }) => !ok)?.detail).toContain(
     'HTTP 503 from GitHub'
   )
@@ -226,7 +226,7 @@ it.each([
       [socialImages]: [{ ...success, conclusion }],
     })
     const report = await check(request)
-    expect(request).toHaveBeenCalledTimes(8)
+    expect(request).toHaveBeenCalledTimes(9)
     expect(report.status).toBe('unhealthy')
     expect(report.checks.filter(({ ok }) => !ok)).toEqual([
       {
@@ -280,7 +280,7 @@ it('retries GitHub API failures without losing results for other workflows', asy
       String(url).includes(socialImages)
     )
   ).toHaveLength(3)
-  expect(report.checks.filter(({ ok }) => ok)).toHaveLength(7)
+  expect(report.checks.filter(({ ok }) => ok)).toHaveLength(8)
   expect(report.checks.find(({ ok }) => !ok)?.detail).toContain(
     'HTTP 503 from GitHub'
   )

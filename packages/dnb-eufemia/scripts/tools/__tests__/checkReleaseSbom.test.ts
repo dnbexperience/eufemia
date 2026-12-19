@@ -45,7 +45,7 @@ describe('checkReleases', () => {
     expect(verify).toHaveBeenCalledWith('11.17.0')
   })
 
-  it('skips 10.x versions, whose release workflow generates no SBOM', async () => {
+  it('checks the versions of a maintenance branch too', async () => {
     const getAssets = vi.fn(allAssets)
     const verify = vi.fn(async () => undefined)
 
@@ -57,9 +57,12 @@ describe('checkReleases', () => {
       verify,
     })
 
-    expect(results).toEqual([{ version: '11.17.0', problems: [] }])
-    expect(getAssets).toHaveBeenCalledTimes(1)
-    expect(verify).toHaveBeenCalledTimes(1)
+    expect(results).toEqual([
+      { version: '10.104.3', problems: [] },
+      { version: '11.17.0', problems: [] },
+    ])
+    expect(getAssets).toHaveBeenCalledWith('10.104.3')
+    expect(verify).toHaveBeenCalledWith('10.104.3')
   })
 
   it('reports a version without a GitHub release', async () => {

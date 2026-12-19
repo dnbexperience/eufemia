@@ -6,6 +6,9 @@ rules:
   dangerous-triggers:
     ignore:
       - release-sbom-check.yml
+      # Checks out main, never the pull request, and passes untrusted values
+      # only through environment variables.
+      - backport.yml
 
   # Runs the end-to-end tests and publishes nothing built in the run.
   cache-poisoning:

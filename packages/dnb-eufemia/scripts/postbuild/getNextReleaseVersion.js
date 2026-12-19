@@ -151,8 +151,9 @@ async function resolveNextReleaseVersion(cwd) {
     )
 
     // The branch is already known to be one semantic-release publishes from, so
-    // no result means the commits do not warrant a release
-    return result ? result.nextRelease.version : null
+    // no next release means the commits do not warrant one. A result can also
+    // only report releases it would add to a channel.
+    return result?.nextRelease?.version ?? null
   } catch (error) {
     throw new Error(`${error.message}\n${log.read()}`, { cause: error })
   } finally {
