@@ -218,7 +218,7 @@ exports[`Tabs scss > has to match style dependencies css 1`] = `
   }
   html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-tabs__button:hover:not([aria-disabled=true])::after {
     height: 2px;
-    border-radius: var(--token-radius-sm);
+    border-radius: var(--token-radius-xs);
     background-color: var(--tab-title-border--hover);
   }
 }
@@ -262,7 +262,7 @@ exports[`Tabs scss > has to match style dependencies css 1`] = `
 }
 .dnb-tabs__button:not([aria-disabled=true]):active::after {
   height: 2px;
-  border-radius: var(--token-radius-sm);
+  border-radius: var(--token-radius-xs);
   background-color: var(--tab-title-border--active);
 }
 html:not([data-whatintent=touch]) .dnb-tabs__button:hover:not([aria-disabled=true]):active {
@@ -281,7 +281,7 @@ html:not([data-whatintent=touch]) .dnb-tabs__button:hover:not([aria-disabled=tru
 }
 .dnb-tabs__button:not([aria-disabled=true]).selected::after {
   height: 2px;
-  border-radius: var(--token-radius-sm);
+  border-radius: var(--token-radius-xs);
   background-color: var(--tab-title-border--selected);
 }
 @media (forced-colors: active) {
@@ -372,7 +372,7 @@ html:not([data-whatintent=touch]) .dnb-tabs__button:hover:not([aria-disabled=tru
   height: 2px;
   pointer-events: none;
   opacity: 0;
-  border-radius: var(--token-radius-sm);
+  border-radius: var(--token-radius-xs);
   background-color: var(--tab-title-border--selected);
   transform: translateX(var(--tabs-selection-x, 0));
 }
@@ -474,7 +474,7 @@ html:not([data-whatintent=touch]) .dnb-tabs__button:hover:not([aria-disabled=tru
 .dnb-tabs__button__title:has(> .dnb-badge)::after {
   bottom: -0.25rem;
   height: var(--tab-title-border-height);
-  border-radius: var(--token-radius-sm);
+  border-radius: var(--token-radius-xs);
   background-color: var(--tab-title-border);
 }
 .dnb-tabs__button:has(.dnb-tabs__button__title > .dnb-badge) {
@@ -700,7 +700,7 @@ exports[`Tabs scss > have to match default theme snapshot 1`] = `
   }
   html:not([data-whatintent=touch], [data-whatintent=keyboard]) .dnb-tabs__button:hover:not([aria-disabled=true])::after {
     height: 2px;
-    border-radius: var(--token-radius-sm);
+    border-radius: var(--token-radius-xs);
     background-color: var(--tab-title-border--hover);
   }
 }
@@ -744,7 +744,7 @@ exports[`Tabs scss > have to match default theme snapshot 1`] = `
 }
 .dnb-tabs__button:not([aria-disabled=true]):active::after {
   height: 2px;
-  border-radius: var(--token-radius-sm);
+  border-radius: var(--token-radius-xs);
   background-color: var(--tab-title-border--active);
 }
 html:not([data-whatintent=touch]) .dnb-tabs__button:hover:not([aria-disabled=true]):active {
@@ -763,7 +763,7 @@ html:not([data-whatintent=touch]) .dnb-tabs__button:hover:not([aria-disabled=tru
 }
 .dnb-tabs__button:not([aria-disabled=true]).selected::after {
   height: 2px;
-  border-radius: var(--token-radius-sm);
+  border-radius: var(--token-radius-xs);
   background-color: var(--tab-title-border--selected);
 }
 @media (forced-colors: active) {
@@ -854,7 +854,7 @@ html:not([data-whatintent=touch]) .dnb-tabs__button:hover:not([aria-disabled=tru
   height: 2px;
   pointer-events: none;
   opacity: 0;
-  border-radius: var(--token-radius-sm);
+  border-radius: var(--token-radius-xs);
   background-color: var(--tab-title-border--selected);
   transform: translateX(var(--tabs-selection-x, 0));
 }
@@ -956,7 +956,7 @@ html:not([data-whatintent=touch]) .dnb-tabs__button:hover:not([aria-disabled=tru
 .dnb-tabs__button__title:has(> .dnb-badge)::after {
   bottom: -0.25rem;
   height: var(--tab-title-border-height);
-  border-radius: var(--token-radius-sm);
+  border-radius: var(--token-radius-xs);
   background-color: var(--tab-title-border);
 }
 .dnb-tabs__button:has(.dnb-tabs__button__title > .dnb-badge) {

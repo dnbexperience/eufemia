@@ -234,7 +234,7 @@
 
       &::after {
         height: 2px;
-        border-radius: var(--token-radius-sm);
+        border-radius: var(--token-radius-xs);
         background-color: var(--tab-title-border--hover);
       }
     }
@@ -283,7 +283,7 @@
 
       &::after {
         height: 2px;
-        border-radius: var(--token-radius-sm);
+        border-radius: var(--token-radius-xs);
         background-color: var(--tab-title-border--active);
       }
     }
@@ -310,7 +310,7 @@
 
       &::after {
         height: 2px;
-        border-radius: var(--token-radius-sm);
+        border-radius: var(--token-radius-xs);
         background-color: var(--tab-title-border--selected);
 
         // Mark the selected tab before the measured underline is ready.
@@ -423,7 +423,7 @@
 
     pointer-events: none;
     opacity: 0;
-    border-radius: var(--token-radius-sm);
+    border-radius: var(--token-radius-xs);
     background-color: var(--tab-title-border--selected);
     transform: translateX(var(--tabs-selection-x, 0));
 
@@ -568,7 +568,7 @@
     &::after {
       bottom: -0.25rem;
       height: var(--tab-title-border-height);
-      border-radius: var(--token-radius-sm);
+      border-radius: var(--token-radius-xs);
       background-color: var(--tab-title-border);
     }
   }
