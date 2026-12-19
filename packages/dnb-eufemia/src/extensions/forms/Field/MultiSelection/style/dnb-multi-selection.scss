@@ -65,7 +65,8 @@
   &__item-details {
     display: flex;
     flex-direction: column;
-    gap: 0;
+    gap: 0.25rem;
+    margin-top: 0.25rem;
     padding-left: 2.35rem;
   }
 
@@ -73,6 +74,7 @@
   &__item-description {
     display: block;
     word-break: break-word;
+    line-height: var(--line-height-small);
   }
   &__item-description {
     color: var(--token-color-text-neutral-alternative);
