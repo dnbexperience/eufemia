@@ -56,6 +56,18 @@ export function toInstallmentDay<T>(value: T): T | number {
 }
 
 /**
+ * Whether a value is a whole day of the month, from 1 to 31.
+ */
+export function isInstallmentDay(value: unknown): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= 1 &&
+    value <= 31
+  )
+}
+
+/**
  * Resolves the human-readable display value for an installment day, shared by
  * `Field.InstallmentDay` (collapsed trigger) and `Value.InstallmentDay`.
  *
@@ -70,15 +82,16 @@ export function getInstallmentDayDisplayValue(
     locale,
   }: { dayDisplay: string; lastDayLabel: string; locale: string }
 ): string | undefined {
-  // An empty string from stored data counts as no value, like in the field.
-  if (value == null || (value as unknown) === '') {
-    return undefined
-  }
   if (value === 'last') {
     return lastDayLabel
   }
-  return dayDisplay.replace(
-    '{day}',
-    formatOrdinalDay(toInstallmentDay(value), locale)
-  )
+
+  // No value, an empty string or stored data that is not a day of the month
+  // shows nothing, like the field.
+  const day = toInstallmentDay(value)
+  if (!isInstallmentDay(day)) {
+    return undefined
+  }
+
+  return dayDisplay.replace('{day}', formatOrdinalDay(day, locale))
 }

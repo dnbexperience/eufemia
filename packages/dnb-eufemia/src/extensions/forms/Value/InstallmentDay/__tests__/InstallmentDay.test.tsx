@@ -49,6 +49,18 @@ describe('Value.InstallmentDay', () => {
     expect(element).toBeNull()
   })
 
+  it.each([0, -1, 15.5, 32, 'abc'])(
+    'should render nothing for the invalid day %s',
+    (value) => {
+      render(<Value.InstallmentDay value={value as number} />)
+
+      const element = document.querySelector(
+        '.dnb-forms-value-installment-day'
+      )
+      expect(element).toBeNull()
+    }
+  )
+
   it('should render label when showEmpty is true', () => {
     render(<Value.InstallmentDay label="Day" showEmpty />)
 

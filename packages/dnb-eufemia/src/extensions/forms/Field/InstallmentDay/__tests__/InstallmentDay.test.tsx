@@ -492,6 +492,26 @@ describe('Field.InstallmentDay', () => {
     expect(trigger).toHaveTextContent(nb.placeholder)
   })
 
+  it.each([0, -1, 15.5, 32, 'abc'])(
+    'should render the placeholder and add no option for the invalid day %s',
+    (value) => {
+      render(<Field.InstallmentDay value={value as number} />)
+
+      const trigger = document.querySelector('.dnb-dropdown__text__inner')
+      expect(trigger.textContent).toBe(nb.placeholder)
+
+      const button = document.querySelector(
+        '.dnb-dropdown__trigger'
+      ) as HTMLElement
+      fireEvent.click(button)
+
+      const options = document.querySelectorAll(
+        '.dnb-drawer-list__option'
+      )
+      expect(options).toHaveLength(29)
+    }
+  )
+
   it('should render a custom placeholder', () => {
     render(<Field.InstallmentDay placeholder="Choose a day" />)
 

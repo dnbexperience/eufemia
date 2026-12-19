@@ -13,6 +13,7 @@ import SharedContext from '../../../../shared/Context'
 import { LOCALE } from '../../../../shared/defaults'
 import {
   getInstallmentDayDisplayValue,
+  isInstallmentDay,
   toInstallmentDay,
 } from './InstallmentDayDisplay'
 import type { DropdownAllProps } from '../../../../components/Dropdown'
@@ -106,7 +107,7 @@ function InstallmentDay(props: FieldInstallmentDayProps) {
   // Untyped backend data may store the day as a string, such as '29' or '01'.
   const day = toInstallmentDay(value)
   const extraDay =
-    typeof day === 'number' && !dayList.includes(day) ? day : undefined
+    isInstallmentDay(day) && !dayList.includes(day) ? day : undefined
 
   // Also surface the last-day option whenever the value is 'last', even if
   // showLastDay is disabled. The value can come from stored data while the

@@ -59,6 +59,14 @@ describe('getInstallmentDayDisplayValue', () => {
     expect(getInstallmentDayDisplayValue(undefined, nb)).toBeUndefined()
   })
 
+  it('returns undefined for a value that is not a day of the month', () => {
+    for (const value of [0, -1, 15.5, 32, 'abc', '1.5']) {
+      expect(
+        getInstallmentDayDisplayValue(value as number, nb)
+      ).toBeUndefined()
+    }
+  })
+
   it('returns the last day label for "last"', () => {
     expect(getInstallmentDayDisplayValue('last', nb)).toBe(
       'Siste dagen i måneden'
