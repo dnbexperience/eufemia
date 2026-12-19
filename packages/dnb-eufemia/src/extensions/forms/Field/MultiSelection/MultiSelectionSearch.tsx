@@ -1,4 +1,4 @@
-import { Input } from '../../../../components'
+import SearchInput from '../../../../components/search/SearchInput'
 
 export type MultiSelectionSearchProps = {
   show: boolean
@@ -26,12 +26,9 @@ export function MultiSelectionSearch({
   }
 
   return (
-    <Input
-      type="search"
+    <SearchInput
       label={false}
       aria-label={label}
-      icon="loupe"
-      iconPosition="left"
       placeholder={placeholder}
       value={value}
       onChange={(e) => onSearchChange(e.value)}
@@ -50,11 +47,7 @@ export function MultiSelectionSearch({
       }
       disabled={disabled}
       stretch
-      showClearButton
       onClear={() => onSearchChange('')}
-      autoCapitalize="none"
-      autoCorrect="off"
-      spellCheck={false}
       className="dnb-forms-field-multi-selection__search"
     />
   )

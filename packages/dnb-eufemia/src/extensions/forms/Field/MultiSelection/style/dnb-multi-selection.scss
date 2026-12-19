@@ -12,6 +12,8 @@
     --popover-border-radius: var(--token-radius-xl);
 
     &.dnb-popover {
+      --inner-space: 0.5rem;
+
       min-width: auto;
     }
   }
@@ -198,14 +200,16 @@
     display: flex;
     flex-direction: column;
 
-    --content-width-offset: -2.5rem;
+    --content-width-offset: -1.5rem;
     --content-padding: calc(var(--inner-space) * 4);
 
     width: calc(
       var(--forms-field-width--large) + var(--content-width-offset)
     );
     @include utilities.allBelow('x-small') {
-      width: 70dvw;
+      // The extra 1rem makes up for the smaller inner space,
+      // so the popover keeps its width and the action buttons fit
+      width: calc(70dvw + 1rem);
     }
     max-height: calc(
       var(--popover-available-height, 90dvh) - var(--content-padding)
