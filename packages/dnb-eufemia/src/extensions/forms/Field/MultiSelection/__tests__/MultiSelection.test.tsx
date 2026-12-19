@@ -4116,6 +4116,44 @@ describe('MultiSelection', () => {
       )
     })
 
+    it('keeps focus in the popover when the last chip is removed without a search field', async () => {
+      render(
+        <Provider locale="en-GB">
+          <Field.MultiSelection
+            data={[
+              { value: 'a', title: 'A' },
+              { value: 'b', title: 'B' },
+            ]}
+            value={['a']}
+            showSelectedTags
+          />
+        </Provider>
+      )
+
+      fireEvent.click(document.querySelector('button'))
+
+      const chip = () =>
+        document.querySelector<HTMLButtonElement>(
+          '.dnb-forms-field-multi-selection__selected-items .dnb-chip__button'
+        )
+
+      await waitFor(() => expect(chip()).toBeInTheDocument())
+      await waitFor(() =>
+        expect(document.activeElement).toHaveClass(
+          'dnb-forms-field-multi-selection__popover-content'
+        )
+      )
+
+      chip().focus()
+      fireEvent.keyDown(chip(), { key: 'Delete' })
+      expect(chip()).not.toBeInTheDocument()
+      expect(document.activeElement).toBe(
+        document.querySelector(
+          '.dnb-forms-field-multi-selection__popover-content'
+        )
+      )
+    })
+
     it('renders disabled items as disabled chips and enabled items as removable chips', async () => {
       const data = [
         { value: 'option1', title: 'Option 1' },

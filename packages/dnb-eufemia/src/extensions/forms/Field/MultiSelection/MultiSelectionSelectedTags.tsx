@@ -119,7 +119,7 @@ export function MultiSelectionSelectedTags({
   )
 }
 
-/** Keep the keyboard position: the next chip, the previous chip, or the search field. */
+/** Keep the keyboard position: the next chip, the previous chip, the search field, or the popover content. */
 function getFocusAfterRemove(event: SyntheticEvent) {
   const chip = event.currentTarget as HTMLElement
   // The popover holds the search field; the inline variant has it in the field itself
@@ -140,6 +140,9 @@ function getFocusAfterRemove(event: SyntheticEvent) {
     chips[index - 1] ??
     container?.querySelector<HTMLInputElement>(
       '.dnb-forms-field-multi-selection__search input'
+    ) ??
+    container?.querySelector<HTMLElement>(
+      '.dnb-forms-field-multi-selection__popover-content'
     )
   )
 }
