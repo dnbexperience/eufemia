@@ -324,7 +324,7 @@ type PreparedIcon = Omit<IconAllProps, 'icon' | 'alt'> & {
       }
   wrapperParams: ReturnType<typeof validateDOMAttributes>
   animationMode: 'once' | 'loop'
-  animationTrigger: 'hover'
+  animationTrigger: IconAllProps['animateWhen']
 }
 
 export function prepareIcon(
