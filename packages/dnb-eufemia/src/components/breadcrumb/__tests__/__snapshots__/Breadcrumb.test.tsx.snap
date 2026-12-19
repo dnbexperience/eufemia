@@ -1567,6 +1567,9 @@ button.dnb-button::-moz-focus-inner {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.dnb-breadcrumb__item--animated > .dnb-p {
+  line-height: var(--line-height-basis);
+}
 .dnb-breadcrumb__item--animated .dnb-breadcrumb__item__home-icon {
   position: relative;
   z-index: 1;
@@ -1629,6 +1632,8 @@ button.dnb-button::-moz-focus-inner {
   line-height: var(--line-height-basis);
 }
 .dnb-breadcrumb__item__span__icon {
+  align-self: flex-start;
+  margin-top: calc((var(--line-height-basis) - 1em) / 2);
   margin-right: 0.5rem;
 }
 .dnb-breadcrumb__item .dnb-anchor {
