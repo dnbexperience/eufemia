@@ -97,6 +97,11 @@ const setups = [
     config: 'tsconfig.nodenext.json',
   },
   {
+    name: 'TypeScript 5.4, Node.js resolution',
+    compiler: 'typescript-5.4',
+    config: 'tsconfig.nodenext.json',
+  },
+  {
     name: 'TypeScript 7, Node.js resolution',
     compiler: 'typescript-7',
     config: 'tsconfig.nodenext.json',
@@ -119,6 +124,11 @@ const setups = [
   {
     name: 'TypeScript 5.9, CommonJS',
     compiler: 'typescript',
+    config: 'tsconfig.commonjs.json',
+  },
+  {
+    name: 'TypeScript 5.4, CommonJS',
+    compiler: 'typescript-5.4',
     config: 'tsconfig.commonjs.json',
   },
   {
