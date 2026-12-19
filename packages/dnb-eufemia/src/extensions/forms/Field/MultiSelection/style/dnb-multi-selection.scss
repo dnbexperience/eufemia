@@ -1,6 +1,27 @@
 @use '../../../../../style/core/utilities.scss' as utilities;
 
 .dnb-forms-field-multi-selection {
+  // Let the trigger shrink with its container, so long text gets an
+  // ellipsis instead of pushing the field outside the screen.
+  // Use a fixed floor and not 0 or 0%: 0 lets a table or another
+  // content-sized parent collapse short text to nothing, and a percentage
+  // counts as auto inside Flex layouts, so long text overflows there again.
+  &:not(.dnb-forms-field-multi-selection--inline) {
+    --field-block-grid-min-width: 10rem;
+
+    // A fixed width keeps long text inside its own box, so the label wraps
+    // first, the same as for other fields.
+    &.dnb-forms-field-block--content-width-medium,
+    &.dnb-forms-field-block--content-width-large,
+    &.dnb-forms-field-block--content-width-custom {
+      @include utilities.allAbove(small) {
+        .dnb-forms-field-block--layout-horizontal {
+          --field-block-grid-min-width: auto;
+        }
+      }
+    }
+  }
+
   &__container {
     display: flex;
     flex-direction: column;
