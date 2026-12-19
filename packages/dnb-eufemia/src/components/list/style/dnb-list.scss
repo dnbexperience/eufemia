@@ -499,6 +499,18 @@
     @at-root :where(#{&}__subline:not(.dnb-t__size--basis)) {
       margin-top: 0.25rem;
     }
+    // On a List surface, a subline that starts the end cell is centered on
+    // the title line, like the other end cell content. The space below keeps
+    // the subline line at the height of a basis line, so the row height
+    // doesn't change.
+    @at-root :where(
+        .dnb-list--variant-basic
+          #{&}__end--subline-first
+          > #{&}__subline:not(.dnb-t__size--basis):first-child
+      ) {
+      margin-top: 0.125rem;
+      margin-bottom: 0.125rem;
+    }
 
     // Deal with chevron
     &__action--href > a .dnb-anchor__launch-icon,

@@ -20,9 +20,14 @@ export const Title = ({ subline = true, fontSize }) => (
   </List.Cell.Title>
 )
 
-export const End = ({ detail }) => (
+export const End = ({ detail, sublineFirst, text }) => (
   <List.Cell.End>
-    <Value.Currency value={1234} />
+    {sublineFirst && (
+      <List.Cell.Title.Subline variant="description">
+        Detail
+      </List.Cell.Title.Subline>
+    )}
+    {text ? '1 234 kr' : <Value.Currency value={1234} />}
     {detail && (
       <List.Cell.Title.Subline variant="description">
         Detail
@@ -64,6 +69,14 @@ export const OverlineAndSubline = () => (
     <List.Item.Action icon={fish_medium} data-testid="end-detail">
       {Title({ subline: false })}
       {End({ detail: true })}
+    </List.Item.Action>
+    <List.Item.Action icon={fish_medium} data-testid="end-subline-first">
+      {Title({ subline: false })}
+      {End({ sublineFirst: true })}
+    </List.Item.Action>
+    <List.Item.Action icon={fish_medium} data-testid="end-text-detail">
+      {Title({ subline: false })}
+      {End({ text: true, detail: true })}
     </List.Item.Action>
     <List.Item.Action icon={fish_medium} data-testid="small-title">
       {Title({ fontSize: 'small' })}
