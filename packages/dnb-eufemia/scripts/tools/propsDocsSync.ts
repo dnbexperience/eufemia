@@ -1,7 +1,7 @@
 /**
  * Checks that the `*Docs.ts` objects rendered by the portal's PropertiesTable
  * stay in sync with the TypeScript props of the components they document,
- * and that every Docs export is rendered by the portal.
+ * and that a portal page imports every Docs export.
  *
  * The undocumented-prop check reports props that a component declares in its
  * own directory, or in the directory of its props type, unless they are tagged
@@ -547,7 +547,7 @@ export function auditPropsDocs({
       findings.push({
         check: 'unrendered-docs',
         id: exportId,
-        message: 'Not rendered by any portal page.',
+        message: 'Not imported by any portal page.',
       })
     }
 
@@ -741,8 +741,10 @@ export function auditPropsDocs({
 
 /**
  * Returns whether a Docs export, given as `file#Name` without the file
- * extension, is rendered: a Portal page imports it from its own module, or
- * another Docs file imports it. A re-export counts when its original does.
+ * extension, counts as rendered: a Portal page imports it from its own
+ * module, or another Docs file imports it. The check reads imports only, not
+ * whether the page renders the export. A re-export counts when its original
+ * does.
  */
 // The patterns expect Prettier's import format: single spaces and quotes.
 export function createRenderedCheck(
