@@ -85,6 +85,8 @@
   }
 
   &__button {
+    --button-border-radius: var(--token-radius-xl);
+
     max-width: 3.3125rem;
     &.dnb-button--secondary {
       --button-color-border--hover: var(--token-color-stroke-action-hover);
