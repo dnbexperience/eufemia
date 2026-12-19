@@ -1,0 +1,38 @@
+---
+title: Expressive colors
+description: Import and browse the Sbanken Expressive color palette.
+navigation:
+  parent: web/styling-and-themes
+  title: Expressive colors
+  order: 4.5
+---
+
+import ExpressiveColorTable from './ExpressiveColorTable'
+
+Use Expressive colors for brand illustrations and program accents that need a specific color. Their values stay the same in light and dark mode.
+
+## Sbanken palette
+
+<ExpressiveColorTable />
+
+## Import the palette
+
+Import the Expressive stylesheet once alongside the Sbanken theme.
+
+```js
+import '@dnb/eufemia/style/themes/sbanken/sbanken-theme-expressive-colors.min.css'
+```
+
+For [style isolation](/web/styling-and-themes/css/style-isolation/), use the isolated stylesheet to make the palette available inside `IsolatedStyleScope`.
+
+```js
+import '@dnb/eufemia/style/themes/sbanken/sbanken-theme-expressive-colors--isolated.min.css'
+```
+
+Give a campaign illustration a Daylight backdrop in both light and dark mode.
+
+```css
+.campaign-illustration {
+  background-color: var(--expressive-sbanken-daylight);
+}
+```
