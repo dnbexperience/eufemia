@@ -5334,6 +5334,111 @@ describe('useFieldProps', () => {
           })
         })
       })
+
+      it('should not run the validator of an unmounted field when the connected path changes', async () => {
+        const onChangeValidator = vi.fn(onChangeValidatorFn)
+
+        const MockForm = ({ showField }: { showField: boolean }) => (
+          <Form.Handler>
+            <Field.Number path="/refValue" defaultValue={2} />
+
+            {showField && (
+              <Field.Number
+                path="/myNumberWithOnChangeValidator"
+                defaultValue={2}
+                onChangeValidator={onChangeValidator}
+                validateInitially
+              />
+            )}
+          </Form.Handler>
+        )
+
+        const { rerender } = render(<MockForm showField />)
+
+        await waitFor(() => {
+          expect(onChangeValidator).toHaveBeenCalled()
+        })
+
+        rerender(<MockForm showField={false} />)
+        onChangeValidator.mockClear()
+
+        await userEvent.type(document.querySelector('input'), '3')
+
+        expect(onChangeValidator).not.toHaveBeenCalled()
+      })
+
+      it('should not run the validator of an unmounted field that re-rendered before it was unmounted', async () => {
+        const onChangeValidator = vi.fn(onChangeValidatorFn)
+
+        const MockForm = ({ showField }: { showField: boolean }) => (
+          <Form.Handler>
+            <Field.Number path="/refValue" defaultValue={2} />
+
+            {showField && (
+              <Field.Number
+                path="/myNumberWithOnChangeValidator"
+                defaultValue={2}
+                onChangeValidator={onChangeValidator}
+              />
+            )}
+          </Form.Handler>
+        )
+
+        const { rerender } = render(<MockForm showField />)
+
+        const [, inputWithValidator] = Array.from(
+          document.querySelectorAll('input')
+        )
+        await userEvent.type(inputWithValidator, '1')
+
+        expect(onChangeValidator).toHaveBeenCalled()
+
+        rerender(<MockForm showField={false} />)
+        onChangeValidator.mockClear()
+
+        await userEvent.type(document.querySelector('input'), '3')
+
+        expect(onChangeValidator).not.toHaveBeenCalled()
+      })
+
+      it('should still validate when the connected path changes after the field was hidden and shown again', async () => {
+        const onChangeValidator = vi.fn(onChangeValidatorFn)
+
+        const MockForm = ({ mode }: { mode: 'visible' | 'hidden' }) => (
+          <Form.Handler>
+            <Field.Number path="/refValue" defaultValue={2} />
+
+            <Activity mode={mode}>
+              <Field.Number
+                path="/myNumberWithOnChangeValidator"
+                defaultValue={2}
+                onChangeValidator={onChangeValidator}
+              />
+            </Activity>
+          </Form.Handler>
+        )
+
+        const { rerender } = render(<MockForm mode="visible" />)
+
+        fireEvent.submit(document.querySelector('form'))
+
+        await waitFor(() => {
+          expect(screen.queryByRole('alert')).toHaveTextContent(
+            'The amount should be greater than 2'
+          )
+        })
+
+        rerender(<MockForm mode="hidden" />)
+        rerender(<MockForm mode="visible" />)
+
+        await userEvent.type(document.querySelector('input'), '2')
+
+        await waitFor(() => {
+          expect(screen.queryByRole('alert')).toHaveTextContent(
+            'The amount should be greater than 22'
+          )
+        })
+      })
     })
 
     describe('connectWithItemPath', () => {
