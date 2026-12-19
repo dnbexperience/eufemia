@@ -238,15 +238,20 @@ export default function useFieldValidation<Value>({
     connectWithPathListenerRef.current()
   }, [])
   const connectedPathsRef = useRef<Set<Identifier>>(new Set())
+  const isListeningRef = useRef(false)
 
   const handleConnectWithPath = useCallback(
     (path: Identifier) => {
       connectedPathsRef.current.add(path)
-      setFieldEventListener?.(
-        path,
-        'onPathChange',
-        connectWithPathListener
-      )
+
+      // An async validator can connect after the field has unmounted
+      if (isListeningRef.current) {
+        setFieldEventListener?.(
+          path,
+          'onPathChange',
+          connectWithPathListener
+        )
+      }
 
       return {
         getValue: () => getValueByPath(path),
@@ -257,6 +262,7 @@ export default function useFieldValidation<Value>({
 
   useEffect(() => {
     const connectedPaths = connectedPathsRef.current
+    isListeningRef.current = true
 
     // Restore the listeners when the field is shown again, e.g. by Activity
     connectedPaths.forEach((path) => {
@@ -268,6 +274,7 @@ export default function useFieldValidation<Value>({
     })
 
     return () => {
+      isListeningRef.current = false
       connectedPaths.forEach((path) => {
         setFieldEventListener?.(
           path,
