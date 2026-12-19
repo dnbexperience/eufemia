@@ -4,7 +4,7 @@ export const DrawerListProperties: PropertiesTableProps = {
   data: {
     doc: 'The data we want to fill the list with. [Details on the type of {DATA} can be found below](#the-data-property). The data can be provided as an array or object. Or as a function that returns the data (called when user opens the list).',
     type: ['{DATA}', '() => {DATA}'],
-    status: 'required',
+    status: 'optional',
   },
   children: {
     doc: 'Accepts the same values as the `data` property. Will be ignored if `data` is used. Can also be a single React element, which is rendered instead of the options when there is no data.',
@@ -244,7 +244,7 @@ export const DrawerListItem: PropertiesTableProps = {
       'React.ReactNode',
       'Array<(string | React.ReactNode)>',
     ],
-    status: 'optional',
+    status: 'required',
   },
   disabled: {
     doc: 'Disables the list item from selection.',
@@ -269,6 +269,16 @@ export const DrawerListItem: PropertiesTableProps = {
   suffixValue: {
     doc: 'Content placed to the right in the list item.',
     type: ['string', 'React.ReactNode'],
+    status: 'optional',
+  },
+  searchContent: {
+    doc: 'Content that Autocomplete searches in instead of `content`.',
+    type: ['string', 'React.ReactNode', 'Array<string>'],
+    status: 'optional',
+  },
+  ignoreEvents: {
+    doc: 'If set to `true`, mouse events selected style will be disabled. Keyboard can still select.',
+    type: 'boolean',
     status: 'optional',
   },
 }

@@ -29,8 +29,7 @@ import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 export type BreadcrumbItemProps = {
   /**
-   * Text displaying the title of the item's corresponding page
-   * Defaults to `Home` when variant is `home`, otherwise required.
+   * Text displaying inside Breadcrumb item.
    */
   text?: ReactNode
 
@@ -40,26 +39,22 @@ export type BreadcrumbItemProps = {
   icon?: IconIcon
 
   /**
-   * Href should be the link to the item's corresponding page.
-   * Default: `null`
+   * Set what happens when the user clicks on the item. Also see `onClick` event.
    */
   href?: string
 
   /**
-   * Set a custom click event. In this case, you should not define the prop href.
-   * Default: `null`
+   * Will be called by user click interaction.
    */
   onClick?: MouseEventHandler<HTMLAnchorElement | HTMLButtonElement>
 
   /**
-   * The component variant. Variant 'current' should correspond to the current page and 'home' to the root page.
-   * Default: `null`
+   * The component variant. Options: `home` | `previous` | `current`.
    */
   variant?: 'home' | 'previous' | 'current'
 
   /**
-   * Skeleton should be applied when loading content
-   * Default: `null`
+   * If set to `true`, an overlaying skeleton with animation will be shown.
    */
   skeleton?: SkeletonShow
 

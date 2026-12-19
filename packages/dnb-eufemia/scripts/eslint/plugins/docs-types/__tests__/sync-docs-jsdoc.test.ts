@@ -75,44 +75,121 @@ tester.run('sync-docs-jsdoc', rule, {
       filename: path.join(fixturesDir, 'basic/types.ts'),
     },
 
-    // ── An internal prop with the name of a documented prop ──
+    // ── requireJsdoc: true — inline type literals outside a named type are not reported ──
+    {
+      code: `
+        function isSupported(child: unknown) {
+          return isValidElement<{ content?: string }>(child)
+        }
+      `,
+      filename: path.join(fixturesDir, 'basic/types.ts'),
+      options: [{ requireJsdoc: true }],
+    },
+
+    // ── requireJsdoc: true — nested object types are not reported ──
+    {
+      code: `
+        export type BasicProps = {
+          /** Label for the component. */
+          label?: { content?: string }
+          renderer?: Partial<{ content?: string }>
+        }
+      `,
+      filename: path.join(fixturesDir, 'basic/types.ts'),
+      options: [{ requireJsdoc: true }],
+    },
+
+    // ── requireJsdoc: true — types that are not component props (event
+    // params, internal helpers) are not reported ──
+    {
+      code: `
+        type BasicChangeParams = { content?: string }
+        type InternalState = { label: string }
+      `,
+      filename: path.join(fixturesDir, 'basic/types.ts'),
+      options: [{ requireJsdoc: true }],
+    },
+
+    // ── requireJsdoc: true — other *Props types in the directory that do not
+    // name the component (e.g. render or icon props) are not reported ──
+    {
+      code: `
+        type BasicRenderProps = { content?: string }
+        type ErrorIconProps = { label?: string }
+      `,
+      filename: path.join(fixturesDir, 'basic/types.ts'),
+      options: [{ requireJsdoc: true }],
+    },
+
+    // ── An internal prop that only shares its name with a documented prop
+    // is not compared with the docs ──
     {
       code: `
         type HelperProps = {
           /** @internal Set by a parent component. */
           content?: string
         }
-      `,
-      filename: path.join(fixturesDir, 'basic/types.ts'),
-    },
-
-    // ── requireJsdoc: true — another component's type in a directory with several docs exports ──
-    {
-      code: `
-        export type MenuRootProps = {
-          children?: string
+        export type BasicProps = {
+          /** Content of the component. */
+          content?: string
+          element?: ComponentType<{
+            /** @internal Set by the component. */
+            label?: string
+          }>
         }
       `,
-      filename: path.join(fixturesDir, 'compound/Menu.tsx'),
+      filename: path.join(fixturesDir, 'basic/types.ts'),
       options: [{ requireJsdoc: true }],
     },
 
-    // ── requireJsdoc: true — a prop with the same name in another type ──
+    // ── A helper type in a file with several export groups is not compared
+    // with the component docs ──
     {
       code: `
-        export type BasicChangeEvent = {
-          content?: string
+        export type FilterPanelHeaderProps = {
+          /** The heading of the panel header. */
+          children?: string
         }
-        export type FieldBasic = {
-          content?: string
-        }
-        export type BasicProps = {
-          /**
-           * Content of the component.
-           */
-          content?: string
-          element?: ComponentType<{ label?: string }>
-        } & ({ label?: never } | { label?: undefined })
+      `,
+      filename: path.join(fixturesDir, 'sub-prefix/FilterPanel.tsx'),
+      options: [{ requireJsdoc: true }],
+    },
+
+    // ── An inline type in a file with several export groups, such as an event
+    // payload, is not compared with the component docs ──
+    {
+      code: `
+        function onChange(event: {
+          /** The newly selected label. */
+          label: string
+        }) {}
+      `,
+      filename: path.join(fixturesDir, 'sub-prefix/FilterGroup.tsx'),
+    },
+
+    // ── requireJsdoc: true — undefined-typed properties are not reported ──
+    {
+      code: `
+        export type BasicProps =
+          | {
+              /** Content of the component. */
+              content: string
+            }
+          | { content?: undefined }
+      `,
+      filename: path.join(fixturesDir, 'basic/types.ts'),
+      options: [{ requireJsdoc: true }],
+    },
+
+    // ── requireJsdoc: true — never-typed properties are not reported ──
+    {
+      code: `
+        export type BasicProps =
+          | {
+              /** Content of the component. */
+              content: string
+            }
+          | { content?: never }
       `,
       filename: path.join(fixturesDir, 'basic/types.ts'),
       options: [{ requireJsdoc: true }],
@@ -479,46 +556,6 @@ tester.run('sync-docs-jsdoc', rule, {
       errors: [{ messageId: 'mismatchedJsdoc' }],
     },
 
-    // ── requireJsdoc: true — a compound props type named after the docs export ──
-    {
-      code: `
-        export type CompoundRootProps = {
-          children?: string
-        }
-      `,
-      output: `
-        export type CompoundRootProps = {
-          /**
-           * Root children content.
-           */
-          children?: string
-        }
-      `,
-      filename: path.join(fixturesDir, 'compound/CompoundRoot.tsx'),
-      options: [{ requireJsdoc: true }],
-      errors: [{ messageId: 'missingJsdoc' }],
-    },
-
-    // ── requireJsdoc: true — a props type named after the docs export ──
-    {
-      code: `
-        export type FieldBasicProps = {
-          content?: string
-        }
-      `,
-      output: `
-        export type FieldBasicProps = {
-          /**
-           * Content of the component.
-           */
-          content?: string
-        }
-      `,
-      filename: path.join(fixturesDir, 'basic/types.ts'),
-      options: [{ requireJsdoc: true }],
-      errors: [{ messageId: 'missingJsdoc' }],
-    },
-
     // ── requireJsdoc: true — missing JSDoc reported ──
     {
       code: `
@@ -545,6 +582,156 @@ tester.run('sync-docs-jsdoc', rule, {
           },
         },
       ],
+    },
+
+    // ── requireJsdoc: true — a sub-component uses its own export group, not a
+    // longer group sharing its prefix (e.g. Panel vs. PanelButton) ──
+    {
+      code: `
+        export type FilterPanelProps = {
+          children?: string
+        }
+      `,
+      output: `
+        export type FilterPanelProps = {
+          /**
+           * Filters rendered inside the panel.
+           */
+          children?: string
+        }
+      `,
+      filename: path.join(fixturesDir, 'sub-prefix/FilterPanel.tsx'),
+      options: [{ requireJsdoc: true }],
+      errors: [
+        {
+          messageId: 'missingJsdoc',
+          data: {
+            docsFile: 'FilterDocs.ts',
+            expected: 'Filters rendered inside the panel.',
+          },
+        },
+      ],
+    },
+
+    // ── requireJsdoc: true — a second type in the same file resolves to its
+    // own export group (e.g. FilterToolbarActionsProps → ToolbarActions) ──
+    {
+      code: `
+        export type FilterToolbarProps = {
+          /** Toolbar content. */
+          children?: string
+        }
+        export type FilterToolbarActionsProps = {
+          children?: string
+        }
+      `,
+      output: `
+        export type FilterToolbarProps = {
+          /** Toolbar content. */
+          children?: string
+        }
+        export type FilterToolbarActionsProps = {
+          /**
+           * Action buttons.
+           */
+          children?: string
+        }
+      `,
+      filename: path.join(fixturesDir, 'sub-prefix/FilterToolbar.tsx'),
+      options: [{ requireJsdoc: true }],
+      errors: [
+        {
+          messageId: 'missingJsdoc',
+          data: { docsFile: 'FilterDocs.ts', expected: 'Action buttons.' },
+        },
+      ],
+    },
+
+    // ── requireJsdoc: true — the events group belongs to the sub-component
+    // (e.g. TdEventProperties for FilterTd) ──
+    {
+      code: `
+        export type FilterTdProps = {
+          onClick?: () => void
+        }
+      `,
+      output: `
+        export type FilterTdProps = {
+          /**
+           * Called when the cell is clicked.
+           */
+          onClick?: () => void
+        }
+      `,
+      filename: path.join(fixturesDir, 'sub-prefix/FilterTd.tsx'),
+      options: [{ requireJsdoc: true }],
+      errors: [{ messageId: 'missingJsdoc' }],
+    },
+
+    // ── An inline props type of a component in such a file is still checked ──
+    {
+      code: `
+        export default function FilterGroup(props: {
+          /** Outdated label text. */
+          label?: string
+        }) {}
+      `,
+      output: `
+        export default function FilterGroup(props: {
+          /**
+           * Label of the group.
+           */
+          label?: string
+        }) {}
+      `,
+      filename: path.join(fixturesDir, 'sub-prefix/FilterGroup.tsx'),
+      errors: [{ messageId: 'mismatchedJsdoc' }],
+    },
+
+    // ── A source file named after a full export group, e.g. "FilterGroup.tsx"
+    // with "FilterGroupProperties", uses that group ──
+    {
+      code: `
+        export type FilterGroupProps = {
+          /** Outdated label text. */
+          label?: string
+        }
+      `,
+      output: `
+        export type FilterGroupProps = {
+          /**
+           * Label of the group.
+           */
+          label?: string
+        }
+      `,
+      filename: path.join(fixturesDir, 'sub-prefix/FilterGroup.tsx'),
+      errors: [
+        {
+          messageId: 'mismatchedJsdoc',
+          data: {
+            docsFile: 'FilterDocs.ts',
+            expected: 'Label of the group.',
+          },
+        },
+      ],
+    },
+
+    // ── requireJsdoc: true — members on one line get the JSDoc on a new line ──
+    {
+      code: `
+        export type BasicProps = { internalProp?: boolean; content?: string }
+      `,
+      output: `
+        export type BasicProps = { internalProp?: boolean; 
+        /**
+         * Content of the component.
+         */
+        content?: string }
+      `,
+      filename: path.join(fixturesDir, 'basic/types.ts'),
+      options: [{ requireJsdoc: true }],
+      errors: [{ messageId: 'missingJsdoc' }],
     },
 
     // ── requireJsdoc: true — missing JSDoc on multiple properties ──
@@ -927,6 +1114,35 @@ tester.run('sync-docs-jsdoc', rule, {
           data: {
             docsFile: 'AlphaDocs.ts',
             expected: 'Shared element doc.',
+          },
+        },
+      ],
+    },
+
+    // ── The fallback for a type without a matching export group only uses
+    // the docs file that matches the source file name ──
+    {
+      code: `
+        export type AlphaOwnProps = {
+          fontSize?: string
+        }
+      `,
+      output: `
+        export type AlphaOwnProps = {
+          /**
+           * Font size of the alpha content.
+           */
+          fontSize?: string
+        }
+      `,
+      filename: path.join(fixturesDir, 'multi-file/Alpha.tsx'),
+      options: [{ requireJsdoc: true }],
+      errors: [
+        {
+          messageId: 'missingJsdoc',
+          data: {
+            docsFile: 'AlphaDocs.ts',
+            expected: 'Font size of the alpha content.',
           },
         },
       ],

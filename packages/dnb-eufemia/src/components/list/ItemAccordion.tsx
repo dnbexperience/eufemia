@@ -188,6 +188,9 @@ withComponentMarkers(ItemAccordion, {
 })
 
 export type AccordionHeaderProps = {
+  /**
+   * Fired when the user clicks or activates the accordion header (click or Enter/Space key). In controlled mode (when `open` is provided), use this to update the `open` prop. Receives the native event.
+   */
   onClick?: (event: ReactMouseEvent<HTMLDivElement, MouseEvent>) => void
 } & ItemContentProps
 

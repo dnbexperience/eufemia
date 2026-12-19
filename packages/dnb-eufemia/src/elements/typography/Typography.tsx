@@ -26,6 +26,7 @@ export const TypographyContext = createContext<TypographyContextType>({
 })
 
 type TypographyInternalProps = {
+  /** @internal */
   ref?: RefObject<HTMLElement> | Ref<unknown>
 }
 

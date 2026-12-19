@@ -22,7 +22,7 @@ export const RootProperties: PropertiesTableProps = {
   id: {
     doc: 'Unique identifier that links the filter UI to `Filter.useFilter(id)` consumers via shared state.',
     type: 'string',
-    status: 'required',
+    status: 'optional',
   },
   behavior: {
     doc: 'Controls when filter changes are emitted. `"realtime"` (default) emits on every change. `"manual"` buffers filter changes internally until the user clicks Apply in the panel. Search input is always emitted in real time.',

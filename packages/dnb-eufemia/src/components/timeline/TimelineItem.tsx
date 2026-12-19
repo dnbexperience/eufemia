@@ -24,41 +24,37 @@ export type TimelineItemState = 'completed' | 'current' | 'upcoming'
 
 export type TimelineItemProps = {
   /**
-   * Icon displaying on the left side.
-   * Default: `check` for state `completed`, `pin` for state `current`, and `calendar` for state `upcoming` .
+   * Override icon displaying on the left side (Not recommended). Defaults to `check` for state `completed`, `pin` for state `current`, and `calendar` for state `upcoming`.
    */
   icon?: IconIcon
 
   /**
-   * Text displaying the title of the item's corresponding page.
-   * Defaults to a translation based on the icon.
+   * Alt label describing the icon provided.
    */
   iconAlt?: string
 
   /**
-   * Text displaying the title of the timeline item.
+   * Title of the Timeline item.
    */
   title: ReactNode
 
   /**
-   * Text displaying the subtitle of the timeline item.
+   * Subtitle of the Timeline item, displayed below the `title`. Also supports passing an array of subtitles. The subtitle is usually a date of the timeline item.
    */
   subtitle?: ReactNode | ReactNode[]
 
   /**
-   * Text displaying info message of the timeline item.
+   * Info message, displayed in a [FormStatus of state information](/web/components/form-status#info), below the `subtitle` if it exists.
    */
   infoMessage?: ReactNode
 
   /**
-   * The component state. State 'completed', 'current' or 'upcoming'.
-   * Default: `null`
+   * The component state. Options: `completed` | `current` | `upcoming`.
    */
   state: TimelineItemState
 
   /**
-   * Skeleton should be applied when loading content
-   * Default: `null`
+   * If set to `true`, an overlaying skeleton with animation will be shown.
    */
   skeleton?: SkeletonShow
 }

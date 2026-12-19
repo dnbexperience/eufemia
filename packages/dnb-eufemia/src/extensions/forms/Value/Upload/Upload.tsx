@@ -23,6 +23,9 @@ import type { InternalLocale } from '../../../../shared/Context'
 export type ValueUploadProps = ValueProps<Array<UploadFile>> &
   Omit<ListFormatProps, 'value'> &
   Pick<FieldUploadProps, 'download' | 'onFileClick'> & {
+    /**
+     * Can be used to display the file size of the file. Defaults to `false`.
+     */
     displaySize?: boolean
   }
 

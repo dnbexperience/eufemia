@@ -34,9 +34,12 @@ export type AccordionContentProps = Omit<
   'onAnimationStart' | 'onAnimationEnd' | 'children'
 > &
   SpacingProps & {
+    /**
+     * A ref object that receives `{ setContainerHeight }`. Call `setContainerHeight()` to recalculate the height of the surrounding container in `singleContainer` mode, for example after the content changes.
+     */
     instance?: RefObject<unknown>
     /**
-     * Connects this standalone `Accordion.Content` to an `Accordion` tertiary button using the same identifier.
+     * Connects this standalone `Accordion.Content` with an `Accordion` component or a tertiary `Accordion` button using the same identifier.
      */
     connectedTo?: string
     /**
@@ -56,6 +59,9 @@ export type AccordionContentProps = Omit<
      */
     title?: string
     className?: string
+    /**
+     * Content displayed inside the accordion body.
+     */
     children?: ReactNode | (() => ReactNode)
   }
 

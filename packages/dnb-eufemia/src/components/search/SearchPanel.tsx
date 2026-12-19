@@ -29,13 +29,21 @@ export type SearchPanelProps = Omit<
   | 'children'
   | 'align'
 > & {
-  /** Describe the panel's results and controls, including how to reach them. */
+  /**
+   * Describe the results and any controls available in the panel, such as filtering and sorting. Include how to reach those controls with Tab. This screen reader description is attached to the input, including while the panel is closed. Provide localized text. Result counts are announced separately by Autocomplete.
+   */
   panelDescription: string
-  /** Align the results surface with the input. Defaults to `left`. */
+  /**
+   * Align the results surface with the input using `left`, `center`, or `right`. Defaults to `left`. The surface stays within the viewport when there is insufficient space.
+   */
   align?: 'left' | 'center' | 'right'
-  /** Place the inline results alongside custom controls outside the listbox. */
+  /**
+   * Render custom controls alongside `results`, the inline Autocomplete list. Keep controls outside the listbox. The `close` callback closes the surface. Defaults to rendering only the results.
+   */
   children?: (props: SearchPanelContentProps) => ReactNode
-  /** Configure the position and appearance of the results surface. */
+  /**
+   * Configure the underlying [Popover](/web/components/popover/properties) with `fixedPosition`, `placement`, `triggerOffset`, `autoAlignMode`, `className`, `noAnimation`, or `hideCloseButton`. Use `fixedPosition: true` for a fixed or sticky header. Defaults to `triggerOffset: 8` pixels and `autoAlignMode: "initial"`, keeping the opening direction while the panel is open. The close button is hidden by default. Set `hideCloseButton: false` to show it.
+   */
   popoverProps?: Pick<
     PopoverProps,
     | 'fixedPosition'

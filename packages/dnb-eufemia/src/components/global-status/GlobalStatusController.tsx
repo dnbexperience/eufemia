@@ -66,8 +66,17 @@ function initProvider(id: string) {
 }
 
 type GlobalStatusControllerProps = {
+  /**
+   * The main ID. Defaults to `main`.
+   */
   id?: string
+  /**
+   * Define a new stack ID so you can remove it with the same ID later on. Defaults to `null`.
+   */
   statusId?: string
+  /**
+   * Set to `true` if you want that the component `<GlobalStatus.Add removeOnUnmount={true} ... />` should automatically remove the stacked status from the target **GlobalStatus** on component unmount. Defaults to `false`.
+   */
   removeOnUnmount?: boolean
   [key: string]: unknown
 }

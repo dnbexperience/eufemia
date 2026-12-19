@@ -59,7 +59,7 @@ export const ContainerProperties: PropertiesTableProps = {
   children: {
     doc: 'List items. Use `List.Item.Basic`, `List.Item.Action`, or `List.Item.Accordion` as direct children.',
     type: 'React.ReactNode',
-    status: 'required',
+    status: 'optional',
   },
   '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
@@ -68,7 +68,7 @@ export const ContainerProperties: PropertiesTableProps = {
   },
 }
 
-export const ItemContentProperties: PropertiesTableProps = {
+export const ItemBasicProperties: PropertiesTableProps = {
   selected: {
     doc: 'When provided, the row is treated as a selectable item for nested checkbox/radio controls. When `true`, it also applies the selected state styling (e.g. background).',
     type: 'boolean',
@@ -124,7 +124,7 @@ export const ItemContentProperties: PropertiesTableProps = {
   children: {
     doc: 'Item content. `List.Item.Basic` supports plain text children with horizontal padding. For more complex rows, use `List.Cell.Start`, `List.Cell.Center`, `List.Cell.End`, `List.Cell.Title` (with `List.Cell.Title.Overline`/`List.Cell.Title.Subline` for supporting text), or `List.Cell.Footer`.',
     type: 'React.ReactNode',
-    status: 'required',
+    status: 'optional',
   },
   '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
@@ -132,6 +132,11 @@ export const ItemContentProperties: PropertiesTableProps = {
     status: 'optional',
   },
 }
+
+/**
+ * @deprecated Use `ItemBasicProperties` instead.
+ */
+export const ItemContentProperties = ItemBasicProperties
 
 export const ItemCenterProperties: PropertiesTableProps = {
   fontSize: {
@@ -155,7 +160,7 @@ export const ItemCenterProperties: PropertiesTableProps = {
   children: {
     doc: 'Center content of the list item. Grows to fill available space.',
     type: 'React.ReactNode',
-    status: 'required',
+    status: 'optional',
   },
   '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
@@ -186,7 +191,7 @@ export const ItemTitleProperties: PropertiesTableProps = {
   children: {
     doc: 'Title content of the list item. Equivalent to using the `title` prop on `List.Item.Basic` or `List.Item.Action`. You can nest `List.Cell.Title.Overline`/`List.Cell.Title.Subline` inside the component for the overline/subline text.',
     type: 'React.ReactNode',
-    status: 'required',
+    status: 'optional',
   },
   '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
@@ -210,7 +215,7 @@ export const ItemOverlineProperties: PropertiesTableProps = {
   children: {
     doc: 'Overline content of the list item, shown above the main title row. Use via `List.Cell.Title.Overline` when nesting inside the title block (or drop-in as `List.Cell.Title.Overline`). Pairs with `List.Cell.Title.Subline` inside the block.',
     type: 'React.ReactNode',
-    status: 'required',
+    status: 'optional',
   },
   '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
@@ -240,7 +245,7 @@ export const ItemSublineProperties: PropertiesTableProps = {
   children: {
     doc: 'Subline content of the list item, shown below the title. Use via `List.Cell.Title.Subline` when nesting inside the title block (or as standalone `List.Cell.Title.Subline`). Pairs with `List.Cell.Title.Overline` inside the block.',
     type: 'React.ReactNode',
-    status: 'required',
+    status: 'optional',
   },
   '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
@@ -253,7 +258,7 @@ export const ItemFooterProperties: PropertiesTableProps = {
   children: {
     doc: 'Footer content of the list item. Grows to fill available space.',
     type: 'React.ReactNode',
-    status: 'required',
+    status: 'optional',
   },
   '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
@@ -284,7 +289,7 @@ export const ItemEndProperties: PropertiesTableProps = {
   children: {
     doc: 'End content of the list item (e.g. value, action).',
     type: 'React.ReactNode',
-    status: 'required',
+    status: 'optional',
   },
   '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
@@ -315,7 +320,7 @@ export const ItemStartProperties: PropertiesTableProps = {
   children: {
     doc: 'Start content of the list item (e.g. icon, label).',
     type: 'React.ReactNode',
-    status: 'required',
+    status: 'optional',
   },
   '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
@@ -372,7 +377,7 @@ export const ItemAccordionProperties: PropertiesTableProps = {
   children: {
     doc: 'Header cells (e.g. `List.Cell.Start`, `List.Cell.Title`/`List.Cell.Title.Overline`, `List.Cell.End`) and optionally `List.Item.Accordion.Content` for the expandable section.',
     type: 'React.ReactNode',
-    status: 'required',
+    status: 'optional',
   },
   '[List.Item.Basic](/web/components/list/properties/#listitembasic)': {
     doc: 'Inherits List.Item.Basic properties (variant, pending, spacing, etc.).',
@@ -403,7 +408,7 @@ export const ItemAccordionContentProperties: PropertiesTableProps = {
   children: {
     doc: 'Content displayed inside the expandable accordion body.',
     type: 'React.ReactNode',
-    status: 'required',
+    status: 'optional',
   },
   '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
@@ -521,7 +526,7 @@ export const CardProperties: PropertiesTableProps = {
   children: {
     doc: 'Card content. Typically a `List.Container` (optionally wrapped in `List.ScrollView`). The card provides a visual container with border-radius resets and scrollbar integration for the list inside it.',
     type: 'React.ReactNode',
-    status: 'required',
+    status: 'optional',
   },
   responsive: {
     doc: 'When `true`, the card adjusts its layout for smaller screens. Defaults to `true`.',

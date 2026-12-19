@@ -51,7 +51,7 @@ export const CopyOnClickButtonProperties: PropertiesTableProps = {
   },
   variant: {
     doc: 'Button variant. Defaults to `tertiary`.',
-    type: ['"primary"', '"secondary"', '"tertiary"'],
+    type: ['"primary"', '"secondary"', '"tertiary"', '"unstyled"'],
     status: 'optional',
   },
   '[Button](/web/components/button/properties)': {

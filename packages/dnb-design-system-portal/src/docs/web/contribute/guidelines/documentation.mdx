@@ -29,16 +29,26 @@ Properties pages that only document API parameters or translations can set `hide
 
 ## Property tables
 
-The property tables come from the `*Docs.ts` file next to a component, such as `ButtonDocs.ts`. It is the source of truth for the property docs. When you add or change a prop, update the type and the `*Docs.ts` file, then run `yarn eslint --fix` on the component's source files to copy the docs into the JSDoc.
+The property tables come from the `*Docs.ts` file next to a component, such as `ButtonDocs.ts`. It is the source of the prop descriptions in the Portal, the editor and the generated LLM docs.
+
+When you add or change a prop:
+
+1. Update the type and the `*Docs.ts` file.
+2. Run `yarn eslint --fix` on the component's source files to copy the docs into the JSDoc.
+3. Render a new Docs export on the properties page with `PropertiesTable`.
+
+Name a Docs export after the component or its props type, such as `ButtonProperties` or `ButtonEvents` for `Button`, `ButtonProps` or `ButtonAllProps`. When the type has another name, add a mapping to `PROPS_TYPE_MAPPINGS` in `packages/dnb-eufemia/scripts/tools/propsDocsSync.ts`.
 
 Two checks keep the docs and the types in sync, and fail in CI when they drift:
 
-- The ESLint rule `docs-types/sync-docs-jsdoc` requires the JSDoc of each documented prop to match its `doc` and `defaultValue`. It requires the JSDoc on the props type that is named after the docs export, such as `ButtonProps` or `FieldStringProps` for `StringProperties`.
-- `yarn workspace @dnb/eufemia test:types:docs` requires every prop that the documented props type declares in the component's directory, or in the directory of a type given in `PROPS_TYPE_OVERRIDES`, to be documented, and every documented prop to exist on that type.
+- The ESLint rule `docs-types/sync-docs-jsdoc` requires the JSDoc of each documented prop on the component's props type to match its `doc` and `defaultValue`.
+- The `propsDocsSync` test in `packages/dnb-eufemia/scripts/tools` checks that:
+  - every prop that the component declares in its own directory, or in the directory of its props type, such as a type given in `PROPS_TYPE_MAPPINGS`, is documented, but not inherited props such as spacing or HTML attributes,
+  - every documented prop exists on the component,
+  - the required, deprecated and literal values match the TypeScript types,
+  - each Docs export is rendered on a Portal page, and can be matched to a props type.
 
-A `ButtonProperties` or `ButtonEvents` export documents the `ButtonProps` or `ButtonAllProps` type in the same directory. When the type has another name, add it to `PROPS_TYPE_OVERRIDES` in `packages/dnb-eufemia/scripts/tools/checkPropertiesDocs.ts`.
-
-To leave a prop out of the docs, tag it `@internal` or `@private` in its JSDoc, or set its key to `undefined` in the `*Docs.ts` file, such as for a prop from a spread that the component does not support. The check also skips props that start with `_`, props typed `never`, `className`, `style`, and props named after a component, such as `Button` on the Provider. A link row, such as `'[Input](/web/components/input/properties)'`, covers the props that the linked docs document, when the component reuses their type.
+To leave an internal prop out of the docs, tag it `@internal` in its JSDoc. Props that start with `_`, props typed `never`, `className`, `style` and props named after a component, such as `Button` on the Provider, are skipped. A link row, such as `'[Input](/web/components/input/properties)'`, covers the props of the linked docs that the component reuses. To remove a row that comes from a spread, set its key to `undefined`. Add any other exception to `propsDocsSync.allowlist.json` with a reason.
 
 ## Sidebar navigation
 

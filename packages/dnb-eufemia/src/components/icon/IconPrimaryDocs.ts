@@ -4,7 +4,7 @@ export const IconPrimaryProperties: PropertiesTableProps = {
   icon: {
     doc: 'Defines the icon name. Bundled [primary icons](/collections/icons) render inline; other names load from the asset CDN. See [dynamic CDN icons](/web/components/icon#loading-icons-by-name).',
     type: 'string',
-    status: 'required',
+    status: 'optional',
   },
   '[Icon](/web/components/icon/properties)': {
     doc: 'Accepts all default icon properties.',

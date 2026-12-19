@@ -19,23 +19,39 @@ export type CardMediaButtonProps = Omit<
   ButtonProps,
   'href' | 'type' | 'icon' | 'transitionState' | 'onClick'
 > & {
-  /** Override the translated play label. */
+  /**
+   * Accessible play label. Defaults to the translated Card.playTitle for background video. Provide a label describing the media when using a custom player.
+   */
   playTitle?: string
-  /** Override the translated pause label. */
+  /**
+   * Accessible pause label. Defaults to the translated Card.pauseTitle for background video. Provide a label describing the media when using a custom player.
+   */
   pauseTitle?: string
-  /** Handles custom playback, or runs before toggling video playback. Return false to cancel the video toggle. */
+  /**
+   * Required with playing: handle playback in your player and update playing from its playback events. With videoRef, runs before toggling video playback; return false or preventDefault() to cancel the toggle. Video playback resumes from the current position.
+   */
   onClick?: PlaybackClickHandler
 } & (
     | {
-        /** Stable ref attached to the video element. Replacement elements are detected after commits. */
+        /**
+         * Stable ref attached to the video element. Required unless playing is provided. Mount the video and control together. After a render commits, the control detects replacement video elements, removes old listeners, and applies playback preferences to the new element. Native play, pause, ended, emptied, and error events update the control. Cannot be combined with playing.
+         */
         videoRef: RefObject<HTMLVideoElement | null>
-        /** Autoplay muted video unless reduced motion is enabled. Defaults to true. */
+        /**
+         * Only available with videoRef. Automatically plays muted video when reduced motion is not requested. Enabling reduced motion pauses playback. Manual playback remains available. A browser may block autoplay.
+         * Default: `true`
+         */
         autoPlay?: boolean
         playing?: never
       }
     | {
-        /** Current playback state for a custom player. The application owns playback and motion preferences. */
+        /**
+         * Current playback state for a custom player, such as Lottie. Use with onClick instead of videoRef. The application owns playback, reduced-motion preferences, loading, and errors. The control only displays this state. Cannot be combined with videoRef or autoPlay.
+         */
         playing: boolean
+        /**
+         * Required with playing: handle playback in your player and update playing from its playback events. With videoRef, runs before toggling video playback; return false or preventDefault() to cancel the toggle. Video playback resumes from the current position.
+         */
         onClick: PlaybackClickHandler
         videoRef?: never
         autoPlay?: never

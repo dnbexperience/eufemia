@@ -45,7 +45,7 @@ export const StepProperties: PropertiesTableProps = {
   children: {
     doc: 'Contents.',
     type: 'React.ReactNode',
-    status: 'required',
+    status: 'optional',
   },
   '[Flex.Container](/web/layout-and-typography/layout/flex/container/properties)':
     {

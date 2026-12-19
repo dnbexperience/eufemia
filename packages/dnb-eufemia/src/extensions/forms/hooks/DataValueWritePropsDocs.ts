@@ -108,27 +108,6 @@ export const DataValueWritePropsProperties: PropertiesTableProps = {
     type: 'function',
     status: 'optional',
   },
-
-  // For building custom fields, documented with useFieldProps.
-  id: undefined,
-  readOnly: undefined,
-  htmlAttributes: undefined,
-  exportValidators: undefined,
-  validateRequired: undefined,
-  transformValue: undefined,
-  provideAdditionalArgs: undefined,
-  toInput: undefined,
-  toEvent: undefined,
-  fromInput: undefined,
-  fromExternal: undefined,
-
-  // Documented by the fields that support them, such as Field.String.
-  name: undefined,
-  placeholder: undefined,
-  autoComplete: undefined,
-
-  // Not documented yet.
-  props: undefined,
 }
 
 export const DataValueWritePropsEvents: PropertiesTableProps = {

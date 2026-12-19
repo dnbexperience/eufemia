@@ -18,8 +18,7 @@ import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 export type AvatarGroupProps = {
   /**
-   * Label to describe the avatar group
-   * Default: `null`
+   * The label description of the group of avatars.
    */
   label: ReactNode
 
@@ -30,44 +29,37 @@ export type AvatarGroupProps = {
   className?: string
 
   /**
-   * Number of max displayed elements, including the "elements hidden text (+x)".
-   * Default: `4`
+   * Number of max displayed elements, including the "elements hidden text (+x)". Defaults to `4`.
    */
   maxElements?: number
 
   /**
-   * The avatars to group.
-   * Default: `null`
+   * The Avatars to group.
    */
   children?: ReactNode
 
   /**
-   * The size of the Avatars, and "elements hidden text (+x)".
-   * Default: `medium`
+   * Size of the Avatars, and "elements hidden text (+x)". Options: `small` | `medium` | `large` | `x-large`. Defaults to `medium`.
    */
   size?: AvatarSizes
 
   /**
-   * The variant of the Avatars.
-   * Default: `primary`
+   * Override the variant of the Avatars. Options: `primary` | `secondary` | `tertiary`. Defaults to `primary`.
    */
   variant?: AvatarVariants
 
   /**
-   * Skeleton should be applied when loading content
-   * Default: `false`
+   * If set to `true`, an overlaying skeleton with animation will be shown.
    */
   skeleton?: SkeletonShow
 
   /**
    * Define a custom background color for the Avatars, instead of a variant. Use a Eufemia color.
-   * Default: `undefined`
    */
   backgroundColor?: string
 
   /**
    * Define a custom color to complement the backgroundColor for the Avatars. Use a Eufemia color.
-   * Default: `undefined`
    */
   color?: string
 } & Omit<HTMLProps<HTMLElement>, 'size' | 'label'>

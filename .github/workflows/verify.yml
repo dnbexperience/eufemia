@@ -176,10 +176,8 @@ jobs:
         # build info, because tsgo 7.0 can skip files that need a re-check when
         # it reuses one. test:types:definitions emits the published .d.ts files
         # with TypeScript 6 and checks them with both compilers.
-        # test:types:docs checks that the *Docs files match the props types.
         run: |
           yarn workspace @dnb/eufemia test:types
-          yarn workspace @dnb/eufemia test:types:docs
           yarn workspace @dnb/eufemia test:types:definitions
           yarn workspace dnb-design-system-portal test:types
           yarn workspace react-live-ssr-adapter test:types
