@@ -1,0 +1,10 @@
+{
+  // The CommonJS declarations in cjs/ and their documented usage, required
+  // from a CommonJS module in a project that resolves modules like Node.js
+  // does.
+  "extends": "./tsconfig.nodenext.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "files": ["cjs-modules.generated.cts", "commonjs-usage.cts"]
+}

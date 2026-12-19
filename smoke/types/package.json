@@ -13,10 +13,13 @@
     "react-dom": "19.2.8"
   },
   "devDependencies": {
+    "@types/node": "22.10.2",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@types/react-dom-oldest": "npm:@types/react-dom@19.0.0",
     "@types/react-oldest": "npm:@types/react@19.0.0",
+    "eslint": "10.14.0",
+    "stylelint": "16.26.1",
     "typescript": "5.9.3",
     "typescript-6": "npm:typescript@6.0.3",
     "typescript-7": "npm:typescript@7.0.2"
