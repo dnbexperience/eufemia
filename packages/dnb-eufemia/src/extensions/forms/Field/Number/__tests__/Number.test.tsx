@@ -2276,6 +2276,8 @@ describe('Field.Number', () => {
         [1.105, 0.01],
         [0.35, 0.1],
         [7, 2],
+        [9007199254740991, 2],
+        [2251799813685248.5, 1],
       ])(
         'should show error for %s with multipleOf %s',
         (value, multipleOf) => {

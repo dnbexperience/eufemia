@@ -85,6 +85,7 @@ describe('multipleOf', () => {
     [1234.5678901, 1e-7],
     [10000000000.04, 0.01],
     [9, 3],
+    [9007199254740990, 2],
   ])('should accept %s with multipleOf %s', (value, multipleOf) => {
     const validate = makeAjvInstance().compile({
       type: 'number',
@@ -99,6 +100,9 @@ describe('multipleOf', () => {
     [1.0000001, 1],
     [1000.0009, 1000],
     [7, 2],
+    [9007199254740991, 2],
+    [4503599627370497, 3],
+    [2251799813685248.5, 1],
   ])('should reject %s with multipleOf %s', (value, multipleOf) => {
     const validate = makeAjvInstance().compile({
       type: 'number',

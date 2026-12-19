@@ -14,7 +14,7 @@ export type AjvInstance = Ajv & {
 }
 
 /**
- * Same as the built-in multipleOf keyword, but allows for the rounding error of binary floats,
+ * Same as the built-in multipleOf keyword, but a decimal multipleOf allows for the rounding error of binary floats,
  * so decimal values like 0.01 validate the same way as in Field.Number (see isMultipleOf).
  * The check is inlined to support standalone code generation.
  */
@@ -31,7 +31,7 @@ const multipleOfKeyword: CodeKeywordDefinition = {
     const { gen, data, schemaCode } = cxt
     const quotient = gen.let('quotient')
     cxt.fail$data(
-      _`(${quotient} = ${data} / ${schemaCode}, !(Math.abs(${quotient} - Math.round(${quotient})) <= Math.abs(${quotient}) * Number.EPSILON * 2))`
+      _`(Number.isInteger(${schemaCode}) ? ${data} % ${schemaCode} !== 0 : (${quotient} = ${data} / ${schemaCode}, !(Math.abs(${quotient} - Math.round(${quotient})) <= Math.abs(${quotient}) * Number.EPSILON * 2)))`
     )
   },
 }
