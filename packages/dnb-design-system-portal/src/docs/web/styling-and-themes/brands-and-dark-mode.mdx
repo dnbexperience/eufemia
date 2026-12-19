@@ -196,6 +196,8 @@ Some browsers can darken light pages for users who prefer dark mode, such as Saf
 
 When the root `Theme` has `colorScheme="auto"` or `colorScheme="dark"`, and the theme has a dark color scheme, Eufemia sets `color-scheme` on the `<html>` element to `light dark` or `dark`. The [color scheme scripts](/web/styling-and-themes/brands-and-dark-mode/theme/#preventing-dark-mode-flash-fouc) do the same before the first paint. Applications without a `colorScheme`, and light-only themes such as Carnegie, keep the `light` value from the Eufemia stylesheet, so the browser may darken them.
 
+Import the [dark mode styles](#dark-mode-and-color-scheme) when `colorScheme` is `auto` or `dark`. Without them, the text stays light-mode colored while the browser paints the page canvas and native form controls dark.
+
 To keep a light-only application light, add this rule after the Eufemia styles:
 
 ```css
