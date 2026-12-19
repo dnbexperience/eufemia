@@ -2,6 +2,10 @@ import { createServer } from 'node:http'
 import { expect, test } from '@playwright/test'
 import waitForApp from './shared/waitForApp'
 
+// The streamed page loads its assets from the preview server's origin, which the
+// page's Content Security Policy does not list.
+test.use({ bypassCSP: true })
+
 test('restores sidebar scroll before the rest of a streamed page arrives', async ({
   page,
   request,
