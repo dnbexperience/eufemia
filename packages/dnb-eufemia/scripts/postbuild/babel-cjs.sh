@@ -16,6 +16,12 @@ babel ./src \
 
 echo 'Copy additional files to cjs ...'
 
+# Babel compiles .cjs files to .js, but modules require them by their .cjs name.
+(cd src && find . -name '*.cjs' -not -path '*/__tests__/*') | while read -r file; do
+  mkdir -p "./build/cjs/$(dirname "$file")"
+  cp "./src/$file" "./build/cjs/$file"
+done
+
 OUT_DIR=./build/cjs babel-node --extensions .js,.ts,.tsx ./scripts/postbuild/copyTypeScriptFiles.js
 OUT_DIR=./build/cjs babel-node --extensions .js,.ts,.tsx ./scripts/postbuild/copyStyles.js
 

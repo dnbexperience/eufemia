@@ -10,6 +10,7 @@ import fs from 'fs-extra'
 import path from 'path'
 import globby from 'globby'
 import { execFileSync } from 'node:child_process'
+import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
 import vm from 'node:vm'
 import React from 'react'
@@ -1491,6 +1492,47 @@ describe('CommonJS build without ES module support', () => {
         console.log(icu.format('{count, plural, one {# item} other {# items}}', { count: 2 }, 'en-GB'))
       `)
     ).toContain('2 items')
+  })
+})
+
+describe('CommonJS plugins build', () => {
+  const buildDir = path.resolve(PKG_ROOT, 'build/cjs')
+
+  it('resolves all relative requires', async () => {
+    const files = await globby(
+      ['plugins/**/*.{js,cjs}', 'shared/build-info/*.{js,cjs}'],
+      { cwd: buildDir, absolute: true }
+    )
+
+    const missingRequires = files.flatMap((file) => {
+      const content = fs.readFileSync(file, 'utf-8')
+      return Array.from(
+        content.matchAll(/require\((['"])(\.{1,2}\/[^'"]+)\1\)/g),
+        ([, , specifier]) => specifier
+      )
+        .filter(
+          (specifier) =>
+            !fs.existsSync(path.resolve(path.dirname(file), specifier))
+        )
+        .map(
+          (specifier) => `${path.relative(buildDir, file)} -> ${specifier}`
+        )
+    })
+
+    expect(files.length).toBeGreaterThan(0)
+    expect(missingRequires).toEqual([])
+  })
+
+  it('loads the documented PostCSS plugin with require', () => {
+    const require = createRequire(__filename)
+    const styleScopePlugin = require(
+      path.resolve(buildDir, 'plugins/postcss-isolated-style-scope')
+    )
+
+    expect(typeof styleScopePlugin).toBe('function')
+    expect(styleScopePlugin({ scopeHash: 'my-scope' }).postcssPlugin).toBe(
+      'isolated-style-scope-plugin'
+    )
   })
 })
 
