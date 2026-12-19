@@ -3,8 +3,13 @@ import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 export type PercentProps = Omit<
   AmountProps,
-  'currency' | 'currencyDisplay' | 'currencyPosition'
->
+  'currency' | 'currencyDisplay' | 'currencyPosition' | 'compact'
+> & {
+  /**
+   * Has no effect. `Stat.Percent` does not shorten the value.
+   */
+  compact?: AmountProps['compact']
+}
 
 function Percent(props: PercentProps) {
   return <AmountBase {...props} percent />

@@ -1,6 +1,11 @@
 type PropertiesTableProps = Record<
   string,
-  { doc: string; type: string | string[]; status: string }
+  {
+    doc: string
+    type: string | string[]
+    status: string
+    defaultValue?: string
+  }
 >
 
 const sharedProperties: PropertiesTableProps = {
@@ -11,22 +16,42 @@ const sharedProperties: PropertiesTableProps = {
   },
 }
 
-export const WidgetNumberProperties: PropertiesTableProps = {
-  ...sharedProperties,
+const numberProperties: PropertiesTableProps = {
   mode: {
     doc: 'How the number is shown.',
     type: 'string',
     status: 'optional',
   },
+  size: {
+    doc: 'The size of the widget.',
+    type: 'string',
+    status: 'optional',
+    defaultValue: 'small',
+  },
 }
 
-export const WidgetCurrencyProperties: PropertiesTableProps = {
-  ...sharedProperties,
+const currencyProperties: PropertiesTableProps = {
   mode: {
     doc: 'How the currency is shown.',
     type: 'string',
     status: 'optional',
   },
+  size: {
+    doc: 'The size of the widget.',
+    type: 'string',
+    status: 'optional',
+    defaultValue: 'large',
+  },
+}
+
+export const WidgetNumberProperties: PropertiesTableProps = {
+  ...sharedProperties,
+  ...numberProperties,
+}
+
+export const WidgetCurrencyProperties: PropertiesTableProps = {
+  ...sharedProperties,
+  ...currencyProperties,
 }
 
 export const WidgetPanelProperties: PropertiesTableProps = {

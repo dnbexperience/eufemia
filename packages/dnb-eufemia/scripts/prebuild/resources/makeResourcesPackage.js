@@ -77,11 +77,25 @@ const copyFonts = async (
   await copyFiles(src, 'dnb-ui-resources/resources/fonts')
 }
 
+// The browser assets live in one folder per brand (dnb/, sbanken/, …), and
+// every folder uses the same file names. So keep the folders when copying.
 const copyBrowser = async (
-  src = ['./assets/browser/*', '!./assets/browser/*.zip']
+  src = ['./assets/browser/**/*', '!./assets/browser/**/*.zip']
 ) => {
   log.start('> PrePublish: copy browser resources')
-  await copyFiles(src, 'dnb-ui-resources/resources/browser')
+
+  const baseDir = path.resolve(ROOT_DIR, 'assets/browser')
+  const files = await globby(src, { cwd: ROOT_DIR })
+
+  for (const filePath of files) {
+    const absolutePath = path.resolve(ROOT_DIR, filePath)
+    const destPath = path.resolve(
+      ROOT_DIR,
+      'dnb-ui-resources/resources/browser',
+      path.relative(baseDir, absolutePath)
+    )
+    await fs.copy(absolutePath, destPath)
+  }
 }
 
 const copyUMD = async (

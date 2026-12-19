@@ -2,6 +2,22 @@
 @use 'sidebar-menu-compact' as compact;
 @use 'sidebar-menu-header' as header;
 
+.dnb-sidebar-menu-toggle--sidebar-icon.dnb-button {
+  .dnb-button__icon.dnb-icon {
+    flex-shrink: 0;
+    width: 1em;
+
+    &.dnb-icon--custom-size {
+      width: auto;
+
+      svg {
+        width: revert;
+        height: revert;
+      }
+    }
+  }
+}
+
 .dnb-sidebar-menu {
   // When an accordion opens, the menu scrolls its scroll container. WebKit
   // can use a menu item as the scroll anchor of the page, and then scrolls

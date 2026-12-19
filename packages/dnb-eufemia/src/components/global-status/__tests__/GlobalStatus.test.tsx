@@ -159,6 +159,121 @@ describe('GlobalStatus component', () => {
     ).toBeInTheDocument()
   })
 
+  it('should update the close button, icon and className when the props change', async () => {
+    const props = {
+      id: 'prop-updates-close-button',
+      show: true,
+      noAnimation: true,
+      autoScroll: false,
+      title: 'Title',
+    }
+    const { rerender } = render(
+      <GlobalStatus
+        {...props}
+        hideCloseButton
+        icon={null}
+        className="initial-class"
+      />
+    )
+
+    const closeButton = () =>
+      document.querySelector('.dnb-global-status__close-button')
+    const icon = () =>
+      document.querySelector('.dnb-global-status__icon .dnb-icon')
+    const wrapper = () =>
+      document.querySelector('.dnb-global-status__wrapper')
+
+    expect(closeButton()).not.toBeInTheDocument()
+    expect(icon()).not.toBeInTheDocument()
+    expect(wrapper()).toHaveClass('initial-class')
+
+    rerender(
+      <GlobalStatus
+        {...props}
+        hideCloseButton={false}
+        closeText="Close now"
+        icon="info"
+        className="new-class"
+      />
+    )
+
+    await waitFor(() => {
+      expect(closeButton()).toBeInTheDocument()
+    })
+    expect(closeButton().textContent).toBe('Close now')
+    expect(icon()).toBeInTheDocument()
+    expect(wrapper()).toHaveClass('new-class')
+    expect(wrapper()).not.toHaveClass('initial-class')
+
+    rerender(
+      <GlobalStatus
+        {...props}
+        hideCloseButton
+        closeText="Close now"
+        icon="info"
+        className="new-class"
+      />
+    )
+
+    await waitFor(() => {
+      expect(closeButton()).not.toBeInTheDocument()
+    })
+
+    // A removed prop falls back to its default again
+    rerender(<GlobalStatus {...props} />)
+
+    await waitFor(() => {
+      expect(closeButton()).toBeInTheDocument()
+    })
+    expect(closeButton().textContent).toBe('Lukk')
+    expect(wrapper()).not.toHaveClass('new-class')
+  })
+
+  it('should update statusAnchorText and attributes when the props change', async () => {
+    const props = {
+      id: 'prop-updates-other',
+      show: true,
+      noAnimation: true,
+      autoScroll: false,
+      state: 'information' as const,
+      items: [
+        {
+          text: 'Item',
+          statusAnchorUrl: '#item',
+          statusAnchorLabel: 'field',
+        },
+      ],
+    }
+    const { rerender } = render(
+      <GlobalStatus
+        {...props}
+        statusAnchorText="Initial %s"
+        data-testid="initial"
+      />
+    )
+
+    const anchor = () =>
+      document.querySelector('.dnb-global-status a').textContent
+
+    expect(anchor()).toBe('Initial field')
+
+    rerender(
+      <GlobalStatus
+        {...props}
+        statusAnchorText="New %s"
+        data-testid="new"
+      />
+    )
+
+    await waitFor(() => {
+      expect(anchor()).toBe('New field')
+    })
+    expect(document.querySelector('.dnb-global-status')).toHaveAttribute(
+      'data-testid',
+      'new'
+    )
+  })
+
   it('should keep changed items when the title changes', async () => {
     const { rerender } = render(
       <GlobalStatus
@@ -1505,6 +1620,26 @@ describe('GlobalStatus component', () => {
     expect(
       document.querySelector('.dnb-global-status__close-button')
     ).toHaveClass('dnb-button--tertiary')
+  })
+
+  it('should let the title use the space of a hidden close button', () => {
+    const { rerender } = render(
+      <GlobalStatus title="Title" show noAnimation />
+    )
+
+    const title = document.querySelector('.dnb-global-status__title')
+    expect(title).not.toHaveClass(
+      'dnb-global-status__title--no-close-button'
+    )
+
+    rerender(
+      <GlobalStatus title="Title" show noAnimation hideCloseButton />
+    )
+
+    expect(
+      document.querySelector('.dnb-global-status__close-button')
+    ).not.toBeInTheDocument()
+    expect(title).toHaveClass('dnb-global-status__title--no-close-button')
   })
 
   it('should render the close button in the default size', () => {

@@ -74,6 +74,11 @@ export const MultiSelectionProperties: PropertiesTableProps = {
     type: ['boolean'],
     status: 'optional',
   },
+  placeholder: {
+    doc: 'Text shown instead of the selection count when nothing is selected, for example `All accounts` when an empty filter means all accounts. Also replaces the text shown in place of the selected tags.',
+    type: 'React.ReactNode',
+    status: 'optional',
+  },
   minItems: {
     doc: 'Minimum number of items required to be selected. Triggers a validation error if fewer items are selected.',
     type: ['number'],

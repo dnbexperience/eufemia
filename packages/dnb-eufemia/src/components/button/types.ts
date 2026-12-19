@@ -96,7 +96,7 @@ export type ButtonProps = {
    */
   variant?: ButtonVariant
   /**
-   * The size of the button. There is `default`, `small`, `medium` and `large`. Use default or large for tertiary buttons with text; icon-only tertiary buttons also support small and medium. Changing the size mainly affects spacing, but the large tertiary button also has a larger font size.
+   * The size of the button. There is `default`, `small`, `medium` and `large`. When omitted, icon-only buttons use `medium` and buttons with text use `default`. Icon-only secondary buttons have the same dimensions at `default` and `large`. Use default or large for tertiary buttons with text. Changing the size mainly affects spacing, but the large tertiary button also has a larger font size.
    */
   size?: ButtonSize
   /**
@@ -108,7 +108,7 @@ export type ButtonProps = {
    */
   iconPosition?: ButtonIconPositionAll
   /**
-   * Define icon width and height. Defaults to `16px`.
+   * Defines icon width and height. Defaults to 16px, or 24px for icon-only buttons with `size="default"` or `size="large"` and for tertiary buttons with `iconPosition="top"`.
    */
   iconSize?: IconSize
   /**

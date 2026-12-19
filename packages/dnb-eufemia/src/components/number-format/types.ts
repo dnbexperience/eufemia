@@ -52,7 +52,7 @@ export type NumberFormatProps = {
    */
   value?: NumberFormatValue
   /**
-   * Use a [2 Letter Language Code](https://www.sitepoint.com/iso-2-letter-language-codes/) or an extended code such as `nb-NO`. Use `auto` to detect the locale from the browser (`navigator.language`). Defaults to the Norwegian locale: `nb-NO`.
+   * Use a [2 Letter Language Code](https://www.sitepoint.com/iso-2-letter-language-codes/) or an extended code such as `nb-NO`. Use `auto` to detect the locale from the browser (`navigator.language`). Defaults to the `locale` of the Provider, which is `nb-NO` by default.
    */
   locale?: string
   /**
@@ -64,7 +64,7 @@ export type NumberFormatProps = {
    */
   suffix?: NumberFormatSuffix
   /**
-   * Currency code (ISO 4217) or `true` to use the default `NOK`. Defaults to `true` when using `NumberFormat.Currency`. Uses two decimals by default.
+   * Currency code (ISO 4217) or `true` to use the `currency` of the Provider, which is `NOK` by default. Defaults to `true` when using `NumberFormat.Currency`. Uses two decimals by default.
    */
   currency?: NumberFormatCurrency
   /**
@@ -78,11 +78,11 @@ export type NumberFormatProps = {
     | ''
     | false
   /**
-   * Use either `before` or `after` to change/define the position of the currency. Defaults to `auto` (Browser API defaults, but with an exception, if the locale is `nb-NO` or `no`, use after as the default position).
+   * Use either `before` or `after` to change/define the position of the currency. Defaults to `auto` (Browser API defaults, but with an exception: if the locale ends with `no`, `nb` or `nn`, such as `nb-NO`, use after as the default position). When `currencyDisplay` is `code` and `currencyPosition` is not set, defaults to `before`.
    */
   currencyPosition?: NumberFormatCurrencyPosition
   /**
-   * Shortens any number or currency including an abbreviation. Available on both `NumberFormat.Number` and `NumberFormat.Currency`. It gives you zero decimal by default `decimals={0}`. Use either `short` or `long`. Defaults to `short` if `true` is given.
+   * Shortens any number or currency including an abbreviation. Available on both `NumberFormat.Number` and `NumberFormat.Currency`. It gives you zero decimal by default `decimals={0}`. Use either `short` or `long`. If `true` is given, locales that end with `no`, `nb` or `nn` (such as `nb-NO`) use `long` for values below 1 000 000 and `short` from 1 000 000. Other locales use `short`. For a currency, the long form only shows when `currencyDisplay` is `name`.
    */
   compact?: NumberFormatCompact
   /**
@@ -98,7 +98,7 @@ export type NumberFormatProps = {
    */
   options?: NumberFormatOptions
   /**
-   * Set a number to define the number of decimals. Like `decimals="0"` will ensure that decimals are simply not shown. The default decimals for currency usage are `2` (Browser API default).
+   * Set a number to define the number of decimals. Like `decimals={0}` will ensure that decimals are simply not shown. The default decimals for currency usage are `2` (Browser API default).
    */
   decimals?: NumberFormatDecimals
   /** Use `false` to disable the auto select all on the first click. Defaults to `true`. */

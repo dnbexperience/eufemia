@@ -3,6 +3,8 @@ import { clsx } from 'clsx'
 import Button from '../../components/button/Button'
 import type { ButtonProps } from '../../components/button/Button'
 import sidebar from '../../icons/sidebar'
+import sidebarMedium from '../../icons/sidebar_medium'
+import Context from '../../shared/Context'
 import useCombinedRef from '../../shared/helpers/useCombinedRef'
 import { useSharedState } from '../../shared/helpers/useSharedState'
 import useTranslation from '../../shared/useTranslation'
@@ -29,8 +31,10 @@ export default function SidebarMenuToggle({
   scopeId,
   controls,
   inlineControls,
-  icon = sidebar,
-  variant = 'tertiary',
+  icon,
+  iconSize,
+  size,
+  variant = 'secondary',
   className,
   onClick,
   ref,
@@ -59,6 +63,27 @@ export default function SidebarMenuToggle({
       (context.isSmallScreen ? context.open : !context.inlineCollapsed))
     : undefined
   const translation = useTranslation().SidebarMenu
+  const { Button: buttonDefaults } = useContext(Context)
+  const buttonSize = size ?? buttonDefaults?.size
+  const iconPosition = props.iconPosition ?? buttonDefaults?.iconPosition
+  const hasLabel = (props.text ?? buttonDefaults?.text) || props.children
+  const usesSidebarIcon = icon === undefined
+  const sidebarIconSize =
+    iconSize ??
+    buttonDefaults?.iconSize ??
+    (buttonSize === 'large' ||
+    (buttonSize === 'default' && !hasLabel) ||
+    (variant === 'tertiary' && iconPosition === 'top')
+      ? 'medium'
+      : 'default')
+  const sidebarIcon =
+    sidebarIconSize === 'medium' ||
+    sidebarIconSize === 'large' ||
+    sidebarIconSize === 'x-large' ||
+    sidebarIconSize === 'xx-large' ||
+    parseFloat(String(sidebarIconSize)) >= 24
+      ? sidebarMedium
+      : sidebar
 
   if (!context && !scopeId) {
     throw new Error(
@@ -71,8 +96,14 @@ export default function SidebarMenuToggle({
       {...props}
       disabled={props.disabled || !context}
       ref={combinedRef}
-      className={clsx('dnb-sidebar-menu-toggle', className)}
-      icon={icon}
+      className={clsx(
+        'dnb-sidebar-menu-toggle',
+        usesSidebarIcon && 'dnb-sidebar-menu-toggle--sidebar-icon',
+        className
+      )}
+      icon={usesSidebarIcon ? sidebarIcon : icon}
+      iconSize={usesSidebarIcon ? sidebarIconSize : iconSize}
+      size={size}
       variant={variant}
       aria-label={
         props['aria-label'] ??

@@ -5,6 +5,7 @@ import {
   createPortalAccessibilityReport,
   findDuplicateIds,
   formatPortalAccessibilityChanges,
+  dropInactiveColorContrastNodes,
   formatPortalAccessibilityReport,
   getAxeOptions,
   splitIssueBody,
@@ -36,6 +37,52 @@ describe('Portal accessibility report', () => {
     ).toEqual(['#other-portal'])
   })
 
+  it('drops color-contrast nodes in disabled List items, but not in enabled controls', async () => {
+    document.body.innerHTML = `
+      <ul>
+        <li class="dnb-list__item--disabled">
+          <div id="disabled-footer">Footer details</div>
+          <a id="disabled-link" aria-disabled="true">Unavailable</a>
+          <a id="enabled-link" href="/">Still enabled</a>
+        </li>
+        <li><div id="enabled-footer">Footer details</div></li>
+      </ul>
+    `
+    const page = {
+      evaluate: async (fn: (arg: unknown) => unknown, arg: unknown) =>
+        fn(arg),
+    }
+    const nodes = (...ids: string[]) =>
+      ids.map((id) => ({ target: [`#${id}`] }))
+
+    const violations = await dropInactiveColorContrastNodes(page, [
+      {
+        id: 'color-contrast',
+        nodes: nodes(
+          'disabled-footer',
+          'disabled-link',
+          'enabled-link',
+          'enabled-footer'
+        ),
+      },
+      // Only disabled footers: the whole finding goes away
+      { id: 'color-contrast', nodes: nodes('disabled-footer') },
+      // Other rules still apply to disabled List items
+      { id: 'link-name', nodes: nodes('disabled-link') },
+    ])
+
+    expect(violations).toEqual([
+      {
+        id: 'color-contrast',
+        nodes: [
+          { target: ['#enabled-link'] },
+          { target: ['#enabled-footer'] },
+        ],
+      },
+      { id: 'link-name', nodes: [{ target: ['#disabled-link'] }] },
+    ])
+  })
+
   it('combines hydrated duplicate IDs and axe findings', () => {
     const report = createPortalAccessibilityReport({
       duplicateIdFindings: [duplicateId('/button/', 'examples', 2)],
@@ -46,6 +93,7 @@ describe('Portal accessibility report', () => {
     expect(report.summary).toEqual({
       pages: 2,
       colorSchemes: ['light'],
+      brands: ['ui'],
       duplicateIdGroups: 1,
       axeGroups: 1,
       axeReviewGroups: 0,
@@ -125,6 +173,55 @@ describe('Portal accessibility report', () => {
     )
     expect(formatPortalAccessibilityChanges(changes)).toContain(
       '3 occurrences on /code/ in dark mode'
+    )
+  })
+
+  it('keeps brand findings apart from the same rule in the first brand', () => {
+    const previous = report([
+      { ...axe('/code/', 'color-contrast', 2), colorScheme: 'dark' },
+    ])
+    const current = createPortalAccessibilityReport({
+      duplicateIdFindings: [],
+      axeFindings: [
+        { ...axe('/code/', 'color-contrast', 2), colorScheme: 'dark' },
+        {
+          ...axe('/code/', 'color-contrast', 5),
+          brand: 'eiendom',
+          colorScheme: 'dark',
+        },
+        { ...axe('/code/', 'color-contrast', 1), brand: 'eiendom' },
+      ],
+      scannedPages: 1,
+      colorSchemes: ['light', 'dark'],
+      brands: ['ui', 'sbanken', 'eiendom'],
+    })
+
+    const changes = comparePortalAccessibilityReports(previous, current)
+    const markdown = formatPortalAccessibilityReport(current)
+
+    expect(changes.new).toEqual([
+      expect.objectContaining({ brand: 'eiendom', occurrences: 1 }),
+      expect.objectContaining({
+        brand: 'eiendom',
+        colorScheme: 'dark',
+        occurrences: 5,
+      }),
+    ])
+    expect(changes.resolved).toEqual([])
+    expect(markdown).toContain(
+      'Scanned 1 canonical pages in light and dark mode, and checked the colors of the Sbanken and Eiendom brands too.'
+    )
+    expect(markdown).toContain(
+      '2 nodes on [/code/](https://eufemia.dnb.no/code/) in dark mode\n'
+    )
+    expect(markdown).toContain(
+      '5 nodes on [/code/](https://eufemia.dnb.no/code/) in Eiendom dark mode'
+    )
+    expect(markdown).toContain(
+      '1 nodes on [/code/](https://eufemia.dnb.no/code/) in Eiendom light mode'
+    )
+    expect(formatPortalAccessibilityChanges(changes)).toContain(
+      '5 occurrences on /code/ in Eiendom dark mode'
     )
   })
 

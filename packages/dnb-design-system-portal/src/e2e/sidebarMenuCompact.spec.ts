@@ -9,7 +9,7 @@ for (const dir of ['ltr', 'rtl']) {
       await page.emulateMedia({ reducedMotion: 'no-preference' })
       await page.setViewportSize({ width, height: 900 })
       await page.goto(
-        '/uilib/extensions/sidebar-menu/?focusmode=SidebarMenuResponsiveNavigation'
+        '/web/patterns-and-extensions/sidebar-menu/?focusmode=SidebarMenuResponsiveNavigation'
       )
       await waitForApp(page)
       const shell = page.locator('[data-sidebar-menu-responsive-example]')

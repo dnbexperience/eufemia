@@ -165,6 +165,11 @@ export type FieldMultiSelectionProps = FieldProps<
   openOnFind?: boolean
 
   /**
+   * Text shown instead of the selection count when nothing is selected, for example `All accounts` when an empty filter means all accounts. Also replaces the text shown in place of the selected tags.
+   */
+  placeholder?: ReactNode
+
+  /**
    * Configure search behavior when `showSearchField` is enabled. An object with optional keys: `filter` (enable result filtering, default `true`), `reorder` (enable relevance reordering, default `true`), `numbers` (enable number-optimized matching, default `false`), `matchInsideWordsFrom` (threshold for in-word search, default `3`), and `match` (matching mode `"word"` or `"starts-with"`, default `"word"`). When `filter` is `false`, items are not filtered out but are still reordered by relevance unless `reorder` is also `false`. Example: `search={{ numbers: true }}`.
    */
   search?: Omit<SearchOptions, 'highlight'>
@@ -265,6 +270,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     showSelectAll = false,
     selectedItemsCollapsibleThreshold = 10,
     openOnFind = false,
+    placeholder,
     value,
     hasError,
     disabled,
@@ -617,6 +623,18 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     : totalCount
   const displayCount = (showConfirmButton ? confirmedItems : selectedItems)
     .length
+
+  // Show the placeholder only when no value is selected at all. A selected
+  // value that is missing from the list still counts as a selection.
+  const triggerPlaceholder =
+    placeholder &&
+    (showConfirmButton ? valueSet : selectedValueSet).size === 0
+      ? placeholder
+      : undefined
+  const tagsPlaceholder =
+    placeholder && selectedValueSet.size === 0
+      ? placeholder
+      : translation.placeholder
 
   useEffect(() => {
     const previousValue = previousTempValueRef.current
@@ -1151,7 +1169,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
       formatSelectionCount={formatSelectionCount}
       translation={{
         clearAll: translation.clearAll,
-        placeholder: translation.placeholder,
+        placeholder: tagsPlaceholder,
       }}
       onRemoveTag={handleRemoveTag}
       onClearAll={() => {
@@ -1283,6 +1301,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
               displayCount={displayCount}
               totalCount={triggerTotalCount}
               formatSelectionCount={formatSelectionCount}
+              placeholder={triggerPlaceholder}
               onKeyDown={handleTriggerKeyDown}
               triggerProps={triggerProps}
             />

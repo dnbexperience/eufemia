@@ -11,6 +11,88 @@ test.afterEach(async ({ page }) => {
   await clearStorage(page)
 })
 
+const colorTokensPage = '/web/styling-and-themes/design-tokens/colors/'
+const radiusTokensPage = '/web/styling-and-themes/design-tokens/radius/'
+
+test('should hide preview columns on the default token pages', async ({
+  page,
+}) => {
+  for (const [url, anchor] of [
+    [colorTokensPage, 'text'],
+    [radiusTokensPage, 'radius'],
+  ]) {
+    await page.goto(`${url}#${anchor}`)
+    await waitForApp(page)
+
+    await expect(
+      page.getByRole('columnheader', { name: 'DNB Light' }).first()
+    ).toBeVisible()
+    await expect(
+      page.getByRole('columnheader', { name: /Birdhouse|Coconut/ })
+    ).toHaveCount(0)
+  }
+})
+
+for (const { brand, label, colors, radius } of [
+  {
+    brand: 'birdhouse',
+    label: 'Birdhouse',
+    colors: ['#262626', '#F6F1E8'],
+    radius: '0',
+  },
+  {
+    brand: 'coconut',
+    label: 'Coconut',
+    colors: ['#201206', '#F3F4EF'],
+    radius: '0.25rem',
+  },
+]) {
+  test(`should show ${label} token values when activated by URL`, async ({
+    page,
+  }) => {
+    await page.goto(`${colorTokensPage}?eufemia-theme=${brand}#text`)
+    await waitForApp(page)
+
+    const colorRow = page.getByRole('row').filter({
+      has: page.getByText('--token-color-text-neutral', { exact: true }),
+    })
+    await expect(
+      page.getByRole('columnheader', { name: `${label} Light` }).first()
+    ).toBeVisible()
+    await expect(
+      page.getByRole('columnheader', { name: `${label} Dark` }).first()
+    ).toBeVisible()
+    await expect(colorRow.getByRole('cell').nth(-2)).toHaveText(colors[0])
+    await expect(colorRow.getByRole('cell').last()).toHaveText(colors[1])
+    await expect(
+      page.getByRole('columnheader', {
+        name: brand === 'birdhouse' ? /Coconut/ : /Birdhouse/,
+      })
+    ).toHaveCount(0)
+
+    await page.locator('#portal-tools').click()
+    await page.getByRole('radio', { name: 'DNB', exact: true }).click()
+    await expect(
+      page.getByRole('columnheader', { name: /Birdhouse|Coconut/ })
+    ).toHaveCount(0)
+
+    await page.goto(`${radiusTokensPage}?eufemia-theme=${brand}#radius`)
+    await waitForApp(page)
+
+    await expect(
+      page.getByRole('columnheader', { name: `${label} Light` })
+    ).toBeVisible()
+    await expect(
+      page.getByRole('columnheader', { name: `${label} Dark` })
+    ).toBeVisible()
+    const radiusRow = page.getByRole('row').filter({
+      has: page.getByText('--token-radius-sm', { exact: true }),
+    })
+    await expect(radiusRow.getByRole('cell').nth(-2)).toHaveText(radius)
+    await expect(radiusRow.getByRole('cell').last()).toHaveText(radius)
+  })
+}
+
 test.describe('Theme', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/web/components/')

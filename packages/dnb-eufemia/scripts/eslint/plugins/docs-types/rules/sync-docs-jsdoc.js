@@ -47,7 +47,10 @@ function extractDocsFromFile(filePath) {
  * Like extractDocsFromFile, but returns docs grouped by their export
  * variable name.  e.g. { SortButtonProperties: Map { data → …, … } }
  */
-function extractGroupedDocsFromFile(filePath) {
+// `exportedNames`, when given, gets the names of the groups that the file
+// exports, such as "NumberFormatNumberProperties". Helper objects that are
+// only spread into an export, such as "valueProp", are groups too.
+function extractGroupedDocsFromFile(filePath, exportedNames = null) {
   if (!ts) {
     return new Map()
   }
@@ -76,6 +79,19 @@ function extractGroupedDocsFromFile(filePath) {
 
       if (props.size > 0) {
         groups.set(varName, props)
+
+        const statement = node.parent?.parent
+
+        if (
+          exportedNames &&
+          statement &&
+          ts.isVariableStatement(statement) &&
+          statement.modifiers?.some(
+            (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword
+          )
+        ) {
+          exportedNames.add(varName)
+        }
       }
     }
 
@@ -367,7 +383,8 @@ function getDocsMap(dir, sourceBasename) {
   // are merged together.
   const groupMap = new Map()
 
-  // The entries of each docs file that every export group in it agrees on,
+  // The entries that every object in a docs file agrees on, including the
+  // helper objects that are spread into its exports,
   // keyed by the file's component prefix, e.g. "NumberFormat" for
   // "NumberFormatDocs.ts". They document a shared props type that has no
   // export group of its own, such as "NumberFormatProps", which all the
@@ -385,7 +402,8 @@ function getDocsMap(dir, sourceBasename) {
     const filePath = path.join(dir, file)
 
     try {
-      const groups = extractGroupedDocsFromFile(filePath)
+      const exportedNames = new Set()
+      const groups = extractGroupedDocsFromFile(filePath, exportedNames)
 
       for (const [varName, props] of groups) {
         const base = stripDocsSuffix(varName)
@@ -436,7 +454,14 @@ function getDocsMap(dir, sourceBasename) {
         sharedProps.delete(key)
       }
 
-      prefixMap.set(docsPrefix, { props: sharedProps, file })
+      // Shared entries are only a source of truth when the exports are made
+      // of shared helpers, such as the NumberFormat variants, or when there is
+      // one export with its own entries. In a file with several exports that
+      // document different sub-components, such as "FilterDocs.ts", a key
+      // that only one export has is not shared by the others.
+      if (exportedNames.size <= 1) {
+        prefixMap.set(docsPrefix, { props: sharedProps, file })
+      }
 
       // Derive the sub-component name from the source filename,
       // e.g. sourceBasename "FilterSortButton" with prefix "Filter"

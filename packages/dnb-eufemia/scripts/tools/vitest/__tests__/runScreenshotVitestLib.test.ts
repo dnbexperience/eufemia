@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 
 import {
   buildThemeTestNamePattern,
+  extractTestNamePatterns,
   extractThemeArg,
   prepareScreenshotVitestRun,
+  resolveScreenshotVitestRun,
 } from '../runScreenshotVitestLib'
 
 describe('runScreenshotVitestLib', () => {
@@ -179,5 +181,64 @@ describe('buildThemeTestNamePattern', () => {
     expect(pattern.test('Anchor for coconut')).toBe(false)
     expect(pattern.test('Anchor for sbanken dark')).toBe(false)
     expect(pattern.test('Anchor for ui')).toBe(true)
+  })
+})
+
+describe('extractTestNamePatterns', () => {
+  it('takes the -t and --testNamePattern values out of the args', () => {
+    expect(
+      extractTestNamePatterns([
+        '--update=true',
+        '-t',
+        'countdown',
+        '--testNamePattern=linear',
+      ])
+    ).toEqual({
+      patterns: ['countdown', 'linear'],
+      rest: ['--update=true'],
+    })
+  })
+})
+
+describe('resolveScreenshotVitestRun', () => {
+  const namePatternOf = (args: string[]) => {
+    const { vitestArgs } = resolveScreenshotVitestRun(args)
+    const index = vitestArgs.indexOf('--testNamePattern')
+    expect(vitestArgs.lastIndexOf('--testNamePattern')).toBe(index)
+    expect(vitestArgs).not.toContain('-t')
+    return new RegExp(vitestArgs[index + 1])
+  }
+
+  it('keeps both the test name and the theme filter', () => {
+    const pattern = namePatternOf(['theme=sbanken', '-t', 'countdown'])
+
+    expect(pattern.test('ProgressIndicator for sbanken > countdown')).toBe(
+      true
+    )
+    expect(pattern.test('ProgressIndicator for ui > countdown')).toBe(
+      false
+    )
+    expect(pattern.test('ProgressIndicator for sbanken > linear')).toBe(
+      false
+    )
+  })
+
+  it('keeps both filters when themes are excluded', () => {
+    const pattern = namePatternOf(['theme=-coconut', '-t', 'countdown'])
+
+    expect(pattern.test('ProgressIndicator for ui > countdown')).toBe(true)
+    expect(pattern.test('ProgressIndicator for coconut > countdown')).toBe(
+      false
+    )
+    expect(pattern.test('ProgressIndicator for ui > linear')).toBe(false)
+  })
+
+  it('uses only the theme pattern without a test name', () => {
+    expect(
+      resolveScreenshotVitestRun(['theme=sbanken']).vitestArgs
+    ).toEqual([
+      '--testNamePattern',
+      buildThemeTestNamePattern(['sbanken']),
+    ])
   })
 })

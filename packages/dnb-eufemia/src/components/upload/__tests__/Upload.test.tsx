@@ -197,13 +197,17 @@ describe('Upload', () => {
       expect(screen.queryByText(customTitle)).toBeInTheDocument()
     })
 
-    it('gives the title the heading font, like the compact title', () => {
+    it('gives the title medium weight body typography, like the compact title', () => {
       render(<Upload {...defaultProps} />)
 
-      const title = document.querySelector('.dnb-upload .dnb-p--lead')
+      const title = document.querySelector(
+        '.dnb-upload .dnb-upload__title'
+      )
 
       expect(title.textContent).toBe(nb.title)
-      expect(title).toHaveClass('dnb-t__family--heading')
+      expect(title).toHaveClass('dnb-p', 'dnb-t__weight--medium')
+      expect(title).not.toHaveClass('dnb-p--lead')
+      expect(title).not.toHaveClass('dnb-t__family--heading')
     })
 
     it('renders the text', () => {
@@ -2560,11 +2564,13 @@ describe('Upload', () => {
       expect(screen.queryByText(nb.title)).toBeInTheDocument()
     })
 
-    it('renders the title with lead typography', () => {
+    it('renders the title with medium weight typography', () => {
       render(<Upload {...defaultProps} variant="compact" />)
 
       expect(
-        document.querySelector('.dnb-upload__label .dnb-lead')
+        document.querySelector(
+          '.dnb-upload__label .dnb-upload__title.dnb-t__size--basis.dnb-t__line-height--basis.dnb-t__weight--medium'
+        )
       ).toHaveTextContent(nb.title)
     })
 

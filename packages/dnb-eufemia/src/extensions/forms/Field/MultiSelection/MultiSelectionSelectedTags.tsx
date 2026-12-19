@@ -1,4 +1,5 @@
 import { Fragment } from 'react'
+import type { ReactNode } from 'react'
 import {
   Accordion,
   Button,
@@ -22,7 +23,7 @@ export type MultiSelectionSelectedTagsProps = {
   formatSelectionCount: (count: number, total: number) => string
   translation: {
     clearAll: string
-    placeholder: string
+    placeholder: ReactNode
   }
   onRemoveTag: (value: number | string) => void
   onClearAll: () => void

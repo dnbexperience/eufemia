@@ -9,7 +9,7 @@ test.describe('CodeBlock', () => {
     await waitForApp(page)
   })
 
-  test('should tab to next element except when code change is made', async ({
+  test('should tab to next element, also after a code change', async ({
     page,
   }) => {
     // The demos come after the examples of the overview
@@ -53,13 +53,17 @@ test.describe('CodeBlock', () => {
 
     await expect(preList.nth(1)).toBeFocused()
 
-    // Make code change
-    await page.keyboard.down('Space')
+    // Make code change. Press (down and up) like a user does: with the key
+    // still held down, older Firefox kept the focus in the editor.
+    await page.keyboard.press('Space')
 
-    // Try a new tab key down
-    await page.keyboard.down('Tab')
+    // The editor uses tabMode="focus", so Tab still moves on
+    await page.keyboard.press('Tab')
 
-    // Is still in same pre
-    await expect(preList.nth(1)).toBeFocused()
+    await expect(
+      page.getByRole('link', {
+        name: 'Link to Label above',
+      })
+    ).toBeFocused()
   })
 })

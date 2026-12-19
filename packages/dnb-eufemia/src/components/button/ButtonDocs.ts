@@ -37,7 +37,7 @@ export const ButtonProperties: PropertiesTableProps = {
     status: 'optional',
   },
   size: {
-    doc: 'The size of the button. There is `default`, `small`, `medium` and `large`. Use default or large for tertiary buttons with text; icon-only tertiary buttons also support small and medium. Changing the size mainly affects spacing, but the large tertiary button also has a larger font size.',
+    doc: 'The size of the button. There is `default`, `small`, `medium` and `large`. When omitted, icon-only buttons use `medium` and buttons with text use `default`. Icon-only secondary buttons have the same dimensions at `default` and `large`. Use default or large for tertiary buttons with text. Changing the size mainly affects spacing, but the large tertiary button also has a larger font size.',
     type: ['"default"', '"small"', '"medium"', '"large"'],
     status: 'optional',
   },
@@ -52,7 +52,7 @@ export const ButtonProperties: PropertiesTableProps = {
     status: 'optional',
   },
   iconSize: {
-    doc: 'Define icon width and height. Defaults to `16px`.',
+    doc: 'Defines icon width and height. Defaults to 16px, or 24px for icon-only buttons with `size="default"` or `size="large"` and for tertiary buttons with `iconPosition="top"`.',
     type: 'string',
     status: 'optional',
   },
