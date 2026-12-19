@@ -1653,8 +1653,10 @@ html[data-visual-test] .dnb-progress-indicator {
   text-decoration: none;
 }
 .dnb-pagination__button {
-  --button-border-radius: var(--token-radius-xl);
   max-width: 3.3125rem;
+}
+.dnb-pagination__button.dnb-button {
+  --button-border-radius: var(--token-radius-xl);
 }
 .dnb-pagination__button.dnb-button--secondary {
   --button-color-border--hover: var(--token-color-stroke-action-hover);

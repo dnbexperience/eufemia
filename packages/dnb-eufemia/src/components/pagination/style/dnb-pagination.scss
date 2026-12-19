@@ -85,9 +85,12 @@
   }
 
   &__button {
-    --button-border-radius: var(--token-radius-xl);
-
     max-width: 3.3125rem;
+
+    // Two classes, so it also wins when this file loads before the Button styles
+    &.dnb-button {
+      --button-border-radius: var(--token-radius-xl);
+    }
     &.dnb-button--secondary {
       --button-color-border--hover: var(--token-color-stroke-action-hover);
       --button-color-border--active: transparent;

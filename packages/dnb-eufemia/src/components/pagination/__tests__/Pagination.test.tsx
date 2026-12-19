@@ -1908,6 +1908,14 @@ describe('Pagination scss', () => {
       /\.dnb-pagination__button\.dnb-button\[aria-current=page\]:focus-visible:not\(\[disabled\]\) \{\s*outline-color: CanvasText;/
     )
   })
+
+  it('sets the page button radius with a selector that wins over the Button styles in any load order', () => {
+    const css = loadScss(require.resolve('../style/dnb-pagination.scss'))
+
+    expect(css).toMatch(
+      /\.dnb-pagination__button\.dnb-button \{\s*--button-border-radius: var\(--token-radius-xl\);/
+    )
+  })
 })
 
 describe('Pagination skeleton', () => {
