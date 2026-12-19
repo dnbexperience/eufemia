@@ -253,6 +253,8 @@ jobs:
             packages/dnb-eufemia/src/components/country-flag/style/dnb-country-flag-icons.scss
             packages/dnb-eufemia/src/components/country-flag/__tests__/__image_snapshots__/*.png
             packages/dnb-eufemia/src/components/avatar/__tests__/__image_snapshots__/*country-flag-as-a-badge*.png
+            packages/dnb-eufemia/src/components/badge/__tests__/__image_snapshots__/*a-country-flag-and-a-logo*.png
+            packages/dnb-eufemia/src/components/chip/__tests__/__image_snapshots__/*flags-and-logos*.png
           # The check from this run's commit, not from the commits it checks
           verify: |
             script="$RUNNER_TEMP/checkFlagIconsUpdate.mjs"

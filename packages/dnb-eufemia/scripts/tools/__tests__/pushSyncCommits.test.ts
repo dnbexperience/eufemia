@@ -66,6 +66,27 @@ function readAllowedPaths(workflow: string) {
   return allowedPaths
 }
 
+// The paths that the build job of the flag sync adds to its commit
+function readFlagSyncPaths() {
+  const { env: workflowEnv, jobs } = load(
+    readFileSync(path.join(workflows, 'country-flags-sync.yml'), 'utf8')
+  ) as {
+    env: Record<string, string>
+    jobs: Record<string, { steps: Step[] }>
+  }
+  const script = Object.values(jobs)
+    .flatMap(({ steps }) => steps)
+    .find(({ id }) => id === 'commit')?.run
+  if (!script) {
+    throw new Error('No commit step found in country-flags-sync.yml')
+  }
+  const syncPaths = workflowEnv.SYNC_PATHS.split(/\s+/).filter(Boolean)
+  const globs = [...script.matchAll(/':\(glob\)([^']+)'/g)].map(
+    ([, glob]) => glob
+  )
+  return { syncPaths, globs }
+}
+
 let root: string
 
 // No user or system git config, no GIT_* variables from a git hook that runs
@@ -300,6 +321,27 @@ describe('push-sync-commits', () => {
     },
     30_000
   )
+
+  // The build job and the push job each list the files of a flag sync
+  it('allows every path that the flag sync commits', () => {
+    const { syncPaths, globs } = readFlagSyncPaths()
+    const allowedPaths = readAllowedPaths('country-flags-sync.yml')
+    expect(globs.length).toBeGreaterThan(0)
+    expect(allowedPaths.split('\n').filter(Boolean)).toEqual(
+      expect.arrayContaining([...syncPaths, ...globs])
+    )
+
+    const repo = setUp()
+    for (const glob of globs) {
+      const file = glob.replace(/\*+/g, 'x')
+      commit(repo.build, file, 'png', `Add ${file}`)
+    }
+
+    const result = bundleAndPush(repo, { allowedPaths })
+
+    expect(result.stdout).not.toContain('::error::')
+    expect(result.status).toBe(0)
+  }, 30_000)
 
   // git log lists no files for a merge commit, so without this rule a merge
   // could change any file
