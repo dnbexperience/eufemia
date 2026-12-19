@@ -461,6 +461,53 @@ describe('GlobalStatus component', () => {
     ).toHaveAttribute('aria-live', 'off')
   })
 
+  it('should keep a changed title when a GlobalStatus.Add with inline props renders again', async () => {
+    const App = ({ title }: { title: string }) => (
+      <>
+        <GlobalStatus
+          id="inline-add"
+          show
+          noAnimation
+          autoScroll={false}
+          title={title}
+        />
+        <GlobalStatus.Add
+          id="inline-add"
+          statusId="inline-add-item"
+          items={[{ text: 'Added item', itemId: 'added-item' }]}
+        />
+      </>
+    )
+
+    const { rerender } = render(<App title="First title" />)
+
+    const title = () =>
+      document.querySelector('.dnb-global-status__title').textContent
+
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll('.dnb-global-status li')
+      ).toHaveLength(1)
+    })
+    expect(title()).toContain('First title')
+
+    rerender(<App title="Second title" />)
+
+    await waitFor(() => {
+      expect(title()).toContain('Second title')
+    })
+
+    // Wait for the buffered update of GlobalStatus.Add as well
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20))
+    })
+
+    expect(title()).toContain('Second title')
+    expect(
+      document.querySelectorAll('.dnb-global-status li')
+    ).toHaveLength(1)
+  })
+
   it('should have correct content after a controller add', () => {
     const startupText = 'text'
     const newText = 'new text'
