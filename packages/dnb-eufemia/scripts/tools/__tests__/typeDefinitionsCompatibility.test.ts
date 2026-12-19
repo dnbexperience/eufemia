@@ -184,6 +184,8 @@ describe('typeDefinitionsCompatibility', () => {
       'any.d.ts': `export declare function get(): { value: number };\n`,
       'underscore.d.ts': `export declare const __x: string;\n/** @deprecated */\nexport declare const __old: string;\n`,
       'namespace.d.ts': `export declare namespace Types {\n    type Value = string;\n}\n`,
+      'mixed.d.ts': `export declare namespace Mixed {\n    const value: string;\n    type Value = string;\n}\n`,
+      'Compound.d.ts': `declare function Compound(): void;\ndeclare namespace Compound {\n    type Props = { value: string };\n}\nexport default Compound;\n`,
     })
     writeTree(path.join(root, 'emitted'), {
       'Store.d.ts': klass.replace(/"/g, "'"),
@@ -199,6 +201,8 @@ describe('typeDefinitionsCompatibility', () => {
       'any.d.ts': `export declare function get(): { value: any };\n`,
       'underscore.d.ts': `export declare const __x: string;\nexport declare const __old: string;\n`,
       'namespace.d.ts': `export declare namespace Types {\n    type Value = number;\n}\n`,
+      'mixed.d.ts': `export declare namespace Mixed {\n    const value: string;\n    type Value = number;\n}\n`,
+      'Compound.d.ts': `declare function Compound(): void;\ndeclare namespace Compound {\n    type Props = { value: number };\n}\nexport default Compound;\n`,
       'added.d.ts': `export declare const value: Missing;\n`,
     })
 
@@ -235,9 +239,11 @@ describe('typeDefinitionsCompatibility', () => {
     ])
   })
 
-  it('reports namespaces that only hold types as not compared', () => {
+  it('reports types in namespaces as not compared', () => {
     expect(result.files.changed).toContain('namespace.d.ts')
     expect(result.analysis.uncheckedModules).toEqual([
+      'Compound.d.ts: default.Props',
+      'mixed.d.ts: Mixed.Value',
       'namespace.d.ts: Types',
     ])
   })

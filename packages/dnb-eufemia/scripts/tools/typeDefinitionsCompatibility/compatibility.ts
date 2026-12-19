@@ -564,6 +564,20 @@ export function analyzeModules({
         analysis.uncheckedModules.push(`${file}: ${name}`)
         continue
       }
+      if (target.flags & ts.SymbolFlags.Namespace) {
+        // Types inside a namespace that also holds values are not compared.
+        for (const member of checker.getExportsOfModule(target)) {
+          const memberTarget = resolveAlias(checker, member)
+          if (
+            memberTarget.flags & ts.SymbolFlags.Type &&
+            !(memberTarget.flags & ts.SymbolFlags.Value)
+          ) {
+            analysis.uncheckedModules.push(
+              `${file}: ${name}.${member.name}`
+            )
+          }
+        }
+      }
       const typeArguments = getTypeParameterCount(target)
       const instantiate = (ref: string) =>
         typeArguments > 0
