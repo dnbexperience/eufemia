@@ -8,14 +8,14 @@ export type OlderBrowser = 'firefox-before-121' | 'safari-before-15.4'
  */
 export function simulateOlderBrowser(page: Page, browser: OlderBrowser) {
   return page.evaluate((browser) => {
-    const unsupported =
-      browser === 'safari-before-15.4'
-        ? [':has(', ':focus-visible']
-        : [':has(']
+    const isOlderSafari = browser === 'safari-before-15.4'
+    const unsupported = isOlderSafari
+      ? [':has(', ':focus-visible']
+      : [':has(']
     const supportsSelector = (selector: string) =>
       !unsupported.some((pseudo) => selector.startsWith(pseudo))
 
-    // Only handles the conditions these styles use
+    // Only handles the feature conditions covered by these tests
     const evaluate = (condition: string) => {
       const js = condition
         .replaceAll('selector(:has(*))', String(supportsSelector(':has(')))
@@ -23,12 +23,14 @@ export function simulateOlderBrowser(page: Page, browser: OlderBrowser) {
           'selector(:focus-visible)',
           String(supportsSelector(':focus-visible'))
         )
+        .replaceAll('(mask-composite: exclude)', String(!isOlderSafari))
+        .replaceAll('(width: 1cqw)', String(!isOlderSafari))
         .replace(/\bnot\b/g, '!')
         .replace(/\band\b/g, '&&')
         .replace(/\bor\b/g, '||')
 
       if (!/^[\s!&|()a-z]*$/.test(js)) {
-        return null // Not a selector condition
+        return null // An unrelated feature condition
       }
 
       return Boolean(new Function(`return ${js}`)())
