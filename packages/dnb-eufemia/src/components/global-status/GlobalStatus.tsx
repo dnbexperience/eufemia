@@ -165,7 +165,7 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
   > | null>(null)
   const propsWithDefaults = {
     ...globalStatusDefaultProps,
-    ...ownProps,
+    ...withoutUndefined(ownProps),
   } as GlobalStatusProps
   const propsRef = useRef(propsWithDefaults)
   propsRef.current = propsWithDefaults
