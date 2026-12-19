@@ -505,9 +505,7 @@ describe('Field.InstallmentDay', () => {
       ) as HTMLElement
       fireEvent.click(button)
 
-      const options = document.querySelectorAll(
-        '.dnb-drawer-list__option'
-      )
+      const options = document.querySelectorAll('.dnb-drawer-list__option')
       expect(options).toHaveLength(29)
     }
   )
