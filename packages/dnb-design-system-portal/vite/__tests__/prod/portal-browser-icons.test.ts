@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { readdirSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
@@ -13,6 +14,13 @@ const packageIcons = path.resolve(
 // Files in static/dnb that belong to the Portal only
 const portalOnly = ['README.md', 'og-image.png']
 
+// Size and hash, so a failure shows how the two files differ
+function describeFile(file: string) {
+  const content = readFileSync(file)
+  const hash = createHash('sha256').update(content).digest('hex')
+  return `${content.length} bytes, sha256 ${hash}`
+}
+
 describe('Portal DNB browser icons', () => {
   // The Portal serves its own copy of the DNB favicon set at /dnb/.
   // It must stay equal to the set in @dnb/eufemia, or it drifts when the
@@ -22,10 +30,17 @@ describe('Portal DNB browser icons', () => {
     (file) => !file.startsWith('.') && !portalOnly.includes(file)
   )
 
-  it('has a copy of each icon the Portal uses', () => {
+  it('has the icons the Portal links or serves at public URLs', () => {
     expect(files).toEqual(
       expect.arrayContaining([
+        // Linked in the page head (vite/client/index.html)
         'apple-touch-icon.png',
+
+        // Used by the Avatar, Badge and Image demos
+        'android-chrome-192x192.png',
+        'safari-pinned-tab.svg',
+
+        // Not linked by the Portal, but public URLs that others may use
         'favicon.ico',
         'favicon-32x32.png',
       ])
@@ -33,8 +48,8 @@ describe('Portal DNB browser icons', () => {
   })
 
   it.each(files)('%s is equal to the @dnb/eufemia file', (file) => {
-    const portalFile = readFileSync(path.resolve(portalIcons, file))
-    const packageFile = readFileSync(path.resolve(packageIcons, file))
-    expect(portalFile.equals(packageFile)).toBe(true)
+    expect(describeFile(path.resolve(portalIcons, file))).toBe(
+      describeFile(path.resolve(packageIcons, file))
+    )
   })
 })
