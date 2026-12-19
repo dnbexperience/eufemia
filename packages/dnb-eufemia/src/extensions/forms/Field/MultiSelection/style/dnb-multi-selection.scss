@@ -308,6 +308,11 @@
     justify-content: space-between;
     gap: 1.5rem;
     padding-top: 2rem;
+
+    @include utilities.allBelow('x-small') {
+      flex-wrap: wrap;
+      row-gap: 1rem;
+    }
   }
 
   &--inline {
