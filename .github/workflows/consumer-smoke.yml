@@ -79,7 +79,7 @@ jobs:
 
       # All fixtures in one step: run-smoke.mjs runs them in parallel. Vite and
       # Next.js took 48-66 s, against 39 + 51 s in turn. The types fixture
-      # type-checks every published module with TypeScript 5.9, 6 and 7.
+      # type-checks every published module with TypeScript 5.4, 5.9, 6 and 7.
       - name: Vite, Next.js and types consumer smoke tests
         if: steps.changes.outputs.packages-unaffected != 'true'
         env:
