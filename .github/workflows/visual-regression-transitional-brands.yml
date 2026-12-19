@@ -13,6 +13,9 @@ on:
 permissions:
   contents: read
 
+env:
+  PLAYWRIGHT_SCREENSHOT_WORKERS: 100%
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
@@ -55,3 +58,16 @@ jobs:
           name: visual-test-artifact
           path: |
             ./packages/dnb-eufemia/visual-diff-report/**
+
+      # List the failed screenshots on the run's Summary page, so the reader
+      # does not need to download the artifact first. The script exits quietly
+      # when a non-screenshot failure left no report.
+      - name: Publish visual report to job summary
+        if: failure()
+        # Best-effort: rendering the summary must not add a red step to an
+        # already-failed run.
+        continue-on-error: true
+        run: |
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types \
+            packages/dnb-eufemia/scripts/tools/visualReport/summaryCli.ts \
+            packages/dnb-eufemia/visual-diff-report/report.json >> "$GITHUB_STEP_SUMMARY"
