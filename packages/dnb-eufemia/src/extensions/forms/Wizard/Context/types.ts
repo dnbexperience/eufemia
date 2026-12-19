@@ -21,6 +21,15 @@ export type OnStepChange = (
   | void
   | Promise<EventReturnWithStateObject | void>
 
+export type OnStepEnterOptions = {
+  id?: string
+  totalSteps: number
+}
+export type OnStepEnter = (
+  index: StepIndex,
+  options: OnStepEnterOptions
+) => void
+
 export type StepIndex = number
 export type Steps = Map<
   StepIndex,

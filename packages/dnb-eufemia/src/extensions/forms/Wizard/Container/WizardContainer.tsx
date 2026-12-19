@@ -19,6 +19,8 @@ import type { WizardContextState } from '../Context/WizardContext'
 import WizardContext from '../Context/WizardContext'
 import type {
   OnStepChange,
+  OnStepEnter,
+  OnStepEnterOptions,
   OnStepChangeOptions,
   OnStepsChangeMode,
   SetActiveIndexOptions,
@@ -84,6 +86,11 @@ export type WizardContainerProps = ComponentProps & {
    * Will be called when the user navigates to a different step, with step `index` as the first argument and `previous` or `next` (or `stepListModified` when a step gets replaced) as the second argument, and as the third parameter an options object containing `totalSteps`, a `preventNavigation` function, an `id` if given on the `Wizard.Step` and a `previousStep` object containing the previous `index` (and `id` if given on the `Wizard.Step`). When an async function is provided, it will show an indicator during the step change, on the Previous button when going back, on the Next button when going forward, and on the submit buttons when a submit moves to the next step. All form elements will be disabled during the submit. The indicator will be shown for a minimum of 1 second. Related Form.Handler properties: `minimumAsyncBehaviorTime` and `asyncSubmitTimeout`.
    */
   onStepChange?: OnStepChange
+
+  /**
+   * Will be called when a step becomes active: once for the initial step, and each time a different step is shown. It gets the step `index` as the first argument, and as the second parameter an options object containing `totalSteps` and an `id` if given on the `Wizard.Step`. It is not called when the navigation is prevented, or when the step does not change. Useful for analytics.
+   */
+  onStepEnter?: OnStepEnter
 
   /**
    * If set to `true`, the height animation on step change and list expansion will be omitted. Inherited from StepIndicator. Defaults to `false`.
@@ -187,6 +194,7 @@ function WizardContainer(props: WizardContainerProps) {
     omitScrollManagement,
     omitFocusManagement,
     onStepChange,
+    onStepEnter,
     children,
     noAnimation = false,
     expandedInitially = false,
@@ -780,6 +788,36 @@ function WizardContainer(props: WizardContainerProps) {
     handleNext,
     setFormError,
   ])
+
+  // - Call onStepEnter when a different step got active, also when a step got replaced
+  const onStepEnterRef = useRef(onStepEnter)
+  onStepEnterRef.current = onStepEnter
+  const enteredStepRef = useRef<unknown>(undefined)
+  useEffect(() => {
+    // Wait for the render that shows the active step, e.g. after the last step got removed
+    if (activeIndex !== activeIndexRef.current) {
+      return // stop here
+    }
+
+    const step = stepsRef.current.get(activeIndexRef.current)
+    if (!step) {
+      return // stop here
+    }
+
+    const stepKey = step.id ?? step.stepKey
+    if (enteredStepRef.current === stepKey) {
+      return // stop here
+    }
+    enteredStepRef.current = stepKey
+
+    const options: OnStepEnterOptions = {
+      totalSteps: totalStepsRef.current,
+    }
+    if (step.id) {
+      options.id = step.id
+    }
+    onStepEnterRef.current?.(activeIndexRef.current, options)
+  })
 
   // - Handle shared state
   useLayoutEffect(() => {
