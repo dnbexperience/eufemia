@@ -1,7 +1,7 @@
 const stableFontBasePath = 'https://assets.eufemia.dnb.no/fonts/'
 const { getVersion } = require('../../../shared/build-info/BuildInfo.cjs')
 
-exports.getFontBasePath = (version) => {
+function getFontBasePath(version) {
   const releaseVersion = version || getVersion()
 
   // eslint-disable-next-line security/detect-unsafe-regex -- the optional group does not repeat
@@ -16,8 +16,8 @@ exports.getFontBasePath = (version) => {
  * The immutable version path is published after the package, so a release
  * build emits the stable alias as a `src` fallback next to it.
  */
-exports.getFontBasePaths = (version) => {
-  const basePath = exports.getFontBasePath(version)
+function getFontBasePaths(version) {
+  const basePath = getFontBasePath(version)
 
   return {
     basePath,
@@ -25,3 +25,6 @@ exports.getFontBasePaths = (version) => {
       basePath === stableFontBasePath ? undefined : stableFontBasePath,
   }
 }
+
+exports.getFontBasePath = getFontBasePath
+exports.getFontBasePaths = getFontBasePaths
