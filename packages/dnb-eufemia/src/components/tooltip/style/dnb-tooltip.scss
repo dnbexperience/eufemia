@@ -51,7 +51,9 @@
       max-width: 37rem; // 35rem text + padding
       min-height: 1.5rem;
 
-      padding: 0 1rem;
+      padding: 0.125rem 1rem;
+
+      line-height: var(--line-height-small);
     }
 
     &__arrow__placement {
