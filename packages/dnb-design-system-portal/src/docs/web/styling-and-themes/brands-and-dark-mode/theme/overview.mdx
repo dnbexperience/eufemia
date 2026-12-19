@@ -255,9 +255,11 @@ Place them in your HTML template as follows:
 </html>
 ```
 
-- **`ColorSchemeHeadScript`** — Resolves the color scheme from `localStorage` (or falls back to the system preference) and stores it on `globalThis`. Place in `<head>`.
+- **`ColorSchemeHeadScript`** — Resolves the color scheme from `localStorage` (or falls back to the system preference) and stores it on `globalThis`. It also declares the supported color schemes with `color-scheme` on `<html>`, see [browsers that darken light pages](/web/styling-and-themes/brands-and-dark-mode/#browsers-that-darken-light-pages). Place in `<head>`.
 - **`ColorSchemeBodyFirstScript`** — Adds the resolved color-scheme class to `<body>` and updates server-rendered `Theme` elements while the page is still loading, so browsers that paint before the whole page has loaded, such as Safari on iPhone, don't show the wrong color scheme. Place as the first child of `<body>`.
 - **`ColorSchemeBodyLastScript`** — Swaps color-scheme classes on server-rendered `Theme` elements so they match the resolved scheme, also in browsers without `MutationObserver`. Place as the last child of `<body>`.
+
+The head script changes the `<html>` element before React hydrates. If your application renders `<html>` with React, add `suppressHydrationWarning` to it, as described in [hydration of the `html` element](/web/ai-tools-and-resources/module-formats/#hydration-of-the-html-element).
 
 ##### Content Security Policy (CSP)
 
