@@ -127,10 +127,12 @@ jobs:
                 echo "::error::Could not push $branch."
                 gh pr comment "$PR_NUMBER" --body "Could not backport to \`$target\`: pushing \`$branch\` failed, for example because the branch already exists without a pull request."
                 failed=1
-              else
-                gh pr create --base "$target" --head "$branch" \
-                  --title "$PR_TITLE" \
-                  --body "Backport of #$PR_NUMBER to \`$target\`."
+              elif ! gh pr create --base "$target" --head "$branch" \
+                --title "$PR_TITLE" \
+                --body "Backport of #$PR_NUMBER to \`$target\`."; then
+                echo "::error::Could not open the backport pull request to $target."
+                gh pr comment "$PR_NUMBER" --body "Could not backport to \`$target\`: \`$branch\` was pushed, but opening its pull request failed. Open a pull request from \`$branch\` into \`$target\` by hand, with the title of this pull request."
+                failed=1
               fi
             elif [ -z "$(git diff --name-only --diff-filter=U)" ]; then
               # Nothing conflicts, so the change is already on the branch
