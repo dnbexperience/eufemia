@@ -930,6 +930,31 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
         })
       })
 
+      it('should remove the correct array items next to object keys that differ only by leading zeros', () => {
+        let filteredData = undefined
+        const onSubmit: OnSubmit = vi.fn((data, { filterData }) => {
+          filteredData = filterData({
+            '/x/01/0': false,
+            '/x/1': false,
+            '/x/01/1': false,
+          })
+        })
+
+        render(
+          <Form.Handler
+            defaultData={{ x: { '01': ['a', 'b', 'c'], '1': 'y' } }}
+            onSubmit={onSubmit}
+          >
+            <Form.SubmitButton />
+          </Form.Handler>
+        )
+
+        fireEvent.submit(document.querySelector('form'))
+
+        expect(onSubmit).toHaveBeenCalledTimes(1)
+        expect(filteredData).toEqual({ x: { '01': ['c'] } })
+      })
+
       it('should add and remove fieldProps properly', async () => {
         let filteredData = undefined
         const onSubmit: OnSubmit = vi.fn((data, { filterData }) => {
