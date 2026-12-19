@@ -1697,12 +1697,6 @@ button.dnb-button::-moz-focus-inner {
 .dnb-breadcrumb__collapse .dnb-breadcrumb__item {
   padding: 0;
 }
-.dnb-breadcrumb__collapse .dnb-breadcrumb__item:not(:first-child) {
-  margin-left: 1.5rem;
-}
-.dnb-breadcrumb__collapse .dnb-breadcrumb__item:not(:first-child) .dnb-breadcrumb__item__span__icon {
-  display: none;
-}
 @media screen and (max-width: 40em) {
   .dnb-breadcrumb--variant-responsive .dnb-breadcrumb__bar .dnb-breadcrumb__multiple {
     display: none;

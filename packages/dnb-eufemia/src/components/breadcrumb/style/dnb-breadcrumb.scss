@@ -263,14 +263,6 @@
 
   &__collapse &__item {
     padding: 0;
-
-    &:not(:first-child) {
-      margin-left: 1.5rem;
-
-      .dnb-breadcrumb__item__span__icon {
-        display: none;
-      }
-    }
   }
 
   &--variant-responsive &__bar &__multiple {
