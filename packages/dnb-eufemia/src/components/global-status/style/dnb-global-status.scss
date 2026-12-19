@@ -52,6 +52,11 @@
       margin: 0;
     }
 
+    // Without the close button, the title uses the full width
+    &--no-close-button {
+      padding-right: 0;
+    }
+
     &__text {
       flex-grow: 1;
     }

@@ -116,6 +116,21 @@ export const GlobalInfoMessageOnly = () => (
   </ComponentBox>
 )
 
+export const GlobalInfoMessageOnlyWithoutCloseButton = () => (
+  <ComponentBox data-visual-test="global-status-message-only-without-close-button">
+    <GlobalStatus
+      state="information"
+      title="Some services are temporarily unavailable."
+      hideCloseButton
+      show={true}
+      autoScroll={false}
+      noAnimation={true}
+      omitSetFocus={true}
+      id="demo-message-only-without-close-button"
+    />
+  </ComponentBox>
+)
+
 export const GlobalInfoCustomIcon = () => (
   <ComponentBox
     scope={{ confetti_medium }}

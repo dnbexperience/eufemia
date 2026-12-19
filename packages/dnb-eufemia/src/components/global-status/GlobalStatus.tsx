@@ -695,7 +695,11 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
       {title !== false && (
         <>
           <div
-            className="dnb-global-status__title"
+            className={clsx(
+              'dnb-global-status__title',
+              hideCloseButton &&
+                'dnb-global-status__title--no-close-button'
+            )}
             role={isValidElement(titleToRender) ? undefined : 'paragraph'}
             lang={lang}
           >
