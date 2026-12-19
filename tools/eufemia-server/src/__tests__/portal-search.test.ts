@@ -79,6 +79,7 @@ afterEach(() => {
 })
 
 it('ranks and filters hits on the server and caches a verified index by digest', async () => {
+  const log = vi.spyOn(console, 'info').mockImplementation(() => undefined)
   send.mockResolvedValue(object(json))
   const query = 'q=button&index=' + digest
   const web = await handler(event(query + '&platform=web'))
@@ -116,9 +117,21 @@ it('ranks and filters hits on the server and caches a verified index by digest',
     Bucket: 'test-search',
     Key: indexKey,
   })
+  expect(log).toHaveBeenCalledExactlyOnceWith(
+    '[portal search] Loaded index',
+    {
+      selector: 'digest',
+      s3HeadersMs: expect.any(Number),
+      s3BodyMs: expect.any(Number),
+      bytes: Buffer.byteLength(json),
+      verifyMs: expect.any(Number),
+      hydrateMs: expect.any(Number),
+    }
+  )
 })
 
 it('refreshes the latest pointer while keeping the immutable index cached', async () => {
+  const log = vi.spyOn(console, 'info').mockImplementation(() => undefined)
   vi.useFakeTimers({ toFake: ['Date'] })
   send.mockImplementation(async ({ input }: GetObjectCommand) =>
     object(input.Key === 'v1/latest' ? digest : json)
@@ -131,6 +144,8 @@ it('refreshes the latest pointer while keeping the immutable index cached', asyn
     'v1/latest',
     indexKey,
   ])
+  expect(log).toHaveBeenCalledTimes(2)
+
   vi.setSystemTime(Date.now() + 60_001)
   expect((await handler(request)).statusCode).toBe(200)
   expect(send.mock.calls.map(([command]) => command.input.Key)).toEqual([
@@ -138,9 +153,22 @@ it('refreshes the latest pointer while keeping the immutable index cached', asyn
     indexKey,
     'v1/latest',
   ])
+  const pointerTiming = [
+    '[portal search] Loaded latest pointer',
+    { s3HeadersMs: expect.any(Number), s3BodyMs: expect.any(Number) },
+  ]
+  expect(log.mock.calls).toEqual([
+    pointerTiming,
+    [
+      '[portal search] Loaded index',
+      expect.objectContaining({ selector: 'latest' }),
+    ],
+    pointerTiming,
+  ])
 })
 
 it('loads a manual preview from its own key and verifies its digest', async () => {
+  const log = vi.spyOn(console, 'info').mockImplementation(() => undefined)
   vi.spyOn(console, 'error').mockImplementation(() => undefined)
   send
     .mockResolvedValueOnce(object(json + ' '))
@@ -158,6 +186,10 @@ it('loads a manual preview from its own key and verifies its digest', async () =
     previewKey,
     previewKey,
   ])
+  expect(log).toHaveBeenCalledExactlyOnceWith(
+    '[portal search] Loaded index',
+    expect.objectContaining({ selector: 'preview' })
+  )
 })
 
 it('checks edge authorization and validates requests before reading S3', async () => {
