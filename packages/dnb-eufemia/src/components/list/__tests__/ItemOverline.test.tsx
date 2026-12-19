@@ -74,6 +74,7 @@ describe('ItemOverline', () => {
     const element = document.querySelector('.dnb-list__item__overline')
 
     expect(element.classList).toContain('dnb-t__size--x-small')
+    expect(element.classList).toContain('dnb-t__line-height--x-small')
   })
 
   it('supports fontSize prop', () => {
@@ -82,6 +83,7 @@ describe('ItemOverline', () => {
     const element = document.querySelector('.dnb-list__item__overline')
 
     expect(element.classList).toContain('dnb-t__size--small')
+    expect(element.classList).toContain('dnb-t__line-height--small')
   })
 
   it('applies default fontWeight medium', () => {
