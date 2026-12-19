@@ -1,0 +1,12 @@
+{
+  // The oldest @types/react version the peer dependency range allows.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "react": ["./node_modules/@types/react-oldest"],
+      "react/*": ["./node_modules/@types/react-oldest/*"],
+      "react-dom": ["./node_modules/@types/react-dom-oldest"],
+      "react-dom/*": ["./node_modules/@types/react-dom-oldest/*"]
+    }
+  }
+}

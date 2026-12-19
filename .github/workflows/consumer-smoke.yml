@@ -1,7 +1,8 @@
 name: Consumer smoke tests
 
 # Build @dnb/eufemia, then production-build minimal Vite and Next.js consumers
-# against the packed tarball to catch broken exports, types or CSS imports early.
+# and type-check every published module against the packed tarball, to catch
+# broken exports, types or CSS imports early.
 # release.yml runs the same fixtures as a hard pre-publish gate. This workflow
 # needs no secrets, so it runs with least privilege.
 
@@ -66,7 +67,7 @@ jobs:
         if: steps.changes.outputs.packages-unaffected != 'true'
         run: yarn workspace eufemia-starter test:types:published
 
-      # Pack the built library ONCE so both consumers install and test the exact
+      # Pack the built library ONCE so all fixtures install and test the exact
       # same tarball (build once, pack once, test that artifact). It uses the npm
       # from yarn.lock, which semantic-release publishes with, not the runner's.
       - name: Pack @dnb/eufemia tarball
@@ -76,10 +77,11 @@ jobs:
           tarball=$(cd packages/dnb-eufemia/build && "$GITHUB_WORKSPACE/node_modules/.bin/npm" pack --ignore-scripts --pack-destination "$RUNNER_TEMP" 2>/dev/null | tail -1)
           echo "tarball=$RUNNER_TEMP/$tarball" >> "$GITHUB_OUTPUT"
 
-      # Both consumers in one step: run-smoke.mjs builds them in parallel. That
-      # took 48-66 s, against 39 + 51 s in turn.
-      - name: Vite and Next.js consumer smoke tests
+      # All fixtures in one step: run-smoke.mjs runs them in parallel. Vite and
+      # Next.js took 48-66 s, against 39 + 51 s in turn. The types fixture
+      # type-checks every published module with TypeScript 5.9, 6 and 7.
+      - name: Vite, Next.js and types consumer smoke tests
         if: steps.changes.outputs.packages-unaffected != 'true'
         env:
           TARBALL: ${{ steps.pack.outputs.tarball }}
-        run: node smoke/run-smoke.mjs vite nextjs --tarball "$TARBALL"
+        run: node smoke/run-smoke.mjs vite nextjs types --tarball "$TARBALL"

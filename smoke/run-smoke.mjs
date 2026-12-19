@@ -16,6 +16,7 @@ import {
   existsSync,
   mkdtempSync,
   readdirSync,
+  readFileSync,
   rmSync,
   statSync,
 } from 'node:fs'
@@ -191,6 +192,16 @@ function smokeTest(fixture, tarball, keep) {
       workDir
     )
     run('npm', ['run', 'build'], workDir)
+
+    // A fixture without a bundle, such as the type check, passes when its
+    // build script passes.
+    const { smoke } = JSON.parse(
+      readFileSync(path.join(fixtureDir, 'package.json'), 'utf8')
+    )
+    if (smoke?.bundle === false) {
+      console.log(`\nSmoke test passed for "${fixture}".`)
+      return
+    }
 
     // Different bundlers emit to different folders (Vite -> dist, Next -> .next).
     const outputDirs = ['dist', '.next', 'out', 'build']
