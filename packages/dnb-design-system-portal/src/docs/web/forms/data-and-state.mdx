@@ -277,15 +277,15 @@ You can use the `reduceToVisibleFields` function to get only the data of visible
 
 #### The `filterData` method
 
-For filtering data during form submit you can use the `filterData` method given as a parameter to the `onSubmit` ([Form.Handler](/web/forms/Form/Handler/)) event callback:
+For filtering data during form submit you can use the `filterData` method given as a parameter to the `onSubmit` ([Form.Handler](/web/forms/Form/Handler/)) event callback. Without a second argument, it filters the internal data set, which has not been through `transformOut`. Pass the `data` from `onSubmit` to filter the submitted data:
 
 ```tsx
 render(
   <Form.Handler
     onSubmit={(data, { filterData }) => {
       // Same method as in the previous example
-      const filteredDataA = filterData(filterDataPaths)
-      const filteredDataB = filterData(filterDataHandler)
+      const filteredDataA = filterData(filterDataPaths, data)
+      const filteredDataB = filterData(filterDataHandler, data)
       console.log(filteredDataA)
       console.log(filteredDataB)
     }}
