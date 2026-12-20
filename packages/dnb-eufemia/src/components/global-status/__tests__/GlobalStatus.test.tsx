@@ -540,6 +540,13 @@ describe('GlobalStatus component', () => {
           onClose={() => calls.push(2)}
         />
       )
+      rerender(
+        <App
+          id="reopen-callbacks"
+          count={3}
+          onClose={() => calls.push(3)}
+        />
+      )
 
       await act(async () => {
         await new Promise((resolve) => setTimeout(resolve, 20))

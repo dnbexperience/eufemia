@@ -165,12 +165,16 @@ function GlobalStatusControllerComponent(
   // Only a content change moves this message to the top of the stack,
   // so a status the user has closed does not open again on a re-render.
   if (!isEqualProps(prevPropsRef.current, ownProps)) {
-    providerRef.current?.update(statusIdRef.current, props, {
-      preventRestack: isEqualProps(prevPropsRef.current, ownProps, {
-        ignoreFunctions: true,
-      }),
+    const preventRestack = isEqualProps(prevPropsRef.current, ownProps, {
+      ignoreFunctions: true,
     })
+
+    // Copy before the update, because the update adds the item ids
     prevPropsRef.current = copyProps(ownProps)
+
+    providerRef.current?.update(statusIdRef.current, props, {
+      preventRestack,
+    })
   }
 
   // Register on mount, remove on unmount
