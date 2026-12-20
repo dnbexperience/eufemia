@@ -136,6 +136,8 @@ Follow the [keyboard focus rules](/web/accessibility/focus/#keyboard-focus-styli
 ### Input-like field
 
 ```scss
+@use '@dnb/eufemia/style/core/utilities.scss' as utilities;
+
 .my-field {
   --field-border-color: var(--token-color-stroke-action);
   --field-border-width: 0.0625rem;
@@ -153,10 +155,12 @@ Follow the [keyboard focus rules](/web/accessibility/focus/#keyboard-focus-styli
     color: var(--field-placeholder-color);
   }
 
-  &:hover {
-    --field-border-color: var(--token-color-stroke-action-hover);
-    --field-border-width: 0.125rem;
-    --field-border-inset: ;
+  @include utilities.hover() {
+    &:not(:focus) {
+      --field-border-color: var(--token-color-stroke-action-hover);
+      --field-border-width: 0.125rem;
+      --field-border-inset: ;
+    }
   }
 
   &:focus {
