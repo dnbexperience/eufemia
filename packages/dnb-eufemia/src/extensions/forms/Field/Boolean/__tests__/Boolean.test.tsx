@@ -1955,4 +1955,24 @@ describe('Field.Boolean', () => {
     // Note: Boolean field does not surface a field-level error on blur with validateUnchanged,
     // so we cover initial validation and handler-provided schema cases above.
   })
+
+  it.each([undefined, 'switch'] as const)(
+    'should set className only on the field block (variant: %s)',
+    (variant) => {
+      render(
+        <Field.Boolean
+          variant={variant}
+          label="Boolean label"
+          className="custom-class"
+        />
+      )
+
+      const elements = document.querySelectorAll('.custom-class')
+      expect(elements).toHaveLength(1)
+      expect(elements[0]).toHaveClass(
+        'dnb-forms-field-block',
+        'dnb-forms-field-toggle'
+      )
+    }
+  )
 })
