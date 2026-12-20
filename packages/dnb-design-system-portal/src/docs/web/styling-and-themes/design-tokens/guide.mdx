@@ -147,7 +147,7 @@ Follow the [keyboard focus rules](/web/accessibility/focus/#keyboard-focus-styli
   color: var(--field-text-color);
   background-color: var(--field-background);
   box-shadow: var(--field-border-inset) 0 0 0 var(--field-border-width)
-    var(--field-border-color);
+    var(--field-error-color, var(--field-border-color));
 
   &::placeholder {
     color: var(--field-placeholder-color);
@@ -165,8 +165,9 @@ Follow the [keyboard focus rules](/web/accessibility/focus/#keyboard-focus-styli
     --field-border-inset: ;
   }
 
-  &--error {
-    --field-border-color: var(--token-color-stroke-error);
+  // Keeps the error color while the field is hovered or focused
+  &--error:not([disabled]) {
+    --field-error-color: var(--token-color-stroke-error);
   }
 
   &[disabled] {
