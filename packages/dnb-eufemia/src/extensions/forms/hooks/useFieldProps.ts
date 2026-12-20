@@ -193,6 +193,17 @@ function isSamePath(path: string, identifier: string) {
   return `/${path}`.replace(/\/+/g, '/') === identifier
 }
 
+// Like "===", but treats NaN as equal to NaN.
+function isSameValue(a: unknown, b: unknown) {
+  return (
+    a === b ||
+    (typeof a === 'number' &&
+      typeof b === 'number' &&
+      Number.isNaN(a) &&
+      Number.isNaN(b))
+  )
+}
+
 // Many variables are kept in refs to avoid triggering unnecessary update loops because updates using
 // useEffect depend on them (like the external `value`)
 
@@ -1679,9 +1690,9 @@ export default function useFieldProps<Value, EmptyValue, Props>(
       if (
         !skipEqualCheck &&
         hasValue &&
-        (valueToStore === existingValue ||
+        (isSameValue(valueToStore, existingValue) ||
           // Prevents an infinite loop by skipping the update if the value hasn't changed
-          valueRef.current === existingValue)
+          isSameValue(valueRef.current, existingValue))
       ) {
         return // stop here, we don't want to set same value twice
       }
