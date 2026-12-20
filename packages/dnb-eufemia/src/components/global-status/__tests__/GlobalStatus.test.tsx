@@ -444,6 +444,141 @@ describe('GlobalStatus component', () => {
     expect(textContent[0].textContent).toBe('Read this and the terms.')
   })
 
+  describe('after the user closes it', () => {
+    const App = ({
+      id,
+      count,
+      text = 'Added item',
+      onClose,
+    }: {
+      id: string
+      count: number
+      text?: string
+      onClose?: () => void
+    }) => (
+      <>
+        <GlobalStatus
+          id={id}
+          show="auto"
+          noAnimation
+          autoScroll={false}
+          data-count={count}
+        />
+        <GlobalStatus.Add
+          id={id}
+          statusId="reopen-add"
+          title="Added title"
+          items={[{ text }]}
+          onClose={onClose}
+        />
+      </>
+    )
+
+    const content = () =>
+      document.querySelector('.dnb-global-status__message__content')
+
+    const close = async () => {
+      await waitFor(() => {
+        expect(content()).toBeInTheDocument()
+      })
+
+      fireEvent.click(
+        document.querySelector('button.dnb-global-status__close-button')
+      )
+
+      await waitFor(() => {
+        expect(content()).not.toBeInTheDocument()
+      })
+    }
+
+    it('should stay closed when a GlobalStatus.Add with unchanged inline props renders again', async () => {
+      const { rerender } = render(<App id="reopen-unchanged" count={1} />)
+
+      await close()
+
+      rerender(<App id="reopen-unchanged" count={2} />)
+      rerender(<App id="reopen-unchanged" count={3} />)
+
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 20))
+      })
+
+      expect(content()).not.toBeInTheDocument()
+    })
+
+    it('should open again when the content of a GlobalStatus.Add changes', async () => {
+      const { rerender } = render(
+        <App id="reopen-changed" count={1} text="Item A" />
+      )
+
+      await close()
+
+      rerender(<App id="reopen-changed" count={2} text="Item B" />)
+
+      await waitFor(() => {
+        expect(content()).toBeInTheDocument()
+      })
+      expect(content().textContent).toContain('Item B')
+    })
+
+    it('should stay closed when only inline event callbacks change', async () => {
+      const calls: number[] = []
+      const { rerender } = render(
+        <App
+          id="reopen-callbacks"
+          count={1}
+          onClose={() => calls.push(1)}
+        />
+      )
+
+      await close()
+
+      rerender(
+        <App
+          id="reopen-callbacks"
+          count={2}
+          onClose={() => calls.push(2)}
+        />
+      )
+
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 20))
+      })
+
+      expect(content()).not.toBeInTheDocument()
+      expect(calls).toEqual([1])
+    })
+
+    it('should call the latest inline onClose', async () => {
+      const calls: number[] = []
+      const { rerender } = render(
+        <App
+          id="latest-on-close"
+          count={1}
+          onClose={() => calls.push(1)}
+        />
+      )
+
+      rerender(
+        <App
+          id="latest-on-close"
+          count={2}
+          onClose={() => calls.push(2)}
+        />
+      )
+
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 20))
+      })
+
+      await close()
+
+      await waitFor(() => {
+        expect(calls).toEqual([2])
+      })
+    })
+  })
+
   it('should have correct attributes like "aria-live"', async () => {
     const { rerender } = render(<GlobalStatus autoScroll={false} />)
     expect(document.querySelector('[aria-live]')).toBeInTheDocument()
