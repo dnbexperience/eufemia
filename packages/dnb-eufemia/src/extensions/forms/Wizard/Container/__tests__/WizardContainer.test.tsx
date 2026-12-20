@@ -1977,9 +1977,10 @@ describe('Wizard.Container', () => {
       await userEvent.click(button)
 
       expect(output()).toHaveTextContent('2')
-      expect(
-        document.querySelector('.dnb-forms-step')
-      ).toHaveAttribute('aria-label', 'Step 2')
+      expect(document.querySelector('.dnb-forms-step')).toHaveAttribute(
+        'aria-label',
+        'Step 2'
+      )
     })
 
     it('should provide "id" prop and "same" mode in "onStepChange"', async () => {
