@@ -9,7 +9,11 @@ const reviewRules = require('../review-rules.js')
  * Inline the type, because a named typedef is not emitted into the
  * declaration file and would leave it referencing an undeclared name.
  *
- * @type {import('stylelint').Plugin[] & {
+ * @type {Array<{
+ *   ruleName: string
+ *   rule: import('stylelint').Rule
+ *   messages: import('stylelint').RuleMessages
+ * }> & {
  *   reviewRules: Record<string, import('../review-rules.js').ReviewRuleMetadata>
  *   recommended: import('stylelint').Config
  * }}
