@@ -61,6 +61,8 @@ const MyForm = () => {
 
 It uses [Flex.Stack](/web/layout-and-typography/layout/flex/stack/), so you do not need to wrap your content additionally.
 
+When a step is in its own component, like `Step1` above, the hooks of that component run once. In the render that shows the step, its `useLayoutEffect` runs before the refs in the step are set, so a ref to an element in the step is still `null` there. Use `useEffect` or a callback ref when you need the element.
+
 ### EditButton
 
 In order to navigate back to another step, you can use the [Wizard.EditButton](/web/forms/Wizard/EditButton/) component.
