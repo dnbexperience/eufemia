@@ -723,6 +723,38 @@ describe('MultiSelection', () => {
       ])
     })
 
+    it('ignores the shortcut and variant of Provider Search settings', async () => {
+      render(
+        <Provider Search={{ shortcut: true, variant: 'hero' }}>
+          <Field.MultiSelection
+            data={[{ value: 'a', title: 'A' }]}
+            showSearchField
+          />
+        </Provider>
+      )
+
+      fireEvent.click(document.querySelector('button'))
+
+      await waitFor(() =>
+        expect(
+          document.querySelector(
+            '.dnb-forms-field-multi-selection__search'
+          )
+        ).toBeInTheDocument()
+      )
+
+      const search = document.querySelector(
+        '.dnb-forms-field-multi-selection__search'
+      )
+      expect(search).toHaveClass('dnb-search--default')
+      expect(search).not.toHaveClass('dnb-search--hero')
+      expect(search).not.toHaveClass('dnb-search--shortcut')
+      expect(search.querySelector('.dnb-search__shortcut')).toBeNull()
+      expect(
+        search.querySelector('input').hasAttribute('aria-keyshortcuts')
+      ).toBe(false)
+    })
+
     it('does not update trigger count until confirm button is clicked', async () => {
       const data = [
         { value: 'option1', title: 'Option 1' },
