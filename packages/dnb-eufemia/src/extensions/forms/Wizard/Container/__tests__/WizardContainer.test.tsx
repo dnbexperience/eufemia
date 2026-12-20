@@ -2,6 +2,8 @@ import {
   StrictMode,
   useContext,
   useEffect,
+  useLayoutEffect,
+  useRef,
   useState,
   useSyncExternalStore,
 } from 'react'
@@ -1981,6 +1983,163 @@ describe('Wizard.Container', () => {
         'aria-label',
         'Step 2'
       )
+    })
+
+    it('should run the effects of a wrapped step after its new content is shown', async () => {
+      const onLayoutEffect = vi.fn()
+      const onEffect = vi.fn()
+      const Rows = () => {
+        const [items, setItems] = useState(['first'])
+        const listRef = useRef<HTMLDivElement>(null)
+        useLayoutEffect(() => {
+          onLayoutEffect(listRef.current?.querySelectorAll('input').length)
+        }, [items.length])
+        useEffect(() => {
+          const inputs = listRef.current.querySelectorAll('input')
+          onEffect(inputs.length)
+          inputs[inputs.length - 1]?.focus()
+        }, [items.length])
+        return (
+          <Wizard.Step title="Add">
+            <div ref={listRef}>
+              {items.map((name) => (
+                <input key={name} />
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                setItems((items) => [...items, 'item' + items.length])
+              }
+            >
+              Add a row
+            </button>
+          </Wizard.Step>
+        )
+      }
+
+      render(
+        <Form.Handler>
+          <Wizard.Container>
+            <Rows />
+            <Wizard.Step title="Last">Last</Wizard.Step>
+          </Wizard.Container>
+        </Form.Handler>
+      )
+
+      const button = document.querySelector('.dnb-forms-step button')
+      await userEvent.click(button)
+      await userEvent.click(button)
+
+      const inputs = document.querySelectorAll('.dnb-forms-step input')
+      expect(inputs).toHaveLength(3)
+      expect(document.activeElement).toBe(inputs[2])
+      expect(onEffect.mock.calls).toEqual([[1], [2], [3]])
+      expect(onLayoutEffect.mock.calls).toEqual([[1], [2], [3]])
+    })
+
+    it('should run the effects of a child that is not a step after its new content is shown', async () => {
+      const onEffect = vi.fn()
+      const Intro = () => {
+        const [count, setCount] = useState(0)
+        const ref = useRef<HTMLOutputElement>(null)
+        useEffect(() => {
+          onEffect(ref.current.textContent)
+        }, [count])
+        return (
+          <p className="intro">
+            <button type="button" onClick={() => setCount((c) => c + 1)}>
+              Count
+            </button>
+            <output ref={ref}>{count}</output>
+          </p>
+        )
+      }
+
+      render(
+        <Form.Handler>
+          <Wizard.Container>
+            <Intro />
+            <Wizard.Step title="Step 1">Step 1</Wizard.Step>
+          </Wizard.Container>
+        </Form.Handler>
+      )
+
+      await userEvent.click(document.querySelector('.intro button'))
+
+      expect(onEffect.mock.calls).toEqual([['0'], ['1']])
+    })
+
+    it('should set the refs of a wrapped step before its layout effects run', () => {
+      const Step1 = () => {
+        const ref = useRef<HTMLInputElement>(null)
+        useLayoutEffect(() => {
+          ref.current?.focus()
+        }, [])
+        return (
+          <Wizard.Step title="Step 1">
+            <input ref={ref} />
+          </Wizard.Step>
+        )
+      }
+
+      render(
+        <Form.Handler>
+          <Wizard.Container>
+            <Step1 />
+            <Wizard.Step title="Step 2">Step 2</Wizard.Step>
+          </Wizard.Container>
+        </Form.Handler>
+      )
+
+      expect(document.activeElement).toBe(
+        document.querySelector('.dnb-forms-step input')
+      )
+    })
+
+    it('should show the next button in a step that renders before a wrapped step', async () => {
+      const Step2 = () => (
+        <Wizard.Step title="Step 2">
+          <output>Step 2</output>
+        </Wizard.Step>
+      )
+
+      render(
+        <Form.Handler>
+          <Wizard.Container>
+            <Wizard.Step title="Step 1">
+              <output>Step 1</output>
+              <Wizard.Buttons />
+            </Wizard.Step>
+            <Step2 />
+          </Wizard.Container>
+        </Form.Handler>
+      )
+
+      expect(nextButton()).toBeInTheDocument()
+
+      await userEvent.click(nextButton())
+
+      expect(output()).toHaveTextContent('Step 2')
+    })
+
+    it('should show the initial active step when the steps are wrapped', () => {
+      const WrappedStep = ({ title }: { title: string }) => (
+        <Wizard.Step title={title}>
+          <output>{title}</output>
+        </Wizard.Step>
+      )
+
+      render(
+        <Form.Handler>
+          <Wizard.Container initialActiveIndex={1}>
+            <WrappedStep title="Step 1" />
+            <WrappedStep title="Step 2" />
+          </Wizard.Container>
+        </Form.Handler>
+      )
+
+      expect(output()).toHaveTextContent('Step 2')
     })
 
     it('should provide "id" prop and "same" mode in "onStepChange"', async () => {

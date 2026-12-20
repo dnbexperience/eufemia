@@ -2,7 +2,9 @@ import {
   Children,
   createElement,
   isValidElement,
+  memo,
   useContext,
+  useMemo,
   useReducer,
   useRef,
 } from 'react'
@@ -15,6 +17,7 @@ import type {
 } from 'react'
 import { useIsomorphicLayoutEffect as useLayoutEffect } from '../../../../shared/helpers/useIsomorphicLayoutEffect'
 import WizardContext from '../Context/WizardContext'
+import type { WizardContextState } from '../Context/WizardContext'
 import WizardStepContext from '../Step/StepContext'
 import type { WizardStepProps as StepProps } from '../Step/Step'
 import Step from '../Step/Step'
@@ -30,7 +33,6 @@ let componentCount = 0
  */
 function getCalledChildKeys(children: ReactNode) {
   const keys: Array<string | undefined> = []
-  const elements: Array<ReactElement> = []
 
   // Children.toArray gives the keys React uses, but leaves out empty children
   const keyedChildren = Children.toArray(children)
@@ -52,14 +54,12 @@ function getCalledChildKeys(children: ReactNode) {
         componentIds.set(child.type, componentCount++)
       }
       keys.push(`${componentIds.get(child.type)}${keyedChild.key}`)
-      elements.push(child)
     } else {
       keys.push(undefined)
-      elements.push(undefined)
     }
   })
 
-  return { keys, elements }
+  return keys
 }
 
 export function IterateOverSteps({
@@ -67,29 +67,15 @@ export function IterateOverSteps({
 }: {
   children: ReactNode
 }): ReactNode {
-  const stepsDataRef = useRef<StepsData>({ called: {}, consumed: {} })
-  const { keys: calledChildKeys, elements } = getCalledChildKeys(children)
-
-  // CollectSteps collects after all called children in this render
-  stepsDataRef.current.isParentRendering = true
+  const stepsDataRef = useRef<StepsData>({
+    called: {},
+    consumed: {},
+    positions: [],
+  })
+  const calledChildKeys = getCalledChildKeys(children)
 
   return (
     <>
-      {calledChildKeys.map((key, index) => {
-        if (key === undefined) {
-          return null
-        }
-
-        return (
-          <CallChild
-            key={key}
-            calledKey={key}
-            element={elements[index]}
-            stepsDataRef={stepsDataRef}
-          />
-        )
-      })}
-
       <CollectSteps
         stepsDataRef={stepsDataRef}
         calledChildKeys={calledChildKeys}
@@ -111,8 +97,11 @@ type StepsData = {
   /** What each called child returned, by its key */
   called: Record<string, ReactNode>
 
-  /** What CollectSteps used of each called child, by its key */
+  /** What the last collect used of each called child, by its key */
   consumed: Record<string, ReactNode>
+
+  /** The index each child gets when the steps are mapped, by its child index */
+  positions: Array<number | undefined>
 
   /** The children collected by CollectSteps */
   collected?: ReactNode[]
@@ -120,25 +109,42 @@ type StepsData = {
   /** The children RenderSteps rendered last */
   rendered?: ReactNode[]
 
-  /** True from when IterateOverSteps renders until CollectSteps has collected */
-  isParentRendering?: boolean
+  /** The steps data that RenderSteps rendered with last */
+  renderedSignature?: string
 
-  /** True when a called child collected the steps while rendering alone */
-  hasCollectedAlone?: boolean
+  /** True when a called child collected the steps while it rendered */
+  hasCollectedInChild?: boolean
 
   /** Collects the steps with the children CollectSteps got last */
-  collect?: () => void
+  collect?: (options?: { keepStepIndex?: boolean }) => void
 
   forceCollect?: () => void
   forceUpdate?: () => void
+  updateSteps?: () => void
 }
 
 /**
- * Calls a child component to find out if it returns a Step.
- * The hooks of the child run here, in a component of their own,
- * so the hooks of the other children are not affected.
+ * The step count and step titles, which the steps and their children read while they render
  */
-function CallChild({
+function getStepsSignature({
+  stepsRef,
+  totalStepsRef,
+}: Pick<WizardContextState, 'stepsRef' | 'totalStepsRef'>) {
+  return JSON.stringify([
+    totalStepsRef.current,
+    Array.from(stepsRef.current.values(), ({ id, stringifiedTitle }) => [
+      id,
+      stringifiedTitle,
+    ]),
+  ])
+}
+
+/**
+ * Calls a child component to find out if it returns a Step, and renders what it returned.
+ * The hooks of the child run here, in the component that also renders its result,
+ * so its effects run after its new content is shown.
+ */
+const CallChild = memo(function CallChild({
   calledKey,
   element,
   stepsDataRef,
@@ -153,14 +159,11 @@ function CallChild({
   const stepsData = stepsDataRef.current
   stepsData.called[calledKey] = result
 
-  // When a hook in the child renders only this component, collect the steps
-  // now, so the steps that render after this get the new step data
-  if (
-    !stepsData.isParentRendering &&
-    stepsData.consumed[calledKey] !== result
-  ) {
-    stepsData.collect?.()
-    stepsData.hasCollectedAlone = true
+  // Collect the steps with what the child returned now,
+  // so the steps that render after this get the new step data
+  if (stepsData.consumed[calledKey] !== result) {
+    stepsData.collect?.({ keepStepIndex: true })
+    stepsData.hasCollectedInChild = true
   }
 
   useLayoutEffect(() => {
@@ -169,10 +172,10 @@ function CallChild({
 
     // Let CollectSteps render, so its effects run with the new step data
     if (
-      stepsData.hasCollectedAlone ||
+      stepsData.hasCollectedInChild ||
       stepsData.consumed[calledKey] !== result
     ) {
-      stepsData.hasCollectedAlone = false
+      stepsData.hasCollectedInChild = false
       stepsData.forceCollect?.()
     }
   })
@@ -185,7 +188,18 @@ function CallChild({
     }
   }, [calledKey, stepsDataRef])
 
-  return null
+  return result
+})
+
+function MappedStep({
+  index,
+  children,
+}: {
+  index: number | undefined
+  children: ReactNode
+}) {
+  const value = useMemo(() => ({ index }), [index])
+  return <WizardStepContext value={value}>{children}</WizardStepContext>
 }
 
 // Renders after CollectSteps, so it gets the children it collected in the same render
@@ -198,34 +212,52 @@ function RenderSteps({
   stepsDataRef: RefObject<StepsData>
   calledChildKeys: Array<string | undefined>
 }): ReactNode {
-  const { mapOverChildrenRef } = useContext(WizardContext)
+  const context = useContext(WizardContext)
+  const { mapOverChildrenRef } = context
   const [, forceUpdate] = useReducer(() => ({}), {})
+  const [stepsVersion, updateSteps] = useReducer((v: number) => v + 1, 0)
 
   const stepsData = stepsDataRef.current
   stepsData.forceUpdate = forceUpdate
+  stepsData.updateSteps = updateSteps
   stepsData.rendered = stepsData.collected
+  stepsData.renderedSignature = getStepsSignature(context)
 
-  if (mapOverChildrenRef.current) {
-    return stepsData.collected.map((child, index) => {
-      return (
-        <WizardStepContext key={index} value={{ index }}>
-          {child}
-        </WizardStepContext>
+  // A new context value lets the steps and their children render with the new steps data
+  const contextValue = useMemo(
+    () => ({ ...context }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [context, stepsVersion]
+  )
+
+  // Map every time, so the keys do not change when the steps get mapped
+  const steps = Children.map(children, (child, childIndex) => {
+    const calledKey = calledChildKeys[childIndex]
+    const node =
+      calledKey !== undefined ? (
+        <CallChild
+          key={calledKey}
+          calledKey={calledKey}
+          element={child as ReactElement}
+          stepsDataRef={stepsDataRef}
+        />
+      ) : (
+        child
       )
-    })
-  }
 
-  // Render what a called child returned, and not the child itself,
-  // so the hooks of the child do not run twice.
-  // Map every time, so the keys do not change when a child is shown or hidden.
-  return Children.map(children, (child, index) => {
-    const calledKey = calledChildKeys[index]
-    if (calledKey !== undefined && calledKey in stepsData.called) {
-      return stepsData.called[calledKey]
+    if (mapOverChildrenRef.current) {
+      const index = stepsData.positions[childIndex]
+      if (calledKey === undefined && index === undefined) {
+        return null
+      }
+
+      return <MappedStep index={index}>{node}</MappedStep>
     }
 
-    return child
+    return node
   })
+
+  return <WizardContext value={contextValue}>{steps}</WizardContext>
 }
 
 function CollectSteps({
@@ -251,24 +283,34 @@ function CollectSteps({
     prerenderFieldProps,
     prerenderFieldPropsRef,
     hasErrorInOtherStepRef,
+    mapOverChildrenRef,
   } = useContext(WizardContext)
 
   const { collectStepsData } = useCollectStepsData()
 
-  const collect = () => {
+  const collect = ({ keepStepIndex = false } = {}) => {
+    // A called child collects while the steps before it have counted their index already
+    const stepIndex = stepIndexRef.current
+
     // Reset before iterating and calling "collectStepsData" and other variables are collected.
     stepsRef.current = new Map()
     hasErrorInOtherStepRef.current = false
     stepIndexRef.current = -1
     totalStepsRef.current = 0
 
-    stepsData.collected = Children.map(children, (child, childIndex) => {
+    // Before a called child has rendered, it is not known if it returns a step
+    let hasUncalledChild = false
+
+    const collectChild = (child: ReactNode, childIndex: number) => {
       if (isValidElement<StepProps>(child)) {
         const calledKey = calledChildKeys[childIndex]
         let stepElement: ReactElement<StepProps> | undefined = undefined
         if (child.type === Step) {
           stepElement = child
         } else if (calledKey !== undefined) {
+          if (!(calledKey in stepsData.called)) {
+            hasUncalledChild = true
+          }
           const result = stepsData.called[calledKey]
           stepsData.consumed[calledKey] = result
           if (isValidElement<StepProps>(result) && result.type === Step) {
@@ -340,10 +382,27 @@ function CollectSteps({
       }
 
       return child
+    }
+
+    let position = 0
+    stepsData.positions = []
+    stepsData.collected = Children.map(children, (child, childIndex) => {
+      const collectedChild = collectChild(child, childIndex)
+      if (collectedChild !== null && collectedChild !== undefined) {
+        stepsData.positions[childIndex] = position++
+      }
+      return collectedChild
     })
+
+    if (keepStepIndex) {
+      stepIndexRef.current = stepIndex
+    }
 
     // Ensure we never have a higher index than the available children
     // else we get a white screen
+    if (hasUncalledChild) {
+      return // stop here
+    }
     if (totalStepsRef.current === 0) {
       activeIndexRef.current = 0
     } else if (totalStepsRef.current < activeIndexRef.current + 1) {
@@ -353,7 +412,6 @@ function CollectSteps({
 
   stepsData.collect = collect
   collect()
-  stepsData.isParentRendering = false
 
   const totalSteps = totalStepsRef.current
   useLayoutEffect(() => {
@@ -361,10 +419,21 @@ function CollectSteps({
   }, [totalSteps, updateTitlesRef])
 
   // A hook in a called child can make only the steps collect again,
-  // then the steps have to render the new children too
+  // then the mapped steps have to render with the new indexes too
   useLayoutEffect(() => {
-    if (stepsData.rendered !== stepsData.collected) {
+    if (
+      mapOverChildrenRef.current &&
+      stepsData.rendered !== stepsData.collected
+    ) {
       stepsData.forceUpdate?.()
+    }
+
+    // A called child that rendered after some steps can change the steps data they read
+    if (
+      getStepsSignature({ stepsRef, totalStepsRef }) !==
+      stepsData.renderedSignature
+    ) {
+      stepsData.updateSteps?.()
     }
   })
 
