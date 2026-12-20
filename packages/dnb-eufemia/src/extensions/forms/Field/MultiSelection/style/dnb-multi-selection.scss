@@ -218,6 +218,10 @@
     .dnb-popover--no-inner-space & {
       --content-width-offset: 0.5rem;
       --content-padding: 0rem;
+
+      @include utilities.allBelow('x-small') {
+        width: 70dvw;
+      }
     }
 
     &:focus {
