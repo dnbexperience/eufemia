@@ -22,6 +22,7 @@ import {
   Wizard,
 } from '../../..'
 import * as z from 'zod'
+import { spyOnEufemiaWarn } from '../../../../../core/test-utils/testSetup'
 import type { ContextState } from '../../../DataContext'
 
 import nbNO from '../../../constants/locales/nb-NO'
@@ -3184,6 +3185,181 @@ describe('Iterate.Array', () => {
         },
         expect.anything()
       )
+    })
+
+    it('should give fields in nested iterate a unique path per outer item', () => {
+      const log = spyOnEufemiaWarn()
+      const onSubmit = vi.fn()
+      const data = {
+        section: {
+          outer: [{ inner: [{ name: 'a' }] }, { inner: [{ name: 'b' }] }],
+        },
+      }
+
+      render(
+        <Form.Handler onSubmit={onSubmit} defaultData={data}>
+          <Form.Section path="/section">
+            <Iterate.Array path="/outer">
+              <Iterate.Array itemPath="/inner">
+                <Field.String itemPath="/name" />
+              </Iterate.Array>
+            </Iterate.Array>
+          </Form.Section>
+        </Form.Handler>
+      )
+
+      expect(log).not.toHaveBeenCalledWith(
+        expect.any(String),
+        'Path declared multiple times:',
+        expect.any(String)
+      )
+
+      const [first, second] = Array.from(
+        document.querySelectorAll('input')
+      )
+      expect(first).toHaveValue('a')
+      expect(second).toHaveValue('b')
+
+      fireEvent.submit(document.querySelector('form'))
+
+      expect(onSubmit).toHaveBeenLastCalledWith(
+        {
+          section: {
+            outer: [
+              { inner: [{ name: 'a' }] },
+              { inner: [{ name: 'b' }] },
+            ],
+          },
+        },
+        expect.anything()
+      )
+
+      log.mockRestore()
+    })
+
+    it('should keep the error of a field in nested iterate when the same field in another outer item becomes valid', async () => {
+      const onSubmit = vi.fn()
+
+      render(
+        <Form.Handler
+          onSubmit={onSubmit}
+          defaultData={{
+            outer: [{ inner: [{}] }, { inner: [{}] }],
+          }}
+        >
+          <Iterate.Array path="/outer">
+            <Iterate.Array itemPath="/inner">
+              <Field.String itemPath="/name" required />
+            </Iterate.Array>
+          </Iterate.Array>
+        </Form.Handler>
+      )
+
+      const [first, second] = Array.from(
+        document.querySelectorAll('input')
+      )
+      fireEvent.change(second, { target: { value: 'b' } })
+      fireEvent.blur(second)
+      fireEvent.submit(document.querySelector('form'))
+
+      expect(onSubmit).not.toHaveBeenCalled()
+      await waitFor(() => {
+        expect(first).toHaveAttribute('aria-invalid', 'true')
+      })
+      expect(second).not.toHaveAttribute('aria-invalid')
+    })
+
+    it('should keep the error of a field in nested iterate when another outer item is removed', async () => {
+      const onSubmit = vi.fn()
+
+      render(
+        <Form.Handler
+          onSubmit={onSubmit}
+          defaultData={{
+            outer: [{ inner: [{}] }, { inner: [{}] }],
+          }}
+        >
+          <Iterate.Array path="/outer">
+            <Iterate.Array itemPath="/inner">
+              <Field.String itemPath="/name" required />
+            </Iterate.Array>
+            <Iterate.RemoveButton />
+          </Iterate.Array>
+        </Form.Handler>
+      )
+
+      const buttons = document.querySelectorAll('button')
+      fireEvent.click(buttons[1])
+
+      await waitFor(() => {
+        expect(document.querySelectorAll('input')).toHaveLength(1)
+      })
+
+      fireEvent.submit(document.querySelector('form'))
+
+      expect(onSubmit).not.toHaveBeenCalled()
+      await waitFor(() => {
+        expect(document.querySelector('input')).toHaveAttribute(
+          'aria-invalid',
+          'true'
+        )
+      })
+    })
+
+    it('should show schema errors on fields in nested iterate', async () => {
+      const onSubmit = vi.fn()
+      const schema: JSONSchema = {
+        type: 'object',
+        properties: {
+          outer: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                inner: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: { name: { type: 'string' } },
+                    required: ['name'],
+                  },
+                },
+              },
+            },
+          },
+        },
+      }
+
+      render(
+        <Form.Handler
+          onSubmit={onSubmit}
+          schema={schema}
+          ajvInstance={makeAjvInstance()}
+          defaultData={{
+            outer: [{ inner: [{ name: 'a' }] }, { inner: [{}] }],
+          }}
+        >
+          <Iterate.Array path="/outer">
+            <Iterate.Array itemPath="/inner">
+              <Field.String itemPath="/name" />
+            </Iterate.Array>
+          </Iterate.Array>
+        </Form.Handler>
+      )
+
+      const [first, second] = Array.from(
+        document.querySelectorAll('input')
+      )
+      expect(first).toHaveAttribute('aria-required', 'true')
+      expect(second).toHaveAttribute('aria-required', 'true')
+
+      fireEvent.submit(document.querySelector('form'))
+
+      expect(onSubmit).not.toHaveBeenCalled()
+      await waitFor(() => {
+        expect(second).toHaveAttribute('aria-invalid', 'true')
+      })
+      expect(first).not.toHaveAttribute('aria-invalid')
     })
 
     it('should remove array item inside AnimatedContainer from data context when itemValue is undefined', async () => {

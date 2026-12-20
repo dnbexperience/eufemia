@@ -15,8 +15,11 @@ export default function usePath(props: UsePathProps = {}) {
   const { path: pathProp, itemPath: itemPathProp, omitSectionPath } = props
   const id = useId(props.id)
   const { path: sectionPath } = useContext(SectionContext) ?? {}
-  const { path: iteratePathProp, index: iterateElementIndex } =
-    useContext(IterateItemContext) ?? {}
+  const {
+    path: iteratePathProp,
+    index: iterateElementIndex,
+    nestedIteratePath,
+  } = useContext(IterateItemContext) ?? {}
 
   if (
     pathProp &&
@@ -91,11 +94,16 @@ export default function usePath(props: UsePathProps = {}) {
 
   const itemPath = useMemo(() => {
     if (itemPathProp) {
-      return makeIteratePath()
+      // A nested Iterate.Array with only itemPath has no path of its own,
+      // so use its resolved path to give each outer item a unique path.
+      return makeIteratePath(
+        itemPathProp,
+        nestedIteratePath || iteratePathProp
+      )
     }
 
     return undefined
-  }, [itemPathProp, makeIteratePath])
+  }, [itemPathProp, iteratePathProp, makeIteratePath, nestedIteratePath])
 
   const makePath = useCallback(
     (path: Path) => {
