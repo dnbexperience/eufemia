@@ -68,9 +68,15 @@ export class GlobalStatusProviderItem {
     { bufferDelay = 0, isEmpty = false } = {}
   ) {
     const run = () => {
+      // A buffered run combines the stack again, so it sends the latest
+      // messages, and not the ones from when the update was requested
+      const status =
+        bufferDelay > 0
+          ? GlobalStatusProvider.combineMessages(this.stack)
+          : globalStatus
       this._onUpdateEvents.forEach((event) => {
         if (typeof event === 'function') {
-          event(globalStatus, props, { isEmpty })
+          event(status, props, { isEmpty })
         }
       })
     }
