@@ -59,11 +59,13 @@ function ArrayItemArea(
   const determineMode = useCallback(() => {
     const { value, initialContainerMode } = localContextRef.current
     if (initialContainerMode === 'auto') {
-      // - Set the container mode to "edit" if we have an error
+      // - Set the container mode to "edit" if we have an error or an empty value
       if (
         hasSubmitError ||
         hasError ||
-        !value ||
+        value === undefined ||
+        value === null ||
+        value === '' ||
         (typeof value === 'object' && Object.keys(value).length === 0)
       ) {
         return 'edit'

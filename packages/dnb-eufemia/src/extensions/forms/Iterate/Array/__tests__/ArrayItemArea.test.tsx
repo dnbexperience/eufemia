@@ -469,6 +469,135 @@ describe('ArrayItemArea', () => {
     })
   })
 
+  it.each([
+    ['0', 0],
+    ['false', false],
+    ['5', 5],
+    ['true', true],
+    ['"foo"', 'foo'],
+    ['{ n: 0 }', { n: 0 }],
+  ])('opens in view mode when the value is %s', (name, value) => {
+    let containerMode = null
+    const switchContainerMode = vi.fn()
+
+    const ContextConsumer = () => {
+      const context = useContext(IterateItemContext)
+      containerMode = context.containerMode
+
+      return null
+    }
+
+    render(
+      <IterateItemContext
+        value={{
+          switchContainerMode,
+          initialContainerMode: 'auto',
+          containerMode: 'auto',
+          value,
+        }}
+      >
+        <ArrayItemArea mode="edit">
+          <ContextConsumer />
+        </ArrayItemArea>
+      </IterateItemContext>
+    )
+
+    expect(containerMode).toBe('view')
+    expect(switchContainerMode).toHaveBeenCalledTimes(0)
+  })
+
+  it.each([
+    ['an empty string', ''],
+    ['null', null],
+    ['undefined', undefined],
+    ['an empty object', {}],
+  ])('opens in edit mode when the value is %s', (name, value) => {
+    let containerMode = null
+    const switchContainerMode = vi.fn()
+
+    const ContextConsumer = () => {
+      const context = useContext(IterateItemContext)
+      containerMode = context.containerMode
+
+      return null
+    }
+
+    render(
+      <IterateItemContext
+        value={{
+          switchContainerMode,
+          initialContainerMode: 'auto',
+          containerMode: 'auto',
+          value,
+        }}
+      >
+        <ArrayItemArea mode="edit">
+          <ContextConsumer />
+        </ArrayItemArea>
+      </IterateItemContext>
+    )
+
+    expect(containerMode).toBe('edit')
+    expect(switchContainerMode).toHaveBeenCalledTimes(1)
+    expect(switchContainerMode).toHaveBeenLastCalledWith('edit', {
+      omitFocusManagement: true,
+    })
+  })
+
+  it.each([
+    ['0', 0, 'number'],
+    ['false', false, 'boolean'],
+    ['5', 5, 'number'],
+    ['true', true, 'boolean'],
+  ])(
+    'shows the item with the value %s in view mode, and closes it again with the done button',
+    async (name, value, type) => {
+      render(
+        <Form.Handler defaultData={{ list: [value] }}>
+          <Iterate.Array path="/list">
+            <Iterate.ViewContainer>View content</Iterate.ViewContainer>
+            <Iterate.EditContainer>
+              {type === 'number' ? (
+                <Field.Number itemPath="/" />
+              ) : (
+                <Field.Boolean itemPath="/" />
+              )}
+            </Iterate.EditContainer>
+          </Iterate.Array>
+        </Form.Handler>
+      )
+
+      const isOpen = (selector: string) =>
+        !document
+          .querySelector(selector)
+          .closest('.dnb-forms-section-block')
+          .classList.contains('dnb-height-animation--hidden')
+      const viewBlock = '.dnb-forms-section-view-block'
+      const editBlock = '.dnb-forms-section-edit-block'
+
+      expect(isOpen(viewBlock)).toBe(true)
+      expect(isOpen(editBlock)).toBe(false)
+
+      fireEvent.click(
+        document.querySelector('.dnb-forms-iterate__edit-button')
+      )
+
+      await waitFor(() => {
+        expect(isOpen(editBlock)).toBe(true)
+        expect(isOpen(viewBlock)).toBe(false)
+      })
+
+      fireEvent.click(
+        document.querySelector('.dnb-forms-iterate__done-button')
+      )
+
+      await waitFor(() => {
+        expect(isOpen(viewBlock)).toBe(true)
+        expect(isOpen(editBlock)).toBe(false)
+      })
+    }
+  )
+
   it('should call switchContainerMode when mode is edit and error is present', () => {
     const switchContainerMode = vi.fn()
 
