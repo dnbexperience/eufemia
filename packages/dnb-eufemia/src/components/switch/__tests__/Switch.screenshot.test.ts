@@ -135,3 +135,23 @@ describe.each(['ui', 'sbanken', 'coconut', 'carnegie'])(
     })
   }
 )
+
+describe.each(['ui', 'sbanken', 'coconut'])(
+  `Switch for %s dark`,
+  (themeName) => {
+    setupPageScreenshot({
+      themeName,
+      colorScheme: 'dark',
+      url: '/web/components/switch/',
+    })
+
+    it('have to match switch in error state', async () => {
+      await makeScreenshot({
+        selector: '[data-visual-test="switch-error"] .dnb-switch',
+        wrapperStyle: {
+          background: 'var(--token-color-background-neutral)',
+        },
+      })
+    })
+  }
+)
