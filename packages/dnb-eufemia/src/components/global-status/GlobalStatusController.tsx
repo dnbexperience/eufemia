@@ -74,8 +74,8 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   )
 }
 
-// Copy arrays and plain objects (like items), because the provider adds
-// an itemId to each item, and that should not count as a change
+// Copy arrays and plain objects (like items). The provider adds an itemId
+// to each item, so give it a copy and keep the caller's objects unchanged
 function copyProps<T>(value: T): T {
   if (Array.isArray(value)) {
     return value.map(copyProps) as T
@@ -169,17 +169,16 @@ function GlobalStatusControllerComponent(
       ignoreFunctions: true,
     })
 
-    // Copy before the update, because the update adds the item ids
     prevPropsRef.current = copyProps(ownProps)
 
-    providerRef.current?.update(statusIdRef.current, props, {
+    providerRef.current?.update(statusIdRef.current, copyProps(props), {
       preventRestack,
     })
   }
 
   // Register on mount, remove on unmount
   useMountEffect(() => {
-    const { statusId } = providerRef.current.add(props)
+    const { statusId } = providerRef.current.add(copyProps(props))
     statusIdRef.current = statusId
 
     return () => {

@@ -3,7 +3,7 @@
  *
  */
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { PropsWithChildren, ReactNode, Ref } from 'react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
@@ -582,6 +582,103 @@ describe('GlobalStatus component', () => {
 
       await waitFor(() => {
         expect(calls).toEqual([2])
+      })
+    })
+
+    describe('with items the caller keeps between renders', () => {
+      const HOISTED_ITEMS = [{ text: 'Hoisted item' }]
+      const HOISTED_ITEM = { text: 'Hoisted single item' }
+
+      const StableApp = ({
+        id,
+        count,
+        items,
+        item,
+      }: {
+        id: string
+        count: number
+        items?: { text: string }[]
+        item?: { text: string }
+      }) => (
+        <>
+          <GlobalStatus
+            id={id}
+            show="auto"
+            noAnimation
+            autoScroll={false}
+            data-count={count}
+          />
+          <GlobalStatus.Add
+            id={id}
+            statusId="reopen-stable"
+            title="Added title"
+            items={items}
+            item={item}
+            onClose={() => null}
+          />
+        </>
+      )
+
+      const MemoApp = ({ id, count }: { id: string; count: number }) => {
+        const items = useMemo(() => [{ text: 'Memo item' }], [])
+        return <StableApp id={id} count={count} items={items} />
+      }
+
+      const settle = async () => {
+        await act(async () => {
+          await new Promise((resolve) => setTimeout(resolve, 20))
+        })
+      }
+
+      it('should stay closed with hoisted items and an inline onClose', async () => {
+        const { rerender } = render(
+          <StableApp id="reopen-hoisted" count={1} items={HOISTED_ITEMS} />
+        )
+
+        await close()
+
+        rerender(
+          <StableApp id="reopen-hoisted" count={2} items={HOISTED_ITEMS} />
+        )
+        await settle()
+
+        expect(content()).not.toBeInTheDocument()
+        expect(HOISTED_ITEMS).toEqual([{ text: 'Hoisted item' }])
+      })
+
+      it('should stay closed with a hoisted item and an inline onClose', async () => {
+        const { rerender } = render(
+          <StableApp
+            id="reopen-hoisted-item"
+            count={1}
+            item={HOISTED_ITEM}
+          />
+        )
+
+        await close()
+
+        rerender(
+          <StableApp
+            id="reopen-hoisted-item"
+            count={2}
+            item={HOISTED_ITEM}
+          />
+        )
+        await settle()
+
+        expect(content()).not.toBeInTheDocument()
+        expect(HOISTED_ITEM).toEqual({ text: 'Hoisted single item' })
+      })
+
+      it('should stay closed with memoized items and an inline onClose', async () => {
+        const { rerender } = render(<MemoApp id="reopen-memo" count={1} />)
+
+        await close()
+
+        rerender(<MemoApp id="reopen-memo" count={2} />)
+        await settle()
+
+        expect(content()).not.toBeInTheDocument()
       })
     })
   })
