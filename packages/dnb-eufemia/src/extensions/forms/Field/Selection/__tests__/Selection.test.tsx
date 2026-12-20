@@ -4279,3 +4279,40 @@ describe('Selection width', () => {
     })
   })
 })
+
+describe('className', () => {
+  describe.each([
+    'dropdown',
+    'autocomplete',
+    'radio',
+    'button',
+    'radio-button',
+  ] as const)('variant: %s', (variant) => {
+    it.each([1, 2])(
+      'should set className only on the field block (options: %s)',
+      (count) => {
+        render(
+          <Field.Selection
+            variant={variant}
+            label="Label"
+            className="custom-class"
+          >
+            <Field.Option value="a" title="A" />
+            {count > 1 && <Field.Option value="b" title="B" />}
+          </Field.Selection>
+        )
+
+        const elements = document.querySelectorAll('.custom-class')
+        expect(elements).toHaveLength(1)
+        expect(elements[0]).toHaveClass(
+          'dnb-forms-field-block',
+          'dnb-forms-field-selection',
+          `dnb-forms-field-selection__variant--${variant}`
+        )
+        expect(
+          document.querySelectorAll('.dnb-forms-field-selection')
+        ).toHaveLength(1)
+      }
+    )
+  })
+})
