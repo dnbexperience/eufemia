@@ -286,6 +286,22 @@
     color: var(--token-color-text-neutral-alternative);
   }
 
+  // Let a scrolling list run to the bottom edge of the popover. The space
+  // below the last item moves into the scroll area, and the corners follow
+  // the rounded corners of the popover.
+  &__popover:not(.dnb-popover--no-inner-space) &__items:last-child {
+    --items-end-space: calc(var(--inner-space) * 2);
+
+    margin-bottom: calc(-1 * var(--items-end-space));
+    padding-bottom: var(--items-end-space);
+    border-bottom-left-radius: calc(
+      var(--popover-border-radius) - var(--items-end-space)
+    );
+    border-bottom-right-radius: calc(
+      var(--popover-border-radius) - var(--items-end-space)
+    );
+  }
+
   // When the popover has no inner space, items are flush against the
   // popover edges. Apply matching border-radius so backgrounds and
   // borders follow the popover's rounded corners in every state.
