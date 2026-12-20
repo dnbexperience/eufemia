@@ -692,6 +692,69 @@ describe('MultiSelection', () => {
       expect(document.querySelectorAll('.dnb-hr')).toHaveLength(0)
     })
 
+    it('places Cancel before Confirm, in visual and tab order', async () => {
+      render(
+        <Provider locale="en-GB">
+          <Field.MultiSelection
+            data={[{ value: 'a', title: 'A' }]}
+            showConfirmButton
+          />
+        </Provider>
+      )
+
+      fireEvent.click(document.querySelector('button'))
+
+      await waitFor(() =>
+        expect(
+          document.querySelector(
+            '.dnb-forms-field-multi-selection__actions'
+          )
+        ).toBeInTheDocument()
+      )
+
+      const buttons = Array.from(
+        document.querySelectorAll(
+          '.dnb-forms-field-multi-selection__actions button'
+        )
+      )
+      expect(buttons.map((button) => button.textContent)).toEqual([
+        'Cancel',
+        'Confirm (0 selected)',
+      ])
+    })
+
+    it('ignores the shortcut and variant of Provider Search settings', async () => {
+      render(
+        <Provider Search={{ shortcut: true, variant: 'hero' }}>
+          <Field.MultiSelection
+            data={[{ value: 'a', title: 'A' }]}
+            showSearchField
+          />
+        </Provider>
+      )
+
+      fireEvent.click(document.querySelector('button'))
+
+      await waitFor(() =>
+        expect(
+          document.querySelector(
+            '.dnb-forms-field-multi-selection__search'
+          )
+        ).toBeInTheDocument()
+      )
+
+      const search = document.querySelector(
+        '.dnb-forms-field-multi-selection__search'
+      )
+      expect(search).toHaveClass('dnb-search--default')
+      expect(search).not.toHaveClass('dnb-search--hero')
+      expect(search).not.toHaveClass('dnb-search--shortcut')
+      expect(search.querySelector('.dnb-search__shortcut')).toBeNull()
+      expect(
+        search.querySelector('input').hasAttribute('aria-keyshortcuts')
+      ).toBe(false)
+    })
+
     it('does not update trigger count until confirm button is clicked', async () => {
       const data = [
         { value: 'option1', title: 'Option 1' },
