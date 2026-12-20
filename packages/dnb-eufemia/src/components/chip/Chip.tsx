@@ -221,6 +221,19 @@ function Chip(localProps: ChipProps) {
           event.preventDefault()
         }
 
+        // After the last chip, focus moves out of the group, so a held Enter
+        // would otherwise activate the next target, such as a submit button
+        if (
+          isRemovable &&
+          event.key === 'Enter' &&
+          !event.repeat &&
+          !event.defaultPrevented &&
+          !disabled &&
+          !readOnly
+        ) {
+          blockRepeatedKeysUntilKeyUp()
+        }
+
         if (
           !isButton &&
           event.key === 'Enter' &&
@@ -272,6 +285,33 @@ function Chip(localProps: ChipProps) {
       )}
     </>
   )
+}
+
+// The chip unmounts right after a removal, so the guard lives on the window
+// and removes itself on the next keyup or on a new key press
+function blockRepeatedKeysUntilKeyUp() {
+  if (typeof window === 'undefined') {
+    return // stop here
+  }
+
+  const onKeyDown = (event: globalThis.KeyboardEvent) => {
+    if (!event.repeat) {
+      stop()
+      return // stop here
+    }
+
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      event.stopPropagation()
+    }
+  }
+  const stop = () => {
+    window.removeEventListener('keydown', onKeyDown, true)
+    window.removeEventListener('keyup', stop, true)
+  }
+
+  window.addEventListener('keydown', onKeyDown, true)
+  window.addEventListener('keyup', stop, true)
 }
 
 Chip.Group = ChipGroup

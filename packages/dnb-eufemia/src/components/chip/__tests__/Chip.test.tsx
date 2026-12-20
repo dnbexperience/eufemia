@@ -722,6 +722,54 @@ describe('Chip', () => {
       ).toBe(false)
     })
 
+    it('blocks a held Enter on the element that gets focus after the removal, until keyup', () => {
+      const onSubmit = vi.fn((event) => event.preventDefault())
+      render(
+        <form onSubmit={onSubmit}>
+          <Chip variant="removable">Savings</Chip>
+          <button type="submit">Submit</button>
+        </form>
+      )
+
+      const [chip, submit] = Array.from(
+        document.querySelectorAll('button')
+      )
+
+      expect(fireEvent.keyDown(chip, { key: 'Enter' })).toBe(true)
+      expect(
+        fireEvent.keyDown(submit, { key: 'Enter', repeat: true })
+      ).toBe(false)
+      expect(fireEvent.keyDown(submit, { key: ' ', repeat: true })).toBe(
+        false
+      )
+
+      fireEvent.keyUp(submit, { key: 'Enter' })
+      expect(
+        fireEvent.keyDown(submit, { key: 'Enter', repeat: true })
+      ).toBe(true)
+    })
+
+    it('does not block a held Enter elsewhere when Enter on the chip was prevented', () => {
+      render(
+        <>
+          <Chip
+            variant="removable"
+            onKeyDown={(event) => event.preventDefault()}
+          >
+            Savings
+          </Chip>
+          <button>Other</button>
+        </>
+      )
+
+      const [chip, other] = Array.from(document.querySelectorAll('button'))
+
+      fireEvent.keyDown(chip, { key: 'Enter' })
+      expect(
+        fireEvent.keyDown(other, { key: 'Enter', repeat: true })
+      ).toBe(true)
+    })
+
     it('does not call onRemove when disabled or read-only', async () => {
       const user = userEvent.setup()
       const onRemove = vi.fn()
