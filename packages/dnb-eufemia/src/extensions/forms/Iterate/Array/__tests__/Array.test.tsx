@@ -3362,6 +3362,197 @@ describe('Iterate.Array', () => {
       expect(first).not.toHaveAttribute('aria-invalid')
     })
 
+    it('should show Form.Visibility with itemPath and isValid when the field in nested iterate is valid', async () => {
+      render(
+        <Form.Handler defaultData={{ outer: [{ inner: [{ name: '' }] }] }}>
+          <Iterate.Array path="/outer">
+            <Iterate.Array itemPath="/inner">
+              <Field.String itemPath="/name" required validateInitially />
+              <Form.Visibility
+                visibleWhen={{ itemPath: '/name', isValid: true }}
+              >
+                <output>valid</output>
+              </Form.Visibility>
+            </Iterate.Array>
+          </Iterate.Array>
+        </Form.Handler>
+      )
+
+      expect(document.querySelector('output')).not.toBeInTheDocument()
+
+      const input = document.querySelector('input')
+      fireEvent.change(input, { target: { value: 'a' } })
+      fireEvent.blur(input)
+
+      await waitFor(() => {
+        expect(document.querySelector('output')).toBeInTheDocument()
+      })
+    })
+
+    it('should show Form.Visibility with itemPath and isValid only in the outer item where the field in nested iterate is valid', async () => {
+      render(
+        <Form.Handler
+          defaultData={{
+            outer: [{ inner: [{ name: '' }] }, { inner: [{ name: '' }] }],
+          }}
+        >
+          <Iterate.Array path="/outer">
+            <Iterate.Array itemPath="/inner">
+              <Field.String itemPath="/name" required validateInitially />
+              <Form.Visibility
+                visibleWhen={{ itemPath: '/name', isValid: true }}
+              >
+                <output>valid</output>
+              </Form.Visibility>
+            </Iterate.Array>
+          </Iterate.Array>
+        </Form.Handler>
+      )
+
+      const second = document.querySelectorAll('input')[1]
+      fireEvent.change(second, { target: { value: 'b' } })
+      fireEvent.blur(second)
+
+      const outerItems = document.querySelectorAll(
+        '.dnb-forms-iterate__element .dnb-forms-iterate__element'
+      )
+      await waitFor(() => {
+        expect(outerItems[1].querySelector('output')).toBeInTheDocument()
+      })
+      expect(outerItems[0].querySelector('output')).not.toBeInTheDocument()
+    })
+
+    it('should show Form.Visibility with itemPath and hasValue based on the value in the same outer item in nested iterate', () => {
+      render(
+        <Form.Handler
+          defaultData={{
+            outer: [
+              { inner: [{ name: 'no' }] },
+              { inner: [{ name: 'yes' }] },
+            ],
+          }}
+        >
+          <Iterate.Array path="/outer">
+            <Iterate.Array itemPath="/inner">
+              <Form.Visibility
+                visibleWhen={{ itemPath: '/name', hasValue: 'yes' }}
+              >
+                <output>yes</output>
+              </Form.Visibility>
+            </Iterate.Array>
+          </Iterate.Array>
+        </Form.Handler>
+      )
+
+      const outerItems = document.querySelectorAll(
+        '.dnb-forms-iterate__element .dnb-forms-iterate__element'
+      )
+      expect(outerItems[0].querySelector('output')).not.toBeInTheDocument()
+      expect(outerItems[1].querySelector('output')).toBeInTheDocument()
+    })
+
+    it('should read the value of the same outer item with connectWithItemPath in nested iterate', async () => {
+      const otherValues = []
+      const onBlurValidator = (
+        value: string,
+        { connectWithItemPath }: ReceiveAdditionalEventArgs<string>
+      ) => {
+        otherValues.push(connectWithItemPath('/other').getValue())
+        return undefined
+      }
+
+      render(
+        <Form.Handler
+          defaultData={{
+            outer: [
+              { inner: [{ name: 'a', other: 'first' }] },
+              { inner: [{ name: 'b', other: 'second' }] },
+            ],
+          }}
+        >
+          <Iterate.Array path="/outer">
+            <Iterate.Array itemPath="/inner">
+              <Field.String
+                itemPath="/name"
+                onBlurValidator={onBlurValidator}
+              />
+            </Iterate.Array>
+          </Iterate.Array>
+        </Form.Handler>
+      )
+
+      const second = document.querySelectorAll('input')[1]
+      fireEvent.change(second, { target: { value: 'bb' } })
+      fireEvent.blur(second)
+
+      await waitFor(() => {
+        expect(otherValues).toContain('second')
+      })
+      expect(otherValues).not.toContain(undefined)
+    })
+
+    it('should use the same outer item for Form.Visibility withinIterate in nested iterate', () => {
+      render(
+        <Form.Handler
+          defaultData={{
+            outer: [
+              { inner: [{ show: false }] },
+              { inner: [{ show: true }] },
+            ],
+          }}
+        >
+          <Iterate.Array path="/outer">
+            <Iterate.Array itemPath="/inner">
+              <Form.Visibility pathTrue="/show" withinIterate>
+                <output>shown</output>
+              </Form.Visibility>
+            </Iterate.Array>
+          </Iterate.Array>
+        </Form.Handler>
+      )
+
+      const outerItems = document.querySelectorAll(
+        '.dnb-forms-iterate__element .dnb-forms-iterate__element'
+      )
+      expect(outerItems[0].querySelector('output')).not.toBeInTheDocument()
+      expect(outerItems[1].querySelector('output')).toBeInTheDocument()
+    })
+
+    it('should include a Wizard step with includeWhen itemPath based on the same outer item in nested iterate', () => {
+      render(
+        <Form.Handler
+          defaultData={{
+            outer: [
+              { inner: [{ show: false }] },
+              { inner: [{ show: true }] },
+            ],
+          }}
+        >
+          <Iterate.Array path="/outer">
+            <Iterate.Array itemPath="/inner">
+              <Wizard.Container>
+                <Wizard.Step title="Step one">
+                  <output>one</output>
+                </Wizard.Step>
+                <Wizard.Step
+                  title="Step two"
+                  includeWhen={{ itemPath: '/show', hasValue: true }}
+                >
+                  <output>two</output>
+                </Wizard.Step>
+              </Wizard.Container>
+            </Iterate.Array>
+          </Iterate.Array>
+        </Form.Handler>
+      )
+
+      const outerItems = document.querySelectorAll(
+        '.dnb-forms-iterate__element .dnb-forms-iterate__element'
+      )
+      expect(outerItems[0].textContent).toContain('Steg 1 av 1')
+      expect(outerItems[1].textContent).toContain('Steg 1 av 2')
+    })
+
     it('should remove array item inside AnimatedContainer from data context when itemValue is undefined', async () => {
       let collectedContext = null
 

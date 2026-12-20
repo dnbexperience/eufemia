@@ -63,7 +63,9 @@ export default function usePath(props: UsePathProps = {}) {
   const makeIteratePath = useCallback(
     (
       itemPath: Path = itemPathProp,
-      iteratePath: Path = iteratePathProp,
+      // A nested Iterate.Array with only itemPath has no path of its own,
+      // so use its resolved path to give each outer item a unique path.
+      iteratePath: Path = nestedIteratePath || iteratePathProp,
       { omitSectionPath = false } = {}
     ) => {
       let root = ''
@@ -86,6 +88,7 @@ export default function usePath(props: UsePathProps = {}) {
     [
       itemPathProp,
       iteratePathProp,
+      nestedIteratePath,
       sectionPath,
       iterateElementIndex,
       makeSectionPath,
@@ -94,16 +97,11 @@ export default function usePath(props: UsePathProps = {}) {
 
   const itemPath = useMemo(() => {
     if (itemPathProp) {
-      // A nested Iterate.Array with only itemPath has no path of its own,
-      // so use its resolved path to give each outer item a unique path.
-      return makeIteratePath(
-        itemPathProp,
-        nestedIteratePath || iteratePathProp
-      )
+      return makeIteratePath()
     }
 
     return undefined
-  }, [itemPathProp, iteratePathProp, makeIteratePath, nestedIteratePath])
+  }, [itemPathProp, makeIteratePath])
 
   const makePath = useCallback(
     (path: Path) => {
