@@ -97,12 +97,14 @@ export const Removable = () => (
                 key={item}
                 value={item}
                 onRemove={({ value, event }) => {
-                  // Keep the keyboard position: focus the next chip,
+                  // Keep the keyboard position: focus the next enabled chip,
                   // or the previous one when the last chip is removed.
                   const chips = Array.from(
                     event.currentTarget
                       .closest('.dnb-chip-group')
-                      .querySelectorAll<HTMLElement>('button')
+                      ?.querySelectorAll<HTMLElement>(
+                        '.dnb-chip__button:not(:disabled)'
+                      ) ?? []
                   )
                   const index = chips.indexOf(event.currentTarget)
                   const nextChip = chips[index + 1] ?? chips[index - 1]
