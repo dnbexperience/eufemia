@@ -215,16 +215,13 @@ function RenderSteps({
     })
   }
 
-  // Render the Step that a called child returned, and not the child itself,
+  // Render what a called child returned, and not the child itself,
   // so the hooks of the child do not run twice.
   // Map every time, so the keys do not change when a child is shown or hidden.
   return Children.map(children, (child, index) => {
     const calledKey = calledChildKeys[index]
-    if (calledKey !== undefined) {
-      const result = stepsData.called[calledKey]
-      if (isValidElement(result) && result.type === Step) {
-        return result
-      }
+    if (calledKey !== undefined && calledKey in stepsData.called) {
+      return stepsData.called[calledKey]
     }
 
     return child
