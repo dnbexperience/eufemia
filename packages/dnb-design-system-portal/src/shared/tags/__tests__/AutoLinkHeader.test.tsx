@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -71,7 +72,7 @@ describe('AutoLinkHeader', () => {
       'My Heading'
     )
 
-    anchor?.focus()
+    act(() => anchor?.focus())
 
     expect(document.activeElement).toBe(anchor)
   })

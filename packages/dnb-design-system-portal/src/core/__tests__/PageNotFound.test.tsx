@@ -3,6 +3,7 @@ import { renderToString } from 'react-dom/server'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Provider } from '@dnb/eufemia/src/shared'
+import { resetAllLevels } from '@dnb/eufemia/src/components/heading/HeadingHelpers'
 import PageNotFound from '../../docs/404'
 
 vi.mock('../../shared/parts/Layout', () => ({
@@ -60,6 +61,9 @@ describe('PageNotFound', () => {
         <PageNotFound />
       </MemoryRouter>
     )
+
+    // A server render never unmounts, so release its heading level
+    resetAllLevels()
 
     expect(html).toContain('dnb-global-error')
     expect(html).not.toContain('/404/')

@@ -305,7 +305,7 @@ describe('SearchBarInput', () => {
     const input = document.querySelector(
       '#portal-search'
     ) as HTMLInputElement
-    input.focus()
+    act(() => input.focus())
     fireEvent.change(input, { target: { value: 'space' } })
     expect(onQuery).toHaveBeenCalledWith('space')
     await waitFor(() =>
@@ -355,7 +355,7 @@ describe('SearchBarInput', () => {
     const input = document.querySelector(
       '#portal-search'
     ) as HTMLInputElement
-    input.focus()
+    act(() => input.focus())
     fireEvent.change(input, { target: { value: 'dance' } })
     fireEvent.change(input, { target: { value: 'button' } })
     await waitFor(() =>
