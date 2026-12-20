@@ -191,15 +191,26 @@ const CallChild = memo(function CallChild({
   return result
 })
 
+/**
+ * Gives a step its index when the steps are mapped.
+ * A called child always renders in it, so its hooks stay when the steps get mapped.
+ */
 function MappedStep({
   index,
+  isMapped,
   children,
 }: {
   index: number | undefined
+  isMapped: boolean
   children: ReactNode
 }) {
+  const parentValue = useContext(WizardStepContext)
   const value = useMemo(() => ({ index }), [index])
-  return <WizardStepContext value={value}>{children}</WizardStepContext>
+  return (
+    <WizardStepContext value={isMapped ? value : parentValue}>
+      {children}
+    </WizardStepContext>
+  )
 }
 
 // Renders after CollectSteps, so it gets the children it collected in the same render
@@ -233,28 +244,34 @@ function RenderSteps({
   // Map every time, so the keys do not change when the steps get mapped
   const steps = Children.map(children, (child, childIndex) => {
     const calledKey = calledChildKeys[childIndex]
-    const node =
-      calledKey !== undefined ? (
-        <CallChild
-          key={calledKey}
-          calledKey={calledKey}
-          element={child as ReactElement}
-          stepsDataRef={stepsDataRef}
-        />
-      ) : (
-        child
-      )
+    const isMapped = mapOverChildrenRef.current
+    const index = stepsData.positions[childIndex]
 
-    if (mapOverChildrenRef.current) {
-      const index = stepsData.positions[childIndex]
-      if (calledKey === undefined && index === undefined) {
+    if (calledKey !== undefined) {
+      return (
+        <MappedStep key={calledKey} index={index} isMapped={isMapped}>
+          <CallChild
+            calledKey={calledKey}
+            element={child as ReactElement}
+            stepsDataRef={stepsDataRef}
+          />
+        </MappedStep>
+      )
+    }
+
+    if (isMapped) {
+      if (index === undefined) {
         return null
       }
 
-      return <MappedStep index={index}>{node}</MappedStep>
+      return (
+        <MappedStep index={index} isMapped>
+          {child}
+        </MappedStep>
+      )
     }
 
-    return node
+    return child
   })
 
   return <WizardContext value={contextValue}>{steps}</WizardContext>

@@ -2123,6 +2123,38 @@ describe('Wizard.Container', () => {
       expect(output()).toHaveTextContent('Step 2')
     })
 
+    it('should run the effects of wrapped steps only once when the steps get mapped in StrictMode', async () => {
+      const onEffect = vi.fn()
+      const WrappedStep = () => {
+        useEffect(() => {
+          onEffect()
+        }, [])
+        return (
+          <Wizard.Step>
+            <Wizard.Buttons />
+          </Wizard.Step>
+        )
+      }
+
+      render(
+        <StrictMode>
+          <Form.Handler>
+            <Wizard.Container>
+              <WrappedStep />
+              <WrappedStep />
+            </Wizard.Container>
+          </Form.Handler>
+        </StrictMode>
+      )
+
+      // StrictMode runs each effect twice on mount
+      expect(onEffect).toHaveBeenCalledTimes(4)
+
+      await userEvent.click(nextButton())
+
+      expect(onEffect).toHaveBeenCalledTimes(4)
+    })
+
     it('should show the initial active step when the steps are wrapped', () => {
       const WrappedStep = ({ title }: { title: string }) => (
         <Wizard.Step title={title}>
