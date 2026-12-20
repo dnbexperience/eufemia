@@ -1553,7 +1553,9 @@ export default function useFieldProps<Value, EmptyValue, Props>(
       let valueToStore: Value | unknown = valueProp
 
       const storePath = nestedIteratePath
-        ? makeIteratePath(itemPath, nestedIteratePath)
+        ? makeIteratePath(itemPath, nestedIteratePath, {
+            omitSectionPath: true,
+          })
         : identifier
 
       // First, look for existing data in the context

@@ -3366,6 +3366,36 @@ describe('PushContainer', () => {
       )
     })
 
+    it('should push to the section path when itemPath is used in a nested Iterate.Array', async () => {
+      const onSubmit = vi.fn()
+
+      render(
+        <Form.Handler
+          defaultData={{ s: { items: [{ sub: [] }] } }}
+          onSubmit={onSubmit}
+        >
+          <Form.Section path="/s">
+            <Iterate.Array path="/items">
+              <Iterate.PushContainer itemPath="/sub">
+                <Field.String itemPath="/foo" />
+              </Iterate.PushContainer>
+            </Iterate.Array>
+          </Form.Section>
+        </Form.Handler>
+      )
+
+      await userEvent.type(document.querySelector('input'), 'bar')
+      await userEvent.click(
+        document.querySelector('.dnb-forms-iterate__done-button')
+      )
+
+      fireEvent.submit(document.querySelector('form'))
+      expect(onSubmit).toHaveBeenLastCalledWith(
+        { s: { items: [{ sub: [{ foo: 'bar' }] }] } },
+        expect.anything()
+      )
+    })
+
     it('should apply Form.Section schema validation when PushContainer has relative path', async () => {
       const onChange = vi.fn()
       const schema: JSONSchema = {
