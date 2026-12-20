@@ -1786,6 +1786,93 @@ describe('Wizard.Container', () => {
       ])
     })
 
+    it('should run the effects of wrapped steps only once', async () => {
+      const onEffect = vi.fn()
+      const WrappedStep = ({ title }: { title: string }) => {
+        useEffect(() => {
+          onEffect(title)
+        }, [title])
+        return (
+          <Wizard.Step title={title}>
+            <output>{title}</output>
+            <Wizard.Buttons />
+          </Wizard.Step>
+        )
+      }
+
+      render(
+        <Form.Handler>
+          <Wizard.Container>
+            <WrappedStep title="Step 1" />
+            <WrappedStep title="Step 2" />
+          </Wizard.Container>
+        </Form.Handler>
+      )
+
+      expect(output()).toHaveTextContent('Step 1')
+      expect(onEffect).toHaveBeenCalledTimes(2)
+
+      await userEvent.click(nextButton())
+
+      expect(output()).toHaveTextContent('Step 2')
+      expect(onEffect).toHaveBeenCalledTimes(2)
+    })
+
+    it('should keep the value of a field in another step when a wrapped step is shown or hidden', async () => {
+      const onEffect = vi.fn()
+      const Step1 = () => {
+        useEffect(() => {
+          onEffect()
+        }, [])
+        return (
+          <Wizard.Step title="Step 1">
+            <Wizard.Buttons />
+          </Wizard.Step>
+        )
+      }
+      const Extra = () => <Wizard.Step title="Extra">Extra</Wizard.Step>
+
+      let toggle: () => void
+      const MyWizard = () => {
+        const [show, setShow] = useState(false)
+        toggle = () => setShow((show) => !show)
+        return (
+          <Wizard.Container mode="loose">
+            <Step1 />
+            <Wizard.Step title="Step 2">
+              <input defaultValue="" />
+            </Wizard.Step>
+            {show && <Extra />}
+            <Wizard.Step title="Step 3">Step 3</Wizard.Step>
+          </Wizard.Container>
+        )
+      }
+
+      render(
+        <Form.Handler>
+          <MyWizard />
+        </Form.Handler>
+      )
+
+      await userEvent.click(nextButton())
+
+      const input = document.querySelector('input')
+      await userEvent.type(input, 'typed')
+
+      act(() => toggle())
+      expect(
+        document.querySelector('.dnb-step-indicator')
+      ).toHaveTextContent('Steg 2 av 4')
+
+      act(() => toggle())
+      expect(
+        document.querySelector('.dnb-step-indicator')
+      ).toHaveTextContent('Steg 2 av 3')
+      expect(document.querySelector('input')).toBe(input)
+      expect(input).toHaveValue('typed')
+      expect(onEffect).toHaveBeenCalledTimes(1)
+    })
+
     it('should provide "id" prop and "same" mode in "onStepChange"', async () => {
       const onStepChange = vi.fn(async () => null)
 

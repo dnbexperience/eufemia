@@ -97,7 +97,12 @@ export function IterateOverSteps({
         {children}
       </CollectSteps>
 
-      <RenderSteps stepsDataRef={stepsDataRef}>{children}</RenderSteps>
+      <RenderSteps
+        stepsDataRef={stepsDataRef}
+        calledChildKeys={calledChildKeys}
+      >
+        {children}
+      </RenderSteps>
     </>
   )
 }
@@ -187,9 +192,11 @@ function CallChild({
 function RenderSteps({
   children,
   stepsDataRef,
+  calledChildKeys,
 }: {
   children: ReactNode
   stepsDataRef: RefObject<StepsData>
+  calledChildKeys: Array<string | undefined>
 }): ReactNode {
   const { mapOverChildrenRef } = useContext(WizardContext)
   const [, forceUpdate] = useReducer(() => ({}), {})
@@ -208,7 +215,20 @@ function RenderSteps({
     })
   }
 
-  return children
+  // Render the Step that a called child returned, and not the child itself,
+  // so the hooks of the child do not run twice.
+  // Map every time, so the keys do not change when a child is shown or hidden.
+  return Children.map(children, (child, index) => {
+    const calledKey = calledChildKeys[index]
+    if (calledKey !== undefined) {
+      const result = stepsData.called[calledKey]
+      if (isValidElement(result) && result.type === Step) {
+        return result
+      }
+    }
+
+    return child
+  })
 }
 
 function CollectSteps({
@@ -234,7 +254,6 @@ function CollectSteps({
     prerenderFieldProps,
     prerenderFieldPropsRef,
     hasErrorInOtherStepRef,
-    mapOverChildrenRef,
   } = useContext(WizardContext)
 
   const { collectStepsData } = useCollectStepsData()
@@ -345,12 +364,9 @@ function CollectSteps({
   }, [totalSteps, updateTitlesRef])
 
   // A hook in a called child can make only the steps collect again,
-  // then the mapped steps have to render the new children too
+  // then the steps have to render the new children too
   useLayoutEffect(() => {
-    if (
-      mapOverChildrenRef.current &&
-      stepsData.rendered !== stepsData.collected
-    ) {
+    if (stepsData.rendered !== stepsData.collected) {
       stepsData.forceUpdate?.()
     }
   })
