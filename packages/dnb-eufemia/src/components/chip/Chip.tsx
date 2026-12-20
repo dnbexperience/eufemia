@@ -288,7 +288,7 @@ function Chip(localProps: ChipProps) {
 }
 
 // The chip unmounts right after a removal, so the guard lives on the window
-// and removes itself on the next keyup or on a new key press
+// and removes itself on the Enter or Space keyup or on a new key press
 function blockRepeatedKeysUntilKeyUp() {
   if (typeof window === 'undefined') {
     return // stop here
@@ -305,13 +305,18 @@ function blockRepeatedKeysUntilKeyUp() {
       event.stopPropagation()
     }
   }
+  const onKeyUp = (event: globalThis.KeyboardEvent) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      stop()
+    }
+  }
   const stop = () => {
     window.removeEventListener('keydown', onKeyDown, true)
-    window.removeEventListener('keyup', stop, true)
+    window.removeEventListener('keyup', onKeyUp, true)
   }
 
   window.addEventListener('keydown', onKeyDown, true)
-  window.addEventListener('keyup', stop, true)
+  window.addEventListener('keyup', onKeyUp, true)
 }
 
 Chip.Group = ChipGroup

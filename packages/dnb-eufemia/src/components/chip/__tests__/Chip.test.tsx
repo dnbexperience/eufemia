@@ -749,6 +749,30 @@ describe('Chip', () => {
       ).toBe(true)
     })
 
+    it('keeps blocking a held Enter when another key, such as Shift, is released', () => {
+      render(
+        <form onSubmit={(event) => event.preventDefault()}>
+          <Chip variant="removable">Savings</Chip>
+          <button type="submit">Submit</button>
+        </form>
+      )
+
+      const [chip, submit] = Array.from(
+        document.querySelectorAll('button')
+      )
+
+      fireEvent.keyDown(chip, { key: 'Enter', shiftKey: true })
+      fireEvent.keyUp(submit, { key: 'Shift' })
+      expect(
+        fireEvent.keyDown(submit, { key: 'Enter', repeat: true })
+      ).toBe(false)
+
+      fireEvent.keyUp(submit, { key: 'Enter' })
+      expect(
+        fireEvent.keyDown(submit, { key: 'Enter', repeat: true })
+      ).toBe(true)
+    })
+
     it('does not block a held Enter elsewhere when Enter on the chip was prevented', () => {
       render(
         <>
