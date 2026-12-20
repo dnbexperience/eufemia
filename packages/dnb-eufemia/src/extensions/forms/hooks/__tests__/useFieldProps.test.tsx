@@ -4490,6 +4490,44 @@ describe('useFieldProps', () => {
         expect.anything()
       )
     })
+
+    it('should replace a NaN path value with the defaultValue', () => {
+      let data = null
+      const GetData = () => {
+        data = Form.useData().data
+        return null
+      }
+
+      render(
+        <Form.Handler defaultData={{ n: NaN }}>
+          <GetData />
+          <Field.Number path="/n" defaultValue={7} />
+        </Form.Handler>
+      )
+
+      expect(document.querySelector('input')).toHaveValue('7')
+      expect(data).toEqual({ n: 7 })
+    })
+
+    it('should replace a NaN item value with the defaultValue', () => {
+      let data = null
+      const GetData = () => {
+        data = Form.useData().data
+        return null
+      }
+
+      render(
+        <Form.Handler defaultData={{ list: [{ share: NaN }] }}>
+          <GetData />
+          <Iterate.Array path="/list">
+            <Field.Number itemPath="/share" defaultValue={7} />
+          </Iterate.Array>
+        </Form.Handler>
+      )
+
+      expect(document.querySelector('input')).toHaveValue('7')
+      expect(data).toEqual({ list: [{ share: 7 }] })
+    })
   })
 
   describe('onChangeValidator', () => {

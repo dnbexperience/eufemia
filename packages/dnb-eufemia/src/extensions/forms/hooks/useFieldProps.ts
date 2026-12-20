@@ -1692,7 +1692,7 @@ export default function useFieldProps<Value, EmptyValue, Props>(
         hasValue &&
         (isSameValue(valueToStore, existingValue) ||
           // Prevents an infinite loop by skipping the update if the value hasn't changed
-          isSameValue(valueRef.current, existingValue))
+          valueRef.current === existingValue)
       ) {
         return // stop here, we don't want to set same value twice
       }
