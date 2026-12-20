@@ -418,7 +418,6 @@ function Selection(props: FieldSelectionProps) {
             {...(!additionalFieldBlockProps.asFieldset &&
               groupNameAttributes)}
             size={size as ChipGroupProps['size'] & RadioGroupProps['size']}
-            className={cn}
             layoutDirection={
               optionsLayout === 'horizontal' ? 'row' : 'column'
             }
