@@ -22,26 +22,38 @@ function findDocFiles(dir: string): string[] {
   return files
 }
 
+const touchGuard =
+  /:hover:not\(\s*:where\(\s*html\[data-whatintent=(['"])touch\1\]/g
+
 function findUnguardedHoverRules(content: string): string[] {
-  const codeBlocks = content.matchAll(/```(?:s?css)\n([\s\S]*?)```/g)
-  const lines: string[] = []
+  const codeBlocks = content.matchAll(/```s?css\b[^\n]*\n([\s\S]*?)```/g)
+  const selectors: string[] = []
 
   for (const [, code] of codeBlocks) {
-    for (const line of code.split('\n')) {
-      if (/:hover\b[^{]*\{\s*$/.test(line) && !line.includes(':not(')) {
-        lines.push(line.trim())
+    const css = code
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/(^|\s)\/\/.*$/gm, '$1')
+
+    for (const [prelude] of css.matchAll(/[^{};]+(?=\{)/g)) {
+      const selector = prelude.replace(/\s+/g, ' ').trim()
+
+      if (
+        !selector.startsWith('@') &&
+        /:hover\b/.test(selector.replace(touchGuard, ''))
+      ) {
+        selectors.push(`${selector} {`)
       }
     }
   }
 
-  return lines
+  return selectors
 }
 
 describe('CSS examples in the docs', () => {
   it('should guard hover styles against touch input', () => {
     const offenders = findDocFiles(docsDir).flatMap((file) =>
       findUnguardedHoverRules(readFileSync(file, 'utf-8')).map(
-        (line) => `${path.relative(docsDir, file)}: ${line}`
+        (selector) => `${path.relative(docsDir, file)}: ${selector}`
       )
     )
 
@@ -56,10 +68,37 @@ describe('CSS examples in the docs', () => {
     ).toEqual(['&:hover {'])
   })
 
+  it('should find hover rules in other common forms', () => {
+    expect(
+      findUnguardedHoverRules(
+        [
+          '```css\n.a:hover { color: red; }\n```',
+          '```css\n.b:hover,\n.b:focus {\n}\n```',
+          '```scss title="Example"\n.c:hover {\n}\n```',
+          '```css\r\n.d:hover {\r\n}\r\n```',
+          '```css\n.e:hover:not([disabled]) {\n}\n```',
+          '- Item\n\n  ```scss\n  .f:hover {\n  }\n  ```',
+        ].join('\n\n')
+      )
+    ).toEqual([
+      '.a:hover {',
+      '.b:hover, .b:focus {',
+      '.c:hover {',
+      '.d:hover {',
+      '.e:hover:not([disabled]) {',
+      '.f:hover {',
+    ])
+  })
+
   it('should accept the guarded hover forms', () => {
     expect(
       findUnguardedHoverRules(
-        "```scss\n@include utilities.hover() {\n}\n.a:hover:not(:where(html[data-whatintent='touch'] *)) {\n}\n```"
+        [
+          '```scss\n@include utilities.hover() {\n  &:not(:focus) {\n  }\n}\n```',
+          "```css\n.a:hover:not(:where(html[data-whatintent='touch'] *)) {\n}\n```",
+          "```css\n@media (any-hover: hover) {\n  .b:hover:not(\n      :where(\n        html[data-whatintent='touch'] *,\n        html[data-whatintent='keyboard'] *\n      )\n    ) {\n  }\n}\n```",
+          '```css\n/* .c:hover { } */\n```',
+        ].join('\n\n')
       )
     ).toEqual([])
   })
