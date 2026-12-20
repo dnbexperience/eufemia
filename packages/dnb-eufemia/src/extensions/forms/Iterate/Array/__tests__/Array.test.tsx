@@ -4202,6 +4202,131 @@ describe('Iterate.Array', () => {
         )
       })
 
+      it('should show schema errors on fields in a nested Iterate.Array', async () => {
+        const onSubmit = vi.fn()
+        const schema: JSONSchema = {
+          type: 'object',
+          properties: {
+            s: {
+              type: 'object',
+              properties: {
+                items: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      sub: {
+                        type: 'array',
+                        items: {
+                          type: 'object',
+                          properties: { b: { type: 'string' } },
+                          required: ['b'],
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        }
+
+        render(
+          <Form.Handler
+            onSubmit={onSubmit}
+            schema={schema}
+            ajvInstance={makeAjvInstance()}
+            defaultData={{
+              s: { items: [{ sub: [{ b: 'a' }] }, { sub: [{}] }] },
+            }}
+          >
+            <Form.Section path="/s">
+              <Iterate.Array path="/items">
+                <Iterate.Array itemPath="/sub">
+                  <Field.String itemPath="/b" />
+                </Iterate.Array>
+              </Iterate.Array>
+            </Form.Section>
+          </Form.Handler>
+        )
+
+        const [first, second] = Array.from(
+          document.querySelectorAll('input')
+        )
+        expect(second).toHaveAttribute('aria-required', 'true')
+
+        fireEvent.submit(document.querySelector('form'))
+
+        expect(onSubmit).not.toHaveBeenCalled()
+        await waitFor(() => {
+          expect(second).toHaveAttribute('aria-invalid', 'true')
+        })
+        expect(first).not.toHaveAttribute('aria-invalid')
+      })
+
+      it('should show Form.Visibility with itemPath and isValid when the field is valid', async () => {
+        render(
+          <Form.Handler
+            defaultData={{ s: { items: [{ sub: [{ b: '' }] }] } }}
+          >
+            <Form.Section path="/s">
+              <Iterate.Array path="/items">
+                <Iterate.Array itemPath="/sub">
+                  <Field.String itemPath="/b" required validateInitially />
+                  <Form.Visibility
+                    visibleWhen={{ itemPath: '/b', isValid: true }}
+                  >
+                    <output>valid</output>
+                  </Form.Visibility>
+                </Iterate.Array>
+              </Iterate.Array>
+            </Form.Section>
+          </Form.Handler>
+        )
+
+        expect(document.querySelector('output')).not.toBeInTheDocument()
+
+        const input = document.querySelector('input')
+        fireEvent.change(input, { target: { value: 'a' } })
+        fireEvent.blur(input)
+
+        await waitFor(() => {
+          expect(document.querySelector('output')).toBeInTheDocument()
+        })
+      })
+
+      it('should show Form.Visibility with itemPath and hasValue based on the value in the same outer item', () => {
+        render(
+          <Form.Handler
+            defaultData={{
+              s: {
+                items: [{ sub: [{ b: 'no' }] }, { sub: [{ b: 'yes' }] }],
+              },
+            }}
+          >
+            <Form.Section path="/s">
+              <Iterate.Array path="/items">
+                <Iterate.Array itemPath="/sub">
+                  <Form.Visibility
+                    visibleWhen={{ itemPath: '/b', hasValue: 'yes' }}
+                  >
+                    <output>yes</output>
+                  </Form.Visibility>
+                </Iterate.Array>
+              </Iterate.Array>
+            </Form.Section>
+          </Form.Handler>
+        )
+
+        const outerItems = document.querySelectorAll(
+          '.dnb-forms-iterate__element .dnb-forms-iterate__element'
+        )
+        expect(
+          outerItems[0].querySelector('output')
+        ).not.toBeInTheDocument()
+        expect(outerItems[1].querySelector('output')).toBeInTheDocument()
+      })
+
       it('should write only to the section path when nested two levels deep', async () => {
         const onSubmit = vi.fn()
 
