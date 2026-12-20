@@ -61,6 +61,8 @@ const MyForm = () => {
 
 It uses [Flex.Stack](/web/layout-and-typography/layout/flex/stack/), so you do not need to wrap your content additionally.
 
+When a step is in its own component, like `Step1` above, the hooks and effects of that component run once, when the wizard mounts, also while another step is shown. They do not run again when the user goes to that step.
+
 ### EditButton
 
 In order to navigate back to another step, you can use the [Wizard.EditButton](/web/forms/Wizard/EditButton/) component.

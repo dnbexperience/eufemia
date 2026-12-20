@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { StrictMode, useEffect, useRef, useState } from 'react'
 import { act, render, renderHook, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { makeUniqueId } from '../../../../../shared/component-helper'
@@ -411,6 +411,63 @@ describe('useStep', () => {
       )
 
       expect(output()).toHaveTextContent('{"totalSteps":3}')
+    })
+
+    it('should return "totalSteps" when the steps are mapped in StrictMode', async () => {
+      const Step = () => {
+        const { totalSteps } = useStep()
+        return (
+          <Wizard.Step>
+            <output>{JSON.stringify({ totalSteps })}</output>
+          </Wizard.Step>
+        )
+      }
+
+      render(
+        <StrictMode>
+          <Wizard.Container>
+            <Step />
+            <Step />
+            <Step />
+          </Wizard.Container>
+        </StrictMode>
+      )
+
+      expect(output()).toHaveTextContent('{"totalSteps":3}')
+    })
+
+    it('should return the new "totalSteps" in a wrapped step when a step is added', () => {
+      const Head = () => {
+        const { totalSteps } = useStep()
+        return (
+          <Wizard.Step title="Head">
+            <output>{totalSteps}</output>
+          </Wizard.Step>
+        )
+      }
+
+      let setMore: (more: boolean) => void
+      const MyWizard = () => {
+        const [more, setMoreState] = useState(false)
+        setMore = setMoreState
+        return (
+          <Wizard.Container>
+            <Head />
+            <Wizard.Step title="Two" />
+            {more && <Wizard.Step title="Three" />}
+          </Wizard.Container>
+        )
+      }
+
+      render(<MyWizard />)
+
+      expect(output()).toHaveTextContent('2')
+
+      act(() => {
+        setMore(true)
+      })
+
+      expect(output()).toHaveTextContent('3')
     })
 
     it('queues setActiveIndex until the wizard registers', async () => {

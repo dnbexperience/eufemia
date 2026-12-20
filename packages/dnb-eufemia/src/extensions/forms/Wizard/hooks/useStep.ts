@@ -109,9 +109,10 @@ export default function useStep(
   const contextWithBridge = useMemo<WizardContextState>(() => {
     return {
       ...context,
+      totalSteps,
       setActiveIndex: setActiveIndexFromHook,
     }
-  }, [context, setActiveIndexFromHook])
+  }, [context, totalSteps, setActiveIndexFromHook])
 
   return contextWithBridge
 }
