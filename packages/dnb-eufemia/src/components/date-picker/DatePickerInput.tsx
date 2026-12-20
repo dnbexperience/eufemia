@@ -883,6 +883,7 @@ function DatePickerInput(externalProps: DatePickerInputProps) {
               })
             }}
             onBlur={() => {
+              // SegmentedField calls onBlur one frame late, so focus may already be in the start field
               if (focusMode.current === 'end') {
                 focusMode.current = null
               }
