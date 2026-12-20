@@ -302,6 +302,8 @@ class GlobalStatusProvider {
     }
 
     if (!item.itemId) {
+      // Copy the item, so the given (and maybe frozen) item stays unchanged
+      item = { ...item }
       if (statusId && statusId !== 'status-main') {
         item.itemId = statusId
       } else {
@@ -331,8 +333,9 @@ class GlobalStatusProvider {
           cur.item = JSON.parse(cur.item) as StatusItem
         }
         // make sure we have an array of items
+        // copy it, so the given (and maybe frozen) items stay unchanged
         const items: (StatusItem | string)[] = Array.isArray(cur.items)
-          ? cur.items
+          ? [...cur.items]
           : []
         items.push(cur.item as StatusItem)
         cur.items = items
