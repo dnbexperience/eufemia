@@ -560,8 +560,11 @@ describe('className in htmlAttributes on fields', () => {
     )
 
     expect(document.querySelector('.dnb-checkbox')).toHaveClass(
-      'dnb-forms-field-toggle',
+      'dnb-checkbox',
       'custom'
+    )
+    expect(document.querySelector('.dnb-forms-field-toggle')).toHaveClass(
+      'dnb-forms-field-block'
     )
   })
 
