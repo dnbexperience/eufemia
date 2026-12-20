@@ -8016,6 +8016,53 @@ describe('Custom text for buttons', () => {
       })
     })
 
+    it.each([
+      ['end', 0, '04.03.2028', 3, '06.03.2028', { endDate: '2028-03-06' }],
+      [
+        'start',
+        3,
+        '06.03.2028',
+        0,
+        '04.03.2028',
+        { startDate: '2028-03-04' },
+      ],
+    ])(
+      'should call onChange once when a whole date is pasted into the %s date after focus moved from the other date',
+      async (_mode, fromIndex, firstPaste, toIndex, pasted, expected) => {
+        const onChange = vi.fn()
+
+        render(<DatePicker showInput range onChange={onChange} />)
+
+        const fields = getSegmentedFields()
+
+        act(() => {
+          fields[fromIndex].focus()
+        })
+        fireEvent.paste(fields[fromIndex], {
+          clipboardData: { getData: vi.fn(() => firstPaste) },
+        })
+        expect(onChange).toHaveBeenCalledTimes(1)
+        onChange.mockClear()
+
+        act(() => {
+          fields[toIndex].focus()
+        })
+        await act(async () => {
+          await new Promise((resolve) => requestAnimationFrame(resolve))
+        })
+
+        const getData = vi.fn(() => pasted)
+        fireEvent.paste(fields[toIndex], { clipboardData: { getData } })
+
+        expect(onChange).toHaveBeenCalledTimes(1)
+        expect(onChange.mock.calls[0][0]).toMatchObject({
+          ...expected,
+          invalidStartDate: null,
+          invalidEndDate: null,
+        })
+      }
+    )
+
     it('should paste a partial date (day and month only) into the input fields', async () => {
       render(<DatePicker showInput />)
 
