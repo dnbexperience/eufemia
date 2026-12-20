@@ -1,5 +1,9 @@
 import { afterEach } from 'vitest'
 import { cleanup } from '@testing-library/react'
+import { setupWarningGate } from '@dnb/eufemia/src/core/vitest/setupWarningGate'
+
+// Fail a test that logs a React act() warning or an unexpected Eufemia warning
+setupWarningGate()
 
 // Testing Library only cleans up on its own when Vitest globals are enabled.
 // Unmounting also clears pending timers before jsdom is torn down.
