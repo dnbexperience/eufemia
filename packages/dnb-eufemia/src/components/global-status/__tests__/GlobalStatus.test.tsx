@@ -461,7 +461,7 @@ describe('GlobalStatus component', () => {
     ).toHaveAttribute('aria-live', 'off')
   })
 
-  it('should keep a changed title when a GlobalStatus.Add with inline props renders again', async () => {
+  it('should keep a changed title and Add content when a GlobalStatus.Add with inline props renders again', async () => {
     const App = ({ title }: { title: string }) => (
       <>
         <GlobalStatus
@@ -474,7 +474,9 @@ describe('GlobalStatus component', () => {
         <GlobalStatus.Add
           id="inline-add"
           statusId="inline-add-item"
-          items={[{ text: 'Added item', itemId: 'added-item' }]}
+          items={[
+            { text: `Added item for ${title}`, itemId: 'added-item' },
+          ]}
         />
       </>
     )
@@ -483,6 +485,8 @@ describe('GlobalStatus component', () => {
 
     const title = () =>
       document.querySelector('.dnb-global-status__title').textContent
+    const item = () =>
+      document.querySelector('.dnb-global-status li').textContent
 
     await waitFor(() => {
       expect(
@@ -490,6 +494,7 @@ describe('GlobalStatus component', () => {
       ).toHaveLength(1)
     })
     expect(title()).toContain('First title')
+    expect(item()).toContain('Added item for First title')
 
     rerender(<App title="Second title" />)
 
@@ -503,6 +508,7 @@ describe('GlobalStatus component', () => {
     })
 
     expect(title()).toContain('Second title')
+    expect(item()).toContain('Added item for Second title')
     expect(
       document.querySelectorAll('.dnb-global-status li')
     ).toHaveLength(1)
