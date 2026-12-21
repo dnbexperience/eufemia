@@ -246,6 +246,8 @@ const ajv = makeAjvInstance(
 )
 ```
 
+`makeAjvInstance()` replaces the `multipleOf` keyword, so decimal values such as `0.01` validate the same way as in `Field.Number`, without binary float rounding errors. This applies to new schema objects compiled after the call. A schema object that the same instance compiled before the call keeps its cached validator. If you set the `multipleOfPrecision` option on your own instance, or your instance comes from another `ajv` version than the one Eufemia uses, Ajv's built-in `multipleOf` keyword is kept.
+
 Then you add your custom keyword to the Ajv instance:
 
 ```ts

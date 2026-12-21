@@ -31,6 +31,7 @@ import type {
 import { clamp } from '../../../../shared/helpers/clamp'
 import DataContext from '../../DataContext/Context'
 import { FormError } from '../../utils'
+import { isMultipleOf } from '../../utils/isMultipleOf'
 import mergeProps from '../../../../shared/helpers/mergeProps'
 import * as z from 'zod'
 import withComponentMarkers from '../../../../shared/helpers/withComponentMarkers'
@@ -314,7 +315,10 @@ function NumberComponent(props: FieldNumberProps) {
             }
 
             // multipleOf validation
-            if (p.multipleOf !== undefined && val % p.multipleOf !== 0) {
+            if (
+              p.multipleOf !== undefined &&
+              !isMultipleOf(val, p.multipleOf)
+            ) {
               ctx.addIssue({
                 code: 'custom',
                 message: 'NumberField.errorMultipleOf',
