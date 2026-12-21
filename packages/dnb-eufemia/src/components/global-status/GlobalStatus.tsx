@@ -26,6 +26,7 @@ import {
   warn,
   validateDOMAttributes,
   dispatchCustomElementEvent,
+  removeUndefinedProps,
 } from '../../shared/component-helper'
 import { extendPropsWithContext } from '../../shared/helpers/extendPropsWithContext'
 import { isDangerousHref } from '../../shared/helpers/isDangerousHref'
@@ -141,6 +142,13 @@ function hasContent(globalStatus: GlobalStatusResult | null | undefined) {
   return Boolean(globalStatus?.items?.length > 0 || globalStatus?.text)
 }
 
+// Props set to undefined should use their default value,
+// the same way as props that are not set at all.
+// Copy the props first, because removeUndefinedProps deletes keys.
+function withoutUndefined(props: GlobalStatusProps): GlobalStatusProps {
+  return removeUndefinedProps({ ...props })
+}
+
 function GlobalStatusComponent(ownProps: GlobalStatusProps) {
   const context = useContext(Context)
   const fallbackStatusId = useId(ownProps.statusId)
@@ -157,7 +165,7 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
   > | null>(null)
   const propsWithDefaults = {
     ...globalStatusDefaultProps,
-    ...ownProps,
+    ...withoutUndefined(ownProps),
   } as GlobalStatusProps
   const propsRef = useRef(propsWithDefaults)
   propsRef.current = propsWithDefaults
@@ -173,7 +181,7 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
       const provider = GlobalStatusProvider.create(ownProps.id)
       providerRef.current = provider
       const status = provider.init({
-        ...ownProps,
+        ...withoutUndefined(ownProps),
         statusId: fallbackStatusId,
         show: ownProps.show ?? 'auto',
       })
@@ -281,7 +289,7 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
       show: _show,
       children,
       ...restOwnProps
-    } = ownProps
+    } = withoutUndefined(ownProps)
     provider.stack = provider.stack.map((item) =>
       item.statusId === fallbackStatusId
         ? {
@@ -519,7 +527,7 @@ function GlobalStatusComponent(ownProps: GlobalStatusProps) {
   // Render
 
   const fallbackProps = extendPropsWithContext(
-    ownProps,
+    withoutUndefined(ownProps),
     globalStatusDefaultProps,
     context.getTranslation(ownProps).GlobalStatus
   )

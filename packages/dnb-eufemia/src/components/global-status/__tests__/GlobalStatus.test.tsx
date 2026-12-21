@@ -274,6 +274,95 @@ describe('GlobalStatus component', () => {
     )
   })
 
+  it('should use the default value for props set to undefined', async () => {
+    const props = {
+      id: 'prop-updates-undefined',
+      show: true,
+      noAnimation: true,
+      autoScroll: false,
+      title: 'Title',
+      items: [
+        {
+          text: 'Item',
+          statusAnchorUrl: '#item',
+          statusAnchorLabel: 'field',
+        },
+      ],
+    }
+    const anchor = () =>
+      document.querySelector('.dnb-global-status a').textContent
+    const closeButton = () =>
+      document.querySelector('.dnb-global-status__close-button')
+    const element = () => document.querySelector('.dnb-global-status')
+
+    const { rerender, unmount } = render(
+      <GlobalStatus
+        {...props}
+        statusAnchorText="Custom %s"
+        closeText="Custom close"
+        state="warning"
+      />
+    )
+
+    expect(anchor()).toBe('Custom field')
+    expect(closeButton().textContent).toBe('Custom close')
+    expect(element()).toHaveClass('dnb-global-status--warning')
+
+    rerender(
+      <GlobalStatus
+        {...props}
+        statusAnchorText={undefined}
+        closeText={undefined}
+        state={undefined}
+      />
+    )
+
+    await waitFor(() => {
+      expect(anchor()).toBe('Gå til field')
+    })
+    expect(closeButton().textContent).toBe('Lukk')
+    expect(element()).toHaveClass('dnb-global-status--error')
+
+    unmount()
+
+    render(
+      <GlobalStatus
+        {...props}
+        statusAnchorText={undefined}
+        closeText={undefined}
+        state={undefined}
+      />
+    )
+
+    expect(anchor()).toBe('Gå til field')
+    expect(closeButton().textContent).toBe('Lukk')
+    expect(element()).toHaveClass('dnb-global-status--error')
+  })
+
+  it('should open on a provider update when show is set to undefined', async () => {
+    render(
+      <GlobalStatus
+        id="show-undefined"
+        show={undefined}
+        autoScroll={false}
+      />
+    )
+
+    render(
+      <GlobalStatus.Add
+        id="show-undefined"
+        statusId="status-1"
+        text="text only"
+      />
+    )
+
+    await waitFor(() => {
+      expect(
+        document.querySelector('div.dnb-global-status__message')
+      ).toHaveTextContent('text only')
+    })
+  })
+
   it('should keep changed items when the title changes', async () => {
     const { rerender } = render(
       <GlobalStatus
