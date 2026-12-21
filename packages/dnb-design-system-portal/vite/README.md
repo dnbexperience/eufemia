@@ -36,6 +36,7 @@ vite/
 │   ├── prerender.mjs
 │   ├── prerender-worker.mjs
 │   ├── prerender-utils.ts
+│   ├── content-security-policy.mts
 │   └── generate-llm-metadata.mts
 ├── vite-env.d.ts
 └── README.md
@@ -46,6 +47,8 @@ vite/
 In development, Vite serves the portal as a React Router application.
 
 In production, `prerender.mjs` builds the client and server bundles, collects route URLs from `virtual:portal-pages`, prerenders them in worker threads, and writes static HTML into `public/`. The build also generates LLM metadata and copies fonts into the output directory.
+
+GitHub Pages cannot send response headers, so each prerendered page gets a Content Security Policy and a referrer policy as `<meta>` elements. As the last step, the build allows the executable inline scripts of each page by their SHA-256 hashes. Code that loads resources from a new origin needs a matching directive in `content-security-policy.mts`. The development server sends no policy.
 
 ## Virtual Modules
 
@@ -69,6 +72,7 @@ In production, `prerender.mjs` builds the client and server bundles, collects ro
 
 - `prerender.mjs` runs the full production build and prerender flow.
 - `prerender-utils.ts` contains shared HTML injection and markdown path helpers.
+- `content-security-policy.mts` adds the Content Security Policy to the prerendered HTML.
 - `generate-llm-metadata.mts` creates `llms.txt` and markdown copies for documentation entries.
 
 ## Documentation Search
