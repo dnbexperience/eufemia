@@ -56,6 +56,18 @@ import type {
 } from '../../Context'
 
 import nbNO from '../../../constants/locales/nb-NO'
+import { structuredClone } from '../../../../../shared/helpers/structuredClone'
+
+vi.mock(
+  '../../../../../shared/helpers/structuredClone',
+  async (importOriginal) => {
+    const original =
+      await importOriginal<
+        typeof import('../../../../../shared/helpers/structuredClone')
+      >()
+    return { structuredClone: vi.fn(original.structuredClone) }
+  }
+)
 const nb = nbNO['nb-NO']
 
 type OnChangeValue = DataValueWriteProps<
@@ -798,6 +810,34 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
 
         expect(onSubmit).toHaveBeenCalledTimes(1)
         expect(filteredData).toEqual({ foo: 'foo' })
+      })
+
+      it('should clone the data only once when removing several paths', () => {
+        const data = { foo: 'foo', bar: 'bar', baz: 'baz' }
+        const results = []
+        const cloneCalls = []
+        const onSubmit = vi.fn((_, { filterData }) => {
+          vi.mocked(structuredClone).mockClear()
+          results.push(filterData(({ path }) => path === '/baz', data))
+          cloneCalls.push(vi.mocked(structuredClone).mock.calls.length)
+
+          vi.mocked(structuredClone).mockClear()
+          results.push(filterData({ '/foo': false, '/bar': false }, data))
+          cloneCalls.push(vi.mocked(structuredClone).mock.calls.length)
+        })
+
+        render(
+          <DataContext.Provider onSubmit={onSubmit}>
+            <Form.SubmitButton />
+          </DataContext.Provider>
+        )
+
+        fireEvent.click(document.querySelector('button'))
+
+        expect(onSubmit).toHaveBeenCalledTimes(1)
+        expect(results).toEqual([{ baz: 'baz' }, { baz: 'baz' }])
+        expect(cloneCalls).toEqual([1, 1])
+        expect(data).toEqual({ foo: 'foo', bar: 'bar', baz: 'baz' })
       })
 
       it('onChange should return filterData', async () => {
@@ -6611,6 +6651,64 @@ describe('DataContext.Provider', { retry: isCI ? 5 : 0 }, () => {
       myPath: 'My Value',
     })
     expect(document.querySelector('input')).toHaveValue('foo')
+  })
+
+  it('should clone the data only once when "transformOut" changes several fields', () => {
+    let submitData = null
+
+    render(
+      <Form.Handler
+        onSubmit={(data) => {
+          submitData = data
+        }}
+        transformOut={({ value }) => String(value).toUpperCase()}
+      >
+        <Field.String path="/foo" defaultValue="foo" />
+        <Field.String path="/bar" defaultValue="bar" />
+        <Field.String path="/baz" defaultValue="baz" />
+      </Form.Handler>
+    )
+
+    vi.mocked(structuredClone).mockClear()
+    fireEvent.submit(document.querySelector('form'))
+
+    expect(submitData).toEqual({ foo: 'FOO', bar: 'BAR', baz: 'BAZ' })
+    expect(structuredClone).toHaveBeenCalledTimes(1)
+
+    const inputs = document.querySelectorAll('input')
+    expect(inputs[0]).toHaveValue('foo')
+    expect(inputs[1]).toHaveValue('bar')
+    expect(inputs[2]).toHaveValue('baz')
+  })
+
+  it('should not mutate the data when "transformOut" returns objects and changes nested values', () => {
+    const data = { list: [{ name: 'a' }, { name: 'b' }] }
+    let submitData = null
+
+    render(
+      <Form.Handler
+        data={data}
+        onSubmit={(data) => {
+          submitData = data
+        }}
+        transformOut={({ value }) =>
+          typeof value === 'string' ? value.toUpperCase() : value
+        }
+      >
+        <Iterate.Array path="/list">
+          <Field.String itemPath="/name" />
+        </Iterate.Array>
+      </Form.Handler>
+    )
+
+    fireEvent.submit(document.querySelector('form'))
+
+    expect(submitData).toEqual({ list: [{ name: 'A' }, { name: 'B' }] })
+    expect(data).toEqual({ list: [{ name: 'a' }, { name: 'b' }] })
+
+    const inputs = document.querySelectorAll('input')
+    expect(inputs[0]).toHaveValue('a')
+    expect(inputs[1]).toHaveValue('b')
   })
 
   it('should transform onChange value with "transformOut"', async () => {
