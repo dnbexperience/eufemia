@@ -19,6 +19,8 @@ type ChipGroupContextValue = Pick<
   onChange: (event: ChipChangeEvent) => void
   /** Called before a removable chip is removed. */
   prepareRemove: (event: SyntheticEvent) => void
+  /** Called when a chip unmounts. */
+  chipUnmounted: () => void
 }
 
 export default createContext<ChipGroupContextValue | undefined>(undefined)

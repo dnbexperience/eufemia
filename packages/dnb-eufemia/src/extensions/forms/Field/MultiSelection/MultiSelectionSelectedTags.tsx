@@ -47,7 +47,7 @@ export function MultiSelectionSelectedTags({
   onClearAll,
 }: MultiSelectionSelectedTagsProps) {
   const chipsId = `${id}-selected-items`
-  const prepareRemove = useRemovableChipFocus({
+  const { prepareRemove } = useRemovableChipFocus({
     getContainer: () => document.getElementById(chipsId),
     getFocusAfterLastChip,
   })

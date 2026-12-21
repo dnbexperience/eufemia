@@ -14,7 +14,8 @@ type Options = {
 /**
  * Keeps the keyboard position when a removable chip is removed:
  * focus moves to the next chip, the previous chip, or the given fallback.
- * Call the returned function before the chip is removed.
+ * Call `prepareRemove` before the chip is removed, and `chipUnmounted`
+ * when a chip unmounts.
  */
 export default function useRemovableChipFocus(options: Options) {
   const optionsRef = useRef(options)
@@ -55,18 +56,18 @@ export default function useRemovableChipFocus(options: Options) {
 
   useIsomorphicLayoutEffect(restoreFocus)
 
-  // The chips can mount again in a new container, for example when a list
-  // becomes collapsible: look them up once that render is done
-  useIsomorphicLayoutEffect(
-    () => () => {
-      if (pendingRef.current) {
-        queueMicrotask(restoreFocus)
-      }
-    },
-    []
-  )
+  // Look up the chips once the render that removed the chip is done.
+  // This also covers chips that mount again in a new container, for example
+  // when a list becomes collapsible, and chips that keep their own state.
+  const chipUnmounted = useCallback(() => {
+    if (pendingRef.current) {
+      queueMicrotask(restoreFocus)
+    }
+  }, [])
 
-  return useCallback((event: SyntheticEvent) => {
+  useIsomorphicLayoutEffect(() => chipUnmounted, [chipUnmounted])
+
+  const prepareRemove = useCallback((event: SyntheticEvent) => {
     const chip = event.currentTarget as HTMLElement
     const chips = getChips()
     const index = chips.indexOf(chip)
@@ -84,4 +85,6 @@ export default function useRemovableChipFocus(options: Options) {
 
     pendingRef.current = { chip, index }
   }, [])
+
+  return { prepareRemove, chipUnmounted }
 }

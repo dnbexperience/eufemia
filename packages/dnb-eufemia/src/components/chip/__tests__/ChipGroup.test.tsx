@@ -833,6 +833,44 @@ describe('Chip.Group', () => {
       expect(document.activeElement).toBe(document.getElementById('other'))
     })
 
+    it('moves focus when the chips keep their own state inside the group', async () => {
+      function OwnChips() {
+        const [items, setItems] = useState(['A', 'B'])
+
+        return (
+          <>
+            {items.map((item) => (
+              <Chip
+                key={item}
+                value={item}
+                onRemove={({ value }) => {
+                  setItems((items) => items.filter((i) => i !== value))
+                }}
+              >
+                {item}
+              </Chip>
+            ))}
+          </>
+        )
+      }
+
+      render(
+        <Chip.Group
+          label="Active filters"
+          variant="removable"
+          selectionMode="multiple"
+        >
+          <OwnChips />
+        </Chip.Group>
+      )
+
+      chip('A').focus()
+      fireEvent.keyDown(chip('A'), { key: 'Delete' })
+      await act(async () => {})
+      expect(chip('A')).toBeUndefined()
+      expect(document.activeElement).toBe(chip('B'))
+    })
+
     it('leaves focus alone when the chip has no onRemove', () => {
       render(
         <Chip.Group

@@ -81,7 +81,7 @@ function ChipGroup(localProps: ChipGroupProps) {
     }
   }, [valuesProp])
 
-  const prepareRemove = useRemovableChipFocus({
+  const { prepareRemove, chipUnmounted } = useRemovableChipFocus({
     getContainer: () => document.getElementById(id),
     getFocusAfterLastChip,
   })
@@ -132,6 +132,7 @@ function ChipGroup(localProps: ChipGroupProps) {
         describedBy,
         onChange: handleChange,
         prepareRemove,
+        chipUnmounted,
       }}
     >
       <RadioGroupContext
