@@ -16,6 +16,7 @@ import {
   ChatAgentActionProperties,
   ChatAgentActionEvents,
 } from '@dnb/eufemia/src/extensions/chat/ChatDocs'
+import TranslationsTable from 'dnb-design-system-portal/src/shared/parts/TranslationsTable'
 
 ## Properties
 
@@ -27,14 +28,24 @@ import {
 
 ## Translations
 
-| Key                         | Purpose                                                                                            |
-| --------------------------- | -------------------------------------------------------------------------------------------------- |
-| `undo`                      | Undo button label.                                                                                 |
-| `undoTimeLeft`              | Label for the quiet countdown.                                                                     |
-| `undoAvailable`             | Announces availability. `%action` is the button label.                                             |
-| `undoAvailableFor`          | Announces a time limit. `%action` is the button label and `%seconds` is the remaining time.        |
-| `undoAvailableForOneSecond` | Singular form of the time-limit announcement.                                                      |
-| `undoAvailableUntil`        | Stable button description. `%action` is the button label and `%time` is the localized expiry time. |
-| `undoUnavailable`           | Announces expiry. `%action` is the button label.                                                   |
+<TranslationsTable
+  localeKey={[
+    'Chat.undo',
+    'Chat.undoTimeLeft',
+    'Chat.undoAvailable',
+    'Chat.undoAvailableFor',
+    'Chat.undoAvailableForOneSecond',
+    'Chat.undoAvailableUntil',
+    'Chat.undoUnavailable',
+  ]}
+/>
+
+- `Chat.undo` is the undo button label.
+- `Chat.undoTimeLeft` is the label for the quiet countdown.
+- `Chat.undoAvailable` announces availability. `%action` is the button label.
+- `Chat.undoAvailableFor` announces a time limit. `%action` is the button label and `%seconds` is the remaining time.
+- `Chat.undoAvailableForOneSecond` is the singular form of the time-limit announcement.
+- `Chat.undoAvailableUntil` is the stable button description. `%action` is the button label and `%time` is the localized expiry time.
+- `Chat.undoUnavailable` announces expiry. `%action` is the button label.
 
 Status announcements reuse the [Chat.Task translations](/web/patterns-and-extensions/chat/Task/properties/#translations). Application-specific action and result text must be translated by the application. See [Chat translations](/web/patterns-and-extensions/chat/translations/).
