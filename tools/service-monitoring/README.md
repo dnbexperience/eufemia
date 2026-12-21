@@ -139,12 +139,13 @@ All notifications, including monitor-health alarms, require the monitoring Dynam
 
 ### Weekly report
 
-One new channel post each Monday at 09:00 Europe/Oslo summarizes CDN (public
-assets), MCP (HTTP server), Search (Portal search), Analytics (API and dashboard) and GitHub workflows
-(scheduled workflows). It shows accepted observations by result, new incidents,
-observed and missing hourly windows, latest status and observation time, and active monitor
-alarms. The first report covers a partial week starting with the first accepted
-observation after deployment. Later reports cover Monday to Monday in Oslo time,
+One new channel post each Monday at 09:00 Europe/Oslo summarizes service status,
+monitoring gaps, new incidents and active monitor alarms. Services that need
+attention appear first. A thread reply shows accepted observations by result,
+hourly coverage, new incidents and the latest observation time for CDN, MCP,
+Portal search, Analytics and GitHub workflows. The first report covers a partial
+week starting with the first accepted observation after deployment. Later
+reports cover Monday to Monday in Oslo time,
 including 167- or 169-hour weeks when daylight saving time changes. The report
 labels its timestamps as UTC and keeps the last known status visible when an
 observation is stale.
@@ -158,8 +159,9 @@ service downtime. These AWS checks verify public endpoints, including public
 DNS; they do not verify access from the internal network.
 
 The schedule uses the existing serialized notifier, bot and failure queue. It is
-disabled when notifications are disabled. The report's text and scheduled time
-are saved before delivery and reused on retries; a sent period is skipped. As
+disabled when notifications are disabled. Both messages and the scheduled time
+are saved before delivery. The channel post's timestamp is saved before sending
+the reply so it can be retried on its own. A sent period is skipped. As
 with incident posts, Slack delivery and state persistence are not atomic, so a
 failure after Slack accepts a post can still cause a duplicate. An undelivered
 report does not block later observations; the next week's report replaces an old

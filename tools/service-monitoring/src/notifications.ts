@@ -6,7 +6,7 @@ import { logFailure } from './diagnostics.ts'
 import {
   recordWeeklyObservation,
   weeklyPeriod,
-  weeklyText,
+  weeklyReport,
 } from './weekly-report.ts'
 import type { WeeklyState } from './weekly-report.ts'
 
@@ -207,13 +207,28 @@ export async function processNotification(
       return
     }
     if (!weekly.pending || Date.parse(weekly.pending.at) < end) {
-      weekly.pending = { at: event.at, text: weeklyText(state, event.at) }
+      weekly.pending = { at: event.at, ...weeklyReport(state, event.at) }
       await dependencies.save(state)
     }
-    await dependencies.post(
-      weekly.pending.text,
-      messageId('eufemia-monitoring-weekly:' + end)
-    )
+    const pending = weekly.pending
+    const key = 'eufemia-monitoring-weekly:' + end
+    if (pending.details) {
+      if (!pending.thread) {
+        pending.thread = await dependencies.post(
+          pending.text,
+          messageId(key)
+        )
+        await dependencies.save(state)
+      }
+      await dependencies.post(
+        pending.details,
+        messageId(key + ':details'),
+        pending.thread
+      )
+    } else {
+      // Reports already pending before the format changed are a single post.
+      await dependencies.post(pending.text, messageId(key))
+    }
     weekly.sent = event.at
     delete weekly.pending
     await dependencies.save(state)

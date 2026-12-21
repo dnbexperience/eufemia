@@ -12,6 +12,22 @@ const oslo = new Intl.DateTimeFormat('en-GB', {
   hourCycle: 'h23',
 })
 
+const utcOptions = {
+  timeZone: 'UTC',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+} as const
+const utc = new Intl.DateTimeFormat('en-GB', utcOptions)
+const utcWithSeconds = new Intl.DateTimeFormat('en-GB', {
+  ...utcOptions,
+  second: '2-digit',
+})
+const list = new Intl.ListFormat('en-GB')
+
 // Small hourly buckets bound the shared DynamoDB item, including extra checks.
 export type WeeklyState = {
   since: string
@@ -20,7 +36,7 @@ export type WeeklyState = {
     Partial<Record<Service, [number, number, number, number]>>
   >
   sent?: string
-  pending?: { at: string; text: string }
+  pending?: { at: string; text: string; details?: string; thread?: string }
 }
 
 export function recordWeeklyObservation(
@@ -69,15 +85,26 @@ export function weeklyPeriod(at: string) {
   return { start: previous + (9 - previousHour) * hour, end }
 }
 
-const descriptions: Record<Service, string> = {
-  CDN: 'public assets',
+const descriptions: Partial<Record<Service, string>> = {
+  CDN: 'Public assets',
   MCP: 'HTTP server',
-  Search: 'Portal search',
   Analytics: 'API and dashboard',
-  Tokens: 'scheduled workflows',
+  Tokens: 'Scheduled workflows',
 }
 
-export function weeklyText(state: NotificationState, at: string) {
+const displayStatus = {
+  unhealthy: { label: 'Unhealthy', icon: '🔴', order: 0 },
+  pending: { label: 'Pending', icon: '🟡', order: 1 },
+  stale: { label: 'Stale', icon: '🟡', order: 2 },
+  missing: { label: 'No observations', icon: '⚪', order: 3 },
+  healthy: { label: 'Healthy', icon: '🟢', order: 4 },
+}
+
+function quantity(count: number, unit: string) {
+  return count + ' ' + unit + (count === 1 ? '' : 's')
+}
+
+export function weeklyReport(state: NotificationState, at: string) {
   const { start, end } = weeklyPeriod(at)
   const since = Math.max(start, Date.parse(state.weekly?.since ?? at))
   const firstHour = Math.ceil(since / hour)
@@ -85,16 +112,8 @@ export function weeklyText(state: NotificationState, at: string) {
   const alarms = Object.values(state.alarms ?? {}).filter(
     ({ status }) => status === 'ALARM'
   ).length
-  return [
-    '*Eufemia monitoring weekly report*',
-    'Period (UTC): ' +
-      new Date(since).toISOString() +
-      ' to ' +
-      new Date(end).toISOString(),
-    ...(since > start
-      ? ['Partial week: weekly statistics started during this period.']
-      : []),
-    ...services.map((service) => {
+  const rows = services
+    .map((service) => {
       const source = state.sources[service]
       const counts = [0, 0, 0, 0]
       let observed = 0
@@ -117,37 +136,87 @@ export function weeklyText(state: NotificationState, at: string) {
         }
       }
       const status = !source
-        ? 'no observations'
+        ? 'missing'
         : end - Date.parse(source.at) >= 2 * hour
-          ? 'stale (last: ' + source.status + ')'
+          ? 'stale'
           : source.status
-      return [
-        serviceName(service) +
-          ' (' +
-          descriptions[service] +
-          '): ' +
-          status,
-        'Observations: ' +
-          (counts[0] + counts[1] + counts[2]) +
-          ' (' +
-          counts[0] +
-          ' healthy, ' +
-          counts[1] +
-          ' failed, ' +
-          counts[2] +
-          ' pending); new incidents: ' +
-          counts[3],
-        observed +
-          '/' +
-          expected +
-          ' full hourly windows observed; ' +
-          (expected - observed) +
-          ' missing',
-        'Latest observation: ' + (source?.at ?? 'none'),
-      ].join('\n')
-    }),
-    'Active monitor alarms: ' + alarms + '.',
-    'Counts are accepted observations, including smoke checks and retries. Multiple observations in one UTC hour cover only one hourly window. Missing windows indicate monitoring gaps, not confirmed service downtime.',
-    'These checks run from AWS against public endpoints; they do not verify access from the internal network. A delivered report confirms this notification path worked at delivery time.',
+      const display = displayStatus[status]
+      const [healthy, failed, pending, incidents] = counts
+      const missing = expected - observed
+      return {
+        name:
+          service === 'Search' ? 'Portal search' : serviceName(service),
+        description: descriptions[service],
+        at: source?.at,
+        status:
+          source && status === 'stale'
+            ? `Stale (last: ${source.status})`
+            : display.label,
+        icon: display.icon,
+        order: display.order,
+        healthy,
+        failed,
+        pending,
+        incidents,
+        observed,
+        missing,
+        routine:
+          status === 'healthy' &&
+          expected > 0 &&
+          !missing &&
+          !failed &&
+          !pending &&
+          !incidents,
+      }
+    })
+    .sort((a, b) => a.order - b.order || b.incidents - a.incidents)
+  const incidents = rows.reduce((total, row) => total + row.incidents, 0)
+  const routine = rows.filter((row) => row.routine).map((row) => row.name)
+  const summary = [
+    `*Eufemia monitoring weekly report*\n${utc.format(since)} to ${utc.format(end)} UTC`,
+    ...(since > start
+      ? ['Partial week: weekly statistics started during this period.']
+      : []),
+    ...rows
+      .filter((row) => !row.routine)
+      .map((row) => {
+        const highlights = [
+          row.failed ? quantity(row.failed, 'failed observation') : '',
+          row.pending ? quantity(row.pending, 'pending observation') : '',
+          row.missing
+            ? `${row.missing} of ${expected} hourly windows missing`
+            : '',
+          row.incidents ? quantity(row.incidents, 'new incident') : '',
+        ].filter(Boolean)
+        const heading = `\n${row.icon} *${row.name} · ${row.status}*`
+        return highlights.length
+          ? heading + '\n' + highlights.join(' · ')
+          : heading
+      }),
+    ...(routine.length
+      ? [
+          `\n🟢 *${list.format(routine)} · Healthy*\nFull hourly coverage · No new incidents`,
+        ]
+      : []),
+    `*${quantity(incidents, 'new incident')} this week*\n*${quantity(alarms, 'active monitor alarm')}*`,
+    'Full breakdown in the thread ↓',
   ].join('\n\n')
+
+  const details = [
+    '*Weekly breakdown*',
+    ...rows.map((row) =>
+      [
+        [`\n*${row.name}*`, row.description, row.status]
+          .filter(Boolean)
+          .join(' · '),
+        `${quantity(row.healthy + row.failed + row.pending, 'observation')} · ${row.healthy} healthy, ${row.failed} failed, ${row.pending} pending`,
+        `${row.observed}/${expected} hourly windows covered · ${quantity(row.incidents, 'new incident')}`,
+        `Last observed: ${row.at ? utcWithSeconds.format(new Date(row.at)) + ' UTC' : 'none'}`,
+      ].join('\n')
+    ),
+    'Observation counts include accepted smoke checks and retries. Coverage counts full UTC hours with an observation. Missing windows indicate monitoring gaps.',
+    'AWS checks public endpoints. Internal network access is outside the scope of these checks. Report delivery confirms the Slack notification path worked at send time.',
+  ].join('\n\n')
+
+  return { text: summary, details }
 }
