@@ -1,0 +1,98 @@
+name: Maintenance branch health
+
+# Checks every week that each maintenance branch in
+# .github/maintenance-branches.json can still ship a fix. It runs the branch's
+# release workflow as a dry run, which audits the dependencies the branch
+# ships, builds and validates the package and verifies the npm and GitHub
+# authentication without publishing anything. The dry run runs on the branch
+# itself, so no code from it runs in this workflow. Nothing else exercises a
+# maintenance branch between fixes, so this reports a broken release path
+# before a critical fix has to ship. The service monitoring reports a failed or
+# missing scheduled run (tools/service-monitoring).
+
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  branches:
+    name: Read the maintenance branches
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    outputs:
+      branches: ${{ steps.read.outputs.branches }}
+
+    steps:
+      - name: Git checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/maintenance-branches.json
+          sparse-checkout-cone-mode: false
+
+      - name: Read the maintenance branches
+        id: read
+        run: echo "branches=$(jq -c '.branches' .github/maintenance-branches.json)" >> "$GITHUB_OUTPUT"
+
+  release-dry-run:
+    name: Release dry run of ${{ matrix.branch }}
+    needs: branches
+    if: needs.branches.outputs.branches != '[]'
+    runs-on: ubuntu-latest
+
+    # The release workflow builds the package and runs the consumer smoke
+    # tests, which took up to 45 minutes; this waits for it.
+    timeout-minutes: 90
+
+    permissions:
+      actions: write # Start and watch the release workflow
+
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: ${{ fromJSON(needs.branches.outputs.branches) }}
+
+    steps:
+      - name: Run the release workflow as a dry run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ matrix.branch }}
+        run: |
+          set -euo pipefail
+
+          started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          dispatched="$(gh workflow run release.yml --repo "$GITHUB_REPOSITORY" \
+            --ref "$BRANCH" -f dry-run=true)"
+
+          # gh prints the URL of the started run when GitHub returns it.
+          # Otherwise, look for the newest dispatched run on the branch.
+          run_id=''
+          if [[ "$dispatched" =~ /actions/runs/([0-9]+) ]]; then
+            run_id="${BASH_REMATCH[1]}"
+          fi
+
+          for _ in $(seq 30); do
+            if [ -n "$run_id" ]; then
+              break
+            fi
+            sleep 10
+            run_id="$(gh run list --repo "$GITHUB_REPOSITORY" \
+              --workflow release.yml --branch "$BRANCH" \
+              --event workflow_dispatch --created ">=$started" \
+              --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
+          done
+
+          if [ -z "$run_id" ]; then
+            echo "::error::The release workflow did not start on $BRANCH."
+            exit 1
+          fi
+
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run_id"
+          echo "Release dry run of \`$BRANCH\`: $url" >> "$GITHUB_STEP_SUMMARY"
+          gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" \
+            --exit-status --interval 60 > /dev/null
