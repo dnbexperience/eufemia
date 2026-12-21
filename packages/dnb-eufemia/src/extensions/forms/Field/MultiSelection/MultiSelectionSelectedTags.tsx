@@ -26,6 +26,8 @@ export type MultiSelectionSelectedTagsProps = {
     placeholder: ReactNode
   }
   onRemoveTag: (value: number | string) => void
+  /** Where focus goes when no chip is left. */
+  getFocusAfterLastChip: () => HTMLElement | null
   onClearAll: () => void
 }
 
@@ -40,6 +42,7 @@ export function MultiSelectionSelectedTags({
   formatSelectionCount,
   translation,
   onRemoveTag,
+  getFocusAfterLastChip,
   onClearAll,
 }: MultiSelectionSelectedTagsProps) {
   if (!show) {
@@ -56,7 +59,8 @@ export function MultiSelectionSelectedTags({
             value={item.value}
             disabled={disabled || item.disabled}
             onRemove={({ value, event }) => {
-              const nextFocus = getFocusAfterRemove(event)
+              const nextFocus =
+                getNextChip(event) ?? getFocusAfterLastChip()
               onRemoveTag(value)
               nextFocus?.focus()
             }}
@@ -93,7 +97,16 @@ export function MultiSelectionSelectedTags({
             <Button
               variant="tertiary"
               icon={close}
-              onClick={onClearAll}
+              onClick={() => {
+                // Disabled chips stay, and so does this button
+                const keepsChips = selectedItems.some(
+                  (item) => item.disabled
+                )
+                onClearAll()
+                if (!keepsChips) {
+                  getFocusAfterLastChip()?.focus()
+                }
+              }}
               disabled={disabled}
             >
               {translation.clearAll}
@@ -119,13 +132,9 @@ export function MultiSelectionSelectedTags({
   )
 }
 
-/** Keep the keyboard position: the next chip, the previous chip, the search field, or the popover content. */
-function getFocusAfterRemove(event: SyntheticEvent) {
-  const chip = event.currentTarget as HTMLElement
-  // The popover holds the search field; the inline variant has it in the field itself
-  const container =
-    chip.closest('.dnb-forms-field-multi-selection__popover') ??
-    chip.closest('.dnb-forms-field-multi-selection')
+/** Keep the keyboard position: the next chip, or the previous one. */
+function getNextChip(event: SyntheticEvent) {
+  const chip = event.currentTarget as HTMLButtonElement
   const chips = Array.from(
     chip
       .closest('.dnb-forms-field-multi-selection__selected-items__inner')
@@ -133,16 +142,7 @@ function getFocusAfterRemove(event: SyntheticEvent) {
         '.dnb-chip__button:not(:disabled)'
       ) ?? []
   )
-  const index = chips.indexOf(chip as HTMLButtonElement)
+  const index = chips.indexOf(chip)
 
-  return (
-    chips[index + 1] ??
-    chips[index - 1] ??
-    container?.querySelector<HTMLInputElement>(
-      '.dnb-forms-field-multi-selection__search input'
-    ) ??
-    container?.querySelector<HTMLElement>(
-      '.dnb-forms-field-multi-selection__popover-content'
-    )
-  )
+  return chips[index + 1] ?? chips[index - 1]
 }
