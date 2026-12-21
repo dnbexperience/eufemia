@@ -402,6 +402,23 @@ test('addable toggle buttons keep a stable name and support native keyboard acti
   await expect(chip.locator('.dnb-chip__add')).toBeVisible()
 })
 
+test('removing a chip moves focus to the next chip, then the previous one', async ({
+  page,
+}) => {
+  const group = page.locator('[data-visual-test="chip-removable"]')
+  const chip = (name: string) =>
+    group.locator('.dnb-chip__button', { hasText: name })
+
+  await chip('Funds').focus()
+  await page.keyboard.press('Delete')
+  await expect(chip('Funds')).toHaveCount(0)
+  await expect(chip('Loans')).toBeFocused()
+
+  await page.keyboard.press('Enter')
+  await expect(chip('Loans')).toHaveCount(0)
+  await expect(chip('Savings')).toBeFocused()
+})
+
 test('single selection addable groups preserve radio arrow-key behavior', async ({
   page,
 }) => {

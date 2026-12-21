@@ -33,6 +33,8 @@ The bottom "Hide filter" button appears when the filter options and the distance
 
 When the filter panel is closed with the bottom "Hide filter" button, the "Apply" button, or the "Cancel" button in manual mode, focus returns to `Filter.PanelButton`. This ensures keyboard users don't lose their place in the page.
 
+When a chip in `Filter.ActiveFilters` is removed, focus moves to the next chip, or to the previous one. After the last chip, and after "Clear all", focus moves to `Filter.PanelButton`, or to `Filter.Search` when there is no panel button.
+
 ### ARIA attributes
 
 - `Filter.Root` renders with `role="search"` and an `aria-label` to identify the filter region.

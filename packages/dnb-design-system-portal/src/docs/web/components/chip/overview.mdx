@@ -96,7 +96,7 @@ Use `icon` for a CountryFlag or an Avatar with a logo. Keep the image decorative
 
 ### Removable
 
-Show selected values that the user can remove, such as active filters. A click, `Enter`, `Space`, `Delete` or `Backspace` calls `onRemove` with the chip `value`. Remove the chip from your state, and move focus to a sensible place, such as the next chip.
+Show selected values that the user can remove, such as active filters. A click, `Enter`, `Space`, `Delete` or `Backspace` calls `onRemove` with the chip `value`. Remove the chip from your state. In a Chip.Group, focus then moves to the next chip, or to the previous one. Use `getFocusAfterLastChip` on the group to choose where focus goes after the last chip, such as a search field.
 
 <Removable />
 

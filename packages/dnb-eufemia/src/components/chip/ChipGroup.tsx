@@ -16,6 +16,7 @@ import FormStatus from '../FormStatus'
 import Suffix from '../../shared/helpers/Suffix'
 import RadioGroupContext from '../radio/RadioGroupContext'
 import ChipGroupContext from './ChipGroupContext'
+import useRemovableChipFocus from './useRemovableChipFocus'
 import type { ChipChangeEvent, ChipGroupProps } from './types'
 
 function ChipGroup(localProps: ChipGroupProps) {
@@ -45,6 +46,7 @@ function ChipGroup(localProps: ChipGroupProps) {
     value: valueProp,
     values: valuesProp,
     onChange,
+    getFocusAfterLastChip,
     status,
     statusState = 'error',
     statusProps,
@@ -78,6 +80,11 @@ function ChipGroup(localProps: ChipGroupProps) {
       setValues(valuesProp ?? [])
     }
   }, [valuesProp])
+
+  const { prepareRemove, chipUnmounted } = useRemovableChipFocus({
+    getContainer: () => document.getElementById(id),
+    getFocusAfterLastChip,
+  })
 
   const multipleSelection = selectionMode === 'multiple'
   const showStatus = getStatusState(status)
@@ -124,6 +131,8 @@ function ChipGroup(localProps: ChipGroupProps) {
         invalid,
         describedBy,
         onChange: handleChange,
+        prepareRemove,
+        chipUnmounted,
       }}
     >
       <RadioGroupContext

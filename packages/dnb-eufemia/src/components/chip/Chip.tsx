@@ -21,6 +21,7 @@ import {
 import useId from '../../shared/helpers/useId'
 import useTranslation from '../../shared/useTranslation'
 import useCombinedRef from '../../shared/helpers/useCombinedRef'
+import useIsomorphicLayoutEffect from '../../shared/helpers/useIsomorphicLayoutEffect'
 import { pickFormElementProps } from '../../shared/helpers/filterValidProps'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 import type { ChipElement, ChipProps } from './types'
@@ -83,6 +84,12 @@ function Chip(localProps: ChipProps) {
   const id = useId(props.id)
   const controlRef = useRef<ChipElement>(null)
   const combinedRef = useCombinedRef(controlRef, props.ref)
+  // A removed chip tells its group, so the group can move focus on
+  const chipUnmounted = isRemovable
+    ? groupContext?.chipUnmounted
+    : undefined
+  useIsomorphicLayoutEffect(() => chipUnmounted, [chipUnmounted])
+
   const checked = groupContext
     ? singleSelection
       ? groupContext.value === value
@@ -183,7 +190,10 @@ function Chip(localProps: ChipProps) {
       }
       onChange={({ checked, event }) => {
         if (isRemovable) {
-          onRemove?.({ value, event })
+          if (onRemove) {
+            groupContext?.prepareRemove(event)
+            onRemove({ value, event })
+          }
           return // stop here
         }
 
@@ -212,7 +222,11 @@ function Chip(localProps: ChipProps) {
           !readOnly
         ) {
           event.preventDefault()
-          onRemove?.({ value, event })
+
+          if (onRemove) {
+            groupContext?.prepareRemove(event)
+            onRemove({ value, event })
+          }
         }
 
         // Focus moves to the next chip after a removal, so a held Enter

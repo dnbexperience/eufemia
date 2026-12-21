@@ -1,5 +1,5 @@
 import { Fragment } from 'react'
-import type { ReactNode, SyntheticEvent } from 'react'
+import type { ReactNode } from 'react'
 import {
   Accordion,
   Button,
@@ -10,6 +10,7 @@ import {
 import { P } from '../../../../elements'
 import ScrollView from '../../../../components/scroll-view/ScrollView'
 import close from '../../../../icons/close'
+import useRemovableChipFocus from '../../../../components/chip/useRemovableChipFocus'
 import type { MultiSelectionItem } from './MultiSelection'
 
 export type MultiSelectionSelectedTagsProps = {
@@ -45,12 +46,21 @@ export function MultiSelectionSelectedTags({
   getFocusAfterLastChip,
   onClearAll,
 }: MultiSelectionSelectedTagsProps) {
+  const chipsId = `${id}-selected-items`
+  const { prepareRemove } = useRemovableChipFocus({
+    getContainer: () => document.getElementById(chipsId),
+    getFocusAfterLastChip,
+  })
+
   if (!show) {
     return null
   }
 
   const tagsContent = (
-    <ScrollView className="dnb-forms-field-multi-selection__selected-items__inner">
+    <ScrollView
+      id={chipsId}
+      className="dnb-forms-field-multi-selection__selected-items__inner"
+    >
       {selectedItems.length > 0 ? (
         selectedItems.map((item) => (
           <Chip
@@ -59,10 +69,8 @@ export function MultiSelectionSelectedTags({
             value={item.value}
             disabled={disabled || item.disabled}
             onRemove={({ value, event }) => {
-              const nextFocus =
-                getNextChip(event) ?? getFocusAfterLastChip()
+              prepareRemove(event)
               onRemoveTag(value)
-              nextFocus?.focus()
             }}
           >
             {item.title}
@@ -130,19 +138,4 @@ export function MultiSelectionSelectedTags({
       )}
     </Fragment>
   )
-}
-
-/** Keep the keyboard position: the next chip, or the previous one. */
-function getNextChip(event: SyntheticEvent) {
-  const chip = event.currentTarget as HTMLButtonElement
-  const chips = Array.from(
-    chip
-      .closest('.dnb-forms-field-multi-selection__selected-items__inner')
-      ?.querySelectorAll<HTMLButtonElement>(
-        '.dnb-chip__button:not(:disabled)'
-      ) ?? []
-  )
-  const index = chips.indexOf(chip)
-
-  return chips[index + 1] ?? chips[index - 1]
 }
