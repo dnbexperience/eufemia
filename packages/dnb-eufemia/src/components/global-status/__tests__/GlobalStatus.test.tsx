@@ -1453,6 +1453,134 @@ describe('GlobalStatus component', () => {
     })
   })
 
+  it('should call the current event callbacks after they change', async () => {
+    const calls: string[] = []
+    const callbacks = (version: string) => ({
+      onShow: () => calls.push(`onShow ${version}`),
+      onOpen: () => calls.push(`onOpen ${version}`),
+      onHide: () => calls.push(`onHide ${version}`),
+      onClose: () => calls.push(`onClose ${version}`),
+    })
+    const props = {
+      id: 'current-callbacks',
+      autoScroll: false,
+      title: 'Title',
+      text: 'Text',
+    }
+
+    const { rerender } = render(
+      <GlobalStatus {...props} show={false} {...callbacks('first')} />
+    )
+    rerender(
+      <GlobalStatus {...props} show={false} {...callbacks('second')} />
+    )
+    rerender(<GlobalStatus {...props} show {...callbacks('second')} />)
+
+    const element = document.querySelector(
+      '.dnb-global-status .dnb-height-animation'
+    )
+    simulateAnimationEnd(element)
+
+    await waitFor(() => {
+      expect(calls).toEqual(['onShow second', 'onOpen second'])
+    })
+
+    rerender(<GlobalStatus {...props} show {...callbacks('third')} />)
+    fireEvent.click(
+      document.querySelector('.dnb-global-status__close-button')
+    )
+    simulateAnimationEnd(element)
+
+    await waitFor(() => {
+      expect(calls).toEqual([
+        'onShow second',
+        'onOpen second',
+        'onHide third',
+        'onClose third',
+      ])
+    })
+  })
+
+  it('should call the onClose of a removed message when the own props change during the close', async () => {
+    const calls: string[] = []
+    const props = {
+      id: 'removed-message-on-close',
+      autoScroll: false,
+      autoClose: true,
+    }
+
+    const { rerender } = render(
+      <GlobalStatus {...props} onShow={() => calls.push('onShow first')} />
+    )
+    render(
+      <GlobalStatus.Add
+        id={props.id}
+        statusId="message"
+        text="Message"
+        onClose={() => calls.push('onClose message')}
+      />
+    )
+
+    const element = document.querySelector(
+      '.dnb-global-status .dnb-height-animation'
+    )
+    simulateAnimationEnd(element)
+
+    await waitFor(() => {
+      expect(
+        document.querySelector('.dnb-global-status__message')
+      ).toBeInTheDocument()
+    })
+
+    render(
+      <GlobalStatus.Remove
+        id={props.id}
+        statusId="message"
+        bufferDelay={0}
+      />
+    )
+    await wait(10)
+
+    rerender(
+      <GlobalStatus
+        {...props}
+        onShow={() => calls.push('onShow second')}
+      />
+    )
+    simulateAnimationEnd(element)
+
+    await waitFor(() => {
+      expect(calls).toContain('onClose message')
+    })
+  })
+
+  it('should not call an onClose that is no longer given', async () => {
+    const onClose = vi.fn()
+    const props = {
+      id: 'removed-on-close',
+      autoScroll: false,
+      text: 'Text',
+    }
+
+    const { rerender } = render(
+      <GlobalStatus {...props} show onClose={onClose} />
+    )
+
+    const element = document.querySelector(
+      '.dnb-global-status .dnb-height-animation'
+    )
+    simulateAnimationEnd(element)
+
+    rerender(<GlobalStatus {...props} show />)
+    fireEvent.click(
+      document.querySelector('.dnb-global-status__close-button')
+    )
+    simulateAnimationEnd(element)
+    await wait(20)
+
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
   it('should take focus and call onOpen when the content grows during the opening', async () => {
     const startTime = Date.now()
     const now = vi.spyOn(Date, 'now').mockReturnValue(startTime)
