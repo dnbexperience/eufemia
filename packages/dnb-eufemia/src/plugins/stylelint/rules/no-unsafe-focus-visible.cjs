@@ -121,7 +121,12 @@ ruleFunction.ruleName = RULE_NAME
 ruleFunction.messages = messages
 ruleFunction.meta = meta
 
-const plugin = stylelint.createPlugin(RULE_NAME, ruleFunction)
+// Cast, because the `stylelint.Plugin` union does not expose `ruleName`,
+// `rule` or `messages` to TypeScript users.
+const plugin =
+  /** @type {{ ruleName: string, rule: import('stylelint').Rule, messages: typeof messages }} */ (
+    stylelint.createPlugin(RULE_NAME, ruleFunction)
+  )
 plugin.ruleName = RULE_NAME
 plugin.messages = messages
 
