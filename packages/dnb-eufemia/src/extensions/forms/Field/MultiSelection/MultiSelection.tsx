@@ -790,6 +790,15 @@ function MultiSelection(props: FieldMultiSelectionProps) {
     []
   )
 
+  // Where focus goes when no removable chip is left after a removal or "Clear all"
+  const getFocusAfterSelectedItems = useCallback(
+    () =>
+      getSearchInput() ??
+      (isInline ? getCheckboxes()[0] : contentRef.current) ??
+      null,
+    [getSearchInput, getCheckboxes, isInline]
+  )
+
   const suggestedItem =
     canOfferCustomItem &&
     (!customItemCheck || customItemStatus === 'valid')
@@ -1172,6 +1181,7 @@ function MultiSelection(props: FieldMultiSelectionProps) {
         placeholder: tagsPlaceholder,
       }}
       onRemoveTag={handleRemoveTag}
+      getFocusAfterLastChip={getFocusAfterSelectedItems}
       onClearAll={() => {
         const disabledValues = allFlatItems
           .filter(

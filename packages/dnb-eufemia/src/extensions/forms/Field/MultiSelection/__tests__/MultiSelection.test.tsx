@@ -3593,6 +3593,46 @@ describe('MultiSelection', () => {
       fireEvent.click(toggleButton)
       expect(toggleButton).toHaveAttribute('aria-expanded', 'false')
     })
+
+    it('moves focus to the search field when "Clear all" removes every chip', async () => {
+      render(
+        <Provider locale="en-GB">
+          <Field.MultiSelection
+            data={[
+              { value: 'a', title: 'A' },
+              { value: 'b', title: 'B' },
+            ]}
+            value={['a', 'b']}
+            showSelectedTags
+            showSearchField
+            selectedItemsCollapsibleThreshold={0}
+          />
+        </Provider>
+      )
+
+      fireEvent.click(document.querySelector('button'))
+
+      const clearAll = () =>
+        document.querySelector<HTMLButtonElement>(
+          '.dnb-forms-field-multi-selection__selected-items-header > .dnb-button'
+        )
+
+      await waitFor(() => expect(clearAll()).toBeInTheDocument())
+      await waitFor(() =>
+        expect(document.activeElement).toHaveClass(
+          'dnb-forms-field-multi-selection__popover-content'
+        )
+      )
+
+      clearAll().focus()
+      fireEvent.click(clearAll())
+      await waitFor(() => expect(clearAll()).not.toBeInTheDocument())
+      expect(document.activeElement).toBe(
+        document.querySelector(
+          '.dnb-forms-field-multi-selection__search input'
+        )
+      )
+    })
   })
 
   describe('variant="inline"', () => {
@@ -3948,6 +3988,36 @@ describe('MultiSelection', () => {
         expect.anything()
       )
     })
+
+    it('moves focus to the first checkbox when the last chip is removed in the inline variant without a search field', async () => {
+      render(
+        <Provider locale="en-GB">
+          <Field.MultiSelection
+            variant="inline"
+            data={[
+              { value: 'a', title: 'A' },
+              { value: 'b', title: 'B' },
+            ]}
+            value={['b']}
+            showSelectedTags
+          />
+        </Provider>
+      )
+
+      const chip = () =>
+        document.querySelector<HTMLButtonElement>(
+          '.dnb-forms-field-multi-selection__selected-items .dnb-chip__button'
+        )
+
+      await waitFor(() => expect(chip()).toBeInTheDocument())
+
+      chip().focus()
+      fireEvent.keyDown(chip(), { key: 'Delete' })
+      await waitFor(() => expect(chip()).not.toBeInTheDocument())
+      expect(document.activeElement).toBe(
+        document.querySelector('.dnb-checkbox__input')
+      )
+    })
   })
 
   describe('disabled items', () => {
@@ -4152,6 +4222,50 @@ describe('MultiSelection', () => {
           '.dnb-forms-field-multi-selection__popover-content'
         )
       )
+    })
+
+    it('keeps focus on "Clear all" when a disabled chip stays', async () => {
+      render(
+        <Provider locale="en-GB">
+          <Field.MultiSelection
+            data={[
+              { value: 'a', title: 'A' },
+              { value: 'b', title: 'B', disabled: true },
+            ]}
+            value={['a', 'b']}
+            showSelectedTags
+            showSearchField
+            selectedItemsCollapsibleThreshold={0}
+          />
+        </Provider>
+      )
+
+      fireEvent.click(document.querySelector('button'))
+
+      const clearAll = () =>
+        document.querySelector<HTMLButtonElement>(
+          '.dnb-forms-field-multi-selection__selected-items-header > .dnb-button'
+        )
+
+      await waitFor(() => expect(clearAll()).toBeInTheDocument())
+      await waitFor(() =>
+        expect(document.activeElement).toHaveClass(
+          'dnb-forms-field-multi-selection__popover-content'
+        )
+      )
+
+      const button = clearAll()
+      button.focus()
+      fireEvent.click(button)
+      await waitFor(() =>
+        expect(
+          document.querySelectorAll(
+            '.dnb-forms-field-multi-selection__selected-items .dnb-chip__button'
+          )
+        ).toHaveLength(1)
+      )
+      expect(clearAll()).toBe(button)
+      expect(document.activeElement).toBe(button)
     })
 
     it('renders disabled items as disabled chips and enabled items as removable chips', async () => {

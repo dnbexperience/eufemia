@@ -49,6 +49,7 @@ The field announces the custom item and its optional description when the checkb
 - During keyboard navigation inside the popover, the focused item is automatically scrolled into view.
 - When `Tab` or `Shift+Tab` moves focus to a checkbox, its row shows the focus style, also under a resting mouse pointer. When the mouse moves, the checkbox shows its hover style again, and the row keeps the focus style.
 - Closing the popover (confirm, cancel, or Escape) returns focus to the trigger button.
+- Removing a chip moves focus to the next removable chip, or else the previous one. When no removable chip is left, focus moves to the search field, else to the first option (inline variant) or the popover content. "Clear all" moves focus the same way, unless disabled chips stay; then focus stays on "Clear all".
 
 ### Semantic structure
 
