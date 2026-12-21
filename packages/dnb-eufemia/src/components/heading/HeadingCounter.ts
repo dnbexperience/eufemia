@@ -16,6 +16,7 @@ export type ContextCounter = {
   _initCount: number
   _isReady: boolean
   isGlobal?: boolean
+  lastRegistration?: Counter
 }
 
 export const initCounter = (props: CounterProps = null): Counter => {
@@ -35,6 +36,20 @@ export const initCounter = (props: CounterProps = null): Counter => {
 
 export type CounterGroup = HeadingAllProps['group']
 export type CounterChildren = HeadingAllProps['children']
+
+/**
+ * What a heading saw when it registered during render. React can discard a
+ * render, so the heading checks this when it commits.
+ */
+export type HeadingRegistration = {
+  basedOn: Counter
+  basedOnLevel: InternalHeadingLevel
+  isInRenderOrder: boolean
+  hasDirective: boolean
+  hasMountedHeadings: boolean
+  props: HeadingAllProps
+  context: Pick<ContextCounter, 'level' | 'lastHeadingLevel' | '_isReady'>
+}
 
 export type CounterProps = {
   isGlobal?: boolean
@@ -59,6 +74,9 @@ export class Counter {
   reports = []
   group: CounterGroup = null
   children: CounterChildren = null
+  registration: HeadingRegistration = null
+  lastRegistration: Counter = null
+  pendingReport: () => void = null
 
   constructor(props: CounterProps = null) {
     props = props || {}

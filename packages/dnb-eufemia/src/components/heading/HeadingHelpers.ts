@@ -11,7 +11,11 @@ import type {
 import type { ThemeNames } from '../../shared'
 import { warn, convertJsxToString } from '../../shared/component-helper'
 import type { DynamicElement } from '../../shared/types'
-import type { HeadingCounter } from './HeadingCounter'
+import type {
+  ContextCounter,
+  HeadingCounter,
+  HeadingRegistration,
+} from './HeadingCounter'
 
 type GlobalSyncCounter = { current: HeadingCounter }
 type GlobalHeadingCounter = { current: HeadingCounter }
@@ -39,6 +43,7 @@ type CorrectInternalHeadingLevel = {
   source?: HeadingAllProps['children']
   bypassChecks?: boolean
   isRerender?: boolean
+  deferReport?: boolean
   debug?: HeadingAllProps['debug']
 }
 
@@ -73,6 +78,7 @@ export const correctInternalHeadingLevel = ({
   source = null,
   bypassChecks = false,
   isRerender = false,
+  deferReport = false,
   debug = null,
 }: CorrectInternalHeadingLevel) => {
   // Reuse the counter when Strict Mode invokes the initializer twice.
@@ -176,7 +182,11 @@ export const correctInternalHeadingLevel = ({
 
   const hasReport = counter.useLastReport()
   if (hasReport) {
-    report(debug, source, ...hasReport)
+    if (deferReport) {
+      counter.pendingReport = () => report(debug, source, ...hasReport)
+    } else {
+      report(debug, source, ...hasReport)
+    }
   }
 
   if (bypassChecks) {
@@ -203,6 +213,176 @@ export function releaseHeadingLevel(
     if (counters.size === 0) {
       counterCache.delete(ref)
     }
+  }
+}
+
+const committedCounters = new WeakSet<HeadingCounter>()
+
+// Heading.Level counters are no headings, and do not commit
+const isCommitted = (counter: HeadingCounter) =>
+  !counter.isHeading || committedCounters.has(counter)
+
+/**
+ * Remembers what a heading registers against during render,
+ * so the registration can be checked when the heading commits.
+ */
+export function startHeadingRegistration(
+  contextCounter: ContextCounter,
+  props: HeadingAllProps
+): HeadingRegistration {
+  // After a commit, the sync counter is empty, but the context remembers
+  const sync = globalSyncCounter.current
+  const basedOn = sync || contextCounter.lastRegistration || null
+
+  return {
+    basedOn,
+    basedOnLevel: basedOn?.lastHeadingLevel,
+    isInRenderOrder: Boolean(sync),
+    hasDirective: Boolean(
+      globalResetNextTime.current || globalNextLevel.current
+    ),
+    hasMountedHeadings: countHeadings > 0,
+    props,
+    context: {
+      level: contextCounter.level,
+      lastHeadingLevel: contextCounter.lastHeadingLevel,
+      _isReady: contextCounter._isReady,
+    },
+  }
+}
+
+/**
+ * Whether resetLevels or setNextLevel was used by this registration.
+ * Such a level does not depend on the headings before it.
+ */
+export function finishHeadingRegistration(
+  registration: HeadingRegistration
+) {
+  registration.hasDirective &&=
+    !globalResetNextTime.current && !globalNextLevel.current
+}
+
+export function isPendingRegistration(registration: HeadingRegistration) {
+  return Boolean(
+    registration.basedOn && !isCommitted(registration.basedOn)
+  )
+}
+
+function isSameHeading(a: HeadingAllProps, b: HeadingAllProps) {
+  if (a === b) {
+    return true
+  }
+
+  const keys = Object.keys(a)
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every((key) => Object.is(a[key], b[key]))
+  )
+}
+
+/**
+ * React can discard a render, for example when a sibling suspends or an
+ * error boundary retries. A heading from such a render never commits, but
+ * it did register a level, so the same heading counted itself when React
+ * rendered it again. Returns true when the heading has to recalculate its
+ * level, after the counters are restored to what it saw the first time.
+ */
+export function commitHeadingRegistration(counter: HeadingCounter) {
+  committedCounters.add(counter)
+
+  const { registration, pendingReport } = counter
+  counter.registration = null
+  counter.pendingReport = null
+
+  if (!registration) {
+    return false // stop here
+  }
+
+  // Headings from discarded renders, nearest first
+  const discarded: HeadingCounter[] = []
+  for (
+    let previous = registration.basedOn;
+    previous && !isCommitted(previous);
+    previous = previous.registration?.basedOn
+  ) {
+    discarded.push(previous)
+  }
+
+  let attemptIndex = -1
+  discarded.forEach((previous, index) => {
+    if (
+      previous.registration &&
+      previous.contextCounter === counter.contextCounter &&
+      isSameHeading(previous.registration.props, registration.props)
+    ) {
+      attemptIndex = index
+    }
+  })
+  let attempt = discarded[attemptIndex] ?? null
+
+  // Strict Mode can drop the global counter while headings are mounted, and
+  // a snapshot from the new, empty counter does not know about them
+  const snapshot = attempt?.registration.context
+  if (
+    snapshot &&
+    attempt.registration.hasMountedHeadings &&
+    !snapshot._isReady &&
+    !snapshot.lastHeadingLevel
+  ) {
+    attempt = null
+  }
+
+  if (
+    discarded
+      .slice(0, attemptIndex + 1)
+      .some((previous) => previous.registration?.hasDirective)
+  ) {
+    return false // resetLevels or setNextLevel cannot be used again
+  }
+
+  const { basedOn } = registration
+  const hasChanged =
+    !attempt &&
+    registration.isInRenderOrder &&
+    basedOn.lastHeadingLevel !== registration.basedOnLevel
+
+  const context = counter.contextCounter
+
+  // Heading.Level recalculates its headings in document order
+  if (
+    (!attempt && !hasChanged) ||
+    registration.hasDirective ||
+    !context?.isGlobal
+  ) {
+    if (!attempt) {
+      pendingReport?.()
+    }
+    return false
+  }
+
+  if (attempt) {
+    Object.assign(context, attempt.registration.context)
+    globalSyncCounter.current = attempt.registration.basedOn
+  } else {
+    context.level = basedOn.level
+    context.lastHeadingLevel = basedOn.lastHeadingLevel
+    globalSyncCounter.current = basedOn
+  }
+
+  return true
+}
+
+/**
+ * After a heading recalculated its level, the context continues from the
+ * last heading that registered, as when the headings rendered.
+ */
+export function continueFromLastRegistration(counter: HeadingCounter) {
+  const context = counter.contextCounter
+  const last = context.lastRegistration
+
+  if (last && last !== counter) {
+    context.level = last.level
+    context.lastHeadingLevel = last.lastHeadingLevel
   }
 }
 

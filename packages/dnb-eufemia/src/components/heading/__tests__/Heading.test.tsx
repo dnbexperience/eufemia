@@ -5,12 +5,16 @@
 
 import {
   act,
+  Component,
   createRef,
+  lazy,
   StrictMode,
+  Suspense,
   useEffect,
   useLayoutEffect,
   useState,
 } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import {
@@ -672,6 +676,303 @@ describe('Heading component', () => {
     expect(firstRequest).toContain('<h2')
     expect(secondRequest).toContain('<h1')
     expect(secondRequest).toContain('<h2')
+  })
+
+  describe('when React discards a render', () => {
+    function Throws(): ReactElement {
+      throw new Error('Something went wrong')
+    }
+
+    class Boundary extends Component<{ children: ReactNode }> {
+      override state = { hasError: false }
+
+      static getDerivedStateFromError() {
+        return { hasError: true }
+      }
+
+      override render() {
+        return this.state.hasError ? (
+          <Heading>Fallback</Heading>
+        ) : (
+          this.props.children
+        )
+      }
+    }
+
+    function createLazy() {
+      let resolve: (module: { default: () => ReactElement }) => void
+      const Lazy = lazy(
+        () =>
+          new Promise<{ default: () => ReactElement }>((done) => {
+            resolve = done
+          })
+      )
+
+      return {
+        Lazy,
+        load: () => resolve({ default: () => <p>Loaded</p> }),
+      }
+    }
+
+    it('should render an error boundary fallback heading as h1', () => {
+      const log = spyOnEufemiaWarn()
+      const error = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined)
+
+      render(
+        <Boundary>
+          <Throws />
+        </Boundary>
+      )
+
+      expect(document.querySelector('.dnb-heading').tagName).toBe('H1')
+      expect(log).not.toHaveBeenCalled()
+
+      error.mockRestore()
+      log.mockRestore()
+    })
+
+    it('should keep levels when a lazy sibling suspends', async () => {
+      const log = spyOnEufemiaWarn()
+      const { Lazy, load } = createLazy()
+
+      render(
+        <Suspense fallback="Loading">
+          <Heading level={1}>Page title</Heading>
+          <Heading level={2}>Section</Heading>
+          <Lazy />
+        </Suspense>
+      )
+
+      await act(async () => {
+        load()
+      })
+
+      const headings = document.querySelectorAll('.dnb-heading')
+      expect(headings[0].tagName).toBe('H1')
+      expect(headings[1].tagName).toBe('H2')
+      expect(log).not.toHaveBeenCalled()
+
+      log.mockRestore()
+    })
+
+    it('should keep levels when a lazy sibling suspends after a committed heading', async () => {
+      const log = spyOnEufemiaWarn()
+      const { Lazy, load } = createLazy()
+
+      render(
+        <>
+          <Heading level={1}>Page title</Heading>
+          <Suspense fallback="Loading">
+            <Heading level={2}>Section</Heading>
+            <Lazy />
+          </Suspense>
+        </>
+      )
+
+      await act(async () => {
+        load()
+      })
+
+      const headings = document.querySelectorAll('.dnb-heading')
+      expect(headings[0].tagName).toBe('H1')
+      expect(headings[1].tagName).toBe('H2')
+      expect(log).not.toHaveBeenCalled()
+
+      log.mockRestore()
+    })
+
+    it('should not warn when a lazy sibling suspends inside Heading.Level', async () => {
+      const log = spyOnEufemiaWarn()
+      const { Lazy, load } = createLazy()
+
+      render(
+        <Heading.Level reset={1}>
+          <Suspense fallback="Loading">
+            <Heading>Page title</Heading>
+            <Lazy />
+          </Suspense>
+        </Heading.Level>
+      )
+
+      await act(async () => {
+        load()
+      })
+
+      expect(document.querySelector('.dnb-heading').tagName).toBe('H1')
+      expect(log).not.toHaveBeenCalled()
+
+      log.mockRestore()
+    })
+
+    it('should still warn about a second level 1 heading', async () => {
+      const log = spyOnEufemiaWarn()
+      const { Lazy, load } = createLazy()
+
+      render(
+        <Suspense fallback="Loading">
+          <Heading level={1}>Page title</Heading>
+          <Heading level={1}>Another title</Heading>
+          <Lazy />
+        </Suspense>
+      )
+
+      await act(async () => {
+        load()
+      })
+
+      const headings = document.querySelectorAll('.dnb-heading')
+      expect(headings[0].tagName).toBe('H1')
+      expect(headings[1].tagName).toBe('H2')
+      expectEufemiaWarning(log, 'heading level 1 several times')
+
+      log.mockRestore()
+    })
+
+    it('should continue from the last heading for headings that mount later', async () => {
+      const { Lazy, load } = createLazy()
+      let show: () => void
+
+      function App() {
+        const [isShown, setIsShown] = useState(false)
+        show = () => setIsShown(true)
+
+        return (
+          <>
+            <Heading level={1}>Title</Heading>
+            <Suspense fallback="Loading">
+              <Heading level={2}>Section</Heading>
+              <Heading level={3}>Sub</Heading>
+              <Lazy />
+            </Suspense>
+            {isShown && <Heading increase>Later</Heading>}
+          </>
+        )
+      }
+
+      render(<App />)
+
+      await act(async () => {
+        load()
+      })
+      await act(async () => {
+        show()
+      })
+
+      const headings = document.querySelectorAll('.dnb-heading')
+      expect(Array.from(headings, ({ tagName }) => tagName)).toEqual([
+        'H1',
+        'H2',
+        'H3',
+        'H4',
+      ])
+    })
+
+    it('should keep levels in Strict Mode when a lazy sibling suspends after a committed heading', async () => {
+      const log = spyOnEufemiaWarn()
+      const { Lazy, load } = createLazy()
+
+      render(
+        <StrictMode>
+          <Heading level={1}>Title</Heading>
+          <Suspense fallback="Loading">
+            <Heading level={2}>Section</Heading>
+            <Lazy />
+          </Suspense>
+        </StrictMode>
+      )
+
+      await act(async () => {
+        load()
+      })
+
+      const headings = document.querySelectorAll('.dnb-heading')
+      expect(headings[0].tagName).toBe('H1')
+      expect(headings[1].tagName).toBe('H2')
+
+      log.mockRestore()
+    })
+
+    it('should not take an identical heading from another context for its own attempt', async () => {
+      const log = spyOnEufemiaWarn()
+      const { Lazy, load } = createLazy()
+
+      render(
+        <>
+          <Heading level={1}>Title</Heading>
+          <Heading.Level>
+            <Suspense fallback="Loading">
+              <Heading>Details</Heading>
+              <Heading.Increase>
+                <Heading>Details</Heading>
+              </Heading.Increase>
+              <Lazy />
+            </Suspense>
+          </Heading.Level>
+          <Heading>Details</Heading>
+        </>
+      )
+
+      await act(async () => {
+        load()
+      })
+
+      const headings = document.querySelectorAll('.dnb-heading')
+      expect(headings[3].tagName).toBe('H2')
+
+      log.mockRestore()
+    })
+
+    it('should keep the level from setNextLevel when a lazy sibling suspends', async () => {
+      const { Lazy, load } = createLazy()
+
+      setNextLevel(3)
+
+      render(
+        <Suspense fallback="Loading">
+          <Heading>A</Heading>
+          <Heading>B</Heading>
+          <Lazy />
+        </Suspense>
+      )
+
+      await act(async () => {
+        load()
+      })
+
+      const headings = document.querySelectorAll('.dnb-heading')
+      expect(headings[0].tagName).toBe('H3')
+      expect(headings[1].tagName).toBe('H3')
+    })
+
+    it('should not use a heading that renders later as the previous one', async () => {
+      let show: () => void
+
+      function App() {
+        const [isShown, setIsShown] = useState(false)
+        show = () => setIsShown(true)
+
+        return (
+          <>
+            <Heading level={1}>A</Heading>
+            {isShown && <Heading>New</Heading>}
+            <Heading level={isShown ? 3 : 2}>C</Heading>
+          </>
+        )
+      }
+
+      render(<App />)
+
+      await act(async () => {
+        show()
+      })
+
+      const headings = document.querySelectorAll('.dnb-heading')
+      expect(headings[0].tagName).toBe('H1')
+      expect(headings[1].tagName).toBe('H2')
+      expect(headings[2].tagName).toBe('H3')
+    })
   })
 
   it('should have correct leveling after using resetLevels', () => {
