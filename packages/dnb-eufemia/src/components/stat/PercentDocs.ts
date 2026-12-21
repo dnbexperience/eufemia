@@ -8,4 +8,8 @@ export const PercentProperties: PropertiesTableProps = {
     status: 'optional',
   },
   ...SharedValueProperties,
+  compact: {
+    ...SharedValueProperties.compact,
+    doc: 'Has no effect. `Stat.Percent` does not shorten the value.',
+  },
 }

@@ -61,6 +61,14 @@ describe.each(['ui', 'sbanken', 'coconut'])(
       })
     })
 
+    it('have to match a message only without a close button', async () => {
+      await makeScreenshot({
+        style,
+        selector:
+          '[data-visual-test="global-status-message-only-without-close-button"] .dnb-global-status',
+      })
+    })
+
     it('have to match the close button in focus state', async () => {
       await makeScreenshot({
         style,

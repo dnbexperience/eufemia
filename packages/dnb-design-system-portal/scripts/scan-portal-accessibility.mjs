@@ -6,6 +6,7 @@ import {
   createPortalAccessibilityReport,
   findDuplicateIds,
   formatPortalAccessibilityChanges,
+  dropInactiveColorContrastNodes,
   formatPortalAccessibilityReport,
   getAxeOptions,
   splitIssueBody,
@@ -31,6 +32,9 @@ async function main() {
     : sitemap.pages
   const colorSchemes = args.colorSchemes?.split(',') ?? ['light']
   const [firstColorScheme] = colorSchemes
+  // The first brand gets all rules, the others only the color rules
+  const brands = args.brands?.split(',') ?? ['ui']
+  const [firstBrand] = brands
   const browser = await chromium.launch()
   const duplicateIdFindings = []
   const findings = []
@@ -53,60 +57,86 @@ async function main() {
     const pageDuplicateIdFindings = []
     const pageFindings = []
     const pageReviewFindings = []
+    let brand = firstBrand
     let colorScheme = firstColorScheme
 
     try {
-      if (colorSchemes.length > 1) {
-        await page.emulateMedia({ colorScheme: firstColorScheme })
-      }
-      await loadPage(page, new URL(path, args.baseUrl).href)
-
-      for (colorScheme of colorSchemes) {
-        const isLight = colorScheme === 'light'
-
-        if (colorScheme !== firstColorScheme) {
-          await switchColorScheme(page, colorScheme)
+      for (brand of brands) {
+        // The other brands only change colors, so only check the color rules
+        const isFirstBrand = brand === firstBrand
+        const url = new URL(path, args.baseUrl)
+        if (!isFirstBrand) {
+          url.searchParams.set('eufemia-theme', brand)
         }
-        if (isLight) {
-          const ids = await page
-            .locator('[id]')
-            .evaluateAll((elements) => elements.map(({ id }) => id))
-          pageDuplicateIdFindings.push(...findDuplicateIds(ids, path))
-        }
-        const axe = new AxeBuilder({ page }).options(getAxeOptions())
-        const result = await (
-          isLight ? axe : axe.withRules(colorRules)
-        ).analyze()
 
-        const toFinding = (check, result) => ({
-          check,
-          page: path,
-          ...(!isLight && { colorScheme }),
-          id: result.id,
-          impact: result.impact,
-          occurrences: result.nodes.length,
-          help: result.help,
-          helpUrl: result.helpUrl,
-          nodes: result.nodes
-            .map(({ target, failureSummary }) => ({
-              target: target.map(String),
-              failureSummary: normalizeText(failureSummary),
-            }))
-            .sort((a, b) => nodeKey(a).localeCompare(nodeKey(b))),
-        })
-
-        for (const violation of result.violations) {
-          pageFindings.push(toFinding('axe', violation))
+        if (colorSchemes.length > 1 || !isFirstBrand) {
+          await page.emulateMedia({ colorScheme: firstColorScheme })
         }
-        for (const incomplete of result.incomplete) {
-          if (reviewRules.includes(incomplete.id)) {
-            pageReviewFindings.push(toFinding('axe-review', incomplete))
+        await loadPage(page, url.href)
+        if (!isFirstBrand) {
+          await page
+            .locator(`body.eufemia-theme__${brand}`)
+            .waitFor({ state: 'attached', timeout: 10000 })
+        }
+        await finishAnimations(page)
+
+        for (colorScheme of colorSchemes) {
+          const isLight = colorScheme === 'light'
+          const allRules = isLight && isFirstBrand
+
+          if (colorScheme !== firstColorScheme) {
+            await switchColorScheme(page, colorScheme)
+          }
+          if (allRules) {
+            const ids = await page
+              .locator('[id]')
+              .evaluateAll((elements) => elements.map(({ id }) => id))
+            pageDuplicateIdFindings.push(...findDuplicateIds(ids, path))
+          }
+          const axe = new AxeBuilder({ page }).options(getAxeOptions())
+          const result = await (
+            allRules ? axe : axe.withRules(colorRules)
+          ).analyze()
+
+          const toFinding = (check, result) => ({
+            check,
+            page: path,
+            ...(!isFirstBrand && { brand }),
+            ...(!isLight && { colorScheme }),
+            id: result.id,
+            impact: result.impact,
+            occurrences: result.nodes.length,
+            help: result.help,
+            helpUrl: result.helpUrl,
+            nodes: result.nodes
+              .map(({ target, failureSummary }) => ({
+                target: target.map(String),
+                failureSummary: normalizeText(failureSummary),
+              }))
+              .sort((a, b) => nodeKey(a).localeCompare(nodeKey(b))),
+          })
+
+          const violations = await dropInactiveColorContrastNodes(
+            page,
+            result.violations
+          )
+          for (const violation of violations) {
+            pageFindings.push(toFinding('axe', violation))
+          }
+          for (const incomplete of result.incomplete) {
+            if (reviewRules.includes(incomplete.id)) {
+              pageReviewFindings.push(toFinding('axe-review', incomplete))
+            }
           }
         }
       }
     } catch (error) {
+      const variant = [
+        ...(brand !== firstBrand ? [brand] : []),
+        ...(colorScheme !== 'light' ? [colorScheme] : []),
+      ]
       error.page =
-        colorScheme === 'light' ? path : `${path} (${colorScheme})`
+        variant.length > 0 ? `${path} (${variant.join(', ')})` : path
       throw error
     }
 
@@ -159,6 +189,7 @@ async function main() {
     axeReviewFindings: reviewFindings,
     scannedPages: paths.length,
     colorSchemes,
+    brands,
   })
   const changes = args.previous
     ? formatPortalAccessibilityChanges(
@@ -234,10 +265,15 @@ async function switchColorScheme(page, colorScheme) {
   await page
     .locator(`body.eufemia-theme__color-scheme--${colorScheme}`)
     .waitFor({ state: 'attached', timeout: 10000 })
+  await finishAnimations(page)
+}
+
+// Fading tooltips and color transitions would else be measured halfway
+async function finishAnimations(page) {
   await page.evaluate(
     () =>
       new Promise((resolve) => {
-        // Wait for the render, then skip the color transitions it started
+        // Wait for the render, then skip the animations it started
         requestAnimationFrame(() =>
           requestAnimationFrame(() => {
             for (const animation of document.getAnimations()) {

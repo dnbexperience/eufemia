@@ -4430,6 +4430,106 @@ describe('useFieldProps', () => {
     expect(result.current.error).toBeInstanceOf(Error)
   })
 
+  describe('with NaN as the value', () => {
+    it('should render a NaN item in Iterate.Array without an update loop', () => {
+      const onChange = vi.fn()
+
+      render(
+        <Form.Handler defaultData={{ list: [NaN] }} onChange={onChange}>
+          <Iterate.Array path="/list">
+            <Field.Number itemPath="/" />
+          </Iterate.Array>
+        </Form.Handler>
+      )
+
+      expect(document.querySelector('input')).toHaveValue('')
+      expect(onChange).not.toHaveBeenCalled()
+    })
+
+    it('should handle an item value that becomes NaN later', () => {
+      let update = null
+      const SetData = () => {
+        update = Form.useData().update
+        return null
+      }
+
+      render(
+        <Form.Handler defaultData={{ list: [{ share: 1 }] }}>
+          <SetData />
+          <Iterate.Array path="/list">
+            <Field.Number itemPath="/share" />
+          </Iterate.Array>
+        </Form.Handler>
+      )
+
+      expect(document.querySelector('input')).toHaveValue('1')
+
+      act(() => {
+        update('/list/0/share', () => 0 / 0)
+      })
+
+      expect(document.querySelector('input')).toHaveValue('')
+    })
+
+    it('should let the user replace a NaN item with a number', async () => {
+      const onChange = vi.fn()
+
+      render(
+        <Form.Handler defaultData={{ list: [NaN] }} onChange={onChange}>
+          <Iterate.Array path="/list">
+            <Field.Number itemPath="/" />
+          </Iterate.Array>
+        </Form.Handler>
+      )
+
+      await userEvent.type(document.querySelector('input'), '12')
+
+      expect(document.querySelector('input')).toHaveValue('12')
+      expect(onChange).toHaveBeenLastCalledWith(
+        { list: [12] },
+        expect.anything()
+      )
+    })
+
+    it('should replace a NaN path value with the defaultValue', () => {
+      let data = null
+      const GetData = () => {
+        data = Form.useData().data
+        return null
+      }
+
+      render(
+        <Form.Handler defaultData={{ n: NaN }}>
+          <GetData />
+          <Field.Number path="/n" defaultValue={7} />
+        </Form.Handler>
+      )
+
+      expect(document.querySelector('input')).toHaveValue('7')
+      expect(data).toEqual({ n: 7 })
+    })
+
+    it('should replace a NaN item value with the defaultValue', () => {
+      let data = null
+      const GetData = () => {
+        data = Form.useData().data
+        return null
+      }
+
+      render(
+        <Form.Handler defaultData={{ list: [{ share: NaN }] }}>
+          <GetData />
+          <Iterate.Array path="/list">
+            <Field.Number itemPath="/share" defaultValue={7} />
+          </Iterate.Array>
+        </Form.Handler>
+      )
+
+      expect(document.querySelector('input')).toHaveValue('7')
+      expect(data).toEqual({ list: [{ share: 7 }] })
+    })
+  })
+
   describe('onChangeValidator', () => {
     it('should return error when onChangeValidator callback returns error', async () => {
       const { result, rerender } = renderHook(

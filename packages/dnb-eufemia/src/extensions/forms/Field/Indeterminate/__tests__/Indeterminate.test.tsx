@@ -996,4 +996,21 @@ describe('Indeterminate', () => {
 
     expect(onSubmit).toHaveBeenCalledTimes(1)
   })
+
+  it('should set className only on the field block', () => {
+    render(
+      <Field.Indeterminate
+        dependencePaths={['/child1']}
+        label="Indeterminate label"
+        className="custom-class"
+      />
+    )
+
+    const elements = document.querySelectorAll('.custom-class')
+    expect(elements).toHaveLength(1)
+    expect(elements[0]).toHaveClass(
+      'dnb-forms-field-block',
+      'dnb-forms-field-toggle'
+    )
+  })
 })

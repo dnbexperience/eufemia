@@ -1406,7 +1406,7 @@ describe('Form.Handler', () => {
 
       expect(inputElement).toBeDisabled()
 
-      // Ensure we loose focus
+      // Ensure we lose focus
       inputElement.removeAttribute('disabled')
       act(() => {
         inputElement.blur()

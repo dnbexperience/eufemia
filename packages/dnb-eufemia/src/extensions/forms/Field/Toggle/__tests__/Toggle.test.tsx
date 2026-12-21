@@ -2011,4 +2011,36 @@ describe('Field.Toggle', () => {
       })
     }
   )
+
+  describe.each([
+    'checkbox',
+    'switch',
+    'button',
+    'checkbox-button',
+    'buttons',
+    'radio-button',
+    'radio',
+  ] as const)('variant: %s', (variant) => {
+    it('should set className only on the field block', () => {
+      render(
+        <Field.Toggle
+          valueOn="on"
+          valueOff="off"
+          variant={variant}
+          label="Toggle label"
+          className="custom-class"
+        />
+      )
+
+      const elements = document.querySelectorAll('.custom-class')
+      expect(elements).toHaveLength(1)
+      expect(elements[0]).toHaveClass(
+        'dnb-forms-field-block',
+        'dnb-forms-field-toggle'
+      )
+      expect(
+        document.querySelectorAll('.dnb-forms-field-toggle')
+      ).toHaveLength(1)
+    })
+  })
 })

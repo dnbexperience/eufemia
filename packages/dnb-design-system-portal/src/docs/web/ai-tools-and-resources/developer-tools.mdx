@@ -129,7 +129,7 @@ export default [
 
 ### Stylelint
 
-Use the recommended preset to enable all rules:
+Use the recommended preset to enable `eufemia/no-deprecated-color-variables`, `eufemia/token-name-policy` and `eufemia/no-undefined-custom-property`:
 
 ```js
 import eufemiaStylelint from '@dnb/eufemia/plugins/stylelint.js'
@@ -158,6 +158,9 @@ Available rules:
 
 - **`eufemia/no-deprecated-color-variables`** — Warns when deprecated `--color-*` CSS variables are used. Suggests design tokens instead.
 - **`eufemia/token-name-policy`** — Validates `--token-*` naming conventions: prefix, category, color semantics, theme prefixes, cross-brand parity, and more. Accepts a `themePrefixes` option to map brand names to their CSS variable prefixes.
+- **`eufemia/no-undefined-custom-property`** — Reports `var(--name)` without a fallback when `--name` is never defined. A custom property counts as defined when Eufemia defines it or when the linted file declares it, so properties that your application defines in other files are reported too. Add them to the `ignoreProperties` option, as exact names (`'--my-color'`) or as regular expressions (`'/^--my-/'`). Set `reportFallbacks: true` to also report `var(--name, fallback)` when `--name` is never defined.
+- **`eufemia/no-unused-use`** — Reports a Sass `@use '…' as name` when the file never uses `name`. Not part of the recommended preset.
+- **`eufemia/no-unsafe-focus-visible`** — Reports `:focus-visible` inside `:not()`, and `:focus-visible` in a selector list with other selectors. Safari before 15.4 drops every rule that uses `:focus-visible`, including the other selectors in the list. Put `:focus-visible` selectors in their own rule. Not part of the recommended preset.
 
 ### Review rule metadata
 
@@ -204,4 +207,4 @@ export default {
 }
 ```
 
-Both plugins ship with one rule: `no-deprecated-color-variables`. It reports deprecated `--color-*` CSS variables and guides towards design tokens instead.
+The ESLint plugin ships with one rule: `no-deprecated-color-variables`. The Stylelint plugin has the same rule. It reports deprecated `--color-*` CSS variables and guides towards design tokens instead.

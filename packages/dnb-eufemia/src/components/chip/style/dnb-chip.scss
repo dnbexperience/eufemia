@@ -3,6 +3,9 @@
 // Firefox before 121 and Safari before 15.4 do not support :has(). They drop
 // every rule that uses it, also the other selectors in the list. So the
 // button selectors get their own rule.
+// Removable chips always show the selected look, without `aria-pressed`.
+$selected: ":is([aria-pressed='true'], .dnb-chip__button--removable)";
+
 @mixin chipState($input, $button) {
   &:has(input#{$input}) {
     @content;
@@ -85,7 +88,7 @@
 
     @include utilities.forcedColorsOutline(0.0625rem, inset);
 
-    @include chipState(':checked', "[aria-pressed='true']") {
+    @include chipState(':checked', '#{$selected}') {
       --chip-border: var(
         --chip-selected-border,
         var(--token-color-component-button-stroke-selected)
@@ -140,7 +143,7 @@
 
     @include chipState(
       ':checked:not(:disabled):hover',
-      "[aria-pressed='true']:not(:disabled):hover"
+      '#{$selected}:not(:disabled):hover'
     ) {
       @media (any-hover: hover) {
         &:not(
@@ -183,7 +186,7 @@
 
     @include chipState(
       ':checked:not(:disabled):active',
-      "[aria-pressed='true']:not(:disabled):active"
+      '#{$selected}:not(:disabled):active'
     ) {
       --chip-control-border: var(--token-color-stroke-action-pressed);
       --chip-control-border-width: var(
@@ -224,10 +227,7 @@
       --chip-action-color: var(--token-color-icon-action-disabled);
     }
 
-    @include chipState(
-      ':disabled:checked',
-      ":disabled[aria-pressed='true']"
-    ) {
+    @include chipState(':disabled:checked', ':disabled#{$selected}') {
       --chip-border: var(--token-color-stroke-neutral-base);
       --chip-border-width: 0.125rem;
       --chip-background: var(--token-color-background-neutral-subtle);
@@ -239,7 +239,7 @@
     }
 
     @media (forced-colors: active) {
-      @include chipState(':checked', "[aria-pressed='true']") {
+      @include chipState(':checked', '#{$selected}') {
         outline: 0.1875rem solid Highlight;
         outline-offset: -0.1875rem;
       }
@@ -284,7 +284,8 @@
     min-width: 0;
   }
 
-  &--addable:not(.dnb-checkbox):not(.dnb-radio) {
+  &--addable:not(.dnb-checkbox):not(.dnb-radio),
+  &--removable {
     display: inline-flex;
     flex-direction: column;
   }
@@ -294,7 +295,7 @@
       --token-color-component-button-stroke-action-destructive
     );
 
-    &[aria-pressed='true'] {
+    &#{$selected} {
       --chip-background: var(--token-color-background-error-subtle);
     }
 
@@ -312,7 +313,7 @@
     }
 
     @media (any-hover: hover) {
-      &[aria-pressed='true']:hover:not(
+      &#{$selected}:hover:not(
           :where(
             html[data-whatintent='touch'] *,
             html[data-whatintent='keyboard'] *
@@ -330,7 +331,7 @@
       );
     }
 
-    &[aria-pressed='true']:active {
+    &#{$selected}:active {
       --chip-background: var(
         --token-color-component-button-background-action-destructive-pressed-subtle
       );
@@ -546,7 +547,8 @@
   }
 
   &--default,
-  &--addable {
+  &--addable,
+  &--removable {
     .dnb-checkbox__inner,
     .dnb-checkbox__shell,
     .dnb-radio__shell {
@@ -567,7 +569,8 @@
     );
   }
 
-  &--addable {
+  &--addable,
+  &--removable {
     --chip-hover-border: var(
       --token-color-component-button-icon-action-hover
     );
@@ -720,7 +723,7 @@
     display: none;
   }
 
-  &__button[aria-pressed='true'] &__add {
+  &__button#{$selected} &__add {
     display: none;
   }
 
@@ -728,7 +731,7 @@
     display: inline-block;
   }
 
-  &__button[aria-pressed='true'] &__remove {
+  &__button#{$selected} &__remove {
     display: inline-block;
   }
 
@@ -761,7 +764,7 @@
       color: HighlightText;
     }
 
-    &__button[aria-pressed='true'] &__action {
+    &__button#{$selected} &__action {
       background-color: Highlight;
       color: HighlightText;
     }
@@ -779,7 +782,7 @@
       color: Canvas;
     }
 
-    &__button:disabled[aria-pressed='true'] &__action {
+    &__button:disabled#{$selected} &__action {
       background-color: GrayText;
       color: Canvas;
     }

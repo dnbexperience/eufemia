@@ -199,6 +199,35 @@ const MyForm = () => {
 }
 ```
 
+### Track step views
+
+Use the `onStepEnter` event to know when a step becomes active, for example to send analytics events. It is called once for the initial step, and each time a different step is shown – also when the user goes back. Unlike `onStepChange`, it is also called for the initial step, it is called after the new step is shown, and it is not called when `preventNavigation` stops the navigation.
+
+```tsx
+import { Form, Wizard } from '@dnb/eufemia/extensions/forms'
+
+const MyForm = () => {
+  return (
+    <Form.Handler>
+      <Wizard.Container
+        onStepEnter={(index, { id }) => {
+          // Send an analytics event for the step
+        }}
+      >
+        <Wizard.Step title="Step 1" id="personal-details">
+          ...
+        </Wizard.Step>
+        <Wizard.Step title="Step 2" id="summary">
+          ...
+        </Wizard.Step>
+      </Wizard.Container>
+    </Form.Handler>
+  )
+}
+```
+
+Give each step an `id`, so the event tells which step was shown, also when steps are added or removed with `includeWhen`. When you use one of the [location hooks](/web/forms/Wizard/location-hooks/), set `initialActiveIndex` with `getIndex() || 0`, so the event is called only for the step given in the URL. `getIndex` returns `NaN` when the URL has no step. The wizard then opens on the step in the URL, also when the user has not completed the steps before it. See [Controlling the wizard steps](#controlling-the-wizard-steps) for how their validation runs on submit.
+
 ### Modes
 
 - The `strict` mode is the default. The user can only navigate forward using the [Wizard.NextButton](/web/forms/Wizard/NextButton/), not via the menu. However, the previous step remains active, allowing the user to go back at any time—even if there are errors in the current step.

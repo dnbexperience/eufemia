@@ -931,17 +931,24 @@ jobs:
             -f "client_payload[request_id]=$request_id"
 
           echo 'Waiting for the internal Portal search cleanup'
+          deadline=$((SECONDS + 600))
           while true; do
-            run=$(gh api --hostname dnb.ghe.com \
-              "repos/$GHE_REPO/actions/workflows/portal-search.yml/runs?event=repository_dispatch&branch=deploy&per_page=50" | \
-              jq -r --arg title "Prune Portal search ($request_id)" \
-                'first(.workflow_runs[] | select(.display_title == $title and .status == "completed") | .conclusion) // ""')
+            if ! run=$(gh api --hostname dnb.ghe.com \
+              "repos/$GHE_REPO/actions/workflows/portal-search.yml/runs?event=repository_dispatch&branch=deploy&per_page=50" \
+              --jq "first(.workflow_runs[] | select(.display_title == \"Prune Portal search ($request_id)\" and .status == \"completed\") | .conclusion) // \"\""); then
+              echo '::error::Could not read the internal Portal search cleanup runs. GHE_DEPLOY_PAT needs Actions read on the MCP deploy repository.'
+              exit 1
+            fi
             if [[ -n "$run" ]]; then
               if [[ "$run" != success ]]; then
                 echo '::error::Check the cleanup run in the internal Portal search workflow.'
                 exit 1
               fi
               break
+            fi
+            if [[ $SECONDS -ge $deadline ]]; then
+              echo '::error::The internal Portal search cleanup did not finish in time.'
+              exit 1
             fi
             sleep 10
           done

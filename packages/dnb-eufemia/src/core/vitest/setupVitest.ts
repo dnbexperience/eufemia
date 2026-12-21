@@ -8,13 +8,12 @@
  * - Fails tests that log act() warnings or unexpected Eufemia warnings
  */
 
-import { format } from 'node:util'
-import { expect, beforeEach, beforeAll, afterAll } from 'vitest'
+import { expect, beforeEach, afterEach } from 'vitest'
 import '@testing-library/jest-dom/vitest'
 import { waitFor } from '@testing-library/react'
+import { setupWarningGate } from './setupWarningGate'
 
-// Tell React 18+ that this environment supports act()
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+setupWarningGate()
 
 // Clean up the DOM between tests
 beforeEach(() => {
@@ -79,69 +78,16 @@ if (typeof window !== 'undefined') {
   window.scrollBy = () => undefined
 }
 
-// Collect act() and Eufemia warnings, so the test that caused them fails
-const originalError = console.error
-const originalLog = console.log
-
-// ANSI escape prefix used by Eufemia's warn() helper
-const eufemiaAnsiPrefix =
-  '\u001b[0m\u001b[1m\u001b[38;5;23m\u001b[48;5;152m'
-
-const actWarningPattern =
-  /not wrapped in act|not configured to support act|suspended inside an `act` scope/
-
-const actWarnings: Array<string> = []
-const unexpectedEufemiaWarnings: Array<string> = []
-
-beforeAll(() => {
-  console.error = (...args) => {
-    const msg = String(args[0] ?? '')
-    if (actWarningPattern.test(msg) && expect.getState().currentTestName) {
-      actWarnings.push(format(...args))
-      return // stop here
-    }
-    originalError.call(console, ...args)
-  }
-
-  console.log = (...args) => {
-    const first = String(args[0] ?? '')
-    if (
-      first.startsWith(eufemiaAnsiPrefix) &&
-      expect.getState().currentTestName
-    ) {
-      unexpectedEufemiaWarnings.push(format(...args.slice(1)))
-      return // stop here
-    }
-    originalLog.call(console, ...args)
-  }
+// In jsdom, HeightAnimation (Accordion, Table rows, Form sections and more)
+// skips its animation only when content toggles within 100 ms of the first
+// render (`bypassTime`). On a busy machine more time passes, so a test can
+// assert while content is still opening or closing, or the animation timer
+// can update state outside act(). Let height animations finish at once in
+// every test. A file or test can still set its own value.
+beforeEach(() => {
+  globalThis.animationDuration = -1
 })
 
-// Runs after all afterEach hooks, so a failure does not skip cleanup
-beforeEach(({ onTestFinished }) => {
-  onTestFinished(() => {
-    const messages: Array<string> = []
-
-    if (actWarnings.length > 0) {
-      messages.push(
-        'React act() warning. Wrap the code that updates state in act(), or wait for the update with waitFor or findBy queries:\n\n' +
-          actWarnings.splice(0).join('\n\n')
-      )
-    }
-
-    if (unexpectedEufemiaWarnings.length > 0) {
-      messages.push(
-        'Unexpected Eufemia warning. Fix the cause, or use spyOnEufemiaWarn() and assert the warning when the test expects it:\n\n' +
-          unexpectedEufemiaWarnings.splice(0).join('\n')
-      )
-    }
-
-    if (messages.length > 0) {
-      throw new Error(messages.join('\n\n'))
-    }
-  })
-})
-
-afterAll(() => {
-  console.error = originalError
-  console.log = originalLog
+afterEach(() => {
+  globalThis.animationDuration = undefined
 })

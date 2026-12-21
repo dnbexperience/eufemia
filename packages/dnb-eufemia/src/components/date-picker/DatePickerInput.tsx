@@ -837,7 +837,10 @@ function DatePickerInput(externalProps: DatePickerInputProps) {
             })
           }}
           onBlur={() => {
-            focusMode.current = null
+            // SegmentedField calls onBlur one frame late, so focus may already be in the end field
+            if (focusMode.current === 'start') {
+              focusMode.current = null
+            }
             setFocusState('blur')
             onBlur?.({
               ...getReturnObject({
@@ -880,7 +883,10 @@ function DatePickerInput(externalProps: DatePickerInputProps) {
               })
             }}
             onBlur={() => {
-              focusMode.current = null
+              // SegmentedField calls onBlur one frame late, so focus may already be in the start field
+              if (focusMode.current === 'end') {
+                focusMode.current = null
+              }
               setFocusState('blur')
               onBlur?.({
                 ...getReturnObject({

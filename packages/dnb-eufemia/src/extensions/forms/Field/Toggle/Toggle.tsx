@@ -146,12 +146,10 @@ function Toggle(props: FieldToggleProps) {
     [handleChange, valueOn, valueOff]
   )
 
-  const cn = clsx('dnb-forms-field-toggle', className)
-
   const fieldBlockProps: FieldBlockProps = {
     ...sharedFieldBlockProps,
     forId: id,
-    className: cn,
+    className: clsx('dnb-forms-field-toggle', className),
     disabled,
     hideHelpButton,
     ...pickSpacingProps(props),
@@ -195,7 +193,6 @@ function Toggle(props: FieldToggleProps) {
             suffix={helpButton}
             {...mergeProps(
               {
-                className: cn,
                 onChange: handleCheckboxChange,
                 onClick: handleClick,
               },
@@ -223,7 +220,6 @@ function Toggle(props: FieldToggleProps) {
             suffix={helpButton}
             {...mergeProps(
               {
-                className: cn,
                 onChange: handleSwitchChange,
                 onClick: handleClick,
               },

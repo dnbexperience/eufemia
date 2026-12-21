@@ -98,6 +98,36 @@ export function prepareScreenshotVitestRun(
   }
 }
 
+/**
+ * Takes the `-t`/`--testNamePattern` values out of the vitest args, so
+ * they can be combined with the theme pattern. Vitest uses only one name
+ * pattern, so passing both would silently drop one of the two filters.
+ */
+export function extractTestNamePatterns(vitestArgs: string[]): {
+  patterns: string[]
+  rest: string[]
+} {
+  const patterns: string[] = []
+  const rest: string[] = []
+
+  for (let index = 0; index < vitestArgs.length; index++) {
+    const arg = vitestArgs[index]
+    const inline = arg.match(/^(?:-t|--testNamePattern)=(.*)$/)
+    if (inline) {
+      patterns.push(inline[1])
+    } else if (
+      (arg === '-t' || arg === '--testNamePattern') &&
+      index + 1 < vitestArgs.length
+    ) {
+      patterns.push(vitestArgs[++index])
+    } else {
+      rest.push(arg)
+    }
+  }
+
+  return { patterns, rest }
+}
+
 export function resolveScreenshotVitestRun(args: string[]) {
   const { themes, exclude, rest } = extractThemeArg(args)
   const { filters } = splitVitestArgs(rest)
@@ -108,12 +138,24 @@ export function resolveScreenshotVitestRun(args: string[]) {
   )
 
   if (themes.length > 0) {
+    const { patterns, rest: vitestArgs } = extractTestNamePatterns(
+      result.vitestArgs
+    )
+    const namePatterns = patterns
+      .map((pattern) => `(?=.*(?:${pattern}))`)
+      .join('')
+    const themePattern = buildThemeTestNamePattern(themes, exclude)
+
     return {
       ...result,
       vitestArgs: [
-        ...result.vitestArgs,
+        ...vitestArgs,
         '--testNamePattern',
-        buildThemeTestNamePattern(themes, exclude),
+        namePatterns
+          ? exclude
+            ? `^${namePatterns}${themePattern.slice(1)}`
+            : `^${namePatterns}(?=.*${themePattern})`
+          : themePattern,
       ],
     }
   }

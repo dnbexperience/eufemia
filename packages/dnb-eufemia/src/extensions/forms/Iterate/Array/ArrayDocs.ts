@@ -94,7 +94,7 @@ export const ArrayProperties: PropertiesTableProps = {
     status: 'optional',
   },
   containerMode: {
-    doc: 'Defines the container mode for all nested containers. Can be `view`, `edit` or `auto`. When using `auto`, it will automatically open if there is an error in the container. When a new item is added, the item before it will change to `view` mode, if it had no validation errors. Defaults to `auto`.',
+    doc: 'Defines the container mode for all nested containers. Can be `view`, `edit` or `auto`. When using `auto`, it will automatically open if there is an error in the container, or if the item value is empty (`undefined`, `null`, an empty string or an empty object). When a new item is added, the item before it will change to `view` mode, if it had no validation errors. Defaults to `auto`.',
     type: ['"view"', '"edit"', '"auto"'],
     status: 'optional',
   },

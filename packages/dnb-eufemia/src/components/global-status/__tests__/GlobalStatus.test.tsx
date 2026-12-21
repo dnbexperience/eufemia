@@ -159,6 +159,121 @@ describe('GlobalStatus component', () => {
     ).toBeInTheDocument()
   })
 
+  it('should update the close button, icon and className when the props change', async () => {
+    const props = {
+      id: 'prop-updates-close-button',
+      show: true,
+      noAnimation: true,
+      autoScroll: false,
+      title: 'Title',
+    }
+    const { rerender } = render(
+      <GlobalStatus
+        {...props}
+        hideCloseButton
+        icon={null}
+        className="initial-class"
+      />
+    )
+
+    const closeButton = () =>
+      document.querySelector('.dnb-global-status__close-button')
+    const icon = () =>
+      document.querySelector('.dnb-global-status__icon .dnb-icon')
+    const wrapper = () =>
+      document.querySelector('.dnb-global-status__wrapper')
+
+    expect(closeButton()).not.toBeInTheDocument()
+    expect(icon()).not.toBeInTheDocument()
+    expect(wrapper()).toHaveClass('initial-class')
+
+    rerender(
+      <GlobalStatus
+        {...props}
+        hideCloseButton={false}
+        closeText="Close now"
+        icon="info"
+        className="new-class"
+      />
+    )
+
+    await waitFor(() => {
+      expect(closeButton()).toBeInTheDocument()
+    })
+    expect(closeButton().textContent).toBe('Close now')
+    expect(icon()).toBeInTheDocument()
+    expect(wrapper()).toHaveClass('new-class')
+    expect(wrapper()).not.toHaveClass('initial-class')
+
+    rerender(
+      <GlobalStatus
+        {...props}
+        hideCloseButton
+        closeText="Close now"
+        icon="info"
+        className="new-class"
+      />
+    )
+
+    await waitFor(() => {
+      expect(closeButton()).not.toBeInTheDocument()
+    })
+
+    // A removed prop falls back to its default again
+    rerender(<GlobalStatus {...props} />)
+
+    await waitFor(() => {
+      expect(closeButton()).toBeInTheDocument()
+    })
+    expect(closeButton().textContent).toBe('Lukk')
+    expect(wrapper()).not.toHaveClass('new-class')
+  })
+
+  it('should update statusAnchorText and attributes when the props change', async () => {
+    const props = {
+      id: 'prop-updates-other',
+      show: true,
+      noAnimation: true,
+      autoScroll: false,
+      state: 'information' as const,
+      items: [
+        {
+          text: 'Item',
+          statusAnchorUrl: '#item',
+          statusAnchorLabel: 'field',
+        },
+      ],
+    }
+    const { rerender } = render(
+      <GlobalStatus
+        {...props}
+        statusAnchorText="Initial %s"
+        data-testid="initial"
+      />
+    )
+
+    const anchor = () =>
+      document.querySelector('.dnb-global-status a').textContent
+
+    expect(anchor()).toBe('Initial field')
+
+    rerender(
+      <GlobalStatus
+        {...props}
+        statusAnchorText="New %s"
+        data-testid="new"
+      />
+    )
+
+    await waitFor(() => {
+      expect(anchor()).toBe('New field')
+    })
+    expect(document.querySelector('.dnb-global-status')).toHaveAttribute(
+      'data-testid',
+      'new'
+    )
+  })
+
   it('should keep changed items when the title changes', async () => {
     const { rerender } = render(
       <GlobalStatus
@@ -344,6 +459,59 @@ describe('GlobalStatus component', () => {
     expect(
       document.querySelector('.dnb-global-status__wrapper')
     ).toHaveAttribute('aria-live', 'off')
+  })
+
+  it('should keep a changed title and Add content when a GlobalStatus.Add with inline props renders again', async () => {
+    const App = ({ title }: { title: string }) => (
+      <>
+        <GlobalStatus
+          id="inline-add"
+          show
+          noAnimation
+          autoScroll={false}
+          title={title}
+        />
+        <GlobalStatus.Add
+          id="inline-add"
+          statusId="inline-add-item"
+          items={[
+            { text: `Added item for ${title}`, itemId: 'added-item' },
+          ]}
+        />
+      </>
+    )
+
+    const { rerender } = render(<App title="First title" />)
+
+    const title = () =>
+      document.querySelector('.dnb-global-status__title').textContent
+    const item = () =>
+      document.querySelector('.dnb-global-status li').textContent
+
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll('.dnb-global-status li')
+      ).toHaveLength(1)
+    })
+    expect(title()).toContain('First title')
+    expect(item()).toContain('Added item for First title')
+
+    rerender(<App title="Second title" />)
+
+    await waitFor(() => {
+      expect(title()).toContain('Second title')
+    })
+
+    // Wait for the buffered update of GlobalStatus.Add as well
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20))
+    })
+
+    expect(title()).toContain('Second title')
+    expect(item()).toContain('Added item for Second title')
+    expect(
+      document.querySelectorAll('.dnb-global-status li')
+    ).toHaveLength(1)
   })
 
   it('should have correct content after a controller add', () => {
@@ -1038,6 +1206,74 @@ describe('GlobalStatus component', () => {
     })
   })
 
+  it('should render frozen items without changing them', async () => {
+    const items = Object.freeze([
+      Object.freeze({ text: 'Item A' }),
+      Object.freeze({ text: 'Item B' }),
+    ])
+
+    render(
+      <GlobalStatus
+        id="frozen-items"
+        show
+        noAnimation
+        autoScroll={false}
+        title="Title"
+        items={items as unknown as GlobalStatusProps['items']}
+      />
+    )
+
+    expect(
+      Array.from(document.querySelectorAll('.dnb-global-status li')).map(
+        (element) => element.textContent
+      )
+    ).toEqual(['Item A', 'Item B'])
+
+    render(
+      <GlobalStatus.Add
+        id="frozen-items"
+        statusId="frozen-add"
+        title="Added"
+        items={
+          Object.freeze([
+            Object.freeze({ text: 'Item C' }),
+          ]) as unknown as GlobalStatusProps['items']
+        }
+      />
+    )
+
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll('.dnb-global-status li')
+      ).toHaveLength(3)
+    })
+  })
+
+  it('should not change the given items when item is also given', async () => {
+    const items = [{ text: 'Item A' }]
+    const props = {
+      id: 'item-and-items',
+      show: true,
+      noAnimation: true,
+      autoScroll: false,
+      items,
+      item: { text: 'Item B' },
+    }
+    const { rerender } = render(<GlobalStatus {...props} title="Title" />)
+
+    rerender(<GlobalStatus {...props} title="New title" />)
+
+    await waitFor(() => {
+      expect(
+        document.querySelector('.dnb-global-status__title').textContent
+      ).toContain('New title')
+    })
+    expect(
+      document.querySelectorAll('.dnb-global-status li')
+    ).toHaveLength(2)
+    expect(items).toEqual([{ text: 'Item A' }])
+  })
+
   it('should generate itemId form React Element', async () => {
     const StatusAsComponent = ({
       children,
@@ -1505,6 +1741,26 @@ describe('GlobalStatus component', () => {
     expect(
       document.querySelector('.dnb-global-status__close-button')
     ).toHaveClass('dnb-button--tertiary')
+  })
+
+  it('should let the title use the space of a hidden close button', () => {
+    const { rerender } = render(
+      <GlobalStatus title="Title" show noAnimation />
+    )
+
+    const title = document.querySelector('.dnb-global-status__title')
+    expect(title).not.toHaveClass(
+      'dnb-global-status__title--no-close-button'
+    )
+
+    rerender(
+      <GlobalStatus title="Title" show noAnimation hideCloseButton />
+    )
+
+    expect(
+      document.querySelector('.dnb-global-status__close-button')
+    ).not.toBeInTheDocument()
+    expect(title).toHaveClass('dnb-global-status__title--no-close-button')
   })
 
   it('should render the close button in the default size', () => {

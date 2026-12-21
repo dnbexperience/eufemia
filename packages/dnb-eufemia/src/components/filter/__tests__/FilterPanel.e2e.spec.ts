@@ -53,5 +53,5 @@ test('panel close action follows content and viewport height', async ({
   })
   await expect(clearButton.locator('.dnb-icon')).toHaveCount(0)
   await clearButton.click()
-  await expect(shortPanel.locator('.dnb-tag')).toHaveCount(0)
+  await expect(shortPanel.locator('.dnb-chip__button')).toHaveCount(0)
 })

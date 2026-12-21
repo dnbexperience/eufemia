@@ -108,18 +108,18 @@ The selection interface appears in a popover overlay, keeping your form clean an
 
 #### Selected items display
 
-Shows currently selected items as removable tags when `showSelectedTags` is enabled.
+Shows currently selected items as removable chips when `showSelectedTags` is enabled.
 
 #### Collapsible selected items
 
 When `showSelectedTags` is enabled and the **total number of available items** exceeds `selectedItemsCollapsibleThreshold` (default: `10`), the selected items are hidden by default and a collapsible header appears with two controls:
 
-- **Toggle button**: Shows the count of selected items relative to the total (e.g. _"22 of 30 selected"_) with a rotating chevron icon. Announces its state to screen readers via `aria-expanded`. Click to expand or collapse the tag list.
+- **Toggle button**: Shows the count of selected items relative to the total (e.g. _"22 of 30 selected"_) with a rotating chevron icon. Announces its state to screen readers via `aria-expanded`. Click to expand or collapse the chip list.
 - **Clear all button**: A tertiary button with a close icon that deselects all items at once. Hidden when nothing is selected.
 
-The tag list expands and collapses with a smooth height animation.
+The chip list expands and collapses with a smooth height animation.
 
-Set `openOnFind` to let browser find-in-page expand matching selected tags. This uses [HeightAnimation](/web/components/height-animation/accessibility/); see its accessibility notes for behavior details and browser support.
+Set `openOnFind` to let browser find-in-page expand matching selected chips. This uses [HeightAnimation](/web/components/height-animation/accessibility/); see its accessibility notes for behavior details and browser support.
 
 Set `selectedItemsCollapsibleThreshold` to a custom number to control when the collapsible header kicks in:
 
@@ -137,7 +137,7 @@ When `showSearchField` is enabled, users can filter through items by typing in t
 
 #### Scrollable inline item list
 
-Use `maxHeight` with the `inline` variant to constrain only the options list. The selected tags and search field remain visible while the options scroll. The property accepts any CSS `max-height` value, such as `maxHeight="28rem"`. Numbers are interpreted as rem.
+Use `maxHeight` with the `inline` variant to constrain only the options list. The selected chips and search field remain visible while the options scroll. The property accepts any CSS `max-height` value, such as `maxHeight="28rem"`. Numbers are interpreted as rem.
 
 #### Item details
 
@@ -197,6 +197,12 @@ Use the `search` prop to configure search behavior. This example uses `numbers: 
 
 <Examples.WithSearchOptions />
 
+### With a text when nothing is selected
+
+By default, the field shows how many items are selected, such as "0 of 3 selected". Use `placeholder` to show another text when nothing is selected. For example, a filter can show "All accounts" when no account is selected, because an empty filter includes all accounts.
+
+<Examples.WithPlaceholder />
+
 ### With custom items
 
 Set `resolveCustomItem` to let users add an item when a search has no results. The function receives the trimmed query and returns a unique `value` and a display `title` and optional `description`, or `undefined` to show a hint to keep typing. Enable `showSearchField` and leave search filtering on.
@@ -217,7 +223,7 @@ The `inline` variant renders the item list inline without a popover. This is use
 
 ### With scrollable item list
 
-Set `maxHeight` to constrain the inline item list. Only the options scroll, while selected tags and the search field remain visible.
+Set `maxHeight` to constrain the inline item list. Only the options scroll, while selected chips and the search field remain visible.
 
 <Examples.ScrollableInline />
 

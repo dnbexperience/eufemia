@@ -105,6 +105,26 @@ export const spacingProperties: PropertiesTableProps[string] = {
   status: 'optional',
 }
 
+// Stat does not read the Provider `currency`, and has no `before` default for
+// `currencyDisplay="code"`, so it does not reuse the NumberFormat texts.
+export const currencyProperty: PropertiesTableProps[string] = {
+  doc: 'Currency code (ISO 4217) or `true` to use `NOK`. Defaults to `true` when using `Stat.Currency`.',
+  type: ['string', 'boolean'],
+  status: 'optional',
+}
+
+export const currencyPositionProperty: PropertiesTableProps[string] = {
+  doc: 'Use either `before` or `after` to change/define the position of the currency. Defaults to `auto` (Browser API defaults, but with an exception: if the locale ends with `no`, `nb` or `nn`, such as `nb-NO`, use after as the default position). When `currencyPosition` is not set, and `signDisplay` is `always` or `suffix` starts with `/`, the currency is placed after the amount.',
+  type: 'string',
+  status: 'optional',
+}
+
+export const decimalsProperty: PropertiesTableProps[string] = {
+  doc: 'Set a number to define the number of decimals. Like `decimals={0}` will ensure that decimals are simply not shown. Defaults to `0`.',
+  type: 'number',
+  status: 'optional',
+}
+
 export const SharedValueProperties: PropertiesTableProps = {
   ...pickNumberFormatProps(NumberFormatNumberProperties, [
     'value',
@@ -119,6 +139,7 @@ export const SharedValueProperties: PropertiesTableProps = {
     'skeleton',
     'options',
   ]),
+  decimals: decimalsProperty,
   fontSize: amountFontSizeProperty,
   mainSize: mainSizeProperty,
   mainWeight: mainWeightProperty,

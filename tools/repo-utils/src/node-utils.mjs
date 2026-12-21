@@ -3,11 +3,37 @@ const isCICheck = () => {
   return ci === 'true' || ci === '1'
 }
 
+// Vitest options that require a value. Written without "=", such as
+// `-t "my test"`, their value is the next argument, not a file filter.
+const flagsWithValue = new Set([
+  '-t',
+  '--testNamePattern',
+  '-c',
+  '--config',
+  '-r',
+  '--root',
+  '--project',
+  '--dir',
+  '--reporter',
+  '--outputFile',
+  '--exclude',
+  '--environment',
+  '--pool',
+  '--maxWorkers',
+  '--testTimeout',
+  '--hookTimeout',
+  '--bail',
+  '--retry',
+  '--shard',
+  '--mode',
+])
+
 const splitVitestArgs = (args) => {
   const filters = []
   const vitestArgs = []
 
-  for (const arg of args) {
+  for (let index = 0; index < args.length; index++) {
+    const arg = args[index]
     if (arg.startsWith('-')) {
       // Normalize bare --update/-u to --update=true so the flag
       // does not consume the next positional file argument.
@@ -15,6 +41,9 @@ const splitVitestArgs = (args) => {
         vitestArgs.push('--update=true')
       } else {
         vitestArgs.push(arg)
+        if (flagsWithValue.has(arg) && index + 1 < args.length) {
+          vitestArgs.push(args[++index])
+        }
       }
     } else {
       filters.push(arg)
@@ -22,6 +51,15 @@ const splitVitestArgs = (args) => {
   }
 
   return { filters, vitestArgs }
+}
+
+// Some Vitest options take an optional value, such as `--silent [value]`,
+// `--changed [since]` and `--inspect [[host:]port]`. Vitest then reads a
+// test file that follows them as their value: `--silent <file>` stops with
+// "Unexpected value", and `--changed <file>` runs without the file filter.
+// Put the test files first, so these options never come before a file.
+const buildVitestCliArgs = (testFiles, vitestArgs) => {
+  return [...testFiles, ...vitestArgs]
 }
 
 const matchFiltersToFiles = (filters, candidateFiles) => {
@@ -64,6 +102,7 @@ const prepareVitestRun = (args, matchingFilesByFilter) => {
 
 export const isCI = isCICheck()
 export {
+  buildVitestCliArgs,
   isCICheck,
   matchFiltersToFiles,
   prepareVitestRun,

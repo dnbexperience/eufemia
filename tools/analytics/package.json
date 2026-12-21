@@ -23,7 +23,7 @@
   },
   "devDependencies": {
     "@types/aws-lambda": "8.10.164",
-    "esbuild": "0.25.5",
+    "esbuild": "0.28.1",
     "vitest": "4.1.12"
   },
   "volta": {

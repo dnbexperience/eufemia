@@ -74,4 +74,9 @@ export const WizardContainerEvents: PropertiesTableProps = {
     type: 'function',
     status: 'optional',
   },
+  onStepEnter: {
+    doc: 'Will be called when a step becomes active: once for the initial step, and each time a different step is shown. It gets the step `index` as the first argument, and as the second parameter an options object containing `totalSteps` and an `id` if given on the `Wizard.Step`. It is not called when the navigation is prevented, or when the step does not change. Useful for analytics.',
+    type: 'function',
+    status: 'optional',
+  },
 }

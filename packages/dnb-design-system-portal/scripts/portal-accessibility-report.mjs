@@ -6,6 +6,7 @@ export function createPortalAccessibilityReport({
   axeReviewFindings = [],
   scannedPages,
   colorSchemes = ['light'],
+  brands = ['ui'],
 }) {
   const findings = [
     ...duplicateIdFindings,
@@ -18,6 +19,7 @@ export function createPortalAccessibilityReport({
     summary: {
       pages: scannedPages,
       colorSchemes,
+      brands,
       duplicateIdGroups: duplicateIdFindings.length,
       axeGroups: axeFindings.length,
       axeReviewGroups: axeReviewFindings.length,
@@ -38,6 +40,7 @@ export function formatPortalAccessibilityReport(report) {
     ({ check }) => check === 'axe-review'
   )
   const colorSchemes = report.summary.colorSchemes ?? ['light']
+  const otherBrands = (report.summary.brands ?? ['ui']).slice(1)
   const lines = [
     '<!-- portal-accessibility-report -->',
     '# Portal accessibility and duplicate ID report',
@@ -47,6 +50,10 @@ export function formatPortalAccessibilityReport(report) {
         ? colorSchemes.includes('light')
           ? ' in light and dark mode'
           : ' in dark mode'
+        : ''
+    }${
+      otherBrands.length > 0
+        ? `, and checked the colors of the ${listFormat(otherBrands.map(brandName))} ${otherBrands.length === 1 ? 'brand' : 'brands'} too`
         : ''
     }.`,
     '',
@@ -288,11 +295,25 @@ function findingKey(finding) {
     finding.page,
     finding.id,
     ...(finding.colorScheme ? [finding.colorScheme] : []),
+    ...(finding.brand ? [`brand:${finding.brand}`] : []),
   ].join('\0')
 }
 
 function colorSchemeLabel(finding) {
+  if (finding.brand) {
+    return ` in ${brandName(finding.brand)} ${finding.colorScheme ?? 'light'} mode`
+  }
   return finding.colorScheme ? ` in ${finding.colorScheme} mode` : ''
+}
+
+function brandName(brand) {
+  return capitalize(brand)
+}
+
+function listFormat(values) {
+  return values.length > 1
+    ? `${values.slice(0, -1).join(', ')} and ${values.at(-1)}`
+    : values[0]
 }
 
 function findingFingerprint(finding) {
@@ -311,6 +332,7 @@ function compareFindings(a, b) {
       impactOrder.indexOf(b.impact ?? null) ||
     a.id.localeCompare(b.id) ||
     a.page.localeCompare(b.page) ||
+    (a.brand ?? '').localeCompare(b.brand ?? '') ||
     (a.colorScheme ?? '').localeCompare(b.colorScheme ?? '')
   )
 }
@@ -337,4 +359,46 @@ export function getAxeOptions() {
       },
     },
   }
+}
+
+// WCAG 1.4.3 does not apply to the text of an inactive component. A disabled
+// List item is only disabled by a class, so axe can't tell and reports its
+// dimmed text. Drop those color-contrast nodes, but keep the ones inside an
+// enabled control, because a user can still reach that control.
+export async function dropInactiveColorContrastNodes(page, violations) {
+  const kept = []
+
+  for (const violation of violations) {
+    if (violation.id !== 'color-contrast') {
+      kept.push(violation)
+      continue
+    }
+
+    const inactive = await page.evaluate(
+      (targets) =>
+        targets.map((target) => {
+          if (target.length !== 1) {
+            return false
+          }
+          const element = document.querySelector(target[0])
+          const enabledControl = element?.closest(
+            'a[href]:not([aria-disabled="true"]), button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"]):not([aria-disabled="true"])'
+          )
+          return Boolean(
+            element?.closest('.dnb-list__item--disabled') &&
+            !enabledControl
+          )
+        }),
+      violation.nodes.map(({ target }) => target)
+    )
+    const nodes = violation.nodes.filter(
+      (node, index) => inactive?.[index] !== true
+    )
+
+    if (nodes.length > 0) {
+      kept.push({ ...violation, nodes })
+    }
+  }
+
+  return kept
 }

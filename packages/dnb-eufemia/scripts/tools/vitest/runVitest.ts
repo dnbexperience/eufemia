@@ -1,6 +1,6 @@
 import { spawnSync } from 'child_process'
 
-import { resolveVitestRun } from './runVitestLib.ts'
+import { buildVitestCliArgs, resolveVitestRun } from './runVitestLib.ts'
 
 type Preset = {
   config?: string
@@ -60,8 +60,7 @@ const result = spawnSync(
     'vitest',
     ...(watch ? [] : ['run']),
     ...(preset.config ? ['--config', preset.config] : []),
-    ...vitestArgs,
-    ...testFiles,
+    ...buildVitestCliArgs(testFiles, vitestArgs),
   ],
   {
     stdio: 'inherit',

@@ -1,6 +1,27 @@
 @use '../../../../../style/core/utilities.scss' as utilities;
 
 .dnb-forms-field-multi-selection {
+  // Let the trigger shrink with its container, so long text gets an
+  // ellipsis instead of pushing the field outside the screen.
+  // Use a fixed floor and not 0 or 0%: 0 lets a table or another
+  // content-sized parent collapse short text to nothing, and a percentage
+  // counts as auto inside Flex layouts, so long text overflows there again.
+  &:not(.dnb-forms-field-multi-selection--inline) {
+    --field-block-grid-min-width: 10rem;
+
+    // A fixed width keeps long text inside its own box, so the label wraps
+    // first, the same as for other fields.
+    &.dnb-forms-field-block--content-width-medium,
+    &.dnb-forms-field-block--content-width-large,
+    &.dnb-forms-field-block--content-width-custom {
+      @include utilities.allAbove(small) {
+        .dnb-forms-field-block--layout-horizontal {
+          --field-block-grid-min-width: auto;
+        }
+      }
+    }
+  }
+
   &__container {
     display: flex;
     flex-direction: column;
@@ -12,6 +33,8 @@
     --popover-border-radius: var(--token-radius-xl);
 
     &.dnb-popover {
+      --inner-space: 0.5rem;
+
       min-width: auto;
     }
   }
@@ -198,14 +221,16 @@
     display: flex;
     flex-direction: column;
 
-    --content-width-offset: -2.5rem;
+    --content-width-offset: -1.5rem;
     --content-padding: calc(var(--inner-space) * 4);
 
     width: calc(
       var(--forms-field-width--large) + var(--content-width-offset)
     );
     @include utilities.allBelow('x-small') {
-      width: 70dvw;
+      // The extra 1rem makes up for the smaller inner space,
+      // so the popover keeps its width and the action buttons fit
+      width: calc(70dvw + 1rem);
     }
     max-height: calc(
       var(--popover-available-height, 90dvh) - var(--content-padding)
@@ -214,6 +239,10 @@
     .dnb-popover--no-inner-space & {
       --content-width-offset: 0.5rem;
       --content-padding: 0rem;
+
+      @include utilities.allBelow('x-small') {
+        width: 70dvw;
+      }
     }
 
     &:focus {
@@ -304,6 +333,11 @@
     justify-content: space-between;
     gap: 1.5rem;
     padding-top: 2rem;
+
+    @include utilities.allBelow('x-small') {
+      flex-wrap: wrap;
+      row-gap: 1rem;
+    }
   }
 
   &--inline {

@@ -1,11 +1,15 @@
 import type { PropertiesTableProps } from '../../shared/types'
 import { NumberFormatCurrencyProperties } from '../number-format/NumberFormatDocs'
-import { SharedValueProperties } from './StatDocsUtils'
+import {
+  currencyPositionProperty,
+  currencyProperty,
+  SharedValueProperties,
+} from './StatDocsUtils'
 
 export const CurrencyProperties: PropertiesTableProps = {
-  currency: NumberFormatCurrencyProperties.currency,
+  currency: currencyProperty,
   currencyDisplay: NumberFormatCurrencyProperties.currencyDisplay,
-  currencyPosition: NumberFormatCurrencyProperties.currencyPosition,
+  currencyPosition: currencyPositionProperty,
   children: {
     doc: 'The value to format, as an alternative to `value`. Only used when `value` is not set.',
     type: ['string', 'number'],

@@ -45,7 +45,7 @@ export const MultiSelectionProperties: PropertiesTableProps = {
     status: 'optional',
   },
   showSelectedTags: {
-    doc: 'Show selected items as removable tags inside the popover. When enabled and nothing is selected, a placeholder text is shown.',
+    doc: 'Show selected items as removable chips inside the popover. When enabled and nothing is selected, a placeholder text is shown.',
     type: ['boolean'],
     status: 'optional',
   },
@@ -70,8 +70,13 @@ export const MultiSelectionProperties: PropertiesTableProps = {
     status: 'optional',
   },
   openOnFind: {
-    doc: "Keeps collapsed selected tags findable by the browser's find-in-page feature. Matching content expands the selected tags. Defaults to `false`.",
+    doc: "Keeps collapsed selected chips findable by the browser's find-in-page feature. Matching content expands the selected chips. Defaults to `false`.",
     type: ['boolean'],
+    status: 'optional',
+  },
+  placeholder: {
+    doc: 'Text shown instead of the selection count when nothing is selected, for example `All accounts` when an empty filter means all accounts. Also replaces the text shown in place of the selected chips.',
+    type: 'React.ReactNode',
     status: 'optional',
   },
   minItems: {

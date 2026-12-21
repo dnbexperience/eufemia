@@ -10,6 +10,10 @@ export const matchFiltersToFiles: (
   filters: string[],
   candidateFiles: readonly string[]
 ) => Map<string, string[]>
+export const buildVitestCliArgs: (
+  testFiles: readonly string[],
+  vitestArgs: readonly string[]
+) => string[]
 export const splitVitestArgs: (args: string[]) => {
   filters: string[]
   vitestArgs: string[]

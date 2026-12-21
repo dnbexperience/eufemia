@@ -1087,7 +1087,16 @@ test.describe('Portal table of contents', () => {
     // A repeated fragment uses native navigation without a route change.
     await link.click()
     expect(await observedTooltips).toEqual([])
-    await expect(page.locator('#tableofcontentitem')).toBeFocused()
+    // Firefox 162 keeps the focus on the heading, while older versions move
+    // it to the anchor inside it. Either way, it stays on the destination.
+    await expect(
+      page
+        .getByRole('heading', {
+          name: 'TableOfContent.Item',
+          exact: true,
+        })
+        .and(page.locator(':focus-within'))
+    ).toHaveCount(1)
     await page.locator('#tableofcontentitem').blur()
     await page.locator('#tableofcontentitem').focus()
     await expect(
