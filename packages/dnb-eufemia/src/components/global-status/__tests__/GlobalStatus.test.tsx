@@ -710,6 +710,70 @@ describe('GlobalStatus component', () => {
     ).not.toBeInTheDocument()
   })
 
+  it('should remove the new status when statusId of GlobalStatus.Remove changes', async () => {
+    const id = 'custom-status-remove-change'
+
+    const List = ({ dismissed }: { dismissed: string }) => (
+      <>
+        <GlobalStatus autoScroll={false} id={id} />
+        <GlobalStatus.Add id={id} statusId="status-a" text="Message A" />
+        <GlobalStatus.Add id={id} statusId="status-b" text="Message B" />
+        <GlobalStatus.Remove
+          id={id}
+          statusId={dismissed}
+          bufferDelay={0}
+        />
+      </>
+    )
+
+    const { rerender } = render(<List dismissed="status-a" />)
+
+    expect(
+      document.querySelector('div.dnb-global-status__message')
+    ).toHaveTextContent('Message B')
+    expect(
+      document.querySelector('div.dnb-global-status__message')
+    ).not.toHaveTextContent('Message A')
+
+    rerender(<List dismissed="status-b" />)
+    await act(() => wait(10))
+
+    expect(
+      document.querySelector('div.dnb-global-status__message')
+    ).not.toBeInTheDocument()
+  })
+
+  it('should not open again when bufferDelay of GlobalStatus.Remove changes', async () => {
+    const id = 'custom-status-remove-delay'
+
+    render(
+      <>
+        <GlobalStatus autoScroll={false} autoClose={false} id={id} />
+        <GlobalStatus.Add id={id} statusId="status-a" text="Message A" />
+      </>
+    )
+
+    const wrapper = document.getElementById(id)
+    expect(wrapper).toHaveAttribute('aria-live', 'assertive')
+
+    const { rerender } = render(
+      <GlobalStatus.Remove id={id} statusId="status-a" bufferDelay={0} />
+    )
+    await act(() => wait(10))
+
+    expect(wrapper).toHaveAttribute('aria-live', 'off')
+
+    rerender(
+      <GlobalStatus.Remove id={id} statusId="status-a" bufferDelay={1} />
+    )
+    await act(() => wait(10))
+
+    expect(wrapper).toHaveAttribute('aria-live', 'off')
+    expect(
+      document.querySelector('div.dnb-global-status__message')
+    ).not.toBeInTheDocument()
+  })
+
   it('should handle delayed interactions', async () => {
     const FormField1 = () => {
       const [status, setStatus] = useState(null)

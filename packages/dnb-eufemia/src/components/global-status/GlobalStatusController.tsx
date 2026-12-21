@@ -2,7 +2,7 @@
  * Web GlobalStatus Component
  */
 
-import { memo, useRef } from 'react'
+import { memo, useEffect, useRef } from 'react'
 import type { MemoExoticComponent } from 'react'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 import useMountEffect from '../../shared/helpers/useMountEffect'
@@ -157,25 +157,17 @@ function GlobalStatusRemoveComponent(
 
   const providerRef =
     useRef<ReturnType<typeof GlobalStatusProvider.init>>(undefined)
-  const prevPropsRef = useRef<GlobalStatusRemovePropsLocal | undefined>(
-    undefined
-  )
 
   // Initialize provider
   if (!providerRef.current) {
     providerRef.current = initProvider(props.id)
-    prevPropsRef.current = ownProps
   }
 
-  // Sync provider when props change
-  if (prevPropsRef.current !== ownProps) {
-    providerRef.current?.update(props.statusId, props)
-    prevPropsRef.current = ownProps
-  }
-
-  useMountEffect(() => {
+  // Remove the status on mount, and again when statusId changes
+  useEffect(() => {
     providerRef.current.remove(props.statusId, props)
-  })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.statusId])
 
   return null
 }
