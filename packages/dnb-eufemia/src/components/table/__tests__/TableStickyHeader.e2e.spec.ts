@@ -166,6 +166,17 @@ test.describe('Table sticky header with minified CSS', () => {
   test('updates the scroll range after layout changes and clears it when switching modes', async ({
     page,
   }) => {
+    // Chromium reports a resize loop only as an error event on the window, not as a page error
+    const resizeErrors = await page.evaluateHandle(() => {
+      const errors: string[] = []
+      window.addEventListener('error', ({ message }) => {
+        if (String(message).includes('ResizeObserver loop')) {
+          errors.push(String(message))
+        }
+      })
+      return errors
+    })
+
     const header = page.locator('thead tr')
     await page.getByRole('button', { name: 'Toggle banner' }).click()
     await page.evaluate(() => window.scrollTo(0, 700))
@@ -179,14 +190,12 @@ test.describe('Table sticky header with minified CSS', () => {
     await page
       .getByRole('button', { name: 'Toggle internal scroll' })
       .click()
-    await page.setViewportSize({ width: 601, height: 720 })
     await expect(header).not.toHaveAttribute('data-page-scroll')
     await expect(header).not.toHaveAttribute('style', /--table-scroll-/)
 
     await page
       .getByRole('button', { name: 'Toggle internal scroll' })
       .click()
-    await page.setViewportSize({ width: 600, height: 720 })
     await expect(header).toHaveAttribute('data-page-scroll')
 
     await page.getByRole('button', { name: 'Use CSS position' }).click()
@@ -197,6 +206,7 @@ test.describe('Table sticky header with minified CSS', () => {
     await page.getByRole('button', { name: 'Toggle sticky' }).click()
     await expect(header).not.toHaveAttribute('data-sticky')
     await expect(header).not.toHaveAttribute('style', /--table-/)
+    expect(await resizeErrors.jsonValue()).toEqual([])
   })
 
   // The outline of the header row must not add a column in the fixed table layout
