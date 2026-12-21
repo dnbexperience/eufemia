@@ -38,4 +38,5 @@ jobs:
         env:
           GHE_DEPLOY_PAT: ${{ secrets.GHE_DEPLOY_PAT }}
           GHE_MONITORING_DEPLOY_PAT: ${{ secrets.GHE_MONITORING_DEPLOY_PAT }}
+          GHE_MCP_DEPLOY_REPO: ${{ vars.GHE_MCP_DEPLOY_REPO }}
           TOKEN_EXPIRY_WEBHOOK: ${{ secrets.CDN_ALERT_WEBHOOK }}

@@ -282,7 +282,9 @@ read and delete objects under `v1/indexes/`. The Portal release builds an index
 and dispatches the internal **Publish Portal search index** workflow using
 `GHE_DEPLOY_PAT`. The token
 needs Contents write on the MCP deploy repository for the temporary payload ref
-and dispatch, and Actions read to check the cleanup run. The internal workflow
+and dispatch, and Actions read to check the cleanup run. The daily **GHE token
+expiry** workflow checks the Actions read permission, so a missing grant alerts
+before a release fails. The internal workflow
 verifies the digest, uploads the immutable index and updates the latest pointer.
 The release verifies search results and CORS for production and preview origins
 before deploying GitHub Pages.
