@@ -7,6 +7,9 @@ navigation:
   order: 3.5
 legacyFragments:
   color: /web/styling-and-themes/color-guidance/#color-guidance
+  expressive-colors: /web/styling-and-themes/expressive-colors/
+  import-a-palette: /web/styling-and-themes/expressive-colors/#import-the-palette
+  find-or-request-a-color: /web/styling-and-themes/expressive-colors/#sbanken-palette
 redirect_from:
   - /design-language/color
 legacyPrefixes:
@@ -20,7 +23,7 @@ Choose a color by its role, state, and background. A token name describes its pu
 1. Use semantic `--token-color-*` tokens: `text` for content, `background` for surfaces, `stroke` for borders, and `icon` for icons. `component` tokens are internal to Eufemia.
 2. Let base tokens adapt to light and dark mode. Use `inverse` on surfaces that reverse with the scheme, `ondark` on fixed dark surfaces, and `onlight` where available on fixed light surfaces. `static` fixes the value, not its contrast.
 3. Use `text-neutral-alternative` for secondary text and placeholders. Avoid `text-neutral-subtle` for readable content. Disabled tokens belong only on inactive controls; read-only content still needs readable contrast.
-4. Use decorative tokens for branded fills that should adapt to the color scheme. Keep each decorative set together. Use semantic tokens for text and states.
+4. Use [Expressive colors](/web/styling-and-themes/expressive-colors/) for brand illustrations and program accents that need the same color in light and dark mode. Use semantic tokens for text and states.
 
 ## Text and background pairs
 
@@ -39,7 +42,6 @@ These pairs follow Eufemia component styles and provide at least **4.5:1** with 
 | `background-action`<br />`background-action-hover`<br />`background-action-pressed`<br />`background-selected`<br />`background-positive`                     | `text-neutral-inverse`<br />Selected [Dropdown](/web/components/dropdown/) options and positive [Badge](/web/components/badge/)                   |
 | `background-error`                                                                                                                                            | `text-neutral-ondark`<br />Negative/notification [Badge](/web/components/badge/)                                                                  |
 | `background-warning`                                                                                                                                          | `text-neutral-onlight`<br />Warning [Badge](/web/components/badge/)                                                                               |
-| `decorative-first-bold-static`                                                                                                                                | `text-neutral-ondark` in [Section](/web/components/section/)<br />`text-action-ondark` in [Anchor](/web/components/anchor/)                       |
 
 For fixed dark surfaces, use `surface="dark"` where supported. Dark mode alone does not require `ondark`.
 
@@ -65,36 +67,6 @@ Use `icon-*` for an icon's role, even when its SVG uses `stroke`. Choose it agai
 - **Focus:** Use the shared focus outline and keep text, icons, and backgrounds unchanged. Input uses its own border treatment. Follow the [focus guidance](/web/accessibility/focus/#keyboard-focus-styling) for surface variants and exceptions.
 - **Selection:** Keep selected separate from pressed. ToggleButton retains its selected pair during hover and press. Selected Dropdown options retain inverse text as their fill changes.
 
-## Expressive colors
-
-Use Expressive colors for brand illustrations and program accents that need a specific color. Expressive colors keep the same values in light and dark mode. Use semantic color tokens for text, controls, status, and focus.
-
-For text on a fixed light surface, start with `--token-color-text-neutral-onlight`. For a fixed dark surface, start with `--token-color-text-neutral-ondark`. Check contrast in each supported mode.
-
-### Import a palette
-
-Import the Expressive palette once alongside the Sbanken theme.
-
-```js
-import '@dnb/eufemia/style/themes/sbanken/sbanken-theme-expressive-colors.min.css'
-```
-
-If you use [style isolation](/web/styling-and-themes/css/style-isolation/), import `@dnb/eufemia/style/themes/sbanken/sbanken-theme-expressive-colors--isolated.min.css` instead. The palette is available inside `IsolatedStyleScope`.
-
-Give a campaign illustration a Daylight backdrop in both light and dark mode.
-
-```css
-.campaign-illustration {
-  background-color: var(--expressive-sbanken-daylight);
-}
-```
-
-### Find or request a color
-
-Browse the [Expressive palette in Figma](https://www.figma.com/design/kHiGvNhQnWzHx2GTVv6Xa5/Eufemia-Expressive?node-id=3-9). CSS names follow `--expressive-<brand>[-<program>]-<color-name>`. The color name describes its appearance, such as `deep-sea`.
-
-When requesting a color, share where you intend to use it and which brand or program it belongs to.
-
 ## Check the result
 
 Token names are not a contrast guarantee. In particular:
@@ -107,7 +79,8 @@ Token names are not a contrast guarantee. In particular:
 
 ## More guidance
 
-- [Browse current colors](/web/styling-and-themes/design-tokens/colors/).
+- [Browse color tokens](/web/styling-and-themes/design-tokens/colors/).
+- [Browse Expressive colors](/web/styling-and-themes/expressive-colors/).
 - [Implement design tokens](/web/styling-and-themes/design-tokens/guide/).
 - [Design for dark mode](/web/styling-and-themes/design-tokens/dark-mode/).
 - [Check accessibility and contrast](/web/accessibility/design-guidance/).
