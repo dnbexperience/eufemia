@@ -2,6 +2,7 @@ import { useContext } from 'react'
 import { render } from '@testing-library/react'
 import { axeComponent } from '../../../core/test-utils/testSetup'
 import ItemEnd from '../ItemEnd'
+import ItemSubline from '../ItemSubline'
 import ItemContent from '../ItemContent'
 import Container from '../Container'
 import Context from '../../../shared/Context'
@@ -150,6 +151,33 @@ describe('ItemEnd', () => {
 
     const consumer = document.querySelector('[data-skeleton]')
     expect(consumer.getAttribute('data-skeleton')).toBe('true')
+  })
+
+  it('marks an end cell that starts with a subline', () => {
+    render(
+      <ItemEnd>
+        <ItemSubline>Detail</ItemSubline>1 234 kr
+      </ItemEnd>
+    )
+
+    const element = document.querySelector('.dnb-list__item__end')
+    expect(element.classList).toContain(
+      'dnb-list__item__end--subline-first'
+    )
+  })
+
+  it('does not mark an end cell that starts with text before a subline', () => {
+    render(
+      <ItemEnd>
+        1 234 kr
+        <ItemSubline>Detail</ItemSubline>
+      </ItemEnd>
+    )
+
+    const element = document.querySelector('.dnb-list__item__end')
+    expect(element.classList).not.toContain(
+      'dnb-list__item__end--subline-first'
+    )
   })
 
   it('has no axe violations', async () => {
