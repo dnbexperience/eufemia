@@ -15,7 +15,7 @@ export const LabelProperties: PropertiesTableProps = {
   },
   fontWeight: {
     doc: 'Typography weight for the label.',
-    type: ['"regular"', '"medium"'],
+    type: ['"light"', '"regular"', '"medium"', '"bold"'],
     defaultValue: '"regular"',
     status: 'optional',
   },

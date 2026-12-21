@@ -90,7 +90,7 @@ export const CardProperties: PropertiesTableProps = {
   children: {
     doc: 'Contents.',
     type: 'React.ReactNode',
-    status: 'required',
+    status: 'optional',
   },
   '[Flex.Container](/web/layout-and-typography/layout/flex/container/properties)':
     {
@@ -139,14 +139,14 @@ export const CardActionProperties: PropertiesTableProps = {
   children: {
     doc: 'Contents of the Card inside the action wrapper.',
     type: 'React.ReactNode',
-    status: 'required',
+    status: 'optional',
   },
   ref: {
     doc: 'Ref forwarded to the wrapper element.',
     type: 'React.RefObject',
     status: 'optional',
   },
-  'Card properties': {
+  '[Card](/web/components/card/properties)': {
     doc: '[Card](/web/components/card/properties) properties are supported. A whole-card action must not contain nested interactive controls.',
     type: 'Various',
     status: 'optional',
@@ -199,14 +199,14 @@ export const CardInfoProperties: PropertiesTableProps = {
   children: {
     doc: 'Freely composed content such as headings, text, graphics, or actions. Do not include interactive controls when the whole card is interactive.',
     type: 'React.ReactNode',
-    status: 'required',
+    status: 'optional',
   },
-  'Card properties': {
+  '[Card](/web/components/card/properties)': {
     doc: 'All [Card](/web/components/card/properties) properties are supported. Defaults to responsive=false, dropShadow=true, stack=true, gap="small", and innerSpace="small" on small screens or "medium" on larger screens. All defaults can be overridden.',
     type: 'Various',
     status: 'optional',
   },
-  'Card.Action properties': {
+  '[Card.Action](/web/components/card/properties/#cardaction)': {
     doc: '[Card.Action](/web/components/card/properties/#cardaction) properties are supported for a whole-card link or action. Set href, to, or onClick to make Card.Info interactive. Do not nest Card.Info.CloseButton, Card.Info.MediaButton, or other interactive controls in an interactive card.',
     type: 'Various',
     status: 'optional',
@@ -250,7 +250,7 @@ export const CardCloseButtonProperties: PropertiesTableProps = {
     type: 'React.ReactNode',
     status: 'optional',
   },
-  'Button properties': {
+  '[Button](/web/components/button/properties)': {
     doc: 'Button properties are supported, except href and type. Always renders a type="button" control. Compose directly inside a noninteractive Card or Card.Info.',
     type: 'Various',
     status: 'optional',
@@ -297,7 +297,7 @@ export const CardMediaButtonProperties: PropertiesTableProps = {
     type: 'React.ReactNode',
     status: 'optional',
   },
-  'Button properties': {
+  '[Button](/web/components/button/properties)': {
     doc: 'Button properties are supported, except href, type, icon, and transitionState. Position defaults to the top-left corner of the nearest positioned container. The application owns the media, loading strategy, and error fallback.',
     type: 'Various',
     status: 'optional',
@@ -349,11 +349,12 @@ export const CardOverlayProperties: PropertiesTableProps = {
   children: {
     doc: 'Accessible content and controls above the decorative effects. Headings and paragraphs automatically receive text shadows, including when nested in layout components. Provides dark-surface context for Buttons and other supporting components.',
     type: 'React.ReactNode',
-    status: 'required',
-  },
-  'Flex.Stack properties': {
-    doc: 'All Flex.Stack properties are supported. Defaults to native CSS gaps, gap="small", and responsive padding: small on small screens and large on larger screens. Use spacing or style to position the overlay within the media container.',
-    type: 'Various',
     status: 'optional',
   },
+  '[Flex.Stack](/web/layout-and-typography/layout/flex/stack/properties)':
+    {
+      doc: 'All Flex.Stack properties are supported. Defaults to native CSS gaps, gap="small", and responsive padding: small on small screens and large on larger screens. Use spacing or style to position the overlay within the media container.',
+      type: 'Various',
+      status: 'optional',
+    },
 }

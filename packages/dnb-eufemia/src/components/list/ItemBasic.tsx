@@ -10,8 +10,17 @@ import type { IconIcon } from '../icon/Icon'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 
 export type ItemBasicProps = {
+  /**
+   * The `id` of the row element.
+   */
   id?: string
+  /**
+   * Optional icon (e.g. `fish_medium` or an icon element). Rendered at the start of the row.
+   */
   icon?: IconIcon
+  /**
+   * Optional title. Rendered after the icon when provided.
+   */
   title?: ReactNode
   /**
    * Select the internal Flex layout engine of the row. Defaults to `css`, which leaves the children unchanged, so cells rendered by your own components are placed like cells used directly. When `gap`, `rowGap` or `divider` is set, it defaults to `legacy`, so the row keeps the spacing it had before. Use `legacy` only as a temporary compatibility fallback.

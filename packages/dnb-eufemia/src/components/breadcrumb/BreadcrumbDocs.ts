@@ -48,7 +48,13 @@ export const BreadcrumbProperties: PropertiesTableProps = {
   },
   collapsedStyleType: {
     doc: 'No longer supported after the Breadcrumb redesign.',
-    type: ['"error"', '"information"', '"warning"', '"success"'],
+    type: [
+      '"divider"',
+      '"error"',
+      '"information"',
+      '"warning"',
+      '"success"',
+    ],
     status: 'deprecated',
   },
   className: {

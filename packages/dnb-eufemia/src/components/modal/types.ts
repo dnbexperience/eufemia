@@ -248,9 +248,12 @@ export type ModalContentProps = {
   spacing?: boolean
 
   /**
-   * By default the modal/drawer content gets the core style class `dnb-core-style`. Set to `true` to leave it out.
+   * By default, the Dialog and Drawer content gets the core style class `dnb-core-style`. Set to `true` to omit it.
    */
   preventCoreStyle?: boolean
+  /**
+   * Duration of animation open/close in ms. Defaults to `300ms`.
+   */
   animationDuration?: string | number
 
   /**
@@ -343,8 +346,17 @@ export type ModalContentProps = {
    * @internal
    */
   dialogRole?: 'dialog' | 'alertdialog'
+  /**
+   * To get the inner content Element, pass in your own React ref.
+   */
   contentRef?: RefObject<HTMLElement>
+  /**
+   * To get the scroll Element, pass in your own React ref.
+   */
   scrollRef?: RefObject<HTMLElement>
+  /**
+   * Use this property to control the open/close state by setting `true` / `false`.
+   */
   open?: boolean
   modalContentCloseRef?: RefObject<
     ((event: Event, options: { triggeredBy?: string }) => void) | null

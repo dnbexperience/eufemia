@@ -2,12 +2,9 @@
 showTabs: true
 ---
 
+import PropertiesTable from 'dnb-design-system-portal/src/shared/parts/PropertiesTable'
+import { AnimatedDigitsProperties } from '@dnb/eufemia/src/fragments/animated-digits/AnimatedDigitsDocs'
+
 ## Properties
 
-| Property        | Type             | Default  | Description                                                                                                                         |
-| --------------- | ---------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `value`         | `string`         | Required | Already formatted text to display.                                                                                                  |
-| `previousValue` | `string`         | `value`  | Previous formatted text. Omit to display the value without motion.                                                                  |
-| `direction`     | `'up' \| 'down'` | `'up'`   | Direction in which the digits slide during the cascade.                                                                             |
-| `reserveWidth`  | `string`         |          | Minimum inline size, for example `'6ch'`. Reserves space for the largest expected value and follows the surrounding text alignment. |
-| `decorative`    | `boolean`        | `false`  | Generates decorative text when a parent already provides the complete accessible value.                                             |
+<PropertiesTable props={AnimatedDigitsProperties} />

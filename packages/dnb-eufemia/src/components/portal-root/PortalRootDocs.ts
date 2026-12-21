@@ -24,7 +24,7 @@ export const PortalRootProperties: PropertiesTableProps = {
   children: {
     doc: 'The content that will be placed in a React Portal.',
     type: 'React.ReactNode',
-    status: 'required',
+    status: 'optional',
   },
   '[HTML attributes]': {
     doc: 'When used on `PortalRoot.Provider`, any extra HTML attributes (e.g. `translate`, `lang`, `dir`, `data-*`) are forwarded to the portal DOM element. Props on `PortalRoot` itself take precedence.',

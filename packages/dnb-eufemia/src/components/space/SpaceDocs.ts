@@ -26,8 +26,6 @@ export const SpaceGlobalProperties: PropertiesTableProps = {
     type: ['string', 'number', 'boolean'],
     status: 'optional',
   },
-  // Only for components that render a Space element, see the Space properties.
-  innerSpace: undefined,
 }
 
 export const SpaceProperties: PropertiesTableProps = {

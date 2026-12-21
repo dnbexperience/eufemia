@@ -107,6 +107,11 @@ export const FormStatusProperties: PropertiesTableProps = {
     type: 'object',
     status: 'optional',
   },
+  ref: {
+    doc: 'Ref forwarded to the root element of the status.',
+    type: 'React.Ref',
+    status: 'optional',
+  },
   '[Space](/web/layout-and-typography/layout/space/properties)': {
     doc: 'Spacing properties like `top` or `bottom` are supported.',
     type: ['string', 'object'],

@@ -66,12 +66,4 @@ export const ProviderProperties: PropertiesTableProps = {
     type: 'object',
     status: 'optional',
   },
-
-  // Set by the Theme component and the context, not given as properties.
-  theme: undefined,
-  update: undefined,
-  updateCurrent: undefined,
-  setLocale: undefined,
-  setCurrentLocale: undefined,
-  getTranslation: undefined,
 }

@@ -39,7 +39,10 @@ export type DrawerListDataArrayObjectStrict = {
    * If set to `true`, mouse events selected style will be disabled. Keyboard can still select.
    */
   ignoreEvents?: boolean
-  /** internal use only */
+  /**
+   * internal use only
+   * @internal
+   */
   render?: (children: ReactNode, id: string) => ReactNode
 }
 

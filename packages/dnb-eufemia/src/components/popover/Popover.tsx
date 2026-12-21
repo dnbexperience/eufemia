@@ -841,7 +841,13 @@ export default function Popover(props: PopoverProps) {
 }
 
 type UsePopoverOpenStateProps = {
+  /**
+   * Controls the open state when provided. Use together with `onOpenChange`.
+   */
   open?: boolean
+  /**
+   * Whether the popover should be open by default when uncontrolled.
+   */
   openInitially?: boolean
   onOpenChange?: (open: boolean) => void
 }

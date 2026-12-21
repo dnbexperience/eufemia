@@ -32,6 +32,9 @@ export type FieldNameCompanyProps = Omit<
   'onBlurValidator'
 > & {
   // TODO: In v13, narrow this to `CompanyNameValidator | false`
+  /**
+   * Custom validator function that is triggered when the user leaves a field (e.g., blurring a text input). The function can be either asynchronous or synchronous. The first parameter is the value, and the second parameter returns an object containing { errorMessages, connectWithPath, validators }. Defaults to name validation, using `nameValidator`. For `Field.Name.Company` it uses `companyValidator`. The built-in validator always runs first, and your function only runs when it passes. Can be disabled using `false`.
+   */
   onBlurValidator?:
     | ValidatorWithCustomValidators<
         string,

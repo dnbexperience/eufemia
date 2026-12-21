@@ -188,7 +188,7 @@ export const FileItemProperties: PropertiesTableProps = {
   exists: {
     doc: 'Indicates if the file item already exists in the list of files. This is useful for distinguishing between new and existing files.',
     type: 'boolean',
-    status: 'optional',
+    status: 'required',
   },
   isLoading: {
     doc: 'Indicates if the file item is currently being loaded. This is useful for showing a loading state while the file is being processed.',

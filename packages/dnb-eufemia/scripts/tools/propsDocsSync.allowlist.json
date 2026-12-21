@@ -1,0 +1,677 @@
+[
+  {
+    "check": "deprecated-status",
+    "id": "components/accordion/AccordionDocs.ts#AccordionContentProperties.id",
+    "reason": "Only connecting standalone content with `id` is deprecated. Inside an Accordion, `id` is still the HTML id of the content."
+  },
+  {
+    "check": "unresolved",
+    "id": "components/filter/FilterDocs.ts#UseFilterAsyncParams",
+    "reason": "Documents hook parameters or return values, not component props."
+  },
+  {
+    "check": "unresolved",
+    "id": "components/filter/FilterDocs.ts#UseFilterAsyncReturn",
+    "reason": "Documents hook parameters or return values, not component props."
+  },
+  {
+    "check": "unresolved",
+    "id": "components/filter/FilterDocs.ts#UseFilterProperties",
+    "reason": "Documents hook parameters or return values, not component props."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.align",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.autocomplete",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.children",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.clearButtonTitle",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.icon",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.iconPosition",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.iconSize",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.innerElement",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.inputAttributes",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.inputClassName",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.inputElement",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.inputState",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.keepPlaceholder",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.label",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.labelDirection",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.labelSrOnly",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.onBlur",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.onFocus",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.onSubmit",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.onSubmitBlur",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.onSubmitFocus",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.placeholder",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.selectAll",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.showClearButton",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.size",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.skeleton",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.stretch",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.submitButtonIcon",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.submitButtonStatus",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.submitButtonTitle",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.submitButtonVariant",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.submitElement",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/input-masked/InputMaskedDocs.ts#InputMaskedProperties.suffix",
+    "reason": "Re-declared from Input and passed on to it. Covered by the `[Input]` row, which links to the Input properties."
+  },
+  {
+    "check": "unrendered-docs",
+    "id": "components/input-masked/segmented-field/SegmentedFieldDocs.ts#SegmentedFieldEvents",
+    "reason": "Internal component used by DatePicker, Field.Expiry and Field.Time. The Docs file is the JSDoc source for sync-docs-jsdoc."
+  },
+  {
+    "check": "unrendered-docs",
+    "id": "components/input-masked/segmented-field/SegmentedFieldDocs.ts#SegmentedFieldInputsProperties",
+    "reason": "Internal component used by DatePicker, Field.Expiry and Field.Time. The Docs file is the JSDoc source for sync-docs-jsdoc."
+  },
+  {
+    "check": "unrendered-docs",
+    "id": "components/input-masked/segmented-field/SegmentedFieldDocs.ts#SegmentedFieldProperties",
+    "reason": "Internal component used by DatePicker, Field.Expiry and Field.Time. The Docs file is the JSDoc source for sync-docs-jsdoc."
+  },
+  {
+    "check": "unrendered-docs",
+    "id": "components/input-masked/segmented-field/SegmentedFieldDocs.ts#SegmentedFieldSpinButtonProperties",
+    "reason": "Internal component used by DatePicker, Field.Expiry and Field.Time. The Docs file is the JSDoc source for sync-docs-jsdoc."
+  },
+  {
+    "check": "unrendered-docs",
+    "id": "components/list/ListDocs.ts#ItemContentProperties",
+    "reason": "Deprecated alias of `ItemBasicProperties`, kept so existing imports keep working."
+  },
+  {
+    "check": "unknown-prop",
+    "id": "components/list/ListDocs.ts#ItemContentProperties.icon",
+    "reason": "Deprecated alias of `ItemBasicProperties`, kept so existing imports keep working."
+  },
+  {
+    "check": "unknown-prop",
+    "id": "components/list/ListDocs.ts#ItemContentProperties.title",
+    "reason": "Deprecated alias of `ItemBasicProperties`, kept so existing imports keep working."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/modal/ModalDocs.ts#ModalProperties.preventCoreStyle",
+    "reason": "Not used by Modal itself. Dialog and Drawer document it and pass it on to their content."
+  },
+  {
+    "check": "unrendered-docs",
+    "id": "components/popover/PopoverDocs.ts#PopoverEventProps",
+    "reason": "Deprecated alias of `PopoverEvents`, kept so existing imports keep working."
+  },
+  {
+    "check": "unresolved",
+    "id": "components/progress-indicator/ProgressIndicatorDocs.ts#CustomColorsData",
+    "reason": "Documents the shape of an object passed to or returned by a component, not component props."
+  },
+  {
+    "check": "unknown-prop",
+    "id": "components/slider/SliderDocs.ts#SliderContextValueProperties.emitChange",
+    "reason": "Documents the Slider context value, not component props."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/space/SpaceDocs.ts#SpaceGlobalProperties.innerSpace",
+    "reason": "Only applies to components that render a Space element, so it is documented in the Space properties, not as a global spacing property."
+  },
+  {
+    "check": "unresolved",
+    "id": "components/tabs/TabsDocs.ts#TabsDataObject",
+    "reason": "Documents the shape of an object passed to or returned by a component, not component props."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/toggle-button/ToggleButtonDocs.ts#ToggleButtonProperties.bottom",
+    "reason": "Covered by the `[Space]` row."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/toggle-button/ToggleButtonDocs.ts#ToggleButtonProperties.left",
+    "reason": "Covered by the `[Space]` row."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/toggle-button/ToggleButtonDocs.ts#ToggleButtonProperties.right",
+    "reason": "Covered by the `[Space]` row."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/toggle-button/ToggleButtonDocs.ts#ToggleButtonProperties.top",
+    "reason": "Covered by the `[Space]` row."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/toggle-button/ToggleButtonGroupDocs.ts#ToggleButtonGroupProperties.bottom",
+    "reason": "Covered by the `[Space]` row."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/toggle-button/ToggleButtonGroupDocs.ts#ToggleButtonGroupProperties.left",
+    "reason": "Covered by the `[Space]` row."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/toggle-button/ToggleButtonGroupDocs.ts#ToggleButtonGroupProperties.right",
+    "reason": "Covered by the `[Space]` row."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "components/toggle-button/ToggleButtonGroupDocs.ts#ToggleButtonGroupProperties.top",
+    "reason": "Covered by the `[Space]` row."
+  },
+  {
+    "check": "unresolved",
+    "id": "elements/ElementDocs.ts#ElementPropertiesWithoutSkeleton",
+    "reason": "Shared subset spread into other Docs objects, which are checked instead."
+  },
+  {
+    "check": "required-status",
+    "id": "extensions/ai/AiDocs.ts#AiActionProperties.icon",
+    "reason": "Chat.Action omits the Button text props, so the icon is its only visible content. It is optional in TypeScript only because it is inherited from Button."
+  },
+  {
+    "check": "unresolved",
+    "id": "extensions/ai/AiDocs.ts#AiConversationControls",
+    "reason": "Documents hook parameters or return values, not component props."
+  },
+  {
+    "check": "unresolved",
+    "id": "extensions/ai/AiDocs.ts#AiConversationScrollState",
+    "reason": "Documents hook parameters or return values, not component props."
+  },
+  {
+    "check": "unresolved",
+    "id": "extensions/ai/AiDocs.ts#AiConversationVisibility",
+    "reason": "Documents hook parameters or return values, not component props."
+  },
+  {
+    "check": "required-status",
+    "id": "extensions/ai/AiDocs.ts#ChatActionProperties.icon",
+    "reason": "Chat.Action omits the Button text props, so the icon is its only visible content. It is optional in TypeScript only because it is inherited from Button."
+  },
+  {
+    "check": "unresolved",
+    "id": "extensions/ai/AiDocs.ts#ChatConversationControls",
+    "reason": "Documents hook parameters or return values, not component props."
+  },
+  {
+    "check": "unresolved",
+    "id": "extensions/ai/AiDocs.ts#ChatConversationScrollState",
+    "reason": "Documents hook parameters or return values, not component props."
+  },
+  {
+    "check": "unresolved",
+    "id": "extensions/ai/AiDocs.ts#ChatConversationVisibility",
+    "reason": "Documents hook parameters or return values, not component props."
+  },
+  {
+    "check": "required-status",
+    "id": "extensions/chat/ChatDocs.ts#ChatActionProperties.icon",
+    "reason": "Chat.Action omits the Button text props, so the icon is its only visible content. It is optional in TypeScript only because it is inherited from Button."
+  },
+  {
+    "check": "unresolved",
+    "id": "extensions/chat/ChatDocs.ts#ChatConversationControls",
+    "reason": "Documents hook parameters or return values, not component props."
+  },
+  {
+    "check": "unresolved",
+    "id": "extensions/chat/ChatDocs.ts#ChatConversationScrollState",
+    "reason": "Documents hook parameters or return values, not component props."
+  },
+  {
+    "check": "unresolved",
+    "id": "extensions/chat/ChatDocs.ts#ChatConversationVisibility",
+    "reason": "Documents hook parameters or return values, not component props."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.autoComplete",
+    "reason": "Documented by the fields that support it, such as Field.String."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.exportValidators",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.fromExternal",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.fromInput",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.htmlAttributes",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.id",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.name",
+    "reason": "Documented by the fields that support it, such as Field.String."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.placeholder",
+    "reason": "Documented by the fields that support it, such as Field.String."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.props",
+    "reason": "Not documented yet."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.provideAdditionalArgs",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.readOnly",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.toEvent",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.toInput",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.transformValue",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Field/FieldDocs.ts#FieldProperties.validateRequired",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "literal-values",
+    "id": "extensions/forms/Field/Indeterminate/IndeterminateDocs.ts#IndeterminateProperties.size",
+    "reason": "The size type is inherited from Field.Toggle, but the rendered Checkbox has no `small` size."
+  },
+  {
+    "check": "unresolved",
+    "id": "extensions/forms/Form/DataContext/useSubmitDocs.ts#UseSubmitParameters",
+    "reason": "Documents hook parameters or return values, not component props."
+  },
+  {
+    "check": "unresolved",
+    "id": "extensions/forms/Form/InfoOverlay/InfoOverlayDocs.ts#InfoOverlayErrorProperties",
+    "reason": "Component props that have no type named after the Docs export, so the keys are checked manually."
+  },
+  {
+    "check": "unresolved",
+    "id": "extensions/forms/Form/InfoOverlay/InfoOverlayDocs.ts#InfoOverlaySuccessProperties",
+    "reason": "Component props that have no type named after the Docs export, so the keys are checked manually."
+  },
+  {
+    "check": "literal-values",
+    "id": "extensions/forms/Value/Currency/CurrencyDocs.ts#CurrencyValueProperties.currencyDisplay",
+    "reason": "An empty string behaves like the documented `false`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Value/ValueDocs.ts#ValueProperties.fromExternal",
+    "reason": "For building custom values, so it is documented with `useValueProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/Value/ValueDocs.ts#ValueProperties.toInput",
+    "reason": "For building custom values, so it is documented with `useValueProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.autoComplete",
+    "reason": "Documented by the fields that support it, such as Field.String."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.exportValidators",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.fromExternal",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.fromInput",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.htmlAttributes",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.id",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.name",
+    "reason": "Documented by the fields that support it, such as Field.String."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.placeholder",
+    "reason": "Documented by the fields that support it, such as Field.String."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.props",
+    "reason": "Not documented yet."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.provideAdditionalArgs",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.readOnly",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.toEvent",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.toInput",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.transformValue",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "extensions/forms/hooks/DataValueWritePropsDocs.ts#DataValueWritePropsProperties.validateRequired",
+    "reason": "For building custom fields, so it is documented with `useFieldProps`."
+  },
+  {
+    "check": "unresolved",
+    "id": "extensions/forms/hooks/useFieldPropsDocs.ts#useFieldPropsParameters",
+    "reason": "Documents hook parameters or return values, not component props."
+  },
+  {
+    "check": "unresolved",
+    "id": "extensions/forms/hooks/useFieldPropsDocs.ts#useFieldPropsReturns",
+    "reason": "Documents hook parameters or return values, not component props."
+  },
+  {
+    "check": "unresolved",
+    "id": "extensions/forms/hooks/useTranslationDocs.ts#useTranslationParameters",
+    "reason": "Documents hook parameters or return values, not component props."
+  },
+  {
+    "check": "unresolved",
+    "id": "extensions/forms/hooks/useTranslationDocs.ts#useTranslationReturns",
+    "reason": "Documents hook parameters or return values, not component props."
+  },
+  {
+    "check": "unresolved",
+    "id": "extensions/forms/hooks/useValuePropsDocs.ts#useValuePropsParameters",
+    "reason": "Documents hook parameters or return values, not component props."
+  },
+  {
+    "check": "unresolved",
+    "id": "extensions/forms/hooks/useValuePropsDocs.ts#useValuePropsReturns",
+    "reason": "Documents hook parameters or return values, not component props."
+  },
+  {
+    "check": "unresolved",
+    "id": "extensions/payment-card/PaymentCardDocs.ts#PaymentCardData",
+    "reason": "Documents the shape of an object passed to or returned by a component, not component props."
+  },
+  {
+    "check": "unresolved",
+    "id": "extensions/payment-card/PaymentCardDocs.ts#PaymentCardDesign",
+    "reason": "Documents the shape of an object passed to or returned by a component, not component props."
+  },
+  {
+    "check": "unresolved",
+    "id": "extensions/payment-card/PaymentCardDocs.ts#PaymentCardDesigns",
+    "reason": "Documents the shape of an object passed to or returned by a component, not component props."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "shared/MediaQueryDocs.ts#MediaQueryProperties.all",
+    "reason": "A media query condition that is given in `when` or `query`. As a property it has no effect."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "shared/MediaQueryDocs.ts#MediaQueryProperties.aspectRatio",
+    "reason": "A media query condition that is given in `when` or `query`. As a property it has no effect."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "shared/MediaQueryDocs.ts#MediaQueryProperties.max",
+    "reason": "A media query condition that is given in `when` or `query`. As a property it has no effect."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "shared/MediaQueryDocs.ts#MediaQueryProperties.maxWidth",
+    "reason": "A media query condition that is given in `when` or `query`. As a property it has no effect."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "shared/MediaQueryDocs.ts#MediaQueryProperties.min",
+    "reason": "A media query condition that is given in `when` or `query`. As a property it has no effect."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "shared/MediaQueryDocs.ts#MediaQueryProperties.minWidth",
+    "reason": "A media query condition that is given in `when` or `query`. As a property it has no effect."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "shared/MediaQueryDocs.ts#MediaQueryProperties.monochrome",
+    "reason": "A media query condition that is given in `when` or `query`. As a property it has no effect."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "shared/MediaQueryDocs.ts#MediaQueryProperties.orientation",
+    "reason": "A media query condition that is given in `when` or `query`. As a property it has no effect."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "shared/MediaQueryDocs.ts#MediaQueryProperties.screen",
+    "reason": "A media query condition that is given in `when` or `query`. As a property it has no effect."
+  },
+  {
+    "check": "pseudo-key",
+    "id": "shared/ProviderDocs.ts#ProviderProperties.Component properties",
+    "reason": "Placeholder for the component name keys, such as `Button={{ size: \"large\" }}`."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "shared/ProviderDocs.ts#ProviderProperties.getTranslation",
+    "reason": "Set by the Theme component or the context. Not given as a Provider property."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "shared/ProviderDocs.ts#ProviderProperties.setCurrentLocale",
+    "reason": "Set by the Theme component or the context. Not given as a Provider property."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "shared/ProviderDocs.ts#ProviderProperties.setLocale",
+    "reason": "Set by the Theme component or the context. Not given as a Provider property."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "shared/ProviderDocs.ts#ProviderProperties.theme",
+    "reason": "Set by the Theme component or the context. Not given as a Provider property."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "shared/ProviderDocs.ts#ProviderProperties.update",
+    "reason": "Set by the Theme component or the context. Not given as a Provider property."
+  },
+  {
+    "check": "undocumented-prop",
+    "id": "shared/ProviderDocs.ts#ProviderProperties.updateCurrent",
+    "reason": "Set by the Theme component or the context. Not given as a Provider property."
+  },
+  {
+    "check": "literal-values",
+    "id": "shared/ThemeDocs.ts#ThemeProperties.brand",
+    "reason": "`coconut` and `birdhouse` are transitional brands that applications must not rely on."
+  },
+  {
+    "check": "literal-values",
+    "id": "shared/ThemeDocs.ts#ThemeProperties.name",
+    "reason": "`coconut` and `birdhouse` are transitional brands that applications must not rely on."
+  }
+]

@@ -398,6 +398,12 @@ function getDocsMap(dir, sourceBasename) {
   // arbitrary mix of unrelated groups and must not be used as a fallback.
   let fileMatched = false
 
+  // Entries per docs file, so the merged map can be limited to the docs
+  // files the source file name maps to (e.g. "Info.tsx" ↔ "InfoDocs.ts"),
+  // instead of mixing in sibling docs files (e.g. "RatingDocs.ts").
+  const fileEntries = []
+  const docsPrefixes = []
+
   for (const file of files) {
     const filePath = path.join(dir, file)
 
@@ -428,6 +434,7 @@ function getDocsMap(dir, sourceBasename) {
       // Derive the component prefix from the docs filename,
       // e.g. "FilterDocs.ts" → "Filter"
       const docsPrefix = file.replace(/Docs\.[jt]sx?$/, '')
+      docsPrefixes.push(docsPrefix)
 
       // An entry is shared only when every group that has the key gives
       // the same doc and default value. A key that the groups describe
@@ -467,10 +474,11 @@ function getDocsMap(dir, sourceBasename) {
       // e.g. sourceBasename "FilterSortButton" with prefix "Filter"
       //      → subComponent "SortButton"
       let subComponent = null
+      let thisFileMatched = false
 
       if (sourceBasename && sourceBasename.startsWith(docsPrefix)) {
         subComponent = sourceBasename.slice(docsPrefix.length)
-        fileMatched = true
+        thisFileMatched = true
       }
 
       // When the source file name does not share the docs-file prefix
@@ -495,15 +503,33 @@ function getDocsMap(dir, sourceBasename) {
         if (explicitGroups.size === 0) {
           explicitGroups = null
         } else {
-          fileMatched = true
+          thisFileMatched = true
         }
       }
+
+      const entries = []
+
+      // Prefer the exact export group of the sub-component, so e.g.
+      // "FilterPanel" uses "PanelProperties" and not "PanelButtonProperties".
+      // An events group such as "TdEventProperties" belongs to "Td". A group
+      // named after the whole file, such as "AvatarGroupProperties" for
+      // "AvatarGroup.tsx", belongs to it as well.
+      const isSubComponentGroup = (varName) => {
+        const base = stripDocsSuffix(varName).replace(/Event$/, '')
+        return base === subComponent || base === sourceBasename
+      }
+      const hasExactSubComponentGroup =
+        subComponent && [...groups.keys()].some(isSubComponentGroup)
 
       for (const [varName, props] of groups) {
         // When a sub-component name is known and multiple groups exist,
         // only include exports that belong to this sub-component.
         if (subComponent && groups.size > 1) {
-          if (!varName.startsWith(subComponent)) {
+          if (
+            hasExactSubComponentGroup
+              ? !isSubComponentGroup(varName)
+              : !varName.startsWith(subComponent)
+          ) {
             continue
           }
         }
@@ -515,12 +541,25 @@ function getDocsMap(dir, sourceBasename) {
         }
 
         for (const [key, value] of props) {
-          docs.set(key, value)
-          fileMap.set(key, file)
+          entries.push([key, value])
         }
       }
+
+      fileEntries.push({ file, entries, matched: thisFileMatched })
+      fileMatched = fileMatched || thisFileMatched
     } catch {
       // Skip files that fail to parse
+    }
+  }
+
+  for (const { file, entries, matched } of fileEntries) {
+    if (fileMatched && !matched) {
+      continue
+    }
+
+    for (const [key, value] of entries) {
+      docs.set(key, value)
+      fileMap.set(key, file)
     }
   }
 
@@ -540,6 +579,7 @@ function getDocsMap(dir, sourceBasename) {
     groupMap,
     prefixMap,
     fileCount: files.length,
+    docsPrefixes,
     // A missing source basename is treated as "matched": there is nothing to
     // disambiguate by, so fall back to the merged map rather than skipping.
     fileMatched: fileMatched || !sourceBasename,
@@ -562,7 +602,7 @@ module.exports = {
           requireJsdoc: {
             type: 'boolean',
             description:
-              'When true, also reports missing JSDoc for properties documented in the *Docs file, on the props type that the docs export names, such as ButtonProps for ButtonProperties.',
+              'When true, also reports missing JSDoc for properties documented in the *Docs file.',
           },
         },
         additionalProperties: false,
@@ -651,23 +691,66 @@ module.exports = {
       return null
     }
 
-    // Finds the docs export whose name ends the type name, such as
-    // "StringProperties" for "FieldStringProps", or "RootProperties" for
-    // "FilterRootProps". The longest name wins.
-    function findGroupBySuffix(base) {
-      let match = null
+    // Whether an inline type literal is the props parameter of a function,
+    // e.g. `function Item(props: { … })`, as opposed to an event payload or
+    // state type declared inline in the same file.
+    function isInlinePropsParam(node) {
+      let current = node.parent
 
-      for (const [groupBase, group] of docsData.groupMap) {
-        if (
-          groupBase &&
-          base.endsWith(groupBase) &&
-          (!match || groupBase.length > match.groupBase.length)
-        ) {
-          match = { groupBase, group }
-        }
+      while (
+        current &&
+        ['TSTypeLiteral', 'TSIntersectionType', 'TSUnionType'].includes(
+          current.type
+        )
+      ) {
+        current = current.parent
       }
 
-      return match?.group
+      const param = current?.type === 'TSTypeAnnotation' && current.parent
+      const fn = param && param.parent
+
+      if (
+        !fn ||
+        ![
+          'FunctionDeclaration',
+          'FunctionExpression',
+          'ArrowFunctionExpression',
+        ].includes(fn.type) ||
+        fn.params[0] !== param
+      ) {
+        return false
+      }
+
+      const name =
+        fn.id?.name ||
+        (fn.parent?.type === 'VariableDeclarator' && fn.parent.id?.name)
+
+      // Components are named in PascalCase, event handlers in camelCase.
+      return Boolean(name && /^[A-Z]/.test(name))
+    }
+
+    // Whether a props type is named after a documented component, e.g.
+    // "InputProps", "FieldStringProps", "RootOwnProps" or "TableTdProps"
+    // (with a "Td" export group), as opposed to helper types like
+    // "InputElementRenderProps", "ErrorIconProps" or "CheckIconProps".
+    function namesComponent(base) {
+      const name = (base || '').replace(/Own$/, '')
+
+      return docsData.docsPrefixes.some((prefix) => {
+        if (name === prefix || name.endsWith(prefix)) {
+          return true
+        }
+
+        const rest = name.startsWith(prefix)
+          ? name.slice(prefix.length)
+          : ''
+
+        return (
+          rest !== '' &&
+          (docsData.groupMap.has(rest) ||
+            docsData.groupMap.has(rest + 'Event'))
+        )
+      })
     }
 
     // Resolves the doc entry for a property, preferring the export group that
@@ -675,41 +758,49 @@ module.exports = {
     // "MenuButtonProperties"), and falling back to the file-level docs map.
     function resolveDoc(propName, node) {
       const typeName = getEnclosingTypeName(node)
+      const base = typeName ? stripTypeSuffix(typeName) : null
 
-      if (typeName) {
-        const base = stripTypeSuffix(typeName)
-        const group =
-          docsData.groupMap.get(base) ??
-          // Only when the file belongs to the docs in this directory, so a
-          // component's type does not get the docs of another component.
-          (/(Props|Properties)$/.test(typeName) &&
-          (docsData.fileMatched ||
-            (docsData.groupMap.size <= 1 && docsData.fileCount <= 1))
-            ? findGroupBySuffix(base)
-            : undefined)
+      // Also try the name without the docs prefix, e.g.
+      // "FilterToolbarActionsProps" → "ToolbarActions" in "FilterDocs.ts".
+      const groupNames = base
+        ? [
+            base,
+            ...docsData.docsPrefixes
+              .filter(
+                (prefix) => base !== prefix && base.startsWith(prefix)
+              )
+              .map((prefix) => base.slice(prefix.length)),
+          ]
+        : []
+
+      for (const groupName of groupNames) {
+        const group = docsData.groupMap.get(groupName)
 
         if (group && group.props.has(propName)) {
           return {
             entry: group.props.get(propName),
             docsFile: group.file,
-            matchedType: isDirectMember(node),
+            isComponentProps: true,
           }
         }
+      }
 
-        // A props type named after the docs file, such as "NumberFormatProps"
-        // for "NumberFormatDocs.ts", when no export group has its name.
-        const shared = !group && docsData.prefixMap.get(base)
+      // A props type named after the docs file, such as "NumberFormatProps"
+      // for "NumberFormatDocs.ts", when no export group has its name.
+      const shared =
+        base &&
+        !docsData.groupMap.has(base) &&
+        docsData.prefixMap.get(base)
 
-        if (
-          shared &&
-          /(Props|Properties)$/.test(typeName) &&
-          shared.props.has(propName)
-        ) {
-          return {
-            entry: shared.props.get(propName),
-            docsFile: shared.file,
-            matchedType: isDirectMember(node),
-          }
+      if (
+        shared &&
+        /(Props|Properties)$/.test(typeName) &&
+        shared.props.has(propName)
+      ) {
+        return {
+          entry: shared.props.get(propName),
+          docsFile: shared.file,
+          isComponentProps: true,
         }
       }
 
@@ -729,34 +820,61 @@ module.exports = {
         !typeName || /(Props|Properties)$/.test(typeName)
 
       if (
-        (unambiguous || (docsData.fileMatched && isComponentPropsType)) &&
+        (unambiguous ||
+          (docsData.fileMatched &&
+            isComponentPropsType &&
+            (typeName
+              ? namesComponent(base)
+              : isInlinePropsParam(node)))) &&
         docsData.docs.has(propName)
       ) {
         return {
           entry: docsData.docs.get(propName),
           docsFile: docsData.fileMap.get(propName),
+          isComponentProps: isComponentPropsType && namesComponent(base),
         }
       }
 
       return null
     }
 
-    // Whether the property belongs to the named type itself, such as `ref` in
-    // `type AnchorProps = { ref?: … }`, and not to a type nested in it, such
-    // as `ref` in `element?: ComponentType<{ ref?: … }>`.
-    function isDirectMember(node) {
+    // Whether a property is a direct member of a named type/interface, e.g.
+    // `type XProps = A & { foo?: string }`. Members of nested object types,
+    // generic arguments or inline types in expressions are not component
+    // props and must not receive the component-level docs.
+    function isTopLevelTypeMember(node) {
       let current = node.parent
 
-      while (
-        current.parent &&
-        ['TSIntersectionType', 'TSUnionType'].includes(current.parent.type)
-      ) {
+      while (current) {
+        if (
+          current.type === 'TSInterfaceDeclaration' ||
+          current.type === 'TSTypeAliasDeclaration'
+        ) {
+          return true
+        }
+
+        if (
+          ![
+            'TSTypeLiteral',
+            'TSInterfaceBody',
+            'TSIntersectionType',
+            'TSUnionType',
+          ].includes(current.type)
+        ) {
+          return false
+        }
+
         current = current.parent
       }
 
-      return ['TSTypeAliasDeclaration', 'TSInterfaceDeclaration'].includes(
-        current.parent?.type
-      )
+      return false
+    }
+
+    // Members typed `never` or `undefined` only forbid a prop in one variant
+    // of a union, e.g. `{ href?: undefined }`, and are not documented props.
+    function isForbiddenMember(node) {
+      const type = node.typeAnnotation?.typeAnnotation?.type
+      return type === 'TSNeverKeyword' || type === 'TSUndefinedKeyword'
     }
 
     function checkProperty(node) {
@@ -786,16 +904,13 @@ module.exports = {
       }
 
       if (!jsdocComment) {
-        // Only require JSDoc on the props type that the docs export names,
-        // so a prop with the same name in another type, such as the `data`
-        // of an event, does not get the component docs.
         if (
           requireJsdoc &&
-          resolved.matchedType &&
-          // Such as `data?: never`, which stops a prop from being passed.
-          !['TSNeverKeyword', 'TSUndefinedKeyword'].includes(
-            node.typeAnnotation?.typeAnnotation?.type
-          )
+          // Only require JSDoc on the component's props, not on event, context
+          // or helper types that happen to share a prop name.
+          resolved.isComponentProps &&
+          isTopLevelTypeMember(node) &&
+          !isForbiddenMember(node)
         ) {
           const expected = buildExpectedDoc(expectedDoc, expectedDefault)
           context.report({
@@ -808,7 +923,12 @@ module.exports = {
               ]
               const match = line.match(/^(\s*)/)
               const indent = match ? match[1] : ''
+              // Start on a new line when the member shares its line with
+              // other code, e.g. `{ id: string; href: string }`.
+              const sharesLine =
+                line.slice(0, node.loc.start.column).trim() !== ''
               const jsdoc =
+                (sharesLine ? `\n${indent}` : '') +
                 buildJsdocBlock(indent, expectedDoc, expectedDefault, []) +
                 `\n${indent}`
               return fixer.insertTextBefore(node, jsdoc)
@@ -825,11 +945,12 @@ module.exports = {
       // An internal prop that only shares its name with a documented prop,
       // such as a nested `element`, is not documented.
       if (
-        !resolved.matchedType &&
+        !(resolved.isComponentProps && isTopLevelTypeMember(node)) &&
         tags.some((tag) => /^@internal\b/.test(tag))
       ) {
         return // stop here
       }
+
       const { docText: existingDoc, defaultValue: existingDefault } =
         splitDefaultFromDoc(fullJsdocText)
 

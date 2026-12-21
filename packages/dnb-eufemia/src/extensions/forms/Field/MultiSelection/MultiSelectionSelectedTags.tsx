@@ -17,6 +17,9 @@ export type MultiSelectionSelectedTagsProps = {
   show: boolean
   disabled?: boolean
   isCollapsible: boolean
+  /**
+   * Keeps collapsed selected tags findable by the browser's find-in-page feature. Matching content expands the selected tags. Defaults to `false`.
+   */
   openOnFind?: boolean
   selectedItems: MultiSelectionItem[]
   totalCount: number

@@ -34,6 +34,9 @@ import { MODAL_OPEN_EVENT } from '../modal/ModalContext'
 type TooltipWithEventsProps = {
   target: TooltipProps['targetElement']
   attributes?: HTMLAttributes<HTMLElement>
+  /**
+   * Forces the tooltip to re-evaluate the target position when the provided key changes.
+   */
   targetRefreshKey?: TooltipProps['targetRefreshKey']
 }
 
