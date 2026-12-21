@@ -5,8 +5,12 @@
 
 @use '../anchor-mixins.scss';
 
+// The palette colors fail contrast in dark mode, so use them only in the
+// light color scheme, also when it is nested in a dark one
+$light-scheme: ':where(:not(.eufemia-theme__color-scheme--dark *), .eufemia-theme__color-scheme--dark .eufemia-theme__color-scheme--light *)';
+
 @include anchor-mixins.notNoStyle() {
-  &.dnb-anchor {
+  &.dnb-anchor#{$light-scheme} {
     --anchor-color--default: var(--color-emerald-green);
     --anchor-color--active: var(--color-sea-green);
     --anchor-icon-color--default: var(--color-emerald-green);
