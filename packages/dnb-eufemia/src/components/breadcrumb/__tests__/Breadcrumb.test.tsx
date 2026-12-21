@@ -604,6 +604,25 @@ describe('Breadcrumb scss', () => {
       /\.dnb-anchor::after \{[^}]*border: 0\.5rem solid transparent;[^}]*forced-color-adjust: none;/
     )
   })
+  it('uses the Eiendom palette colors only in the light color scheme', () => {
+    const css = String(
+      loadScss(
+        require.resolve('../style/themes/dnb-breadcrumb-theme-eiendom.scss')
+      )
+    )
+    const paletteRules = css
+      .split('}')
+      .filter((rule) => rule.includes('var(--color-'))
+
+    expect(paletteRules).toHaveLength(1)
+    for (const selector of paletteRules[0]
+      .slice(0, paletteRules[0].lastIndexOf('{'))
+      .split(/,(?![^(]*\))/)) {
+      expect(selector.trim()).toBe(
+        '.dnb-breadcrumb:where(:not(.eufemia-theme__color-scheme--dark *), .eufemia-theme__color-scheme--dark .eufemia-theme__color-scheme--light *)'
+      )
+    }
+  })
 })
 
 describe('Breadcrumb with a scoped Provider skeleton', () => {
