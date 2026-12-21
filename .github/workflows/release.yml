@@ -936,7 +936,7 @@ jobs:
             if ! run=$(gh api --hostname dnb.ghe.com \
               "repos/$GHE_REPO/actions/workflows/portal-search.yml/runs?event=repository_dispatch&branch=deploy&per_page=50" \
               --jq "first(.workflow_runs[] | select(.display_title == \"Prune Portal search ($request_id)\" and .status == \"completed\") | .conclusion) // \"\""); then
-              echo '::error::Could not read the internal Portal search cleanup runs. GHE_DEPLOY_PAT needs Actions read on the MCP deploy repository.'
+              echo '::error::Could not read the internal Portal search cleanup runs (see the gh error above). On HTTP 403, GHE_DEPLOY_PAT needs Actions read on the MCP deploy repository.'
               exit 1
             fi
             if [[ -n "$run" ]]; then
