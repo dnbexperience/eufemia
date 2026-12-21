@@ -4,6 +4,63 @@ import { daysUntilExpiry, tokenExpiryCheck } from './token-expiry.ts'
 
 const TOKENS = ['GHE_DEPLOY_PAT', 'GHE_MONITORING_DEPLOY_PAT']
 const ALERT_DAYS = [14, 7, 3, 1, 0]
+const GHE_API = 'https://api.dnb.ghe.com'
+
+// The release reads the Portal search cleanup runs with GHE_DEPLOY_PAT, so
+// check that permission every day instead of only when a release runs.
+const ACCESS_CHECKS: Record<
+  string,
+  { permission: string; repoVariable: string; path: string }[]
+> = {
+  GHE_DEPLOY_PAT: [
+    {
+      permission: 'Actions read',
+      repoVariable: 'GHE_MCP_DEPLOY_REPO',
+      path: 'actions/runs?per_page=1',
+    },
+  ],
+}
+
+function gheRequest(path: string, token: string) {
+  return fetch(`${GHE_API}/${path}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+    },
+    signal: AbortSignal.timeout(15_000),
+    redirect: 'error',
+  })
+}
+
+async function accessProblems(name: string, token: string) {
+  const problems: { detail: string; gheUnavailable: boolean }[] = []
+  for (const check of ACCESS_CHECKS[name] ?? []) {
+    const repo = process.env[check.repoVariable] ?? ''
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) {
+      problems.push({
+        detail: `${check.repoVariable} must be 'owner/repo'`,
+        gheUnavailable: false,
+      })
+      continue
+    }
+    const status = await gheRequest(`repos/${repo}/${check.path}`, token)
+      .then((response) => response.status)
+      .catch(() => undefined)
+    if (status === undefined || status >= 500) {
+      problems.push({
+        detail: `could not check ${check.permission} on ${repo} (${status ? `HTTP ${status}` : 'GHE could not be reached'})`,
+        gheUnavailable: true,
+      })
+    } else if (status !== 200) {
+      problems.push({
+        detail: `needs ${check.permission} on ${repo} (HTTP ${status})`,
+        gheUnavailable: false,
+      })
+    }
+  }
+  return problems
+}
 
 async function checkToken(
   name: string
@@ -14,15 +71,7 @@ async function checkToken(
   }
 
   try {
-    const response = await fetch('https://api.dnb.ghe.com/rate_limit', {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/vnd.github+json',
-        'X-GitHub-Api-Version': '2022-11-28',
-      },
-      signal: AbortSignal.timeout(15_000),
-      redirect: 'error',
-    })
+    const response = await gheRequest('rate_limit', token)
     if (response.status === 401) {
       return { name, ok: false, detail: 'expired or revoked' }
     }
@@ -35,9 +84,20 @@ async function checkToken(
       }
     }
     const now = Date.now()
+    const expiry = tokenExpiryCheck(name, response.headers, now)
+    const problems = await accessProblems(name, token)
+    if (problems.length === 0) {
+      return {
+        ...expiry,
+        daysLeft: daysUntilExpiry(response.headers, now),
+      }
+    }
+    // A missing permission has no day count, so it alerts every day.
     return {
-      ...tokenExpiryCheck(name, response.headers, now),
-      daysLeft: daysUntilExpiry(response.headers, now),
+      name,
+      ok: false,
+      detail: [expiry.detail, ...problems.map((p) => p.detail)].join('; '),
+      gheUnavailable: problems.every((p) => p.gheUnavailable),
     }
   } catch {
     return {
@@ -91,7 +151,7 @@ async function main() {
         ...(alerts.every((check) => check.gheUnavailable)
           ? []
           : [
-              '1. Renew tokens on internal GitHub: https://dnb.ghe.com/settings/personal-access-tokens',
+              '1. Renew tokens or grant the missing permissions on internal GitHub: https://dnb.ghe.com/settings/personal-access-tokens',
               `2. Update the secrets of the ghe-deploy environment in the public repository: ${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/settings/environments`,
             ]),
       ].join('\n'),
