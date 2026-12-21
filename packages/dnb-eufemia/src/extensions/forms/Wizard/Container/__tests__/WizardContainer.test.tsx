@@ -1,4 +1,10 @@
-import { StrictMode, useContext, useEffect } from 'react'
+import {
+  StrictMode,
+  useContext,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import {
   act,
   fireEvent,
@@ -346,6 +352,103 @@ describe('Wizard.Container', () => {
   })
 
   describe('StrictMode', () => {
+    it('should update a wrapped step without id and title when its own hook changes', async () => {
+      let value = 0
+      const listeners = new Set<() => void>()
+      const store = {
+        get: () => value,
+        set: (next: number) => {
+          value = next
+          listeners.forEach((listener) => listener())
+        },
+        subscribe: (listener: () => void) => {
+          listeners.add(listener)
+          return () => listeners.delete(listener)
+        },
+      }
+
+      const Step2 = () => {
+        const storeValue = useSyncExternalStore(
+          store.subscribe,
+          store.get,
+          store.get
+        )
+        return (
+          <Wizard.Step>
+            <output>Value {storeValue}</output>
+          </Wizard.Step>
+        )
+      }
+
+      render(
+        <StrictMode>
+          <Form.Handler>
+            <Wizard.Container initialActiveIndex={1}>
+              <Wizard.Step>
+                <output>Step 1</output>
+              </Wizard.Step>
+              <Step2 />
+            </Wizard.Container>
+          </Form.Handler>
+        </StrictMode>
+      )
+
+      expect(output()).toHaveTextContent('Value 0')
+
+      await act(async () => {
+        store.set(7)
+      })
+
+      expect(output()).toHaveTextContent('Value 7')
+    })
+
+    it('should keep the state of a wrapped step without id and title when another wrapped step is shown or hidden', async () => {
+      const Step1 = () => {
+        const [state, setState] = useState('initial')
+        useEffect(() => {
+          const timeout = setTimeout(() => setState('loaded'), 1)
+          return () => clearTimeout(timeout)
+        }, [])
+        return (
+          <Wizard.Step>
+            <output>Step 1 {state}</output>
+          </Wizard.Step>
+        )
+      }
+      const Step2 = () => <Wizard.Step>Step 2</Wizard.Step>
+
+      let toggle: () => void
+      const MyWizard = () => {
+        const [show, setShow] = useState(false)
+        toggle = () => setShow((show) => !show)
+        return (
+          <Form.Handler>
+            <Wizard.Container>
+              <Step1 />
+              {show && <Step2 />}
+              <Wizard.Step>Step 3</Wizard.Step>
+            </Wizard.Container>
+          </Form.Handler>
+        )
+      }
+
+      render(
+        <StrictMode>
+          <MyWizard />
+        </StrictMode>
+      )
+
+      await waitFor(() => {
+        expect(output()).toHaveTextContent('Step 1 loaded')
+      })
+
+      act(() => toggle())
+      expect(output()).toHaveTextContent('Step 1 loaded')
+
+      act(() => toggle())
+      expect(output()).toHaveTextContent('Step 1 loaded')
+    })
+
     it('should support rendering without id and title', async () => {
       const Step1 = () => (
         <Wizard.Step>
@@ -1459,6 +1562,228 @@ describe('Wizard.Container', () => {
       expect(
         document.querySelectorAll('.dnb-step-indicator__item')
       ).toHaveLength(2)
+    })
+
+    it('should show and hide a wrapped step that uses hooks', async () => {
+      const Step2 = () => {
+        const { totalSteps } = Wizard.useStep()
+        return (
+          <Wizard.Step title="Step 2">
+            <output>Step 2 of {totalSteps}</output>
+            <Wizard.Buttons />
+          </Wizard.Step>
+        )
+      }
+
+      const MyWizard = () => {
+        const { data } = Form.useData<{ showStep2?: boolean }>()
+        return (
+          <Wizard.Container mode="loose">
+            <Wizard.Step title="Step 1">
+              <Field.Boolean path="/showStep2" label="Show step 2" />
+              <Wizard.Buttons />
+            </Wizard.Step>
+
+            {data?.showStep2 && <Step2 />}
+
+            <Wizard.Step title="Step 3">
+              <output>Step 3</output>
+              <Wizard.Buttons />
+            </Wizard.Step>
+          </Wizard.Container>
+        )
+      }
+
+      render(
+        <Form.Handler>
+          <MyWizard />
+        </Form.Handler>
+      )
+
+      await expandStepIndicator()
+      expect(
+        document.querySelectorAll('.dnb-step-indicator__item')
+      ).toHaveLength(2)
+
+      const checkbox = document.querySelector('input[type="checkbox"]')
+
+      await userEvent.click(checkbox)
+      expect(
+        document.querySelectorAll('.dnb-step-indicator__item')
+      ).toHaveLength(3)
+
+      await userEvent.click(checkbox)
+      expect(
+        document.querySelectorAll('.dnb-step-indicator__item')
+      ).toHaveLength(2)
+
+      // The active step is not mounted again, so the field keeps its focus
+      expect(document.querySelector('input[type="checkbox"]')).toBe(
+        checkbox
+      )
+      expect(checkbox).toHaveFocus()
+    })
+
+    it('should keep the title of a wrapped step when another wrapped step is shown or hidden', async () => {
+      const Step2 = () => <Wizard.Step title="Step 2">Step 2</Wizard.Step>
+      const Step3 = () => {
+        const [loaded, setLoaded] = useState(false)
+        useEffect(() => {
+          const timeout = setTimeout(() => setLoaded(true), 1)
+          return () => clearTimeout(timeout)
+        }, [])
+        return (
+          <Wizard.Step title={loaded ? 'Step 3 loaded' : 'Step 3 initial'}>
+            Step 3
+          </Wizard.Step>
+        )
+      }
+
+      let toggle: () => void
+      const MyWizard = () => {
+        const [show, setShow] = useState(false)
+        toggle = () => setShow((show) => !show)
+        return (
+          <Wizard.Container mode="loose">
+            <Wizard.Step title="Step 1">Step 1</Wizard.Step>
+            {show && <Step2 />}
+            <Step3 />
+          </Wizard.Container>
+        )
+      }
+
+      render(
+        <Form.Handler>
+          <MyWizard />
+        </Form.Handler>
+      )
+
+      await expandStepIndicator()
+
+      const titles = () =>
+        Array.from(
+          document.querySelectorAll(
+            '.dnb-step-indicator__item-content__wrapper'
+          )
+        ).map((element) => element.textContent)
+
+      // Wait for the state to load, then show and hide once,
+      // so the step list gets the loaded title
+      await act(async () => {
+        await wait(10)
+      })
+      act(() => toggle())
+      act(() => toggle())
+      expect(titles()).toEqual(['Step 1', 'Step 3 loaded'])
+
+      act(() => toggle())
+      expect(titles()).toEqual(['Step 1', 'Step 2', 'Step 3 loaded'])
+
+      act(() => toggle())
+      expect(titles()).toEqual(['Step 1', 'Step 3 loaded'])
+    })
+
+    it('should keep the active wrapped step when its title changes from its own hook', async () => {
+      let value = 'Loading'
+      const listeners = new Set<() => void>()
+      const store = {
+        get: () => value,
+        set: (next: string) => {
+          value = next
+          listeners.forEach((listener) => listener())
+        },
+        subscribe: (listener: () => void) => {
+          listeners.add(listener)
+          return () => listeners.delete(listener)
+        },
+      }
+
+      const Address = () => {
+        const name = useSyncExternalStore(
+          store.subscribe,
+          store.get,
+          store.get
+        )
+        return (
+          <Wizard.Step title={'Address ' + name}>
+            <output>Address</output>
+          </Wizard.Step>
+        )
+      }
+
+      render(
+        <Form.Handler>
+          <Wizard.Container initialActiveIndex={1}>
+            <Wizard.Step title="Start">
+              <output>Start</output>
+            </Wizard.Step>
+            <Address />
+          </Wizard.Container>
+        </Form.Handler>
+      )
+
+      expect(output()).toHaveTextContent('Address')
+
+      await act(async () => {
+        store.set('Oslo')
+      })
+
+      expect(output()).toHaveTextContent('Address')
+      expect(document.querySelectorAll('output')).toHaveLength(1)
+    })
+
+    it('should give each wrapped step of the same component its own state', async () => {
+      const Person = ({ name }: { name: string }) => {
+        const [title] = useState('Person ' + name)
+        return <Wizard.Step title={title}>{title}</Wizard.Step>
+      }
+
+      let toggle: () => void
+      const MyWizard = () => {
+        const [show, setShow] = useState(false)
+        toggle = () => setShow((show) => !show)
+        return (
+          <Wizard.Container mode="loose">
+            <Wizard.Step title="Step 1">Step 1</Wizard.Step>
+            {show && <Person name="co-applicant" />}
+            <Person name="applicant" />
+            {[<Person key="a" name="first list" />]}
+            {[<Person key="a" name="second list" />]}
+          </Wizard.Container>
+        )
+      }
+
+      render(
+        <Form.Handler>
+          <MyWizard />
+        </Form.Handler>
+      )
+
+      await expandStepIndicator()
+
+      const titles = () =>
+        Array.from(
+          document.querySelectorAll(
+            '.dnb-step-indicator__item-content__wrapper'
+          )
+        ).map((element) => element.textContent)
+
+      expect(titles()).toEqual([
+        'Step 1',
+        'Person applicant',
+        'Person first list',
+        'Person second list',
+      ])
+
+      act(() => toggle())
+
+      expect(titles()).toEqual([
+        'Step 1',
+        'Person co-applicant',
+        'Person applicant',
+        'Person first list',
+        'Person second list',
+      ])
     })
 
     it('should provide "id" prop and "same" mode in "onStepChange"', async () => {
