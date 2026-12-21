@@ -1,0 +1,25 @@
+---
+showTabs: true
+---
+
+## Accessibility
+
+The tour moves focus into each step and hides the rest of the page from keyboard and screen readers while it is open.
+
+### Do and don't
+
+**Do**
+
+- Give each step a `title`, so its dialog has an accessible name.
+- Start the tour from a button, such as a [HelpButton](/uilib/components/help-button/), so focus returns to it when the tour closes.
+
+**Don't**
+
+- Put information users need only in the tour, because they can skip or close it at any time.
+
+### Semantics and keyboard support
+
+- Each step is a `dialog`, labeled by its title and described by its content.
+- During the tour, the rest of the page is hidden from keyboard and screen readers.
+- Focus moves into each step, and returns to the element that started the tour when it closes.
+- **ArrowRight/ArrowLeft** move between steps. **Escape** closes the tour.
