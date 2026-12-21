@@ -45,24 +45,45 @@ it('posts actual weekly results and missing hourly windows for every service, on
   await test.observe('2026-11-16T09:12:00Z', 'unhealthy')
   await test.observe('2026-11-16T10:11:00Z', 'pending')
   await test.observe('2026-11-23T07:11:00Z')
+  await test.run({
+    kind: 'service',
+    service: 'Search',
+    report: {
+      status: 'pending',
+      checkedAt: '2026-11-23T07:29:00Z',
+      checks: [],
+    },
+  })
   await test.run(weekly())
-  const text = test.dependencies.post.mock.calls.at(-1)?.[0]
-  expect(text).toContain('*Eufemia monitoring weekly report*')
-  expect(text).toContain(
-    'Period (UTC): 2026-11-16T08:11:00.000Z to 2026-11-23T08:00:00.000Z'
+  const [summary, reply] = test.dependencies.post.mock.calls.slice(-2)
+  expect(summary[0]).toContain(
+    '*Eufemia monitoring weekly report*\n16 Nov 2026, 08:11 to 23 Nov 2026, 08:00 UTC'
   )
-  expect(text).toContain('MCP (HTTP server): healthy')
-  expect(text).toContain(
-    'Observations: 5 (2 healthy, 2 failed, 1 pending); new incidents: 1'
+  expect(summary[0]).toContain(
+    '\n\n🟡 *Portal search · Pending*\n1 pending observation · 166 of 167 hourly windows missing'
   )
-  expect(text).toContain('*Eufemia monitoring weekly report*\n\n')
-  expect(text).toContain('3/167 full hourly windows observed; 164 missing')
-  expect(text).toContain('CDN (public assets): no observations')
-  expect(text).toContain('Analytics (API and dashboard): no observations')
-  expect(text).toContain(
-    'GitHub workflows (scheduled workflows): no observations'
+  expect(summary[0]).toContain('\n\n🟢 *MCP · Healthy*\n')
+  expect(summary[0].indexOf('*Portal search')).toBeLessThan(
+    summary[0].indexOf('*MCP')
   )
-  expect(text).toContain('Partial week')
+  expect(summary[0]).toContain('*1 new incident this week*')
+  expect(summary[0]).toContain('164 of 167 hourly windows missing')
+  expect(summary[0]).toContain('Partial week')
+  expect(reply[2]).toBe('123.001')
+  expect(reply[1]).not.toBe(summary[1])
+  const [text] = reply
+  expect(text).toContain('*Weekly breakdown*\n\n')
+  expect(text).toContain('\n\n*MCP* · HTTP server · Healthy\n')
+  expect(text).toContain('\n\n*Portal search* · Pending\n')
+  expect(text).toContain('5 observations · 2 healthy, 2 failed, 1 pending')
+  expect(text).toContain('3/167 hourly windows covered · 1 new incident')
+  expect(text).toContain('*CDN* · Public assets · No observations')
+  expect(text).toContain(
+    '*Analytics* · API and dashboard · No observations'
+  )
+  expect(text).toContain(
+    '*GitHub workflows* · Scheduled workflows · No observations'
+  )
   expect(test.state().sources.MCP?.checks).toBe(5)
   const posts = test.dependencies.post.mock.calls.length
   await test.run(weekly())
@@ -84,25 +105,27 @@ it.each(['healthy', 'unhealthy'] as const)(
       at: '2026-11-23T07:00:00Z',
     })
     await test.run(weekly())
-    const text = test.dependencies.post.mock.calls.at(-1)?.[0]
-    expect(text).toContain(
-      'MCP (HTTP server): stale (last: ' + status + ')'
-    )
-    expect(text).toContain('Active monitor alarms: 1')
+    const summary = test.dependencies.post.mock.calls.at(-2)?.[0]
+    expect(summary).toContain('MCP · Stale (last: ' + status + ')')
+    expect(summary).toContain('*1 active monitor alarm*')
   }
 )
 
-it('retries a frozen weekly report with the same ID after Slack fails', async () => {
+it('retries a frozen weekly reply without reposting the summary', async () => {
   const test = setup()
   await test.observe('2026-11-23T07:11:00Z')
-  test.dependencies.post.mockRejectedValueOnce(
-    new Error('Slack unavailable')
-  )
+  test.dependencies.post
+    .mockResolvedValueOnce('456.001')
+    .mockRejectedValueOnce(new Error('Slack unavailable'))
   await expect(test.run(weekly())).rejects.toThrow('Slack unavailable')
   const pending = test.dependencies.post.mock.calls.at(-1)
+  expect(pending?.[2]).toBe('456.001')
   await test.observe('2026-11-23T08:11:00Z')
+  const beforeRetry = test.dependencies.post.mock.calls.length
   await test.run(weekly())
-  expect(test.dependencies.post.mock.calls.at(-1)).toEqual(pending)
+  expect(test.dependencies.post.mock.calls.slice(beforeRetry)).toEqual([
+    pending,
+  ])
   const posts = test.dependencies.post.mock.calls.length
   await test.run(weekly())
   expect(test.dependencies.post).toHaveBeenCalledTimes(posts)
@@ -115,15 +138,15 @@ it('starts fresh weekly counts without resetting lifetime counts', async () => {
   await test.observe('2026-11-23T08:11:00Z')
   await test.run(weekly('2026-11-30T08:00:00Z'))
   expect(test.dependencies.post.mock.calls.at(-1)?.[0]).toContain(
-    'Observations: 1 (1 healthy, 0 failed, 0 pending)'
+    '1 observation · 1 healthy, 0 failed, 0 pending'
   )
   expect(test.dependencies.post.mock.calls.at(-1)?.[0]).toContain(
-    '1/168 full hourly windows observed; 167 missing'
+    '1/168 hourly windows covered · 0 new incidents'
   )
   expect(test.state().sources.MCP?.checks).toBe(2)
 })
 
-it('reuses the frozen report if Slack accepts it but saving the acknowledgement fails', async () => {
+it('reuses the frozen summary if saving its Slack timestamp fails', async () => {
   const test = setup()
   await test.observe('2026-11-23T07:11:00Z')
   const originalSave = test.dependencies.save
@@ -136,8 +159,9 @@ it('reuses the frozen report if Slack accepts it but saving the acknowledgement 
   }
   await expect(test.run(weekly())).rejects.toThrow('DynamoDB unavailable')
   const pending = test.dependencies.post.mock.calls.at(-1)
+  expect(pending?.[2]).toBeUndefined()
   await test.run(weekly())
-  expect(test.dependencies.post.mock.calls.at(-1)).toEqual(pending)
+  expect(test.dependencies.post.mock.calls.at(-2)).toEqual(pending)
   expect(test.state().weekly?.pending).toBeUndefined()
 })
 
@@ -149,26 +173,32 @@ it('does not count duplicate or stale observations and extra checks cannot hide 
   await test.observe('2026-11-23T06:00:00Z', 'unhealthy')
   await test.run(weekly())
   const text = test.dependencies.post.mock.calls.at(-1)?.[0]
-  expect(text).toContain(
-    'Observations: 2 (2 healthy, 0 failed, 0 pending); new incidents: 0'
-  )
-  expect(text).toContain('1/2 full hourly windows observed; 1 missing')
+  expect(text).toContain('2 observations · 2 healthy, 0 failed, 0 pending')
+  expect(text).toContain('1/2 hourly windows covered · 0 new incidents')
 })
 
 it.each([
-  ['2027-03-29T07:00:00Z', '2027-03-22T08:00:00.000Z', 167],
-  ['2026-10-26T08:00:00Z', '2026-10-19T07:00:00.000Z', 169],
+  [
+    '2027-03-29T07:00:00Z',
+    '2027-03-22T08:00:00Z',
+    '22 Mar 2027, 08:00',
+    167,
+  ],
+  [
+    '2026-10-26T08:00:00Z',
+    '2026-10-19T07:00:00Z',
+    '19 Oct 2026, 07:00',
+    169,
+  ],
 ])(
   'uses Monday 09:00 Oslo boundaries across daylight saving: %s',
-  async (at, start, hours) => {
+  async (at, start, date, hours) => {
     const test = setup()
     await test.observe(new Date(Date.parse(start) - 3600000).toISOString())
     await test.run(weekly(at))
-    const text = test.dependencies.post.mock.calls.at(-1)?.[0]
-    expect(text).toContain(start)
-    expect(text).toContain(
-      `0/${hours} full hourly windows observed; ${hours} missing`
-    )
+    const [summary, reply] = test.dependencies.post.mock.calls.slice(-2)
+    expect(summary[0]).toContain(date)
+    expect(reply[0]).toContain('0/' + hours + ' hourly windows covered')
   }
 )
 
@@ -187,8 +217,8 @@ it('bounds retained hourly history and skips an undelivered old report next week
   )
   await expect(test.run(weekly())).rejects.toThrow()
   await test.run(weekly('2026-11-30T08:00:00Z'))
-  expect(test.dependencies.post.mock.calls.at(-1)?.[0]).toContain(
-    '2026-11-30T08:00:00.000Z'
+  expect(test.dependencies.post.mock.calls.at(-2)?.[0]).toContain(
+    '30 Nov 2026, 08:00 UTC'
   )
 })
 
@@ -196,7 +226,7 @@ it('reports an empty first period honestly and rejects other delivery times', as
   const test = setup()
   await expect(test.run(weekly('2026-11-24T08:00:00Z'))).rejects.toThrow()
   await test.run(weekly())
-  const text = test.dependencies.post.mock.calls.at(-1)?.[0]
-  expect(text).toContain('no observations')
-  expect(text).toContain('Partial week')
+  const summary = test.dependencies.post.mock.calls.at(-2)?.[0]
+  expect(summary).toContain('No observations')
+  expect(summary).toContain('Partial week')
 })
