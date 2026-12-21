@@ -447,7 +447,6 @@
       grid-area: title;
       flex-direction: column;
       align-items: flex-start;
-      gap: 0.125rem;
     }
     &__icon {
       grid-area: icon;
@@ -489,6 +488,16 @@
     }
     &__subline--description {
       color: var(--token-color-text-neutral-alternative);
+    }
+
+    // Like in the design, keep 0.25rem between the lines of text. A small
+    // overline or subline line (1.25rem) and this space take the height of a
+    // basis line, so the cells stay aligned with the title line.
+    @at-root :where(#{&}__overline:not(.dnb-t__size--basis)) {
+      margin-bottom: 0.25rem;
+    }
+    @at-root :where(#{&}__subline:not(.dnb-t__size--basis)) {
+      margin-top: 0.25rem;
     }
 
     // Deal with chevron
