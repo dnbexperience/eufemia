@@ -183,7 +183,10 @@ function Chip(localProps: ChipProps) {
       }
       onChange={({ checked, event }) => {
         if (isRemovable) {
-          onRemove?.({ value, event })
+          if (onRemove) {
+            groupContext?.prepareRemove(event)
+            onRemove({ value, event })
+          }
           return // stop here
         }
 
@@ -212,7 +215,11 @@ function Chip(localProps: ChipProps) {
           !readOnly
         ) {
           event.preventDefault()
-          onRemove?.({ value, event })
+
+          if (onRemove) {
+            groupContext?.prepareRemove(event)
+            onRemove({ value, event })
+          }
         }
 
         // Focus moves to the next chip after a removal, so a held Enter

@@ -66,6 +66,10 @@ export type ChipGroupProps = Omit<
      * Called once when the user changes the selection. Returns `{ value, values, checked, event }`. `value` identifies the changed chip; `values` contains all selected values. In single selection mode, `checked` is always true.
      */
     onChange?: (event: ChipGroupChangeEvent) => void
+    /**
+     * Returns the element that gets focus when the user removes the last removable chip, such as a search field or the button that adds chips. When a chip that is not the last one is removed, focus moves to the next chip, or to the previous one.
+     */
+    getFocusAfterLastChip?: () => HTMLElement | null | undefined
   }
 
 export type ChipProps = Omit<

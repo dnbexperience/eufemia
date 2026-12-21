@@ -1,8 +1,6 @@
 import { useContext, useRef } from 'react'
-import type { SyntheticEvent } from 'react'
 import { clsx } from 'clsx'
 import useId from '../../shared/helpers/useId'
-import useIsomorphicLayoutEffect from '../../shared/helpers/useIsomorphicLayoutEffect'
 import SharedContext from '../../shared/Context'
 import { FilterContext } from './FilterContext'
 import Chip from '../chip/Chip'
@@ -70,67 +68,44 @@ function FilterActiveFilters({
     collapsibleThreshold != null && entries.length > collapsibleThreshold
 
   const containerRef = useRef<HTMLDivElement>(null)
-  const focusAfterRemoveRef = useRef<{ filterKey?: string } | null>(null)
 
-  // Crossing the collapsible threshold mounts the chips again, so the chip
-  // that got focus can be gone after the render: focus it again by its key.
-  useIsomorphicLayoutEffect(() => {
-    const pending = focusAfterRemoveRef.current
-    focusAfterRemoveRef.current = null
+  // After the last chip: the panel button, or else the search field
+  const getFocusAfterLastChip = () => {
+    const panelButton = context.panelButtonRef.current
 
-    const active = document.activeElement
-    if (
-      !pending ||
-      (active && active !== document.body && active.isConnected)
-    ) {
-      return
+    if (panelButton?.isConnected) {
+      return panelButton
     }
 
-    const chip = Array.from(
-      containerRef.current?.querySelectorAll<HTMLButtonElement>(
-        '.dnb-chip__button'
-      ) ?? []
-    ).find((button) => button.value === pending.filterKey)
-    ;(chip ?? context.panelButtonRef.current)?.focus()
-  })
+    return containerRef.current
+      ?.closest('.dnb-filter')
+      ?.querySelector<HTMLInputElement>(
+        '.dnb-filter__search input:not(:disabled)'
+      )
+  }
 
-  const handleRemove = (filterKey: string, event: SyntheticEvent) => {
-    // Keep the keyboard position: the next chip, the previous chip, or the panel button.
-    const chip = event.currentTarget as HTMLButtonElement
-    const chips = Array.from(
-      chip
-        .closest('.dnb-chip-group')
-        ?.querySelectorAll<HTMLButtonElement>('.dnb-chip__button') ?? []
-    )
-    const index = chips.indexOf(chip)
-    const nextFocus =
-      chips[index + 1] ??
-      chips[index - 1] ??
-      context.panelButtonRef.current
-
+  const handleRemove = (filterKey: string) => {
     if (context.behavior === 'manual') {
       context.removeAppliedFilter(filterKey)
     } else {
       context.removeFilter(filterKey)
     }
     onRemove?.(filterKey)
-    nextFocus?.focus()
-    focusAfterRemoveRef.current = {
-      filterKey:
-        nextFocus instanceof HTMLButtonElement && nextFocus !== chip
-          ? nextFocus.value
-          : undefined,
-    }
   }
 
   const handleClearAll = () => {
+    const nextFocus = getFocusAfterLastChip()
     context.clearFilters()
     context.setPanelOpen(false)
-    context.panelButtonRef.current?.focus()
+    nextFocus?.focus()
   }
 
   const tags = (
     <Chip.Group
+      // The chips mount again when the list becomes collapsible, and the
+      // group finds them by this id to keep focus on the next chip
+      id={`${accordionId}-chips`}
+      getFocusAfterLastChip={getFocusAfterLastChip}
       label={resolvedLabel}
       labelSrOnly
       variant="removable"
@@ -147,7 +122,7 @@ function FilterActiveFilters({
           <Chip
             key={filterKey}
             value={filterKey}
-            onRemove={({ event }) => handleRemove(filterKey, event)}
+            onRemove={() => handleRemove(filterKey)}
           >
             {tagLabel}
           </Chip>

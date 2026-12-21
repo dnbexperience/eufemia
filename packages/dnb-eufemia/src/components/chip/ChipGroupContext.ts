@@ -1,4 +1,5 @@
 import { createContext } from 'react'
+import type { SyntheticEvent } from 'react'
 import type { ChipChangeEvent, ChipGroupProps, ChipValue } from './types'
 
 type ChipGroupContextValue = Pick<
@@ -16,6 +17,8 @@ type ChipGroupContextValue = Pick<
   invalid: boolean
   describedBy?: string
   onChange: (event: ChipChangeEvent) => void
+  /** Called before a removable chip is removed. */
+  prepareRemove: (event: SyntheticEvent) => void
 }
 
 export default createContext<ChipGroupContextValue | undefined>(undefined)

@@ -219,6 +219,85 @@ describe('Filter.ActiveFilters', () => {
     expect(document.activeElement).toBe(chip('D'))
   })
 
+  it('moves focus to the search field after the last chip without a panel button', () => {
+    function SetFilters() {
+      const ctx = useFilterContext()
+      return (
+        <button
+          data-testid="set"
+          onClick={() => {
+            ctx.setFilter('a', { value: 'a', label: 'A' })
+            ctx.setFilter('b', { value: 'b', label: 'B' })
+          }}
+        >
+          Set
+        </button>
+      )
+    }
+
+    render(
+      <FilterRoot>
+        <SetFilters />
+        <FilterSearch label="Search" />
+        <FilterActiveFilters />
+      </FilterRoot>
+    )
+
+    fireEvent.click(document.querySelector('[data-testid="set"]'))
+
+    const chip = (name: string) =>
+      Array.from(
+        document.querySelectorAll<HTMLButtonElement>('.dnb-chip__button')
+      ).find((button) => button.textContent.endsWith(name))
+
+    chip('A').focus()
+    fireEvent.keyDown(chip('A'), { key: 'Delete' })
+    expect(document.activeElement).toBe(chip('B'))
+
+    fireEvent.keyDown(chip('B'), { key: 'Delete' })
+    expect(chip('B')).toBeUndefined()
+    expect(document.activeElement).toBe(
+      document.querySelector('.dnb-filter__search input')
+    )
+  })
+
+  it('moves focus to the search field after clear all without a panel button', () => {
+    function SetFilters() {
+      const ctx = useFilterContext()
+      return (
+        <button
+          data-testid="set"
+          onClick={() => {
+            ctx.setFilter('a', { value: 'a', label: 'A' })
+            ctx.setFilter('b', { value: 'b', label: 'B' })
+          }}
+        >
+          Set
+        </button>
+      )
+    }
+
+    render(
+      <FilterRoot>
+        <SetFilters />
+        <FilterSearch label="Search" />
+        <FilterActiveFilters />
+      </FilterRoot>
+    )
+
+    fireEvent.click(document.querySelector('[data-testid="set"]'))
+
+    const clearAll = document.querySelector<HTMLButtonElement>(
+      '.dnb-filter__active-filters__header .dnb-button'
+    )
+    clearAll.focus()
+    fireEvent.click(clearAll)
+    expect(clearAll).not.toBeInTheDocument()
+    expect(document.activeElement).toBe(
+      document.querySelector('.dnb-filter__search input')
+    )
+  })
+
   it('removes filter when tag is clicked', () => {
     function SetFilter() {
       const ctx = useFilterContext()

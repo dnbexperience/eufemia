@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { render } from '@testing-library/react'
+import { act, fireEvent, render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Chip from '../Chip'
 import type { ChipElement, ChipValue } from '../types'
@@ -670,6 +670,194 @@ describe('Chip.Group', () => {
     expect(inner).toBeChecked()
     expect(outer).not.toBeChecked()
     expect(onChange).not.toHaveBeenCalled()
+  })
+
+  describe('removable focus', () => {
+    const chip = (name: string) =>
+      Array.from(
+        document.querySelectorAll<HTMLButtonElement>('.dnb-chip__button')
+      ).find((button) => button.textContent.endsWith(name))
+
+    function RemovableChips({
+      initial = ['A', 'B', 'C'],
+      disabled = [],
+      withFallback = true,
+    }: {
+      initial?: string[]
+      disabled?: string[]
+      withFallback?: boolean
+    }) {
+      const [items, setItems] = useState(initial)
+
+      return (
+        <>
+          <input id="search" />
+          <Chip.Group
+            label="Active filters"
+            variant="removable"
+            selectionMode="multiple"
+            getFocusAfterLastChip={
+              withFallback
+                ? () => document.getElementById('search')
+                : undefined
+            }
+          >
+            {items.map((item) => (
+              <Chip
+                key={item}
+                value={item}
+                disabled={disabled.includes(item)}
+                onRemove={({ value }) => {
+                  setItems((items) => items.filter((i) => i !== value))
+                }}
+              >
+                {item}
+              </Chip>
+            ))}
+          </Chip.Group>
+        </>
+      )
+    }
+
+    it('moves focus to the next chip, the previous chip, and then getFocusAfterLastChip', () => {
+      render(<RemovableChips />)
+
+      chip('B').focus()
+      fireEvent.keyDown(chip('B'), { key: 'Delete' })
+      expect(chip('B')).toBeUndefined()
+      expect(document.activeElement).toBe(chip('C'))
+
+      fireEvent.click(chip('C'))
+      expect(chip('C')).toBeUndefined()
+      expect(document.activeElement).toBe(chip('A'))
+
+      fireEvent.click(chip('A'))
+      expect(chip('A')).toBeUndefined()
+      expect(document.activeElement).toBe(
+        document.getElementById('search')
+      )
+    })
+
+    it('skips disabled chips', () => {
+      render(<RemovableChips initial={['A', 'B', 'C']} disabled={['C']} />)
+
+      chip('B').focus()
+      fireEvent.keyDown(chip('B'), { key: 'Delete' })
+      expect(document.activeElement).toBe(chip('A'))
+
+      fireEvent.keyDown(chip('A'), { key: 'Delete' })
+      expect(chip('C')).toBeInTheDocument()
+      expect(document.activeElement).toBe(
+        document.getElementById('search')
+      )
+    })
+
+    it('moves focus only once the chip is removed', async () => {
+      let removeLater: () => void
+
+      function AsyncChips() {
+        const [items, setItems] = useState(['A', 'B'])
+
+        return (
+          <Chip.Group
+            label="Active filters"
+            variant="removable"
+            selectionMode="multiple"
+          >
+            {items.map((item) => (
+              <Chip
+                key={item}
+                value={item}
+                onRemove={({ value }) => {
+                  removeLater = () =>
+                    setItems((items) => items.filter((i) => i !== value))
+                }}
+              >
+                {item}
+              </Chip>
+            ))}
+          </Chip.Group>
+        )
+      }
+
+      render(<AsyncChips />)
+
+      chip('A').focus()
+      fireEvent.keyDown(chip('A'), { key: 'Delete' })
+      expect(document.activeElement).toBe(chip('A'))
+
+      await act(async () => removeLater())
+      expect(chip('A')).toBeUndefined()
+      expect(document.activeElement).toBe(chip('B'))
+    })
+
+    it('does not move focus that the user moved elsewhere', async () => {
+      let removeLater: () => void
+
+      function AsyncChips() {
+        const [items, setItems] = useState(['A', 'B'])
+
+        return (
+          <>
+            <input id="other" />
+            <Chip.Group
+              label="Active filters"
+              variant="removable"
+              selectionMode="multiple"
+            >
+              {items.map((item) => (
+                <Chip
+                  key={item}
+                  value={item}
+                  onRemove={({ value }) => {
+                    removeLater = () =>
+                      setItems((items) => items.filter((i) => i !== value))
+                  }}
+                >
+                  {item}
+                </Chip>
+              ))}
+            </Chip.Group>
+          </>
+        )
+      }
+
+      render(<AsyncChips />)
+
+      chip('A').focus()
+      fireEvent.keyDown(chip('A'), { key: 'Delete' })
+      document.getElementById('other').focus()
+
+      await act(async () => removeLater())
+      expect(chip('A')).toBeUndefined()
+      expect(document.activeElement).toBe(document.getElementById('other'))
+    })
+
+    it('leaves focus alone when the chip has no onRemove', () => {
+      render(
+        <Chip.Group
+          label="Active filters"
+          variant="removable"
+          selectionMode="multiple"
+          getFocusAfterLastChip={() => document.body}
+        >
+          <Chip value="a">A</Chip>
+        </Chip.Group>
+      )
+
+      chip('A').focus()
+      fireEvent.keyDown(chip('A'), { key: 'Delete' })
+      fireEvent.click(chip('A'))
+      expect(document.activeElement).toBe(chip('A'))
+    })
+
+    it('does not pass getFocusAfterLastChip to the DOM', () => {
+      render(<RemovableChips />)
+
+      expect(
+        document.querySelector('[getfocusafterlastchip]')
+      ).not.toBeInTheDocument()
+    })
   })
 })
 
