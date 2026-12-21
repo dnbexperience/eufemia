@@ -47,6 +47,11 @@ export const scheduledWorkflows = [
     maxAgeHours: 8 * 24,
   },
   {
+    file: 'visual-regression-transitional-brands.yml',
+    name: 'Visual regression for transitional brands',
+    maxAgeHours: 8 * 24,
+  },
+  {
     file: 'country-flags-sync.yml',
     name: 'Country Flags',
     maxAgeHours: 32 * 24,
@@ -91,6 +96,42 @@ async function readLatestRun(
   return data.workflow_runs?.[0] as Run | undefined
 }
 
+async function isNewWorkflow(
+  file: string,
+  now: number,
+  maxAgeHours: number,
+  request: typeof fetch,
+  token?: string
+) {
+  const response = await request(
+    'https://api.github.com/repos/dnbexperience/eufemia/actions/workflows/' +
+      file,
+    {
+      headers: {
+        Accept: 'application/vnd.github+json',
+        ...(token ? { Authorization: 'Bearer ' + token } : {}),
+      },
+      redirect: 'error',
+      signal: AbortSignal.timeout(20_000),
+    }
+  )
+  if (response.status === 404) {
+    await response.body?.cancel()
+    return false
+  }
+  if (response.status !== 200) {
+    await response.body?.cancel()
+    throw new Error('HTTP ' + response.status + ' from GitHub')
+  }
+  const { created_at } = await response.json()
+  const createdAt = Date.parse(created_at ?? '')
+  return (
+    Number.isFinite(createdAt) &&
+    createdAt <= now &&
+    now - createdAt <= maxAgeHours * 3_600_000
+  )
+}
+
 export async function checkScheduledWorkflows(
   options: Options = {}
 ): Promise<Report> {
@@ -114,6 +155,33 @@ export async function checkScheduledWorkflows(
       const check = checks[0]
       if (!check.ok) {
         return check
+      }
+      // A newly added workflow has no scheduled run until its first
+      // schedule fires, so it is fine for one freshness window.
+      if (!run) {
+        const lookup: Check[] = []
+        const isNew = await createProbe(lookup, options.sleep)(
+          name,
+          () =>
+            isNewWorkflow(
+              file,
+              now,
+              maxAgeHours,
+              options.fetch ?? fetch,
+              options.githubToken
+            ),
+          url
+        )
+        if (!lookup[0].ok) {
+          return lookup[0]
+        }
+        if (isNew) {
+          return {
+            name,
+            ok: true,
+            detail: url + ': Waiting for the first scheduled run',
+          }
+        }
       }
       const startedAt = Date.parse(run?.run_started_at ?? '')
       if (

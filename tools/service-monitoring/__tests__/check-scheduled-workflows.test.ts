@@ -58,7 +58,7 @@ it('checks scheduled runs first', async () => {
   const request = respond()
   const report = await check(request)
   expect(report.status).toBe('healthy')
-  expect(report.checks).toHaveLength(8)
+  expect(report.checks).toHaveLength(9)
   for (const [url, init] of request.mock.calls) {
     expect(new URL(String(url)).searchParams.toString()).toBe(
       'event=schedule&per_page=1'
@@ -66,7 +66,7 @@ it('checks scheduled runs first', async () => {
     expect(new Headers(init?.headers).has('Authorization')).toBe(false)
     expect(init?.redirect).toBe('error')
   }
-  expect(request).toHaveBeenCalledTimes(8)
+  expect(request).toHaveBeenCalledTimes(9)
 })
 
 it.each(['dependency-audit.yml', 'codeql-analysis.yml'])(
@@ -198,7 +198,7 @@ it('retries recovery requests and reports a GitHub error if recovery cannot be c
       ([url]) => new URL(String(url)).searchParams.get('event') === 'push'
     )
   ).toHaveLength(3)
-  expect(report.checks.filter(({ ok }) => ok)).toHaveLength(7)
+  expect(report.checks.filter(({ ok }) => ok)).toHaveLength(8)
   expect(report.checks.find(({ ok }) => !ok)?.detail).toContain(
     'HTTP 503 from GitHub'
   )
@@ -226,7 +226,7 @@ it.each([
       [socialImages]: [{ ...success, conclusion }],
     })
     const report = await check(request)
-    expect(request).toHaveBeenCalledTimes(8)
+    expect(request).toHaveBeenCalledTimes(9)
     expect(report.status).toBe('unhealthy')
     expect(report.checks.filter(({ ok }) => !ok)).toEqual([
       {
@@ -280,7 +280,7 @@ it('retries GitHub API failures without losing results for other workflows', asy
       String(url).includes(socialImages)
     )
   ).toHaveLength(3)
-  expect(report.checks.filter(({ ok }) => ok)).toHaveLength(7)
+  expect(report.checks.filter(({ ok }) => ok)).toHaveLength(8)
   expect(report.checks.find(({ ok }) => !ok)?.detail).toContain(
     'HTTP 503 from GitHub'
   )
@@ -328,4 +328,114 @@ it('reports a stuck run once its freshness window expires', async () => {
   )
   expect(report.status).toBe('unhealthy')
   expect(report.checks.find(({ ok }) => !ok)?.pending).not.toBe(true)
+})
+
+const newWorkflow = 'visual-regression-transitional-brands.yml'
+
+function respondWithoutRuns(workflow: object | number) {
+  return vi.fn<typeof fetch>(async (input) => {
+    const path = new URL(String(input)).pathname
+    const file = path.split('/workflows/')[1].split('/')[0]
+    if (file !== newWorkflow) {
+      return Response.json({ workflow_runs: [success] })
+    }
+    if (path.endsWith('/runs')) {
+      return Response.json({ workflow_runs: [] })
+    }
+    return typeof workflow === 'number'
+      ? new Response('', { status: workflow })
+      : Response.json(workflow)
+  })
+}
+
+it('accepts a new workflow without a scheduled run yet', async () => {
+  const report = await check(
+    respondWithoutRuns({ created_at: '2026-11-25T08:00:00Z' })
+  )
+  expect(report.status).toBe('healthy')
+  expect(
+    report.checks.find(
+      ({ name }) => name === 'Visual regression for transitional brands'
+    )
+  ).toEqual({
+    name: 'Visual regression for transitional brands',
+    ok: true,
+    detail:
+      workflowUrl + newWorkflow + ': Waiting for the first scheduled run',
+  })
+})
+
+it.each([
+  [
+    'created before the freshness window',
+    { created_at: '2026-11-18T08:00:00Z' },
+  ],
+  ['without a creation time', {}],
+  ['when GitHub cannot read the workflow', 404],
+])(
+  'reports a workflow without a scheduled run %s',
+  async (_, workflow) => {
+    const report = await check(respondWithoutRuns(workflow))
+    expect(report.status).toBe('unhealthy')
+    expect(report.checks.filter(({ ok }) => !ok)).toEqual([
+      {
+        name: 'Visual regression for transitional brands',
+        ok: false,
+        detail:
+          workflowUrl +
+          newWorkflow +
+          ': No recent scheduled run within 192 hours',
+      },
+    ])
+  }
+)
+
+it('reports a workflow created after the check time', async () => {
+  const report = await check(
+    respondWithoutRuns({ created_at: '2026-11-27T09:00:00Z' })
+  )
+  expect(report.checks.find(({ ok }) => !ok)?.detail).toBe(
+    workflowUrl +
+      newWorkflow +
+      ': No recent scheduled run within 192 hours'
+  )
+})
+
+it('retries the workflow lookup before it waits for the first scheduled run', async () => {
+  const request = respondWithoutRuns({
+    created_at: '2026-11-25T08:00:00Z',
+  })
+  const respondWithWorkflow = request.getMockImplementation()!
+  request.mockImplementation(async (input, init) =>
+    String(input).endsWith('/' + newWorkflow) &&
+    request.mock.calls.filter(([url]) =>
+      String(url).endsWith('/' + newWorkflow)
+    ).length === 1
+      ? new Response('', { status: 503 })
+      : respondWithWorkflow(input, init)
+  )
+  const report = await check(request)
+  expect(report.status).toBe('healthy')
+  expect(
+    request.mock.calls.filter(([url]) =>
+      String(url).endsWith('/' + newWorkflow)
+    )
+  ).toHaveLength(2)
+})
+
+it('reports a GitHub error when the workflow lookup keeps failing', async () => {
+  const request = respondWithoutRuns(503)
+  const report = await check(request)
+  expect(
+    request.mock.calls.filter(([url]) =>
+      String(url).endsWith('/' + newWorkflow)
+    )
+  ).toHaveLength(3)
+  expect(report.checks.filter(({ ok }) => !ok)).toEqual([
+    {
+      name: 'Visual regression for transitional brands',
+      ok: false,
+      detail: workflowUrl + newWorkflow + ': HTTP 503 from GitHub',
+    },
+  ])
 })
