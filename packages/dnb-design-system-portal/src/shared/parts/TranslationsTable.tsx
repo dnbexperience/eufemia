@@ -7,7 +7,6 @@ import formsTranslations from '@dnb/eufemia/src/extensions/forms/constants/local
 import chatTranslations from '@dnb/eufemia/src/extensions/chat/constants/locales'
 import { FormattedCode } from './PropertiesTable'
 import type { Translation } from '@dnb/eufemia/src/shared/Context'
-import { mergeTranslations } from '@dnb/eufemia/src/shared'
 import svSE from '@dnb/eufemia/src/shared/locales/sv-SE'
 import svSE_forms from '@dnb/eufemia/src/extensions/forms/constants/locales/sv-SE'
 import svSE_forms_countries from '@dnb/eufemia/src/shared/constants/locales/countries/sv-SE'
@@ -18,16 +17,25 @@ import svSE_chat from '@dnb/eufemia/src/extensions/chat/constants/locales/sv-SE'
 import daDK_chat from '@dnb/eufemia/src/extensions/chat/constants/locales/da-DK'
 import { languageDisplayNames } from '../../core/ChangeLocale'
 
-const additionalTranslations = mergeTranslations(
-  svSE,
-  svSE_forms,
-  svSE_forms_countries,
-  svSE_chat,
-  daDK,
-  daDK_forms,
-  daDK_forms_countries,
-  daDK_chat
-)
+const translationSources = {
+  components: [
+    globalTranslations,
+    svSE,
+    svSE_forms_countries,
+    daDK,
+    daDK_forms_countries,
+  ],
+  forms: [formsTranslations, svSE_forms, daDK_forms],
+  chat: [chatTranslations, svSE_chat, daDK_chat],
+}
+
+type TranslationSource = keyof typeof translationSources
+
+const defaultSources: Array<TranslationSource> = [
+  'components',
+  'forms',
+  'chat',
+]
 
 const StyledTable = styled(Table)`
   td {
@@ -38,24 +46,28 @@ const StyledTable = styled(Table)`
 export default function TranslationsTable({
   localeKey,
   source = null,
+  sources = defaultSources,
 }: {
   localeKey?: string | Array<string>
   source?: Record<string, Translation>
+  /**
+   * Which translation files to read when no `source` is given.
+   * Use `['components']` when a key name also exists in Forms, but the page documents the base component.
+   */
+  sources?: Array<TranslationSource>
 }) {
+  const sourcesKey = sources.join()
   source = useMemo(() => {
     return (
       source ||
-      Object.assign(
-        extendDeep(
-          {},
-          globalTranslations,
-          formsTranslations,
-          chatTranslations
-        ),
-        additionalTranslations
+      extendDeep(
+        {},
+        ...sourcesKey
+          .split(',')
+          .flatMap((name) => translationSources[name])
       )
     )
-  }, [source])
+  }, [source, sourcesKey])
 
   const entries = {}
   const allowList = {}
