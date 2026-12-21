@@ -74,7 +74,14 @@ export default function TranslationsTable({
 
   const addToEntries = (key, translation, locale, localeKey) => {
     key = `${localeKey}.${key}`
-    if (allowList[localeKey] && !allowList[localeKey].includes(key)) {
+    const allowed = allowList[localeKey.split('.')[0]]
+    if (
+      allowed &&
+      !allowed.some(
+        (allowedKey) =>
+          key === allowedKey || key.startsWith(`${allowedKey}.`)
+      )
+    ) {
       return
     }
     entries[key] = Object.assign(entries[key] || {}, {

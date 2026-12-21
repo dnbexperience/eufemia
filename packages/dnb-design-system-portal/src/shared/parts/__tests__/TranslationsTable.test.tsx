@@ -28,4 +28,46 @@ describe('TranslationsTable', () => {
       ['da-DK', 'Annulleret'],
     ])
   })
+
+  it('shows only the requested keys of a nested translation', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <TranslationsTable
+          localeKey={[
+            'DatePicker.month',
+            'DatePicker.placeholderCharacters.month',
+          ]}
+        />
+      </MemoryRouter>
+    )
+
+    const keys = Array.from(
+      container.querySelectorAll('tbody tr td:first-child')
+    ).map((td) => td.textContent)
+
+    expect(keys).toEqual([
+      'DatePicker.month',
+      'DatePicker.placeholderCharacters.month',
+    ])
+  })
+
+  it('shows all keys of a requested nested translation', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <TranslationsTable
+          localeKey={['DatePicker.placeholderCharacters']}
+        />
+      </MemoryRouter>
+    )
+
+    const keys = Array.from(
+      container.querySelectorAll('tbody tr td:first-child')
+    ).map((td) => td.textContent)
+
+    expect(keys).toEqual([
+      'DatePicker.placeholderCharacters.day',
+      'DatePicker.placeholderCharacters.month',
+      'DatePicker.placeholderCharacters.year',
+    ])
+  })
 })
