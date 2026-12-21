@@ -161,6 +161,11 @@ export const ChipGroupProperties: PropertiesTableProps = {
     ],
     status: 'optional',
   },
+  getFocusAfterLastChip: {
+    doc: 'Returns the element that gets focus when the user removes the last removable chip, such as a search field or the button that adds chips. When a chip that is not the last one is removed, focus moves to the next chip, or to the previous one.',
+    type: '() => HTMLElement | null | undefined',
+    status: 'optional',
+  },
   labelDirection: RadioGroupProperties.labelDirection,
   labelSrOnly: RadioGroupProperties.labelSrOnly,
   vertical: {
@@ -179,11 +184,6 @@ export const ChipGroupProperties: PropertiesTableProps = {
 }
 
 export const ChipGroupEvents: PropertiesTableProps = {
-  getFocusAfterLastChip: {
-    doc: 'Returns the element that gets focus when the user removes the last removable chip, such as a search field or the button that adds chips. When a chip that is not the last one is removed, focus moves to the next chip, or to the previous one.',
-    type: '() => HTMLElement | null | undefined',
-    status: 'optional',
-  },
   onChange: {
     doc: 'Called once when the user changes the selection. Returns `{ value, values, checked, event }`. `value` identifies the changed chip; `values` contains all selected values. In single selection mode, `checked` is always true.',
     type: '({ value: string | number; values: Array<string | number>; checked: boolean; event: React.SyntheticEvent<HTMLInputElement | HTMLButtonElement> }) => void',

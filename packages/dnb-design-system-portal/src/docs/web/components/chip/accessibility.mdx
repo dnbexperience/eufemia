@@ -31,6 +31,8 @@ Standalone chips use checkboxes, except for the `radio` and `addable` variants. 
 
 A single selection group uses native radio inputs. A multiple selection group uses native checkboxes, or toggle buttons for addable chips. Tab moves between checkboxes or toggle buttons and enters or leaves a radio group. Space or Enter selects an option; arrow keys move between radio options. Disabled options are skipped.
 
+Removable chips are plain buttons. A click, `Enter`, `Space`, `Delete` or `Backspace` removes the chip. In a Chip.Group, focus then moves to the next chip, or to the previous one. Set `getFocusAfterLastChip` on the group so focus has a place to go after the last chip.
+
 ### Read-only and disabled
 
 `readOnly` preserves the selection while keeping the chip focusable. Read-only addable buttons expose `aria-disabled` to communicate that they cannot be changed. `disabled` removes the chip from keyboard navigation and form submission.
