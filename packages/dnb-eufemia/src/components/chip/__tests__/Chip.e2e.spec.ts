@@ -630,7 +630,8 @@ test('read-only selections remain focusable and unchanged', async ({
   page,
 }) => {
   const inputs = page.locator(
-    '[data-visual-test="chip-states"] input[readonly], [data-visual-test="chip-states"] .dnb-chip__button[aria-disabled="true"]:not(:disabled)'
+    // Removable chips are not toggles, so they have no selection to keep.
+    '[data-visual-test="chip-states"] input[readonly], [data-visual-test="chip-states"] .dnb-chip__button[aria-disabled="true"]:not(:disabled):not(.dnb-chip__button--removable)'
   )
 
   for (const input of await inputs.all()) {

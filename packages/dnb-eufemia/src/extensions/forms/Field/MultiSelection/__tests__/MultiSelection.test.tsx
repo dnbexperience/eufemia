@@ -2738,7 +2738,7 @@ describe('MultiSelection', () => {
       expect(trigger).toHaveAccessibleDescription(
         expect.stringContaining('0 of 0 selected')
       )
-      expect(document.querySelector('.dnb-tag')).toHaveTextContent(
+      expect(document.querySelector('.dnb-chip')).toHaveTextContent(
         'Custom account'
       )
       expect(onChange).not.toHaveBeenCalled()
@@ -3532,7 +3532,7 @@ describe('MultiSelection', () => {
       await waitFor(
         () => {
           const tags = document.querySelectorAll(
-            '.dnb-forms-field-multi-selection__selected-items .dnb-tag'
+            '.dnb-forms-field-multi-selection__selected-items .dnb-chip__button'
           )
           expect(tags.length).toBe(10)
         },
@@ -4021,18 +4021,140 @@ describe('MultiSelection', () => {
         ).toBeInTheDocument()
       })
 
-      // The disabled item's tag should not be removable
-      const tags = document.querySelectorAll(
-        '.dnb-forms-field-multi-selection__selected-items .dnb-tag'
+      // The disabled item's chip should not be removable
+      const chips = document.querySelectorAll(
+        '.dnb-forms-field-multi-selection__selected-items .dnb-chip__button'
       )
-      expect(tags).toHaveLength(2)
-
-      // The disabled tag should not have the removable variant
-      const disabledTag = tags[1]
-      expect(disabledTag).not.toHaveClass('dnb-tag--removable')
+      expect(chips).toHaveLength(2)
+      expect(chips[1]).toBeDisabled()
     })
 
-    it('renders disabled tags as default variant and enabled tags as removable', async () => {
+    it('moves focus to the next chip, the previous chip, and then the search field when chips are removed', async () => {
+      const data = [
+        { value: 'a', title: 'A' },
+        { value: 'b', title: 'B' },
+        { value: 'c', title: 'C' },
+      ]
+
+      render(
+        <Provider locale="en-GB">
+          <Field.MultiSelection
+            data={data}
+            value={['a', 'b', 'c']}
+            showSelectedTags
+            showSearchField
+          />
+        </Provider>
+      )
+
+      fireEvent.click(document.querySelector('button'))
+
+      const chip = (name: string) =>
+        Array.from(
+          document.querySelectorAll<HTMLButtonElement>(
+            '.dnb-forms-field-multi-selection__selected-items .dnb-chip__button'
+          )
+        ).find((button) => button.textContent.endsWith(name))
+
+      await waitFor(() => expect(chip('B')).toBeInTheDocument())
+
+      // Let the popover finish moving focus into its content on open.
+      await waitFor(() =>
+        expect(document.activeElement).toHaveClass(
+          'dnb-forms-field-multi-selection__popover-content'
+        )
+      )
+
+      chip('B').focus()
+      fireEvent.keyDown(chip('B'), { key: 'Delete' })
+      await waitFor(() => expect(chip('B')).toBeUndefined())
+      expect(document.activeElement).toBe(chip('C'))
+
+      fireEvent.click(chip('C'))
+      await waitFor(() => expect(chip('C')).toBeUndefined())
+      expect(document.activeElement).toBe(chip('A'))
+
+      fireEvent.click(chip('A'))
+      await waitFor(() => expect(chip('A')).toBeUndefined())
+      expect(document.activeElement).toBe(
+        document.querySelector(
+          '.dnb-forms-field-multi-selection__search input'
+        )
+      )
+    })
+
+    it('moves focus to the search field when the last chip is removed in the inline variant', async () => {
+      render(
+        <Provider locale="en-GB">
+          <Field.MultiSelection
+            variant="inline"
+            data={[
+              { value: 'a', title: 'A' },
+              { value: 'b', title: 'B' },
+            ]}
+            value={['a']}
+            showSelectedTags
+            showSearchField
+          />
+        </Provider>
+      )
+
+      const chip = () =>
+        document.querySelector<HTMLButtonElement>(
+          '.dnb-forms-field-multi-selection__selected-items .dnb-chip__button'
+        )
+
+      await waitFor(() => expect(chip()).toBeInTheDocument())
+
+      chip().focus()
+      fireEvent.keyDown(chip(), { key: 'Delete' })
+      await waitFor(() => expect(chip()).not.toBeInTheDocument())
+      expect(document.activeElement).toBe(
+        document.querySelector(
+          '.dnb-forms-field-multi-selection__search input'
+        )
+      )
+    })
+
+    it('keeps focus in the popover when the last chip is removed without a search field', async () => {
+      render(
+        <Provider locale="en-GB">
+          <Field.MultiSelection
+            data={[
+              { value: 'a', title: 'A' },
+              { value: 'b', title: 'B' },
+            ]}
+            value={['a']}
+            showSelectedTags
+          />
+        </Provider>
+      )
+
+      fireEvent.click(document.querySelector('button'))
+
+      const chip = () =>
+        document.querySelector<HTMLButtonElement>(
+          '.dnb-forms-field-multi-selection__selected-items .dnb-chip__button'
+        )
+
+      await waitFor(() => expect(chip()).toBeInTheDocument())
+      await waitFor(() =>
+        expect(document.activeElement).toHaveClass(
+          'dnb-forms-field-multi-selection__popover-content'
+        )
+      )
+
+      chip().focus()
+      fireEvent.keyDown(chip(), { key: 'Delete' })
+      expect(chip()).not.toBeInTheDocument()
+      expect(document.activeElement).toBe(
+        document.querySelector(
+          '.dnb-forms-field-multi-selection__popover-content'
+        )
+      )
+    })
+
+    it('renders disabled items as disabled chips and enabled items as removable chips', async () => {
       const data = [
         { value: 'option1', title: 'Option 1' },
         { value: 'option2', title: 'Option 2', disabled: true },
@@ -4057,17 +4179,18 @@ describe('MultiSelection', () => {
         ).toBeInTheDocument()
       })
 
-      const tags = document.querySelectorAll(
-        '.dnb-forms-field-multi-selection__selected-items .dnb-tag'
+      const chips = document.querySelectorAll(
+        '.dnb-forms-field-multi-selection__selected-items .dnb-chip__button'
       )
-      expect(tags).toHaveLength(3)
+      expect(chips).toHaveLength(3)
 
       // Option 1 - enabled, should be removable
-      expect(tags[0]).toHaveClass('dnb-tag--removable')
+      expect(chips[0]).toBeEnabled()
+      expect(chips[0]).toHaveAccessibleName('Remove Option 1')
       // Option 2 - disabled, should not be removable
-      expect(tags[1]).not.toHaveClass('dnb-tag--removable')
+      expect(chips[1]).toBeDisabled()
       // Option 3 - enabled, should be removable
-      expect(tags[2]).toHaveClass('dnb-tag--removable')
+      expect(chips[2]).toBeEnabled()
     })
   })
 

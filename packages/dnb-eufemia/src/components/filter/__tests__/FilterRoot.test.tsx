@@ -219,7 +219,7 @@ describe('defaultFilters', () => {
       </FilterRoot>
     )
 
-    const tag = document.querySelector('.dnb-tag')
+    const tag = document.querySelector('.dnb-chip__button')
 
     expect(tag.textContent).toContain('Active')
   })
@@ -588,7 +588,7 @@ describe('URL-restored filters', () => {
       </PresetFilters>
     )
 
-    const tag = document.querySelector('.dnb-tag')
+    const tag = document.querySelector('.dnb-chip__button')
 
     expect(tag).toBeInTheDocument()
     expect(tag.textContent).toContain('Card')

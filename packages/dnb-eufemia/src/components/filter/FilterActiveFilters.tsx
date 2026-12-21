@@ -1,9 +1,11 @@
-import { useContext } from 'react'
+import { useContext, useRef } from 'react'
+import type { SyntheticEvent } from 'react'
 import { clsx } from 'clsx'
 import useId from '../../shared/helpers/useId'
+import useIsomorphicLayoutEffect from '../../shared/helpers/useIsomorphicLayoutEffect'
 import SharedContext from '../../shared/Context'
 import { FilterContext } from './FilterContext'
-import Tag from '../tag/Tag'
+import Chip from '../chip/Chip'
 import HeightAnimation from '../height-animation/HeightAnimation'
 import Accordion from '../accordion/Accordion'
 import Button from '../button/Button'
@@ -16,11 +18,11 @@ export type FilterActiveFiltersProps = {
    */
   label?: string
   /**
-   * When `true`, each tag is prefixed with the category name (e.g. "Betalingstype: Kort" instead of "Kort").
+   * When `true`, each chip is prefixed with the category name (e.g. "Betalingstype: Kort" instead of "Kort").
    */
   showCategoryLabel?: boolean
   /**
-   * When the number of active filters exceeds this threshold, tags are shown inside a collapsible accordion with a scrollable area and a "Clear all" button.
+   * When the number of active filters exceeds this threshold, chips are shown inside a collapsible accordion with a scrollable area and a "Clear all" button.
    */
   collapsibleThreshold?: number
   /**
@@ -28,7 +30,7 @@ export type FilterActiveFiltersProps = {
    */
   openOnFind?: boolean
   /**
-   * Called when a filter tag is removed by the user. Receives the `filterKey` of the removed filter.
+   * Called when a filter chip is removed by the user. Receives the `filterKey` of the removed filter.
    */
   onRemove?: (filterKey: string) => void
   /**
@@ -67,13 +69,58 @@ function FilterActiveFilters({
   const isCollapsible =
     collapsibleThreshold != null && entries.length > collapsibleThreshold
 
-  const handleRemove = (filterKey: string) => {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const focusAfterRemoveRef = useRef<{ filterKey?: string } | null>(null)
+
+  // Crossing the collapsible threshold mounts the chips again, so the chip
+  // that got focus can be gone after the render: focus it again by its key.
+  useIsomorphicLayoutEffect(() => {
+    const pending = focusAfterRemoveRef.current
+    focusAfterRemoveRef.current = null
+
+    const active = document.activeElement
+    if (
+      !pending ||
+      (active && active !== document.body && active.isConnected)
+    ) {
+      return
+    }
+
+    const chip = Array.from(
+      containerRef.current?.querySelectorAll<HTMLButtonElement>(
+        '.dnb-chip__button'
+      ) ?? []
+    ).find((button) => button.value === pending.filterKey)
+    ;(chip ?? context.panelButtonRef.current)?.focus()
+  })
+
+  const handleRemove = (filterKey: string, event: SyntheticEvent) => {
+    // Keep the keyboard position: the next chip, the previous chip, or the panel button.
+    const chip = event.currentTarget as HTMLButtonElement
+    const chips = Array.from(
+      chip
+        .closest('.dnb-chip-group')
+        ?.querySelectorAll<HTMLButtonElement>('.dnb-chip__button') ?? []
+    )
+    const index = chips.indexOf(chip)
+    const nextFocus =
+      chips[index + 1] ??
+      chips[index - 1] ??
+      context.panelButtonRef.current
+
     if (context.behavior === 'manual') {
       context.removeAppliedFilter(filterKey)
     } else {
       context.removeFilter(filterKey)
     }
     onRemove?.(filterKey)
+    nextFocus?.focus()
+    focusAfterRemoveRef.current = {
+      filterKey:
+        nextFocus instanceof HTMLButtonElement && nextFocus !== chip
+          ? nextFocus.value
+          : undefined,
+    }
   }
 
   const handleClearAll = () => {
@@ -83,7 +130,13 @@ function FilterActiveFilters({
   }
 
   const tags = (
-    <Tag.Group label={resolvedLabel}>
+    <Chip.Group
+      label={resolvedLabel}
+      labelSrOnly
+      variant="removable"
+      selectionMode="multiple"
+      rowGap="x-small"
+    >
       {entries.map(([filterKey, filterValue]) => {
         const tagLabel =
           showCategoryLabel && filterValue.categoryLabel
@@ -91,22 +144,25 @@ function FilterActiveFilters({
             : filterValue.label
 
         return (
-          <Tag
+          <Chip
             key={filterKey}
-            variant="removable"
-            onClick={() => handleRemove(filterKey)}
+            value={filterKey}
+            onRemove={({ event }) => handleRemove(filterKey, event)}
           >
             {tagLabel}
-          </Tag>
+          </Chip>
         )
       })}
-    </Tag.Group>
+    </Chip.Group>
   )
 
   return (
     <HeightAnimation>
       {hasEntries && (
-        <div className={clsx('dnb-filter__active-filters', className)}>
+        <div
+          ref={containerRef}
+          className={clsx('dnb-filter__active-filters', className)}
+        >
           {isCollapsible ? (
             <>
               <Flex.Horizontal

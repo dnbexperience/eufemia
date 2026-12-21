@@ -300,7 +300,9 @@ describe('useFilterAsync', () => {
         document.querySelector('[data-testid="result-names"]').textContent
       ).toBe('Elkjøp')
     })
-    expect(document.querySelector('.dnb-tag')).not.toBeInTheDocument()
+    expect(
+      document.querySelector('.dnb-chip__button')
+    ).not.toBeInTheDocument()
     expect(
       document.querySelector('.dnb-filter__result-count').textContent
     ).toContain('1')
