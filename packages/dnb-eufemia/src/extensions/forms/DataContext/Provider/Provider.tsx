@@ -1853,16 +1853,6 @@ export default function Provider<Data extends JsonObject>(
   }, [mutateDataHandler, transformOut])
 
   const getSubmitParams = useCallback(() => {
-    const reduceToVisibleFields: VisibleDataHandler<Data> = (
-      data,
-      options
-    ) => {
-      return visibleDataHandler(
-        transformOut ? mutateDataHandler(data, transformOut) : data,
-        options
-      )
-    }
-
     const transformData = (data: Data, handler: TransformData) => {
       return mutateDataHandler(data, handler, {
         mutate: false,
@@ -1873,7 +1863,7 @@ export default function Provider<Data extends JsonObject>(
     const formElement = formElementRef.current
     const params: OnSubmitParams<Data> = {
       filterData,
-      reduceToVisibleFields,
+      reduceToVisibleFields: visibleDataHandler,
       transformData,
       resetForm: () => {
         formElement?.reset?.()
@@ -1893,7 +1883,6 @@ export default function Provider<Data extends JsonObject>(
     filterData,
     mutateDataHandler,
     sessionStorageId,
-    transformOut,
     visibleDataHandler,
   ])
 

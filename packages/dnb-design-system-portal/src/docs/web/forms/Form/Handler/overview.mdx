@@ -321,8 +321,8 @@ You can filter arrays by using the `filterData` method. You can find more inform
 
 The `onSubmit` event returns additional functions you can call:
 
-- `filterData` Filters the given/internal data set.
-- `reduceToVisibleFields` Reduces the given data set to only contain the visible fields (mounted fields).
+- `filterData` Filters the given/internal data set. The internal data set has not been through `transformOut`, so pass the `data` from `onSubmit` as the second argument to filter the submitted data.
+- `reduceToVisibleFields` Reduces the given data set to only contain the visible fields (mounted fields). It does not apply `transformOut`, so pass it the `data` from `onSubmit` (or data derived from it).
 - `transformData` Will call your given function for each `Field.*` that contains a path (not `Iterate.Array`). It's up to you to define the shape of the value.
 - `resetForm` Deletes `sessionStorage` and browser stored autocomplete data.
 - `clearData` Empties the given/internal data set.
@@ -352,7 +352,7 @@ const MyForm = () => {
         resetForm()
         clearData()
 
-        const filteredData = filterData(myFilter)
+        const filteredData = filterData(myFilter, data)
         const myData = reduceToVisibleFields(filteredData)
         const transformed = transformData(
           myData,
