@@ -21,6 +21,7 @@ import createEmotionCache from '@emotion/cache'
 import { Provider, Context, Theme } from '@dnb/eufemia/src/shared'
 import IsolatedStyleScope from '@dnb/eufemia/src/shared/IsolatedStyleScope'
 import useCanUseDOM from '@dnb/eufemia/src/shared/helpers/useCanUseDOM'
+import useIsomorphicLayoutEffect from '@dnb/eufemia/src/shared/helpers/useIsomorphicLayoutEffect'
 import { LOCALE } from '@dnb/eufemia/src/shared/defaults'
 import { applyRouteFocus } from './route-focus'
 import { trackPageView, buildTrackedPath } from './track-page-view'
@@ -65,6 +66,18 @@ function RootLayout() {
   // Pages are prerendered with the default settings, so the stored ones are
   // applied after hydration
   const canUseDOM = useCanUseDOM()
+
+  // A visitor who picks "Light" wants the portal to stay light, also when
+  // the browser offers to darken light pages (Safari's Adaptive Dark Mode).
+  // Runs after the Theme's own root color-scheme sync.
+  useIsomorphicLayoutEffect(() => {
+    if (colorScheme === 'light') {
+      document.documentElement.style.setProperty(
+        'color-scheme',
+        'light only'
+      )
+    }
+  }, [colorScheme])
 
   const translationsLoader = useCallback(async (locale: string) => {
     try {

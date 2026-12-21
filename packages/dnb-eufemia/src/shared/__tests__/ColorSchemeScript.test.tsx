@@ -77,8 +77,59 @@ describe('ColorSchemeScript', () => {
     afterEach(() => {
       delete globalThis.__eufemiaColorScheme
       document.documentElement.className = ''
+      document.documentElement.removeAttribute('style')
       document.body.className = ''
     })
+
+    it.each([
+      [JSON.stringify({ colorScheme: 'dark' }), 'dark'],
+      [JSON.stringify({ colorScheme: 'auto' }), 'light dark'],
+      [JSON.stringify({}), 'light dark'],
+      [null, 'light dark'],
+      [JSON.stringify({ colorScheme: 'light' }), ''],
+    ])(
+      'head script sets color-scheme on <html> for the stored value %s',
+      (stored, expected) => {
+        const storageMock = vi
+          .spyOn(Storage.prototype, 'getItem')
+          .mockReturnValue(stored)
+        const matchMediaOriginal = window.matchMedia
+        window.matchMedia = vi.fn().mockReturnValue({ matches: false })
+
+        eval(getHeadScript('test-scope'))
+
+        expect(
+          document.documentElement.style.getPropertyValue('color-scheme')
+        ).toBe(expected)
+
+        window.matchMedia = matchMediaOriginal
+        storageMock.mockRestore()
+      }
+    )
+
+    it.each([
+      ['carnegie', ''],
+      ['ui', 'light dark'],
+    ])(
+      'head script declares dark support only for brands with dark mode (%s)',
+      (brand, expected) => {
+        const storageMock = vi
+          .spyOn(Storage.prototype, 'getItem')
+          .mockReturnValue(JSON.stringify({ brand, colorScheme: 'auto' }))
+        const matchMediaOriginal = window.matchMedia
+        window.matchMedia = vi.fn().mockReturnValue({ matches: true })
+
+        eval(getHeadScript('test-scope'))
+
+        expect(
+          document.documentElement.style.getPropertyValue('color-scheme')
+        ).toBe(expected)
+        expect(globalThis.__eufemiaColorScheme).toBe('dark')
+
+        window.matchMedia = matchMediaOriginal
+        storageMock.mockRestore()
+      }
+    )
 
     it('head script treats the scope hash as a plain string', () => {
       const storageMock = vi

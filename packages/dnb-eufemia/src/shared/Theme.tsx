@@ -13,6 +13,8 @@ import { extendPropsWithContext } from './component-helper'
 import withComponentMarkers from './helpers/withComponentMarkers'
 import useMediaQuery from './useMediaQuery'
 import useIsomorphicLayoutEffect from './helpers/useIsomorphicLayoutEffect'
+import { getRootColorScheme } from './ColorSchemeScriptUtils'
+import { themeCapabilities } from '../style/themes/capabilities'
 import type { ThemeName } from '../style/themes/capabilities'
 
 export type ThemeNames = ThemeName
@@ -131,6 +133,14 @@ export default function Theme(themeProps: ThemeAllProps) {
 
   // Detect if this Theme is nested inside another Theme with colorScheme
   const isNestedColorScheme = Boolean(context?.theme?.colorScheme)
+
+  // A light-only brand, such as Carnegie, stays light in every color scheme
+  const supportsDark =
+    themeCapabilities[resolvedBrand]?.colorSchemes.includes('dark') ?? true
+  useSyncRootColorScheme(
+    supportsDark || !colorScheme ? colorScheme : 'light',
+    isNestedColorScheme
+  )
 
   return (
     <Provider theme={theme}>
@@ -283,6 +293,49 @@ function useSyncBodyColorScheme(
       `eufemia-theme__color-scheme--${colorScheme}`
     )
   }, [colorScheme, isNestedColorScheme])
+}
+
+/**
+ * Declares the supported color schemes on <html>, so the browser
+ * does not treat a page with dark mode as a light-only page.
+ */
+function useSyncRootColorScheme(
+  colorScheme: ThemeColorScheme | undefined,
+  isNestedColorScheme: boolean
+) {
+  useIsomorphicLayoutEffect(() => {
+    if (
+      typeof document === 'undefined' ||
+      !colorScheme ||
+      isNestedColorScheme
+    ) {
+      return undefined // stop here
+    }
+
+    const style = document.documentElement.style
+    const value = getRootColorScheme(colorScheme)
+    const current = style.getPropertyValue('color-scheme')
+
+    if (value) {
+      style.setProperty('color-scheme', value)
+    } else if (isOwnRootColorScheme(current)) {
+      // Remove a value from the head script, but keep one the application set
+      style.removeProperty('color-scheme')
+    }
+
+    return () => {
+      if (value && style.getPropertyValue('color-scheme') === value) {
+        style.removeProperty('color-scheme')
+      }
+    }
+  }, [colorScheme, isNestedColorScheme])
+}
+
+function isOwnRootColorScheme(value: string) {
+  return (
+    value === getRootColorScheme('auto') ||
+    value === getRootColorScheme('dark')
+  )
 }
 
 const STORAGE_KEY = 'eufemia-theme'
