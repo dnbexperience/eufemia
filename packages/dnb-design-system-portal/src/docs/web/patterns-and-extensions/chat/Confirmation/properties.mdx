@@ -16,6 +16,7 @@ import {
   ChatConfirmationProperties,
   ChatConfirmationEvents,
 } from '@dnb/eufemia/src/extensions/chat/ChatDocs'
+import TranslationsTable from 'dnb-design-system-portal/src/shared/parts/TranslationsTable'
 
 ## Properties
 
@@ -27,12 +28,22 @@ import {
 
 ## Translations
 
-| Key                     | Purpose                                  |
-| ----------------------- | ---------------------------------------- |
-| `confirmationYes`       | Default confirm button label.            |
-| `confirmationNo`        | Default decline button label.            |
-| `confirmationPending`   | Accessible label for a pending decision. |
-| `confirmationRequired`  | Required status label.                   |
-| `confirmationConfirmed` | Confirmed status label.                  |
-| `confirmationDeclined`  | Declined status label.                   |
-| `confirmationExpired`   | Expired status label.                    |
+<TranslationsTable
+  localeKey={[
+    'Chat.confirmationYes',
+    'Chat.confirmationNo',
+    'Chat.confirmationPending',
+    'Chat.confirmationRequired',
+    'Chat.confirmationConfirmed',
+    'Chat.confirmationDeclined',
+    'Chat.confirmationExpired',
+  ]}
+/>
+
+- `Chat.confirmationYes` is the default confirm button label.
+- `Chat.confirmationNo` is the default decline button label.
+- `Chat.confirmationPending` is the accessible label for a pending decision.
+- `Chat.confirmationRequired` is the required status label.
+- `Chat.confirmationConfirmed` is the confirmed status label.
+- `Chat.confirmationDeclined` is the declined status label.
+- `Chat.confirmationExpired` is the expired status label.
