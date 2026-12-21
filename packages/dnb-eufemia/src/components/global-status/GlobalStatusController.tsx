@@ -2,7 +2,7 @@
  * Web GlobalStatus Component
  */
 
-import { memo, useRef } from 'react'
+import { isValidElement, memo, useRef } from 'react'
 import type { MemoExoticComponent } from 'react'
 import withComponentMarkers from '../../shared/helpers/withComponentMarkers'
 import useMountEffect from '../../shared/helpers/useMountEffect'
@@ -65,6 +65,63 @@ function initProvider(id: string) {
   return GSP.init(id)
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    Object.getPrototypeOf(value) === Object.prototype &&
+    !isValidElement(value)
+  )
+}
+
+// Copy arrays and plain objects (like items). The provider adds an itemId
+// to each item, so give it a copy and keep the caller's objects unchanged
+function copyProps<T>(value: T): T {
+  if (Array.isArray(value)) {
+    return value.map(copyProps) as T
+  }
+  if (isPlainObject(value)) {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, copyProps(item)])
+    ) as T
+  }
+  return value
+}
+
+function isEqualProps(
+  a: unknown,
+  b: unknown,
+  { ignoreFunctions = false } = {}
+): boolean {
+  if (Object.is(a, b)) {
+    return true
+  }
+  if (
+    ignoreFunctions &&
+    typeof a === 'function' &&
+    typeof b === 'function'
+  ) {
+    return true
+  }
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return (
+      a.length === b.length &&
+      a.every((item, i) => isEqualProps(item, b[i], { ignoreFunctions }))
+    )
+  }
+  if (isPlainObject(a) && isPlainObject(b)) {
+    const keys = Object.keys(a)
+    return (
+      keys.length === Object.keys(b).length &&
+      keys.every(
+        (key) =>
+          key in b && isEqualProps(a[key], b[key], { ignoreFunctions })
+      )
+    )
+  }
+  return false
+}
+
 type GlobalStatusControllerProps = {
   id?: string
   statusId?: string
@@ -100,18 +157,28 @@ function GlobalStatusControllerComponent(
   // Initialize provider
   if (!providerRef.current) {
     providerRef.current = initProvider(props.id)
-    prevPropsRef.current = ownProps
+    prevPropsRef.current = copyProps(ownProps)
   }
 
-  // Sync provider when props change
-  if (prevPropsRef.current !== ownProps) {
-    providerRef.current?.update(statusIdRef.current, props)
-    prevPropsRef.current = ownProps
+  // Sync provider when props change.
+  // Inline props are new objects on every render, so compare the values.
+  // Only a content change moves this message to the top of the stack,
+  // so a status the user has closed does not open again on a re-render.
+  if (!isEqualProps(prevPropsRef.current, ownProps)) {
+    const preventRestack = isEqualProps(prevPropsRef.current, ownProps, {
+      ignoreFunctions: true,
+    })
+
+    prevPropsRef.current = copyProps(ownProps)
+
+    providerRef.current?.update(statusIdRef.current, copyProps(props), {
+      preventRestack,
+    })
   }
 
   // Register on mount, remove on unmount
   useMountEffect(() => {
-    const { statusId } = providerRef.current.add(props)
+    const { statusId } = providerRef.current.add(copyProps(props))
     statusIdRef.current = statusId
 
     return () => {

@@ -322,23 +322,17 @@ function FormStatusComponent(
         if (!content) {
           globalStatusRef.current?.remove(statusId)
         } else if (show) {
-          globalStatusRef.current?.update(
+          globalStatusRef.current?.update(statusId, {
+            state,
             statusId,
-            {
-              state,
-              statusId,
-              item: {
-                itemId: id,
-                text: globalStatus?.message || text || children,
-                statusAnchorLabel: label,
-                statusAnchorUrl: true,
-              },
-              ...globalStatus,
+            item: {
+              itemId: id,
+              text: globalStatus?.message || text || children,
+              statusAnchorLabel: label,
+              statusAnchorUrl: true,
             },
-            {
-              preventRestack: true, // because of the internal "close"
-            }
-          )
+            ...globalStatus,
+          })
         }
       }
 

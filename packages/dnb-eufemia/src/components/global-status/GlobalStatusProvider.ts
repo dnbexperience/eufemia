@@ -159,7 +159,9 @@ export class GlobalStatusProviderItem {
       })
     }
 
-    this.restack(statusId)
+    if (!opts?.preventRestack) {
+      this.restack(statusId)
+    }
 
     const globalStatus = GlobalStatusProvider.combineMessages(this.stack)
 
