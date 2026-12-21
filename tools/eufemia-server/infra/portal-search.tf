@@ -108,7 +108,7 @@ resource "aws_lambda_function" "portal_search" {
   handler                        = "portal-search.handler"
   runtime                        = "nodejs22.x"
   timeout                        = 7
-  memory_size                    = 512
+  memory_size                    = 1769 # One vCPU equivalent for loading the index.
   reserved_concurrent_executions = 10
   filename                       = "${path.module}/../dist/portal-search.zip"
   source_code_hash               = filebase64sha256("${path.module}/../dist/portal-search.zip")
