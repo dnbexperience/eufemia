@@ -26,7 +26,7 @@ export type MultiSelectionSelectedTagsProps = {
     placeholder: ReactNode
   }
   onRemoveTag: (value: number | string) => void
-  /** Where focus goes when no chip is left. */
+  /** Where focus goes when no removable chip is left. */
   getFocusAfterLastChip: () => HTMLElement | null
   onClearAll: () => void
 }
