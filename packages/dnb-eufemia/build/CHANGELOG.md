@@ -3,6 +3,45 @@
 All notable changes to @dnb/eufemia will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.21.0](https://github.com/dnbexperience/eufemia/compare/v11.20.1...v11.21.0) (2026-12-21)
+
+### :sparkles: Features
+
+* **Chip:** add a removable variant, and use it for the selected items in Field.MultiSelection and the active filters in Filter, as in Figma ([#11804](https://github.com/dnbexperience/eufemia/issues/11804)) ([323f1be](https://github.com/dnbexperience/eufemia/commit/323f1be122e3f0c984b4fb2e8f95496f8e7f8a7c))
+* **Field.MultiSelection:** add placeholder to show a text when nothing is selected ([#11781](https://github.com/dnbexperience/eufemia/issues/11781)) ([f54259d](https://github.com/dnbexperience/eufemia/commit/f54259ddb111f7b5e87681fa6e849b2c3fa35cc1))
+* **Wizard.Container:** add onStepEnter to know when a step becomes active ([#11787](https://github.com/dnbexperience/eufemia/issues/11787)) ([a6a66cd](https://github.com/dnbexperience/eufemia/commit/a6a66cdc8bf3c9da01b3048946ff03d3bc78b359))
+
+### :bug: Bug Fixes
+
+* **Avatar:** smaller font size for `large` avatar ([#11797](https://github.com/dnbexperience/eufemia/issues/11797)) ([b38b953](https://github.com/dnbexperience/eufemia/commit/b38b9539b086323e66817a9a6ff634b8dbc8f5d8))
+* **CountryFlag:** update flags to flag-icons v7.9.0 ([#11757](https://github.com/dnbexperience/eufemia/issues/11757)) ([285d457](https://github.com/dnbexperience/eufemia/commit/285d457363b370a212c8a08d7db843db4892410a))
+* **DatePicker:** call onChange once when a whole date is pasted after moving between range fields ([#11810](https://github.com/dnbexperience/eufemia/issues/11810)) ([acb99a7](https://github.com/dnbexperience/eufemia/commit/acb99a70096590f007bfe2792560ea30e6e71dc9))
+* **Field.MultiSelection:** keep long trigger text inside narrow containers ([#11792](https://github.com/dnbexperience/eufemia/issues/11792)) ([84a8aba](https://github.com/dnbexperience/eufemia/commit/84a8abac435fcb8a66b0ffb6b800a527a3d8a546))
+* **Field.MultiSelection:** use the Search field, 16px popover padding and Cancel before Confirm, as in Figma ([#11803](https://github.com/dnbexperience/eufemia/issues/11803)) ([0d3c37b](https://github.com/dnbexperience/eufemia/commit/0d3c37b07603a81e2e442cf8fdb0f24ed7aac7e3))
+* **Field.Selection:** put className only on the field block ([#11821](https://github.com/dnbexperience/eufemia/issues/11821)) ([af520a5](https://github.com/dnbexperience/eufemia/commit/af520a54042cf517d6cd835321843427a1f312d5))
+* **Field.Toggle:** put className only on the field block ([#11806](https://github.com/dnbexperience/eufemia/issues/11806)) ([5d37e25](https://github.com/dnbexperience/eufemia/commit/5d37e25e0f61e7204bf770190654aef8dd2a9d81))
+* **GlobalStatus:** keep all props up to date after mount, such as statusAnchorText ([#11796](https://github.com/dnbexperience/eufemia/issues/11796)) ([f1304d2](https://github.com/dnbexperience/eufemia/commit/f1304d222dee8336910ba5bd7748a503ed4d3009))
+* **GlobalStatus:** keep prop changes when a GlobalStatus.Add with inline props renders again ([#11802](https://github.com/dnbexperience/eufemia/issues/11802)) ([ef8a480](https://github.com/dnbexperience/eufemia/commit/ef8a48055051b3686495e3bbbe830cf99ad54e65))
+* **GlobalStatus:** keep the given items unchanged, so frozen items work ([#11800](https://github.com/dnbexperience/eufemia/issues/11800)) ([30f9c74](https://github.com/dnbexperience/eufemia/commit/30f9c74492786e2bc7e223393318a073a2fe52a4))
+* **GlobalStatus:** let the title use the full width when the close button is hidden ([#11789](https://github.com/dnbexperience/eufemia/issues/11789)) ([53dff48](https://github.com/dnbexperience/eufemia/commit/53dff48fd6f22c6e33b79c6ae591a4b5aa901452))
+* **GlobalStatus:** show updated hideCloseButton, closeText, icon and className props ([#11794](https://github.com/dnbexperience/eufemia/issues/11794)) ([f8af660](https://github.com/dnbexperience/eufemia/commit/f8af660524c713779b6dc87489224d68e3ba4c6c))
+* include the browser favicon folders in the resources package ([#11771](https://github.com/dnbexperience/eufemia/issues/11771)) ([4fc8019](https://github.com/dnbexperience/eufemia/commit/4fc8019b5e020405df84b44700c6a0f22a92587d))
+* **Iterate.Array:** prevent an update loop when an item value is NaN ([#11823](https://github.com/dnbexperience/eufemia/issues/11823)) ([2dcb45b](https://github.com/dnbexperience/eufemia/commit/2dcb45b0394fec0936b4e138fd10e97d20227f60))
+* **Iterate.Array:** show items with the value 0 or false in view mode ([#11809](https://github.com/dnbexperience/eufemia/issues/11809)) ([63a54a1](https://github.com/dnbexperience/eufemia/commit/63a54a137fa32d0e4d9c218220c74d2ab706c660))
+* **SidebarMenu.Toggle:** align default button and icon sizing ([#11772](https://github.com/dnbexperience/eufemia/issues/11772)) ([1918ea7](https://github.com/dnbexperience/eufemia/commit/1918ea7e2245cd6c88e66466deb5eb409f5cbebf))
+* **Stat:** properly reset headings in label ([#11798](https://github.com/dnbexperience/eufemia/issues/11798)) ([60a87d7](https://github.com/dnbexperience/eufemia/commit/60a87d7e9381de947c0911ca2a72f0ec77e51160))
+* **Switch:** use the switch error token, so the error state has the Figma background in dark mode ([#11670](https://github.com/dnbexperience/eufemia/issues/11670)) ([e8af431](https://github.com/dnbexperience/eufemia/commit/e8af43138c2cae2af30c7d2e413d3a3b17fa2c00))
+* **Tabs:** use the xs radius token for the underlines, as in Figma ([#11737](https://github.com/dnbexperience/eufemia/issues/11737)) ([25a87dd](https://github.com/dnbexperience/eufemia/commit/25a87dda90c06163f457127800cf40b4804f729c))
+
+### :memo: Documentation
+
+* **NumberFormat:** describe the Provider, compact and currency position defaults correctly ([#11755](https://github.com/dnbexperience/eufemia/issues/11755)) ([cbc7b80](https://github.com/dnbexperience/eufemia/commit/cbc7b80ed422941a5abd95270560d17ae008a104))
+* **stylelint plugin:** list all five rules and what the recommended preset enables ([#11819](https://github.com/dnbexperience/eufemia/issues/11819)) ([28eb7b0](https://github.com/dnbexperience/eufemia/commit/28eb7b08e5f456d5f3ee535eb1a498006d843188))
+
+### :barber: Style Changes
+
+* **Upload:** update label font style ([#11795](https://github.com/dnbexperience/eufemia/issues/11795)) ([e245e74](https://github.com/dnbexperience/eufemia/commit/e245e74a6e29e5aad073c3660470c50e6015dbef))
+
 ## [11.20.1](https://github.com/dnbexperience/eufemia/compare/v11.20.0...v11.20.1) (2026-12-16)
 
 ### :bug: Bug Fixes
