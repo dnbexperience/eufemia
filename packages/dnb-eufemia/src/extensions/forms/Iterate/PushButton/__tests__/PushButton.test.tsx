@@ -541,6 +541,33 @@ describe('PushButton', () => {
       )
     })
 
+    it('should push to the section path when itemPath is used in a nested Iterate.Array', async () => {
+      const onSubmit = vi.fn()
+
+      render(
+        <Form.Handler
+          defaultData={{ s: { items: [{ sub: [] }] } }}
+          onSubmit={onSubmit}
+        >
+          <Form.Section path="/s">
+            <Iterate.Array path="/items">
+              <Iterate.PushButton itemPath="/sub" pushValue="foo" />
+            </Iterate.Array>
+          </Form.Section>
+        </Form.Handler>
+      )
+
+      await userEvent.click(
+        document.querySelector('.dnb-forms-iterate-push-button')
+      )
+
+      fireEvent.submit(document.querySelector('form'))
+      expect(onSubmit).toHaveBeenLastCalledWith(
+        { s: { items: [{ sub: ['foo'] }] } },
+        expect.anything()
+      )
+    })
+
     it('should inherit "limit" prop from Array', async () => {
       render(
         <Form.Handler>

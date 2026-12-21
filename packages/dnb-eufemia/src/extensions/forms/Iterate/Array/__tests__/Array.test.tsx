@@ -3268,6 +3268,35 @@ describe('Iterate.Array', () => {
         })
       })
     })
+
+    it('should write only to the nested path when nested two levels deep', async () => {
+      const onSubmit = vi.fn()
+
+      render(
+        <Form.Handler
+          defaultData={{ items: [{ sub: [{ deep: [{ b: '' }] }] }] }}
+          onSubmit={onSubmit}
+        >
+          <Iterate.Array path="/items">
+            <Iterate.Array itemPath="/sub">
+              <Iterate.Array itemPath="/deep">
+                <Field.String itemPath="/b" />
+              </Iterate.Array>
+            </Iterate.Array>
+          </Iterate.Array>
+        </Form.Handler>
+      )
+
+      const input = document.querySelector('input')
+      await userEvent.type(input, 'x')
+      expect(input).toHaveValue('x')
+
+      fireEvent.submit(document.querySelector('form'))
+      expect(onSubmit).toHaveBeenLastCalledWith(
+        { items: [{ sub: [{ deep: [{ b: 'x' }] }] }] },
+        expect.anything()
+      )
+    })
   })
 
   it('should contain tabindex of -1', () => {
@@ -3714,6 +3743,130 @@ describe('Iterate.Array', () => {
         { p: { items: [{ a: 'x' }] } },
         expect.anything()
       )
+    })
+
+    describe('with a nested Iterate.Array using itemPath', () => {
+      it('should write only to the section path', async () => {
+        const onSubmit = vi.fn()
+
+        render(
+          <Form.Handler
+            defaultData={{ s: { items: [{ sub: [{ b: '' }] }] } }}
+            onSubmit={onSubmit}
+          >
+            <Form.Section path="/s">
+              <Iterate.Array path="/items">
+                <Iterate.Array itemPath="/sub">
+                  <Field.String itemPath="/b" />
+                </Iterate.Array>
+              </Iterate.Array>
+            </Form.Section>
+          </Form.Handler>
+        )
+
+        const input = document.querySelector('input')
+        await userEvent.type(input, 'x')
+        expect(input).toHaveValue('x')
+
+        fireEvent.submit(document.querySelector('form'))
+        expect(onSubmit).toHaveBeenLastCalledWith(
+          { s: { items: [{ sub: [{ b: 'x' }] }] } },
+          expect.anything()
+        )
+      })
+
+      it('should write only to the root when path starts with "//"', async () => {
+        const onSubmit = vi.fn()
+
+        render(
+          <Form.Handler
+            defaultData={{ items: [{ sub: [{ b: '' }] }] }}
+            onSubmit={onSubmit}
+          >
+            <Form.Section path="/s">
+              <Iterate.Array path="//items">
+                <Iterate.Array itemPath="/sub">
+                  <Field.String itemPath="/b" />
+                </Iterate.Array>
+              </Iterate.Array>
+            </Form.Section>
+          </Form.Handler>
+        )
+
+        const input = document.querySelector('input')
+        await userEvent.type(input, 'x')
+        expect(input).toHaveValue('x')
+
+        fireEvent.submit(document.querySelector('form'))
+        expect(onSubmit).toHaveBeenLastCalledWith(
+          { items: [{ sub: [{ b: 'x' }] }] },
+          expect.anything()
+        )
+      })
+
+      it('should write only to the parent when path starts with "../"', async () => {
+        const onSubmit = vi.fn()
+
+        render(
+          <Form.Handler
+            defaultData={{ p: { items: [{ sub: [{ b: '' }] }] } }}
+            onSubmit={onSubmit}
+          >
+            <Form.Section path="/p">
+              <Form.Section path="/child">
+                <Iterate.Array path="../items">
+                  <Iterate.Array itemPath="/sub">
+                    <Field.String itemPath="/b" />
+                  </Iterate.Array>
+                </Iterate.Array>
+              </Form.Section>
+            </Form.Section>
+          </Form.Handler>
+        )
+
+        const input = document.querySelector('input')
+        await userEvent.type(input, 'x')
+        expect(input).toHaveValue('x')
+
+        fireEvent.submit(document.querySelector('form'))
+        expect(onSubmit).toHaveBeenLastCalledWith(
+          { p: { items: [{ sub: [{ b: 'x' }] }] } },
+          expect.anything()
+        )
+      })
+
+      it('should write only to the section path when nested two levels deep', async () => {
+        const onSubmit = vi.fn()
+
+        render(
+          <Form.Handler
+            defaultData={{
+              s: { items: [{ sub: [{ deep: [{ b: '' }] }] }] },
+            }}
+            onSubmit={onSubmit}
+          >
+            <Form.Section path="/s">
+              <Iterate.Array path="/items">
+                <Iterate.Array itemPath="/sub">
+                  <Iterate.Array itemPath="/deep">
+                    <Field.String itemPath="/b" />
+                  </Iterate.Array>
+                </Iterate.Array>
+              </Iterate.Array>
+            </Form.Section>
+          </Form.Handler>
+        )
+
+        const input = document.querySelector('input')
+        await userEvent.type(input, 'x')
+        expect(input).toHaveValue('x')
+
+        fireEvent.submit(document.querySelector('form'))
+        expect(onSubmit).toHaveBeenLastCalledWith(
+          { s: { items: [{ sub: [{ deep: [{ b: 'x' }] }] }] } },
+          expect.anything()
+        )
+      })
     })
 
     it('should show error when "minItems" is not met', async () => {
