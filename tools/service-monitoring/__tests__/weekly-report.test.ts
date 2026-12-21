@@ -60,9 +60,9 @@ it('posts actual weekly results and missing hourly windows for every service, on
     '*Eufemia monitoring weekly report*\n16 Nov 2026, 08:11 to 23 Nov 2026, 08:00 UTC'
   )
   expect(summary[0]).toContain(
-    '\n\n🟡 *Portal search · Pending*\n1 pending observation · 166 of 167 hourly windows missing'
+    '\n\n\n🟡 *Portal search · Pending*\n1 pending observation · 166 of 167 hourly windows missing'
   )
-  expect(summary[0]).toContain('\n\n🟢 *MCP · Healthy*\n')
+  expect(summary[0]).toContain('\n\n\n🟢 *MCP · Healthy*\n')
   expect(summary[0].indexOf('*Portal search')).toBeLessThan(
     summary[0].indexOf('*MCP')
   )
@@ -72,9 +72,9 @@ it('posts actual weekly results and missing hourly windows for every service, on
   expect(reply[2]).toBe('123.001')
   expect(reply[1]).not.toBe(summary[1])
   const [text] = reply
-  expect(text).toContain('*Weekly breakdown*\n\n')
-  expect(text).toContain('\n\n*MCP* · HTTP server · Healthy\n')
-  expect(text).toContain('\n\n*Portal search* · Pending\n')
+  expect(text).toContain('*Weekly breakdown*\n\n\n')
+  expect(text).toContain('\n\n\n*MCP* · HTTP server · Healthy\n')
+  expect(text).toContain('\n\n\n*Portal search* · Pending\n')
   expect(text).toContain('5 observations · 2 healthy, 2 failed, 1 pending')
   expect(text).toContain('3/167 hourly windows covered · 1 new incident')
   expect(text).toContain('*CDN* · Public assets · No observations')

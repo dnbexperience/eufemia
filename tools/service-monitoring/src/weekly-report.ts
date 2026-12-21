@@ -188,14 +188,14 @@ export function weeklyReport(state: NotificationState, at: string) {
             : '',
           row.incidents ? quantity(row.incidents, 'new incident') : '',
         ].filter(Boolean)
-        const heading = `${row.icon} *${row.name} · ${row.status}*`
+        const heading = `\n${row.icon} *${row.name} · ${row.status}*`
         return highlights.length
           ? heading + '\n' + highlights.join(' · ')
           : heading
       }),
     ...(routine.length
       ? [
-          `🟢 *${list.format(routine)} · Healthy*\nFull hourly coverage · No new incidents`,
+          `\n🟢 *${list.format(routine)} · Healthy*\nFull hourly coverage · No new incidents`,
         ]
       : []),
     `*${quantity(incidents, 'new incident')} this week*\n*${quantity(alarms, 'active monitor alarm')}*`,
@@ -206,7 +206,7 @@ export function weeklyReport(state: NotificationState, at: string) {
     '*Weekly breakdown*',
     ...rows.map((row) =>
       [
-        [`*${row.name}*`, row.description, row.status]
+        [`\n*${row.name}*`, row.description, row.status]
           .filter(Boolean)
           .join(' · '),
         `${quantity(row.healthy + row.failed + row.pending, 'observation')} · ${row.healthy} healthy, ${row.failed} failed, ${row.pending} pending`,
