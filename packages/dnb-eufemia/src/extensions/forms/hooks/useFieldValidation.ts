@@ -52,7 +52,8 @@ export type UseFieldValidationParams<Value> = {
   setFieldEventListener(
     identifier: Identifier,
     event: string,
-    fn: () => void
+    fn: () => void,
+    options?: { remove?: boolean }
   ): void
   getValueByPath: (path: string) => unknown
   getSourceValue: (path: string) => unknown
@@ -233,21 +234,57 @@ export default function useFieldValidation<Value>({
     runOnChangeValidator()
     runOnBlurValidator()
   })
+  const connectWithPathListener = useCallback(() => {
+    connectWithPathListenerRef.current()
+  }, [])
+  const connectedPathsRef = useRef<Set<Identifier>>(new Set())
+  const isListeningRef = useRef(false)
 
   const handleConnectWithPath = useCallback(
     (path: Identifier) => {
-      setFieldEventListener?.(
-        path,
-        'onPathChange',
-        connectWithPathListenerRef.current
-      )
+      connectedPathsRef.current.add(path)
+
+      // An async validator can connect after the field has unmounted
+      if (isListeningRef.current) {
+        setFieldEventListener?.(
+          path,
+          'onPathChange',
+          connectWithPathListener
+        )
+      }
 
       return {
         getValue: () => getValueByPath(path),
       }
     },
-    [getValueByPath, setFieldEventListener]
+    [connectWithPathListener, getValueByPath, setFieldEventListener]
   )
+
+  useEffect(() => {
+    const connectedPaths = connectedPathsRef.current
+    isListeningRef.current = true
+
+    // Restore the listeners when the field is shown again, e.g. by Activity
+    connectedPaths.forEach((path) => {
+      setFieldEventListener?.(
+        path,
+        'onPathChange',
+        connectWithPathListener
+      )
+    })
+
+    return () => {
+      isListeningRef.current = false
+      connectedPaths.forEach((path) => {
+        setFieldEventListener?.(
+          path,
+          'onPathChange',
+          connectWithPathListener,
+          { remove: true }
+        )
+      })
+    }
+  }, [connectWithPathListener, setFieldEventListener])
 
   // -- additionalArgs --
 

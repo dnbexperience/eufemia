@@ -279,6 +279,35 @@ describe('useValueProps', () => {
       ).toContain('dnb-forms-field-string')
     })
 
+    it('should not update an unmounted value when a field with the same path mounts', () => {
+      const MockForm = ({
+        showValue,
+        showField,
+      }: {
+        showValue: boolean
+        showField: boolean
+      }) => (
+        <Form.Handler data={{ myPath: 'A value' }}>
+          {showValue && <Value.String path="/myPath" inheritLabel />}
+          {showField && <Field.String path="/myPath" label="The label" />}
+        </Form.Handler>
+      )
+
+      const { rerender } = render(<MockForm showValue showField={false} />)
+      rerender(<MockForm showValue={false} showField={false} />)
+
+      const requestAnimationFrame = vi.spyOn(
+        window,
+        'requestAnimationFrame'
+      )
+
+      rerender(<MockForm showValue={false} showField />)
+
+      expect(requestAnimationFrame).not.toHaveBeenCalled()
+
+      requestAnimationFrame.mockRestore()
+    })
+
     it('should only show optional label on the field label if required={false}', () => {
       render(
         <Form.Handler
