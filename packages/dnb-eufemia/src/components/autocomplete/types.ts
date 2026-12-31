@@ -63,6 +63,17 @@ type AutocompleteSearchInWordIndex = string | number
 
 type AutocompleteSearchMatch = 'word' | 'starts-with'
 
+export type AutocompleteFilter = (
+  text: string,
+  value: string,
+  item: DrawerListDataArrayObject
+) => boolean
+
+export type AutocompleteSearchOptions = Omit<SearchOptions, 'filter'> & {
+  /** Return true to keep an option. Receives the searchable text, trimmed input and option. */
+  filter?: boolean | AutocompleteFilter
+}
+
 export type AutocompleteData = DrawerListData
 
 export type AutocompleteOptionsRender = DrawerListOptionsRender
@@ -237,9 +248,9 @@ export type AutocompleteProps = {
    */
   showClearButton?: boolean
   /**
-   * Configure search behavior with a single config object. An object with optional keys: `filter` (enable result filtering, default `true`), `reorder` (enable relevance reordering, default `true`), `highlight` (enable text highlighting, default `true`), `numbers` (enable number search, default `false`), `matchInsideWordsFrom` (threshold for in-word search, default `3`), and `match` (matching mode `"word"` or `"starts-with"`, default `"word"`). Example: `search={{ filter: false }}` to disable filtering while keeping highlighting.
+   * Configure search behavior with optional keys: `filter` (`true` by default, `false` to show all options, or `(text, value, item) => boolean` to decide which options to keep), `reorder` (enable relevance reordering, default `true`), `highlight` (enable text highlighting, default `true`), `numbers` (enable number search, default `false`), `matchInsideWordsFrom` (threshold for in-word search, default `3`), and `match` (matching mode `"word"` or `"starts-with"`, default `"word"`). Use `search={{ filter: Autocomplete.matchPhrase }}` to match the entire search text.
    */
-  search?: SearchOptions
+  search?: AutocompleteSearchOptions
   /**
    * If set to `true`, word highlighting will still be active, but no options will be filtered out. Defaults to `false`. **Deprecated**: Use `search={{ filter: false }}` instead.
    * @deprecated Use `search={{ filter: false }}` instead.

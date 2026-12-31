@@ -4,6 +4,7 @@ export {
   type SearchWordData,
   type PreparedSearch,
   type MatchedWord,
+  matchPhrase,
   prepareSearchWords,
   findMatchingWords,
   calculateTotalScore,

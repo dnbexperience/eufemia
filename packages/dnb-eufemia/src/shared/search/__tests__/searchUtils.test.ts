@@ -1,9 +1,17 @@
 import {
+  matchPhrase,
   prepareSearchWords,
   findMatchingWords,
   calculateTotalScore,
   passesNumericTermsCheck,
 } from '../searchUtils'
+
+describe('matchPhrase', () => {
+  it('matches literal text anywhere and ignores surrounding input spaces', () => {
+    expect(matchPhrase('DNB Teknologi (A)', ' nb TEK ')).toBe(true)
+    expect(matchPhrase('DNB Teknologi (A)', 'dnb.*tek')).toBe(false)
+  })
+})
 
 describe('prepareSearchWords', () => {
   it('splits input into search words', () => {

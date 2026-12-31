@@ -27,8 +27,8 @@ export const AutocompleteProperties: PropertiesTableProps = {
     status: 'optional',
   },
   search: {
-    doc: 'Configure search behavior with a single config object. An object with optional keys: `filter` (enable result filtering, default `true`), `reorder` (enable relevance reordering, default `true`), `highlight` (enable text highlighting, default `true`), `numbers` (enable number search, default `false`), `matchInsideWordsFrom` (threshold for in-word search, default `3`), and `match` (matching mode `"word"` or `"starts-with"`, default `"word"`). Example: `search={{ filter: false }}` to disable filtering while keeping highlighting.',
-    type: 'SearchOptions',
+    doc: 'Configure search behavior with optional keys: `filter` (`true` by default, `false` to show all options, or `(text, value, item) => boolean` to decide which options to keep), `reorder` (enable relevance reordering, default `true`), `highlight` (enable text highlighting, default `true`), `numbers` (enable number search, default `false`), `matchInsideWordsFrom` (threshold for in-word search, default `3`), and `match` (matching mode `"word"` or `"starts-with"`, default `"word"`). Use `search={{ filter: Autocomplete.matchPhrase }}` to match the entire search text.',
+    type: 'AutocompleteSearchOptions',
     status: 'optional',
   },
   disableFilter: {

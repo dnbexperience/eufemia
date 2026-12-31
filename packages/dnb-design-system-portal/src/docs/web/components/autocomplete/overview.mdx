@@ -15,6 +15,7 @@ import {
   AutocompleteVirtualizedExample,
   AutocompleteNumbersExample,
   AutocompleteSearchOptionsExample,
+  AutocompleteCustomFilterExample,
   AutocompleteWithCustomTitle,
   AutocompleteDynamicallyUpdatedData,
   AutocompleteFirstFocusUpdate,
@@ -199,6 +200,24 @@ This example uses `search={{ numbers: true }}` to enable number-optimized matchi
 Use the `search` prop to configure search behavior. This example uses `match: 'starts-with'` to only show results that begin with the typed text, and `highlight: false` to disable text highlighting.
 
 <AutocompleteSearchOptionsExample />
+
+### Custom filtering
+
+Use `Autocomplete.matchPhrase` to match the entire search text anywhere in an option, ignoring case. Try `dnb tek` to see only **DNB Teknologi A**. You can reuse the same function to filter table rows with `rows.filter(row => Autocomplete.matchPhrase(row.name, value))`.
+
+<AutocompleteCustomFilterExample />
+
+For your own rule, pass `search.filter` a function that returns `true` to keep an option. It receives the searchable text (from `searchContent` or `content`), the trimmed input and the option object. Empty input and “Show everything” skip the filter. Word highlighting and relevance sorting still apply. Set `reorder: false` to keep the original order.
+
+```tsx
+<Autocomplete
+  data={funds}
+  search={{
+    filter: (text, value, item) =>
+      item.selectedKey === value || Autocomplete.matchPhrase(text, value),
+  }}
+/>
+```
 
 ### Keep value and clear button
 
