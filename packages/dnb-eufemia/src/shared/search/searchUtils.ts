@@ -37,6 +37,11 @@ export type MatchedWord = {
   wordScore: number
 }
 
+/** Match the entire search text anywhere in the option, ignoring case. */
+export function matchPhrase(text: string, value: string): boolean {
+  return text.toLowerCase().includes(value.trim().toLowerCase())
+}
+
 /**
  * Prepare search data from a raw input value.
  *

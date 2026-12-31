@@ -2096,6 +2096,100 @@ describe('Autocomplete component', () => {
 
   describe('search config', () => {
     describe('search.filter', () => {
+      it('filters by the whole phrase and keeps highlighting and Show all', () => {
+        render(
+          <Autocomplete
+            {...mockProps}
+            data={[
+              'DNB Global',
+              'DNB Teknologi A',
+              'DNB Global Teknologi',
+            ]}
+            search={{ filter: Autocomplete.matchPhrase }}
+            showSubmitButton
+          />
+        )
+
+        toggle()
+        fireEvent.change(document.querySelector('input'), {
+          target: { value: 'dnb tek' },
+        })
+
+        const options = () =>
+          document.querySelectorAll(
+            'li.dnb-drawer-list__option:not(.dnb-autocomplete__show-all)'
+          )
+        expect(options()).toHaveLength(1)
+        expect(options()[0].textContent).toBe('DNB Teknologi A')
+        expect(
+          document.querySelectorAll(
+            '.dnb-drawer-list__option__item--highlight'
+          )
+        ).toHaveLength(2)
+
+        fireEvent.click(
+          document.querySelector('.dnb-autocomplete__show-all')
+        )
+        expect(options()).toHaveLength(3)
+      })
+
+      it('matches inside searchContent in the original order when reorder is false', () => {
+        render(
+          <Autocomplete
+            {...mockProps}
+            data={[
+              { content: 'First', searchContent: 'DNBGlobal' },
+              { content: 'Second', searchContent: 'Global' },
+              { content: 'Global', searchContent: 'Norden' },
+            ]}
+            search={{ filter: Autocomplete.matchPhrase, reorder: false }}
+            showSubmitButton
+            showAll={false}
+          />
+        )
+
+        toggle()
+        fireEvent.change(document.querySelector('input'), {
+          target: { value: 'global' },
+        })
+
+        const options = document.querySelectorAll(
+          'li.dnb-drawer-list__option'
+        )
+        expect(
+          Array.from(options, (option) => option.textContent)
+        ).toEqual(['First', 'Second'])
+      })
+
+      it('lets a custom filter accept and reject options independently of word matches', () => {
+        render(
+          <Autocomplete
+            {...mockProps}
+            data={[
+              { content: '123 456', selectedKey: 'other' },
+              { content: 'Technology', selectedKey: '123 456' },
+            ]}
+            search={{
+              numbers: true,
+              filter: (_text, value, item) => item.selectedKey === value,
+            }}
+            showSubmitButton
+          />
+        )
+
+        toggle()
+        const input = document.querySelector('input')
+        fireEvent.change(input, { target: { value: '123 456' } })
+        expect(
+          document.querySelector('li.dnb-drawer-list__option').textContent
+        ).toBe('Technology')
+
+        fireEvent.change(input, { target: { value: 'Technology' } })
+        expect(
+          document.querySelector('.dnb-autocomplete__no-options')
+        ).toBeInTheDocument()
+      })
+
       it('does not filter options when search.filter is false', () => {
         render(
           <Autocomplete

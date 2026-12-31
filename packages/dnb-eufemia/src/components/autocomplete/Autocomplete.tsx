@@ -33,6 +33,7 @@ import type {
 import type { ButtonSize } from '../Button'
 import type { IconIcon } from '../Icon'
 import {
+  matchPhrase,
   prepareSearchWords,
   findMatchingWords,
   calculateTotalScore,
@@ -402,6 +403,8 @@ function AutocompleteComponent({
   // Resolve search config: `search` prop takes precedence over deprecated props.
   // @deprecated - The fallbacks to deprecated props below ensure backward compatibility.
   // Remove these fallbacks when the deprecated props are removed.
+  const customFilter =
+    typeof search?.filter === 'function' ? search.filter : undefined
   const disableFilter =
     search?.filter !== undefined
       ? !search.filter
@@ -947,6 +950,18 @@ function AutocompleteComponent({
       const prepared = prepareSearchWords(value, searchOptions)
       const { searchWords, matchInsideWordsFromIndex } = prepared
 
+      const shouldFilter = !skipFilterRef.current && !skipFilter
+      const shouldReorder = !skipReorderRef.current && !skipReorder
+      const shouldScore = shouldFilter && (!customFilter || shouldReorder)
+      const query = value?.trim()
+
+      if (shouldFilter && customFilter && query) {
+        currentSearchIndex = currentSearchIndex.filter(
+          ({ contentChunk, dataItem }) =>
+            customFilter(contentChunk?.trim() ?? '', query, dataItem)
+        )
+      }
+
       const mappedIndex: Array<
         | DrawerListDataArrayObject
         | {
@@ -955,14 +970,13 @@ function AutocompleteComponent({
             item: SearchIndexItem
           }
       > = currentSearchIndex.map((item) => {
-        const listOfFoundWords = findMatchingWords(
-          item.contentChunk,
-          prepared
-        )
+        const listOfFoundWords = shouldScore
+          ? findMatchingWords(item.contentChunk, prepared)
+          : []
 
         if (
-          !skipFilterRef.current &&
-          !skipFilter &&
+          shouldFilter &&
+          !customFilter &&
           !passesNumericTermsCheck(listOfFoundWords, prepared)
         ) {
           return { matchedWordCount: 0, totalScore: 0, item }
@@ -1007,7 +1021,7 @@ function AutocompleteComponent({
           return (cacheMemoryRef.current[cacheHash] = processed)
         }
 
-        if (skipFilterRef.current || skipFilter) {
+        if (!shouldScore) {
           return item.dataItem
         }
 
@@ -1020,17 +1034,18 @@ function AutocompleteComponent({
         }
       })
 
-      if (!skipFilterRef.current && !skipFilter) {
+      if (shouldScore) {
         type ScoredItem = {
           matchedWordCount: number
           totalScore: number
           item: SearchIndexItem
         }
-        const scored = (mappedIndex as ScoredItem[]).filter(
-          ({ totalScore }) => totalScore
-        )
+        let scored = mappedIndex as ScoredItem[]
+        if (!customFilter) {
+          scored = scored.filter(({ totalScore }) => totalScore)
+        }
 
-        if (!skipReorderRef.current && !skipReorder) {
+        if (shouldReorder) {
           scored.sort(
             (
               { matchedWordCount: matchedWordsA, totalScore: scoreA },
@@ -1048,6 +1063,7 @@ function AutocompleteComponent({
     },
     [
       setSearchIndex,
+      customFilter,
       resolvedSearchMatch,
       resolvedSearchNumbers,
       resolvedSearchInWordIndex,
@@ -2410,6 +2426,7 @@ function AutocompleteComponent({
 }
 
 Autocomplete.HorizontalItem = DrawerList.HorizontalItem
+Autocomplete.matchPhrase = matchPhrase
 
 withComponentMarkers(Autocomplete, {
   _formElement: true,

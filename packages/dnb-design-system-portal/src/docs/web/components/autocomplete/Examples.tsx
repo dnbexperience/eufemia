@@ -801,6 +801,19 @@ export const AutocompleteWithListItemContent = () => (
   </Wrapper>
 )
 
+export const AutocompleteCustomFilterExample = () => (
+  <Wrapper>
+    <ComponentBox>
+      <Autocomplete
+        label="Search funds"
+        placeholder="Try dnb tek"
+        data={['DNB Global', 'DNB Teknologi A', 'DNB Norden']}
+        search={{ filter: Autocomplete.matchPhrase }}
+      />
+    </ComponentBox>
+  </Wrapper>
+)
+
 export const AutocompleteSearchOptionsExample = () => (
   <Wrapper>
     <ComponentBox scope={{ topMovies }}>
